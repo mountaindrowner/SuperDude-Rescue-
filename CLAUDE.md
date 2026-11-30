@@ -51,7 +51,10 @@
 - `play3d.html` + `src3d/` (Babylon.js in `vendor/babylon.js`). It reuses the
   2D street painter, collision, ENEMY_DEFS and every Snack Attack knob in
   `src/snack/tuning.js`; gold goes to the Snack Attack wallet.
-- Art: `assets/art3d/` 8-direction atlases (see HANDOVER v0.82.0).
+- Look: Danny is the ONLY 2D sprite (`assets/art3d/danny.png`, 8 directions);
+  snacks, Frank, pickups, shots and street props are low-poly models built
+  in code (`src3d/models3d.js`, thin instances). Props come from the 2D
+  painter via `PC.paintRecord` (see HANDOVER v0.82.1).
 - Test with WebGL ON (`--use-angle=swiftshader`); `?dev=1` gives
   `PC3.devWarp(sec)` and the `PC3.botStick` hook.
 

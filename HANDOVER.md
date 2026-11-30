@@ -12,6 +12,36 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-11-30 - v0.82.1: MAIN STREET 3D goes LOW-POLY.** Mark: "the only 2D
+  thing would be the main character... the enemies and monsters and
+  everything else would be that low poly quality style." Danny stays the
+  8-direction pixel billboard; everything else is now flat-shaded low-poly:
+  * `src3d/models3d.js` (new): a tiny kit (boxes, 4-8 sided prisms, flat
+    icospheres, tori) merged into ONE vertex-coloured triangle soup per part,
+    drawn with THIN INSTANCES (per-instance colour = hit flash / golden
+    elite / frozen tint). Snacks: fries carton, striped popcorn bucket,
+    upright hotdog in a bun, angry toaster with toast, pretzel brute; BIG
+    FRANK (hotdog boss with teeth + swinging arms, drawn 3.3x). Each has
+    swinging legs, a bob and waddle, and a squash-pop when it goes down.
+    Pickups (crystal gems, spinning coins, chests, crates, medkit, magnet,
+    bomb, freeze, coin bag) and shots (bolt, pellet, whisk, ketchup shell,
+    sparks, salt) are models too. 200-300 triangles a snack.
+  * STREET PROPS are models where the 2D painter puts them: `world.js`
+    gained `PC.paintRecord` - when it is an array, lamps (glow pool still
+    painted), hydrants, bins, benches, planters, park trees, fountains,
+    rooftop water towers and AC units are RECORDED instead of painted. The
+    2D game never sets it (78/78, story bot clean). `city3d.js buildProps`
+    refills those static instance sets only when the live chunks change.
+  * Lighting: a cool hemispheric sky + a warm low key light for the models;
+    the street, walls and roofs stay unlit pixel textures (Megabonk mix).
+  * `run3d.js` split into simulate (play only) + `draw()` (every frame, so
+    the crowd stays on screen under the cards / pause menu).
+  * Retired the enemy / Frank / pickup sprite sheets from `assets/art3d`
+    (git history and the scratch PixelLab zips keep them); `pc3d_<key>`
+    characters remain in the PixelLab library.
+  * Perf: game logic + render submission ~3 ms a frame with 206 snacks
+    (headless); 59 draw calls.
+
 - **2026-11-30 - v0.82.0: MAIN STREET 3D - the first 2.5D stage (preview).**
   Mark: "make the first stage... the Megabonk vibe, arcade mode, collect more
   and more... our sprites on a 3D world... a full 360 angle design... I like

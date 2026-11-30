@@ -76,6 +76,17 @@ window.PC = window.PC || {};
   PC.paintChunkD1 = function (scene, g, cx, cy) {
     var wx = cx * C, wy = cy * C;
     g.imageSmoothingEnabled = false;
+    // v0.82.1 MAIN STREET 3D: when PC.paintRecord is an array, standing
+    // things (lamps, hydrants, bins, benches, planters, trees, fountains,
+    // rooftop gear) are RECORDED in world px instead of painted, so the
+    // 3D page can build them as models in the exact same spots. The 2D
+    // game never sets it: its painting is unchanged.
+    var rec = PC.paintRecord || null, furnRot = 0;
+    function rec3(k, x, y, extra) {
+      var o = { k: k, x: wx + x, y: wy + y, rot: furnRot };
+      if (extra) for (var f in extra) o[f] = extra[f];
+      rec.push(o);
+    }
 
     // ---- 1. plaza base everywhere ----
     g.fillStyle = COL.plaza;
@@ -182,6 +193,7 @@ window.PC = window.PC || {};
       var grad = g.createRadialGradient(lx, ly - 4, 4, lx, ly - 4, 56);
       grad.addColorStop(0, COL.glow); grad.addColorStop(1, 'rgba(242,195,60,0)');
       g.fillStyle = grad; g.fillRect(lx - 56, ly - 60, 112, 112);
+      if (rec) { rec3('lamp', lx, ly); return; }
       g.fillStyle = '#191627';
       g.fillRect(lx - 4, ly + 2, 8, 3);            // base plate
       g.fillRect(lx - 1, ly - 34, 3, 36);          // pole
@@ -190,6 +202,7 @@ window.PC = window.PC || {};
       g.fillStyle = 'rgba(247,244,239,0.75)'; g.fillRect(lx - 2, ly - 37, 2, 1);
     }
     function hydrant(x, y) {
+      if (rec) { rec3('hydrant', x, y); return; }
       g.fillStyle = '#8f2626'; g.fillRect(x - 4, y - 9, 9, 10);
       g.fillStyle = '#b03030'; g.fillRect(x - 4, y - 9, 4, 10);
       g.fillStyle = '#701d1d'; g.fillRect(x - 6, y - 4, 3, 4); g.fillRect(x + 4, y - 4, 3, 4);
@@ -197,6 +210,7 @@ window.PC = window.PC || {};
       g.fillStyle = '#191627'; g.fillRect(x - 5, y + 1, 11, 2);
     }
     function trashcan(x, y) {
+      if (rec) { rec3('bin', x, y); return; }
       g.fillStyle = '#3f3b58'; g.fillRect(x - 6, y - 14, 13, 15);
       g.fillStyle = '#55516f'; g.fillRect(x - 6, y - 14, 5, 15);
       g.fillStyle = '#191627';
@@ -205,6 +219,7 @@ window.PC = window.PC || {};
       g.fillRect(x - 7, y + 1, 15, 1);
     }
     function bench(x, y) {
+      if (rec) { rec3('bench', x, y - 3); return; }
       g.fillStyle = '#4a3945';
       g.fillRect(x - 13, y - 6, 27, 5);
       g.fillStyle = '#5c4854'; g.fillRect(x - 13, y - 6, 27, 2);
@@ -212,6 +227,7 @@ window.PC = window.PC || {};
       g.fillRect(x - 12, y - 1, 3, 4); g.fillRect(x + 10, y - 1, 3, 4);
     }
     function planter(x, y) {
+      if (rec) { rec3('planter', x, y - 3); return; }
       g.fillStyle = '#3a3550'; g.fillRect(x - 10, y - 7, 21, 8);
       g.fillStyle = '#191627'; g.fillRect(x - 10, y + 1, 21, 1);
       g.fillStyle = '#3f6b3d';
@@ -246,11 +262,13 @@ window.PC = window.PC || {};
     for (var fy = 48; fy < C; fy += 112) {
       var rf = H(cx, cy, 130 + fy);
       if (inRoadBand(wy + fy) || rf < 0.45) continue;
+      furnRot = Math.PI / 2;
       FURN[((rf * 977) | 0) % FURN.length](R0 + 11, fy);
     }
     for (var fx2 = 72; fx2 < C; fx2 += 128) {
       var rf2 = H(cx, cy, 150 + fx2);
       if (inRoadBand(wx + fx2) || rf2 < 0.5) continue;
+      furnRot = 0;
       FURN[((rf2 * 787) | 0) % FURN.length](fx2, A1 + 22);
     }
     // food-flood litter, sparse and warm
@@ -386,6 +404,8 @@ window.PC = window.PC || {};
       if (H(cx, cy, 960 + bi) > 0.55) {                          // water tower
         var wtx = bx + 12 + H(cx, cy, 961 + bi) * (b.w - 40);
         var wty = by + 12 + H(cx, cy, 962 + bi) * ((b.h - FACE_H) * 0.4);
+        if (rec) rec3('tower', wtx + 7, wty + 10, { b: b });
+        else {
         g.fillStyle = '#191627';
         g.fillRect(wtx, wty + 12, 2, 6); g.fillRect(wtx + 12, wty + 12, 2, 6);
         g.fillRect(wtx + 3, wty + 14, 2, 5); g.fillRect(wtx + 9, wty + 14, 2, 5);
@@ -393,11 +413,13 @@ window.PC = window.PC || {};
         g.fillStyle = '#584550'; g.fillRect(wtx - 1, wty + 2, 16, 3);
         g.fillStyle = '#191627';
         g.beginPath(); g.moveTo(wtx - 2, wty + 2); g.lineTo(wtx + 7, wty - 4); g.lineTo(wtx + 16, wty + 2); g.fill();
+        }
       }
       var nAc = 1 + ((b.v * 7) | 0) % 2;                         // AC units
       for (var ac = 0; ac < nAc; ac++) {
         var ax3 = bx + 10 + H(cx, cy, 700 + bi * 9 + ac) * (b.w - 34);
         var ay3 = by + 10 + H(cx, cy, 720 + bi * 9 + ac) * (b.h - FACE_H - 26);
+        if (rec) { rec3('ac', ax3 + 7, ay3 + 5, { b: b }); continue; }
         g.fillStyle = '#55516f'; g.fillRect(ax3, ay3, 14, 10);
         g.fillStyle = '#6d6a8e'; g.fillRect(ax3, ay3, 14, 3);
         g.fillStyle = '#191627'; g.beginPath(); g.arc(ax3 + 7, ay3 + 6, 3, 0, Math.PI * 2); g.fill();
@@ -436,6 +458,7 @@ window.PC = window.PC || {};
           var ty2 = qcy + (tp < 2 ? -1 : 1) * (ph / 4 + 4);
           g.fillStyle = 'rgba(15,12,24,0.3)';
           g.beginPath(); g.ellipse(tx2 + 2, ty2 + 3, 9, 5, 0, 0, Math.PI * 2); g.fill();
+          if (rec) { rec3('tree', tx2, ty2); continue; }
           g.fillStyle = '#3f6b3d';
           g.beginPath(); g.arc(tx2, ty2, 9, 0, Math.PI * 2); g.fill();
           g.fillStyle = '#57895a';
@@ -445,6 +468,7 @@ window.PC = window.PC || {};
         // fountain: stone ring + shimmer water
         g.fillStyle = 'rgba(15,12,24,0.3)';
         g.beginPath(); g.ellipse(qcx + 3, qcy + 4, 30, 26, 0, 0, Math.PI * 2); g.fill();
+        if (rec) { rec3('fountain', qcx, qcy); continue; }
         g.fillStyle = '#5a5678';
         g.beginPath(); g.arc(qcx, qcy, 28, 0, Math.PI * 2); g.fill();
         g.fillStyle = '#413d5c';

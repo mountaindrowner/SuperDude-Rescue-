@@ -140,7 +140,9 @@ window.PC3 = window.PC3 || {};
       s.key = null; s.ground.setEnabled(false);
       if (s.roof) { s.roof.dispose(); s.roof = null; }
       if (s.walls) { s.walls.dispose(); s.walls = null; }
+      s.props = null;
       delete this.live[k];
+      this.propsDirty = true;
     }
     // bake the nearest missing chunks first, a couple per frame
     var todo = [];
@@ -158,13 +160,41 @@ window.PC3 = window.PC3 || {};
       this._bake(free, parseInt(p[0], 10), parseInt(p[1], 10));
       free.key = todo[i];
       this.live[todo[i]] = free;
+      this.propsDirty = true;
     }
+    if (this.propsDirty && PC3.gfx) { this.propsDirty = false; this.buildProps(); }
+  };
+
+  // the low-poly street furniture of every live chunk, refilled only when
+  // the set of chunks changes (they never move)
+  PC3.City.prototype.buildProps = function () {
+    var M = PC3.gfx.models, S = M.set, k, i;
+    var KEYS = ['lamp', 'lampBulb', 'hydrant', 'bin', 'bench', 'planter', 'tree', 'fountain', 'water', 'tower', 'ac'];
+    KEYS.forEach(function (n) { S[n].begin(); });
+    for (k in this.live) {
+      var L = this.live[k].props;
+      if (!L) continue;
+      for (i = 0; i < L.length; i++) {
+        var p = L[i], X = p.x / U, Z = -p.y / U, spin = PC.hash01(p.x | 0, p.y | 0, 91) * Math.PI * 2;
+        if (p.k === 'lamp') {
+          // arm reaches over the street (toward the crossroads)
+          var C0 = Math.floor(p.x / C) * C + 256, C1 = Math.floor(p.y / C) * C + 256;
+          var yaw = Math.atan2(C1 - p.y, C0 - p.x);
+          S.lamp.add(X, 0, Z, yaw, 0, 0, 1); S.lampBulb.add(X, 0, Z, yaw, 0, 0, 1);
+        } else if (p.k === 'bench') S.bench.add(X, 0, Z, p.rot, 0, 0, 1);
+        else if (p.k === 'tower' || p.k === 'ac') S[p.k].add(X, PC3.bldgFloors(p.b) * FH, Z, spin, 0, 0, 1);
+        else if (p.k === 'fountain') { S.fountain.add(X, 0, Z, 0, 0, 0, 1); S.water.add(X, 0, Z, 0, 0, 0, 1); }
+        else if (S[p.k]) S[p.k].add(X, 0, Z, spin, 0, 0, p.k === 'tree' ? 0.9 + PC.hash01(p.x | 0, p.y | 0, 92) * 0.35 : 1);
+      }
+    }
+    KEYS.forEach(function (n) { S[n].end(); });
   };
 
   PC3.City.prototype._bake = function (s, cx, cy) {
     var g = s.tex.getContext();
     g.clearRect(0, 0, C, C);
-    PC.paintChunkD1(null, g, cx, cy);
+    PC.paintRecord = [];
+    try { PC.paintChunkD1(null, g, cx, cy); } finally { s.props = PC.paintRecord; PC.paintRecord = null; }
     s.tex.update(true);
     s.ground.position.set(cx * CU, 0, -cy * CU);
     s.ground.setEnabled(true);

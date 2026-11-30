@@ -1,0 +1,334 @@
+// models3d.js - the LOW-POLY kit (v0.82.1). Mark: "the only 2D thing would
+// be the main character... everything else, the enemies and monsters and
+// environments, that low poly quality style." So Danny stays a pixel
+// sprite and everything else is built here from a handful of chunky
+// primitives (boxes, 4-8 sided prisms, flat icospheres, tori), merged into
+// ONE flat-shaded, vertex-coloured mesh per part, and drawn with thin
+// instances: one draw call per part for the whole crowd.
+// Models face +Z with their feet at y = 0. Sizes are in units (32 px).
+window.PC3 = window.PC3 || {};
+(function () {
+  var MB = BABYLON.MeshBuilder, V3 = BABYLON.Vector3;
+  var scene = null;
+  function hexRGB(h) { var c = BABYLON.Color3.FromHexString(h); return [c.r, c.g, c.b]; }
+
+  // ---- a flat triangle soup: every face gets its own vertices + colour ----
+  function Soup() { this.P = []; this.C = []; }
+  var _v = new V3();
+  // add a primitive: position / rotation / scaling it like a mesh, colour
+  // it with a hex or a function(cx, cy, cz) -> hex per triangle
+  Soup.prototype.add = function (mesh, col, o) {
+    o = o || {};
+    if (o.p) mesh.position.set(o.p[0], o.p[1], o.p[2]);
+    if (o.r) mesh.rotation.set(o.r[0], o.r[1], o.r[2]);
+    if (o.s) mesh.scaling.set(o.s[0], o.s[1], o.s[2]);
+    mesh.computeWorldMatrix(true);
+    var wm = mesh.getWorldMatrix(), pos = mesh.getVerticesData(BABYLON.VertexBuffer.PositionKind), ind = mesh.getIndices();
+    var fixed = typeof col === 'string' ? hexRGB(col) : null;
+    for (var t = 0; t < ind.length; t += 3) {
+      var tri = [];
+      for (var k = 0; k < 3; k++) {
+        var i = ind[t + k] * 3;
+        V3.TransformCoordinatesFromFloatsToRef(pos[i], pos[i + 1], pos[i + 2], wm, _v);
+        tri.push(_v.x, _v.y, _v.z);
+      }
+      var rgb = fixed || hexRGB(col((tri[0] + tri[3] + tri[6]) / 3, (tri[1] + tri[4] + tri[7]) / 3, (tri[2] + tri[5] + tri[8]) / 3));
+      for (k = 0; k < 9; k++) this.P.push(tri[k]);
+      for (k = 0; k < 3; k++) this.C.push(rgb[0], rgb[1], rgb[2], 1);
+    }
+    mesh.dispose();
+    return this;
+  };
+  Soup.prototype.box = function (w, h, d, col, p, r) { return this.add(MB.CreateBox('b', { width: w, height: h, depth: d }, scene), col, { p: p, r: r }); };
+  Soup.prototype.cyl = function (dt, db, h, n, col, p, r, s) { return this.add(MB.CreateCylinder('c', { diameterTop: dt, diameterBottom: db, height: h, tessellation: n }, scene), col, { p: p, r: r, s: s }); };
+  Soup.prototype.ball = function (rad, col, p, s) { return this.add(MB.CreateIcoSphere('i', { radius: rad, subdivisions: 1, flat: true }, scene), col, { p: p, s: s }); };
+  Soup.prototype.torus = function (d, th, n, col, p, r, s) { return this.add(MB.CreateTorus('t', { diameter: d, thickness: th, tessellation: n }, scene), col, { p: p, r: r, s: s }); };
+  Soup.prototype.gem = function (size, col, p, s) { return this.add(MB.CreatePolyhedron('g', { type: 1, size: size }, scene), col, { p: p, s: s }); };
+  Soup.prototype.mesh = function (name, mat) {
+    var m = new BABYLON.Mesh(name, scene), vd = new BABYLON.VertexData(), n = this.P.length / 3, ind = [];
+    for (var i = 0; i < n; i++) ind.push(i);
+    vd.positions = this.P; vd.colors = this.C; vd.indices = ind;
+    vd.normals = []; BABYLON.VertexData.ComputeNormals(this.P, ind, vd.normals);
+    vd.applyToMesh(m);
+    m.material = mat;
+    m.isPickable = false;
+    return m;
+  };
+
+  // ---- thin-instance sets: immediate mode, refilled every frame ----------
+  var _q = new BABYLON.Quaternion(), _m = new BABYLON.Matrix(), _s = new V3(), _t = new V3();
+  PC3.Inst = function (mesh, cap) {
+    this.mesh = mesh; this.cap = cap || 64; this.n = 0;
+    this.M = new Float32Array(this.cap * 16); this.K = new Float32Array(this.cap * 4);
+    mesh.thinInstanceSetBuffer('matrix', this.M, 16, false);
+    mesh.thinInstanceSetBuffer('color', this.K, 4, false);
+    mesh.thinInstanceCount = 0;
+    mesh.alwaysSelectAsActiveMesh = true;
+    mesh.isVisible = false;
+    PC3.Inst.all.push(this);
+  };
+  PC3.Inst.all = [];
+  PC3.Inst.prototype.begin = function () { this.n = 0; };
+  // x, y, z in units; yaw / pitch / roll in radians; s = uniform scale or
+  // [sx, sy, sz]; col = [r, g, b] multiplier (null = white)
+  PC3.Inst.prototype.add = function (x, y, z, yaw, pitch, roll, s, col) {
+    if (this.n >= this.cap) this._grow();
+    BABYLON.Quaternion.RotationYawPitchRollToRef(yaw || 0, pitch || 0, roll || 0, _q);
+    if (typeof s === 'number') _s.set(s, s, s); else _s.set(s[0], s[1], s[2]);
+    _t.set(x, y, z);
+    BABYLON.Matrix.ComposeToRef(_s, _q, _t, _m);
+    _m.copyToArray(this.M, this.n * 16);
+    var o = this.n * 4;
+    this.K[o] = col ? col[0] : 1; this.K[o + 1] = col ? col[1] : 1; this.K[o + 2] = col ? col[2] : 1; this.K[o + 3] = 1;
+    this.n++;
+  };
+  PC3.Inst.prototype._grow = function () {
+    var cap = this.cap * 2, M = new Float32Array(cap * 16), K = new Float32Array(cap * 4);
+    M.set(this.M); K.set(this.K);
+    this.M = M; this.K = K; this.cap = cap;
+    this.mesh.thinInstanceSetBuffer('matrix', this.M, 16, false);
+    this.mesh.thinInstanceSetBuffer('color', this.K, 4, false);
+  };
+  PC3.Inst.prototype.end = function () {
+    this.mesh.thinInstanceCount = this.n;
+    this.mesh.isVisible = this.n > 0;
+    if (this.n) { this.mesh.thinInstanceBufferUpdated('matrix'); this.mesh.thinInstanceBufferUpdated('color'); }
+  };
+  // the per-frame sets (props are static and refilled only when the street changes)
+  PC3.Inst.beginFrame = function () { PC3.Inst.all.forEach(function (s) { if (!s.static) s.begin(); }); };
+  PC3.Inst.endFrame = function () { PC3.Inst.all.forEach(function (s) { if (!s.static) s.end(); }); };
+
+  // ---- materials ---------------------------------------------------------
+  function mats(sc) {
+    var lit = new BABYLON.StandardMaterial('lowpoly', sc);
+    lit.specularColor = new BABYLON.Color3(0, 0, 0);
+    lit.emissiveColor = new BABYLON.Color3(0.16, 0.14, 0.2);       // night lift
+    var glow = new BABYLON.StandardMaterial('glow', sc);
+    glow.disableLighting = true; glow.emissiveColor = new BABYLON.Color3(1, 1, 1);
+    var gem = new BABYLON.StandardMaterial('gemMat', sc);
+    gem.specularColor = new BABYLON.Color3(0.6, 0.6, 0.6);
+    gem.emissiveColor = new BABYLON.Color3(0.5, 0.5, 0.5);
+    return { lit: lit, glow: glow, gem: gem };
+  }
+
+  // ---- shared face bits ----------------------------------------------------
+  function eyes(S, x, y, z, sz, brow) {
+    for (var sd = -1; sd <= 1; sd += 2) {
+      S.box(sz, sz * 1.15, 0.05, '#f7f4ef', [sd * x, y, z]);
+      S.box(sz * 0.5, sz * 0.6, 0.05, '#191627', [sd * x + sd * sz * 0.08, y - sz * 0.1, z + 0.02]);
+      if (brow) S.box(sz * 1.25, sz * 0.28, 0.06, '#191627', [sd * x, y + sz * 0.72, z + 0.02], [0, 0, -sd * brow]);
+    }
+  }
+  function leg(col, shoe, w, h) {
+    var S = new Soup();
+    S.box(w, h, w, col, [0, -h / 2, 0]);
+    S.box(w * 1.3, w * 0.6, w * 1.8, shoe, [0, -h + w * 0.2, w * 0.3]);
+    return S;
+  }
+  function hash(i, s) { return PC.hash01(i, s, 4242); }
+
+  // ---- the snacks --------------------------------------------------------
+  // each: body soup, leg soup, hips [[x, y, z]...], arms (optional), h
+  var BUILD = {
+    fry: function () {
+      var S = new Soup();
+      S.cyl(0.92, 0.7, 0.68, 4, '#d7352f', [0, 0.56, 0], [0, Math.PI / 4, 0]);
+      S.box(0.5, 0.07, 0.03, '#f2c33c', [0, 0.82, 0.31]);
+      for (var i = 0; i < 10; i++) {
+        var fx = (hash(i, 1) - 0.5) * 0.5, fz = (hash(i, 2) - 0.5) * 0.26;
+        S.box(0.09, 0.5 + hash(i, 3) * 0.16, 0.09, i % 3 ? '#f2c33c' : '#ffd866', [fx, 0.98, fz], [(hash(i, 4) - 0.5) * 0.5, 0, (hash(i, 5) - 0.5) * 0.6]);
+      }
+      eyes(S, 0.13, 0.62, 0.27, 0.13, 0.35);
+      S.box(0.22, 0.05, 0.04, '#191627', [0, 0.43, 0.27]);
+      return { body: S, leg: leg('#7a1d1d', '#f2e6d8', 0.11, 0.24), hips: [[-0.14, 0.24, 0], [0.14, 0.24, 0]], h: 1.3 };
+    },
+    popcorn: function () {
+      var S = new Soup();
+      S.cyl(0.86, 0.64, 0.7, 8, function (x, y, z) {
+        var a = Math.atan2(x, z) + Math.PI, k = Math.floor(a / (Math.PI / 4));
+        return k % 2 ? '#d7352f' : '#f2e6d8';
+      }, [0, 0.57, 0]);
+      for (var i = 0; i < 9; i++) {
+        var a = i / 9 * Math.PI * 2, rr = i === 8 ? 0 : 0.26;
+        S.ball(0.14 + hash(i, 7) * 0.05, ['#fff4cf', '#ffe9a8', '#f7d98b'][i % 3], [Math.cos(a) * rr, 0.98 + hash(i, 8) * 0.1 + (i === 8 ? 0.12 : 0), Math.sin(a) * rr]);
+      }
+      eyes(S, 0.12, 0.66, 0.37, 0.12, 0.25);
+      S.box(0.18, 0.06, 0.04, '#191627', [0.02, 0.48, 0.36], [0, 0, 0.2]);
+      return { body: S, leg: leg('#5a1414', '#f2e6d8', 0.1, 0.24), hips: [[-0.13, 0.24, 0], [0.13, 0.24, 0]], h: 1.25 };
+    },
+    hotdog: function () {
+      var S = new Soup();
+      for (var sd = -1; sd <= 1; sd += 2) S.cyl(0.34, 0.34, 0.86, 6, '#e0a458', [sd * 0.2, 0.7, -0.02], null, [1, 1, 1.25]);
+      S.cyl(0.32, 0.32, 0.86, 6, '#c4452f', [0, 0.72, 0.04]);
+      S.ball(0.165, '#c4452f', [0, 1.15, 0.04]); S.ball(0.165, '#c4452f', [0, 0.29, 0.04]);
+      for (var m = 0; m < 4; m++) S.box(0.16, 0.05, 0.03, '#f2c33c', [0, 0.52 + m * 0.11, 0.2], [0, 0, m % 2 ? 0.6 : -0.6]);
+      eyes(S, 0.07, 0.98, 0.19, 0.09, 0.3);
+      return { body: S, leg: leg('#8f2626', '#191627', 0.1, 0.24), hips: [[-0.12, 0.25, 0], [0.12, 0.25, 0]], h: 1.3 };
+    },
+    toast: function () {
+      var S = new Soup();
+      S.box(0.86, 0.6, 0.56, '#c9ccd8', [0, 0.54, 0]);
+      S.box(0.88, 0.08, 0.58, '#6d6a8e', [0, 0.27, 0]);
+      S.box(0.08, 0.06, 0.2, '#191627', [0.47, 0.6, 0]);
+      for (var sl = -1; sl <= 1; sl += 2) {
+        S.box(0.6, 0.03, 0.1, '#191627', [0, 0.845, sl * 0.12]);
+        S.box(0.5, 0.42, 0.07, '#9a5b25', [0, 0.98, sl * 0.12]);
+        S.box(0.42, 0.34, 0.08, '#e8b56a', [0, 1.0, sl * 0.12]);
+      }
+      eyes(S, 0.17, 0.62, 0.29, 0.13, 0.4);
+      S.box(0.3, 0.06, 0.03, '#191627', [0, 0.42, 0.29]);
+      return { body: S, leg: leg('#3a3550', '#191627', 0.11, 0.24), hips: [[-0.22, 0.24, 0], [0.22, 0.24, 0]], h: 1.45 };
+    },
+    pretzel: function () {
+      var S = new Soup(), brown = function (x, y, z) { return (Math.floor((x + y) * 6) % 2) ? '#b5651d' : '#a35a18'; };
+      S.torus(0.78, 0.26, 8, brown, [-0.27, 1.38, 0], [Math.PI / 2, 0, 0.3]);
+      S.torus(0.78, 0.26, 8, brown, [0.27, 1.38, 0], [Math.PI / 2, 0, -0.3]);
+      S.torus(1.0, 0.28, 8, brown, [0, 0.95, 0], [Math.PI / 2, 0, 0], [1, 1, 0.8]);
+      for (var i = 0; i < 10; i++) S.box(0.07, 0.07, 0.07, '#f7f4ef', [(hash(i, 11) - 0.5) * 1.1, 0.8 + hash(i, 12) * 0.9, 0.15]);
+      eyes(S, 0.12, 1.28, 0.16, 0.12, 0.45);
+      S.box(0.26, 0.06, 0.04, '#191627', [0, 1.08, 0.16]);
+      return { body: S, leg: leg('#8a4a14', '#191627', 0.2, 0.36), hips: [[-0.26, 0.42, 0], [0.26, 0.42, 0]], h: 2.0 };
+    },
+    frank: function () {
+      // BIG FRANK, built at hotdog scale and drawn ~3.3x
+      var S = new Soup();
+      for (var sd = -1; sd <= 1; sd += 2) S.cyl(0.38, 0.38, 0.9, 6, '#e0a458', [sd * 0.23, 0.72, -0.03], null, [1, 1, 1.3]);
+      S.cyl(0.36, 0.36, 0.92, 6, '#c4452f', [0, 0.75, 0.05]);
+      S.ball(0.185, '#c4452f', [0, 1.21, 0.05]); S.ball(0.185, '#c4452f', [0, 0.29, 0.05]);
+      for (var m = 0; m < 5; m++) S.box(0.18, 0.05, 0.03, '#f2c33c', [0, 0.95 + (m % 2) * 0.05, 0.23], [0, 0, m % 2 ? 0.6 : -0.6]);
+      eyes(S, 0.08, 1.06, 0.22, 0.1, 0.5);
+      S.box(0.26, 0.11, 0.03, '#191627', [0, 0.8, 0.22]);
+      for (var tt = 0; tt < 5; tt++) S.box(0.04, 0.05, 0.03, '#f7f4ef', [-0.1 + tt * 0.05, 0.83, 0.235]);
+      return { body: S, leg: leg('#8f2626', '#191627', 0.12, 0.26), hips: [[-0.13, 0.27, 0], [0.13, 0.27, 0]],
+        arm: leg('#c4452f', '#c4452f', 0.1, 0.36), shoulders: [[-0.42, 0.95, 0.02], [0.42, 0.95, 0.02]], h: 1.33 };
+    },
+  };
+
+  // ---- pickups, shots, props ------------------------------------------------
+  var SIMPLE = {
+    gem0: function (S) { S.gem(0.13, '#35d0ff', [0, 0, 0], [1, 1.5, 1]); },
+    gem1: function (S) { S.gem(0.16, '#a8e04a', [0, 0, 0], [1, 1.5, 1]); },
+    gem2: function (S) { S.gem(0.2, '#f2c33c', [0, 0, 0], [1, 1.5, 1]); },
+    coin: function (S) { S.cyl(0.4, 0.4, 0.08, 10, '#f2c33c', [0, 0, 0], [Math.PI / 2, 0, 0]); S.box(0.06, 0.18, 0.1, '#c9a032', [0, 0, 0]); },
+    chest: function (S) {
+      S.box(0.9, 0.5, 0.6, '#7a4a28', [0, 0.25, 0]); S.box(0.92, 0.22, 0.62, '#5c3519', [0, 0.6, 0]);
+      S.box(0.94, 0.06, 0.64, '#f2c33c', [0, 0.5, 0]); S.box(0.12, 0.16, 0.05, '#f2c33c', [0, 0.45, 0.31]);
+      for (var sd = -1; sd <= 1; sd += 2) S.box(0.06, 0.74, 0.64, '#c9a032', [sd * 0.38, 0.37, 0]);
+    },
+    crate: function (S) {
+      S.box(0.8, 0.8, 0.8, '#9a6b3d', [0, 0.4, 0]);
+      for (var i = -1; i <= 1; i += 2) { S.box(0.84, 0.1, 0.84, '#6e4a28', [0, 0.4 + i * 0.3, 0]); S.box(0.1, 0.84, 0.84, '#6e4a28', [i * 0.3, 0.4, 0]); }
+    },
+    medkit: function (S) { S.box(0.6, 0.4, 0.45, '#f7f4ef', [0, 0.2, 0]); S.box(0.36, 0.1, 0.47, '#d7352f', [0, 0.25, 0]); S.box(0.1, 0.32, 0.47, '#d7352f', [0, 0.2, 0]); },
+    vacuum: function (S) {
+      S.box(0.5, 0.14, 0.14, '#d7352f', [0, 0.1, 0]); for (var sd = -1; sd <= 1; sd += 2) { S.box(0.14, 0.4, 0.14, '#d7352f', [sd * 0.18, 0.3, 0]); S.box(0.15, 0.12, 0.15, '#cfd4e8', [sd * 0.18, 0.54, 0]); }
+    },
+    bomb: function (S) { S.ball(0.3, '#2c2840', [0, 0.3, 0]); S.cyl(0.1, 0.1, 0.12, 6, '#6d6a8e', [0, 0.62, 0]); S.box(0.04, 0.16, 0.04, '#c9a032', [0.04, 0.74, 0], [0, 0, -0.4]); },
+    freeze: function (S) { S.gem(0.2, '#8fd8ff', [0, 0.3, 0], [1, 1.6, 1]); S.gem(0.13, '#cff2ff', [0.2, 0.18, 0.05], [1, 1.6, 1]); S.gem(0.13, '#35d0ff', [-0.18, 0.16, -0.05], [1, 1.6, 1]); },
+    coinbag: function (S) { S.ball(0.32, '#b08a4e', [0, 0.3, 0], [1, 0.9, 1]); S.cyl(0.2, 0.3, 0.14, 6, '#8a6a38', [0, 0.6, 0]); S.cyl(0.18, 0.18, 0.04, 8, '#f2c33c', [0, 0.32, 0.3], [Math.PI / 2, 0, 0]); },
+    bolt: function (S) { S.ball(0.16, '#35d0ff', [0, 0, 0]); S.ball(0.09, '#e8fbff', [0, 0, 0.06]); },
+    pellet: function (S) { S.ball(0.11, '#f2c33c', [0, 0, 0]); },
+    shell: function (S) { S.ball(0.2, '#b02a2a', [0, 0, 0]); S.box(0.06, 0.06, 0.06, '#ff8f8f', [0.08, 0.1, 0.12]); },
+    spark: function (S) { S.box(0.1, 0.1, 0.1, '#ffffff', [0, 0, 0]); },
+    salt: function (S) { S.box(0.07, 0.07, 0.07, '#f7f4ef', [0, 0, 0]); },
+    whisk: function (S) {
+      S.cyl(0.07, 0.07, 0.36, 6, '#8f2626', [0, -0.2, 0]);
+      for (var k = 0; k < 3; k++) S.torus(0.34, 0.03, 8, '#cfd4e8', [0, 0.14, 0], [0, k * Math.PI / 3, 0], [1, 1.6, 1]);
+    },
+    // ---- street props (built where the painter says they stand) ----
+    lamp: function (S) {
+      S.box(0.3, 0.08, 0.3, '#191627', [0, 0.04, 0]);
+      S.cyl(0.1, 0.13, 3.0, 6, '#2c2840', [0, 1.5, 0]);
+      S.box(0.7, 0.08, 0.08, '#2c2840', [0.3, 2.98, 0]);
+      S.box(0.36, 0.16, 0.28, '#191627', [0.58, 2.92, 0]);
+    },
+    lampBulb: function (S) { S.box(0.28, 0.06, 0.2, '#ffe28a', [0.58, 2.83, 0]); },
+    hydrant: function (S) {
+      S.cyl(0.3, 0.32, 0.5, 6, '#b03030', [0, 0.25, 0]); S.cyl(0.24, 0.3, 0.14, 6, '#8f2626', [0, 0.56, 0]);
+      S.box(0.5, 0.12, 0.12, '#8f2626', [0, 0.34, 0]); S.box(0.4, 0.05, 0.4, '#191627', [0, 0.02, 0]);
+    },
+    bin: function (S) {
+      S.cyl(0.46, 0.4, 0.66, 8, '#3f3b58', [0, 0.33, 0]); S.cyl(0.52, 0.5, 0.08, 8, '#2c2840', [0, 0.69, 0]);
+      S.cyl(0.47, 0.47, 0.05, 8, '#55516f', [0, 0.45, 0]);
+    },
+    bench: function (S) {
+      S.box(1.3, 0.08, 0.4, '#6e5866', [0, 0.42, 0]); S.box(1.3, 0.34, 0.07, '#5c4854', [0, 0.66, -0.18]);
+      for (var sd = -1; sd <= 1; sd += 2) S.box(0.08, 0.42, 0.36, '#191627', [sd * 0.55, 0.21, 0]);
+    },
+    planter: function (S) {
+      S.box(0.9, 0.36, 0.5, '#3a3550', [0, 0.18, 0]);
+      S.ball(0.24, '#3f6b3d', [-0.22, 0.48, 0]); S.ball(0.3, '#57895a', [0.06, 0.55, 0]); S.ball(0.2, '#3f6b3d', [0.3, 0.46, 0.05]);
+    },
+    tree: function (S) {
+      S.cyl(0.18, 0.26, 1.1, 5, '#5c4033', [0, 0.55, 0]);
+      S.ball(0.75, '#3f6b3d', [0, 1.55, 0], [1, 0.9, 1]); S.ball(0.5, '#57895a', [0.15, 2.1, 0.05]);
+    },
+    fountain: function (S) {
+      S.cyl(1.8, 1.9, 0.3, 10, '#5a5678', [0, 0.15, 0]);
+      S.torus(1.7, 0.16, 10, '#6d6a8e', [0, 0.32, 0]);
+      S.cyl(0.25, 0.32, 0.9, 6, '#6d6a8e', [0, 0.6, 0]); S.cyl(0.7, 0.3, 0.16, 8, '#5a5678', [0, 1.05, 0]);
+    },
+    water: function (S) { S.cyl(1.56, 1.56, 0.06, 10, '#3d6485', [0, 0.3, 0]); S.cyl(0.6, 0.6, 0.04, 8, '#8fb8d8', [0, 1.13, 0]); },
+    tower: function (S) {
+      for (var i = 0; i < 4; i++) S.box(0.08, 0.7, 0.08, '#191627', [(i % 2 ? 1 : -1) * 0.3, 0.35, (i < 2 ? 1 : -1) * 0.3]);
+      S.cyl(0.9, 0.9, 0.9, 8, '#5c4a40', [0, 1.15, 0]); S.cyl(0.92, 0.92, 0.08, 8, '#3c2f28', [0, 0.9, 0]);
+      S.cyl(0.05, 1.0, 0.45, 8, '#2c2430', [0, 1.82, 0]);
+    },
+    ac: function (S) { S.box(0.55, 0.36, 0.42, '#6d6a8e', [0, 0.18, 0]); S.cyl(0.3, 0.3, 0.04, 8, '#191627', [0, 0.37, 0]); S.box(0.57, 0.05, 0.44, '#8b879f', [0, 0.36, 0]); },
+  };
+  var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1 };
+  var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1 };
+  var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1 };
+
+  PC3.Models = function (sc) {
+    scene = sc;
+    var M = mats(sc);
+    this.mats = M;
+    this.snack = {};
+    for (var k in BUILD) {
+      var d = BUILD[k]();
+      var m = { h: d.h, hips: d.hips, shoulders: d.shoulders || null,
+        body: new PC3.Inst(d.body.mesh('m_' + k, M.lit), k === 'frank' ? 4 : 128),
+        leg: new PC3.Inst(d.leg.mesh('m_' + k + '_leg', M.lit), k === 'frank' ? 8 : 256),
+        arm: d.arm ? new PC3.Inst(d.arm.mesh('m_' + k + '_arm', M.lit), 8) : null };
+      this.snack[k] = m;
+    }
+    this.set = {};
+    for (var s in SIMPLE) {
+      var S = new Soup();
+      SIMPLE[s](S);
+      var inst = new PC3.Inst(S.mesh('m_' + s, GLOWY[s] ? M.glow : GEMMY[s] ? M.gem : M.lit), STATIC[s] ? 256 : 64);
+      if (STATIC[s]) inst.static = true;
+      this.set[s] = inst;
+    }
+  };
+
+  // draw a snack: world px (x, y), altitude (units), facing yaw, scale,
+  // walk phase, tint, squash (0..1 for the pop when it goes down)
+  var U = 32;
+  PC3.Models.prototype.snackDraw = function (key, x, y, alt, yaw, sc, ph, moving, col, squash) {
+    var m = this.snack[key];
+    if (!m) return;
+    var X = x / U, Z = -y / U, sw = Math.sin(ph) * 0.65 * moving, bob = Math.abs(Math.sin(ph)) * 0.05 * m.h * moving;
+    var roll = Math.sin(ph) * 0.1 * moving, sq = squash || 0;
+    var sy = sc * (1 - sq * 0.75), sxz = sc * (1 + sq * 0.5);
+    m.body.add(X, alt + bob * sc, Z, yaw, 0, roll, [sxz, sy, sxz], col);
+    if (sq > 0.3) return;
+    var c = Math.cos(yaw), s = Math.sin(yaw);
+    for (var i = 0; i < m.hips.length; i++) {
+      var hp = m.hips[i], hx = hp[0] * sc, hz = hp[2] * sc;
+      m.leg.add(X + hx * c + hz * s, alt + hp[1] * sc + bob * sc * 0.4, Z - hx * s + hz * c, yaw, i ? sw : -sw, 0, sc, col);
+    }
+    if (m.arm) {
+      for (var j = 0; j < m.shoulders.length; j++) {
+        var sp = m.shoulders[j], ax = sp[0] * sc, az = sp[2] * sc;
+        m.arm.add(X + ax * c + az * s, alt + sp[1] * sc + bob * sc, Z - ax * s + az * c, yaw, j ? -sw * 0.8 : sw * 0.8, (j ? -1 : 1) * 0.35, sc, col);
+      }
+    }
+  };
+  PC3.Models.prototype.draw = function (key, X, Y, Z, yaw, pitch, roll, s, col) {
+    this.set[key].add(X, Y, Z, yaw, pitch, roll, s, col);
+  };
+  // the world-px angle (y down) -> yaw for a +Z-facing model
+  PC3.yawOf = function (ang) { return Math.atan2(Math.cos(ang), -Math.sin(ang)); };
+})();

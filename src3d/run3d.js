@@ -9,16 +9,17 @@ window.PC3 = window.PC3 || {};
 (function () {
   var U = 32, S = PC.SNACK;
   var ROSTER = ['fry', 'popcorn', 'hotdog', 'toast', 'pretzel'];
-  // 3D reads smaller than 2D top-down, so snacks are drawn about hero
-  // size (h = units tall, r = collision px). Speeds / HP / damage stay
+  // 3D reads smaller than 2D top-down, so snacks are built about hero
+  // size (models3d.js; h = units tall, r = collision px). Speeds / HP / damage stay
   // the 2D table's (systems/spawn.js PC.ENEMY_DEFS).
-  var LOOK = { fry: { h: 1.25, r: 13 }, popcorn: { h: 1.2, r: 13 }, hotdog: { h: 1.15, r: 16 },
+  var LOOK = { fry: { h: 1.3, r: 13 }, popcorn: { h: 1.25, r: 13 }, hotdog: { h: 1.3, r: 16 },
                toast: { h: 1.45, r: 16 }, pretzel: { h: 2.0, r: 24 } };
   var HERO_H = 1.9, HERO_R = 13;
   var JUMP_V = 7.6, GRAV = 22, DODGE_ALT = 0.62;   // a hop clears snacks
   var PICK_3D = 1.3;     // 3D pickup reach vs 2D (third-person depth is hard to judge)
   var SPAWN_R0 = 440, SPAWN_R1 = 580, FAR_R = 1400;
   var FRANK = { hp: 3000, spd: 100, contact: 20, name: 'BIG FRANK' };   // systems/boss.js PC.BOSS_D1
+  var FRANK_SC = 3.3;    // the low-poly Frank is built hotdog-sized; he stands ~4.4 units
 
   // ---- the five 3D weapons (2D numbers: systems/weapons.js, arsenal2.js)
   // L2-L5 mirror each 2D applyLevel; L6-L8 are tuning.js WEAPON_LEVELS.
@@ -49,7 +50,7 @@ window.PC3 = window.PC3 || {};
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
   PC3.Run = function (gfx, hud) {
-    this.gfx = gfx; this.hud = hud;
+    this.gfx = gfx; this.hud = hud; this.models = gfx.models;
     this.stage = S.stageById('street');
     this.mods = this.stage.mods || { enemyHp: 1, gold: 1, xp: 1 };
     this.t = 0; this.state = 'play'; this.level = 1; this.xp = 0; this.xpNext = S.xpToNext(1);
@@ -57,13 +58,13 @@ window.PC3 = window.PC3 || {};
     this.px = 256; this.py = 256; this.alt = 0; this.vy = 0; this.face = -Math.PI / 2; this.moveAmt = 0;
     this.iframes = 0; this.hurtFlash = 0; this.shake = 0;
     this.enemies = []; this.shots = []; this.gems = []; this.chests = []; this.crates = []; this.puddles = []; this.rings = [];
-    this.pool = {}; this.shotPool = []; this.gemPool = [];
+    this.lobs = []; this.sparks = []; this.corpses = [];
     this.weapons = []; this.passives = {}; this.passiveOrder = [];
     this._id = 1; this._acc = 0; this._ev = 0; this._crateT = 0; this._regen = 0;
     this.boss = null; this.cleared = false; this.overtime = false; this.otT = 0; this._otGold = 0; this.freezeT = 0;
     this._setupStats();
     this.hp = this.maxHp;
-    this.hero = gfx.bill('danny', HERO_H);
+    this.hero = gfx.heroBill(HERO_H);
     this.addWeapon('resizer');
   };
 
@@ -258,23 +259,14 @@ window.PC3 = window.PC3 || {};
     return null;
   };
   PC3.Run.prototype.addEnemy = function (def, x, y) {
-    var pool = this.pool[def.key] || (this.pool[def.key] = []);
-    var b = pool.pop();
-    if (!b) b = this.gfx.bill(def.key, def.h);
-    b.sp.isVisible = true;
     var k = def.scaleK || 1;
-    this.gfx.size(b, def.h * k);
     var e = { id: this._id++, key: def.key, x: x, y: y, r: def.r * k, hp: def.hp, maxHp: def.hp, spd: def.spd,
-      dmg: def.dmg, xp: def.xp, kb: def.kb, elite: !!def.elite, b: b, kx: 0, ky: 0, flash: 0, slowT: 0, ang: 0 };
-    b.sp.color.set(1, 1, 1, 1);
-    if (e.elite) b.sp.color.set(1, 0.86, 0.42, 1);
+      dmg: def.dmg, xp: def.xp, kb: def.kb, elite: !!def.elite, sc: k * (def.elite ? 1 : 1), hU: def.h * k,
+      kx: 0, ky: 0, flash: 0, slowT: 0, ang: 0, ph: Math.random() * 6 };
     this.enemies.push(e);
     return e;
   };
   PC3.Run.prototype.removeEnemy = function (i) {
-    var e = this.enemies[i];
-    e.b.sp.isVisible = false;
-    (this.pool[e.key] || (this.pool[e.key] = [])).push(e.b);
     this.enemies[i] = this.enemies[this.enemies.length - 1];
     this.enemies.pop();
   };
@@ -282,7 +274,7 @@ window.PC3 = window.PC3 || {};
     if (e.dead) return;
     e.hp -= dmg; e.flash = 0.09;
     if (nx || ny) { var kb = 70 * (e.kb === undefined ? 1 : e.kb); e.kx += nx * kb; e.ky += ny * kb; }
-    this.hud.num(e.x, e.y, e.b.h + 0.2, dmg, e.boss ? '#ff6b6b' : '#f7f4ef');
+    this.hud.num(e.x, e.y, e.hU + 0.2, dmg, e.boss ? '#ff6b6b' : '#f7f4ef');
     if (e.hp <= 0) this.kill(e);
   };
   PC3.Run.prototype.kill = function (e) {
@@ -294,7 +286,9 @@ window.PC3 = window.PC3 || {};
       this.dropGem(e.x, e.y, e.xp * S.GEM_VALUE * (this.mods.xp || 1));
       if (Math.random() < S.COIN_ODDS) this.dropCoin(e.x + 8, e.y + 6, 1);
     }
-    this.spark(e.x, e.y, 0.8, 4);
+    // a squashy POP: the model flattens out over a blink
+    this.corpses.push({ key: e.key, x: e.x, y: e.y, yaw: PC3.yawOf(e.ang), sc: e.sc, t: 0, elite: e.elite });
+    this.spark(e.x, e.y, 0.6 * e.sc, 4);
     if (PC.audio) PC.audio.pop();
   };
 
@@ -398,17 +392,15 @@ window.PC3 = window.PC3 || {};
   };
 
   // ---- shots ------------------------------------------------------------
-  PC3.Run.prototype.shoot = function (cell, x, y, ang, speed, life, dmg, pierce, sizeU) {
-    var sp = this.shotPool.pop() || this.gfx.fxSprite(cell, sizeU);
-    sp.cellIndex = cell; sp.width = sp.height = sizeU; sp.isVisible = true;
-    this.shots.push({ sp: sp, x: x, y: y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
-      life: life, dmg: dmg, pierce: pierce, hits: {}, alt: 0.95 });
+  PC3.Run.prototype.shoot = function (kind, x, y, ang, speed, life, dmg, pierce) {
+    this.shots.push({ kind: kind, x: x, y: y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+      life: life, dmg: dmg, pierce: pierce, hits: {}, alt: 0.95, spin: Math.random() * 6 });
   };
   PC3.Run.prototype.updateShots = function (dt) {
     var self = this;
     for (var i = this.shots.length - 1; i >= 0; i--) {
       var s = this.shots[i];
-      s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+      s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; s.spin += dt * 12;
       var dead = s.life <= 0 || PC3.heightAt(s.x, s.y) > s.alt;
       if (!dead) {
         this.near(s.x, s.y, 30, function (e) {
@@ -422,12 +414,7 @@ window.PC3 = window.PC3 || {};
         });
         dead = s.dead;
       }
-      if (dead) {
-        s.sp.isVisible = false; this.shotPool.push(s.sp);
-        this.shots[i] = this.shots[this.shots.length - 1]; this.shots.pop();
-        continue;
-      }
-      s.sp.position.set(s.x / U, s.alt, -s.y / U);
+      if (dead) { this.shots[i] = this.shots[this.shots.length - 1]; this.shots.pop(); }
     }
   };
 
@@ -445,7 +432,7 @@ window.PC3 = window.PC3 || {};
         var amount = w.amount + (st.extraProj || 0);
         for (var n = 0; n < amount; n++) {
           var a = base + (n - (amount - 1) / 2) * 0.12;
-          this.shoot(PC3.FX.bolt, this.px, this.py, a, w.speed * st.projMult, w.range / w.speed + 0.15, w.dmg * dmgK, w.pierce, 0.55);
+          this.shoot('bolt', this.px, this.py, a, w.speed * st.projMult, w.range / w.speed + 0.15, w.dmg * dmgK, w.pierce);
         }
         w.cdT = w.cd * st.cdMult;
       } else if (w.key === 'blaster') {
@@ -453,8 +440,7 @@ window.PC3 = window.PC3 || {};
         var bb = tb ? Math.atan2(tb.y - this.py, tb.x - this.px) : this.face;
         var pel = w.pellets + (st.extraProj || 0), arc = 40 * Math.PI / 180;
         for (var p = 0; p < pel; p++) {
-          this.shoot(PC3.FX.pellet, this.px, this.py, bb + (p / Math.max(1, pel - 1) - 0.5) * arc,
-            420 * st.projMult, 0.35, w.dmg * dmgK, 0, 0.4);
+          this.shoot('pellet', this.px, this.py, bb + (p / Math.max(1, pel - 1) - 0.5) * arc, 420 * st.projMult, 0.35, w.dmg * dmgK, 0);
         }
         w.cdT = w.cd * st.cdMult;
       } else if (w.key === 'salt') {
@@ -465,13 +451,17 @@ window.PC3 = window.PC3 || {};
           self.hit(e, sd, dx / d, dy / d);
         });
         this.ring(px, py, R, 0.3, 'ring');
+        for (var g = 0; g < 14; g++) {                  // a puff of salt grains
+          var ga = g / 14 * Math.PI * 2;
+          this.sparks.push({ kind: 'salt', X: px / U, Y: 0.9, Z: -py / U, vx: Math.cos(ga) * R / U * 3.2, vy: rnd(1, 3), vz: -Math.sin(ga) * R / U * 3.2, t: 0.3 });
+        }
         w.cdT = w.cd * st.cdMult;
       } else if (w.key === 'ketchup') {
         for (var sh = 0; sh < w.shells; sh++) {
           var tk = this.randomTarget(320);
           var tx = tk ? tk.x : this.px + Math.cos(this.face) * 160 + rnd(-60, 60);
           var ty = tk ? tk.y : this.py + Math.sin(this.face) * 160 + rnd(-60, 60);
-          this.lob(w, tx, ty, dmgK);
+          this.lobs.push({ x0: this.px, y0: this.py, x1: tx, y1: ty, t: 0, T: 0.6, w: w, dmgK: dmgK, X: 0, Y: 0, Z: 0 });
         }
         w.cdT = w.cd * st.cdMult;
       }
@@ -489,15 +479,10 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.whisk = function (w, dt, dmgK) {
     var self = this, R = w.radius * this.stats.areaMult * 1.15, dmg = w.dmg * dmgK;
     w.ang += w.degS * Math.PI / 180 * dt;
-    w.sps = w.sps || [];
-    while (w.sps.length < w.count) w.sps.push(this.gfx.fxSprite(PC3.FX.whisk, 0.75));
-    for (var i = 0; i < w.sps.length; i++) {
-      var sp = w.sps[i];
-      if (i >= w.count) { sp.isVisible = false; continue; }
+    w.pos = [];
+    for (var i = 0; i < w.count; i++) {
       var a = w.ang + i * Math.PI * 2 / w.count, x = this.px + Math.cos(a) * R, y = this.py + Math.sin(a) * R;
-      sp.isVisible = true;
-      sp.position.set(x / U, this.alt + 0.8, -y / U);
-      sp.angle = -a;
+      w.pos.push({ x: x, y: y, a: a });
       this.near(x, y, 24, function (e) {
         var dx = e.x - x, dy = e.y - y, rr = e.r + 12;
         if (dx * dx + dy * dy > rr * rr) return;
@@ -509,20 +494,13 @@ window.PC3 = window.PC3 || {};
     }
     if (this.t - (w._gc || 0) > 5) { w._gc = this.t; w.hitCd = {}; }
   };
-  PC3.Run.prototype.lob = function (w, tx, ty, dmgK) {
-    var sp = this.shotPool.pop() || this.gfx.fxSprite(PC3.FX.shell, 0.6);
-    sp.cellIndex = PC3.FX.shell; sp.width = sp.height = 0.6; sp.isVisible = true;
-    this.lobs = this.lobs || [];
-    this.lobs.push({ sp: sp, x0: this.px, y0: this.py, x1: tx, y1: ty, t: 0, T: 0.6, w: w, dmgK: dmgK });
-  };
   PC3.Run.prototype.updateLobs = function (dt) {
-    if (!this.lobs) return;
     var self = this;
     for (var i = this.lobs.length - 1; i >= 0; i--) {
       var L = this.lobs[i];
       L.t += dt;
       var k = Math.min(1, L.t / L.T), x = L.x0 + (L.x1 - L.x0) * k, y = L.y0 + (L.y1 - L.y0) * k;
-      L.sp.position.set(x / U, 0.6 + Math.sin(k * Math.PI) * 3.2, -y / U);
+      L.X = x / U; L.Y = 0.6 + Math.sin(k * Math.PI) * 3.2; L.Z = -y / U;
       if (k < 1) continue;
       var w = L.w, R = w.burstR * this.stats.areaMult * 1.15, dmg = w.dmg * L.dmgK;
       this.near(x, y, R, function (e) {
@@ -530,13 +508,12 @@ window.PC3 = window.PC3 || {};
         if (d > R + e.r) return;
         self.hit(e, dmg, dx / d * 0.8, dy / d * 0.8);
       });
-      this.spark(x, y, 0.6, 5);
+      this.spark(x, y, 0.4, 6, 'shell');
       this.shake = Math.max(this.shake, 0.08);
       var pd = this.gfx.decal('puddle');
       this.gfx.placeDecal(pd, x, y, R * 1.05, 0.75);
       this.puddles.push({ d: pd, x: x, y: y, r: R, t: w.puddleLife * (this.stats.durMult || 1), dmg: w.puddleDmg * L.dmgK, tick: 0 });
       if (PC.audio && PC.audio.splat) PC.audio.splat();
-      L.sp.isVisible = false; this.shotPool.push(L.sp);
       this.lobs[i] = this.lobs[this.lobs.length - 1]; this.lobs.pop();
     }
     for (var p = this.puddles.length - 1; p >= 0; p--) {
@@ -548,13 +525,14 @@ window.PC3 = window.PC3 || {};
           var dx = e.x - P.x, dy = e.y - P.y;
           if (dx * dx + dy * dy > (P.r + e.r) * (P.r + e.r)) return;
           e.slowT = Math.max(e.slowT, 0.6);
-          if (!e.boss) self.hit(e, P.dmg, 0, 0); else self.hit(e, P.dmg, 0, 0);
+          self.hit(e, P.dmg, 0, 0);
         });
       }
       P.d.mat.alpha = Math.min(0.75, P.t * 1.5);
       if (P.t <= 0) { this.gfx.freeDecal(P.d); this.puddles[p] = this.puddles[this.puddles.length - 1]; this.puddles.pop(); }
     }
   };
+
   // a ring pulse decal that grows out to R over T
   PC3.Run.prototype.ring = function (x, y, R, T, kind) {
     var d = this.gfx.decal(kind || 'ring');
@@ -581,48 +559,40 @@ window.PC3 = window.PC3 || {};
     this.ring(x, y, R, 0.45, 'ring');
   };
 
-  // ---- sparks --------------------------------------------------------
-  PC3.Run.prototype.spark = function (x, y, alt, n) {
-    this.sparks = this.sparks || [];
+  // ---- sparks ---------------------------------------------------------
+  PC3.Run.prototype.spark = function (x, y, alt, n, kind) {
     for (var i = 0; i < n; i++) {
-      var sp = this.shotPool.pop() || this.gfx.fxSprite(PC3.FX.spark, 0.3);
-      sp.cellIndex = PC3.FX.spark; sp.width = sp.height = 0.3; sp.isVisible = true;
       var a = Math.random() * Math.PI * 2;
-      this.sparks.push({ sp: sp, x: x / U, y: alt, z: -y / U, vx: Math.cos(a) * 3, vy: rnd(2, 5), vz: Math.sin(a) * 3, t: 0.35 });
+      this.sparks.push({ kind: kind || 'spark', X: x / U, Y: alt, Z: -y / U, vx: Math.cos(a) * 3, vy: rnd(2, 5), vz: Math.sin(a) * 3, t: 0.35 });
     }
   };
   PC3.Run.prototype.updateSparks = function (dt) {
-    if (!this.sparks) return;
     for (var i = this.sparks.length - 1; i >= 0; i--) {
       var s = this.sparks[i];
       s.t -= dt; s.vy -= 14 * dt;
-      s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt;
-      s.sp.position.set(s.x, Math.max(0.05, s.y), s.z);
-      if (s.t <= 0) { s.sp.isVisible = false; this.shotPool.push(s.sp); this.sparks[i] = this.sparks[this.sparks.length - 1]; this.sparks.pop(); }
+      s.X += s.vx * dt; s.Y = Math.max(0.05, s.Y + s.vy * dt); s.Z += s.vz * dt;
+      if (s.t <= 0) { this.sparks[i] = this.sparks[this.sparks.length - 1]; this.sparks.pop(); }
+    }
+    for (var c = this.corpses.length - 1; c >= 0; c--) {
+      this.corpses[c].t += dt;
+      if (this.corpses[c].t > 0.22) { this.corpses[c] = this.corpses[this.corpses.length - 1]; this.corpses.pop(); }
     }
   };
 
   // ---- pickups: gems, coins, chests, crates ---------------------------
+  function gemTier(v) { return v < 5 ? 0 : v < 20 ? 1 : 2; }
   PC3.Run.prototype.dropGem = function (x, y, v) {
     if (this.gems.length >= 420) {           // merge into the oldest gem (VS rule)
-      var g0 = this.gems[0]; g0.v += v; g0.sp.cellIndex = g0.v < 5 ? 0 : g0.v < 20 ? 1 : 2; return;
+      for (var i = 0; i < this.gems.length; i++) if (this.gems[i].kind === 'gem') { this.gems[i].v += v; return; }
     }
-    var sp = this.gemPool.pop() || this.gfx.pickSprite(0, 0.55);
-    sp.cellIndex = v < 5 ? 0 : v < 20 ? 1 : 2; sp.width = sp.height = 0.55; sp.isVisible = true;
-    this.gems.push({ x: x, y: y, v: v, sp: sp, fly: false, kind: 'gem', bob: Math.random() * 6 });
+    this.gems.push({ x: x, y: y, v: v, fly: false, kind: 'gem', bob: Math.random() * 6 });
   };
   PC3.Run.prototype.dropCoin = function (x, y, v) {
-    var sp = this.gemPool.pop() || this.gfx.pickSprite(3, 0.5);
-    sp.cellIndex = 3; sp.width = sp.height = 0.5; sp.isVisible = true;
-    this.gems.push({ x: x, y: y, v: v, sp: sp, fly: false, kind: 'coin', bob: Math.random() * 6 });
+    this.gems.push({ x: x, y: y, v: v, fly: false, kind: 'coin', bob: Math.random() * 6 });
   };
   PC3.Run.prototype.dropItem = function (x, y, kind) {
-    var cell = { medkit: 5, vacuum: 6, bomb: 7, coinbag: 4, freeze: 6 }[kind];
-    if (cell === undefined) { this.dropCoin(x, y, kind === 'penny' ? 5 : 1); return; }
-    var sp = this.gemPool.pop() || this.gfx.pickSprite(cell, 0.7);
-    sp.cellIndex = cell; sp.width = sp.height = kind === 'coinbag' ? 0.8 : 0.7; sp.isVisible = true;
-    if (kind === 'freeze') sp.color.set(0.6, 0.85, 1, 1); else sp.color.set(1, 1, 1, 1);
-    this.gems.push({ x: x, y: y, v: 0, sp: sp, fly: false, kind: kind, bob: 0 });
+    if (kind === 'coin' || kind === 'penny') { this.dropCoin(x, y, kind === 'penny' ? 5 : 1); return; }
+    this.gems.push({ x: x, y: y, v: 0, fly: false, kind: kind, bob: 0 });
   };
   PC3.Run.prototype.updateGems = function (dt) {
     var R = PC.PLAYER.PICKUP_R * (this.stats.pickupMult || 1) * PICK_3D, R2 = R * R;
@@ -633,12 +603,12 @@ window.PC3 = window.PC3 || {};
       if (g.fly) {
         var d = Math.sqrt(d2) || 1, sp = Math.max(260, 900 - d);
         g.x += dx / d * sp * dt; g.y += dy / d * sp * dt;
-        if (d < 18) { this.collect(g); g.sp.isVisible = false; g.sp.color.set(1, 1, 1, 1); this.gemPool.push(g.sp); this.gems[i] = this.gems[this.gems.length - 1]; this.gems.pop(); continue; }
+        if (d < 18) { this.collect(g); this.gems[i] = this.gems[this.gems.length - 1]; this.gems.pop(); continue; }
       }
-      g.bob += dt * 4;
-      g.sp.position.set(g.x / U, 0.35 + Math.sin(g.bob) * 0.08, -g.y / U);
+      g.bob += dt * 3;
     }
   };
+
   PC3.Run.prototype.collect = function (g) {
     var self = this;
     if (g.kind === 'gem') { if (PC.audio) PC.audio.gem(); this.addXp(g.v); }
@@ -650,19 +620,17 @@ window.PC3 = window.PC3 || {};
     else if (g.kind === 'freeze') { this.freezeT = 5 * (this.stats.durMult || 1); this.hud.toast('FREEZE!', '#35d0ff'); }
   };
   PC3.Run.prototype.dropChest = function (x, y, kind) {
-    var sp = this.gfx.pickSprite(4, kind === 'boss' ? 1.6 : 1.1);
-    if (kind === 'boss') sp.color.set(1, 0.85, 0.4, 1);
-    this.chests.push({ x: x, y: y, kind: kind, sp: sp });
+    this.chests.push({ x: x, y: y, kind: kind });
     this.hud.toast(kind === 'boss' ? 'A GOLDEN CHEST!' : 'A CHEST DROPPED!', '#f2c33c');
   };
   PC3.Run.prototype.updateChests = function (dt) {
     for (var i = this.chests.length - 1; i >= 0; i--) {
       var c = this.chests[i], dx = this.px - c.x, dy = this.py - c.y;
-      c.sp.position.set(c.x / U, c.sp.height * 0.5 + Math.abs(Math.sin(this.t * 3)) * 0.15, -c.y / U);
-      if (dx * dx + dy * dy < 34 * 34) { this.openChest(c.kind); c.sp.dispose(); this.chests.splice(i, 1); }
+      if (dx * dx + dy * dy < 34 * 34) { this.openChest(c.kind); this.spark(c.x, c.y, 0.8, 10, 'spark'); this.chests.splice(i, 1); }
     }
     this.hud.pointers(this);
   };
+
   PC3.Run.prototype.openChest = function (kind) {
     var T = S.CHEST[kind] || S.CHEST.normal, luck = 1 + (this.stats.luck || 0), r = Math.random();
     var n = r < T.five * luck ? 5 : r < (T.five + T.three) * luck ? 3 : 1;
@@ -689,24 +657,22 @@ window.PC3 = window.PC3 || {};
         var a = Math.random() * Math.PI * 2, rr = rnd(260, 420);
         var x = this.px + Math.cos(a) * rr, y = this.py + Math.sin(a) * rr;
         if (!this.validSpot(x, y, 18)) continue;
-        var sp = this.gfx.pickSprite(8, 1.0);
-        sp.position.set(x / U, 0.5, -y / U);
-        this.crates.push({ x: x, y: y, sp: sp });
+        this.crates.push({ x: x, y: y, yaw: Math.random() * 6 });
         break;
       }
     }
     for (var i = this.crates.length - 1; i >= 0; i--) {
       var c = this.crates[i], dx = this.px - c.x, dy = this.py - c.y;
-      if (dx * dx + dy * dy > 900 * 900) { c.sp.dispose(); this.crates.splice(i, 1); continue; }
+      if (dx * dx + dy * dy > 900 * 900) { this.crates.splice(i, 1); continue; }
       if (dx * dx + dy * dy < 30 * 30) {
         var tot = 0, k;
         S.CRATE_TABLE.forEach(function (o) { tot += o.w; });
         var rr2 = Math.random() * tot, kind = 'coin';
         for (k = 0; k < S.CRATE_TABLE.length; k++) { rr2 -= S.CRATE_TABLE[k].w; if (rr2 <= 0) { kind = S.CRATE_TABLE[k].kind; break; } }
-        this.spark(c.x, c.y, 0.5, 6);
+        this.spark(c.x, c.y, 0.5, 8, 'spark');
         if (PC.audio && PC.audio.clank) PC.audio.clank();
         this.dropItem(c.x - dx * 0.8, c.y - dy * 0.8, kind);
-        c.sp.dispose(); this.crates.splice(i, 1);
+        this.crates.splice(i, 1);
       }
     }
   };
@@ -716,9 +682,9 @@ window.PC3 = window.PC3 || {};
     var lv = Math.max(S.BOSS_HP_MIN_LEVEL, this.level), hp = Math.round(FRANK.hp * S.BOSS_HP_PER_LEVEL * lv);
     var a = Math.random() * Math.PI * 2, x = this.px + Math.cos(a) * 520, y = this.py + Math.sin(a) * 520;
     var p = PC.resolveCircle(x, y, 40);
-    var b = this.gfx.bill('frank', supersized ? 5.6 * S.OVERTIME.SCALE : 4.4);
+    var sc = FRANK_SC * (supersized ? S.OVERTIME.SCALE : 1);
     var boss = { id: this._id++, boss: true, key: 'frank', x: p.x, y: p.y, r: supersized ? 64 : 44, hp: hp, maxHp: hp,
-      spd: FRANK.spd, dmg: FRANK.contact, b: b, kx: 0, ky: 0, kb: 0, flash: 0, slowT: 0, ang: 0,
+      spd: FRANK.spd, dmg: FRANK.contact, sc: sc, hU: 1.33 * sc, kx: 0, ky: 0, kb: 0, flash: 0, slowT: 0, ang: 0, ph: 0,
       st: 'chase', stT: 3, nextMove: 0, name: supersized ? 'SUPERSIZED ' + FRANK.name : FRANK.name, alt: 0, vy: 0, super: !!supersized };
     this.boss = boss;
     if (PC.audio) { if (PC.audio.roar) PC.audio.roar(); PC.audio.startMusic('boss'); }
@@ -728,7 +694,7 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.updateBoss = function (dt) {
     var B = this.boss;
     if (!B || B.dead) return;
-    var dx = this.px - B.x, dy = this.py - B.y, d = Math.sqrt(dx * dx + dy * dy) || 1, sp = B.spd;
+    var dx = this.px - B.x, dy = this.py - B.y, d = Math.sqrt(dx * dx + dy * dy) || 1, sp = B.spd, mv = 1;
     B.stT -= dt;
     if (B.super) {
       // OVERTIME: relentless, a little faster every few seconds
@@ -746,13 +712,13 @@ window.PC3 = window.PC3 || {};
         if (PC.audio && PC.audio.telegraph) PC.audio.telegraph();
       }
     } else if (B.st === 'windup') {
-      B.flash = 0.05;
+      B.flash = 0.05; mv = 0;
       if (B.stT <= 0) { B.st = 'charge'; B.stT = 0.85; }
     } else if (B.st === 'charge') {
-      B.x += B.cx * 420 * dt; B.y += B.cy * 420 * dt;
+      B.x += B.cx * 420 * dt; B.y += B.cy * 420 * dt; mv = 1.6;
       if (B.stT <= 0) { B.st = 'chase'; B.stT = rnd(4.5, 6.5); }
     } else if (B.st === 'hop') {
-      B.vy -= GRAV * dt; B.alt = Math.max(0, B.alt + B.vy * dt);
+      B.vy -= GRAV * dt; B.alt = Math.max(0, B.alt + B.vy * dt); mv = 0.3;
       if (B.alt <= 0 && B.vy < 0) {
         // the stomp: a shock ring rolls out - be in the air when it passes
         B.alt = 0; B.st = 'chase'; B.stT = rnd(4.5, 6.5);
@@ -762,12 +728,13 @@ window.PC3 = window.PC3 || {};
       }
     }
     if (B.slowT > 0) B.slowT -= dt;
+    if (B.flash > 0) B.flash -= dt;
+    B.ph += dt * 6 * mv;
+    B.mv = mv;
     var p = PC.resolveCircle(B.x, B.y, B.r * 0.7);
     B.x = p.x; B.y = p.y;
-    B.ang = Math.atan2(dy, dx);
-    if (B.flash > 0) { B.flash -= dt; B.b.sp.color.set(1, 0.55, 0.55, 1); } else B.b.sp.color.set(B.super ? 0.85 : 1, B.super ? 0.7 : 1, B.super ? 1 : 1, 1);
-    this.gfx.place(B.b, B.x, B.y, B.alt, B.ang, B.st === 'windup' ? 0 : 1, dt, B.st === 'charge' ? 16 : 7);
-    this.gfx.addShadow(B.x, B.y, B.r / U * 1.4);
+    if (B.st !== 'charge') B.ang = Math.atan2(dy, dx);
+    else B.ang = Math.atan2(B.cy, B.cx);
     // contact
     if (d < B.r + HERO_R && this.alt < DODGE_ALT * 1.6) {
       if (B.super && this.iframes <= 0 && this.state === 'play') {
@@ -789,8 +756,8 @@ window.PC3 = window.PC3 || {};
     this.kills++;
     this.dropChest(B.x, B.y, 'boss');
     for (var i = 0; i < 12; i++) this.dropGem(B.x + rnd(-60, 60), B.y + rnd(-60, 60), 20);
-    this.spark(B.x, B.y, 2, 14);
-    B.b.sp.isVisible = false; B.b.sp.dispose();
+    this.spark(B.x, B.y, 2, 16, 'spark');
+    this.corpses.push({ key: 'frank', x: B.x, y: B.y, yaw: PC3.yawOf(B.ang), sc: B.sc, t: 0 });
     if (this.shock) { this.gfx.freeDecal(this.shock.d); this.shock = null; }
     this.boss = null;
     this.hud.boss(null);
@@ -806,7 +773,7 @@ window.PC3 = window.PC3 || {};
       this._celebrate -= dt;
       if (this._celebrate <= 0) {
         this.overtime = true;
-        if (this.boss && !this.boss.dead) { this.boss.b.sp.dispose(); this.boss = null; }
+        if (this.boss && !this.boss.dead) { if (this.shock) { this.gfx.freeDecal(this.shock.d); this.shock = null; } this.boss = null; }
         this.spawnBoss(true);
       }
       return;
@@ -873,7 +840,8 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.update = function (dt) {
     var I = PC3.input, st = this.stats;
     var mv = PC3.readMove();
-    if (this.state === 'play') {
+    var live = this.state === 'play';
+    if (live) {
       this.t += dt;
       // move, relative to the camera
       var F = PC3.camFwd, Rt = PC3.camRight;
@@ -895,7 +863,6 @@ window.PC3 = window.PC3 || {};
       }
       if (this.iframes > 0) this.iframes -= dt;
       if (this.freezeT > 0) this.freezeT -= dt;
-      // regen (+ the 2D game's per-second ticking)
       this._regen += dt;
       if (this._regen >= 1) { this._regen -= 1; if (st.regen) this.hp = Math.min(this.maxHp, this.hp + st.regen); }
       this.director(dt);
@@ -903,39 +870,97 @@ window.PC3 = window.PC3 || {};
       if (this._flowT <= 0) { this._flowT = 0.2; this.buildFlow(); }
       this.buildHash();
       this.updateEnemies(dt);
+      this.updateBoss(dt);
       this.updateWeapons(dt);
       this.updateShots(dt);
       this.updateLobs(dt);
       this.updateGems(dt);
       this.updateChests(dt);
       this.updateCrates(dt);
-    } else {
-      I.jump = false;
-      this.gfx.beginShadows();
-      for (var q = 0; q < this.enemies.length; q++) { var eq = this.enemies[q]; this.gfx.addShadow(eq.x, eq.y, eq.r / U * 1.3); }
-      if (this.boss) this.gfx.addShadow(this.boss.x, this.boss.y, this.boss.r / U * 1.4);
-    }
-    this.updateRings(dt);
-    this.updateSparks(dt);
-    // hero billboard + shadow
+      this.updateRings(dt);
+      this.updateSparks(dt);
+    } else I.jump = false;
     if (this.hurtFlash > 0) this.hurtFlash -= dt;
-    var blink = this.iframes > 0 && Math.floor(this.t * 20) % 2 === 0;
-    this.hero.sp.color.set(1, this.hurtFlash > 0 ? 0.5 : 1, this.hurtFlash > 0 ? 0.5 : 1, blink ? 0.55 : 1);
-    this.gfx.place(this.hero, this.px, this.py, this.alt, this.moveAmt > 0.05 ? this.face : null, this.moveAmt, dt, 10);
-    if (this.moveAmt <= 0.05) this.hero.row = PC3.dirRow(this.face), this.hero.sp.cellIndex = this.hero.row * this.hero.cols;
-    this.gfx.addShadow(this.px, this.py, 0.42 * Math.max(0.5, 1 - this.alt * 0.25));
-    this.gfx.endShadows();
-    // camera (+ a little shake)
     if (this.shake > 0) this.shake -= dt;
+    this.draw(live ? dt : 0);
     var sh = this.shake > 0 ? this.shake * 0.5 : 0;
     PC3.updateCamera(dt, this.px / U + (Math.random() - 0.5) * sh, this.alt * 0.35, -this.py / U + (Math.random() - 0.5) * sh,
-      this.state === 'play' ? mv : null, PC3.heightAt);
+      live ? mv : null, PC3.heightAt);
     this.hud.frame(this, dt);
   };
 
+  // ---- drawing: every model, every frame (immediate mode) ---------------
+  var WHITE = null, FLASH = [2.2, 2.2, 2.2], GOLD = [1.3, 1.05, 0.45], ICE = [0.6, 0.9, 1.5], HURT = [1.8, 0.7, 0.7];
+  var SUPER = [0.85, 0.65, 1.2], GOLDCHEST = [1.4, 1.15, 0.5];
+  var ITEM_MODEL = { medkit: 'medkit', vacuum: 'vacuum', bomb: 'bomb', freeze: 'freeze', coinbag: 'coinbag' };
+  PC3.Run.prototype.draw = function (dt) {
+    var M = this.models, G = this.gfx, i, frozen = this.freezeT > 0, t = this.t;
+    PC3.Inst.beginFrame();
+    G.beginShadows();
+    // snacks
+    for (i = 0; i < this.enemies.length; i++) {
+      var e = this.enemies[i];
+      if (e.dead) continue;
+      var col = e.flash > 0 ? FLASH : frozen ? ICE : e.elite ? GOLD : WHITE;
+      M.snackDraw(e.key, e.x, e.y, 0, PC3.yawOf(e.ang), e.sc, e.ph, frozen ? 0 : 1, col, 0);
+      G.addShadow(e.x, e.y, e.r / U * 1.3);
+    }
+    for (i = 0; i < this.corpses.length; i++) {
+      var c = this.corpses[i];
+      M.snackDraw(c.key, c.x, c.y, 0, c.yaw, c.sc, 0, 0, FLASH, Math.min(1, c.t / 0.22));
+    }
+    var B = this.boss;
+    if (B && !B.dead) {
+      M.snackDraw('frank', B.x, B.y, B.alt, PC3.yawOf(B.ang), B.sc, B.ph, B.mv === undefined ? 1 : Math.min(1, B.mv),
+        B.flash > 0 ? HURT : B.super ? SUPER : WHITE, 0);
+      G.addShadow(B.x, B.y, B.r / U * 1.4);
+    }
+    // shots
+    for (i = 0; i < this.shots.length; i++) {
+      var s = this.shots[i];
+      M.draw(s.kind, s.x / U, s.alt, -s.y / U, s.spin, s.spin * 0.7, 0, 1, null);
+    }
+    for (i = 0; i < this.lobs.length; i++) M.draw('shell', this.lobs[i].X, this.lobs[i].Y, this.lobs[i].Z, t * 8, t * 5, 0, 1, null);
+    for (i = 0; i < this.weapons.length; i++) {
+      var w = this.weapons[i];
+      if (w.key !== 'whisk' || !w.pos) continue;
+      for (var k = 0; k < w.pos.length; k++) {
+        var wp = w.pos[k];
+        M.draw('whisk', wp.x / U, this.alt + 0.85, -wp.y / U, -wp.a, 0.5, w.ang * 3, 1.3, null);
+      }
+    }
+    for (i = 0; i < this.sparks.length; i++) {
+      var sp = this.sparks[i], sk = Math.max(0.2, sp.t / 0.35);
+      M.draw(sp.kind === 'salt' ? 'salt' : sp.kind === 'shell' ? 'shell' : 'spark', sp.X, sp.Y, sp.Z, sp.t * 20, sp.t * 13, 0, sp.kind === 'shell' ? sk * 0.6 : sk, null);
+    }
+    // pickups
+    for (i = 0; i < this.gems.length; i++) {
+      var g = this.gems[i], gy = 0.42 + Math.sin(g.bob) * 0.08, X = g.x / U, Z = -g.y / U;
+      if (g.kind === 'gem') M.draw('gem' + gemTier(g.v), X, gy, Z, t * 2 + g.bob, 0, 0, 1, null);
+      else if (g.kind === 'coin') M.draw('coin', X, gy, Z, t * 4 + g.bob, 0, 0, 1, null);
+      else { M.draw(ITEM_MODEL[g.kind] || 'coinbag', X, 0.05 + Math.abs(Math.sin(t * 3)) * 0.12, Z, t * 1.5, 0, 0, 1, null); G.addShadow(g.x, g.y, 0.35); }
+    }
+    for (i = 0; i < this.chests.length; i++) {
+      var ch = this.chests[i], big = ch.kind === 'boss';
+      M.draw('chest', ch.x / U, Math.abs(Math.sin(t * 3)) * 0.15, -ch.y / U, t * 0.8, 0, 0, big ? 1.5 : 1, big ? GOLDCHEST : null);
+      G.addShadow(ch.x, ch.y, big ? 0.8 : 0.55);
+    }
+    for (i = 0; i < this.crates.length; i++) {
+      M.draw('crate', this.crates[i].x / U, 0, -this.crates[i].y / U, this.crates[i].yaw, 0, 0, 1, null);
+      G.addShadow(this.crates[i].x, this.crates[i].y, 0.55);
+    }
+    // Danny: the one 2D sprite
+    var blink = this.iframes > 0 && Math.floor(t * 20) % 2 === 0;
+    this.hero.sp.color.set(1, this.hurtFlash > 0 ? 0.5 : 1, this.hurtFlash > 0 ? 0.5 : 1, blink ? 0.55 : 1);
+    this.gfx.place(this.hero, this.px, this.py, this.alt, this.moveAmt > 0.05 ? this.face : null, this.moveAmt, dt, 10);
+    if (this.moveAmt <= 0.05) { this.hero.row = PC3.dirRow(this.face); this.hero.sp.cellIndex = this.hero.row * this.hero.cols; }
+    G.addShadow(this.px, this.py, 0.42 * Math.max(0.5, 1 - this.alt * 0.25));
+    G.endShadows();
+    PC3.Inst.endFrame();
+  };
+
   PC3.Run.prototype.updateEnemies = function (dt) {
-    var px = this.px, py = this.py, frozen = this.freezeT > 0, self = this;
-    this.gfx.beginShadows();
+    var px = this.px, py = this.py, frozen = this.freezeT > 0;
     for (var i = this.enemies.length - 1; i >= 0; i--) {
       var e = this.enemies[i];
       if (e.dead) { this.removeEnemy(i); continue; }
@@ -949,6 +974,7 @@ window.PC3 = window.PC3 || {};
       }
       var spd = frozen ? 0 : e.spd * (e.slowT > 0 ? 0.5 : 1);
       if (e.slowT > 0) e.slowT -= dt;
+      if (e.flash > 0) e.flash -= dt;
       // straight at you unless a building is in the way (checked a few
       // times a second per snack, staggered), then follow the flow field
       e.lt = (e.lt || Math.random() * 0.3) - dt;
@@ -971,13 +997,7 @@ window.PC3 = window.PC3 || {};
       // contact (a hop over them dodges it)
       if (d < e.r + HERO_R && this.alt < DODGE_ALT) this.hurt(e.dmg);
       e.ang = Math.atan2(uy, ux);
-      if (e.flash > 0) { e.flash -= dt; e.b.sp.color.set(1, 0.5, 0.5, 1); }
-      else if (frozen) e.b.sp.color.set(0.6, 0.85, 1, 1);
-      else if (e.elite) e.b.sp.color.set(1, 0.86, 0.42, 1);
-      else e.b.sp.color.set(1, 1, 1, 1);
-      this.gfx.place(e.b, e.x, e.y, 0, e.ang, frozen ? 0 : 1, dt, e.spd / 9);
-      this.gfx.addShadow(e.x, e.y, e.r / U * 1.3);
+      if (!frozen) e.ph += dt * e.spd / 9;
     }
-    this.updateBoss(dt);
   };
 })();
