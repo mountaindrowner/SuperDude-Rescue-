@@ -23,6 +23,11 @@ window.PC3 = window.PC3 || {};
   });
   window.addEventListener('keyup', function (e) { I.keys[e.code] = false; });
   window.addEventListener('blur', function () { I.keys = {}; I.joy = null; I.cam = null; });
+  // a phone shows its HOP button from the first frame, not the first drag
+  try { I.touch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && !window.matchMedia('(pointer: fine)').matches); } catch (e) {}
+  document.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch' || e.pointerType === 'pen') I.touch = true;
+  }, true);
 
   PC3.bindPointer = function (el) {
     el.addEventListener('pointerdown', function (e) {

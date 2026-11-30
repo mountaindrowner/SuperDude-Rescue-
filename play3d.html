@@ -93,6 +93,25 @@
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
 <script>window.PC_BUILD = '0.82.0';</script>
 <script>
+// the same self-healing cache check as index.html: a stale page reloads once
+(function () {
+  try {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.build || j.build === window.PC_BUILD) return;
+        var k = 'pc.reload3d.' + j.build;
+        if (sessionStorage.getItem(k)) return;
+        sessionStorage.setItem(k, '1');
+        var qs = location.search.replace(/[?&]b=[^&]*/g, '');
+        qs = qs ? qs + '&b=' + j.build : '?b=' + j.build;
+        location.replace(location.pathname + qs);
+      })
+      .catch(function () {});
+  } catch (e) {}
+})();
+</script>
+<script>
 (function () {
   var files = [
     'vendor/babylon.js',

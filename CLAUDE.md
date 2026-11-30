@@ -19,7 +19,7 @@
 
 - Commit and push after every change (`git push -u origin claude/portion-control-standalone`);
   the environment is ephemeral and only pushes survive.
-- Bump `PC_BUILD` in `index.html` and `version.json` together on every ship.
+- Bump `PC_BUILD` in `index.html`, `play3d.html` and `version.json` together on every ship.
 - Keep `HANDOVER.md` updated. Never open a PR unless asked.
 - ES5, plain script tags, `window.PC` namespace, no bundler.
 - `PC.RELEASE = true` (src/config.js): dev mode is `?dev=1` only, and every
@@ -45,6 +45,15 @@
   `node tests/snack_acceptance.js` before every ship (must be 78/78).
 - Story: `node tools/story_bot.js` plays the whole campaign from the title
   (~2.5 min); a clean run ends with all 8 stages cleared and ERRORS none.
+
+## Main Street 3D (the 2.5D preview, v0.82.0)
+
+- `play3d.html` + `src3d/` (Babylon.js in `vendor/babylon.js`). It reuses the
+  2D street painter, collision, ENEMY_DEFS and every Snack Attack knob in
+  `src/snack/tuning.js`; gold goes to the Snack Attack wallet.
+- Art: `assets/art3d/` 8-direction atlases (see HANDOVER v0.82.0).
+- Test with WebGL ON (`--use-angle=swiftshader`); `?dev=1` gives
+  `PC3.devWarp(sec)` and the `PC3.botStick` hook.
 
 ## Build the itch upload
 

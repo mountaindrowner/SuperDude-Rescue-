@@ -157,16 +157,24 @@ PC.TitleScene.prototype.create = function () {
   this.tweens.add({ targets: start, alpha: 0.45, duration: 620, yoyo: true, repeat: -1 });
   // v0.80.0: SNACK ATTACK replaces Rush Mode - the survivors mode, with
   // its own heroes, stages, shop and save (scenes/snack.js)
-  button(H * 0.565 + 38, 'SNACK ATTACK', '#ff9ecb', 0xff9ecb, function () {
+  button(H * 0.565 + 34, 'SNACK ATTACK', '#ff9ecb', 0xff9ecb, function () {
     if (PC.STORY) PC.STORY.pendingMission = null;
     self.scene.start('PC_SnackHub');
   });
-  button(H * 0.565 + 76, 'UPGRADES', '#f2c33c', 0xf2c33c, function () {
+  // v0.82.0: MAIN STREET 3D (Mark: "make the first stage... the 2.5D
+  // Megabonk look") - a separate page, play3d.html (Babylon.js). Its gold
+  // goes into the Snack Attack wallet.
+  button(H * 0.565 + 68, 'MAIN STREET 3D', '#35d0ff', 0x35d0ff, function () {
+    try { if (PC.SnackProfile) PC.SnackProfile.save(); } catch (e) {}
+    if (PC.audio) PC.audio.stopMusic();
+    window.location.href = 'play3d.html';
+  });
+  button(H * 0.565 + 102, 'UPGRADES', '#f2c33c', 0xf2c33c, function () {
     self.scene.start('PC_Upgrade', { next: 'PC_Title' });
   });
   // v0.80.1: settings came back as their own panel (they were stranded on
   // the retired Rush hero select)
-  button(H * 0.565 + 114, 'OPTIONS', '#cfd4e8', 0xcfd4e8, function () {
+  button(H * 0.565 + 136, 'OPTIONS', '#cfd4e8', 0xcfd4e8, function () {
     PC.OptionsPanel.open(self);
   });
 
@@ -180,7 +188,7 @@ PC.TitleScene.prototype.create = function () {
     this.menu.add(sfxT);
   }
 
-  var goldT = this.add.text(W / 2, H * 0.565 + 146, '$ ' + PC.meta.gold(), {
+  var goldT = this.add.text(W / 2, H * 0.565 + 164, '$ ' + PC.meta.gold(), {
     fontFamily: 'monospace', fontSize: '11px', color: '#f2c33c', fontStyle: 'bold',
   }).setOrigin(0.5);
   this.menu.add(goldT);

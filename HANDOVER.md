@@ -12,6 +12,52 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-11-30 - v0.82.0: MAIN STREET 3D - the first 2.5D stage (preview).**
+  Mark: "make the first stage... the Megabonk vibe, arcade mode, collect more
+  and more... our sprites on a 3D world... a full 360 angle design... I like
+  that Megabonk is relatively low quality art." New page `play3d.html` (title
+  button MAIN STREET 3D, between SNACK ATTACK and UPGRADES), Babylon.js 7.54.3
+  vendored at `vendor/babylon.js` (only OUR code is ES5). Code in `src3d/`:
+  * `engine3d.js` boot (renders ~540 px tall, CSS-scaled with crisp pixels =
+    the low-fi look, cheap on phones), input (WASD / left-thumb stick, drag or
+    Q/E turns, SPACE / HOP button), the chase camera (rises over a building
+    before it ever pulls in, so it never ends up inside a wall), `dirRow`.
+  * `city3d.js` the SAME endless street the 2D game paints: `PC.paintChunkD1`
+    into 25 streamed chunk textures, `PC.defaultChunkSolids` extruded into
+    blocks (floors by archetype; roofs show the painted rooftops; walls from
+    a code-drawn window atlas). Collision = the 2D `PC.resolveCircle`.
+  * `gfx3d.js` 8-direction billboards (row = heading vs camera), one
+    thin-instanced blob-shadow mesh, a code-drawn shot atlas, ground decals.
+  * `run3d.js` the arcade run on SNACK ATTACK's book: tuning.js WAVES /
+    EVENTS (golden snacks with chests, rings, BIG FRANK at 7:30), xpToNext,
+    GEM_VALUE, wall growth, passives (`PC.SNACK.passive`), WEAPON_LEVELS 6-8,
+    hero growth, the PowerUps shop ranks, crates (CRATE_TABLE), the 15:00
+    clear into OVERTIME (supersized Frank, +5 gold / 5 s). Five weapons in 3D
+    with the 2D numbers: resizer, blaster, whisk, salt, ketchup. Gold goes to
+    the SNACK ATTACK wallet (`PC.SnackProfile.addGold`). Snacks use a BFS
+    flow field when a building blocks their line. 3D-only calls: snacks are
+    drawn about hero size; pickup reach x1.3; 65% of spawns come in where
+    the camera looks (same counts); a HOP clears snacks and Frank's stomp
+    ring (his moves: charge after a tell, hop + shock ring).
+  * `hud3d.js` HTML HUD: XP / clock / HP / gear / boss bar / toasts /
+    damage numbers / chest arrow, level-up cards (keys 1-4), pause, results.
+  * ART: `assets/art3d/` 8-direction walk atlases (rows S,SE,E,NE,N,NW,W,SW x
+    6 frames) + `manifest3d.js` + `pickups.png`. Danny = the library's
+    danny_v3_1 + a new 8-dir walk; fry, popcorn, toast, Frank = NEW PixelLab
+    v3 characters made FROM the shipped sprites (`pc3d_<key>` in the
+    library); hotdog + pretzel use their clean rotations and HOP in code (the
+    walk template turned them humanoid). Packer: scratch `pl/pack3d.py`
+    (union bbox crop, alpha threshold, nearest). ~60 generations spent.
+  * Dev: `play3d.html?dev=1` = fps readout, `PC3.devWarp(sec)`, and a bot
+    stick hook (`PC3.botStick`). Kiting bot: 4:28 at LV 25, 1,000+ KOs, ~48
+    fps headless at 3x sim speed with a big crowd.
+  * VERSION STAMP: `play3d.html` has its own `PC_BUILD` - bump it with
+    index.html + version.json (build_itch.sh refuses a mismatch; the zip now
+    carries play3d.html + src3d/).
+  * Next ideas: more weapons/passives in 3D, real 3D props (lamps, hydrants,
+    benches) instead of the painted ones, evolutions, the other heroes'
+    8-dir walks, a "behind you" danger cue, phone perf pass on real devices.
+
 - **2026-11-14 - v0.81.3: VS PARITY phase 7 - economy + overall retune. ALL 7
   PHASES DONE.** Measured with 6 more careers (bots buying like a kid):
   * After phases 2-6 (careers G/H): good stage ladder but a run-3 snowball

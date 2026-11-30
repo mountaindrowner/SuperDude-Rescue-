@@ -2,8 +2,8 @@
 # build_itch.sh - packs the itch.io HTML5 upload.
 #   dist/portion-control-<version>-itch.zip
 # index.html sits at the ZIP ROOT (itch requires it), and only what the
-# game actually loads goes in: index.html, version.json, src/, vendor/,
-# assets/, CREDITS.txt. Docs, concepts, tools and markdown stay out.
+# game actually loads goes in: index.html, play3d.html, version.json,
+# src/, src3d/, vendor/, assets/, CREDITS.txt. Docs, concepts, tools and markdown stay out.
 # Refuses to build if PC_BUILD and version.json disagree (the lockstep
 # pair - a mismatch makes the self-healing loader reload forever-ish).
 set -euo pipefail
@@ -16,13 +16,19 @@ if [ -z "$VER" ] || [ "$VER" != "$JV" ]; then
   echo "ERROR: index.html PC_BUILD ($VER) != version.json ($JV)" >&2
   exit 1
 fi
+# v0.82.0: play3d.html (MAIN STREET 3D) carries its own copy of the stamp
+V3=$(sed -n "s/.*PC_BUILD = '\([0-9.]*\)'.*/\1/p" play3d.html | head -1)
+if [ "$V3" != "$VER" ]; then
+  echo "ERROR: play3d.html PC_BUILD ($V3) != index.html ($VER)" >&2
+  exit 1
+fi
 
 OUT="$ROOT/dist/portion-control-$VER-itch.zip"
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 
-cp index.html version.json CREDITS.txt "$STAGE"/
-cp -r src vendor assets "$STAGE"/
+cp index.html play3d.html version.json CREDITS.txt "$STAGE"/
+cp -r src src3d vendor assets "$STAGE"/
 find "$STAGE" \( -name '.DS_Store' -o -name '*.md' -o -name 'Thumbs.db' \) -delete
 
 mkdir -p "$ROOT/dist"
