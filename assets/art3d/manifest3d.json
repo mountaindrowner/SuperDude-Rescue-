@@ -5,49 +5,5 @@
   "cw": 42,
   "file": "assets/art3d/danny.png",
   "rows": 8
- },
- "frank": {
-  "ch": 105,
-  "cols": 6,
-  "cw": 106,
-  "file": "assets/art3d/frank.png",
-  "rows": 8
- },
- "fry": {
-  "ch": 48,
-  "cols": 6,
-  "cw": 35,
-  "file": "assets/art3d/fry.png",
-  "rows": 8
- },
- "hotdog": {
-  "ch": 41,
-  "cols": 6,
-  "cw": 56,
-  "file": "assets/art3d/hotdog.png",
-  "hop": 1,
-  "rows": 8
- },
- "popcorn": {
-  "ch": 48,
-  "cols": 6,
-  "cw": 37,
-  "file": "assets/art3d/popcorn.png",
-  "rows": 8
- },
- "pretzel": {
-  "ch": 62,
-  "cols": 6,
-  "cw": 70,
-  "file": "assets/art3d/pretzel.png",
-  "hop": 1,
-  "rows": 8
- },
- "toast": {
-  "ch": 56,
-  "cols": 6,
-  "cw": 52,
-  "file": "assets/art3d/toast.png",
-  "rows": 8
  }
 }

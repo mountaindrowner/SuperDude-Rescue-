@@ -170,32 +170,38 @@ window.PC3 = window.PC3 || {};
     if (this.propsDirty && PC3.gfx) { this.propsDirty = false; this.buildProps(); }
   };
 
-  // the standing pixel props of every live chunk, refilled only when
+  // the low-poly street furniture of every live chunk, refilled only when
   // the set of chunks changes (they never move)
   PC3.City.prototype.buildProps = function () {
-    // the game's own pixel props (assets/art3d/props.png: lamp, hydrant,
-    // bench, bin; 48x64 cells, art bottom-aligned), standing as sprites;
-    // h = cell height in units so the ART comes out at a believable size
-    var P = PC3.gfx.props, k, i;
-    var CELL = { lamp: [0, 3.4], hydrant: [1, 1.7], bench: [2, 2.5], bin: [3, 1.8] };
-    P.begin();
+    var M = PC3.gfx.models, S = M.set, k, i;
+    var KEYS = ['lamp', 'lampBulb', 'hydrant', 'bin', 'bench', 'planter', 'tree', 'fountain', 'water', 'tower', 'ac'];
+    KEYS.forEach(function (n) { S[n].begin(); });
     for (k in this.live) {
       var L = this.live[k].props;
       if (!L) continue;
       for (i = 0; i < L.length; i++) {
-        var p = L[i], c = CELL[p.k];
-        if (!c || p._gone) continue;
-        P.add(p.x / U, c[1] / 2, -p.y / U, c[1] * 48 / 64, c[1], c[0], null, 0);
+        var p = L[i], X = p.x / U, Z = -p.y / U, spin = PC.hash01(p.x | 0, p.y | 0, 91) * Math.PI * 2;
+        if (p.k === 'lamp') {
+          // arm reaches over the street (toward the crossroads)
+          var C0 = Math.floor(p.x / C) * C + 256, C1 = Math.floor(p.y / C) * C + 256;
+          var yaw = Math.atan2(C1 - p.y, C0 - p.x);
+          S.lamp.add(X, 0, Z, yaw, 0, 0, 1); S.lampBulb.add(X, 0, Z, yaw, 0, 0, 1);
+        } else if (p.k === 'bench') S.bench.add(X, 0, Z, p.rot, 0, 0, 1);
+        else if ((p.k === 'tower' || p.k === 'ac') && p.b._gone) continue;
+        else if (p.k === 'tower' || p.k === 'ac') S[p.k].add(X, PC3.bldgFloors(p.b) * FH, Z, spin, 0, 0, 1);
+        else if (p.k === 'fountain') { S.fountain.add(X, 0, Z, 0, 0, 0, 1); S.water.add(X, 0, Z, 0, 0, 0, 1); }
+        else if (p._gone) continue;
+        else if (S[p.k]) S[p.k].add(X, 0, Z, spin, 0, 0, p.k === 'tree' ? 0.9 + PC.hash01(p.x | 0, p.y | 0, 92) * 0.35 : 1);
       }
     }
-    P.end();
+    KEYS.forEach(function (n) { S[n].end(); });
   };
 
   PC3.City.prototype._bake = function (s, cx, cy) {
     var g = s.tex.getContext();
     g.clearRect(0, 0, C, C);
-    PC.paintRecord = []; PC.paintRecordOnly = { lamp: 1, hydrant: 1, bin: 1, bench: 1 };
-    try { PC.paintChunkD1(null, g, cx, cy); } finally { s.props = PC.paintRecord; PC.paintRecord = null; PC.paintRecordOnly = null; }
+    PC.paintRecord = [];
+    try { PC.paintChunkD1(null, g, cx, cy); } finally { s.props = PC.paintRecord; PC.paintRecord = null; }
     s.tex.update(true);
     s.ground.position.set(cx * CU, 0, -cy * CU);
     s.ground.setEnabled(true);
@@ -283,6 +289,15 @@ window.PC3 = window.PC3 || {};
         dirty = true;
       }
       if (dirty) this._pushAlpha(s);
+      // park trees hide the same way (they are tall enough to bury him)
+      if (s.props) for (var j = 0; j < s.props.length; j++) {
+        var P = s.props[j];
+        if (P.k !== 'tree') continue;
+        var TX = P.x / U, TZ = -P.y / U;
+        var TB = P._box || (P._box = { x0: TX - 0.75, x1: TX + 0.75, z0: TZ - 0.75, z1: TZ + 0.75, h: 2.6 });
+        var tg = segBox(cx, cy, cz, hx, hy + 0.25, hz, TB, 0) || segBox(cx, cy, cz, hx, hy + hH, hz, TB, 0);
+        if (tg !== !!P._gone) { P._gone = tg; propFlip = true; }
+      }
     }
     if (propFlip) this.buildProps();
   };
