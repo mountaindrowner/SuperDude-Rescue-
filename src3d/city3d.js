@@ -70,13 +70,18 @@ window.PC3 = window.PC3 || {};
           g.fillStyle = '#c9a032'; g.fillRect(5, y0 + 9, 36, 20);
           g.fillStyle = '#e8c463'; g.fillRect(6, y0 + 10, 10, 3);
           g.fillStyle = 'rgba(25,22,39,0.5)'; g.fillRect(5, y0 + 21, 36, 8);
-          g.fillStyle = '#191627'; g.fillRect(48, y0 + 10, 12, 22);       // door
-          g.fillStyle = '#5a5678'; g.fillRect(56, y0 + 20, 2, 2);
           if (a === 0) {                                                  // striped awning
-            for (var s = 0; s < 64; s += 8) { g.fillStyle = (s / 8) % 2 ? '#8f2626' : '#cfd4e8'; g.fillRect(s, y0 + 3, 8, 5); }
+            for (var s = 0; s < 44; s += 8) { g.fillStyle = (s / 8) % 2 ? '#8f2626' : '#cfd4e8'; g.fillRect(s, y0 + 3, 8, 5); }
           } else if (a === 3) {                                           // diner checker band
-            for (var c2 = 0; c2 < 64; c2 += 4) { g.fillStyle = (c2 / 4) % 2 ? '#8f2626' : '#f2e6d8'; g.fillRect(c2, y0 + 3, 4, 4); }
+            for (var c2 = 0; c2 < 44; c2 += 4) { g.fillStyle = (c2 / 4) % 2 ? '#8f2626' : '#f2e6d8'; g.fillRect(c2, y0 + 3, 4, 4); }
           }
+          // a DANNY-SIZED door (v0.82.2): 28 of the 32 px = ~1.5 units, a
+          // touch taller than Danny (1.45), with a lit transom over it
+          g.fillStyle = TRIM[a]; g.fillRect(46, y0 + 2, 16, 30);
+          g.fillStyle = '#191627'; g.fillRect(48, y0 + 4, 12, 28);
+          g.fillStyle = '#c9a032'; g.fillRect(49, y0 + 5, 10, 3);
+          g.fillStyle = '#2c2840'; g.fillRect(49, y0 + 10, 10, 21);
+          g.fillStyle = '#8b879f'; g.fillRect(57, y0 + 20, 2, 2);
         }
       }
     }
@@ -106,7 +111,7 @@ window.PC3 = window.PC3 || {};
     wt.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE; wt.wrapV = BABYLON.Texture.CLAMP_ADDRESSMODE;
     this.wallMat = unlitMat('wallMat', scene);
     this.wallMat.diffuseTexture = wt;
-    this.wallMat.freeze();
+    // NOT frozen: a fading chunk recompiles it with vertex alpha (v0.82.2)
     var n = (this.R * 2 + 1) * (this.R * 2 + 1);
     for (var i = 0; i < n; i++) this.slots.push(this._slot(i));
   };
@@ -182,8 +187,10 @@ window.PC3 = window.PC3 || {};
           var yaw = Math.atan2(C1 - p.y, C0 - p.x);
           S.lamp.add(X, 0, Z, yaw, 0, 0, 1); S.lampBulb.add(X, 0, Z, yaw, 0, 0, 1);
         } else if (p.k === 'bench') S.bench.add(X, 0, Z, p.rot, 0, 0, 1);
+        else if ((p.k === 'tower' || p.k === 'ac') && p.b._gone) continue;
         else if (p.k === 'tower' || p.k === 'ac') S[p.k].add(X, PC3.bldgFloors(p.b) * FH, Z, spin, 0, 0, 1);
         else if (p.k === 'fountain') { S.fountain.add(X, 0, Z, 0, 0, 0, 1); S.water.add(X, 0, Z, 0, 0, 0, 1); }
+        else if (p._gone) continue;
         else if (S[p.k]) S[p.k].add(X, 0, Z, spin, 0, 0, p.k === 'tree' ? 0.9 + PC.hash01(p.x | 0, p.y | 0, 92) * 0.35 : 1);
       }
     }
@@ -201,7 +208,8 @@ window.PC3 = window.PC3 || {};
     s.ground.freezeWorldMatrix();
 
     var wx = cx * C, wy = cy * C;
-    var rp = [], ru = [], ri = [], wp = [], wu = [], wi = [], wc = [];
+    var rp = [], ru = [], ri = [], wp = [], wu = [], wi = [], wc = [], rc = [];
+    s.blds = [];
     var solids = PC.defaultChunkSolids(cx, cy);
     for (var n = 0; n < solids.length; n++) {
       var b = solids[n], a = arch(b.v), fl = PC3.bldgFloors(b), h = fl * FH;
@@ -213,24 +221,99 @@ window.PC3 = window.PC3 || {};
       rp.push(x0, h, zN, x1, h, zN, x1, h, zS, x0, h, zS);
       ru.push(u0, vT, u1, vT, u1, vB, u0, vB);
       ri.push(bi, bi + 1, bi + 2, bi, bi + 2, bi + 3);
+      rc.push(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
+      var w0 = wp.length / 3;
       // walls: south (lit), east, west, north (darkest) - sun from the SE
       quadWalls(wp, wu, wi, wc, x0, zS, x1, zS, fl, a, 1.0);     // south
       quadWalls(wp, wu, wi, wc, x1, zS, x1, zN, fl, a, 0.78);    // east
       quadWalls(wp, wu, wi, wc, x0, zN, x0, zS, fl, a, 0.66);    // west
       quadWalls(wp, wu, wi, wc, x1, zN, x0, zN, fl, a, 0.52);    // north
+      s.blds.push({ b: b, r0: bi, w0: w0, w1: wp.length / 3, x0: x0, x1: x1, z0: zS, z1: zN, h: h, a: b._fade || 1 });
     }
     if (rp.length) {
       var roof = new BABYLON.Mesh('roof', this.scene), rv = new BABYLON.VertexData();
-      rv.positions = rp; rv.uvs = ru; rv.indices = ri;
+      rv.positions = rp; rv.uvs = ru; rv.indices = ri; rv.colors = rc;
       rv.normals = []; BABYLON.VertexData.ComputeNormals(rp, ri, rv.normals);
-      rv.applyToMesh(roof); roof.material = s.mat; roof.isPickable = false; roof.freezeWorldMatrix();
+      rv.applyToMesh(roof, true); roof.material = s.mat; roof.isPickable = false; roof.freezeWorldMatrix();
       s.roof = roof;
       var walls = new BABYLON.Mesh('walls', this.scene), wv = new BABYLON.VertexData();
       wv.positions = wp; wv.uvs = wu; wv.indices = wi; wv.colors = wc;
       wv.normals = []; BABYLON.VertexData.ComputeNormals(wp, wi, wv.normals);
-      wv.applyToMesh(walls); walls.material = this.wallMat; walls.isPickable = false; walls.freezeWorldMatrix();
+      wv.applyToMesh(walls, true); walls.material = this.wallMat; walls.isPickable = false; walls.freezeWorldMatrix();
       s.walls = walls;
+      s.rc = new Float32Array(rc); s.wc = new Float32Array(wc);
+      walls.hasVertexAlpha = false; roof.hasVertexAlpha = false;
+      var pre = false;
+      for (var q = 0; q < s.blds.length; q++) if (s.blds[q].a < 1) { this._setAlpha(s, s.blds[q]); pre = true; }
+      if (pre) this._pushAlpha(s);
     }
+  };
+
+  // ---- SEE-THROUGH (v0.82.2, Mark: "a way for the player to see past or
+  // through a building if Danny is behind it... make it completely
+  // transparent"). Any building between the camera and Danny, or around
+  // the camera, fades out fully (its painted footprint stays on the street,
+  // so you still know it is there) and fades back once he is clear.
+  var FADE_TO = 0, FADE_RATE = 7;
+  // does the segment p -> q cross the box (slab test)
+  function segBox(px, py, pz, qx, qy, qz, B, pad) {
+    var t0 = 0, t1 = 1, P = [px, py, pz], D = [qx - px, qy - py, qz - pz];
+    var lo = [B.x0 - pad, -1, B.z0 - pad], hi = [B.x1 + pad, B.h + 0.2, B.z1 + pad];
+    for (var k = 0; k < 3; k++) {
+      if (Math.abs(D[k]) < 1e-6) { if (P[k] < lo[k] || P[k] > hi[k]) return false; continue; }
+      var a = (lo[k] - P[k]) / D[k], b = (hi[k] - P[k]) / D[k];
+      if (a > b) { var tt = a; a = b; b = tt; }
+      if (a > t0) t0 = a; if (b < t1) t1 = b;
+      if (t0 > t1) return false;
+    }
+    return true;
+  }
+  PC3.City.prototype.fade = function (cam, hx, hy, hz, hH, dt) {
+    var cx = cam.x, cy = cam.y, cz = cam.z, propFlip = false;
+    for (var k in this.live) {
+      var s = this.live[k];
+      if (!s.blds) continue;
+      var dirty = false;
+      for (var i = 0; i < s.blds.length; i++) {
+        var B = s.blds[i];
+        // only bother with buildings near the camera-hero line
+        var hide = segBox(cx, cy, cz, hx, hy + 0.25, hz, B, 0.15) || segBox(cx, cy, cz, hx, hy + hH, hz, B, 0.15) ||
+          (cx > B.x0 - 0.6 && cx < B.x1 + 0.6 && cz > B.z0 - 0.6 && cz < B.z1 + 0.6 && cy < B.h + 0.6);
+        var want = hide ? FADE_TO : 1;
+        if (B.a === want) continue;
+        B.a = want > B.a ? Math.min(want, B.a + dt * FADE_RATE) : Math.max(want, B.a - dt * FADE_RATE);
+        var gone = B.a < 0.5;
+        if (gone !== !!B.b._gone) { B.b._gone = gone; propFlip = true; }
+        B.b._fade = B.a;
+        this._setAlpha(s, B);
+        dirty = true;
+      }
+      if (dirty) this._pushAlpha(s);
+      // park trees hide the same way (they are tall enough to bury him)
+      if (s.props) for (var j = 0; j < s.props.length; j++) {
+        var P = s.props[j];
+        if (P.k !== 'tree') continue;
+        var TX = P.x / U, TZ = -P.y / U;
+        var TB = P._box || (P._box = { x0: TX - 0.75, x1: TX + 0.75, z0: TZ - 0.75, z1: TZ + 0.75, h: 2.6 });
+        var tg = segBox(cx, cy, cz, hx, hy + 0.25, hz, TB, 0) || segBox(cx, cy, cz, hx, hy + hH, hz, TB, 0);
+        if (tg !== !!P._gone) { P._gone = tg; propFlip = true; }
+      }
+    }
+    if (propFlip) this.buildProps();
+  };
+  PC3.City.prototype._setAlpha = function (s, B) {
+    for (var v = B.w0; v < B.w1; v++) s.wc[v * 4 + 3] = B.a;
+    for (var r = B.r0; r < B.r0 + 4; r++) s.rc[r * 4 + 3] = B.a;
+    s._alphaDirty = true;
+  };
+  PC3.City.prototype._pushAlpha = function (s) {
+    if (!s.walls) return;
+    var any = false;
+    for (var i = 0; i < s.blds.length; i++) if (s.blds[i].a < 0.999) { any = true; break; }
+    s.walls.updateVerticesData(BABYLON.VertexBuffer.ColorKind, s.wc);
+    s.roof.updateVerticesData(BABYLON.VertexBuffer.ColorKind, s.rc);
+    // only a chunk with a fading building pays for the transparent pass
+    s.walls.hasVertexAlpha = any; s.roof.hasVertexAlpha = any;
   };
 
   // one wall face, a quad per floor so the window rows tile cleanly

@@ -12,6 +12,24 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-11-30 - v0.82.2: MAIN STREET 3D - smaller Danny + SEE-THROUGH.**
+  Mark: "make Danny a little bit smaller... size appropriate for a door" and
+  "a way for the player to see past or through a building if Danny is
+  behind it... make it completely transparent."
+  * Danny 1.9 -> 1.45 units (`run3d.js` HERO_H); the wall atlas door is
+    now 28 of 32 px (~1.5 units) with a lit transom, a touch taller than him.
+  * `city3d.js PC3.City.fade`: every frame, any building the camera-to-Danny
+    line crosses (feet or head), or that the camera is inside, fades to
+    alpha 0 (FADE_TO, ~0.15 s) and back once he is clear. Per-building
+    vertex-alpha ranges in the merged chunk meshes, so no extra draw calls;
+    only a chunk with a fading building goes to the transparent pass. The
+    painted footprint stays on the street. Rooftop water towers / AC units
+    of a vanished building hide with it; park trees on the line hide too.
+  * The wall material must NOT be frozen (vertex alpha needs a recompile).
+  * Camera: ONE steady angle now (pitch 0.5, distance 9, target 0.85 up);
+    the old rise-over / pull-in logic is gone since buildings get out of
+    the way instead.
+
 - **2026-11-30 - v0.82.1: MAIN STREET 3D goes LOW-POLY.** Mark: "the only 2D
   thing would be the main character... the enemies and monsters and
   everything else would be that low poly quality style." Danny stays the

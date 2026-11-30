@@ -14,7 +14,10 @@ window.PC3 = window.PC3 || {};
   // the 2D table's (systems/spawn.js PC.ENEMY_DEFS).
   var LOOK = { fry: { h: 1.3, r: 13 }, popcorn: { h: 1.25, r: 13 }, hotdog: { h: 1.3, r: 16 },
                toast: { h: 1.45, r: 16 }, pretzel: { h: 2.0, r: 24 } };
-  var HERO_H = 1.9, HERO_R = 13;
+  // v0.82.2 (Mark: "a little bit smaller... size appropriate for a door"):
+  // 1.9 -> 1.45 units; the painted doors are ~1.5 (city3d.js wall atlas)
+  var HERO_H = 1.45, HERO_R = 13;
+  PC3.HERO_H = HERO_H;
   var JUMP_V = 7.6, GRAV = 22, DODGE_ALT = 0.62;   // a hop clears snacks
   var PICK_3D = 1.3;     // 3D pickup reach vs 2D (third-person depth is hard to judge)
   var SPAWN_R0 = 440, SPAWN_R1 = 580, FAR_R = 1400;
@@ -885,7 +888,9 @@ window.PC3 = window.PC3 || {};
     this.draw(live ? dt : 0);
     var sh = this.shake > 0 ? this.shake * 0.5 : 0;
     PC3.updateCamera(dt, this.px / U + (Math.random() - 0.5) * sh, this.alt * 0.35, -this.py / U + (Math.random() - 0.5) * sh,
-      live ? mv : null, PC3.heightAt);
+      live ? mv : null);
+    // see-through: fade whatever building stands between the camera and Danny
+    if (PC3.city) PC3.city.fade(PC3.cam.position, this.px / U, this.alt, -this.py / U, HERO_H, dt);
     this.hud.frame(this, dt);
   };
 

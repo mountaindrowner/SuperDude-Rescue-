@@ -125,23 +125,14 @@ window.PC3 = window.PC3 || {};
   // ---- the chase camera ---------------------------------------------
   // Megabonk-style: behind and above the hero, yaw turned by drag (or
   // Q/E), gently swinging behind the run direction on touch so a phone
-  // never needs two thumbs. When a building blocks the view the camera
-  // RISES over it first (a steeper look-down), and only pulls in if even
-  // the steepest angle is blocked - so it never ends up inside a wall.
-  var C = PC3.camState = { yaw: 0, dist: 9.6, max: 9.6, pitch: 0.5, base: 0.5, h: 1.0 };
-  var PITCHES = [0, 0.78, 1.02, 1.25];
+  // never needs two thumbs. v0.82.2: ONE steady angle - buildings in the
+  // way fade out instead (city3d.js PC3.City.fade), so the camera no
+  // longer has to climb over them or push in.
+  var C = PC3.camState = { yaw: 0, dist: 9.0, max: 9.0, pitch: 0.5, base: 0.5, h: 0.85 };
   PC3.camFwd = { x: 0, z: 1 };
   PC3.camRight = { x: 1, z: 0 };
-  function blockedAt(X, Y, Z, fx, fz, pitch, D, heightAt) {
-    var cp = Math.cos(pitch), sp = Math.sin(pitch);
-    for (var d = 1.0; d <= D + 0.6; d += 0.5) {
-      var qx = X - fx * cp * d, qz = Z - fz * cp * d, qy = Y + C.h + sp * d;
-      if (heightAt(qx * U, -qz * U) > qy - 0.6) return d;
-    }
-    return 0;
-  }
   var _tgt = null;
-  PC3.updateCamera = function (dt, X, Y, Z, move, heightAt) {
+  PC3.updateCamera = function (dt, X, Y, Z, move) {
     var cam = PC3.cam;
     if (I.camDrag) { C.yaw += I.camDrag * 0.0065; I.camDrag = 0; }
     if (I.keys.KeyQ) { C.yaw -= 2.2 * dt; I.lastCam = PC3.now; }
@@ -154,31 +145,12 @@ window.PC3 = window.PC3 || {};
     var fx = Math.sin(C.yaw), fz = Math.cos(C.yaw);
     PC3.camFwd.x = fx; PC3.camFwd.z = fz;
     PC3.camRight.x = fz; PC3.camRight.z = -fx;
-    var wantP = C.base, want = C.max;
-    if (heightAt) {
-      var found = false;
-      for (var i = 0; i < PITCHES.length; i++) {
-        var pt = PITCHES[i] || C.base;
-        if (!blockedAt(X, Y, Z, fx, fz, pt, C.max, heightAt)) { wantP = pt; found = true; break; }
-      }
-      if (!found) {
-        wantP = PITCHES[PITCHES.length - 1];
-        var bd = blockedAt(X, Y, Z, fx, fz, wantP, C.max, heightAt);
-        want = Math.max(2.4, bd - 0.9);
-      }
-    }
-    C.pitch += (wantP - C.pitch) * Math.min(1, dt * (wantP > C.pitch ? 7 : 2));
-    // a pitch still catching up must not clip either: pull in meanwhile
-    if (heightAt) {
-      var bnow = blockedAt(X, Y, Z, fx, fz, C.pitch, C.max, heightAt);
-      if (bnow) want = Math.min(want, Math.max(2.4, bnow - 0.9));
-    }
-    C.dist += (want - C.dist) * Math.min(1, dt * (want < C.dist ? 16 : 2.5));
+    C.pitch += (C.base - C.pitch) * Math.min(1, dt * 4);
+    C.dist += (C.max - C.dist) * Math.min(1, dt * 4);
     var D = C.dist, cp = Math.cos(C.pitch), sp = Math.sin(C.pitch);
     cam.position.set(X - fx * cp * D, Y + C.h + sp * D, Z - fz * cp * D);
     _tgt = _tgt || new BABYLON.Vector3();
-    var lead = 2.2 * Math.cos(C.pitch) / Math.cos(C.base);
-    _tgt.set(X + fx * lead, Y + C.h + 0.2, Z + fz * lead);
+    _tgt.set(X + fx * 2.0, Y + C.h + 0.2, Z + fz * 2.0);
     cam.setTarget(_tgt);
   };
 
