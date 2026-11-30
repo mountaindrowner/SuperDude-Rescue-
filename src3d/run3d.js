@@ -954,8 +954,22 @@ window.PC3 = window.PC3 || {};
       M.draw('crate', this.crates[i].x / U, 0, -this.crates[i].y / U, this.crates[i].yaw, 0, 0, 1, null);
       G.addShadow(this.crates[i].x, this.crates[i].y, 0.55);
     }
-    // Danny: the one 2D sprite
+    // Danny: the pixel sprite, or one of the low-poly test looks (v0.83.0)
     var blink = this.iframes > 0 && Math.floor(t * 20) % 2 === 0;
+    var style = PC3.heroStyle || 'sprite';
+    if (style !== 'sprite' && M.hero[style]) {
+      this.hero.sp.isVisible = false;
+      this.heroPh = (this.heroPh || 0) + dt * 10 * Math.max(0.15, this.moveAmt);
+      var air = Math.min(1, this.alt / 0.9);
+      M.heroDraw(style, this.px / U, this.alt, -this.py / U, PC3.yawOf(this.face),
+        { ph: this.heroPh, mv: this.moveAmt > 0.05 ? this.moveAmt : 0, air: air, aim: 1, t: t },
+        HERO_H, this.hurtFlash > 0 ? HURT : blink ? FLASH : null);
+      G.addShadow(this.px, this.py, 0.42 * Math.max(0.5, 1 - this.alt * 0.25));
+      G.endShadows();
+      PC3.Inst.endFrame();
+      return;
+    }
+    this.hero.sp.isVisible = true;
     this.hero.sp.color.set(1, this.hurtFlash > 0 ? 0.5 : 1, this.hurtFlash > 0 ? 0.5 : 1, blink ? 0.55 : 1);
     this.gfx.place(this.hero, this.px, this.py, this.alt, this.moveAmt > 0.05 ? this.face : null, this.moveAmt, dt, 10);
     if (this.moveAmt <= 0.05) { this.hero.row = PC3.dirRow(this.face); this.hero.sp.cellIndex = this.hero.row * this.hero.cols; }

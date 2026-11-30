@@ -12,6 +12,31 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-11-30 - v0.83.0: LOW-POLY DANNY - four 3D test looks.** Mark: "look
+  it up [how people use Claude Code for stylistic 3D models]... try doing
+  some different options for Danny to have a 3D version... low poly, like
+  Megabonk." Research: the two routes in use are Claude driving BLENDER
+  (Blender MCP / bpy scripts; good for blocky / stylized low-poly, weak on
+  realistic organic forms) and text/image-to-3D services hooked up as MCP
+  connectors (Meshy, Hyper3D Rodin, 3D AI Studio, Ludo; need accounts +
+  network this environment does not have). So: code-built + Blender-built.
+  * `src3d/models3d.js` hero kit: one jointed skeleton (hips, neck,
+    shoulders) + `heroDraw` (run cycle, lean, head nod, hop tuck, the ray
+    gun arm held up). Looks: CHUNKY (boxes), FACETED (6-8 sided prisms +
+    flat icosphere head), CHIBI (big head), and BLENDER.
+  * BLENDER look: `tools/blender/danny_bpy.py` runs in plain Python with the
+    `bpy` wheel (pip install bpy; Python 3.11 venv; no Blender app needed).
+    Skin-modifier limbs/torso, an open flaring solidified coat, round
+    glasses (tori), nose, ears, hair shell, backwards cap; organic parts get
+    SUBSURF 1 + DECIMATE 0.5 for the faceted PS1/Megabonk look. Exports
+    jointed parts (Babylon axes, winding flipped, palette per triangle) to
+    `assets/art3d/danny_sculpt.js` (~1,640 tris, 97 KB):
+    `python tools/blender/danny_bpy.py assets/art3d/danny_sculpt.js 0.5`.
+  * PICK: the 3D start card has a "DANNY: <look>" button (cycles PIXEL
+    SPRITE / CHUNKY / FACETED / CHIBI / BLENDER, remembered in storage), or
+    `play3d.html?danny=chunky|faceted|chibi|sculpt`. Default stays the
+    sprite until Mark picks.
+
 - **2026-11-30 - v0.82.2: MAIN STREET 3D - smaller Danny + SEE-THROUGH.**
   Mark: "make Danny a little bit smaller... size appropriate for a door" and
   "a way for the player to see past or through a building if Danny is

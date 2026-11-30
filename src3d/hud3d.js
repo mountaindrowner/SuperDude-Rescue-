@@ -176,6 +176,7 @@ window.PC3 = window.PC3 || {};
     var list = el('div', 'h-btns', o);
     buttons.forEach(function (b) {
       var e = el('button', 'h-btn' + (b.main ? ' main' : ''), list, b.label);
+      if (b.id) e.id = b.id;
       e.addEventListener('click', function (ev) { ev.stopPropagation(); b.fn(); });
     });
   };

@@ -89,6 +89,13 @@ window.PC3 = window.PC3 || {};
     this.mesh.thinInstanceSetBuffer('matrix', this.M, 16, false);
     this.mesh.thinInstanceSetBuffer('color', this.K, 4, false);
   };
+  PC3.Inst.prototype.addMatrix = function (m, col) {
+    if (this.n >= this.cap) this._grow();
+    m.copyToArray(this.M, this.n * 16);
+    var o = this.n * 4;
+    this.K[o] = col ? col[0] : 1; this.K[o + 1] = col ? col[1] : 1; this.K[o + 2] = col ? col[2] : 1; this.K[o + 3] = 1;
+    this.n++;
+  };
   PC3.Inst.prototype.end = function () {
     this.mesh.thinInstanceCount = this.n;
     this.mesh.isVisible = this.n > 0;
@@ -280,6 +287,94 @@ window.PC3 = window.PC3 || {};
   var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1 };
   var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1 };
 
+
+  // ---- SUPER DUDE DANNY in low-poly (v0.83.0 options) ----------------------
+  // Mark: "try doing some different options for Danny to have a 3D version
+  // of him... low poly, like Megabonk." One jointed skeleton, several
+  // looks. Every part is built in its OWN frame with the joint at the
+  // origin (limbs hang down -Y, the head sits up +Y from the neck), so the
+  // pose code can swing them. Palette sampled from his sprite.
+  var DC = { coat: '#eef3f6', coatS: '#b9c6d0', shirt: '#1b1f2b', jeans: '#385277', jeansS: '#293e61',
+    cap: '#24365a', skin: '#f0b078', hair: '#4a2a14', shoe: '#3f2512', frame: '#111318', lens: '#bfe9ff',
+    gun: '#6d6a8e', glow: '#35d0ff' };
+  var HERO_STYLES = {
+    // name: proportions + which primitives (box = chunky, round = faceted)
+    chunky:  { legLen: 0.5,  torsoH: 0.5,  headS: 1.0,  round: false, label: 'CHUNKY' },
+    faceted: { legLen: 0.52, torsoH: 0.5,  headS: 0.95, round: true,  label: 'FACETED' },
+    chibi:   { legLen: 0.3,  torsoH: 0.36, headS: 1.6,  round: false, label: 'CHIBI' },
+  };
+  PC3.HERO_STYLES = HERO_STYLES;
+  function buildHero(P) {
+    var L = P.legLen, T = P.torsoH, k = P.headS, R = P.round, i, sd;
+    var leg = new Soup(), torso = new Soup(), head = new Soup(), armL = new Soup(), armR = new Soup();
+    // legs: jeans + shoe, hanging from the hip
+    if (R) leg.cyl(0.13, 0.15, L - 0.06, 6, DC.jeans, [0, -(L - 0.06) / 2, 0]);
+    else leg.box(0.15, L - 0.06, 0.16, DC.jeans, [0, -(L - 0.06) / 2, 0]);
+    leg.box(0.17, 0.09, 0.25, DC.shoe, [0, -L + 0.045, 0.04]);
+    leg.box(0.16, 0.03, 0.05, DC.coatS, [0, -L + 0.1, 0.15]);              // shoe toe stripe
+    // torso (origin = hip centre): shirt, open lab coat with tails, belt
+    var tw = 0.36, td = 0.21;
+    if (R) {
+      torso.cyl(0.36, 0.3, T, 8, DC.shirt, [0, T / 2, 0], null, [1, 1, 0.66]);
+      torso.cyl(0.46, 0.4, T + 0.14, 8, function (x, y, z) {
+        // the coat: white all round EXCEPT an open front strip
+        return (z > 0.05 && Math.abs(x) < 0.09) ? DC.shirt : (z < -0.05 ? DC.coatS : DC.coat);
+      }, [0, T / 2 - 0.07, 0], null, [1, 1, 0.68]);
+    } else {
+      torso.box(tw - 0.04, T, td - 0.02, DC.shirt, [0, T / 2, 0]);
+      for (sd = -1; sd <= 1; sd += 2) {
+        torso.box(0.12, T + 0.14, 0.035, DC.coat, [sd * 0.125, T / 2 - 0.07, td / 2 + 0.01]);      // front panels
+        torso.box(0.035, T + 0.14, td + 0.02, DC.coat, [sd * (tw / 2 + 0.01), T / 2 - 0.07, 0]);   // sides
+        torso.box(0.07, 0.16, 0.04, DC.coatS, [sd * 0.08, T - 0.06, td / 2 + 0.03], [0, 0, sd * 0.35]); // lapels
+        torso.box(0.06, 0.07, 0.03, DC.coatS, [sd * 0.13, T * 0.42, td / 2 + 0.03]);                // pockets
+      }
+      torso.box(tw + 0.04, T + 0.14, 0.035, DC.coatS, [0, T / 2 - 0.07, -td / 2 - 0.01]);          // back
+    }
+    torso.box(0.06, 0.05, 0.03, DC.glow, [0.125 * (R ? 0.9 : 1), T * 0.72, td / 2 + 0.035]);       // badge
+    // head (origin = neck): skin block, hair, BACKWARDS cap, big glasses
+    var hw = 0.3 * k, hh = 0.3 * k, hd = 0.28 * k, hy = 0.04 + hh / 2;
+    if (R) head.ball(0.17 * k, DC.skin, [0, hy, 0], [1, 1.02, 0.98]);
+    else head.box(hw, hh, hd, DC.skin, [0, hy, 0]);
+    head.box(0.1, 0.06, 0.1, DC.skin, [0, 0.02, 0]);                                               // neck
+    if (R) head.box(0.24 * k, hh * 0.4, hd * 0.3, DC.hair, [0, hy + hh * 0.1, -0.1 * k]);          // hair at the back
+    else head.box(hw + 0.02, hh * 0.55, hd * 0.3, DC.hair, [0, hy - hh * 0.05, -hd / 2 + 0.02]);
+    for (sd = -1; sd <= 1; sd += 2) {
+      if (R) head.box(0.05 * k, hh * 0.4, hd * 0.4, DC.hair, [sd * 0.13 * k, hy + hh * 0.08, -hd * 0.22]);
+      else head.box(0.04 * k, hh * 0.45, hd * 0.55, DC.hair, [sd * (hw / 2 + 0.005), hy + hh * 0.05, -hd * 0.12]);
+      head.box(0.04 * k, 0.07 * k, 0.05 * k, DC.skin, [sd * (hw / 2 + 0.02), hy, 0]);               // ears
+      // glasses: frame + light lens + an eye behind
+      var gx = sd * hw * 0.24, gy = hy + hh * 0.06, gz = (R ? 0.15 * k : hd / 2) + 0.012;
+      head.box(0.11 * k, 0.085 * k, 0.02, DC.frame, [gx, gy, gz]);
+      head.box(0.085 * k, 0.06 * k, 0.022, DC.lens, [gx, gy, gz + 0.004]);
+      head.box(0.03 * k, 0.035 * k, 0.024, '#1b1f2b', [gx + sd * 0.008, gy - 0.004, gz + 0.006]);
+    }
+    var fz = R ? 0.15 * k : hd / 2;
+    head.box(0.05 * k, 0.015 * k, 0.02, DC.frame, [0, hy + hh * 0.08, fz + 0.013]);                // bridge
+    head.box(0.1 * k, 0.025 * k, 0.02, '#7a3b2a', [0.02 * k, hy - hh * 0.28, fz + (R ? -0.02 : 0.01)], [0, 0, -0.12]); // grin
+    // the cap, worn backwards: dome on top, brim out the BACK
+    if (R) head.ball(0.18 * k, DC.cap, [0, hy + hh * 0.32, -0.01], [1.02, 0.55, 1.0]);
+    else head.box(hw + 0.03, hh * 0.32, hd + 0.03, DC.cap, [0, hy + hh * 0.42, 0]);
+    head.box(hw * 0.85, 0.035 * k, hd * 0.55, DC.cap, [0, hy + hh * 0.3, -hd / 2 - hd * 0.22]);
+    head.box(0.05 * k, 0.05 * k, 0.05 * k, DC.coatS, [0, hy + hh * 0.6, 0]);                        // button
+    // arms (origin = shoulder): sleeve + hand; the right one holds the ray gun
+    function arm(S, gun) {
+      if (R) S.cyl(0.11, 0.12, 0.38, 6, DC.coat, [0, -0.19, 0]);
+      else S.box(0.12, 0.38, 0.13, DC.coat, [0, -0.19, 0]);
+      S.box(0.13, 0.05, 0.14, DC.coatS, [0, -0.36, 0]);                                             // cuff
+      S.box(0.09, 0.09, 0.09, DC.skin, [0, -0.43, 0]);
+      if (gun) {
+        S.box(0.07, 0.2, 0.09, DC.gun, [0, -0.52, 0.02]);                                           // barrel along the arm
+        S.box(0.05, 0.08, 0.08, DC.frame, [0, -0.44, -0.06]);                                       // grip
+        S.box(0.09, 0.05, 0.1, DC.glow, [0, -0.63, 0.02]);                                          // glowing tip
+      }
+    }
+    arm(armL, false); arm(armR, true);
+    var neckY = T + 0.02, shY = T - 0.06, shX = tw / 2 + 0.07;
+    return { leg: leg, torso: torso, head: head, armL: armL, armR: armR,
+      hips: [[-0.09, 0, 0], [0.09, 0, 0]], neck: [0, neckY, 0], shoulders: [[-shX, shY, 0], [shX, shY, 0]],
+      hipY: L, h: L + neckY + 0.04 + hh * 0.58 + 0.04 };
+  }
+
   PC3.Models = function (sc) {
     scene = sc;
     var M = mats(sc);
@@ -292,6 +387,32 @@ window.PC3 = window.PC3 || {};
         leg: new PC3.Inst(d.leg.mesh('m_' + k + '_leg', M.lit), k === 'frank' ? 8 : 256),
         arm: d.arm ? new PC3.Inst(d.arm.mesh('m_' + k + '_arm', M.lit), 8) : null };
       this.snack[k] = m;
+    }
+    this.hero = {};
+    // the BLENDER-built Danny (assets/art3d/danny_sculpt.js, scratch
+    // danny_bpy.py): skin-modifier limbs, subdivided then decimated facets
+    var DS = PC.DANNY_SCULPT;
+    if (DS && !HERO_STYLES.sculpt) HERO_STYLES.sculpt = { label: 'BLENDER', data: true };
+    if (DS) {
+      var hsb = { h: DS.h, hipY: DS.hipY, hips: DS.hips, neck: DS.neck, shoulders: DS.shoulders };
+      for (var pn in DS.parts) {
+        var Sd = new Soup(), part = DS.parts[pn];
+        Sd.P = part.p;
+        for (var ti = 0; ti < part.c.length; ti++) {
+          var rgb = hexRGB(DS.pal[part.c[ti]]);
+          for (var vi = 0; vi < 3; vi++) Sd.C.push(rgb[0], rgb[1], rgb[2], 1);
+        }
+        hsb[pn] = new PC3.Inst(Sd.mesh('hero_sculpt_' + pn, M.lit), 4);
+      }
+      this.hero.sculpt = hsb;
+    }
+    for (var hk in HERO_STYLES) {
+      if (HERO_STYLES[hk].data) continue;
+      var hb = buildHero(HERO_STYLES[hk]), hs = { h: hb.h, hipY: hb.hipY, hips: hb.hips, neck: hb.neck, shoulders: hb.shoulders };
+      ['leg', 'torso', 'head', 'armL', 'armR'].forEach(function (part) {
+        hs[part] = new PC3.Inst(hb[part].mesh('hero_' + hk + '_' + part, M.lit), 4);
+      });
+      this.hero[hk] = hs;
     }
     this.set = {};
     for (var s in SIMPLE) {
@@ -329,6 +450,47 @@ window.PC3 = window.PC3 || {};
   PC3.Models.prototype.draw = function (key, X, Y, Z, yaw, pitch, roll, s, col) {
     this.set[key].add(X, Y, Z, yaw, pitch, roll, s, col);
   };
+  // DANNY: X, Y, Z in units (feet), yaw, pose = { ph: walk phase, mv: 0..1,
+  // air: 0..1 (hop), aim: 0..1 (gun arm up), t: clock }, hU = height
+  var _R = new BABYLON.Matrix(), _L = new BABYLON.Matrix(), _W = new BABYLON.Matrix(), _hq = new BABYLON.Quaternion();
+  var _one = new V3(1, 1, 1), _hv = new V3(), _hs = new V3();
+  function local(px, py, pz, pitch, roll, out) {
+    BABYLON.Quaternion.RotationYawPitchRollToRef(0, pitch, roll, _hq);
+    _hv.set(px, py, pz);
+    BABYLON.Matrix.ComposeToRef(_one, _hq, _hv, out);
+    return out;
+  }
+  PC3.Models.prototype.heroDraw = function (style, X, Y, Z, yaw, pose, hU, col) {
+    var m = this.hero[style];
+    if (!m) return;
+    var sc = hU / m.h, sw = Math.sin(pose.ph) * pose.mv, air = pose.air || 0;
+    var bob = Math.abs(Math.cos(pose.ph)) * 0.05 * pose.mv + Math.sin(pose.t * 2.2) * 0.008;
+    var lean = 0.14 * pose.mv;
+    // root: hips, scaled, leaned into the run, turned to face
+    BABYLON.Quaternion.RotationYawPitchRollToRef(yaw, lean, Math.sin(pose.ph) * 0.05 * pose.mv, _hq);
+    _hs.set(sc, sc, sc);
+    _hv.set(X, Y + (m.hipY + bob) * sc, Z);
+    BABYLON.Matrix.ComposeToRef(_hs, _hq, _hv, _R);
+    m.torso.addMatrix(_R, col);
+    // head: a little counter-bob and a nod with the step
+    local(m.neck[0], m.neck[1], m.neck[2], -lean * 0.6 + Math.sin(pose.ph * 2) * 0.03 * pose.mv, 0, _L);
+    _L.multiplyToRef(_R, _W); m.head.addMatrix(_W, col);
+    // legs swing; in the air one tucks up
+    for (var i = 0; i < 2; i++) {
+      var hp = m.hips[i], sgn = i ? 1 : -1;
+      var lp = (sgn * sw * 0.8) * (1 - air) + air * (i ? -0.9 : 0.35) - lean;
+      local(hp[0], hp[1], hp[2], lp, 0, _L);
+      _L.multiplyToRef(_R, _W); m.leg.addMatrix(_W, col);
+    }
+    // left arm swings against the legs; right arm holds the gun up and out
+    var sL = m.shoulders[0], sR = m.shoulders[1];
+    local(sL[0], sL[1], sL[2], (sw * 0.7) * (1 - air) - air * 0.4 - lean * 0.5, -0.12 - air * 0.9, _L);
+    _L.multiplyToRef(_R, _W); m.armL.addMatrix(_W, col);
+    var aim = pose.aim === undefined ? 1 : pose.aim;
+    local(sR[0], sR[1], sR[2], -1.35 * aim + (-sw * 0.6) * (1 - aim) - lean + Math.sin(pose.ph) * 0.06 * pose.mv, 0.08 + air * 0.5, _L);
+    _L.multiplyToRef(_R, _W); m.armR.addMatrix(_W, col);
+  };
+
   // the world-px angle (y down) -> yaw for a +Z-facing model
   PC3.yawOf = function (ang) { return Math.atan2(Math.cos(ang), -Math.sin(ang)); };
 })();
