@@ -21,8 +21,9 @@ window.PC3 = window.PC3 || {};
     this.scene = scene;
     // night street light: a cool sky fill + a warm low streetlamp key
     var hemi = new BABYLON.HemisphericLight('sky', new BABYLON.Vector3(0.2, 1, -0.3), scene);
-    hemi.diffuse = BABYLON.Color3.FromHexString('#b9b2e6');
-    hemi.groundColor = BABYLON.Color3.FromHexString('#3a2f55');
+    // v0.83.2: cooler, less magenta (review: whites were reading lilac)
+    hemi.diffuse = BABYLON.Color3.FromHexString('#c3c9e6');
+    hemi.groundColor = BABYLON.Color3.FromHexString('#38344f');
     hemi.intensity = 0.8;
     var key = new BABYLON.DirectionalLight('key', new BABYLON.Vector3(-0.55, -1, 0.65), scene);
     key.diffuse = BABYLON.Color3.FromHexString('#ffd9a0');

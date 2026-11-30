@@ -12,6 +12,34 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-11-30 - v0.83.2: HERO Danny through the claude-3d-character-skill
+  method.** Mark pointed at github.com/droppedoutofcontext/claude-3d-character-skill
+  (MIT, Ivan Vasilev; skill text in Russian). Its core: (1) an evaluator /
+  optimizer loop - the maker renders the model at the concept's angles and a
+  FRESH-context reviewer answers MUST/SHOULD in numbers until no MUST is
+  left; (2) movable parts as separate objects pivoted at joints (HERO already
+  was); (3) secondary motion from springs derived from frequency + damping,
+  fixed 1/120 s substeps, inputs relative to the support. Applied:
+  * Review round 1 (sprite sheet rows S/SE/E/N as the concept vs the model):
+    5 MUST / 5 SHOULD, all applied except "brim forward" (the cap is
+    backwards by design). Coat to mid-shin as an open A-line with lining,
+    bigger lapels; less-magenta hemi light (whites read lilac); legs
+    0.245/0.235 -> 0.315/0.3, torso 0.46 -> 0.37, wider stance + shoulders;
+    head 1.22x wider and sat on the collar; glowing cyan lenses (a glow-
+    material part riding the head); lighter cap top; chest pouch + strap;
+    chunkier brown shoes; sleeves widen to the cuff.
+  * COAT TAILS are their own part hinged at the waist (`SK.waist`,
+    `SK.tail`), driven by `PC3.CoatSim` (f 1.6 Hz, zeta 0.38, k=(2 pi f)^2,
+    accumulator capped at 8 substeps, soft limits): trail with speed, kick
+    on start/stop (smoothed accel), swing on turns, lift + flare on hops.
+  * Final review round: form clear; two motion MUSTs (stop snapped, turn
+    flat). Cause: the body snapped to each new heading in one frame. Fix:
+    the drawn body yaw now chases the facing at 16/s ("head leads, body
+    catches up"), smoothed accel, damping 0.38. Measured trace: turn swing
+    peak 0.25 rad (target ~0.2), stop overshoot -0.17 settling in ~0.4 s.
+  * Review renders + motion strips live in the scratch `review/` folder;
+    re-make with the lineup / motion scripts if the loop is run again.
+
 - **2026-11-30 - v0.83.1: HERO Danny - the 3D default.** Mark on the four looks:
   #2 CHUNKY and #3 FACETED best ("#2 simple to block, #3 has more risk...
   the angularity of the face, a jaw"), #4 CHIBI out; asked for elbows and

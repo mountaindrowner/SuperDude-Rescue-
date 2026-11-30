@@ -961,8 +961,17 @@ window.PC3 = window.PC3 || {};
       this.hero.sp.isVisible = false;
       this.heroPh = (this.heroPh || 0) + dt * 10 * Math.max(0.15, this.moveAmt);
       var air = Math.min(1, this.alt / 0.9);
-      M.heroDraw(style, this.px / U, this.alt, -this.py / U, PC3.yawOf(this.face),
-        { ph: this.heroPh, mv: this.moveAmt > 0.05 ? this.moveAmt : 0, air: air, aim: 1, t: t },
+      this.coat = this.coat || new PC3.CoatSim();
+      // the body turns FAST but not in one frame (skill gait note: head leads,
+      // body catches up, cloth lags) - also what lets the coat feel a turn
+      var want = PC3.yawOf(this.face);
+      if (this.drawYaw === undefined) this.drawYaw = want;
+      var dyw = want - this.drawYaw; while (dyw > Math.PI) dyw -= 2 * Math.PI; while (dyw < -Math.PI) dyw += 2 * Math.PI;
+      this.drawYaw += dyw * Math.min(1, dt * 16);
+      var hyaw = this.drawYaw;
+      var coatPose = this.coat.step(dt, this.moveAmt > 0.05 ? this.moveAmt * PC.PLAYER.SPEED * this.stats.spdMult / U : 0, hyaw, this.vy);
+      M.heroDraw(style, this.px / U, this.alt, -this.py / U, hyaw,
+        { ph: this.heroPh, mv: this.moveAmt > 0.05 ? this.moveAmt : 0, air: air, aim: 1, t: t, coat: coatPose },
         HERO_H, this.hurtFlash > 0 ? HURT : blink ? FLASH : null);
       G.addShadow(this.px, this.py, 0.42 * Math.max(0.5, 1 - this.alt * 0.25));
       G.endShadows();

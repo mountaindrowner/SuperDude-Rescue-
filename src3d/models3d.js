@@ -138,7 +138,7 @@ window.PC3 = window.PC3 || {};
   function mats(sc) {
     var lit = new BABYLON.StandardMaterial('lowpoly', sc);
     lit.specularColor = new BABYLON.Color3(0, 0, 0);
-    lit.emissiveColor = new BABYLON.Color3(0.16, 0.14, 0.2);       // night lift
+    lit.emissiveColor = new BABYLON.Color3(0.15, 0.15, 0.18);      // night lift (v0.83.2: less magenta)
     var glow = new BABYLON.StandardMaterial('glow', sc);
     glow.disableLighting = true; glow.emissiveColor = new BABYLON.Color3(1, 1, 1);
     var gem = new BABYLON.StandardMaterial('gemMat', sc);
@@ -411,38 +411,53 @@ window.PC3 = window.PC3 || {};
   // humanoid layout (Mixamo / Unity Humanoid: hips > spine > neck > head,
   // upper arm > forearm > hand, thigh > shin > foot) at stylised ~4 heads
   // tall. Each bone is its own part, built with its joint at the origin.
-  var SK = { thigh: 0.245, shin: 0.235, upper: 0.21, fore: 0.2, torso: 0.46, hipW: 0.085, shW: 0.215 };
+  // v0.83.2 round-1 review numbers: belt ~0.42H (was 0.34H), stance + shoulders wider, coat to mid-shin
+  var SK = { thigh: 0.315, shin: 0.3, upper: 0.23, fore: 0.22, torso: 0.37, hipW: 0.105, shW: 0.25, waist: 0.06, tail: 0.43, headDrop: 0.04 };
   function buildHeroSkel() {
-    var thigh = new Soup(), shin = new Soup(), torso = new Soup(), head = new Soup();
+    var thigh = new Soup(), shin = new Soup(), torso = new Soup(), head = new Soup(), tails = new Soup(), lens = new Soup();
     var upper = new Soup(), foreL = new Soup(), foreR = new Soup(), sd;
     // ---- legs: thigh (hip -> knee), shin + shoe (knee -> floor)
     thigh.box(0.155, SK.thigh, 0.165, DC.jeans, [0, -SK.thigh / 2, 0]);
     thigh.box(0.16, 0.05, 0.17, DC.jeansS, [0, -SK.thigh + 0.02, 0]);                 // knee
     shin.box(0.14, SK.shin - 0.07, 0.15, DC.jeans, [0, -(SK.shin - 0.07) / 2, 0]);
     shin.box(0.15, 0.04, 0.16, DC.jeansS, [0, -SK.shin + 0.085, 0]);                 // jean cuff
-    shin.box(0.165, 0.075, 0.25, DC.shoe, [0, -SK.shin + 0.0375, 0.045]);
-    shin.box(0.17, 0.025, 0.26, '#2a1a0e', [0, -SK.shin + 0.012, 0.045]);            // sole
-    shin.box(0.15, 0.03, 0.05, DC.coatS, [0, -SK.shin + 0.06, 0.16]);                // toe cap
+    shin.box(0.175, 0.1, 0.23, DC.shoe, [0, -SK.shin + 0.05, 0.04]);
+    shin.box(0.18, 0.025, 0.24, '#2a1a0e', [0, -SK.shin + 0.012, 0.04]);             // sole
+    shin.box(0.16, 0.05, 0.06, '#5a3a20', [0, -SK.shin + 0.075, 0.14]);              // toe
     // ---- torso (origin = hips): belt, shirt, open coat with tails, collar
-    var T = SK.torso, tw = 0.37, td = 0.22;
+    var T = SK.torso, tw = 0.42, td = 0.23;
     torso.box(0.33, 0.07, 0.2, '#2c2430', [0, 0.02, 0]);                               // belt
     torso.box(0.06, 0.05, 0.03, '#c9a032', [0, 0.02, 0.105]);                          // buckle
     torso.box(tw - 0.05, T - 0.04, td - 0.03, DC.shirt, [0, T / 2 + 0.02, 0]);
-    torso.box(0.16, 0.05, 0.03, '#2f3547', [0, T - 0.12, 0.096]);                       // shirt print
+    torso.box(0.15, 0.08, 0.05, '#101219', [0, T * 0.55, 0.105]);                      // chest pouch
+    torso.box(0.03, T * 0.9, 0.02, '#101219', [0.05, T * 0.5, 0.11], [0, 0, 0.35]);     // strap
+    // the coat ABOVE the waist rides the torso; the TAILS below it are their
+    // own part, hinged at the waist and swung by springs (secondary motion)
+    var W0 = SK.waist, UH = T + 0.02 - W0, TL = SK.tail;
     for (sd = -1; sd <= 1; sd += 2) {
-      torso.box(0.125, T + 0.16, 0.035, DC.coat, [sd * 0.13, T / 2 - 0.06, td / 2 + 0.01]);
-      torso.box(0.035, T + 0.16, td + 0.02, DC.coat, [sd * (tw / 2 + 0.01), T / 2 - 0.06, 0]);
-      torso.box(0.075, 0.17, 0.04, DC.coatS, [sd * 0.085, T - 0.07, td / 2 + 0.03], [0, 0, sd * 0.38]);   // lapels
+      torso.box(0.125, UH, 0.035, DC.coat, [sd * 0.13, W0 + UH / 2, td / 2 + 0.01]);
+      torso.box(0.035, UH, td + 0.02, DC.coat, [sd * (tw / 2 + 0.01), W0 + UH / 2, 0]);
+      torso.box(0.085, 0.2, 0.04, DC.coatS, [sd * 0.09, T - 0.08, td / 2 + 0.03], [0, 0, sd * 0.38]);     // lapels
+      torso.box(0.016, UH * 0.75, 0.04, '#3a4256', [sd * 0.05, W0 + UH * 0.37, td / 2 + 0.02]);            // lining
       torso.box(0.075, 0.07, 0.03, DC.coatS, [sd * 0.135, T * 0.3, td / 2 + 0.03]);                       // pockets
       torso.box(0.12, 0.07, 0.24, DC.coat, [sd * (tw / 2 - 0.03), T - 0.01, 0]);                          // shoulder pads
+      // tails (origin = waist hinge): front flaps open a little, sides kick out
+      // A-line: the front flaps part into a V (review: 0.06H gap -> 0.14H at the hem), sides flare ~8-11 deg
+      tails.box(0.15, TL, 0.035, DC.coat, [sd * 0.13, -TL / 2, td / 2 + 0.01], [0.05, 0, sd * 0.17]);
+      tails.box(0.018, TL, 0.04, '#3a4256', [sd * 0.06, -TL / 2, td / 2 + 0.015], [0.05, 0, sd * 0.17]);  // lining
+      tails.box(0.035, TL, td + 0.04, DC.coat, [sd * (tw / 2 + 0.035), -TL / 2, 0], [0, 0, sd * 0.19]);
+      tails.box(0.16, 0.035, 0.045, DC.coatS, [sd * 0.13 + sd * TL * 0.17, -TL + 0.02, td / 2 + 0.03], [0.05, 0, sd * 0.17]); // hem
     }
-    torso.box(tw + 0.05, T + 0.16, 0.035, DC.coatS, [0, T / 2 - 0.06, -td / 2 - 0.01]);
+    torso.box(tw + 0.05, UH, 0.035, DC.coatS, [0, W0 + UH / 2, -td / 2 - 0.01]);
+    // the back: a touch longer than the front, swept back ~11 deg (review)
+    tails.box(tw + 0.12, TL + 0.03, 0.035, DC.coatS, [0, -(TL + 0.03) / 2, -td / 2 - 0.02], [-0.13, 0, 0]);
+    tails.box(0.03, TL * 0.7, 0.02, '#9aa8b4', [0, -TL * 0.65, -td / 2 - 0.07], [-0.13, 0, 0]);    // back vent
+    tails.box(tw + 0.13, 0.035, 0.045, '#9aa8b4', [0, -TL - 0.01, -td / 2 - 0.08], [-0.13, 0, 0]); // hem
     torso.box(0.2, 0.06, 0.05, DC.coatS, [0, T + 0.01, -td / 2 + 0.01]);                // collar
-    torso.box(0.03, 0.24, 0.02, '#9aa8b4', [0, 0.0, -td / 2 - 0.035]);                 // back vent
     torso.box(0.24, 0.045, 0.025, DC.coatS, [0, 0.15, -td / 2 - 0.035]);              // half-belt
     for (sd = -1; sd <= 1; sd += 2) torso.box(0.03, 0.03, 0.02, '#8b879f', [sd * 0.1, 0.15, -td / 2 - 0.05]);
     torso.box(0.055, 0.05, 0.03, DC.glow, [0.135, T * 0.68, td / 2 + 0.035]);           // badge
-    torso.box(0.1, 0.07, 0.09, DC.skin, [0, T + 0.04, 0]);                              // neck
+    torso.box(0.1, 0.04, 0.09, DC.skin, [0, T + 0.02, 0]);                              // neck (short: head sits on the collar)
     // ---- head (origin = neck top): the angular jaw head from rings
     var HR = [
       { y: 0.0,   rx: 0.045, zf: 0.04, zb: 0.0,  dz: 0.07 },    // chin point
@@ -461,9 +476,8 @@ window.PC3 = window.PC3 || {};
     head.box(0.24, 0.025, 0.03, '#d98f58', [0, 0.235, 0.13]);                          // brow ridge
     for (sd = -1; sd <= 1; sd += 2) {
       var gx = sd * 0.062, gy = 0.2;
-      head.box(0.105, 0.075, 0.02, DC.frame, [gx, gy, 0.142]);
-      head.box(0.08, 0.052, 0.022, DC.lens, [gx, gy, 0.146]);
-      head.box(0.026, 0.03, 0.024, '#1b1f2b', [gx + sd * 0.006, gy - 0.004, 0.149]);
+      head.box(0.11, 0.08, 0.02, DC.frame, [gx, gy, 0.142]);
+      head.box(0.026, 0.03, 0.024, '#1b1f2b', [gx + sd * 0.006, gy - 0.004, 0.14]);
       head.box(0.02, 0.016, 0.1, DC.frame, [sd * 0.143, gy + 0.012, 0.09]);           // arms of the glasses
       head.box(0.035, 0.07, 0.05, DC.skin, [sd * 0.155, 0.17, 0.0]);                   // ears
     }
@@ -475,17 +489,20 @@ window.PC3 = window.PC3 || {};
       { y: 0.27, rx: 0.165, zf: 0.145, zb: 0.165 },
       { y: 0.34, rx: 0.15,  zf: 0.125, zb: 0.15 },
       { y: 0.4,  rx: 0.1,   zf: 0.08,  zb: 0.1 },
-    ], DC.cap, [0, 0, 0]);
+    ], function (x, y, z) { return y > 0.36 ? '#5a78a8' : DC.cap; }, [0, 0, 0]);
     head.box(0.24, 0.025, 0.14, DC.cap, [0, 0.275, -0.205]);
     head.box(0.11, 0.06, 0.012, '#f2e6d8', [0, 0.3, -0.162]);                         // strap gap
     head.box(0.04, 0.03, 0.04, DC.coatS, [0, 0.41, 0]);
-    for (var hp = 0; hp < head.P.length; hp++) head.P[hp] *= 1.12;                       // a touch bigger: reads at play distance
+    // a touch bigger (reads at play range) and 1.22x wider (review: head read narrow)
+    for (var hp = 0; hp < head.P.length; hp += 3) { head.P[hp] *= 1.12 * 1.22; head.P[hp + 1] *= 1.12; head.P[hp + 2] *= 1.12 * 1.12; }
+    // glowing cyan lenses (review: the concept's bright goggle-glasses): a glow-material part on the head
+    for (sd = -1; sd <= 1; sd += 2) lens.box(0.08 * 1.12 * 1.22, 0.052 * 1.12, 0.012, '#7ff3ff', [sd * 0.062 * 1.12 * 1.22, 0.2 * 1.12, 0.142 * 1.12 * 1.12 + 0.016]);
     // ---- arms: upper (shoulder -> elbow), forearm + hand (elbow -> hand)
     upper.box(0.125, SK.upper, 0.135, DC.coat, [0, -SK.upper / 2, 0]);
     upper.box(0.13, 0.045, 0.14, DC.coatS, [0, -SK.upper + 0.01, 0]);                 // elbow crease
     function fore(S, gun) {
-      S.box(0.115, SK.fore - 0.03, 0.125, DC.coat, [0, -(SK.fore - 0.03) / 2, 0]);
-      S.box(0.125, 0.045, 0.135, DC.coatS, [0, -SK.fore + 0.03, 0]);                  // cuff
+      S.box(0.13, SK.fore - 0.03, 0.135, DC.coat, [0, -(SK.fore - 0.03) / 2, 0]);
+      S.box(0.15, 0.05, 0.15, DC.coatS, [0, -SK.fore + 0.03, 0]);                     // cuff (wider: review)
       S.box(0.09, 0.09, 0.095, DC.skin, [0, -SK.fore - 0.035, 0]);                     // hand
       S.box(0.03, 0.05, 0.035, DC.skin, [0.045, -SK.fore - 0.02, 0.04]);               // thumb
       if (gun) {
@@ -497,8 +514,8 @@ window.PC3 = window.PC3 || {};
     }
     fore(foreL, false); fore(foreR, true);
     var hipY = SK.thigh + SK.shin;
-    return { thigh: thigh, shin: shin, torso: torso, head: head, upper: upper, foreL: foreL, foreR: foreR,
-      hipY: hipY, h: hipY + T + 0.07 + 0.43 * 1.12 };
+    return { thigh: thigh, shin: shin, torso: torso, head: head, upper: upper, foreL: foreL, foreR: foreR, tails: tails, lens: lens,
+      hipY: hipY, h: hipY + T + 0.07 - SK.headDrop + 0.43 * 1.12 };
   }
 
   PC3.Models = function (sc) {
@@ -533,8 +550,8 @@ window.PC3 = window.PC3 || {};
       this.hero.sculpt = hsb;
     }
     var hz = buildHeroSkel(), hh2 = { skel: true, h: hz.h, hipY: hz.hipY };
-    ['thigh', 'shin', 'torso', 'head', 'upper', 'foreL', 'foreR'].forEach(function (part) {
-      hh2[part] = new PC3.Inst(hz[part].mesh('hero2_' + part, M.lit), 4);
+    ['thigh', 'shin', 'torso', 'head', 'upper', 'foreL', 'foreR', 'tails', 'lens'].forEach(function (part) {
+      hh2[part] = new PC3.Inst(hz[part].mesh('hero2_' + part, part === 'lens' ? M.glow : M.lit), 4);
     });
     this.hero.hero = hh2;
     if (!HERO_STYLES.hero) HERO_STYLES.hero = { label: 'HERO', data: true };
@@ -603,8 +620,14 @@ window.PC3 = window.PC3 || {};
     _hv.set(X, Y + (m.hipY + bob - air * 0.06) * sc, Z);
     BABYLON.Matrix.ComposeToRef(_hs, _hq, _hv, _R);
     m.torso.addMatrix(_R, col);
-    local(0, SK.torso + 0.07, 0, -lean * 0.6 + Math.sin(ph * 2) * 0.03 * mv, 0, _L);
-    _L.multiplyToRef(_R, _W); m.head.addMatrix(_W, col);
+    // coat tails: the spring sim's pitch / roll (PC3.CoatSim), flared with speed
+    var cs = pose.coat || { pitch: 0.12 * mv, roll: 0, flare: 0 };
+    BABYLON.Quaternion.RotationYawPitchRollToRef(0, cs.pitch - lean, cs.roll, _hq);
+    _hv.set(0, SK.waist, 0); _hs.set(1 + cs.flare * 0.35, 1, 1 + cs.flare * 0.2);
+    BABYLON.Matrix.ComposeToRef(_hs, _hq, _hv, _L);
+    _L.multiplyToRef(_R, _W); m.tails.addMatrix(_W, col);
+    local(0, SK.torso + 0.07 - SK.headDrop, 0, -lean * 0.6 + Math.sin(ph * 2) * 0.03 * mv, 0, _L);
+    _L.multiplyToRef(_R, _W); m.head.addMatrix(_W, col); m.lens.addMatrix(_W, null);
     // legs: thigh swings, the knee folds as the foot comes through
     for (i = 0; i < 2; i++) {
       var sg = i ? 1 : -1, lph = ph + (i ? Math.PI : 0), sw = Math.sin(lph) * mv;
@@ -627,6 +650,44 @@ window.PC3 = window.PC3 || {};
     local(0, -SK.upper, 0, -0.55 * aim, 0, _L2);
     _L2.multiplyToRef(_W, _W2); m.foreR.addMatrix(_W2, col);
   };
+  // ---- coat tails secondary motion. Method from droppedoutofcontext /
+  // claude-3d-character-skill (MIT) "motion recipes": springs derived from a
+  // frequency and damping ratio, k = (2 pi f)^2, d = 2 zeta sqrt(k); fixed
+  // 1/120 s substeps through an accumulator capped at 8 (no catch-up burst
+  // after a hitch); inputs are relative to the support (Danny), so running
+  // does not pin the coat back like a gale; soft limits, not walls.
+  PC3.CoatSim = function () {
+    var f = 1.6, z = 0.38, k = Math.pow(2 * Math.PI * f, 2);   // review: 0.45 -> 0.38 so a stop swings past rest
+    this.k = k; this.d = 2 * z * Math.sqrt(k);
+    this.p = 0; this.pv = 0; this.r = 0; this.rv = 0; this.fl = 0; this.flv = 0;
+    this.acc = 0; this.lastV = 0; this.lastYaw = null; this.turn = 0; this.accS = 0;
+  };
+  function soft(x, max) { var a = Math.abs(x), s0 = max * 0.7; if (a <= s0) return x; var t = s0 + (max - s0) * (1 - Math.exp(-(a - s0) / (max - s0))); return x < 0 ? -t : t; }
+  // speed in units/s, yaw of the body, vertical velocity (units/s)
+  PC3.CoatSim.prototype.step = function (dt, speed, yaw, vy) {
+    var H = 1 / 120;
+    if (this.lastYaw === null) this.lastYaw = yaw;
+    var dy = yaw - this.lastYaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+    this.lastYaw = yaw;
+    var turnRate = dt > 0 ? dy / dt : 0;
+    this.turn += (turnRate - this.turn) * Math.min(1, dt * 6);
+    var accel = dt > 0 ? (speed - this.lastV) / dt : 0; this.lastV = speed;
+    // a start / stop is one frame of huge acceleration: spread it over ~0.15 s, keep its size
+    this.accS += (accel - this.accS) * Math.min(1, dt * 7);
+    // targets: trail back with speed, kick on starts/stops, swing out on turns, lift on a hop
+    var tp = 0.06 + speed * 0.045 + Math.max(-0.13, Math.min(0.12, this.accS * 0.02)) + (vy < -1 ? Math.min(0.3, -vy * 0.03) : 0);
+    var tr = Math.max(-0.3, Math.min(0.3, -this.turn * 0.045));                   // review: ~0.2 rad on a sharp turn
+    var tf = Math.min(1, speed / 6) * 0.45 + (Math.abs(vy) > 1 ? 0.3 : 0);        // review: hop flare read as a board
+    this.acc = Math.min(this.acc + dt, 8 * H);
+    while (this.acc >= H) {
+      this.acc -= H;
+      this.pv += ((tp - this.p) * this.k - this.pv * this.d) * H; this.p += this.pv * H;
+      this.rv += ((tr - this.r) * this.k - this.rv * this.d) * H; this.r += this.rv * H;
+      this.flv += ((tf - this.fl) * this.k * 0.6 - this.flv * this.d) * H; this.fl += this.flv * H;
+    }
+    return { pitch: soft(this.p, 0.75), roll: soft(this.r, 0.45), flare: Math.max(0, Math.min(1, this.fl)) };
+  };
+
   PC3.Models.prototype.heroDraw = function (style, X, Y, Z, yaw, pose, hU, col) {
     var m = this.hero[style];
     if (!m) return;
