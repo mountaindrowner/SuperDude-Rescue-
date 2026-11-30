@@ -12,6 +12,29 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-11-30 - v0.83.1: HERO Danny - the 3D default.** Mark on the four looks:
+  #2 CHUNKY and #3 FACETED best ("#2 simple to block, #3 has more risk...
+  the angularity of the face, a jaw"), #4 CHIBI out; asked for elbows and
+  knees and for pre-made skeletons / body frames.
+  * Frames looked at: Kenney's MIT Starter-Kit-3D-Platformer character (read
+    via the git proxy, imported with bpy) is rigid parts with no elbows or
+    knees - it confirms the method, not usable as a human frame. Asset
+    sites (kenney.nl, quaternius, opengameart) are blocked here.
+  * So the skeleton follows the standard game humanoid layout (Mixamo /
+    Unity Humanoid): hips > spine > neck > head, upper arm > forearm > hand,
+    thigh > shin > foot, stylised ~4 heads tall (`models3d.js` SK).
+  * `buildHeroSkel` + `heroSkelDraw`: CHUNKY body (belt + buckle, shirt
+    print, open coat with lapels, pockets, shoulder pads, collar, back vent,
+    half-belt) + an ANGULAR head built from stacked 8-point rings
+    (`Soup.rings`: chin point, jaw line, cheekbones, brow, crown) with nose
+    wedge, brow ridge, glasses with arms, ears, sideburns, grin + teeth, and
+    a faceted backwards cap. Knees fold as the foot comes through and tuck
+    on a hop; the left elbow swings soft, the right elbow cradles the ray
+    gun (barrel along the forearm). Head scaled 1.12 to read at play range.
+  * Default look is HERO (storage key `pc3d.danny2`, so earlier picks reset
+    once); the DANNY button still cycles HERO / SPRITE / CHUNKY / FACETED /
+    CHIBI / BLENDER.
+
 - **2026-11-30 - v0.83.0: LOW-POLY DANNY - four 3D test looks.** Mark: "look
   it up [how people use Claude Code for stylistic 3D models]... try doing
   some different options for Danny to have a 3D version... low poly, like
