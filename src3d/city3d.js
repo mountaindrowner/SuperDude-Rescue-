@@ -1,0 +1,221 @@
+// city3d.js - MAIN STREET in 3D. The SAME endless street fabric the 2D
+// game paints (systems/world.js PC.paintChunkD1) is painted into chunk
+// textures and laid on the ground; the SAME building footprints
+// (PC.defaultChunkSolids) are extruded into blocks whose roofs show the
+// painted rooftops (AC units, water towers, gardens, the diner sign).
+// Collision is the 2D game's own: PC.resolveCircle against those rects.
+window.PC3 = window.PC3 || {};
+(function () {
+  var U = 32, C = 512, CU = C / U;          // chunk = 16 units
+  var FH = 1.75, BAY = 4;                   // floor height, wall texture width (units)
+  var FACE = 16;                            // painted storefront strip (px) cut from the roof
+  var ARCH = ['shop', 'apt', 'office', 'diner'];
+  function arch(v) { return v < 0.35 ? 0 : v < 0.60 ? 1 : v < 0.82 ? 2 : 3; }
+
+  // building height in units, deterministic per footprint
+  PC3.bldgFloors = function (b) {
+    if (b._fl) return b._fl;
+    var r = PC.hash01(b.x, b.y, 777), a = arch(b.v);
+    var f = a === 0 ? 2 + (r > 0.6 ? 1 : 0)
+      : a === 1 ? 3 + Math.floor(r * 2)
+      : a === 2 ? 4 + Math.floor(r * 3)
+      : 1 + (r > 0.5 ? 1 : 0);
+    b._fl = f;
+    return f;
+  };
+  PC3.FLOOR_H = FH;
+
+  // tallest roof under a world-px point (0 on the street)
+  PC3.heightAt = function (x, y) {
+    var s = PC.defaultChunkSolids(Math.floor(x / C), Math.floor(y / C));
+    for (var i = 0; i < s.length; i++) {
+      var b = s[i];
+      if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return PC3.bldgFloors(b) * FH + 0.15;
+    }
+    return 0;
+  };
+
+  // ---- the wall atlas: 4 archetypes x (upper floor, ground floor) ----
+  function wallCanvas() {
+    var cv = document.createElement('canvas');
+    cv.width = 64; cv.height = 256;
+    var g = cv.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    var WALL = ['#3e3a5e', '#5a4652', '#36496a', '#4c4262'];
+    var TRIM = ['#2a2742', '#3c2f38', '#25324a', '#332b45'];
+    for (var a = 0; a < 4; a++) {
+      for (var gnd = 0; gnd < 2; gnd++) {
+        var y0 = (a * 2 + gnd) * 32;
+        g.fillStyle = WALL[a]; g.fillRect(0, y0, 64, 32);
+        // brick-ish speckle
+        for (var k = 0; k < 40; k++) {
+          var r = PC.hash01(a * 7 + gnd, k, 31);
+          g.fillStyle = TRIM[a];
+          g.fillRect((r * 64) | 0, y0 + ((PC.hash01(k, a, 33) * 32) | 0), 2, 1);
+        }
+        g.fillStyle = TRIM[a];
+        g.fillRect(0, y0, 64, 2);                          // floor ledge
+        if (!gnd) {
+          for (var w = 0; w < 4; w++) {
+            var lit = PC.hash01(a, w, 41) > 0.4;
+            var wx = 4 + w * 16;
+            g.fillStyle = '#191627'; g.fillRect(wx - 1, y0 + 8, 10, 14);
+            g.fillStyle = lit ? '#c9a032' : '#2c2840'; g.fillRect(wx, y0 + 9, 8, 12);
+            if (lit) { g.fillStyle = '#e8c463'; g.fillRect(wx + 1, y0 + 10, 2, 3); }
+            g.fillStyle = TRIM[a]; g.fillRect(wx - 1, y0 + 22, 10, 2);   // sill
+          }
+        } else {
+          // the ground floor: a lit shop window + a door
+          g.fillStyle = '#191627'; g.fillRect(4, y0 + 8, 38, 22);
+          g.fillStyle = '#c9a032'; g.fillRect(5, y0 + 9, 36, 20);
+          g.fillStyle = '#e8c463'; g.fillRect(6, y0 + 10, 10, 3);
+          g.fillStyle = 'rgba(25,22,39,0.5)'; g.fillRect(5, y0 + 21, 36, 8);
+          g.fillStyle = '#191627'; g.fillRect(48, y0 + 10, 12, 22);       // door
+          g.fillStyle = '#5a5678'; g.fillRect(56, y0 + 20, 2, 2);
+          if (a === 0) {                                                  // striped awning
+            for (var s = 0; s < 64; s += 8) { g.fillStyle = (s / 8) % 2 ? '#8f2626' : '#cfd4e8'; g.fillRect(s, y0 + 3, 8, 5); }
+          } else if (a === 3) {                                           // diner checker band
+            for (var c2 = 0; c2 < 64; c2 += 4) { g.fillStyle = (c2 / 4) % 2 ? '#8f2626' : '#f2e6d8'; g.fillRect(c2, y0 + 3, 4, 4); }
+          }
+        }
+      }
+    }
+    return cv;
+  }
+
+  function unlitMat(name, scene) {
+    var m = new BABYLON.StandardMaterial(name, scene);
+    m.disableLighting = true;
+    m.emissiveColor = new BABYLON.Color3(1, 1, 1);
+    m.specularColor = new BABYLON.Color3(0, 0, 0);
+    m.backFaceCulling = false;
+    return m;
+  }
+  PC3.unlitMat = unlitMat;
+
+  var SAMPLE = BABYLON.Texture.NEAREST_LINEAR_MIPLINEAR || BABYLON.Texture.NEAREST_SAMPLINGMODE;
+
+  PC3.City = function (scene) {
+    this.scene = scene;
+    this.R = 2;
+    this.live = {};
+    this.slots = [];
+    var wt = new BABYLON.DynamicTexture('wallTex', { width: 64, height: 256 }, scene, false, BABYLON.Texture.NEAREST_SAMPLINGMODE);
+    wt.getContext().drawImage(wallCanvas(), 0, 0);
+    wt.update(true);
+    wt.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE; wt.wrapV = BABYLON.Texture.CLAMP_ADDRESSMODE;
+    this.wallMat = unlitMat('wallMat', scene);
+    this.wallMat.diffuseTexture = wt;
+    this.wallMat.freeze();
+    var n = (this.R * 2 + 1) * (this.R * 2 + 1);
+    for (var i = 0; i < n; i++) this.slots.push(this._slot(i));
+  };
+
+  PC3.City.prototype._slot = function (i) {
+    var scene = this.scene;
+    var tex = new BABYLON.DynamicTexture('chunk' + i, { width: C, height: C }, scene, true, SAMPLE);
+    tex.wrapU = tex.wrapV = BABYLON.Texture.CLAMP_ADDRESSMODE;
+    tex.anisotropicFilteringLevel = 4;
+    var mat = unlitMat('chunkMat' + i, scene);
+    mat.diffuseTexture = tex;
+    var ground = new BABYLON.Mesh('ground' + i, scene);
+    var vd = new BABYLON.VertexData();
+    vd.positions = [0, 0, 0, CU, 0, 0, CU, 0, -CU, 0, 0, -CU];
+    vd.uvs = [0, 1, 1, 1, 1, 0, 0, 0];
+    vd.indices = [0, 1, 2, 0, 2, 3];
+    vd.normals = [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0];
+    vd.applyToMesh(ground);
+    ground.material = mat;
+    ground.isPickable = false;
+    ground.setEnabled(false);
+    return { tex: tex, mat: mat, ground: ground, roof: null, walls: null, key: null };
+  };
+
+  PC3.City.prototype.update = function (px, py, all) {
+    var ccx = Math.floor(px / C), ccy = Math.floor(py / C), R = this.R, want = {}, k, i;
+    for (var dy = -R; dy <= R; dy++) for (var dx = -R; dx <= R; dx++) want[(ccx + dx) + ',' + (ccy + dy)] = true;
+    for (k in this.live) {
+      if (want[k]) continue;
+      var s = this.live[k];
+      s.key = null; s.ground.setEnabled(false);
+      if (s.roof) { s.roof.dispose(); s.roof = null; }
+      if (s.walls) { s.walls.dispose(); s.walls = null; }
+      delete this.live[k];
+    }
+    // bake the nearest missing chunks first, a couple per frame
+    var todo = [];
+    for (k in want) if (!this.live[k]) todo.push(k);
+    todo.sort(function (a, b) {
+      var pa = a.split(','), pb = b.split(',');
+      return (Math.abs(pa[0] - ccx) + Math.abs(pa[1] - ccy)) - (Math.abs(pb[0] - ccx) + Math.abs(pb[1] - ccy));
+    });
+    var budget = all ? 999 : 2;
+    for (i = 0; i < todo.length && budget > 0; i++, budget--) {
+      var free = null;
+      for (var j = 0; j < this.slots.length; j++) if (!this.slots[j].key) { free = this.slots[j]; break; }
+      if (!free) break;
+      var p = todo[i].split(',');
+      this._bake(free, parseInt(p[0], 10), parseInt(p[1], 10));
+      free.key = todo[i];
+      this.live[todo[i]] = free;
+    }
+  };
+
+  PC3.City.prototype._bake = function (s, cx, cy) {
+    var g = s.tex.getContext();
+    g.clearRect(0, 0, C, C);
+    PC.paintChunkD1(null, g, cx, cy);
+    s.tex.update(true);
+    s.ground.position.set(cx * CU, 0, -cy * CU);
+    s.ground.setEnabled(true);
+    s.ground.freezeWorldMatrix();
+
+    var wx = cx * C, wy = cy * C;
+    var rp = [], ru = [], ri = [], wp = [], wu = [], wi = [], wc = [];
+    var solids = PC.defaultChunkSolids(cx, cy);
+    for (var n = 0; n < solids.length; n++) {
+      var b = solids[n], a = arch(b.v), fl = PC3.bldgFloors(b), h = fl * FH;
+      var x0 = b.x / U, x1 = (b.x + b.w) / U, zN = -b.y / U, zS = -(b.y + b.h) / U;
+      // roof: the painted rooftop, minus the painted storefront strip
+      var u0 = (b.x - wx) / C, u1 = (b.x + b.w - wx) / C;
+      var vT = 1 - (b.y - wy) / C, vB = 1 - (b.y + b.h - FACE - wy) / C;
+      var bi = rp.length / 3;
+      rp.push(x0, h, zN, x1, h, zN, x1, h, zS, x0, h, zS);
+      ru.push(u0, vT, u1, vT, u1, vB, u0, vB);
+      ri.push(bi, bi + 1, bi + 2, bi, bi + 2, bi + 3);
+      // walls: south (lit), east, west, north (darkest) - sun from the SE
+      quadWalls(wp, wu, wi, wc, x0, zS, x1, zS, fl, a, 1.0);     // south
+      quadWalls(wp, wu, wi, wc, x1, zS, x1, zN, fl, a, 0.78);    // east
+      quadWalls(wp, wu, wi, wc, x0, zN, x0, zS, fl, a, 0.66);    // west
+      quadWalls(wp, wu, wi, wc, x1, zN, x0, zN, fl, a, 0.52);    // north
+    }
+    if (rp.length) {
+      var roof = new BABYLON.Mesh('roof', this.scene), rv = new BABYLON.VertexData();
+      rv.positions = rp; rv.uvs = ru; rv.indices = ri;
+      rv.normals = []; BABYLON.VertexData.ComputeNormals(rp, ri, rv.normals);
+      rv.applyToMesh(roof); roof.material = s.mat; roof.isPickable = false; roof.freezeWorldMatrix();
+      s.roof = roof;
+      var walls = new BABYLON.Mesh('walls', this.scene), wv = new BABYLON.VertexData();
+      wv.positions = wp; wv.uvs = wu; wv.indices = wi; wv.colors = wc;
+      wv.normals = []; BABYLON.VertexData.ComputeNormals(wp, wi, wv.normals);
+      wv.applyToMesh(walls); walls.material = this.wallMat; walls.isPickable = false; walls.freezeWorldMatrix();
+      s.walls = walls;
+    }
+  };
+
+  // one wall face, a quad per floor so the window rows tile cleanly
+  function quadWalls(P, UV, IX, CO, ax, az, bx, bz, floors, a, shade) {
+    var len = Math.sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az));
+    var uEnd = len / BAY;
+    for (var f = 0; f < floors; f++) {
+      var y0 = f * FH, y1 = y0 + FH, row = a * 2 + (f === 0 ? 1 : 0);
+      var vb = 1 - (row + 1) / 8 + 0.5 / 256, vt = 1 - row / 8 - 0.5 / 256;
+      var i = P.length / 3;
+      P.push(ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y1, az);
+      UV.push(0, vb, uEnd, vb, uEnd, vt, 0, vt);
+      IX.push(i, i + 1, i + 2, i, i + 2, i + 3);
+      var s = shade * (f === 0 ? 1 : 0.92 + 0.08 * (f / floors));
+      for (var k = 0; k < 4; k++) CO.push(s, s, s * 1.02, 1);
+    }
+  }
+})();

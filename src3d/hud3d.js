@@ -1,0 +1,196 @@
+// hud3d.js - the 3D street's HUD, in plain HTML over the canvas: XP bar,
+// clock, health, held gear, boss bar, toasts, damage numbers, the
+// level-up cards, the pause menu and the results card. Touch gets a
+// stick ring and a HOP button. Player text: kid-safe, no em dashes.
+window.PC3 = window.PC3 || {};
+(function () {
+  var U = 32;
+  function el(tag, cls, parent, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html !== undefined) e.innerHTML = html;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function art(k) { return 'assets/art/' + k + '.png?v=' + (window.PC_BUILD || 'dev'); }
+  function clock(t) { t = Math.max(0, Math.floor(t)); var m = Math.floor(t / 60), s = t % 60; return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+  PC3.clock = clock;
+
+  PC3.Hud = function (root) {
+    this.root = root;
+    var top = el('div', 'h-top', root);
+    this.xpBar = el('div', 'h-xp', top); this.xpFill = el('div', 'h-xpfill', this.xpBar);
+    this.lv = el('div', 'h-lv', top, 'LV 1');
+    this.time = el('div', 'h-time', top, '00:00');
+    this.goldEl = el('div', 'h-gold', top, '<img src="' + art('pickup_coin') + '"> <span>0</span>');
+    this.goldN = this.goldEl.querySelector('span');
+    this.killEl = el('div', 'h-kills', top, 'KO 0');
+    this.hpBar = el('div', 'h-hp', top); this.hpFill = el('div', 'h-hpfill', this.hpBar); this.hpTxt = el('div', 'h-hptxt', this.hpBar, '100');
+    this.gear = el('div', 'h-gear', top);
+    this.bossEl = el('div', 'h-boss', root); this.bossName = el('div', 'h-bossname', this.bossEl); this.bossBar = el('div', 'h-bossbar', this.bossEl); this.bossFill = el('div', 'h-bossfill', this.bossBar);
+    this.toasts = el('div', 'h-toasts', root);
+    this.nums = []; this.numLayer = el('div', 'h-nums', root);
+    for (var i = 0; i < 36; i++) { var n = el('div', 'h-num', this.numLayer); n.style.display = 'none'; this.nums.push({ el: n, t: 0 }); }
+    this.arrow = el('div', 'h-arrow', root, '<img src="' + art('pickup_chest_1') + '">');
+    this.overlay = el('div', 'h-over', root);
+    this.pauseBtn = el('button', 'h-pause', root, 'II');
+    this.jumpBtn = el('button', 'h-jump', root, 'HOP');
+    this.stick = el('div', 'h-stick', root); this.knob = el('div', 'h-knob', this.stick);
+    var self = this;
+    this.pauseBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); if (PC3.togglePause) PC3.togglePause(); });
+    this.jumpBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); PC3.input.jump = true; });
+    this._v = new BABYLON.Vector3();
+    this._lastGear = '';
+  };
+
+  // world px + altitude -> CSS px (null when behind the camera)
+  PC3.Hud.prototype.project = function (x, y, alt) {
+    var eng = PC3.engine, sc = PC3.scene, cam = PC3.cam;
+    this._v.set(x / U, alt, -y / U);
+    var rw = eng.getRenderWidth(), rh = eng.getRenderHeight();
+    var p = BABYLON.Vector3.Project(this._v, BABYLON.Matrix.IdentityReadOnly, sc.getTransformMatrix(), cam.viewport.toGlobal(rw, rh));
+    if (p.z < 0 || p.z > 1) return null;
+    var cv = eng.getRenderingCanvas();
+    return { x: p.x * cv.clientWidth / rw, y: p.y * cv.clientHeight / rh };
+  };
+
+  PC3.Hud.prototype.frame = function (R, dt) {
+    this.xpFill.style.width = Math.min(100, R.xp / R.xpNext * 100).toFixed(1) + '%';
+    this.xpFill.className = 'h-xpfill' + (R.wall ? ' wall' : '');
+    this.lv.textContent = 'LV ' + R.level;
+    var shown = R.cleared && R.overtime ? 'OT ' + clock(R.otT) : clock(R.t);
+    this.time.textContent = shown;
+    this.time.className = 'h-time' + (R.overtime ? ' ot' : '');
+    this.goldN.textContent = R.gold;
+    this.killEl.textContent = 'KO ' + R.kills;
+    this.hpFill.style.width = Math.max(0, R.hp / R.maxHp * 100).toFixed(1) + '%';
+    this.hpTxt.textContent = Math.ceil(Math.max(0, R.hp)) + ' / ' + Math.round(R.maxHp);
+    // touch controls
+    var I = PC3.input;
+    this.jumpBtn.style.display = I.touch ? 'block' : 'none';
+    if (I.joy) {
+      this.stick.style.display = 'block';
+      this.stick.style.left = (I.joy.x0 - 50) + 'px'; this.stick.style.top = (I.joy.y0 - 50) + 'px';
+      var dx = I.joy.x - I.joy.x0, dy = I.joy.y - I.joy.y0, d = Math.sqrt(dx * dx + dy * dy), m = Math.min(1, 40 / (d || 1));
+      if (d > 40) { dx *= m; dy *= m; }
+      this.knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    } else this.stick.style.display = 'none';
+    // damage numbers
+    for (var i = 0; i < this.nums.length; i++) {
+      var n = this.nums[i];
+      if (n.t <= 0) continue;
+      n.t -= dt; n.alt += dt * 1.4;
+      var p = n.t > 0 ? this.project(n.x, n.y, n.alt) : null;
+      if (!p) { n.el.style.display = 'none'; if (n.t <= 0) n.t = 0; continue; }
+      n.el.style.display = 'block';
+      n.el.style.transform = 'translate(' + (p.x | 0) + 'px,' + (p.y | 0) + 'px) translate(-50%,-50%)';
+      n.el.style.opacity = Math.min(1, n.t * 3).toFixed(2);
+    }
+  };
+  PC3.Hud.prototype.num = function (x, y, alt, v, col) {
+    var best = null;
+    for (var i = 0; i < this.nums.length; i++) { if (this.nums[i].t <= 0) { best = this.nums[i]; break; } }
+    if (!best) return;
+    best.t = 0.6; best.x = x + (Math.random() - 0.5) * 16; best.y = y; best.alt = alt;
+    best.el.textContent = Math.round(v);
+    best.el.style.color = col || '#f7f4ef';
+  };
+
+  PC3.Hud.prototype.weapons = function (R) {
+    var key = R.weapons.map(function (w) { return w.key + w.level; }).join() + '|' + R.passiveOrder.map(function (k) { return k + R.passives[k]; }).join();
+    if (key === this._lastGear) return;
+    this._lastGear = key;
+    var h = '';
+    R.weapons.forEach(function (w) { h += '<div class="g w"><img src="' + art(PC3.WEAPONS[w.key].icon) + '"><b>' + w.level + '</b></div>'; });
+    R.passiveOrder.forEach(function (k) { var P = PC.SNACK.passive(k); h += '<div class="g p"><img src="' + art(P.icon) + '"><b>' + R.passives[k] + '</b></div>'; });
+    this.gear.innerHTML = h;
+  };
+
+  PC3.Hud.prototype.boss = function (name, frac) {
+    if (!name) { this.bossEl.style.display = 'none'; return; }
+    this.bossEl.style.display = 'block';
+    this.bossName.textContent = name;
+    this.bossFill.style.width = Math.max(0, frac * 100).toFixed(1) + '%';
+  };
+
+  PC3.Hud.prototype.toast = function (text, col) {
+    var t = el('div', 'h-toast', this.toasts, text);
+    t.style.color = col || '#f7f4ef';
+    while (this.toasts.children.length > 3) this.toasts.removeChild(this.toasts.firstChild);
+    setTimeout(function () { t.className += ' out'; }, 1600);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2100);
+  };
+  PC3.Hud.prototype.banner = function (big, small) {
+    var b = el('div', 'h-banner', this.root, '<div class="big">' + big + '</div><div class="small">' + (small || '') + '</div>');
+    setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 2600);
+  };
+  PC3.Hud.prototype.chest = function (got, gold) {
+    var h = '<div class="big">CHEST!</div>';
+    got.forEach(function (g) { h += '<div class="line">' + g + '</div>'; });
+    h += '<div class="line gold">+' + Math.round(gold) + ' GOLD</div>';
+    var b = el('div', 'h-banner chest', this.root, h);
+    setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 2600);
+  };
+
+  // chest pointer: an edge arrow toward the nearest chest
+  PC3.Hud.prototype.pointers = function (R) {
+    var c = R.chests[0];
+    if (!c) { this.arrow.style.display = 'none'; return; }
+    var cv = PC3.engine.getRenderingCanvas(), W = cv.clientWidth, H = cv.clientHeight;
+    var p = this.project(c.x, c.y, 0.6);
+    if (p && p.x > 20 && p.x < W - 20 && p.y > 60 && p.y < H - 20) { this.arrow.style.display = 'none'; return; }
+    var dx = c.x - R.px, dy = c.y - R.py;
+    var X = dx / U, Z = -dy / U, a = X * PC3.camRight.x + Z * PC3.camRight.z, f = X * PC3.camFwd.x + Z * PC3.camFwd.z;
+    var ang = Math.atan2(-f, a), r = Math.min(W, H) * 0.42;
+    this.arrow.style.display = 'block';
+    this.arrow.style.left = (W / 2 + Math.cos(ang) * r - 16) + 'px';
+    this.arrow.style.top = (H / 2 + Math.sin(ang) * r - 16) + 'px';
+  };
+
+  // ---- overlays ------------------------------------------------------
+  PC3.Hud.prototype.cards = function (title, opts, pick) {
+    var o = this.overlay, self = this;
+    o.innerHTML = '';
+    o.style.display = 'flex';
+    el('div', 'h-ctitle', o, title);
+    var list = el('div', 'h-cards', o);
+    this._pick = function (i) { if (opts[i]) { self._pick = null; pick(opts[i]); } };
+    opts.forEach(function (c, i) {
+      var b = el('button', 'h-card', list,
+        '<img src="' + art(c.icon) + '"><div class="ct"><div class="cn">' + c.title + ' <span class="tag">' + c.tag + '</span></div><div class="cd">' + c.desc + '</div></div><div class="ck">' + (i + 1) + '</div>');
+      b.addEventListener('click', function (e) { e.stopPropagation(); if (self._pick) self._pick(i); });
+    });
+  };
+  PC3.Hud.prototype.closeCards = function () { this.overlay.style.display = 'none'; this.overlay.innerHTML = ''; this._pick = null; };
+  PC3.Hud.prototype.key = function (code) {
+    var m = /^(Digit|Numpad)([1-4])$/.exec(code);
+    if (m && this._pick) this._pick(parseInt(m[2], 10) - 1);
+  };
+
+  PC3.Hud.prototype.menu = function (title, sub, buttons) {
+    var o = this.overlay;
+    o.innerHTML = '';
+    o.style.display = 'flex';
+    el('div', 'h-ctitle', o, title);
+    if (sub) el('div', 'h-sub', o, sub);
+    var list = el('div', 'h-btns', o);
+    buttons.forEach(function (b) {
+      var e = el('button', 'h-btn' + (b.main ? ' main' : ''), list, b.label);
+      e.addEventListener('click', function (ev) { ev.stopPropagation(); b.fn(); });
+    });
+  };
+  PC3.Hud.prototype.results = function (r) {
+    var sub = '<div class="res">' +
+      '<div>SURVIVED <b>' + clock(r.t) + '</b></div>' +
+      (r.cleared ? '<div>OVERTIME <b>' + clock(r.ot) + '</b></div>' : '') +
+      '<div>LEVEL <b>' + r.level + '</b></div>' +
+      '<div>SNACKS STOPPED <b>' + r.kills + '</b></div>' +
+      '<div>GOLD <b>' + r.gold + '</b></div>' +
+      '<div class="note">Your gold is in the SNACK ATTACK shop.</div>' +
+      '<div class="note">BEST TIME ' + clock(r.best) + '</div></div>';
+    this.menu(r.cleared ? 'YOU SURVIVED!' : 'LUNCH IS OVER!', sub, [
+      { label: 'PLAY AGAIN', main: true, fn: function () { location.reload(); } },
+      { label: 'BACK TO TITLE', fn: function () { location.href = 'index.html'; } },
+    ]);
+  };
+})();

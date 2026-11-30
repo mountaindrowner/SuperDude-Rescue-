@@ -1,0 +1,983 @@
+// run3d.js - the MAIN STREET 3D arcade run. Megabonk's core: run around
+// a real 3D street, survive, scoop up XP and gold, level up, get huge.
+// It plays by SNACK ATTACK's book: the same wave table, the same timed
+// events (golden snacks, rings, BIG FRANK at 7:30), the same XP curve,
+// passives, hero growth and the 15:00 clear into OVERTIME - every knob
+// is read from src/snack/tuning.js, nothing is re-tuned here. Gold goes
+// into the Snack Attack wallet, so the 3D street feeds the same shop.
+window.PC3 = window.PC3 || {};
+(function () {
+  var U = 32, S = PC.SNACK;
+  var ROSTER = ['fry', 'popcorn', 'hotdog', 'toast', 'pretzel'];
+  // 3D reads smaller than 2D top-down, so snacks are drawn about hero
+  // size (h = units tall, r = collision px). Speeds / HP / damage stay
+  // the 2D table's (systems/spawn.js PC.ENEMY_DEFS).
+  var LOOK = { fry: { h: 1.25, r: 13 }, popcorn: { h: 1.2, r: 13 }, hotdog: { h: 1.15, r: 16 },
+               toast: { h: 1.45, r: 16 }, pretzel: { h: 2.0, r: 24 } };
+  var HERO_H = 1.9, HERO_R = 13;
+  var JUMP_V = 7.6, GRAV = 22, DODGE_ALT = 0.62;   // a hop clears snacks
+  var PICK_3D = 1.3;     // 3D pickup reach vs 2D (third-person depth is hard to judge)
+  var SPAWN_R0 = 440, SPAWN_R1 = 580, FAR_R = 1400;
+  var FRANK = { hp: 3000, spd: 100, contact: 20, name: 'BIG FRANK' };   // systems/boss.js PC.BOSS_D1
+
+  // ---- the five 3D weapons (2D numbers: systems/weapons.js, arsenal2.js)
+  // L2-L5 mirror each 2D applyLevel; L6-L8 are tuning.js WEAPON_LEVELS.
+  var W = PC3.WEAPONS = {
+    resizer: { title: 'RESIZER RAY', icon: 'icon_weapon_resizer', desc: "Danny's trusty shrink ray",
+      base: { cd: 0.69, dmg: 12, amount: 1, speed: 520, pierce: 0, range: 420 },
+      lv: [function (w) { w.dmg = 18; }, function (w) { w.amount = 2; }, function (w) { w.cd = 0.56; }, function (w) { w.dmg = 24; w.pierce = 1; }],
+      lvDesc: ['Damage up!', 'Fires 2 bolts!', 'Faster firing!', 'Bolts pierce through!'] },
+    blaster: { title: 'PORTION BLASTER', icon: 'icon_weapon_blaster', desc: 'Short-range snack scatter',
+      base: { cd: 1.4, pellets: 3, dmg: 8 },
+      lv: [function (w) { w.pellets = 5; }, function (w) { w.dmg = 12; }, function (w) { w.cd = 1.1; }, function (w) { w.pellets = 7; }],
+      lvDesc: ['More pellets!', 'Damage up!', 'Faster firing!', 'Even more pellets!'] },
+    whisk: { title: 'WHISK CYCLONE', icon: 'icon_weapon_whisk', desc: 'Whisks orbit and batter foes',
+      base: { radius: 70, dmg: 10, count: 1, degS: 180 },
+      lv: [function (w) { w.count = 2; }, function (w) { w.dmg = 16; w.radius = 80; }, function (w) { w.count = 3; }, function (w) { w.dmg = 22; w.degS = 220; }],
+      lvDesc: ['Second whisk!', 'Bigger + harder!', 'Third whisk!', 'Faster + harder!'] },
+    salt: { title: 'SALT SHAKER', icon: 'icon_weapon_salt', desc: 'A stinging ring of seasoning',
+      base: { cd: 2.4, dmg: 8, radius: 55 },
+      lv: [function (w) { w.dmg = 12; }, function (w) { w.radius = 70; }, function (w) { w.cd = 1.8; }, function (w) { w.dmg = 17; }],
+      lvDesc: ['Damage up!', 'Wider ring!', 'Faster shakes!', 'Extra spicy!'] },
+    ketchup: { title: 'KETCHUP ARTILLERY', icon: 'icon_weapon_ketchup', desc: 'Shells burst into slowing puddles',
+      base: { cd: 3.2, dmg: 16, burstR: 38, shells: 1, puddleLife: 2.5, puddleDmg: 3 },
+      lv: [function (w) { w.dmg = 24; }, function (w) { w.burstR = 48; w.puddleLife = 3.2; }, function (w) { w.shells = 2; }, function (w) { w.dmg = 34; w.puddleDmg = 6; }],
+      lvDesc: ['Damage up!', 'Bigger splats!', 'Twin shells!', 'Extra sticky!'] },
+  };
+  var PASSIVE_KEYS = ['battery', 'fan', 'shoes', 'servo', 'lens', 'magnet', 'coat', 'leftovers', 'slowcooker'];
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+
+  PC3.Run = function (gfx, hud) {
+    this.gfx = gfx; this.hud = hud;
+    this.stage = S.stageById('street');
+    this.mods = this.stage.mods || { enemyHp: 1, gold: 1, xp: 1 };
+    this.t = 0; this.state = 'play'; this.level = 1; this.xp = 0; this.xpNext = S.xpToNext(1);
+    this.kills = 0; this.gold = 0; this.pending = 0; this.wall = false;
+    this.px = 256; this.py = 256; this.alt = 0; this.vy = 0; this.face = -Math.PI / 2; this.moveAmt = 0;
+    this.iframes = 0; this.hurtFlash = 0; this.shake = 0;
+    this.enemies = []; this.shots = []; this.gems = []; this.chests = []; this.crates = []; this.puddles = []; this.rings = [];
+    this.pool = {}; this.shotPool = []; this.gemPool = [];
+    this.weapons = []; this.passives = {}; this.passiveOrder = [];
+    this._id = 1; this._acc = 0; this._ev = 0; this._crateT = 0; this._regen = 0;
+    this.boss = null; this.cleared = false; this.overtime = false; this.otT = 0; this._otGold = 0; this.freezeT = 0;
+    this._setupStats();
+    this.hp = this.maxHp;
+    this.hero = gfx.bill('danny', HERO_H);
+    this.addWeapon('resizer');
+  };
+
+  // ---- stats: the Snack PowerUps shop, exactly as snack/run.js does ----
+  PC3.Run.prototype._setupStats = function () {
+    var st = this.stats = { heroDmg: 1, heroCd: 1, heroSpd: 1, dmgMult: 1, cdMult: 1, spdMult: 1, areaMult: 1,
+      projMult: 1, durMult: 1, pickupMult: 1, bonusHp: 0, armor: 0, regen: 0, extraProj: 0, luck: 0,
+      growthMult: 1, greedMult: 1, curse: 0, metaHp: 0, metaArea: 1, metaPickup: 1, metaProj: 1, metaExtraProj: 0,
+      metaArmor: 0, metaRegen: 0, metaLuck: 0, metaGrowth: 1, metaGreed: 1, metaDur: 1 };
+    var shim = { stats: st, reviveCharges: 0, snack: { rerolls: 0, skips: 0, banishes: 0 } };
+    try {
+      S.POWERUPS.forEach(function (p) { var r = PC.SnackProfile.rank(p.id); if (r > 0) p.apply(shim, r); });
+    } catch (e) {}
+    st.dmgMult = st.heroDmg; st.cdMult = st.heroCd; st.spdMult = st.heroSpd;
+    st.bonusHp += st.metaHp; st.areaMult *= st.metaArea; st.pickupMult *= st.metaPickup;
+    st.projMult *= st.metaProj; st.extraProj += st.metaExtraProj; st.armor += st.metaArmor;
+    st.regen += st.metaRegen; st.durMult = st.metaDur;
+    st.luck = st.metaLuck; st.growthMult = st.metaGrowth; st.greedMult = st.metaGreed;
+    this.revives = shim.reviveCharges || 0;
+    this.maxHp = PC.PLAYER.HP + st.bonusHp;
+  };
+
+  // ---- weapons and passives ----------------------------------------
+  PC3.Run.prototype.addWeapon = function (key) {
+    var D = W[key], w = { key: key, level: 1, cdT: 0.3, ang: 0, hitCd: {} };
+    for (var f in D.base) w[f] = D.base[f];
+    this.weapons.push(w);
+    this.hud.weapons(this);
+    return w;
+  };
+  PC3.Run.prototype.rankWeapon = function (w) {
+    if (w.level >= S.WEAPON_MAX) return;
+    w.level++;
+    var D = W[w.key];
+    if (w.level <= 5) D.lv[w.level - 2](w);
+    else S.applyStep(w, S.WEAPON_LEVELS[w.key][w.level - 6]);
+    if (S.FIRE_ON_LEVEL) w.cdT = 0;
+    this.hud.weapons(this);
+  };
+  PC3.Run.prototype.weaponNextDesc = function (w) {
+    var D = W[w.key], n = w.level + 1;
+    return n <= 5 ? D.lvDesc[n - 2] : S.stepDesc(S.WEAPON_LEVELS[w.key][n - 6]);
+  };
+  PC3.Run.prototype.rankPassive = function (k) {
+    var P = S.passive(k), lv = (this.passives[k] || 0) + 1;
+    if (lv > P.max) return;
+    if (!this.passives[k]) this.passiveOrder.push(k);
+    this.passives[k] = lv;
+    var oldMax = this.maxHp;
+    P.apply(this.stats, lv);
+    this.maxHp = PC.PLAYER.HP + this.stats.bonusHp;
+    if (this.maxHp > oldMax) this.hp += this.maxHp - oldMax;
+    this.hud.weapons(this);
+  };
+
+  // ---- the level-up draft -------------------------------------------
+  PC3.Run.prototype.cards = function () {
+    var opts = [], i, k, self = this;
+    for (i = 0; i < this.weapons.length; i++) {
+      var w = this.weapons[i];
+      if (w.level < S.WEAPON_MAX) opts.push({ kind: 'w', key: w.key, w: w, title: W[w.key].title, icon: W[w.key].icon,
+        tag: 'LV ' + (w.level + 1), desc: this.weaponNextDesc(w) });
+    }
+    if (this.weapons.length < S.WEAPON_SLOTS) {
+      for (k in W) {
+        if (this.weapons.some(function (x) { return x.key === k; })) continue;
+        opts.push({ kind: 'nw', key: k, title: W[k].title, icon: W[k].icon, tag: 'NEW!', desc: W[k].desc });
+      }
+    }
+    var heldP = this.passiveOrder.length;
+    for (i = 0; i < PASSIVE_KEYS.length; i++) {
+      k = PASSIVE_KEYS[i];
+      var P = S.passive(k);
+      if (!P) continue;
+      var lv = this.passives[k] || 0;
+      if (lv >= P.max || (!lv && heldP >= S.PASSIVE_SLOTS)) continue;
+      opts.push({ kind: 'p', key: k, title: P.name, icon: P.icon, tag: lv ? 'LV ' + (lv + 1) : 'NEW!', desc: P.desc });
+    }
+    // shuffle, take 3 (a 4th card with luck, the VS rule)
+    for (i = opts.length - 1; i > 0; i--) { var j = (Math.random() * (i + 1)) | 0, tmp = opts[i]; opts[i] = opts[j]; opts[j] = tmp; }
+    var luck = this.stats.luck || 0, n = Math.random() < (1 - 1 / (1 + luck * S.FOURTH_CARD_PER_LUCK * 2)) ? 4 : 3;
+    opts = opts.slice(0, n);
+    if (!opts.length) {
+      opts = [{ kind: 'gold', title: 'BAG OF GOLD', icon: 'pickup_coin', tag: '+25', desc: '25 gold for the shop' },
+              { kind: 'heal', title: 'HOT MEAL', icon: 'pickup_medkit', tag: '+30', desc: 'Heal 30 health' }];
+    }
+    return opts;
+  };
+  PC3.Run.prototype.take = function (c) {
+    if (c.kind === 'w') this.rankWeapon(c.w);
+    else if (c.kind === 'nw') this.addWeapon(c.key);
+    else if (c.kind === 'p') this.rankPassive(c.key);
+    else if (c.kind === 'gold') this.addGold(25);
+    else if (c.kind === 'heal') this.heal(30);
+  };
+  PC3.Run.prototype.openLevelUp = function () {
+    var self = this;
+    this.state = 'cards';
+    if (PC.audio) PC.audio.levelup();
+    this.hud.cards('LEVEL ' + this.level + '!', this.cards(), function (c) {
+      self.take(c);
+      if (PC.audio) PC.audio.cardSelect();
+      self.pending--;
+      if (self.pending > 0) self.openLevelUp();
+      else { self.state = 'play'; self.hud.closeCards(); }
+    });
+  };
+
+  // ---- xp, gold, health ---------------------------------------------
+  PC3.Run.prototype.addXp = function (v) {
+    this.xp += v * (this.stats.growthMult || 1) * (this.wall ? 1 + S.WALL_GROWTH : 1);
+    while (this.xp >= this.xpNext) {
+      this.xp -= this.xpNext;
+      this.level++;
+      this.xpNext = S.xpToNext(this.level);
+      this.wall = !!S.XP_SPIKES[this.level];
+      this.pending++;
+      var self = this;
+      S.heroGrow({ hero: { id: 'danny', name: 'DANNY' }, level: this.level, stats: this.stats,
+        floatText: function (t) { self.hud.toast(t, '#a8e04a'); } });
+    }
+    if (this.pending > 0 && this.state === 'play') this.openLevelUp();
+  };
+  PC3.Run.prototype.addGold = function (n) {
+    n = Math.max(1, Math.round(n * (this.stats.greedMult || 1) * (this.mods.gold || 1)));
+    this.gold += n;
+    try { PC.SnackProfile.addGold(n); } catch (e) {}
+    if (PC.audio) PC.audio.coin();
+  };
+  PC3.Run.prototype.heal = function (n) {
+    this.hp = Math.min(this.maxHp, this.hp + n);
+    if (PC.audio) PC.audio.heal();
+  };
+  PC3.Run.prototype.hurt = function (dmg) {
+    if (this.iframes > 0 || this.state !== 'play') return;
+    dmg = Math.max(1, dmg - (this.stats.armor || 0));
+    this.hp -= dmg;
+    this.iframes = PC.PLAYER.IFRAMES; this.hurtFlash = 0.25; this.shake = 0.25;
+    if (PC.audio) PC.audio.hurt();
+    if (this.hp <= 0) this.down();
+  };
+  PC3.Run.prototype.down = function () {
+    if (this.revives > 0) {
+      this.revives--;
+      this.hp = this.maxHp * 0.5; this.iframes = 2.5;
+      this.blast(this.px, this.py, 260, 0, true);
+      this.hud.toast('AMAZING GRACE! BACK ON YOUR FEET!', '#f2c33c');
+      if (PC.audio && PC.audio.revive) PC.audio.revive();
+      return;
+    }
+    this.hp = 0;
+    this.end(false);
+  };
+
+  // ---- enemies --------------------------------------------------------
+  PC3.Run.prototype.makeDef = function (tier, elite) {
+    var key = ROSTER[tier] || 'fry', d = PC.ENEMY_DEFS[key], L = LOOK[key];
+    var min = this.t / 60, curse = this.stats.curse || 0;
+    var step = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(min))];
+    var def = { key: key, xp: d.xp, h: L.h, r: L.r, kb: d.kbMult,
+      spd: d.spd * (1 + 0.5 * curse),
+      hp: Math.round(d.hp * (1 + S.ENEMY_HP_PER_MIN * min) * this.mods.enemyHp * (1 + curse) * step.hp),
+      dmg: Math.round(d.dmg * (1 + S.ENEMY_DMG_PER_MIN * min) * step.dmg), scaleK: 1 };
+    if (step.hp > 1) def.scaleK = Math.min(1.25, 1 + (step.hp - 1) * 0.12);
+    if (elite) {
+      var lvE = Math.max(S.ELITE_HP_MIN_LEVEL, this.level);
+      def.elite = true; def.scaleK = 1.6;
+      def.hp = Math.round(d.hp * this.mods.enemyHp * (1 + curse) * S.ELITE_HP_PER_LEVEL * lvE);
+      def.xp = d.xp * 8; def.kb = 0.12; def.spd *= 0.85; def.dmg = Math.round(def.dmg * 1.5);
+    }
+    return def;
+  };
+  PC3.Run.prototype.validSpot = function (x, y, r) {
+    var rs = PC.resolveCircle(x, y, r);
+    return Math.abs(rs.x - x) + Math.abs(rs.y - y) < 1;
+  };
+  // 3D can't see behind you the way a top-down view can, so most spawns
+  // come in where the camera is looking (same counts, fairer directions)
+  PC3.Run.prototype.spawnAngle = function () {
+    if (Math.random() < 0.35) return Math.random() * Math.PI * 2;
+    var F = PC3.camFwd, look = Math.atan2(-F.z, F.x);      // camera forward, in world-px angle
+    return look + rnd(-1.9, 1.9);
+  };
+  PC3.Run.prototype.spawnAt = function (def, ang) {
+    for (var tries = 0; tries < 10; tries++) {
+      var a = (ang !== undefined && tries === 0) ? ang : this.spawnAngle();
+      var rr = rnd(SPAWN_R0, SPAWN_R1);
+      var x = this.px + Math.cos(a) * rr, y = this.py + Math.sin(a) * rr;
+      if (!this.validSpot(x, y, def.r)) continue;
+      return this.addEnemy(def, x, y);
+    }
+    return null;
+  };
+  PC3.Run.prototype.addEnemy = function (def, x, y) {
+    var pool = this.pool[def.key] || (this.pool[def.key] = []);
+    var b = pool.pop();
+    if (!b) b = this.gfx.bill(def.key, def.h);
+    b.sp.isVisible = true;
+    var k = def.scaleK || 1;
+    this.gfx.size(b, def.h * k);
+    var e = { id: this._id++, key: def.key, x: x, y: y, r: def.r * k, hp: def.hp, maxHp: def.hp, spd: def.spd,
+      dmg: def.dmg, xp: def.xp, kb: def.kb, elite: !!def.elite, b: b, kx: 0, ky: 0, flash: 0, slowT: 0, ang: 0 };
+    b.sp.color.set(1, 1, 1, 1);
+    if (e.elite) b.sp.color.set(1, 0.86, 0.42, 1);
+    this.enemies.push(e);
+    return e;
+  };
+  PC3.Run.prototype.removeEnemy = function (i) {
+    var e = this.enemies[i];
+    e.b.sp.isVisible = false;
+    (this.pool[e.key] || (this.pool[e.key] = [])).push(e.b);
+    this.enemies[i] = this.enemies[this.enemies.length - 1];
+    this.enemies.pop();
+  };
+  PC3.Run.prototype.hit = function (e, dmg, nx, ny) {
+    if (e.dead) return;
+    e.hp -= dmg; e.flash = 0.09;
+    if (nx || ny) { var kb = 70 * (e.kb === undefined ? 1 : e.kb); e.kx += nx * kb; e.ky += ny * kb; }
+    this.hud.num(e.x, e.y, e.b.h + 0.2, dmg, e.boss ? '#ff6b6b' : '#f7f4ef');
+    if (e.hp <= 0) this.kill(e);
+  };
+  PC3.Run.prototype.kill = function (e) {
+    e.dead = true;
+    if (e.boss) { this.bossDown(e); return; }
+    this.kills++;
+    if (e.elite) this.dropChest(e.x, e.y, 'normal');
+    else {
+      this.dropGem(e.x, e.y, e.xp * S.GEM_VALUE * (this.mods.xp || 1));
+      if (Math.random() < S.COIN_ODDS) this.dropCoin(e.x + 8, e.y + 6, 1);
+    }
+    this.spark(e.x, e.y, 0.8, 4);
+    if (PC.audio) PC.audio.pop();
+  };
+
+  // ---- the spatial hash (rebuilt every frame) -----------------------
+  var CELL = 96;
+  PC3.Run.prototype.buildHash = function () {
+    var g = this.grid = {}, E = this.enemies;
+    for (var i = 0; i < E.length; i++) {
+      var e = E[i], k = Math.floor(e.x / CELL) * 100003 + Math.floor(e.y / CELL);
+      (g[k] || (g[k] = [])).push(e);
+    }
+    if (this.boss && !this.boss.dead) {
+      var bk = Math.floor(this.boss.x / CELL) * 100003 + Math.floor(this.boss.y / CELL);
+      (g[bk] || (g[bk] = [])).push(this.boss);
+    }
+  };
+  PC3.Run.prototype.near = function (x, y, r, fn) {
+    var g = this.grid, x0 = Math.floor((x - r - 64) / CELL), x1 = Math.floor((x + r + 64) / CELL);
+    var y0 = Math.floor((y - r - 64) / CELL), y1 = Math.floor((y + r + 64) / CELL);
+    for (var cx = x0; cx <= x1; cx++) for (var cy = y0; cy <= y1; cy++) {
+      var L = g[cx * 100003 + cy];
+      if (!L) continue;
+      for (var i = 0; i < L.length; i++) if (!L[i].dead) fn(L[i]);
+    }
+  };
+  PC3.Run.prototype.nearest = function (range) {
+    var best = null, bd = range * range, x = this.px, y = this.py;
+    this.near(x, y, range, function (e) {
+      var dx = e.x - x, dy = e.y - y, d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = e; }
+    });
+    return best;
+  };
+
+
+  // ---- the FLOW FIELD: snacks path around the blocks ------------------
+  // A 72x72 grid of 32 px cells around the hero, BFS from the hero's cell,
+  // rebuilt a few times a second. Every snack steps toward the neighbour
+  // closest to you, so a crowd pours around a building instead of
+  // piling up against its back wall.
+  var FC = 32, FN = 72;
+  PC3.Run.prototype.buildFlow = function () {
+    var F = this.flow || (this.flow = { d: new Int16Array(FN * FN), b: new Uint8Array(FN * FN), q: new Int32Array(FN * FN), x0: 0, y0: 0 });
+    var cx0 = Math.floor(this.px / FC) - (FN >> 1), cy0 = Math.floor(this.py / FC) - (FN >> 1);
+    F.x0 = cx0; F.y0 = cy0;
+    var B = F.b, D = F.d, Q = F.q, i, j;
+    B.fill(0); D.fill(-1);
+    var C = PC.CHUNK, ch0 = Math.floor(cx0 * FC / C), ch1 = Math.floor((cx0 + FN) * FC / C);
+    var cv0 = Math.floor(cy0 * FC / C), cv1 = Math.floor((cy0 + FN) * FC / C), m = 8;
+    for (var a = ch0; a <= ch1; a++) for (var c = cv0; c <= cv1; c++) {
+      var sol = PC.chunkSolids(a, c);
+      for (var k = 0; k < sol.length; k++) {
+        var r = sol[k];
+        var i0 = Math.max(0, Math.floor((r.x - m) / FC) - cx0), i1 = Math.min(FN - 1, Math.floor((r.x + r.w + m) / FC) - cx0);
+        var j0 = Math.max(0, Math.floor((r.y - m) / FC) - cy0), j1 = Math.min(FN - 1, Math.floor((r.y + r.h + m) / FC) - cy0);
+        for (j = j0; j <= j1; j++) for (i = i0; i <= i1; i++) {
+          var mx = (cx0 + i + 0.5) * FC, my = (cy0 + j + 0.5) * FC;
+          if (mx > r.x - m && mx < r.x + r.w + m && my > r.y - m && my < r.y + r.h + m) B[j * FN + i] = 1;
+        }
+      }
+    }
+    var s = (FN >> 1) * FN + (FN >> 1), head = 0, tail = 0;
+    B[s] = 0; D[s] = 0; Q[tail++] = s;
+    while (head < tail) {
+      var cur = Q[head++], ci = cur % FN, cj = (cur / FN) | 0, nd = D[cur] + 1;
+      for (var dj = -1; dj <= 1; dj++) for (var di = -1; di <= 1; di++) {
+        if (!di && !dj) continue;
+        var ni = ci + di, nj = cj + dj;
+        if (ni < 0 || nj < 0 || ni >= FN || nj >= FN) continue;
+        var n = nj * FN + ni;
+        if (B[n] || D[n] >= 0) continue;
+        if (di && dj && (B[cj * FN + ni] || B[nj * FN + ci])) continue;   // no corner cutting
+        D[n] = nd; Q[tail++] = n;
+      }
+    }
+  };
+  PC3.Run.prototype.lineClear = function (x0, y0, x1, y1) {
+    var dx = x1 - x0, dy = y1 - y0, n = Math.ceil(Math.sqrt(dx * dx + dy * dy) / 40);
+    for (var i = 1; i < n; i++) if (PC3.heightAt(x0 + dx * i / n, y0 + dy * i / n) > 0) return false;
+    return true;
+  };
+  // a unit direction toward the hero for a snack at (x, y), or null = go straight
+  var _fd = { x: 0, y: 0 };
+  PC3.Run.prototype.flowDir = function (x, y) {
+    var F = this.flow;
+    if (!F) return null;
+    var i = Math.floor(x / FC) - F.x0, j = Math.floor(y / FC) - F.y0;
+    if (i < 1 || j < 1 || i >= FN - 1 || j >= FN - 1) return null;
+    var D = F.d, here = D[j * FN + i];
+    if (here >= 0 && here <= 2) return null;                 // close: chase straight
+    var best = here >= 0 ? here : 1e9, bi = 0, bj = 0;
+    for (var dj = -1; dj <= 1; dj++) for (var di = -1; di <= 1; di++) {
+      if (!di && !dj) continue;
+      var v = D[(j + dj) * FN + i + di];
+      if (v >= 0 && v < best) { best = v; bi = di; bj = dj; }
+    }
+    if (!bi && !bj) return null;
+    var tx = (F.x0 + i + bi + 0.5) * FC - x, ty = (F.y0 + j + bj + 0.5) * FC - y, l = Math.sqrt(tx * tx + ty * ty) || 1;
+    _fd.x = tx / l; _fd.y = ty / l;
+    return _fd;
+  };
+
+  // ---- shots ------------------------------------------------------------
+  PC3.Run.prototype.shoot = function (cell, x, y, ang, speed, life, dmg, pierce, sizeU) {
+    var sp = this.shotPool.pop() || this.gfx.fxSprite(cell, sizeU);
+    sp.cellIndex = cell; sp.width = sp.height = sizeU; sp.isVisible = true;
+    this.shots.push({ sp: sp, x: x, y: y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+      life: life, dmg: dmg, pierce: pierce, hits: {}, alt: 0.95 });
+  };
+  PC3.Run.prototype.updateShots = function (dt) {
+    var self = this;
+    for (var i = this.shots.length - 1; i >= 0; i--) {
+      var s = this.shots[i];
+      s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+      var dead = s.life <= 0 || PC3.heightAt(s.x, s.y) > s.alt;
+      if (!dead) {
+        this.near(s.x, s.y, 30, function (e) {
+          if (s.dead || s.hits[e.id]) return;
+          var dx = e.x - s.x, dy = e.y - s.y, rr = e.r + 7;
+          if (dx * dx + dy * dy > rr * rr) return;
+          s.hits[e.id] = 1;
+          var sl = Math.sqrt(s.vx * s.vx + s.vy * s.vy) || 1;
+          self.hit(e, s.dmg, s.vx / sl, s.vy / sl);
+          if (s.pierce-- <= 0) s.dead = true;
+        });
+        dead = s.dead;
+      }
+      if (dead) {
+        s.sp.isVisible = false; this.shotPool.push(s.sp);
+        this.shots[i] = this.shots[this.shots.length - 1]; this.shots.pop();
+        continue;
+      }
+      s.sp.position.set(s.x / U, s.alt, -s.y / U);
+    }
+  };
+
+  // ---- weapon behaviours --------------------------------------------
+  PC3.Run.prototype.updateWeapons = function (dt) {
+    var st = this.stats, self = this;
+    for (var i = 0; i < this.weapons.length; i++) {
+      var w = this.weapons[i], dmgK = st.dmgMult;
+      if (w.key === 'whisk') { this.whisk(w, dt, dmgK); continue; }
+      w.cdT -= dt;
+      if (w.cdT > 0) continue;
+      if (w.key === 'resizer') {
+        var tg = this.nearest(w.range);
+        var base = tg ? Math.atan2(tg.y - this.py, tg.x - this.px) : this.face;
+        var amount = w.amount + (st.extraProj || 0);
+        for (var n = 0; n < amount; n++) {
+          var a = base + (n - (amount - 1) / 2) * 0.12;
+          this.shoot(PC3.FX.bolt, this.px, this.py, a, w.speed * st.projMult, w.range / w.speed + 0.15, w.dmg * dmgK, w.pierce, 0.55);
+        }
+        w.cdT = w.cd * st.cdMult;
+      } else if (w.key === 'blaster') {
+        var tb = this.nearest(260);
+        var bb = tb ? Math.atan2(tb.y - this.py, tb.x - this.px) : this.face;
+        var pel = w.pellets + (st.extraProj || 0), arc = 40 * Math.PI / 180;
+        for (var p = 0; p < pel; p++) {
+          this.shoot(PC3.FX.pellet, this.px, this.py, bb + (p / Math.max(1, pel - 1) - 0.5) * arc,
+            420 * st.projMult, 0.35, w.dmg * dmgK, 0, 0.4);
+        }
+        w.cdT = w.cd * st.cdMult;
+      } else if (w.key === 'salt') {
+        var R = w.radius * st.areaMult * 1.15, px = this.px, py = this.py, sd = w.dmg * dmgK;
+        this.near(px, py, R, function (e) {
+          var dx = e.x - px, dy = e.y - py, d = Math.sqrt(dx * dx + dy * dy) || 1;
+          if (d > R + e.r) return;
+          self.hit(e, sd, dx / d, dy / d);
+        });
+        this.ring(px, py, R, 0.3, 'ring');
+        w.cdT = w.cd * st.cdMult;
+      } else if (w.key === 'ketchup') {
+        for (var sh = 0; sh < w.shells; sh++) {
+          var tk = this.randomTarget(320);
+          var tx = tk ? tk.x : this.px + Math.cos(this.face) * 160 + rnd(-60, 60);
+          var ty = tk ? tk.y : this.py + Math.sin(this.face) * 160 + rnd(-60, 60);
+          this.lob(w, tx, ty, dmgK);
+        }
+        w.cdT = w.cd * st.cdMult;
+      }
+      if (PC.audio) PC.audio.weaponVoice(w.key);
+    }
+  };
+  PC3.Run.prototype.randomTarget = function (range) {
+    var list = [], x = this.px, y = this.py;
+    this.near(x, y, range, function (e) {
+      var dx = e.x - x, dy = e.y - y;
+      if (dx * dx + dy * dy < range * range) list.push(e);
+    });
+    return list.length ? list[(Math.random() * list.length) | 0] : null;
+  };
+  PC3.Run.prototype.whisk = function (w, dt, dmgK) {
+    var self = this, R = w.radius * this.stats.areaMult * 1.15, dmg = w.dmg * dmgK;
+    w.ang += w.degS * Math.PI / 180 * dt;
+    w.sps = w.sps || [];
+    while (w.sps.length < w.count) w.sps.push(this.gfx.fxSprite(PC3.FX.whisk, 0.75));
+    for (var i = 0; i < w.sps.length; i++) {
+      var sp = w.sps[i];
+      if (i >= w.count) { sp.isVisible = false; continue; }
+      var a = w.ang + i * Math.PI * 2 / w.count, x = this.px + Math.cos(a) * R, y = this.py + Math.sin(a) * R;
+      sp.isVisible = true;
+      sp.position.set(x / U, this.alt + 0.8, -y / U);
+      sp.angle = -a;
+      this.near(x, y, 24, function (e) {
+        var dx = e.x - x, dy = e.y - y, rr = e.r + 12;
+        if (dx * dx + dy * dy > rr * rr) return;
+        if ((w.hitCd[e.id] || 0) > self.t) return;
+        w.hitCd[e.id] = self.t + 0.5;
+        var d = Math.sqrt(dx * dx + dy * dy) || 1;
+        self.hit(e, dmg, dx / d, dy / d);
+      });
+    }
+    if (this.t - (w._gc || 0) > 5) { w._gc = this.t; w.hitCd = {}; }
+  };
+  PC3.Run.prototype.lob = function (w, tx, ty, dmgK) {
+    var sp = this.shotPool.pop() || this.gfx.fxSprite(PC3.FX.shell, 0.6);
+    sp.cellIndex = PC3.FX.shell; sp.width = sp.height = 0.6; sp.isVisible = true;
+    this.lobs = this.lobs || [];
+    this.lobs.push({ sp: sp, x0: this.px, y0: this.py, x1: tx, y1: ty, t: 0, T: 0.6, w: w, dmgK: dmgK });
+  };
+  PC3.Run.prototype.updateLobs = function (dt) {
+    if (!this.lobs) return;
+    var self = this;
+    for (var i = this.lobs.length - 1; i >= 0; i--) {
+      var L = this.lobs[i];
+      L.t += dt;
+      var k = Math.min(1, L.t / L.T), x = L.x0 + (L.x1 - L.x0) * k, y = L.y0 + (L.y1 - L.y0) * k;
+      L.sp.position.set(x / U, 0.6 + Math.sin(k * Math.PI) * 3.2, -y / U);
+      if (k < 1) continue;
+      var w = L.w, R = w.burstR * this.stats.areaMult * 1.15, dmg = w.dmg * L.dmgK;
+      this.near(x, y, R, function (e) {
+        var dx = e.x - x, dy = e.y - y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (d > R + e.r) return;
+        self.hit(e, dmg, dx / d * 0.8, dy / d * 0.8);
+      });
+      this.spark(x, y, 0.6, 5);
+      this.shake = Math.max(this.shake, 0.08);
+      var pd = this.gfx.decal('puddle');
+      this.gfx.placeDecal(pd, x, y, R * 1.05, 0.75);
+      this.puddles.push({ d: pd, x: x, y: y, r: R, t: w.puddleLife * (this.stats.durMult || 1), dmg: w.puddleDmg * L.dmgK, tick: 0 });
+      if (PC.audio && PC.audio.splat) PC.audio.splat();
+      L.sp.isVisible = false; this.shotPool.push(L.sp);
+      this.lobs[i] = this.lobs[this.lobs.length - 1]; this.lobs.pop();
+    }
+    for (var p = this.puddles.length - 1; p >= 0; p--) {
+      var P = this.puddles[p];
+      P.t -= dt; P.tick -= dt;
+      if (P.tick <= 0) {
+        P.tick = 0.5;
+        this.near(P.x, P.y, P.r, function (e) {
+          var dx = e.x - P.x, dy = e.y - P.y;
+          if (dx * dx + dy * dy > (P.r + e.r) * (P.r + e.r)) return;
+          e.slowT = Math.max(e.slowT, 0.6);
+          if (!e.boss) self.hit(e, P.dmg, 0, 0); else self.hit(e, P.dmg, 0, 0);
+        });
+      }
+      P.d.mat.alpha = Math.min(0.75, P.t * 1.5);
+      if (P.t <= 0) { this.gfx.freeDecal(P.d); this.puddles[p] = this.puddles[this.puddles.length - 1]; this.puddles.pop(); }
+    }
+  };
+  // a ring pulse decal that grows out to R over T
+  PC3.Run.prototype.ring = function (x, y, R, T, kind) {
+    var d = this.gfx.decal(kind || 'ring');
+    this.rings.push({ d: d, x: x, y: y, R: R, t: 0, T: T });
+  };
+  PC3.Run.prototype.updateRings = function (dt) {
+    for (var i = this.rings.length - 1; i >= 0; i--) {
+      var r = this.rings[i];
+      r.t += dt;
+      var k = Math.min(1, r.t / r.T);
+      this.gfx.placeDecal(r.d, r.follow ? this.px : r.x, r.follow ? this.py : r.y, r.R * (0.35 + 0.65 * k), 1 - k * k, 0.01);
+      if (k >= 1) { this.gfx.freeDecal(r.d); this.rings[i] = this.rings[this.rings.length - 1]; this.rings.pop(); }
+    }
+  };
+  // a bomb / revive shove
+  PC3.Run.prototype.blast = function (x, y, R, dmg, shove) {
+    var self = this;
+    this.near(x, y, R, function (e) {
+      var dx = e.x - x, dy = e.y - y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+      if (d > R) return;
+      if (shove) { e.kx += dx / d * 600; e.ky += dy / d * 600; }
+      if (dmg) self.hit(e, e.boss ? Math.min(dmg, 200) : dmg, dx / d, dy / d);
+    });
+    this.ring(x, y, R, 0.45, 'ring');
+  };
+
+  // ---- sparks --------------------------------------------------------
+  PC3.Run.prototype.spark = function (x, y, alt, n) {
+    this.sparks = this.sparks || [];
+    for (var i = 0; i < n; i++) {
+      var sp = this.shotPool.pop() || this.gfx.fxSprite(PC3.FX.spark, 0.3);
+      sp.cellIndex = PC3.FX.spark; sp.width = sp.height = 0.3; sp.isVisible = true;
+      var a = Math.random() * Math.PI * 2;
+      this.sparks.push({ sp: sp, x: x / U, y: alt, z: -y / U, vx: Math.cos(a) * 3, vy: rnd(2, 5), vz: Math.sin(a) * 3, t: 0.35 });
+    }
+  };
+  PC3.Run.prototype.updateSparks = function (dt) {
+    if (!this.sparks) return;
+    for (var i = this.sparks.length - 1; i >= 0; i--) {
+      var s = this.sparks[i];
+      s.t -= dt; s.vy -= 14 * dt;
+      s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt;
+      s.sp.position.set(s.x, Math.max(0.05, s.y), s.z);
+      if (s.t <= 0) { s.sp.isVisible = false; this.shotPool.push(s.sp); this.sparks[i] = this.sparks[this.sparks.length - 1]; this.sparks.pop(); }
+    }
+  };
+
+  // ---- pickups: gems, coins, chests, crates ---------------------------
+  PC3.Run.prototype.dropGem = function (x, y, v) {
+    if (this.gems.length >= 420) {           // merge into the oldest gem (VS rule)
+      var g0 = this.gems[0]; g0.v += v; g0.sp.cellIndex = g0.v < 5 ? 0 : g0.v < 20 ? 1 : 2; return;
+    }
+    var sp = this.gemPool.pop() || this.gfx.pickSprite(0, 0.55);
+    sp.cellIndex = v < 5 ? 0 : v < 20 ? 1 : 2; sp.width = sp.height = 0.55; sp.isVisible = true;
+    this.gems.push({ x: x, y: y, v: v, sp: sp, fly: false, kind: 'gem', bob: Math.random() * 6 });
+  };
+  PC3.Run.prototype.dropCoin = function (x, y, v) {
+    var sp = this.gemPool.pop() || this.gfx.pickSprite(3, 0.5);
+    sp.cellIndex = 3; sp.width = sp.height = 0.5; sp.isVisible = true;
+    this.gems.push({ x: x, y: y, v: v, sp: sp, fly: false, kind: 'coin', bob: Math.random() * 6 });
+  };
+  PC3.Run.prototype.dropItem = function (x, y, kind) {
+    var cell = { medkit: 5, vacuum: 6, bomb: 7, coinbag: 4, freeze: 6 }[kind];
+    if (cell === undefined) { this.dropCoin(x, y, kind === 'penny' ? 5 : 1); return; }
+    var sp = this.gemPool.pop() || this.gfx.pickSprite(cell, 0.7);
+    sp.cellIndex = cell; sp.width = sp.height = kind === 'coinbag' ? 0.8 : 0.7; sp.isVisible = true;
+    if (kind === 'freeze') sp.color.set(0.6, 0.85, 1, 1); else sp.color.set(1, 1, 1, 1);
+    this.gems.push({ x: x, y: y, v: 0, sp: sp, fly: false, kind: kind, bob: 0 });
+  };
+  PC3.Run.prototype.updateGems = function (dt) {
+    var R = PC.PLAYER.PICKUP_R * (this.stats.pickupMult || 1) * PICK_3D, R2 = R * R;
+    for (var i = this.gems.length - 1; i >= 0; i--) {
+      var g = this.gems[i], dx = this.px - g.x, dy = this.py - g.y, d2 = dx * dx + dy * dy;
+      var item = g.kind !== 'gem' && g.kind !== 'coin';
+      if (!g.fly && (item ? d2 < 26 * 26 : d2 < R2)) g.fly = true;
+      if (g.fly) {
+        var d = Math.sqrt(d2) || 1, sp = Math.max(260, 900 - d);
+        g.x += dx / d * sp * dt; g.y += dy / d * sp * dt;
+        if (d < 18) { this.collect(g); g.sp.isVisible = false; g.sp.color.set(1, 1, 1, 1); this.gemPool.push(g.sp); this.gems[i] = this.gems[this.gems.length - 1]; this.gems.pop(); continue; }
+      }
+      g.bob += dt * 4;
+      g.sp.position.set(g.x / U, 0.35 + Math.sin(g.bob) * 0.08, -g.y / U);
+    }
+  };
+  PC3.Run.prototype.collect = function (g) {
+    var self = this;
+    if (g.kind === 'gem') { if (PC.audio) PC.audio.gem(); this.addXp(g.v); }
+    else if (g.kind === 'coin') this.addGold(g.v);
+    else if (g.kind === 'coinbag') this.addGold(10 + ((Math.random() * 11) | 0));
+    else if (g.kind === 'medkit') { this.heal(PC.PLAYER.MEDKIT_HEAL); this.hud.toast('+' + PC.PLAYER.MEDKIT_HEAL + ' HEALTH', '#a8e04a'); }
+    else if (g.kind === 'vacuum') { this.gems.forEach(function (o) { if (o.kind === 'gem') o.fly = true; }); this.hud.toast('SNACK VACUUM!', '#35d0ff'); }
+    else if (g.kind === 'bomb') { this.blast(this.px, this.py, 420, 9999); this.shake = 0.35; this.hud.toast('KA-BOOM!', '#ff6b6b'); }
+    else if (g.kind === 'freeze') { this.freezeT = 5 * (this.stats.durMult || 1); this.hud.toast('FREEZE!', '#35d0ff'); }
+  };
+  PC3.Run.prototype.dropChest = function (x, y, kind) {
+    var sp = this.gfx.pickSprite(4, kind === 'boss' ? 1.6 : 1.1);
+    if (kind === 'boss') sp.color.set(1, 0.85, 0.4, 1);
+    this.chests.push({ x: x, y: y, kind: kind, sp: sp });
+    this.hud.toast(kind === 'boss' ? 'A GOLDEN CHEST!' : 'A CHEST DROPPED!', '#f2c33c');
+  };
+  PC3.Run.prototype.updateChests = function (dt) {
+    for (var i = this.chests.length - 1; i >= 0; i--) {
+      var c = this.chests[i], dx = this.px - c.x, dy = this.py - c.y;
+      c.sp.position.set(c.x / U, c.sp.height * 0.5 + Math.abs(Math.sin(this.t * 3)) * 0.15, -c.y / U);
+      if (dx * dx + dy * dy < 34 * 34) { this.openChest(c.kind); c.sp.dispose(); this.chests.splice(i, 1); }
+    }
+    this.hud.pointers(this);
+  };
+  PC3.Run.prototype.openChest = function (kind) {
+    var T = S.CHEST[kind] || S.CHEST.normal, luck = 1 + (this.stats.luck || 0), r = Math.random();
+    var n = r < T.five * luck ? 5 : r < (T.five + T.three) * luck ? 3 : 1;
+    var got = [], self = this;
+    for (var i = 0; i < n; i++) {
+      var opts = [];
+      this.weapons.forEach(function (w) { if (w.level < S.WEAPON_MAX) opts.push({ w: w }); });
+      PASSIVE_KEYS.forEach(function (k) { var P = S.passive(k); if (self.passives[k] && self.passives[k] < P.max) opts.push({ p: k }); });
+      if (!opts.length) break;
+      var o = opts[(Math.random() * opts.length) | 0];
+      if (o.w) { this.rankWeapon(o.w); got.push(W[o.w.key].title + ' LV ' + o.w.level); }
+      else { this.rankPassive(o.p); got.push(S.passive(o.p).name + ' LV ' + this.passives[o.p]); }
+    }
+    var gold = Math.round(rnd(T.gold[0], T.gold[1]));
+    this.addGold(gold);
+    if (PC.audio && PC.audio.chest) PC.audio.chest();
+    this.hud.chest(got, gold * Math.round((this.stats.greedMult || 1) * 100) / 100);
+  };
+  PC3.Run.prototype.updateCrates = function (dt) {
+    this._crateT += dt;
+    if (this._crateT >= S.CRATE_EVERY && this.crates.length < 2) {
+      this._crateT = 0;
+      for (var tries = 0; tries < 8; tries++) {
+        var a = Math.random() * Math.PI * 2, rr = rnd(260, 420);
+        var x = this.px + Math.cos(a) * rr, y = this.py + Math.sin(a) * rr;
+        if (!this.validSpot(x, y, 18)) continue;
+        var sp = this.gfx.pickSprite(8, 1.0);
+        sp.position.set(x / U, 0.5, -y / U);
+        this.crates.push({ x: x, y: y, sp: sp });
+        break;
+      }
+    }
+    for (var i = this.crates.length - 1; i >= 0; i--) {
+      var c = this.crates[i], dx = this.px - c.x, dy = this.py - c.y;
+      if (dx * dx + dy * dy > 900 * 900) { c.sp.dispose(); this.crates.splice(i, 1); continue; }
+      if (dx * dx + dy * dy < 30 * 30) {
+        var tot = 0, k;
+        S.CRATE_TABLE.forEach(function (o) { tot += o.w; });
+        var rr2 = Math.random() * tot, kind = 'coin';
+        for (k = 0; k < S.CRATE_TABLE.length; k++) { rr2 -= S.CRATE_TABLE[k].w; if (rr2 <= 0) { kind = S.CRATE_TABLE[k].kind; break; } }
+        this.spark(c.x, c.y, 0.5, 6);
+        if (PC.audio && PC.audio.clank) PC.audio.clank();
+        this.dropItem(c.x - dx * 0.8, c.y - dy * 0.8, kind);
+        c.sp.dispose(); this.crates.splice(i, 1);
+      }
+    }
+  };
+
+  // ---- BIG FRANK: the 7:30 survive-it boss, jump his stomp ring ------
+  PC3.Run.prototype.spawnBoss = function (supersized) {
+    var lv = Math.max(S.BOSS_HP_MIN_LEVEL, this.level), hp = Math.round(FRANK.hp * S.BOSS_HP_PER_LEVEL * lv);
+    var a = Math.random() * Math.PI * 2, x = this.px + Math.cos(a) * 520, y = this.py + Math.sin(a) * 520;
+    var p = PC.resolveCircle(x, y, 40);
+    var b = this.gfx.bill('frank', supersized ? 5.6 * S.OVERTIME.SCALE : 4.4);
+    var boss = { id: this._id++, boss: true, key: 'frank', x: p.x, y: p.y, r: supersized ? 64 : 44, hp: hp, maxHp: hp,
+      spd: FRANK.spd, dmg: FRANK.contact, b: b, kx: 0, ky: 0, kb: 0, flash: 0, slowT: 0, ang: 0,
+      st: 'chase', stT: 3, nextMove: 0, name: supersized ? 'SUPERSIZED ' + FRANK.name : FRANK.name, alt: 0, vy: 0, super: !!supersized };
+    this.boss = boss;
+    if (PC.audio) { if (PC.audio.roar) PC.audio.roar(); PC.audio.startMusic('boss'); }
+    this.hud.toast(supersized ? 'OVERTIME! ' + boss.name + '!' : boss.name + ' IS HERE!', '#ff6b6b');
+    if (!supersized) this.hud.toast('SURVIVE ' + boss.name + '! HOP HIS STOMPS!', '#f7f4ef');
+  };
+  PC3.Run.prototype.updateBoss = function (dt) {
+    var B = this.boss;
+    if (!B || B.dead) return;
+    var dx = this.px - B.x, dy = this.py - B.y, d = Math.sqrt(dx * dx + dy * dy) || 1, sp = B.spd;
+    B.stT -= dt;
+    if (B.super) {
+      // OVERTIME: relentless, a little faster every few seconds
+      var OT = S.OVERTIME;
+      sp = PC.PLAYER.SPEED * this.stats.spdMult * (OT.SPEED0 + OT.RAMP * Math.floor(this.otT / OT.RAMP_EVERY)) * (this.stage.otSpeed || 1);
+      var of = this.flowDir(B.x, B.y);
+      B.x += (of ? of.x : dx / d) * sp * dt; B.y += (of ? of.y : dy / d) * sp * dt;
+    } else if (B.st === 'chase') {
+      var bf = this.flowDir(B.x, B.y), bux = bf ? bf.x : dx / d, buy = bf ? bf.y : dy / d;
+      B.x += bux * sp * (B.slowT > 0 ? 0.6 : 1) * dt; B.y += buy * sp * (B.slowT > 0 ? 0.6 : 1) * dt;
+      if (B.stT <= 0) {
+        B.nextMove = (B.nextMove + 1) % 2;
+        if (B.nextMove === 1) { B.st = 'windup'; B.stT = 0.9; B.cx = dx / d; B.cy = dy / d; this.hud.toast('CHARGE!', '#ff6b6b'); }
+        else { B.st = 'hop'; B.stT = 0.8; B.vy = 9; }
+        if (PC.audio && PC.audio.telegraph) PC.audio.telegraph();
+      }
+    } else if (B.st === 'windup') {
+      B.flash = 0.05;
+      if (B.stT <= 0) { B.st = 'charge'; B.stT = 0.85; }
+    } else if (B.st === 'charge') {
+      B.x += B.cx * 420 * dt; B.y += B.cy * 420 * dt;
+      if (B.stT <= 0) { B.st = 'chase'; B.stT = rnd(4.5, 6.5); }
+    } else if (B.st === 'hop') {
+      B.vy -= GRAV * dt; B.alt = Math.max(0, B.alt + B.vy * dt);
+      if (B.alt <= 0 && B.vy < 0) {
+        // the stomp: a shock ring rolls out - be in the air when it passes
+        B.alt = 0; B.st = 'chase'; B.stT = rnd(4.5, 6.5);
+        this.shock = { x: B.x, y: B.y, r: 20, R: 300, hit: false, d: this.gfx.decal('warn') };
+        this.shake = 0.3;
+        if (PC.audio && PC.audio.bossHit) PC.audio.bossHit();
+      }
+    }
+    if (B.slowT > 0) B.slowT -= dt;
+    var p = PC.resolveCircle(B.x, B.y, B.r * 0.7);
+    B.x = p.x; B.y = p.y;
+    B.ang = Math.atan2(dy, dx);
+    if (B.flash > 0) { B.flash -= dt; B.b.sp.color.set(1, 0.55, 0.55, 1); } else B.b.sp.color.set(B.super ? 0.85 : 1, B.super ? 0.7 : 1, B.super ? 1 : 1, 1);
+    this.gfx.place(B.b, B.x, B.y, B.alt, B.ang, B.st === 'windup' ? 0 : 1, dt, B.st === 'charge' ? 16 : 7);
+    this.gfx.addShadow(B.x, B.y, B.r / U * 1.4);
+    // contact
+    if (d < B.r + HERO_R && this.alt < DODGE_ALT * 1.6) {
+      if (B.super && this.iframes <= 0 && this.state === 'play') {
+        if (this.revives > 0) this.down(); else { this.hp = 0; this.end(false); }
+      } else this.hurt(B.dmg);
+    }
+    // the shock ring
+    var sk = this.shock;
+    if (sk) {
+      sk.r += 330 * dt;
+      this.gfx.placeDecal(sk.d, sk.x, sk.y, sk.r, Math.max(0, 1 - sk.r / sk.R) * 0.9 + 0.1);
+      var pd = Math.sqrt((this.px - sk.x) * (this.px - sk.x) + (this.py - sk.y) * (this.py - sk.y));
+      if (!sk.hit && Math.abs(pd - sk.r) < 18 && this.alt < DODGE_ALT) { sk.hit = true; this.hurt(15); }
+      if (sk.r >= sk.R) { this.gfx.freeDecal(sk.d); this.shock = null; }
+    }
+    this.hud.boss(B.name, B.hp / B.maxHp);
+  };
+  PC3.Run.prototype.bossDown = function (B) {
+    this.kills++;
+    this.dropChest(B.x, B.y, 'boss');
+    for (var i = 0; i < 12; i++) this.dropGem(B.x + rnd(-60, 60), B.y + rnd(-60, 60), 20);
+    this.spark(B.x, B.y, 2, 14);
+    B.b.sp.isVisible = false; B.b.sp.dispose();
+    if (this.shock) { this.gfx.freeDecal(this.shock.d); this.shock = null; }
+    this.boss = null;
+    this.hud.boss(null);
+    this.hud.toast('YOU BEAT ' + B.name + '!', '#a8e04a');
+    if (PC.audio) { if (PC.audio.bossDie) PC.audio.bossDie(); PC.audio.startMusic('city'); }
+  };
+
+  // ---- the stage clock -----------------------------------------------
+  PC3.Run.prototype.director = function (dt) {
+    var t = this.t;
+    if (!this.cleared && t >= S.RUN_SEC) { this.clear(); return; }
+    if (this.cleared && !this.overtime) {
+      this._celebrate -= dt;
+      if (this._celebrate <= 0) {
+        this.overtime = true;
+        if (this.boss && !this.boss.dead) { this.boss.b.sp.dispose(); this.boss = null; }
+        this.spawnBoss(true);
+      }
+      return;
+    }
+    if (this.overtime) {
+      this.otT += dt; this._otGold += dt;
+      if (this._otGold >= S.OVERTIME.GOLD_EVERY) { this._otGold = 0; this.addGold(S.OVERTIME.GOLD); this.hud.toast('+' + S.OVERTIME.GOLD + ' OVERTIME GOLD', '#f2c33c'); }
+    }
+    var row = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(t / 60))];
+    var k = 1 + (this.stats.curse || 0), minOn = row.min * k, live = this.enemies.length;
+    if (this.boss && !this.boss.dead && !this.overtime) minOn *= S.BOSS_BREATHER;
+    var cap = 300;
+    if (live < minOn) {
+      for (var r = 0; r < S.REFILL_PER_FRAME && live < minOn && live < cap; r++, live++) this.spawnAt(this.makeDef(this.pickTier(row.w), false));
+      this._acc = 0;
+    } else {
+      this._acc += dt;
+      if (this._acc >= row.int / k && live < Math.min(cap, row.max * k)) {
+        this._acc = 0;
+        for (var n = 0; n < row.per; n++) this.spawnAt(this.makeDef(this.pickTier(row.w), false));
+      }
+    }
+    var E = S.EVENTS;
+    while (this._ev < E.length && t >= E[this._ev].at) { this.event(E[this._ev]); this._ev++; }
+  };
+  PC3.Run.prototype.pickTier = function (w) {
+    var tot = 0, i;
+    for (i = 0; i < w.length; i++) tot += w[i];
+    var r = Math.random() * tot;
+    for (i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) return i; }
+    return 0;
+  };
+  PC3.Run.prototype.event = function (ev) {
+    if (ev.type === 'elite') {
+      var e = this.spawnAt(this.makeDef(S.TIERS.indexOf(ev.tier), true));
+      if (e) { this.hud.toast('GOLDEN SNACK!', '#f2c33c'); if (PC.audio && PC.audio.roar) PC.audio.roar(); }
+    } else if (ev.type === 'ring') {
+      var def = this.makeDef(S.TIERS.indexOf(ev.tier), false);
+      for (var i = 0; i < ev.n; i++) this.spawnAt(def, (i / ev.n) * Math.PI * 2);
+      this.hud.toast('SURROUNDED!', '#ff9ecb');
+    } else if (ev.type === 'boss' && !this.boss) {
+      this.spawnBoss(false);
+    }
+  };
+  PC3.Run.prototype.clear = function () {
+    this.cleared = true; this._celebrate = S.OVERTIME.CELEBRATE_SEC;
+    var outlasted = this.boss && !this.boss.dead ? this.boss.name : null;
+    this.hud.banner('YOU SURVIVED!', outlasted ? 'YOU OUTLASTED ' + outlasted + '!' : 'MAIN STREET CLEARED');
+    if (PC.audio && PC.audio.fanfare) PC.audio.fanfare();
+    try { localStorage.setItem('pc3d.cleared', '1'); } catch (e) {}
+  };
+  PC3.Run.prototype.end = function (won) {
+    if (this.state === 'over') return;
+    this.state = 'over';
+    var best = 0;
+    try { best = parseFloat(localStorage.getItem('pc3d.best') || '0') || 0; if (this.t > best) localStorage.setItem('pc3d.best', String(this.t)); } catch (e) {}
+    try { PC.SnackProfile.save(); } catch (e2) {}
+    if (PC.audio) PC.audio.startMusic(won ? 'results' : 'gameover');
+    this.hud.results({ won: won, t: this.t, level: this.level, kills: this.kills, gold: this.gold,
+      best: Math.max(best, this.t), cleared: this.cleared, ot: this.otT });
+  };
+
+  // ---- the frame -------------------------------------------------------
+  PC3.Run.prototype.update = function (dt) {
+    var I = PC3.input, st = this.stats;
+    var mv = PC3.readMove();
+    if (this.state === 'play') {
+      this.t += dt;
+      // move, relative to the camera
+      var F = PC3.camFwd, Rt = PC3.camRight;
+      var wx = Rt.x * mv.x + F.x * mv.y, wz = Rt.z * mv.x + F.z * mv.y;
+      var spd = PC.PLAYER.SPEED * st.spdMult;
+      this.moveAmt = Math.sqrt(mv.x * mv.x + mv.y * mv.y);
+      if (this.moveAmt > 0.05) {
+        this.px += wx * spd * dt; this.py -= wz * spd * dt;
+        this.face = Math.atan2(-wz, wx);
+      }
+      var p = PC.resolveCircle(this.px, this.py, HERO_R);
+      this.px = p.x; this.py = p.y;
+      // jump
+      if (I.jump && this.alt <= 0) { this.vy = JUMP_V; if (PC.audio && PC.audio.ui) PC.audio.ui(); }
+      I.jump = false;
+      if (this.alt > 0 || this.vy > 0) {
+        this.vy -= GRAV * dt; this.alt += this.vy * dt;
+        if (this.alt <= 0) { this.alt = 0; this.vy = 0; }
+      }
+      if (this.iframes > 0) this.iframes -= dt;
+      if (this.freezeT > 0) this.freezeT -= dt;
+      // regen (+ the 2D game's per-second ticking)
+      this._regen += dt;
+      if (this._regen >= 1) { this._regen -= 1; if (st.regen) this.hp = Math.min(this.maxHp, this.hp + st.regen); }
+      this.director(dt);
+      this._flowT = (this._flowT || 0) - dt;
+      if (this._flowT <= 0) { this._flowT = 0.2; this.buildFlow(); }
+      this.buildHash();
+      this.updateEnemies(dt);
+      this.updateWeapons(dt);
+      this.updateShots(dt);
+      this.updateLobs(dt);
+      this.updateGems(dt);
+      this.updateChests(dt);
+      this.updateCrates(dt);
+    } else {
+      I.jump = false;
+      this.gfx.beginShadows();
+      for (var q = 0; q < this.enemies.length; q++) { var eq = this.enemies[q]; this.gfx.addShadow(eq.x, eq.y, eq.r / U * 1.3); }
+      if (this.boss) this.gfx.addShadow(this.boss.x, this.boss.y, this.boss.r / U * 1.4);
+    }
+    this.updateRings(dt);
+    this.updateSparks(dt);
+    // hero billboard + shadow
+    if (this.hurtFlash > 0) this.hurtFlash -= dt;
+    var blink = this.iframes > 0 && Math.floor(this.t * 20) % 2 === 0;
+    this.hero.sp.color.set(1, this.hurtFlash > 0 ? 0.5 : 1, this.hurtFlash > 0 ? 0.5 : 1, blink ? 0.55 : 1);
+    this.gfx.place(this.hero, this.px, this.py, this.alt, this.moveAmt > 0.05 ? this.face : null, this.moveAmt, dt, 10);
+    if (this.moveAmt <= 0.05) this.hero.row = PC3.dirRow(this.face), this.hero.sp.cellIndex = this.hero.row * this.hero.cols;
+    this.gfx.addShadow(this.px, this.py, 0.42 * Math.max(0.5, 1 - this.alt * 0.25));
+    this.gfx.endShadows();
+    // camera (+ a little shake)
+    if (this.shake > 0) this.shake -= dt;
+    var sh = this.shake > 0 ? this.shake * 0.5 : 0;
+    PC3.updateCamera(dt, this.px / U + (Math.random() - 0.5) * sh, this.alt * 0.35, -this.py / U + (Math.random() - 0.5) * sh,
+      this.state === 'play' ? mv : null, PC3.heightAt);
+    this.hud.frame(this, dt);
+  };
+
+  PC3.Run.prototype.updateEnemies = function (dt) {
+    var px = this.px, py = this.py, frozen = this.freezeT > 0, self = this;
+    this.gfx.beginShadows();
+    for (var i = this.enemies.length - 1; i >= 0; i--) {
+      var e = this.enemies[i];
+      if (e.dead) { this.removeEnemy(i); continue; }
+      var dx = px - e.x, dy = py - e.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+      if (d > FAR_R) {
+        // VS rule: a snack left far behind re-enters ahead of you
+        var a = Math.atan2(dy, dx) + rnd(-0.8, 0.8);
+        var nx = px + Math.cos(a) * SPAWN_R1, ny = py + Math.sin(a) * SPAWN_R1;
+        if (this.validSpot(nx, ny, e.r)) { e.x = nx; e.y = ny; }
+        continue;
+      }
+      var spd = frozen ? 0 : e.spd * (e.slowT > 0 ? 0.5 : 1);
+      if (e.slowT > 0) e.slowT -= dt;
+      // straight at you unless a building is in the way (checked a few
+      // times a second per snack, staggered), then follow the flow field
+      e.lt = (e.lt || Math.random() * 0.3) - dt;
+      if (e.lt <= 0) { e.lt = 0.3; e.blocked = d > 90 && !this.lineClear(e.x, e.y, px, py); }
+      var fd = e.blocked ? this.flowDir(e.x, e.y) : null, ux = fd ? fd.x : dx / d, uy = fd ? fd.y : dy / d;
+      var vx = ux * spd + e.kx, vy = uy * spd + e.ky;
+      e.kx *= Math.max(0, 1 - dt * 9); e.ky *= Math.max(0, 1 - dt * 9);
+      // soft separation (only close neighbours)
+      var sx = 0, sy = 0, er = e.r;
+      this.near(e.x, e.y, er * 2, function (o) {
+        if (o === e || o.boss) return;
+        var ox = e.x - o.x, oy = e.y - o.y, rr = (er + o.r) * 0.85, d2 = ox * ox + oy * oy;
+        if (d2 >= rr * rr || d2 < 0.01) return;
+        var dd = Math.sqrt(d2), push = (rr - dd) / dd;
+        sx += ox * push; sy += oy * push;
+      });
+      e.x += vx * dt + sx * Math.min(1, dt * 8); e.y += vy * dt + sy * Math.min(1, dt * 8);
+      var rs = PC.resolveCircle(e.x, e.y, e.r * 0.8);
+      e.x = rs.x; e.y = rs.y;
+      // contact (a hop over them dodges it)
+      if (d < e.r + HERO_R && this.alt < DODGE_ALT) this.hurt(e.dmg);
+      e.ang = Math.atan2(uy, ux);
+      if (e.flash > 0) { e.flash -= dt; e.b.sp.color.set(1, 0.5, 0.5, 1); }
+      else if (frozen) e.b.sp.color.set(0.6, 0.85, 1, 1);
+      else if (e.elite) e.b.sp.color.set(1, 0.86, 0.42, 1);
+      else e.b.sp.color.set(1, 1, 1, 1);
+      this.gfx.place(e.b, e.x, e.y, 0, e.ang, frozen ? 0 : 1, dt, e.spd / 9);
+      this.gfx.addShadow(e.x, e.y, e.r / U * 1.3);
+    }
+    this.updateBoss(dt);
+  };
+})();
