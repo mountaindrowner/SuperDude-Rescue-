@@ -9,8 +9,8 @@ window.PC3 = window.PC3 || {};
 (function () {
   var U = 32, S = PC.SNACK;
   var ROSTER = ['fry', 'popcorn', 'hotdog', 'toast', 'pretzel'];
-  // 3D reads smaller than 2D top-down, so snacks are built about hero
-  // size (models3d.js; h = units tall, r = collision px). Speeds / HP / damage stay
+  // 3D reads smaller than 2D top-down, so snacks are drawn about hero
+  // size (h = sprite units tall, r = collision px). Speeds / HP / damage stay
   // the 2D table's (systems/spawn.js PC.ENEMY_DEFS).
   var LOOK = { fry: { h: 1.3, r: 13 }, popcorn: { h: 1.25, r: 13 }, hotdog: { h: 1.3, r: 16 },
                toast: { h: 1.45, r: 16 }, pretzel: { h: 2.0, r: 24 } };
@@ -53,7 +53,7 @@ window.PC3 = window.PC3 || {};
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
   PC3.Run = function (gfx, hud) {
-    this.gfx = gfx; this.hud = hud; this.models = gfx.models;
+    this.gfx = gfx; this.hud = hud;
     this.stage = S.stageById('street');
     this.mods = this.stage.mods || { enemyHp: 1, gold: 1, xp: 1 };
     this.t = 0; this.state = 'play'; this.level = 1; this.xp = 0; this.xpNext = S.xpToNext(1);
@@ -290,7 +290,7 @@ window.PC3 = window.PC3 || {};
       if (Math.random() < S.COIN_ODDS) this.dropCoin(e.x + 8, e.y + 6, 1);
     }
     // a squashy POP: the model flattens out over a blink
-    this.corpses.push({ key: e.key, x: e.x, y: e.y, yaw: PC3.yawOf(e.ang), sc: e.sc, t: 0, elite: e.elite });
+    this.corpses.push({ key: e.key, x: e.x, y: e.y, ang: e.ang, hU: e.hU, t: 0, elite: e.elite });
     this.spark(e.x, e.y, 0.6 * e.sc, 4);
     if (PC.audio) PC.audio.pop();
   };
@@ -687,7 +687,7 @@ window.PC3 = window.PC3 || {};
     var p = PC.resolveCircle(x, y, 40);
     var sc = FRANK_SC * (supersized ? S.OVERTIME.SCALE : 1);
     var boss = { id: this._id++, boss: true, key: 'frank', x: p.x, y: p.y, r: supersized ? 64 : 44, hp: hp, maxHp: hp,
-      spd: FRANK.spd, dmg: FRANK.contact, sc: sc, hU: 1.33 * sc, kx: 0, ky: 0, kb: 0, flash: 0, slowT: 0, ang: 0, ph: 0,
+      spd: FRANK.spd, dmg: FRANK.contact, sc: sc, hU: 4.4 * (supersized ? S.OVERTIME.SCALE : 1), kx: 0, ky: 0, kb: 0, flash: 0, slowT: 0, ang: 0, ph: 0,
       st: 'chase', stT: 3, nextMove: 0, name: supersized ? 'SUPERSIZED ' + FRANK.name : FRANK.name, alt: 0, vy: 0, super: !!supersized };
     this.boss = boss;
     if (PC.audio) { if (PC.audio.roar) PC.audio.roar(); PC.audio.startMusic('boss'); }
@@ -760,7 +760,7 @@ window.PC3 = window.PC3 || {};
     this.dropChest(B.x, B.y, 'boss');
     for (var i = 0; i < 12; i++) this.dropGem(B.x + rnd(-60, 60), B.y + rnd(-60, 60), 20);
     this.spark(B.x, B.y, 2, 16, 'spark');
-    this.corpses.push({ key: 'frank', x: B.x, y: B.y, yaw: PC3.yawOf(B.ang), sc: B.sc, t: 0 });
+    this.corpses.push({ key: 'frank', x: B.x, y: B.y, ang: B.ang, hU: B.hU, t: 0 });
     if (this.shock) { this.gfx.freeDecal(this.shock.d); this.shock = null; }
     this.boss = null;
     this.hud.boss(null);
@@ -894,97 +894,77 @@ window.PC3 = window.PC3 || {};
     this.hud.frame(this, dt);
   };
 
-  // ---- drawing: every model, every frame (immediate mode) ---------------
-  var WHITE = null, FLASH = [2.2, 2.2, 2.2], GOLD = [1.3, 1.05, 0.45], ICE = [0.6, 0.9, 1.5], HURT = [1.8, 0.7, 0.7];
-  var SUPER = [0.85, 0.65, 1.2], GOLDCHEST = [1.4, 1.15, 0.5];
-  var ITEM_MODEL = { medkit: 'medkit', vacuum: 'vacuum', bomb: 'bomb', freeze: 'freeze', coinbag: 'coinbag' };
+  // ---- drawing: every sprite, every frame (immediate mode) ---------------
+  var WHITE = null, FLASH = [2, 2, 2], GOLD = [1.25, 1.0, 0.45], ICE = [0.6, 0.9, 1.4], HURT = [1.6, 0.6, 0.6];
+  var SUPER = [0.85, 0.65, 1.15], GOLDCHEST = [1.35, 1.1, 0.5];
+  // pickups.png cells: 0-2 gems, 3 coin, 4 chest, 5 medkit, 6 magnet, 7 bomb, 8 crate
+  var ITEM_CELL = { medkit: 5, vacuum: 6, bomb: 7, freeze: 6, coinbag: 3 };
+  var FX_CELL = { bolt: 0, pellet: 1, whisk: 2, shell: 3, spark: 4, salt: 5 };
   PC3.Run.prototype.draw = function (dt) {
-    var M = this.models, G = this.gfx, i, frozen = this.freezeT > 0, t = this.t;
-    PC3.Inst.beginFrame();
+    var G = this.gfx, i, frozen = this.freezeT > 0, t = this.t, PK = G.pick, FX = G.fx;
+    PC3.SpritePool.beginFrame();
     G.beginShadows();
-    // snacks
+    // snacks: 8-direction pixel billboards facing where they walk
     for (i = 0; i < this.enemies.length; i++) {
       var e = this.enemies[i];
       if (e.dead) continue;
       var col = e.flash > 0 ? FLASH : frozen ? ICE : e.elite ? GOLD : WHITE;
-      M.snackDraw(e.key, e.x, e.y, 0, PC3.yawOf(e.ang), e.sc, e.ph, frozen ? 0 : 1, col, 0);
+      G.dir8(e.key, e.x, e.y, 0, e.ang, e.ph, e.hU, col, 0);
       G.addShadow(e.x, e.y, e.r / U * 1.3);
     }
     for (i = 0; i < this.corpses.length; i++) {
       var c = this.corpses[i];
-      M.snackDraw(c.key, c.x, c.y, 0, c.yaw, c.sc, 0, 0, FLASH, Math.min(1, c.t / 0.22));
+      G.dir8(c.key, c.x, c.y, 0, c.ang, 0, c.hU, FLASH, Math.min(1, c.t / 0.22));
     }
     var B = this.boss;
     if (B && !B.dead) {
-      M.snackDraw('frank', B.x, B.y, B.alt, PC3.yawOf(B.ang), B.sc, B.ph, B.mv === undefined ? 1 : Math.min(1, B.mv),
-        B.flash > 0 ? HURT : B.super ? SUPER : WHITE, 0);
+      G.dir8('frank', B.x, B.y, B.alt, B.ang, B.ph, B.hU, B.flash > 0 ? HURT : B.super ? SUPER : WHITE, 0);
       G.addShadow(B.x, B.y, B.r / U * 1.4);
     }
     // shots
     for (i = 0; i < this.shots.length; i++) {
       var s = this.shots[i];
-      M.draw(s.kind, s.x / U, s.alt, -s.y / U, s.spin, s.spin * 0.7, 0, 1, null);
+      FX.add(s.x / U, s.alt, -s.y / U, s.kind === 'bolt' ? 0.55 : 0.4, s.kind === 'bolt' ? 0.55 : 0.4, FX_CELL[s.kind], null, 0);
     }
-    for (i = 0; i < this.lobs.length; i++) M.draw('shell', this.lobs[i].X, this.lobs[i].Y, this.lobs[i].Z, t * 8, t * 5, 0, 1, null);
+    for (i = 0; i < this.lobs.length; i++) FX.add(this.lobs[i].X, this.lobs[i].Y, this.lobs[i].Z, 0.6, 0.6, FX_CELL.shell, null, t * 6);
     for (i = 0; i < this.weapons.length; i++) {
       var w = this.weapons[i];
       if (w.key !== 'whisk' || !w.pos) continue;
-      for (var k = 0; k < w.pos.length; k++) {
-        var wp = w.pos[k];
-        M.draw('whisk', wp.x / U, this.alt + 0.85, -wp.y / U, -wp.a, 0.5, w.ang * 3, 1.3, null);
-      }
+      for (var k = 0; k < w.pos.length; k++) FX.add(w.pos[k].x / U, this.alt + 0.8, -w.pos[k].y / U, 0.75, 0.75, FX_CELL.whisk, null, -w.pos[k].a);
     }
     for (i = 0; i < this.sparks.length; i++) {
-      var sp = this.sparks[i], sk = Math.max(0.2, sp.t / 0.35);
-      M.draw(sp.kind === 'salt' ? 'salt' : sp.kind === 'shell' ? 'shell' : 'spark', sp.X, sp.Y, sp.Z, sp.t * 20, sp.t * 13, 0, sp.kind === 'shell' ? sk * 0.6 : sk, null);
+      var sp = this.sparks[i], sk = Math.max(0.25, sp.t / 0.35), sz = sp.kind === 'shell' ? 0.35 : 0.3;
+      FX.add(sp.X, sp.Y, sp.Z, sz * sk, sz * sk, FX_CELL[sp.kind] === undefined ? FX_CELL.spark : FX_CELL[sp.kind], null, 0);
     }
-    // pickups
+    // pickups: the game's own pixel art
     for (i = 0; i < this.gems.length; i++) {
-      var g = this.gems[i], gy = 0.42 + Math.sin(g.bob) * 0.08, X = g.x / U, Z = -g.y / U;
-      if (g.kind === 'gem') M.draw('gem' + gemTier(g.v), X, gy, Z, t * 2 + g.bob, 0, 0, 1, null);
-      else if (g.kind === 'coin') M.draw('coin', X, gy, Z, t * 4 + g.bob, 0, 0, 1, null);
-      else { M.draw(ITEM_MODEL[g.kind] || 'coinbag', X, 0.05 + Math.abs(Math.sin(t * 3)) * 0.12, Z, t * 1.5, 0, 0, 1, null); G.addShadow(g.x, g.y, 0.35); }
+      var g = this.gems[i], gy = 0.35 + Math.sin(g.bob) * 0.08, X = g.x / U, Z = -g.y / U;
+      if (g.kind === 'gem') PK.add(X, gy, Z, 0.55, 0.55, gemTier(g.v), null, 0);
+      else if (g.kind === 'coin') PK.add(X, gy, Z, 0.5, 0.5, 3, null, 0);
+      else {
+        var big = g.kind === 'coinbag';
+        PK.add(X, 0.4 + Math.abs(Math.sin(t * 3)) * 0.12, Z, big ? 0.8 : 0.7, big ? 0.8 : 0.7, ITEM_CELL[g.kind] === undefined ? 3 : ITEM_CELL[g.kind],
+          g.kind === 'freeze' ? [0.6, 0.85, 1] : big ? [1.2, 1.1, 0.6] : null, 0);
+        G.addShadow(g.x, g.y, 0.3);
+      }
     }
     for (i = 0; i < this.chests.length; i++) {
-      var ch = this.chests[i], big = ch.kind === 'boss';
-      M.draw('chest', ch.x / U, Math.abs(Math.sin(t * 3)) * 0.15, -ch.y / U, t * 0.8, 0, 0, big ? 1.5 : 1, big ? GOLDCHEST : null);
-      G.addShadow(ch.x, ch.y, big ? 0.8 : 0.55);
+      var ch = this.chests[i], bigc = ch.kind === 'boss', cs = bigc ? 1.6 : 1.1;
+      PK.add(ch.x / U, cs * 0.5 + Math.abs(Math.sin(t * 3)) * 0.15, -ch.y / U, cs, cs, 4, bigc ? GOLDCHEST : null, 0);
+      G.addShadow(ch.x, ch.y, bigc ? 0.8 : 0.55);
     }
     for (i = 0; i < this.crates.length; i++) {
-      M.draw('crate', this.crates[i].x / U, 0, -this.crates[i].y / U, this.crates[i].yaw, 0, 0, 1, null);
+      PK.add(this.crates[i].x / U, 0.5, -this.crates[i].y / U, 1.0, 1.0, 8, null, 0);
       G.addShadow(this.crates[i].x, this.crates[i].y, 0.55);
     }
-    // Danny: the pixel sprite, or one of the low-poly test looks (v0.83.0)
+    // Danny
     var blink = this.iframes > 0 && Math.floor(t * 20) % 2 === 0;
-    var style = PC3.heroStyle || 'sprite';
-    if (style !== 'sprite' && M.hero[style]) {
-      this.hero.sp.isVisible = false;
-      this.heroPh = (this.heroPh || 0) + dt * 10 * Math.max(0.15, this.moveAmt);
-      var air = Math.min(1, this.alt / 0.9);
-      this.coat = this.coat || new PC3.CoatSim();
-      // the body turns FAST but not in one frame (skill gait note: head leads,
-      // body catches up, cloth lags) - also what lets the coat feel a turn
-      var want = PC3.yawOf(this.face);
-      if (this.drawYaw === undefined) this.drawYaw = want;
-      var dyw = want - this.drawYaw; while (dyw > Math.PI) dyw -= 2 * Math.PI; while (dyw < -Math.PI) dyw += 2 * Math.PI;
-      this.drawYaw += dyw * Math.min(1, dt * 16);
-      var hyaw = this.drawYaw;
-      var coatPose = this.coat.step(dt, this.moveAmt > 0.05 ? this.moveAmt * PC.PLAYER.SPEED * this.stats.spdMult / U : 0, hyaw, this.vy);
-      M.heroDraw(style, this.px / U, this.alt, -this.py / U, hyaw,
-        { ph: this.heroPh, mv: this.moveAmt > 0.05 ? this.moveAmt : 0, air: air, aim: 1, t: t, coat: coatPose },
-        HERO_H, this.hurtFlash > 0 ? HURT : blink ? FLASH : null);
-      G.addShadow(this.px, this.py, 0.42 * Math.max(0.5, 1 - this.alt * 0.25));
-      G.endShadows();
-      PC3.Inst.endFrame();
-      return;
-    }
-    this.hero.sp.isVisible = true;
     this.hero.sp.color.set(1, this.hurtFlash > 0 ? 0.5 : 1, this.hurtFlash > 0 ? 0.5 : 1, blink ? 0.55 : 1);
     this.gfx.place(this.hero, this.px, this.py, this.alt, this.moveAmt > 0.05 ? this.face : null, this.moveAmt, dt, 10);
     if (this.moveAmt <= 0.05) { this.hero.row = PC3.dirRow(this.face); this.hero.sp.cellIndex = this.hero.row * this.hero.cols; }
     G.addShadow(this.px, this.py, 0.42 * Math.max(0.5, 1 - this.alt * 0.25));
     G.endShadows();
-    PC3.Inst.endFrame();
+    PC3.SpritePool.endFrame();
   };
 
   PC3.Run.prototype.updateEnemies = function (dt) {

@@ -12,6 +12,28 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-11-30 - v0.84.0: MAIN STREET 3D is ALL PIXEL ART again.** Mark: "Blah,
+  stick to pixel art and let's remake them so it's consistent all around."
+  * Danny = his 8-direction sprite (the look picker is gone). Snacks + Big
+    Frank = 8-direction PixelLab billboards again (fry, popcorn, toast, Frank
+    restored from v0.82.0); pickups = the game's pixel pickups; shots = the
+    code-drawn pixel shot atlas; lamps / hydrants / benches / bins = the
+    game's own `prop_d1_*` art standing as sprites (`assets/art3d/props.png`).
+    Trees, fountains, planters and rooftop gear are painted again
+    (`PC.paintRecordOnly` limits what the painter hands over).
+  * REMADE: hotdog + pretzel (PixelLab v3 from the game's own sprites,
+    library `pc3d_hotdog2` / `pc3d_pretzel2`, walk via the new
+    `mode: 'skeleton-v3'` + template walk, ~52 generations). Both are now
+    on-model from all 8 angles (no more flipping between lying and standing);
+    they have no legs (like the 2D originals), so they `hop` in code. The
+    pretzel's edge-on side rows reuse the 3/4 rows.
+  * `gfx3d.js` rewritten around immediate-mode SPRITE POOLS
+    (`PC3.SpritePool` begin/add/end) + `G.dir8()` for 8-direction
+    billboards; `run3d.js draw()` places everything each frame. Removed:
+    `models3d.js`, `danny_sculpt.js`, `tools/blender/` (the low-poly +
+    Blender experiments v0.82.1-v0.83.2 live in git history, incl. the
+    claude-3d-character-skill review-loop notes in those entries).
+
 - **2026-11-30 - v0.83.2: HERO Danny through the claude-3d-character-skill
   method.** Mark pointed at github.com/droppedoutofcontext/claude-3d-character-skill
   (MIT, Ivan Vasilev; skill text in Russian). Its core: (1) an evaluator /
