@@ -7,7 +7,7 @@
 // into the Snack Attack wallet, so the 3D street feeds the same shop.
 window.PC3 = window.PC3 || {};
 (function () {
-  var U = 32, S = PC.SNACK;
+  var U = 32, S = PC.SNACK, A3 = S.ARCADE3D || { RUN_SEC: S.RUN_SEC, CLOCK: 1, XP_MULT: 1 };
   var ROSTER = ['fry', 'popcorn', 'hotdog', 'toast', 'pretzel'];
   // 3D reads smaller than 2D top-down, so snacks are built about hero
   // size (models3d.js; h = units tall, r = collision px). Speeds / HP / damage stay
@@ -56,7 +56,7 @@ window.PC3 = window.PC3 || {};
     this.gfx = gfx; this.hud = hud; this.models = gfx.models;
     this.stage = S.stageById('street');
     this.mods = this.stage.mods || { enemyHp: 1, gold: 1, xp: 1 };
-    this.t = 0; this.state = 'play'; this.level = 1; this.xp = 0; this.xpNext = S.xpToNext(1);
+    this.t = 0; this.state = 'play'; this.level = 1; this.xp = 0; this.xpNext = xpToNext(1);
     this.kills = 0; this.gold = 0; this.pending = 0; this.wall = false;
     this.px = 256; this.py = 256; this.alt = 0; this.vy = 0; this.face = -Math.PI / 2; this.moveAmt = 0;
     this.iframes = 0; this.hurtFlash = 0; this.shake = 0;
@@ -106,6 +106,12 @@ window.PC3 = window.PC3 || {};
     else S.applyStep(w, S.WEAPON_LEVELS[w.key][w.level - 6]);
     if (S.FIRE_ON_LEVEL) w.cdT = 0;
     this.hud.weapons(this);
+    // maxed: say what it combines with (the evolution itself comes from a chest)
+    if (w.level === S.WEAPON_MAX) {
+      var rec = this.partnerOf(w.key), P = rec && S.passive(rec.requires);
+      if (rec && this.passives[rec.requires]) this.hud.toast(W[w.key].title + ' MAXED! OPEN A GOLDEN CHEST TO EVOLVE IT', '#f2c33c');
+      else if (rec) this.hud.toast(W[w.key].title + ' MAXED! ADD ' + (P ? P.name : rec.requires.toUpperCase()) + ' TO EVOLVE IT', '#f2c33c');
+    }
   };
   PC3.Run.prototype.weaponNextDesc = function (w) {
     var D = W[w.key], n = w.level + 1;
@@ -121,6 +127,10 @@ window.PC3 = window.PC3 || {};
     this.maxHp = PC.PLAYER.HP + this.stats.bonusHp;
     if (this.maxHp > oldMax) this.hp += this.maxHp - oldMax;
     this.hud.weapons(this);
+    if (lv === 1) for (var wi = 0; wi < this.weapons.length; wi++) {
+      var ww = this.weapons[wi], rr = this.partnerOf(ww.key);
+      if (!ww.evolved && ww.level >= S.WEAPON_MAX && rr && rr.requires === k) this.hud.toast(W[ww.key].title + ' CAN EVOLVE! OPEN A GOLDEN CHEST', '#f2c33c');
+    }
   };
 
   // ---- the level-up draft -------------------------------------------
@@ -128,7 +138,7 @@ window.PC3 = window.PC3 || {};
     var opts = [], i, k, self = this;
     for (i = 0; i < this.weapons.length; i++) {
       var w = this.weapons[i];
-      if (w.level < S.WEAPON_MAX) opts.push({ kind: 'w', key: w.key, w: w, title: W[w.key].title, icon: W[w.key].icon,
+      if (w.level < S.WEAPON_MAX) opts.push({ kind: 'w', key: w.key, w: w, title: w.title || W[w.key].title, icon: W[w.key].icon,
         tag: 'LV ' + (w.level + 1), desc: this.weaponNextDesc(w) });
     }
     if (this.weapons.length < S.WEAPON_SLOTS) {
@@ -144,7 +154,12 @@ window.PC3 = window.PC3 || {};
       if (!P) continue;
       var lv = this.passives[k] || 0;
       if (lv >= P.max || (!lv && heldP >= S.PASSIVE_SLOTS)) continue;
-      opts.push({ kind: 'p', key: k, title: P.name, icon: P.icon, tag: lv ? 'LV ' + (lv + 1) : 'NEW!', desc: P.desc });
+      var hint = '';
+      for (var hw = 0; hw < this.weapons.length; hw++) {
+        var hr = this.partnerOf(this.weapons[hw].key);
+        if (!lv && hr && hr.requires === k && !this.weapons[hw].evolved) hint = ' (evolves ' + W[this.weapons[hw].key].title + ')';
+      }
+      opts.push({ kind: 'p', key: k, title: P.name, icon: P.icon, tag: lv ? 'LV ' + (lv + 1) : 'NEW!', desc: P.desc + hint });
     }
     // shuffle, take 3 (a 4th card with luck, the VS rule)
     for (i = opts.length - 1; i > 0; i--) { var j = (Math.random() * (i + 1)) | 0, tmp = opts[i]; opts[i] = opts[j]; opts[j] = tmp; }
@@ -178,11 +193,11 @@ window.PC3 = window.PC3 || {};
 
   // ---- xp, gold, health ---------------------------------------------
   PC3.Run.prototype.addXp = function (v) {
-    this.xp += v * (this.stats.growthMult || 1) * (this.wall ? 1 + S.WALL_GROWTH : 1);
+    this.xp += v * A3.XP_MULT * (this.stats.growthMult || 1) * (this.wall ? 1 + S.WALL_GROWTH : 1);
     while (this.xp >= this.xpNext) {
       this.xp -= this.xpNext;
       this.level++;
-      this.xpNext = S.xpToNext(this.level);
+      this.xpNext = xpToNext(this.level);
       this.wall = !!S.XP_SPIKES[this.level];
       this.pending++;
       var self = this;
@@ -225,7 +240,7 @@ window.PC3 = window.PC3 || {};
   // ---- enemies --------------------------------------------------------
   PC3.Run.prototype.makeDef = function (tier, elite) {
     var key = ROSTER[tier] || 'fry', d = PC.ENEMY_DEFS[key], L = LOOK[key];
-    var min = this.t / 60, curse = this.stats.curse || 0;
+    var min = this.te() / 60, curse = this.stats.curse || 0;
     var step = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(min))];
     var def = { key: key, xp: d.xp, h: L.h, r: L.r, kb: d.kbMult,
       spd: d.spd * (1 + 0.5 * curse),
@@ -240,6 +255,13 @@ window.PC3 = window.PC3 || {};
     }
     return def;
   };
+  // the STAGE clock: the 15:00 schedule, run fast so it fits the 7:00 arcade run
+  PC3.Run.prototype.te = function () { return this.t * A3.CLOCK; };
+  // Snack Attack's XP curve with the level 20 / 40 walls scaled for the short run
+  function xpToNext(level) {
+    var spike = S.XP_SPIKES[level] || 0;
+    return S.xpToNext(level) - spike + Math.round(spike * (A3.SPIKE_MULT === undefined ? 1 : A3.SPIKE_MULT));
+  }
   PC3.Run.prototype.validSpot = function (x, y, r) {
     var rs = PC.resolveCircle(x, y, r);
     return Math.abs(rs.x - x) + Math.abs(rs.y - y) < 1;
@@ -284,7 +306,7 @@ window.PC3 = window.PC3 || {};
     e.dead = true;
     if (e.boss) { this.bossDown(e); return; }
     this.kills++;
-    if (e.elite) this.dropChest(e.x, e.y, 'normal');
+    if (e.elite) this.dropChest(e.x, e.y, 'normal', e.evo);
     else {
       this.dropGem(e.x, e.y, e.xp * S.GEM_VALUE * (this.mods.xp || 1));
       if (Math.random() < S.COIN_ODDS) this.dropCoin(e.x + 8, e.y + 6, 1);
@@ -425,7 +447,7 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.updateWeapons = function (dt) {
     var st = this.stats, self = this;
     for (var i = 0; i < this.weapons.length; i++) {
-      var w = this.weapons[i], dmgK = st.dmgMult;
+      var w = this.weapons[i], dmgK = st.dmgMult * (w.mastery || 1);
       if (w.key === 'whisk') { this.whisk(w, dt, dmgK); continue; }
       w.cdT -= dt;
       if (w.cdT > 0) continue;
@@ -443,7 +465,8 @@ window.PC3 = window.PC3 || {};
         var bb = tb ? Math.atan2(tb.y - this.py, tb.x - this.px) : this.face;
         var pel = w.pellets + (st.extraProj || 0), arc = 40 * Math.PI / 180;
         for (var p = 0; p < pel; p++) {
-          this.shoot('pellet', this.px, this.py, bb + (p / Math.max(1, pel - 1) - 0.5) * arc, 420 * st.projMult, 0.35, w.dmg * dmgK, 0);
+          var pa = w.ring ? bb + p / pel * Math.PI * 2 : bb + (p / Math.max(1, pel - 1) - 0.5) * arc;   // BUFFET BLASTER: full circle
+          this.shoot('pellet', this.px, this.py, pa, 420 * st.projMult, 0.35, w.dmg * dmgK, 0);
         }
         w.cdT = w.cd * st.cdMult;
       } else if (w.key === 'salt') {
@@ -622,23 +645,53 @@ window.PC3 = window.PC3 || {};
     else if (g.kind === 'bomb') { this.blast(this.px, this.py, 420, 9999); this.shake = 0.35; this.hud.toast('KA-BOOM!', '#ff6b6b'); }
     else if (g.kind === 'freeze') { this.freezeT = 5 * (this.stats.durMult || 1); this.hud.toast('FREEZE!', '#35d0ff'); }
   };
-  PC3.Run.prototype.dropChest = function (x, y, kind) {
-    this.chests.push({ x: x, y: y, kind: kind });
+  PC3.Run.prototype.dropChest = function (x, y, kind, evo) {
+    this.chests.push({ x: x, y: y, kind: kind, evo: kind === 'boss' || !!evo });
     this.hud.toast(kind === 'boss' ? 'A GOLDEN CHEST!' : 'A CHEST DROPPED!', '#f2c33c');
   };
   PC3.Run.prototype.updateChests = function (dt) {
     for (var i = this.chests.length - 1; i >= 0; i--) {
       var c = this.chests[i], dx = this.px - c.x, dy = this.py - c.y;
-      if (dx * dx + dy * dy < 34 * 34) { this.openChest(c.kind); this.spark(c.x, c.y, 0.8, 10, 'spark'); this.chests.splice(i, 1); }
+      if (dx * dx + dy * dy < 34 * 34) { this.openChest(c.kind, c.evo); this.spark(c.x, c.y, 0.8, 10, 'spark'); this.chests.splice(i, 1); }
     }
     this.hud.pointers(this);
   };
 
-  PC3.Run.prototype.openChest = function (kind) {
+  // EVOLUTION (the Snack Attack / VS rule, src/snack/chest.js): a weapon at
+  // max level + its partner passive evolves when you open an evolution
+  // chest (golden snacks from 5:00 stage time, and Big Frank's). One per chest.
+  PC3.Run.prototype.evolvable = function () {
+    if (!PC.EVOLUTIONS) return null;
+    for (var i = 0; i < this.weapons.length; i++) {
+      var w = this.weapons[i];
+      if (w.evolved || w.level < S.WEAPON_MAX) continue;
+      for (var j = 0; j < PC.EVOLUTIONS.length; j++) {
+        var rec = PC.EVOLUTIONS[j];
+        if (rec.base === w.key && this.passives[rec.requires]) return { rec: rec, w: w };
+      }
+    }
+    return null;
+  };
+  PC3.Run.prototype.partnerOf = function (key) {
+    for (var j = 0; PC.EVOLUTIONS && j < PC.EVOLUTIONS.length; j++) if (PC.EVOLUTIONS[j].base === key) return PC.EVOLUTIONS[j];
+    return null;
+  };
+  PC3.Run.prototype.openChest = function (kind, evo) {
     var T = S.CHEST[kind] || S.CHEST.normal, luck = 1 + (this.stats.luck || 0), r = Math.random();
     var n = r < T.five * luck ? 5 : r < (T.five + T.three) * luck ? 3 : 1;
-    var got = [], self = this;
+    var got = [], self = this, evolved = false;
     for (var i = 0; i < n; i++) {
+      var ev = (evo && !evolved) ? this.evolvable() : null;
+      if (ev) {
+        ev.rec.apply(ev.w);
+        ev.w.evolved = true; ev.w.title = ev.rec.name;
+        ev.w.mastery = (ev.w.mastery || 1) * (S.EVO_MASTERY || 1);
+        ev.w.cdT = 0; evolved = true;
+        got.push('EVOLVED! ' + ev.rec.name);
+        this.hud.weapons(this, true);
+        if (PC.audio && PC.audio.evolve) PC.audio.evolve();
+        continue;
+      }
       var opts = [];
       this.weapons.forEach(function (w) { if (w.level < S.WEAPON_MAX) opts.push({ w: w }); });
       PASSIVE_KEYS.forEach(function (k) { var P = S.passive(k); if (self.passives[k] && self.passives[k] < P.max) opts.push({ p: k }); });
@@ -771,7 +824,7 @@ window.PC3 = window.PC3 || {};
   // ---- the stage clock -----------------------------------------------
   PC3.Run.prototype.director = function (dt) {
     var t = this.t;
-    if (!this.cleared && t >= S.RUN_SEC) { this.clear(); return; }
+    if (!this.cleared && t >= A3.RUN_SEC) { this.clear(); return; }
     if (this.cleared && !this.overtime) {
       this._celebrate -= dt;
       if (this._celebrate <= 0) {
@@ -785,7 +838,7 @@ window.PC3 = window.PC3 || {};
       this.otT += dt; this._otGold += dt;
       if (this._otGold >= S.OVERTIME.GOLD_EVERY) { this._otGold = 0; this.addGold(S.OVERTIME.GOLD); this.hud.toast('+' + S.OVERTIME.GOLD + ' OVERTIME GOLD', '#f2c33c'); }
     }
-    var row = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(t / 60))];
+    var te = this.te(), row = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(te / 60))];
     var k = 1 + (this.stats.curse || 0), minOn = row.min * k, live = this.enemies.length;
     if (this.boss && !this.boss.dead && !this.overtime) minOn *= S.BOSS_BREATHER;
     var cap = 300;
@@ -800,7 +853,7 @@ window.PC3 = window.PC3 || {};
       }
     }
     var E = S.EVENTS;
-    while (this._ev < E.length && t >= E[this._ev].at) { this.event(E[this._ev]); this._ev++; }
+    while (this._ev < E.length && te >= E[this._ev].at) { this.event(E[this._ev]); this._ev++; }
   };
   PC3.Run.prototype.pickTier = function (w) {
     var tot = 0, i;
@@ -812,6 +865,7 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.event = function (ev) {
     if (ev.type === 'elite') {
       var e = this.spawnAt(this.makeDef(S.TIERS.indexOf(ev.tier), true));
+      if (e) e.evo = ev.at >= S.EVO_CHEST_FROM_SEC;
       if (e) { this.hud.toast('GOLDEN SNACK!', '#f2c33c'); if (PC.audio && PC.audio.roar) PC.audio.roar(); }
     } else if (ev.type === 'ring') {
       var def = this.makeDef(S.TIERS.indexOf(ev.tier), false);

@@ -12,6 +12,27 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-11-30 - v0.84.2: MAIN STREET 3D - 7-minute runs + EVOLUTIONS.** Mark:
+  "the gameplay seems to take too long, let's do more like 7 minutes. I saw
+  that my [weapon] maxed out, and I don't think the power is combined."
+  * `tuning.js` ARCADE3D (3D only; Snack Attack 2D keeps 15:00):
+    RUN_SEC 420, CLOCK 900/420 (the SAME 15:00 schedule - waves, golden
+    snacks, Big Frank at stage 7:30 = real 3:30, evolution chests from
+    stage 5:00 = real 2:20, clear at 7:00 - on a faster stage clock), XP_MULT
+    2.2, SPIKE_MULT 0.4 (the LV 20/40 XP walls froze a 7:00 run at LV 40).
+    `run3d.js te()` = stage time; `PC3.devWarp(sec)` takes STAGE seconds.
+  * EVOLUTIONS in 3D (the Snack Attack / VS rule, `src/data/evolutions.js`
+    now loaded by play3d.html): weapon at LV 8 + its partner passive evolves
+    when you open an evolution chest (golden snack from stage 5:00, or Big
+    Frank's). Resizer+Lens = MEGA RESIZER, Blaster+Battery = BUFFET BLASTER
+    (full ring), Whisk+Servo = TORNADO WHISK, Salt+Magnet = SEASON STORM,
+    Ketchup+Servo = CONDIMENT STORM; EVO_MASTERY damage. Feedback: a MAXED
+    toast says what it needs, the partner passive's card says "(evolves X)",
+    gear icons show MAX / EVO (gold glow), the chest card says EVOLVED!.
+  * Measured (kiting bot with sensible picks, 3x sim): first evolution
+    ~3:00, all five by 4:30-5:00 at LV 65-73 in good runs; deaths 3:50-6:50
+    (the late crowd is deadly by design; clearing 7:00 is the goal).
+
 - **2026-11-30 - v0.84.1: pixel DANNY + low-poly WORLD (final mix).** Mark:
   "the pixel art comment was in reference to Danny! Not the monsters, those
   were good." v0.84.0 (all pixel) was reverted (`git revert`), restoring the

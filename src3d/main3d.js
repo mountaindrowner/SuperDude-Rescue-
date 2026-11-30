@@ -25,7 +25,7 @@ window.PC3 = window.PC3 || {};
       try { if (PC.audio) { PC.audio.unlock(); PC.audio.startMusic('city'); } } catch (e) {}
       hud.closeCards();
       run.state = 'play';
-      hud.banner('MAIN STREET', 'SURVIVE 15:00!');
+      hud.banner('MAIN STREET', 'SURVIVE ' + PC3.clock(PC.SNACK.ARCADE3D.RUN_SEC) + '!');
     }
     var best = 0;
     try { best = parseFloat(localStorage.getItem('pc3d.best') || '0') || 0; } catch (e) {}
@@ -72,7 +72,8 @@ window.PC3 = window.PC3 || {};
     // dev-only peek at the frame rate + a clock warp for testing
     if (PC3.DEV) {
       PC3.devWarp = function (sec) {
-        run.t = sec;
+        // sec = STAGE time (the 15:00 schedule); the run clock is faster
+        run.t = sec / PC.SNACK.ARCADE3D.CLOCK;
         while (run._ev < PC.SNACK.EVENTS.length && PC.SNACK.EVENTS[run._ev].at < sec - 1) run._ev++;
       };
       var f = document.createElement('div');

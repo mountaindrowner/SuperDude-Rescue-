@@ -56,6 +56,8 @@
   props are low-poly models built in code (`src3d/models3d.js`, thin
   instances; props via the 2D painter's `PC.paintRecord`). The city is
   painted pixel textures on block shapes; buildings fade when they hide Danny.
+- Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage
+  clock) and weapons EVOLVE from chests like Snack Attack (v0.84.2).
 - Test with WebGL ON (`--use-angle=swiftshader`); `?dev=1` gives
   `PC3.devWarp(sec)` and the `PC3.botStick` hook.
 

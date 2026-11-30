@@ -266,6 +266,15 @@ PC.SNACK = PC.SNACK || {};
     if (st.mul) for (f in st.mul) if (typeof w[f] === 'number') w[f] *= st.mul[f];
   };
   T.FIRE_ON_LEVEL = true;       // a level-up fires that weapon at once       vs: same
+  // ---- MAIN STREET 3D arcade pace (v0.84.2, Mark: "the gameplay seems to
+  // take too long, let's do more like 7 minutes"). The 3D run plays the
+  // SAME 15:00 schedule above (waves, golden snacks, Big Frank, evolution
+  // chests) on a faster stage clock, so everything arrives in 7:00; XP is
+  // boosted so weapons still max out (and evolve) inside the shorter run.
+  // Snack Attack (2D) keeps its 15:00.
+  // SPIKE_MULT: the level 20 / 40 XP walls (XP_SPIKES) are sized for long
+  // runs; at full size the 3D run froze at LV 40 for its last 2.5 minutes.
+  T.ARCADE3D = { RUN_SEC: 420, CLOCK: 900 / 420, XP_MULT: 2.2, SPIKE_MULT: 0.4 };
   T.EVO_MASTERY = 1.5;          // an evolved weapon's damage x this          vs: evolutions far outclass level 8
 
   // ================================================== HERO GROWTH

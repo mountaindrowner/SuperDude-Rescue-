@@ -97,11 +97,11 @@ window.PC3 = window.PC3 || {};
   };
 
   PC3.Hud.prototype.weapons = function (R) {
-    var key = R.weapons.map(function (w) { return w.key + w.level; }).join() + '|' + R.passiveOrder.map(function (k) { return k + R.passives[k]; }).join();
+    var key = R.weapons.map(function (w) { return w.key + w.level + (w.evolved ? 'e' : ''); }).join() + '|' + R.passiveOrder.map(function (k) { return k + R.passives[k]; }).join();
     if (key === this._lastGear) return;
     this._lastGear = key;
     var h = '';
-    R.weapons.forEach(function (w) { h += '<div class="g w"><img src="' + art(PC3.WEAPONS[w.key].icon) + '"><b>' + w.level + '</b></div>'; });
+    R.weapons.forEach(function (w) { h += '<div class="g w' + (w.evolved ? ' evo' : '') + '"><img src="' + art(PC3.WEAPONS[w.key].icon) + '"><b>' + (w.evolved ? 'EVO' : w.level === PC.SNACK.WEAPON_MAX ? 'MAX' : w.level) + '</b></div>'; });
     R.passiveOrder.forEach(function (k) { var P = PC.SNACK.passive(k); h += '<div class="g p"><img src="' + art(P.icon) + '"><b>' + R.passives[k] + '</b></div>'; });
     this.gear.innerHTML = h;
   };

@@ -33,6 +33,7 @@
   .h-gear { position: absolute; left: 8px; top: calc(env(safe-area-inset-top) + 58px); display: flex; flex-wrap: wrap; width: 190px; gap: 2px; }
   .h-gear .g { position: relative; width: 26px; height: 26px; background: rgba(25,22,39,0.8); border: 2px solid #000; }
   .h-gear .g.p { background: rgba(53,40,70,0.8); }
+  .h-gear .g.evo { border-color: #f2c33c; box-shadow: 0 0 6px #f2c33c; }
   .h-gear img { width: 22px; height: 22px; margin: 2px; image-rendering: pixelated; }
   .h-gear b { position: absolute; right: 0; bottom: -2px; font-size: 10px; text-shadow: 1px 1px 0 #000; color: #f2c33c; }
   .h-boss { display: none; position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 18px);
@@ -91,7 +92,7 @@
 <canvas id="c3d"></canvas>
 <div id="hud"></div>
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
-<script>window.PC_BUILD = '0.84.1';</script>
+<script>window.PC_BUILD = '0.84.2';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {
@@ -122,6 +123,7 @@
     'src/systems/spawn.js',
     'src/systems/audio.js',
     'src/systems/weapons.js',
+    'src/data/evolutions.js',
     'src/snack/data.js',
     'src/snack/tuning.js',
     'src/snack/profile.js',
