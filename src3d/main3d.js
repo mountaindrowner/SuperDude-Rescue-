@@ -29,22 +29,6 @@ window.PC3 = window.PC3 || {};
     }
     var best = 0;
     try { best = parseFloat(localStorage.getItem('pc3d.best') || '0') || 0; } catch (e) {}
-    // DANNY LOOK (v0.83.0): the pixel sprite or a low-poly test model.
-    // ?danny=<style> wins, else the last pick (storage may throw: itch iframe)
-    // v0.83.1: HERO (Mark's mix: blocky body, angular face, elbows + knees)
-    // is the default; the rest stay one tap away for comparison
-    var looks = ['hero', 'sprite'].concat(Object.keys(PC3.HERO_STYLES).filter(function (k) { return k !== 'hero'; }));
-    var m = /[?&]danny=(\w+)/.exec(location.search);
-    var saved = null;
-    try { saved = localStorage.getItem('pc3d.danny2'); } catch (e) {}
-    PC3.heroStyle = (m && looks.indexOf(m[1]) >= 0) ? m[1] : (saved && looks.indexOf(saved) >= 0 ? saved : 'hero');
-    function lookLabel(k) { return k === 'sprite' ? 'PIXEL SPRITE' : PC3.HERO_STYLES[k].label + ' 3D'; }
-    function cycleLook() {
-      PC3.heroStyle = looks[(looks.indexOf(PC3.heroStyle) + 1) % looks.length];
-      try { localStorage.setItem('pc3d.danny2', PC3.heroStyle); } catch (e) {}
-      var b = document.getElementById('lookBtn');
-      if (b) b.textContent = 'DANNY: ' + lookLabel(PC3.heroStyle);
-    }
     hud.menu('MAIN STREET 3D', '<div class="res">' +
       '<div>Run, hop and blast your way through the snack flood.</div>' +
       '<div class="note">MOVE: WASD or left thumb</div>' +
@@ -53,7 +37,6 @@ window.PC3 = window.PC3 || {};
       (best ? '<div class="note">BEST TIME ' + PC3.clock(best) + '</div>' : '') +
       '<div class="note">PREVIEW BUILD</div></div>', [
       { label: 'START', main: true, fn: go },
-      { label: 'DANNY: ' + lookLabel(PC3.heroStyle), id: 'lookBtn', fn: cycleLook },
       { label: 'BACK TO TITLE', fn: function () { location.href = 'index.html'; } },
     ]);
 

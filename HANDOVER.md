@@ -12,6 +12,18 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-11-30 - v0.84.1: pixel DANNY + low-poly WORLD (final mix).** Mark:
+  "the pixel art comment was in reference to Danny! Not the monsters, those
+  were good." v0.84.0 (all pixel) was reverted (`git revert`), restoring the
+  v0.83.2 low-poly snacks / Frank / pickups / shots / props, the cooler
+  night light and see-through buildings. Danny is ONLY his 8-direction
+  pixel sprite (1.45 units, door-sized): the look picker, the 3D Danny kits
+  (CHUNKY / FACETED / CHIBI / HERO), the coat-tail spring sim, the Blender
+  exporter and `danny_sculpt.js` are removed (git history: v0.83.0-v0.83.2).
+  The pixel remakes of hotdog + pretzel from v0.84.0 stay in the PixelLab
+  library (`pc3d_hotdog2`, `pc3d_pretzel2`) and in git history (9c1ed7b),
+  unused.
+
 - **2026-11-30 - v0.83.2: HERO Danny through the claude-3d-character-skill
   method.** Mark pointed at github.com/droppedoutofcontext/claude-3d-character-skill
   (MIT, Ivan Vasilev; skill text in Russian). Its core: (1) an evaluator /
