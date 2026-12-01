@@ -64,7 +64,10 @@ def alpha_clean(im):
     im.putalpha(a); return im
 
 def pack(key, src=None):
-    z = zipfile.ZipFile(os.path.join(HERE, 'zips', 'pc3d_%s.zip' % (src or key)))
+    # 'danny=hd': the HD hero (hero_hd.py, option D): zips/pc3dhd_<key>.zip,
+    # true-south views (no crew remap), no size cap
+    hd = src == 'hd'
+    z = zipfile.ZipFile(os.path.join(HERE, 'zips', ('pc3dhd_%s.zip' % key) if hd else ('pc3d_%s.zip' % (src or key))))
     fr = frames_for(z, key if not src else src)
     W, H = fr['south'][0].size
     x0, y0, x1, y1 = W, H, 0, 0
@@ -78,7 +81,7 @@ def pack(key, src=None):
     x0 = int(W / 2 - half) - 1; x1 = int(W / 2 + half) + 1
     y0 = max(0, y0 - 1); y1 = min(H, y1 + 1)
     cw, ch = x1 - x0, y1 - y0
-    cap = CAP.get(key, 96)
+    cap = 512 if hd else CAP.get(key, 96)
     sc = min(1.0, cap / float(max(cw, ch)))
     ow, oh = max(1, int(round(cw * sc))), max(1, int(round(ch * sc)))
     sheet = Image.new('RGBA', (ow * NF, oh * 8))
@@ -91,6 +94,7 @@ def pack(key, src=None):
     sheet.save(OUT + key + '.png', optimize=True)
     out = {'file': 'assets/art3d/%s.png' % key, 'cw': ow, 'ch': oh, 'cols': NF, 'rows': 8}
     if key in STATIC and not src: out['hop'] = 1
+    if hd: out['hd'] = 1
     return out
 
 if __name__ == '__main__':

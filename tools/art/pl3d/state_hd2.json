@@ -1,20 +1,60 @@
 {
  "danny": {
-  "char": "e569c256-fd69-4d17-adb7-93b7ba8e2dcb"
+  "char": "e569c256-fd69-4d17-adb7-93b7ba8e2dcb",
+  "walk_jobs": [
+   "915cff4a-7be1-491b-953a-a2d6f6c1f4d9",
+   "b32a5c7a-e9ca-46c2-af44-3fdab5958850",
+   "32a306a5-c868-45e0-99a5-053a34851dbe",
+   "1c5456cf-7167-451a-aa96-6a997021be2d",
+   "3ffa1ccb-0487-435d-ab2e-bf6ba958dda7",
+   "fb4fa0f1-0570-4116-9923-331d70f9b7ea",
+   "c3cd8e38-fb2c-45d5-89d8-824a79986f62",
+   "5a3038b9-a424-406b-908e-cdc186c84adc"
+  ],
+  "walk_done": true
  },
  "victoria": {
   "fronts": {
+   "0": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/victoria_front0.png",
+    "source_image_id": null
+   },
    "1": {
     "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/victoria_front1.png",
-    "source_image_id": "1c283f9f-8ee9-5c0e-b2e7-ed893d0a8e88"
+    "source_image_id": null
    },
    "2": {
     "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/victoria_front2.png",
-    "source_image_id": "0682df10-f6d6-5b82-833c-b43b8fa2f97c"
-   },
+    "source_image_id": null
+   }
+  },
+  "char": "2b9a0323-3621-455d-b0be-fc6718dc0b35",
+  "pick": 2,
+  "walk_jobs": [
+   "1d343094-c0d6-4d38-bd4c-a82e7005768d",
+   "29bd8618-b21a-4e75-ae8d-a088e5f5af2f",
+   "fdd51f52-21ab-486a-9bb2-a145778bfc25",
+   "4022267f-6f2b-4b15-8dd3-2b8888d15247",
+   "46b7043d-5818-4ad9-9c54-2a8d58f756d1",
+   "814389ce-120d-4b21-8c16-b038139b0e61",
+   "6a723d8a-b049-4f1d-a96b-308bf67edd0d",
+   "0a8c99e0-db24-450b-851f-9ba6738c4b49"
+  ],
+  "walk_done": true
+ },
+ "josh": {
+  "fronts": {
    "0": {
-    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/victoria_front0.png",
-    "source_image_id": "9c53b4e1-a67d-5222-8c09-b111e8addc87"
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/josh_front0.png",
+    "source_image_id": "71fb3850-5fb8-543e-81ec-9447e9e28099"
+   },
+   "1": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/josh_front1.png",
+    "source_image_id": "5ef48316-b21e-5fac-b262-97781e6dcce9"
+   },
+   "2": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/josh_front2.png",
+    "source_image_id": "623c0d02-6564-5615-a9a1-6c33f4a96cf1"
    }
   }
  }

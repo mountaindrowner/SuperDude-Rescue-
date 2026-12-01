@@ -10,10 +10,11 @@ PC.ART3D = {
   "rows": 8
  },
  "danny": {
-  "ch": 51,
+  "ch": 106,
   "cols": 6,
-  "cw": 42,
+  "cw": 102,
   "file": "assets/art3d/danny.png",
+  "hd": 1,
   "rows": 8
  },
  "josh": {
@@ -38,10 +39,11 @@ PC.ART3D = {
   "rows": 8
  },
  "victoria": {
-  "ch": 50,
+  "ch": 98,
   "cols": 6,
-  "cw": 30,
+  "cw": 52,
   "file": "assets/art3d/victoria.png",
+  "hd": 1,
   "rows": 8
  }
 };

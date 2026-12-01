@@ -12,6 +12,22 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.99.10: HD HEROES begin (Danny + Victoria), option D.**
+  Mark: "D is great. Do the next character", picked Victoria #2.
+  `tools/art/pl3d/hero_hd.py`: `fronts <hero>` (3 Pro Flash candidates, the
+  ORIGINAL front frame at 2x as the style image, a plain list of what the
+  sprite shows, NO NAMES; ~18 gens) -> Mark picks -> `turn <hero> <n>`
+  (/create-character-pro-flash, ~2 gens) -> `walk <hero>` (template walk, 8
+  dirs). Template walk can drift: Danny's front lost his cap + gun and his
+  side views got WHITE jeans; Victoria's back view flickered her ponytail.
+  Fix = redo those directions with `mode: 'skeleton-v3'` (keeps colours,
+  ~3.5 gens a direction); the packer prefers that group (listed first).
+  `pack3d.py <hero>=hd` packs zips/pc3dhd_<hero>.zip (true-south, no cap).
+  Danny 102x106 cells (was 42x51), Victoria 52x98 (was 30x50); same in-game
+  height. PixelLab characters: Danny e569c256-..., Victoria 2b9a0323-...
+  NEXT: Josh's three fronts are made, waiting on Mark's pick; then Kevin,
+  Carlos, Nayah. Then snacks/bosses texturing.
+
 - **2026-12-01 - HD hero sprites: one SUPER DUDE DANNY per option (Mark: "Create a
   super dude Danny of each option").** `tools/art/pl3d/danny_options.py`
   (sheet sent to Mark; nothing in the game changed). Findings:

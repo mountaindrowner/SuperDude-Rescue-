@@ -18,6 +18,14 @@ sys.path.insert(0, HERE)
 os.environ['PL_STATE'] = os.path.join(HERE, 'state_hd2.json')
 import pl3d2 as P
 from PIL import Image, ImageDraw, ImageFont
+# several heroes can run at once (separate processes): every save MERGES this
+# process's heroes into the file on disk instead of overwriting the others
+_save0 = P.save
+def _merge_save(st):
+    disk = P.load()
+    for k, v in st.items(): disk[k] = v
+    _save0(disk)
+P.save = _merge_save
 REPO = '/home/user/SuperDude-Rescue-/'
 OUT = os.environ.get('HD_OUT') or os.path.join(HERE, 'hd_out')
 os.makedirs(OUT, exist_ok=True); os.makedirs(os.path.join(HERE, 'zips'), exist_ok=True)
@@ -25,6 +33,7 @@ DIRS8 = P.DIRS8
 # what each ORIGINAL sprite visibly shows (no names, no personality words)
 LOOK = {
     'danny':    'the same boy as the style image: white lab coat, navy cap, dark goggles with cyan lenses, black shirt, blue jeans, brown shoes, a small cyan ray gun in his right hand',
+    'josh':     'the same young man as the style image: brown wide-brim hat with a dark band, brown hair, olive-khaki shirt with rolled sleeves, olive-khaki trousers, dark brown belt, brown boots, a coiled brown rope at his hip',
     'victoria': 'the same girl as the style image: auburn hair in a high ponytail, purple headband, light blue-grey short-sleeve shirt, dark navy vest, a bright green gadget at her waist, purple wristband, blue jeans, dark brown boots',
 }
 TAIL = '; full body, front view, standing'
