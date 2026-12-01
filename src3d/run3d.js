@@ -76,10 +76,53 @@ window.PC3 = window.PC3 || {};
       lv: [function (w) { w.dmg = 9; }, function (w) { w.radius = 44; w.life = 5; }, function (w) { w.cd = 1.6; }, function (w) { w.dmg = 13; w.maxPatches = 8; }],
       lvDesc: ['Damage up!', 'Bigger + longer!', 'Faster seeding!', 'Sharper thorns!'] },
   };
+  // ---- THE ARSENAL (v0.99.1): the other 13 Snack weapons, numbers from the 2D
+  // game (systems/arsenal2.js, arsenal3.js, weapons.js), 3D looks after
+  // Megabonk's archetypes (build plan 2d) ----
+  function wdef(title, icon, desc, base, lv, lvDesc) { return { title: title, icon: 'icon_weapon_' + icon, desc: desc, base: base, lv: lv, lvDesc: lvDesc }; }
+  W.jaw = wdef('JAWBREAKER', 'jaw', 'A candy that caroms off foes', { cd: 2.6, dmg: 14, bounces: 4, count: 1, scale: 2 },
+    [function (w) { w.dmg = 20; }, function (w) { w.bounces = 6; }, function (w) { w.count = 2; }, function (w) { w.dmg = 27; w.scale = 2.6; }],
+    ['Damage up!', 'More bounces!', 'Two candies!', 'Bigger + harder!']);
+  W.cutter = wdef('PIZZA CUTTER', 'cutter', 'A spinning cutter that returns', { cd: 1.9, dmg: 11, out: 0.5, cutters: 1 },
+    [function (w) { w.dmg = 16; }, function (w) { w.out = 0.72; }, function (w) { w.dmg = 21; }, function (w) { w.cutters = 2; }],
+    ['Damage up!', 'Flies farther!', 'Sharper!', 'Two cutters!']);
+  W.zap = wdef('TOASTER ZAP', 'zap', 'Zaps arc between close foes', { cd: 1.4, dmg: 12, jumps: 2 },
+    [function (w) { w.dmg = 17; }, function (w) { w.jumps = 3; }, function (w) { w.cd = 1.0; }, function (w) { w.dmg = 23; w.jumps = 4; }],
+    ['Damage up!', 'One more jump!', 'Faster zaps!', 'Bigger chains!']);
+  W.grease = wdef('GREASE TRAIL', 'grease', 'A burning slick trails behind you', { dmg: 4, segR: 20, life: 1.6, slow: false },
+    [function (w) { w.dmg = 6; }, function (w) { w.segR = 27; }, function (w) { w.life = 2.4; }, function (w) { w.dmg = 9; w.slow = true; }],
+    ['Hotter!', 'Wider trail!', 'Burns longer!', 'Sticky + hotter!']);
+  W.pineapple = wdef('PINEAPPLE GUARD', 'pineapple', 'Spiky aura that bites back', { spikes: 8, dmg: 14 },
+    [function (w) { w.dmg = 20; }, function (w) { w.spikes = 10; }, function (w) { w.dmg = 26; }, function (w) { w.spikes = 12; w.dmg = 34; }],
+    ['Sharper spikes!', 'More spikes!', 'Sharper still!', 'Full crown of spikes!']);
+  W.freeze = wdef('FREEZE RAY', 'freeze', 'Chills foes to a crawl', { cd: 1.6, dmg: 5, slowMs: 2000, bolts: 1 },
+    [function (w) { w.slowMs = 2600; }, function (w) { w.dmg = 9; w.cd = 1.3; }, function (w) { w.bolts = 2; }, function (w) { w.dmg = 13; w.slowMs = 3200; }],
+    ['Longer chill!', 'Harder + faster!', 'Two bolts!', 'Deep freeze!']);
+  W.vortex = wdef('VORTEX MIXER', 'vortex', 'Pulls foes into a tight pile', { cd: 5.5, dmg: 4, radius: 90, pull: 180, dur: 1.3, grind: false },
+    [function (w) { w.radius = 115; }, function (w) { w.pull = 260; w.dur = 1.7; }, function (w) { w.cd = 4.2; }, function (w) { w.grind = true; w.dmg = 9; }],
+    ['Wider pull!', 'Stronger + longer!', 'Spins up sooner!', 'Grinds them up!']);
+  W.sprinkle = wdef('SPRINKLE SWARM', 'sprinkle', 'Homing sprinkles seek foes', { cd: 2.2, dmg: 7, count: 4, seek: 3 },
+    [function (w) { w.dmg = 10; }, function (w) { w.count = 6; }, function (w) { w.seek = 5; }, function (w) { w.dmg = 13; w.count = 8; }],
+    ['Damage up!', 'More sprinkles!', 'Sharper homing!', 'Sprinkle storm!']);
+  W.skillet = wdef('SKILLET SWING', 'skillet', 'A mighty pan swing forward', { cd: 1.1, dmg: 15, reach: 55, halfArc: 1.05, both: false },
+    [function (w) { w.dmg = 22; }, function (w) { w.halfArc = 1.45; }, function (w) { w.cd = 0.8; }, function (w) { w.dmg = 30; w.both = true; }],
+    ['Damage up!', 'Wider swing!', 'Faster swings!', 'Swings both ways!']);
+  W.espresso = wdef('ESPRESSO CANNON', 'espresso', 'Charges while you stand still', { chargeTime: 1.4, baseDmg: 14, maxBonus: 40, splash: false, instant: false },
+    [function (w) { w.maxBonus = 60; }, function (w) { w.chargeTime = 1.0; }, function (w) { w.baseDmg = 22; }, function (w) { w.splash = true; w.maxBonus = 85; }],
+    ['Bigger full charge!', 'Charges faster!', 'Damage up!', 'Splashing shots!']);
+  W.microwave = wdef('MICROWAVE BEAM', 'microwave', 'A beam sweeps around you', { dmg: 7, length: 110, degS: 70, halfArc: 0.16, beams: 1, tickCd: 0.4 },
+    [function (w) { w.dmg = 11; }, function (w) { w.length = 150; }, function (w) { w.degS = 110; }, function (w) { w.halfArc = 0.24; w.dmg = 15; }],
+    ['Damage up!', 'Longer beam!', 'Faster sweep!', 'Wider + hotter!']);
+  W.fridge = wdef('FRIDGE WALL', 'fridge', 'Drops a chilling barrier wall', { cd: 6, dmg: 8, length: 60, life: 5, kb: 1.6, orbit: false },
+    [function (w) { w.dmg = 12; }, function (w) { w.life = 7; }, function (w) { w.length = 84; }, function (w) { w.kb = 2.6; w.dmg = 16; }],
+    ['Colder!', 'Lasts longer!', 'Longer wall!', 'Big shove + colder!']);
+  W.drone = wdef('THE GIZMOTRON', 'drone', 'A loyal whirring gizmo pal', { count: 1, fireCd: 0.85, dmg: 8, range: 240 },
+    [function (w) { w.fireCd = 0.62; }, function (w) { w.dmg = 12; }, function (w) { w.count = 2; }, function (w) { w.fireCd = 0.48; w.dmg = 15; }],
+    ['Faster firing!', 'Damage up!', 'A second gizmo!', 'Overclocked!']);
   W.resizer.hero = 'danny';
   // each hero: their signature weapon (the 3D roster, v0.93.0)
   PC3.HERO_KIT = { danny: 'resizer', victoria: 'sentry', josh: 'lasso', kevin: 'strike', carlos: 'beam', nayah: 'seeds' };
-  var PASSIVE_KEYS = ['battery', 'fan', 'shoes', 'servo', 'lens', 'magnet', 'coat', 'leftovers', 'slowcooker'];
+  var PASSIVE_KEYS = ['battery', 'fan', 'shoes', 'servo', 'lens', 'magnet', 'coat', 'leftovers', 'slowcooker', 'duplicator'];
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
   var L3 = S.LOOT3D || {}, P3 = S.PORTAL3D || {}, ST = S.STAGE3D || null;
@@ -297,6 +340,7 @@ window.PC3 = window.PC3 || {};
     if (PC.audio) PC.audio.heal();
   };
   PC3.Run.prototype.hurt = function (dmg) {
+    if (this.iframes <= 0) this.lastHurtT = this.t;
     if (this.iframes > 0 || this.state !== 'play') return;
     dmg = Math.max(1, dmg - (this.stats.armor || 0));
     this.hp -= dmg;
@@ -555,16 +599,58 @@ window.PC3 = window.PC3 || {};
   };
 
   // ---- shots ------------------------------------------------------------
-  PC3.Run.prototype.shoot = function (kind, x, y, ang, speed, life, dmg, pierce, evo) {
-    this.shots.push({ kind: kind, x: x, y: y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
-      life: life, dmg: dmg, pierce: pierce, hits: {}, alt: 0.95, spin: Math.random() * 6, evo: !!evo });
+  PC3.Run.prototype.shoot = function (kind, x, y, ang, speed, life, dmg, pierce, evo, opt) {
+    var s = { kind: kind, x: x, y: y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, sp: speed,
+      life: life, dmg: dmg, pierce: pierce, hits: {}, alt: 0.95, spin: Math.random() * 6, evo: !!evo };
+    // v0.99.1 behaviours: bounce (retarget), home (turn rate), ret (boomerang),
+    // slow (seconds), splash (px), sc (model scale), col (trail colour)
+    if (opt) for (var k in opt) s[k] = opt[k];
+    this.shots.push(s);
+    return s;
+  };
+  // the nearest live snack to a point (skip ids in `skip`)
+  PC3.Run.prototype.nearestTo = function (x, y, range, skip) {
+    var best = null, bd = range * range;
+    this.near(x, y, range, function (e) {
+      if (skip && skip[e.id]) return;
+      var dx = e.x - x, dy = e.y - y, d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = e; }
+    });
+    return best;
+  };
+  PC3.Run.prototype.splashAt = function (x, y, R, dmg, col) {
+    var self = this;
+    this.near(x, y, R, function (e) {
+      var dx = e.x - x, dy = e.y - y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+      if (d < R + e.r) self.hit(e, dmg, dx / d, dy / d);
+    });
+    this.gfx.glow.burst(x / U, 0.5, -y / U, 0.4, R * 2.2 / U, 0.3, PC3.GLOW.ring, col);
   };
   PC3.Run.prototype.updateShots = function (dt) {
     var self = this;
     for (var i = this.shots.length - 1; i >= 0; i--) {
       var s = this.shots[i];
+      if (s.home) {                                    // SPRINKLES: steer at the nearest snack
+        var ht = this.nearestTo(s.x, s.y, 320);
+        if (ht) {
+          var want = Math.atan2(ht.y - s.y, ht.x - s.x), cur = Math.atan2(s.vy, s.vx), dd = want - cur;
+          while (dd > Math.PI) dd -= Math.PI * 2;
+          while (dd < -Math.PI) dd += Math.PI * 2;
+          cur += Math.max(-s.home * dt, Math.min(s.home * dt, dd));
+          s.vx = Math.cos(cur) * s.sp; s.vy = Math.sin(cur) * s.sp;
+        }
+      }
+      if (s.ret !== undefined) {                       // the PIZZA CUTTER: out, then back to you
+        s.ret -= dt;
+        if (s.ret <= 0) {
+          if (!s.back) { s.back = true; s.hits = {}; }
+          var bx = this.px - s.x, by = this.py - s.y, bl = Math.sqrt(bx * bx + by * by) || 1;
+          s.vx = bx / bl * s.sp * 1.15; s.vy = by / bl * s.sp * 1.15;
+          if (bl < 24) s.life = 0;
+        }
+      }
       s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; s.spin += dt * 12;
-      var dead = s.life <= 0 || PC3.heightAt(s.x, s.y) > s.alt;
+      var dead = s.life <= 0 || (s.ret === undefined && PC3.heightAt(s.x, s.y) > s.alt);
       if (!dead) {
         this.near(s.x, s.y, 30, function (e) {
           if (s.dead || s.hits[e.id]) return;
@@ -576,6 +662,18 @@ window.PC3 = window.PC3 || {};
           if (s.kind === 'bolt') {                                   // the RESIZER: a shrink ring, the target squashes
             e.shrinkT = 0.22;
             self.gfx.glow.burst(e.x / U, e.hU * 0.55, -e.y / U, 0.3, s.evo ? 2.4 : 1.4, 0.2, PC3.GLOW.ring, s.evo ? PC3.COL.purple : PC3.COL.cyan);
+          }
+          if (s.slow) { e.slowT = Math.max(e.slowT || 0, s.slow); e.iceT = s.slow; }
+          if (s.splash) self.splashAt(e.x, e.y, s.splash, s.dmg * 0.4, s.col || PC3.COL.gold);
+          if (s.bounce > 0) {                            // the JAWBREAKER: carom to the next snack
+            var nx = self.nearestTo(e.x, e.y, 280, s.hits);
+            if (nx) {
+              s.bounce--; s.life = Math.max(s.life, 0.9);
+              var ba = Math.atan2(nx.y - e.y, nx.x - e.x); s.vx = Math.cos(ba) * s.sp; s.vy = Math.sin(ba) * s.sp;
+              self.gfx.glow.burst(e.x / U, s.alt, -e.y / U, 0.3, 1.6, 0.18, PC3.GLOW.ring, s.col || PC3.COL.pink);
+              if (PC3.sfx) PC3.sfx.hit(e.x, e.y);
+              return;
+            }
           }
           if (s.pierce-- <= 0) s.dead = true;
         });
@@ -596,6 +694,7 @@ window.PC3 = window.PC3 || {};
       if (w.key === 'strike') { this.strike(w, dt, dmgK); continue; }
       if (w.key === 'beam') { this.beam(w, dt, dmgK); continue; }
       if (w.key === 'seeds') { this.seeds(w, dt, dmgK); continue; }
+      if (ARSENAL[w.key]) { ARSENAL[w.key].call(this, w, dt, dmgK, st); continue; }
       w.cdT -= dt;
       if (w.cdT > 0) continue;
       if (w.key === 'resizer') {
@@ -679,6 +778,215 @@ window.PC3 = window.PC3 || {};
     }
     if (this.t - (w._gc || 0) > 5) { w._gc = this.t; w.hitCd = {}; }
   };
+  // ---- THE ARSENAL behaviours (v0.99.1) ---------------------------------
+  function cool(self, w, dt, st) { w.cdT -= dt; if (w.cdT > 0) return false; w.cdT = w.cd * st.cdMult; return true; }
+  function aimAt(self, range) { var t = self.nearest(range); return t ? Math.atan2(t.y - self.py, t.x - self.px) : self.face; }
+  var ARSENAL = {
+    jaw: function (w, dt, k, st) {                     // the BOUNCER
+      if (!cool(this, w, dt, st)) return;
+      var n = w.count + (st.extraProj || 0), a = aimAt(this, 360);
+      for (var i = 0; i < n; i++) this.shoot('candy', this.px, this.py, a + (i - (n - 1) / 2) * 0.35, 360 * st.projMult, 2.2, w.dmg * k, 0, w.evolved,
+        { bounce: w.bounces, sc: w.scale * 0.55 * (st.areaMult > 1 ? Math.sqrt(st.areaMult) : 1), col: w.evolved ? PC3.COL.purple : PC3.COL.pink });
+      if (PC.audio) PC.audio.weaponVoice('jaw');
+    },
+    cutter: function (w, dt, k, st) {                  // the RETURNER
+      if (!cool(this, w, dt, st)) return;
+      var n = w.cutters + (st.extraProj || 0), a = aimAt(this, 300);
+      for (var i = 0; i < n; i++) this.shoot('cutter', this.px, this.py, a + (i - (n - 1) / 2) * (Math.PI * 2 / Math.max(2, n)), 440 * st.projMult, 4, w.dmg * k, 99, w.evolved,
+        { ret: w.out * (st.durMult || 1), sc: w.evolved ? 1.6 : 1.15, col: PC3.COL.white });
+      if (PC.audio) PC.audio.weaponVoice('cutter');
+    },
+    zap: function (w, dt, k, st) {                     // CHAIN LIGHTNING
+      if (w.arcs) for (var q = w.arcs.length - 1; q >= 0; q--) { w.arcs[q].t -= dt; if (w.arcs[q].t <= 0) w.arcs.splice(q, 1); }
+      if (!cool(this, w, dt, st)) return;
+      var first = this.nearest(230);
+      if (!first) { w.cdT = 0.3; return; }
+      var hit = {}, from = { x: this.px, y: this.py }, cur = first, n = w.jumps + 1 + (st.extraProj || 0);
+      w.arcs = w.arcs || [];
+      for (var j = 0; j < n && cur; j++) {
+        hit[cur.id] = 1;
+        w.arcs.push({ x0: from.x, y0: from.y, x1: cur.x, y1: cur.y, h: cur.hU * 0.6, t: 0.16, seed: Math.random() * 9 });
+        this.hit(cur, w.dmg * k, 0, 0);
+        this.gfx.glow.burst(cur.x / U, cur.hU * 0.6, -cur.y / U, 0.4, 1.6, 0.18, PC3.GLOW.star, w.evolved ? PC3.COL.purple : PC3.COL.cyan);
+        from = cur; cur = this.nearestTo(cur.x, cur.y, 150, hit);
+      }
+      if (PC.audio) PC.audio.weaponVoice('zap');
+    },
+    grease: function (w, dt, k, st) {                  // the FIRE TRAIL
+      w.segs = w.segs || [];
+      var dx = this.px - (w.lx === undefined ? this.px : w.lx), dy = this.py - (w.ly === undefined ? this.py : w.ly);
+      if (w.lx === undefined || dx * dx + dy * dy > 22 * 22) {
+        w.lx = this.px; w.ly = this.py;
+        w.segs.push({ x: this.px, y: this.py, t: w.life * (st.durMult || 1), tick: 0, seed: Math.random() * 6 });
+        if (w.segs.length > 24) w.segs.shift();
+      }
+      var self = this, R = w.segR * st.areaMult * 1.15;
+      for (var i = w.segs.length - 1; i >= 0; i--) {
+        var sg = w.segs[i];
+        sg.t -= dt; sg.tick -= dt;
+        if (sg.t <= 0) { w.segs.splice(i, 1); continue; }
+        if (sg.tick > 0) continue;
+        sg.tick = 0.4;
+        this.near(sg.x, sg.y, R, function (e) {
+          var ex = e.x - sg.x, ey = e.y - sg.y;
+          if (ex * ex + ey * ey > (R + e.r) * (R + e.r)) return;
+          self.hit(e, w.dmg * k, 0, 0);
+          if (w.slow || w.evolved) e.slowT = Math.max(e.slowT || 0, 0.6);
+        });
+      }
+    },
+    pineapple: function (w, dt, k, st) {               // THE SHIELD THAT BITES BACK
+      if (!this.lastHurtT || this.lastHurtT === w.seen) return;
+      w.seen = this.lastHurtT;
+      var n = w.spikes + (st.extraProj || 0);
+      for (var i = 0; i < n; i++) this.shoot('spike', this.px, this.py, i / n * Math.PI * 2 + Math.random() * 0.15, 430 * st.projMult, 0.9, w.dmg * k, 3, w.evolved,
+        { sc: w.evolved ? 1.5 : 1.15, col: PC3.COL.green });
+      this.gfx.glow.burst(this.px / U, 0.5, -this.py / U, 0.6, 7, 0.35, PC3.GLOW.ring, PC3.COL.green);
+      this.shake = Math.max(this.shake, 0.15);
+      if (PC.audio) PC.audio.weaponVoice('pineapple');
+    },
+    freeze: function (w, dt, k, st) {                  // FROST SHOTS
+      if (!cool(this, w, dt, st)) return;
+      var n = w.bolts + (st.extraProj || 0), a = aimAt(this, 380);
+      for (var i = 0; i < n; i++) this.shoot('icebolt', this.px, this.py, a + (i - (n - 1) / 2) * 0.22, 480 * st.projMult, 0.9, w.dmg * k, w.evolved ? 2 : 0, w.evolved,
+        { slow: w.slowMs / 1000 * (st.durMult || 1), sc: w.evolved ? 1.6 : 1.2, col: PC3.COL.cyan });
+      if (PC.audio) PC.audio.weaponVoice('freeze');
+    },
+    vortex: function (w, dt, k, st) {                  // THE BLACK HOLE
+      var self = this, V = w.v;
+      if (V) {
+        V.t -= dt; V.tick -= dt; V.spin += dt * 6;
+        var R = w.radius * st.areaMult * 1.15, tick = V.tick <= 0;
+        if (tick) V.tick = w.grind || w.evolved ? 0.25 : 0.4;
+        this.near(V.x, V.y, R, function (e) {
+          if (e.boss || e.mini) return;
+          var dx = V.x - e.x, dy = V.y - e.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+          if (d > R) return;
+          var p = Math.min(d, w.pull * dt);
+          e.x += dx / d * p; e.y += dy / d * p;
+          if (tick) self.hit(e, w.dmg * k, 0, 0);
+        });
+        if (V.t <= 0) { w.v = null; this.gfx.glow.burst(V.x / U, 0.6, -V.y / U, 0.5, R * 2.2 / U, 0.3, PC3.GLOW.ring, PC3.COL.purple); }
+        return;
+      }
+      if (!cool(this, w, dt, st)) return;
+      var t = this.nearest(260);
+      var tx = t ? t.x : this.px + Math.cos(this.face) * 150, ty = t ? t.y : this.py + Math.sin(this.face) * 150;
+      w.v = { x: tx, y: ty, t: w.dur * (st.durMult || 1), tick: 0, spin: 0 };
+      this.gfx.glow.burst(tx / U, 0.6, -ty / U, 0.3, 4, 0.4, PC3.GLOW.ring, PC3.COL.purple);
+      if (PC.audio) PC.audio.weaponVoice('vortex');
+    },
+    sprinkle: function (w, dt, k, st) {                // HOMING MISSILES
+      if (!cool(this, w, dt, st)) return;
+      var n = w.count + (st.extraProj || 0), a = aimAt(this, 400);
+      var cols = [PC3.COL.pink, PC3.COL.cyan, PC3.COL.gold, PC3.COL.green, PC3.COL.white];
+      for (var i = 0; i < n; i++) this.shoot('sprinkle', this.px, this.py, a + (i - (n - 1) / 2) * 0.45, 330 * st.projMult, 2.4, w.dmg * k, 0, w.evolved,
+        { home: w.seek, sc: w.evolved ? 1.6 : 1.25, col: cols[i % cols.length] });
+      if (PC.audio) PC.audio.weaponVoice('sprinkle');
+    },
+    skillet: function (w, dt, k, st) {                 // THE SLASH
+      if (w.flash > 0) w.flash -= dt;
+      if (!cool(this, w, dt, st)) return;
+      var self = this, a = aimAt(this, 160), R = w.reach * st.areaMult * 1.25, arcs = w.both ? [a, a + Math.PI] : [a];
+      w.flash = 0.2; w.flashA = arcs;
+      arcs.forEach(function (aa) {
+        self.near(self.px, self.py, R, function (e) {
+          var dx = e.x - self.px, dy = e.y - self.py, d = Math.sqrt(dx * dx + dy * dy) || 1;
+          if (d > R + e.r) return;
+          var da = Math.atan2(dy, dx) - aa;
+          while (da > Math.PI) da -= Math.PI * 2;
+          while (da < -Math.PI) da += Math.PI * 2;
+          if (Math.abs(da) > w.halfArc) return;
+          self.hit(e, w.dmg * k, dx / d * 2.2, dy / d * 2.2);
+        });
+      });
+      if (PC.audio) PC.audio.weaponVoice('skillet');
+    },
+    espresso: function (w, dt, k, st) {                // THE CHARGED SNIPER SHOT
+      var moving = this.moveAmt > 0.1;
+      w.charge = w.charge || 0;
+      if (w.instant || w.evolved) w.charge = Math.min(1, w.charge + dt / (0.45 * st.cdMult));
+      else if (!moving) w.charge = Math.min(1, w.charge + dt / (w.chargeTime * st.cdMult));
+      var release = (w.instant || w.evolved) ? w.charge >= 1 : (moving && w.charge > 0.25) || w.charge >= 1;
+      if (!release) return;
+      var t = this.nearest(520);
+      if (!t && !moving) return;
+      var a = t ? Math.atan2(t.y - this.py, t.x - this.px) : this.face;
+      this.shoot('coffee', this.px, this.py, a, 660 * st.projMult, 1.0, (w.baseDmg + w.maxBonus * w.charge) * k, 99, w.evolved,
+        { sc: 1 + w.charge * 1.2, splash: w.splash || w.evolved ? 46 : 0, col: PC3.COL.gold });
+      this.gfx.glow.burst(this.px / U + Math.cos(a) * 0.6, 0.95, -this.py / U - Math.sin(a) * 0.6, 0.5, 1.6 + w.charge * 1.5, 0.2, PC3.GLOW.dot, PC3.COL.gold);
+      this.shake = Math.max(this.shake, 0.08 + w.charge * 0.12);
+      w.charge = 0;
+      if (PC.audio) PC.audio.weaponVoice('espresso');
+    },
+    microwave: function (w, dt, k, st) {               // THE SWEEPING BEAM
+      var self = this, n = w.beams + (w.evolved ? 0 : 0), L = w.length * st.areaMult * 1.2;
+      w.ang = (w.ang || 0) + w.degS * Math.PI / 180 * dt;
+      for (var b = 0; b < n; b++) {
+        var a = w.ang + b * Math.PI * 2 / n;
+        this.near(this.px + Math.cos(a) * L * 0.5, this.py + Math.sin(a) * L * 0.5, L * 0.6, function (e) {
+          var dx = e.x - self.px, dy = e.y - self.py, d = Math.sqrt(dx * dx + dy * dy) || 1;
+          if (d > L + e.r) return;
+          var da = Math.atan2(dy, dx) - a;
+          while (da > Math.PI) da -= Math.PI * 2;
+          while (da < -Math.PI) da += Math.PI * 2;
+          if (Math.abs(da) > w.halfArc + e.r / d) return;
+          if (!ready(self, w, e, w.tickCd)) return;
+          self.hit(e, w.dmg * k, dx / d, dy / d);
+        });
+      }
+      if (this.t - (w._gc || 0) > 5) { w._gc = this.t; w.hitCd = {}; }
+    },
+    fridge: function (w, dt, k, st) {                  // THE BARRIER
+      var self = this, i;
+      w.walls = w.walls || [];
+      if (cool(this, w, dt, st)) {
+        var t = this.nearest(260), a = t ? Math.atan2(t.y - this.py, t.x - this.px) : this.face;
+        if (w.walls.length >= 3) w.walls.shift();
+        w.walls.push({ x: this.px + Math.cos(a) * 60, y: this.py + Math.sin(a) * 60, ang: a, t: w.life * (st.durMult || 1), tick: 0, pop: 0.25, oa: a });
+        this.gfx.glow.burst(this.px / U + Math.cos(a) * 1.9, 0.3, -this.py / U - Math.sin(a) * 1.9, 0.5, 4, 0.35, PC3.GLOW.ring, PC3.COL.cyan);
+        if (PC.audio) PC.audio.weaponVoice('fridge');
+      }
+      var half = w.length * st.areaMult * 0.5;
+      for (i = w.walls.length - 1; i >= 0; i--) {
+        var wl = w.walls[i];
+        wl.t -= dt; wl.tick -= dt; if (wl.pop > 0) wl.pop -= dt;
+        if (w.orbit || w.evolved) { wl.oa += dt * 1.6; wl.x = this.px + Math.cos(wl.oa) * 70; wl.y = this.py + Math.sin(wl.oa) * 70; wl.ang = wl.oa; }
+        if (wl.t <= 0) { w.walls.splice(i, 1); continue; }
+        var ca = Math.cos(wl.ang), sa = Math.sin(wl.ang), tick = wl.tick <= 0;
+        if (tick) wl.tick = 0.5;
+        this.near(wl.x, wl.y, half + 30, function (e) {
+          var rx = e.x - wl.x, ry = e.y - wl.y, along = -rx * sa + ry * ca, across = rx * ca + ry * sa;
+          if (Math.abs(along) > half + e.r || Math.abs(across) > 14 + e.r) return;
+          // shove it back to the far side, and chill it
+          var sg = across >= 0 ? 1 : -1;
+          e.x += ca * sg * 4; e.y += sa * sg * 4;
+          if (tick) { self.hit(e, w.dmg * k, ca * sg * w.kb, sa * sg * w.kb); e.slowT = Math.max(e.slowT || 0, 0.5); }
+        });
+      }
+    },
+    drone: function (w, dt, k, st) {                   // THE COMPANION
+      var n = w.count + (w.evolved ? 0 : 0), i;
+      w.d = w.d || [];
+      while (w.d.length < n) w.d.push({ fireT: 0.3 + w.d.length * 0.3, x: this.px, y: this.py });
+      w.spin = (w.spin || 0) + dt * 1.8;
+      for (i = 0; i < n; i++) {
+        var dr = w.d[i], a = w.spin + i * Math.PI * 2 / n, tx = this.px + Math.cos(a) * 46, ty = this.py + Math.sin(a) * 46;
+        dr.x += (tx - dr.x) * Math.min(1, dt * 8); dr.y += (ty - dr.y) * Math.min(1, dt * 8);
+        dr.fireT -= dt;
+        if (dr.fireT > 0) continue;
+        var t = this.nearestTo(dr.x, dr.y, w.range);
+        if (!t) { dr.fireT = 0.2; continue; }
+        dr.fireT = w.fireCd * st.cdMult;
+        var fa = Math.atan2(t.y - dr.y, t.x - dr.x);
+        var sh = this.shoot('pellet', dr.x, dr.y, fa, 520 * st.projMult, w.range / 520 + 0.1, w.dmg * k, 0, w.evolved, { col: PC3.COL.gold });
+        sh.alt = 1.9;
+        this.gfx.glow.burst(dr.x / U, 1.9, -dr.y / U, 0.3, 0.9, 0.1, PC3.GLOW.dot, PC3.COL.gold);
+        if (PC.audio) PC.audio.weaponVoice('drone');
+      }
+    },
+  };
+
   // ---- THE CREW'S KITS (v0.93.0) ------------------------------------------
   // a per-weapon, per-snack hit cooldown (keyed by snack id, in run seconds)
   function ready(self, w, e, cd) {
@@ -1929,6 +2237,71 @@ window.PC3 = window.PC3 || {};
   var WHITE = null, FLASH = [2.2, 2.2, 2.2], GOLD = [1.3, 1.05, 0.45], ICE = [0.6, 0.9, 1.5], HURT = [1.8, 0.7, 0.7];
   var SUPER = [0.85, 0.65, 1.2], GOLDCHEST = [1.4, 1.15, 0.5];
   var ITEM_MODEL = { medkit: 'medkit', vacuum: 'vacuum', bomb: 'bomb', freeze: 'freeze', coinbag: 'coinbag' };
+  // the arsenal's effects (v0.99.1; style rules in the build plan 2d)
+  PC3.Run.prototype.drawArsenal = function (t) {
+    var M = this.models, G = this.gfx, st = this.stats, i, k;
+    for (i = 0; i < this.weapons.length; i++) {
+      var w = this.weapons[i], ev = w.evolved;
+      if (w.key === 'zap' && w.arcs) for (k = 0; k < w.arcs.length; k++) {
+        // a jagged bolt of light between targets (re-jagged every frame)
+        var ac = w.arcs[k], n = 7, col = ev ? PC3.COL.purple : PC3.COL.cyan;
+        for (var j = 0; j <= n; j++) {
+          var q = j / n, jx = ac.x0 + (ac.x1 - ac.x0) * q, jy = ac.y0 + (ac.y1 - ac.y0) * q, jit = (j && j < n) ? (Math.random() - 0.5) * 22 : 0;
+          G.glow.add((jx + jit) / U, 0.9 + (ac.h - 0.9) * q + (Math.random() - 0.5) * 0.3, -(jy + jit) / U, 0.55, PC3.GLOW.dot, j % 2 ? PC3.COL.white : col, 0.95);
+        }
+      }
+      if (w.key === 'grease' && w.segs) for (k = 0; k < w.segs.length; k++) {
+        var sg = w.segs[k], life = Math.min(1, sg.t * 2), fl = 0.7 + Math.sin(t * 14 + sg.seed) * 0.2;
+        M.draw('flame', sg.x / U, 0, -sg.y / U, sg.seed, 0, 0, [fl * life * (ev ? 1.4 : 1), (0.8 + Math.sin(t * 11 + sg.seed * 2) * 0.3) * life * (ev ? 1.5 : 1), fl * life], null);
+        G.glow.add(sg.x / U, 0.3, -sg.y / U, w.segR * st.areaMult * 2.3 / U * life, PC3.GLOW.dot, ev ? PC3.COL.red : [1, 0.55, 0.15], 0.45);
+      }
+      if (w.key === 'vortex' && w.v) {
+        var V = w.v, R = w.radius * st.areaMult * 1.15 / U, f = Math.min(1, V.t * 3);
+        M.draw('vortex', V.x / U, 0.6, -V.y / U, V.spin, 0, 0, (ev ? 1.5 : 1.1) * f, null);
+        G.glow.add(V.x / U, 0.1, -V.y / U, R * 2, PC3.GLOW.ring, PC3.COL.purple, 0.5 * f);
+        for (k = 0; k < 10; k++) {
+          var ra = V.spin * 1.3 + k * 0.628, rr = R * (1 - ((t * 0.8 + k * 0.1) % 1));
+          G.glow.add(V.x / U + Math.cos(ra) * rr, 0.4 + k * 0.05, -V.y / U + Math.sin(ra) * rr, 0.45, PC3.GLOW.dot, k % 2 ? PC3.COL.pink : PC3.COL.purple, 0.8 * f);
+        }
+      }
+      if (w.key === 'skillet' && w.flash > 0 && w.flashA) {
+        // a white-hot crescent slash, fading
+        var Rr = w.reach * st.areaMult * 1.25, fk = w.flash / 0.2;
+        w.flashA.forEach(function (aa) {
+          for (var m = 0; m <= 12; m++) {
+            var sa2 = aa - w.halfArc + (w.halfArc * 2) * m / 12;
+            G.glow.add((this.px + Math.cos(sa2) * Rr * 0.85) / U, 0.9, -(this.py + Math.sin(sa2) * Rr * 0.85) / U, 0.9 * fk + 0.2, PC3.GLOW.dot, m % 3 ? PC3.COL.white : (ev ? PC3.COL.red : PC3.COL.gold), 0.9 * fk);
+          }
+        }, this);
+      }
+      if (w.key === 'espresso' && w.charge > 0.05) {
+        // the charge: a tightening gold ring + gathering motes
+        G.glow.add(this.px / U, 0.15, -this.py / U, 2.6 - w.charge * 1.4, PC3.GLOW.ring, PC3.COL.gold, 0.25 + w.charge * 0.6);
+        for (k = 0; k < 4; k++) { var ma = t * 4 + k * 1.57, md = 1.1 * (1 - w.charge) + 0.3; G.glow.add(this.px / U + Math.cos(ma) * md, 1, -this.py / U + Math.sin(ma) * md, 0.3 + w.charge * 0.3, PC3.GLOW.dot, PC3.COL.gold, 0.9); }
+      }
+      if (w.key === 'microwave') {
+        // the sweeping beam: a hot core bar + wave rings along it
+        var L = w.length * st.areaMult * 1.2 / U;
+        for (k = 0; k < w.beams; k++) {
+          var ba = (w.ang || 0) + k * Math.PI * 2 / w.beams;
+          M.draw('beamcore', this.px / U, 0.9, -this.py / U, PC3.yawOf(ba), 0, 0, [0.12 + w.halfArc * 0.6, 0.1, L], ev ? [1.3, 0.7, 1.5] : [1.4, 1.1, 0.6]);
+          for (var bs = 0.6; bs < L; bs += 0.55) G.glow.add(this.px / U + Math.cos(ba) * bs, 0.9, -this.py / U - Math.sin(ba) * bs, 0.35 + bs * w.halfArc * 1.6, PC3.GLOW.ring, ev ? PC3.COL.purple : PC3.COL.gold, 0.35);
+        }
+      }
+      if (w.key === 'fridge' && w.walls) for (k = 0; k < w.walls.length; k++) {
+        var wl = w.walls[k], len = w.length * st.areaMult / U, pp = wl.pop > 0 ? 1 + wl.pop * 2 : 1;
+        if (wl.t < 1 && Math.floor(t * 12) % 2) continue;
+        M.draw('fridge', wl.x / U, 0, -wl.y / U, PC3.yawOf(wl.ang) + Math.PI / 2, 0, 0, [len, 1.3 * pp, 1], ev ? [0.8, 0.95, 1.3] : null);
+        G.glow.add(wl.x / U, 0.1, -wl.y / U, len * 1.3, PC3.GLOW.ring, PC3.COL.cyan, 0.3);
+      }
+      if (w.key === 'drone' && w.d) for (k = 0; k < w.d.length; k++) {
+        var dr = w.d[k];
+        M.draw('drone', dr.x / U, 1.9 + Math.sin(t * 4 + k) * 0.12, -dr.y / U, t * 9, 0, 0, ev ? 1.4 : 1.1, ev ? [1.3, 0.8, 1.4] : null);
+        G.glow.add(dr.x / U, 1.85, -dr.y / U, 0.6, PC3.GLOW.dot, PC3.COL.cyan, 0.5);
+        G.addShadow(dr.x, dr.y, 0.25);
+      }
+    }
+  };
   PC3.Run.prototype.draw = function (dt) {
     var M = this.models, G = this.gfx, i, frozen = this.freezeT > 0, t = this.t;
     PC3.Inst.beginFrame();
@@ -1939,7 +2312,8 @@ window.PC3 = window.PC3 || {};
     for (i = 0; i < this.enemies.length; i++) {
       var e = this.enemies[i];
       if (e.dead) continue;
-      var col = e.flash > 0 ? FLASH : frozen ? ICE : e.elite || e.mini ? GOLD : e.swarm ? SUPER : WHITE;
+      if (e.iceT > 0) e.iceT -= dt;
+      var col = e.flash > 0 ? FLASH : frozen || e.iceT > 0 ? ICE : e.elite || e.mini ? GOLD : e.swarm ? SUPER : WHITE;
       var rise = e.spawnT > 0 ? -e.hU * (e.spawnT / RISE_T) : 0;
       if (e.shrinkT > 0) e.shrinkT -= dt;
       M.snackDraw(e.key, e.x, e.y, rise, PC3.yawOf(e.ang), e.sc, e.ph, frozen || e.spawnT > 0 ? 0 : 1, col, e.shrinkT > 0 ? e.shrinkT * 1.1 : 0);
@@ -1965,15 +2339,22 @@ window.PC3 = window.PC3 || {};
     // shots
     for (i = 0; i < this.shots.length; i++) {
       var s = this.shots[i], sl2 = Math.sqrt(s.vx * s.vx + s.vy * s.vy) || 1;
-      M.draw(s.kind, s.x / U, s.alt, -s.y / U, s.spin, s.spin * 0.7, 0, s.evo ? 1.8 : 1, null);
+      var ssc = s.sc || (s.evo ? 1.8 : 1), dirY = PC3.yawOf(Math.atan2(s.vy, s.vx));
+      // v0.99.1: pointy shots fly nose-first, the cutter spins flat, candies tumble
+      if (s.kind === 'cutter') M.draw('cutter', s.x / U, s.alt, -s.y / U, s.spin * 2.5, 0, 0, ssc, null);
+      else if (s.kind === 'sprinkle' || s.kind === 'icebolt' || s.kind === 'spike' || s.kind === 'coffee') M.draw(s.kind, s.x / U, s.alt, -s.y / U, dirY, 0, s.spin, ssc, null);
+      else M.draw(s.kind, s.x / U, s.alt, -s.y / U, s.spin, s.spin * 0.7, 0, ssc, null);
       // glowing trail behind every shot (MEGA RESIZER: thick purple-cyan)
-      var tc = s.kind === 'bolt' ? (s.evo ? PC3.COL.purple : PC3.COL.cyan) : PC3.COL.gold;
-      for (var tr = 1; tr <= (s.kind === 'bolt' ? 4 : 2); tr++) {
-        var back = tr * (s.kind === 'bolt' ? 9 : 7) * (s.evo ? 1.5 : 1);
-        G.glow.add((s.x - s.vx / sl2 * back) / U, s.alt, -(s.y - s.vy / sl2 * back) / U, (s.evo ? 0.9 : 0.55) * (1 - tr * 0.16), PC3.GLOW.dot, tc, 0.8 - tr * 0.15);
+      var tc = s.col || (s.kind === 'bolt' ? (s.evo ? PC3.COL.purple : PC3.COL.cyan) : PC3.COL.gold);
+      var ntr = s.kind === 'bolt' || s.kind === 'coffee' || s.kind === 'sprinkle' ? 4 : s.kind === 'cutter' ? 0 : 2;
+      for (var tr = 1; tr <= ntr; tr++) {
+        var back = tr * (s.kind === 'bolt' ? 9 : 7) * (s.evo ? 1.5 : 1) * (s.kind === 'coffee' ? ssc : 1);
+        G.glow.add((s.x - s.vx / sl2 * back) / U, s.alt, -(s.y - s.vy / sl2 * back) / U, (s.evo ? 0.9 : 0.55) * (1 - tr * 0.16) * (s.kind === 'coffee' ? ssc : 1), PC3.GLOW.dot, tc, 0.8 - tr * 0.15);
       }
+      if (s.kind === 'candy' || s.kind === 'cutter') G.glow.add(s.x / U, s.alt, -s.y / U, 0.9 * ssc, PC3.GLOW.ring, tc, 0.45);
     }
     for (i = 0; i < this.lobs.length; i++) M.draw('shell', this.lobs[i].X, this.lobs[i].Y, this.lobs[i].Z, t * 8, t * 5, 0, 1, null);
+    this.drawArsenal(t);
     for (i = 0; i < this.weapons.length; i++) {
       var w = this.weapons[i];
       if (w.key !== 'whisk' || !w.pos) continue;

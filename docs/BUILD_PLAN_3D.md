@@ -52,7 +52,7 @@ where we stand):
 | Challenge shrines (summon a marked horde for loot) | done v0.88.0 (4 shrines, marked horde, chest reward) | Phase 4 |
 | Chests that cost gold (rising price), pots and breakables everywhere | done v0.89.0 (~40 chests, 12 gold +8 each; ~270 pots) | Phase 4 |
 | Rarity tiers on upgrades (common to legendary), stat-heavy builds | done v0.89.0 (5 tiers, bonus stat per card, luck shifts odds) | Phase 4 |
-| Many weapons + "tome"-style stat books + stacking items | 10 weapons (5 hero kits, v0.93.0), 9 passives | Phase 2, 4 |
+| Many weapons + "tome"-style stat books + stacking items | ALL 23 weapons in 3D (v0.99.1) + 10 passives; items / tomes not yet | Phase 2, 4 |
 | Boss portal you choose to enter; final swarm if you wait | done v0.90.0 (portal at 4:00, KING FRANK arena = the win, FINAL SWARM at 7:00) | Phase 4 |
 | Character select: rank, runs, one-line sheet, start kit, skins; quests unlock heroes | done v0.93.0 (all 6 heroes playable with their 3D kits); quests later | Phase 2, 5 |
 | Menu over a blurred live 3D scene; fade + load + teleport-in start | done v0.92.0 (front3d.js) | Phase 5 |
@@ -215,6 +215,45 @@ upgrades on a clock (0:00, 1:00, 6:00, 12:00).
 **Graveyard extras**: a balance shrine (one stat x2, one x0.5), coffins
 (boss fights), 22 gravestones (+10% XP, +5% difficulty), 1.5x chests,
 2x shrine slots, pumpkins instead of pots, 4-8 microwaves.
+
+## 2d. Megabonk reference: weapons (2026-12-01)
+
+Mark: "make sure that we're taking a lot of notes from Megabonk when it comes
+to weapons... how they work, and especially in the 3D environment, their
+stylistic choices, the way that they use their effects". From public guides
+(thegamer.com, megabonk.org, the fandom wiki), and Mark's own notes:
+
+**Archetypes** (their weapon -> what it does): Bone (bounces between
+enemies), Bow / Sniper (piercing shots; the sniper can be aimed), Shotgun
+(close spread), Firestaff (fireballs that explode on impact), Rocket
+(homing missiles), Chunkers (orbiting rocks), Bananarang (thrown, comes
+back), Axe (spinning throws, area damage), Sword (a slash through a crowd),
+Lightning Staff (zaps that bounce target to target), Space Noodle (a tether
+that hurts everything between), Aura (a constant 360 damage field),
+Frostwalker (freezes around you), Flamewalker (a fire trail behind you),
+Black Hole (pulls enemies in), Tornado (knocks back), Poison Flask (area
+damage + poison), Mines (explode when enemies come close), Aegis (blocks
+hits, sends out shockwaves). Upgrades raise one STAT at a time (damage,
+count, size, speed, bounces, knockback, crit), and the offer's rarity is
+shown by its border colour (we do this since v0.89.0).
+
+**Style rules we follow for every 3D weapon**:
+1. Every projectile is a chunky low-poly object with a GLOWING core and a
+   TRAIL (fireball = an orb trailing rings of fire).
+2. Every impact pops: a ring, sparks / crumbs, a big pop-up number.
+3. Area weapons show their area on the ground (a ring or a field) so you
+   can read what they cover.
+4. Evolved forms are bigger, louder and change colour (purple / gold).
+5. Effects are additive glows in saturated colours; shapes stay simple and
+   readable even in a crowd of 300.
+
+**Our 13 Snack weapons mapped to those archetypes (v0.99.1)**: JAWBREAKER =
+the bouncer, PIZZA CUTTER = the returner, TOASTER ZAP = chain lightning,
+GREASE TRAIL = the fire trail, PINEAPPLE GUARD = the shield that bursts when
+you are hit, FREEZE RAY = frost shots, VORTEX MIXER = the black hole,
+SPRINKLE SWARM = homing missiles, SKILLET SWING = the sword slash, ESPRESSO
+CANNON = the charged sniper shot, MICROWAVE BEAM = a sweeping beam, FRIDGE
+WALL = the barrier, THE GIZMOTRON = a companion drone.
 
 ## 3. Phases
 

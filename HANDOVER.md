@@ -12,6 +12,35 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.99.1: THE FULL ARSENAL IN 3D (all 23 weapons), styled after Megabonk.**
+  Mark: "take a lot of notes from Megabonk when it comes to weapons... how
+  they work... their stylistic choices, the way that they use their effects".
+  * Research saved in `docs/BUILD_PLAN_3D.md` 2d: Megabonk's weapon
+    archetypes + FIVE STYLE RULES (glowing core + trail on every projectile,
+    every impact pops, area weapons show their area, evolved = bigger +
+    recoloured, additive saturated glows on simple readable shapes).
+  * The 13 remaining Snack weapons (numbers from the 2D arsenal, evolutions
+    from evolutions.js), each mapped to an archetype: JAWBREAKER (bouncer:
+    a striped candy with rings that caroms to the next snack), PIZZA CUTTER
+    (returner: a flat spinning disc, out then back, hits both ways), TOASTER
+    ZAP (chain lightning: jagged cyan-white bolts target to target),
+    GREASE TRAIL (fire trail: flickering low-poly flames + glow), PINEAPPLE
+    GUARD (when you are hit: a ring of green spikes + a shockwave), FREEZE
+    RAY (ice crystals that slow; chilled snacks tint blue), VORTEX MIXER
+    (black hole: dark core, purple rings, spiral motes, pulls the crowd),
+    SPRINKLE SWARM (homing: colourful sprinkles that steer), SKILLET SWING
+    (a white-hot crescent slash), ESPRESSO CANNON (charges while still: a
+    tightening gold ring, then a big piercing coffee shot; splash later),
+    MICROWAVE BEAM (a sweeping hot beam with wave rings), FRIDGE WALL (a
+    barrier slab that shoves + chills; BUNKER FRIDGE orbits you), THE
+    GIZMOTRON (gold drones that orbit and shoot).
+  * Engine: `shoot(..., opt)` gained bounce / home / ret / slow / splash /
+    sc / col; `nearestTo`, `splashAt`; `run.lastHurtT`; nose-first and flat
+    shot drawing; `drawArsenal`. DUPLICATOR joins the 3D passive cards (four
+    evolutions need it). New models in models3d.js (candy, cutter,
+    sprinkle, icebolt, spike, coffee, flame, fridge, drone, vortex).
+  * Tested: all 13 fire and KO, all 13 evolutions apply, no errors.
+
 - **2026-12-01 - v0.99.0: MUSIC + SOUND PASS (rock / synth score, more SFX).**
   Mark: "Let's go to the next thing" (the last Megabonk feel item: "driving
   rock / synth... Castlevania-like energy", "lots of sound on everything").
