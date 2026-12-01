@@ -355,11 +355,12 @@ window.PC3 = window.PC3 || {};
   var HOUSE_TINT = [[1, 0.86, 0.9], [0.86, 0.95, 1], [1, 0.97, 0.82], [0.88, 1, 0.9], [1, 0.9, 0.8], [1, 0.8, 0.9]];
   var ROOF_TINT = [[0.95, 0.45, 0.6], [0.45, 0.55, 0.85], [0.75, 0.45, 0.35], [0.45, 0.7, 0.5]];
   var CANDY_TINT = [null, [0.7, 0.85, 1.1], [1.1, 1, 0.6], [0.8, 1.1, 0.8]];
+  var CRYSTAL_TINT = [null, [1.0, 0.75, 1.1], [0.75, 1.05, 0.8]], SHROOM_TINT = [null, [0.5, 0.8, 1.6], [1.2, 0.9, 0.4]], SUBCAR_TINT = [null, [1.05, 0.95, 0.8], [0.85, 1, 0.9]];
   var LAB_TINT = [null, [0.8, 0.95, 1.05], [1.05, 1, 0.8], [0.85, 1.05, 0.92]];
   PC3.City.prototype.buildProps = function () {
     var M = PC3.gfx.models, S = M.set, k, i;
     var KEYS = ['lamp', 'lampBulb', 'hydrant', 'bin', 'bench', 'planter', 'tree', 'fountain', 'water', 'tower', 'ac', 'scaffold', 'ramp',
-      'pine', 'rock', 'bush', 'hedge', 'slide', 'swings', 'pillar', 'pillarB', 'ruinwall', 'houseBody', 'houseRoof', 'bakeryTop', 'lollipop', 'candycane', 'fence', 'labBlock', 'labRoof', 'tank', 'crates', 'reactor', 'coil', 'pipes', 'labwall'];
+      'pine', 'rock', 'bush', 'hedge', 'slide', 'swings', 'pillar', 'pillarB', 'ruinwall', 'houseBody', 'houseRoof', 'bakeryTop', 'lollipop', 'candycane', 'fence', 'labBlock', 'labRoof', 'tank', 'crates', 'reactor', 'coil', 'pipes', 'labwall', 'crystal', 'stalag', 'shroom', 'subcar', 'sewerpipe', 'lantern', 'lanternGlow', 'cavewall'];
     KEYS.forEach(function (n) { S[n].begin(); });
     // the Construction Yard: scaffold platforms + their ramps (district3d)
     if (PC3.District) for (k in this.live) {
@@ -382,6 +383,32 @@ window.PC3 = window.PC3 || {};
               S[tl & 1 ? 'crates' : 'tank'].add(lx / U, 0, -ly / U, PC.hash01(lx | 0, ly | 0, 95) * 6.3, 0, 0, tl & 1 ? 1.4 : 1.15);
             }
           }
+          continue;
+        }
+        if (sf.kind === 'hedge' && PC3.District.stage === 'under') {
+          // THE UNDERGROUND: a lumpy cave wall with stalagmites + crystals along the inside
+          S.cavewall.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, 0, 0, 0, [sf.w / U, 3.4, sf.h / U]);
+          var DU = PC3.District, sidesU = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+          for (var su = 0; su < 4; su++) {
+            if (DU.section(cxi + sidesU[su][0], cyi + sidesU[su][1]) === 'border') continue;
+            for (var tu = 0; tu < 5; tu++) {
+              var alu = 50 + tu * 103, inu = 30;
+              var ux = sidesU[su][0] === 0 ? sf.x + alu : (sidesU[su][0] > 0 ? sf.x + sf.w - inu : sf.x + inu);
+              var uy = sidesU[su][1] === 0 ? sf.y + alu : (sidesU[su][1] > 0 ? sf.y + sf.h - inu : sf.y + inu);
+              if (tu === 2) S.crystal.add(ux / U, 0, -uy / U, PC.hash01(ux | 0, uy | 0, 95) * 6.3, 0, 0, 1.3, CRYSTAL_TINT[(ux + uy) & 1 ? 1 : 2]);
+              else S.stalag.add(ux / U, 0, -uy / U, PC.hash01(ux | 0, uy | 0, 95) * 6.3, 0, 0, 1.1 + PC.hash01(ux | 0, uy | 0, 96) * 0.6);
+            }
+          }
+          continue;
+        }
+        if (sf.kind === 'subcar') {
+          var sh2 = sf.house;
+          S.subcar.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, 0, 0, 0, [sf.w / U, 2.2, sf.h / U], SUBCAR_TINT[sh2.tint || 0]);
+          continue;
+        }
+        if (sf.kind === 'cave') {
+          var csc = { crystal: 1.5, stalag: 1.2, shroom: 1.5, sewerpipe: 1.2 }[sf.what] || 1, cyaw = sf.what === 'sewerpipe' ? Math.floor(PC.hash01(sf.x | 0, sf.y | 0, 99) * 4) * Math.PI / 2 : PC.hash01(sf.x | 0, sf.y | 0, 99) * 6.3;
+          S[sf.what].add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, cyaw, 0, 0, csc, sf.what === 'crystal' ? CRYSTAL_TINT[sf.tint || 0] : sf.what === 'shroom' ? SHROOM_TINT[sf.tint || 0] : null);
           continue;
         }
         if (sf.kind === 'lab') {
@@ -447,6 +474,7 @@ window.PC3 = window.PC3 || {};
           var yaw = Math.atan2(C1 - p.y, C0 - p.x);
           S.lamp.add(X, 0, Z, yaw, 0, 0, 1); S.lampBulb.add(X, 0, Z, yaw, 0, 0, 1);
         } else if (p.k === 'bench') S.bench.add(X, 0, Z, p.rot, 0, 0, 1);
+        else if (p.k === 'lantern') { S.lantern.add(X, 0, Z, spin, 0, 0, 1.2); S.lanternGlow.add(X, 0, Z, spin, 0, 0, 1.2); }
         else if (p.k === 'pipes') S.pipes.add(X, 0, Z, p.rot || 0, 0, 0, [1, 1, 1]);
         else if (p.k === 'fence') S.fence.add(X, 0, Z, p.rot || 0, 0, 0, [p.len / U, 1.2, 1]);
         else if ((p.k === 'tower' || p.k === 'ac') && p.b._gone) continue;
@@ -491,7 +519,9 @@ window.PC3 = window.PC3 || {};
   PC3.City.prototype._bake = function (s, cx, cy) {
     var g = s.tex.getContext();
     g.clearRect(0, 0, C, C);
-    if (PC3.District && PC3.District.stage === 'labs') {
+    if (PC3.District && PC3.District.stage === 'under') {
+      s.props = PC3.District.paintUnder(g, cx, cy);     // v0.99.8 THE UNDERGROUND
+    } else if (PC3.District && PC3.District.stage === 'labs') {
       s.props = PC3.District.paintLabs(g, cx, cy);      // v0.99.7 SUPER DUDE LABS
     } else if (PC3.District && PC3.District.stage === 'suburbs') {
       s.props = PC3.District.paintSuburbs(g, cx, cy);   // v0.99.6 SWEET SUBURBS

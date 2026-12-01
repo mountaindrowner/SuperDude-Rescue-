@@ -12,6 +12,29 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.99.8: THE UNDERGROUND, the fifth (last) 3D stage.**
+  Mark: "Go for it". All five stages are now playable in 3D.
+  * `district3d.js` stage 'under': THE JUNCTION (centre, gentle), SLIME
+    CANALS (north: slime pools + big sewer pipes), CRYSTAL CAVES (south:
+    glowing crystal clusters, the highest terraces), MUSHROOM GROVE (west:
+    giant red / blue / gold mushrooms, moss), THE OLD SUBWAY (east: two
+    rail lines with parked subway cars). `buildUnder`: brick walkways (a
+    ring + four diagonal spokes), slime pools, subway cars (PARK.houses,
+    car: true, locked flat); `underSolids` kinds: subcar / cave (crystal,
+    stalag, shroom, sewerpipe) / water / hedge (the border); `paintUnder`:
+    cobbled cave floor, moss + spores, crystal glints, rails, drain grates,
+    mine LANTERN props.
+  * Models: crystal (gem material, tinted), stalag, shroom, subcar,
+    sewerpipe, lantern + lanternGlow, cavewall (the border, with stalagmites
+    + crystals along it), boulder (roller); snacks BLOB, DRIP, EGGY, MOLDY,
+    HEAP (2D ENEMY_DEFS numbers); boss THE GLOOP KING (KING GLOOP), miniboss
+    HEAP CRUSHER, "BLOB HELPERS!"; role variants GOO BAT (flyer), PUFF
+    MUSHROOM (shooter), SLIMEBALL (splitter into slimelets), BOULDERS.
+  * A stage can set its own SKY / fog (`STAGE_DEF.sky`, applied in
+    setStage): the Underground is a lilac cave glow, the rest stay daylight.
+  * Music: an UNDER theme (D minor, 136 bpm). Map: cave colours, brick
+    walkways, green slime. Stage select: THE UNDERGROUND open.
+
 - **2026-12-01 - v0.99.7: SUPER DUDE LABS, the fourth 3D stage.**
   Mark: "Cool next".
   * `district3d.js` stage 'labs': CENTRAL CONTROL (centre 3x3, nearly

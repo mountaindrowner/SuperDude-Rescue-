@@ -295,6 +295,84 @@ window.PC3 = window.PC3 || {};
       eyes(S, 0.07, 0.42, 0.2, 0.06, 0.5);
       return { body: S, leg: leg('#5a2a7a', '#191627', 0.06, 0.16), hips: [[-0.07, 0.17, 0], [0.07, 0.17, 0]], h: 0.65 };
     },
+    // ---- THE UNDERGROUND snacks (v0.99.8): slimes and leftovers ----
+    blob: function () {
+      var S = new Soup();
+      S.ball(0.4, mottle('#7fd04a', 0.08), [0, 0.42, 0], [1.15, 0.85, 1.1]); S.ball(0.1, '#d8ffb0', [-0.16, 0.6, 0.26]);
+      eyes(S, 0.12, 0.5, 0.42, 0.1, 0.45);
+      S.box(0.14, 0.04, 0.03, '#191627', [0, 0.36, 0.44]);
+      return { body: S, leg: leg('#5fb03a', '#5fb03a', 0.1, 0.12), hips: [[-0.18, 0.12, 0], [0.18, 0.12, 0]], h: 1.0 };
+    },
+    drip: function () {
+      var S = new Soup();
+      S.ball(0.3, mottle('#5ad0c8', 0.06), [0, 0.36, 0]); S.cyl(0.0, 0.5, 0.42, 8, '#5ad0c8', [0, 0.72, 0]);
+      S.ball(0.07, '#e0fffc', [-0.1, 0.5, 0.22]);
+      eyes(S, 0.09, 0.4, 0.27, 0.08, 0.5);
+      return { body: S, leg: leg('#3aa8a0', '#3aa8a0', 0.06, 0.1), hips: [[-0.1, 0.1, 0], [0.1, 0.1, 0]], h: 0.85 };
+    },
+    eggy: function () {
+      var S = new Soup();
+      S.ball(0.44, mottle('#f7efe0', 0.04), [0, 0.8, 0], [1, 1.3, 1]);
+      for (var k = 0; k < 5; k++) S.box(0.14, 0.04, 0.03, '#b8a88a', [-0.28 + k * 0.14, 1.12 + (k & 1) * 0.06, 0.34], [0, 0, (k & 1) ? 0.5 : -0.5]);
+      S.ball(0.1, '#f2c33c', [0.18, 1.24, 0.3]);
+      eyes(S, 0.12, 0.86, 0.42, 0.1, 0.6);
+      return { body: S, leg: leg('#f2c33c', '#c9803a', 0.08, 0.3), hips: [[-0.15, 0.32, 0], [0.15, 0.32, 0]], h: 1.35 };
+    },
+    moldy: function () {
+      var S = new Soup();
+      S.box(0.86, 0.8, 0.28, mottle('#e8c890', 0.06), [0, 0.85, 0]); S.ball(0.46, '#c98a4a', [0, 1.25, 0], [1, 0.4, 0.32]);
+      S.box(0.72, 0.62, 0.02, '#f2e0b8', [0, 0.84, 0.15]);
+      for (var k = 0; k < 6; k++) S.ball(0.08 + hash(k, 41) * 0.06, '#7fb05a', [(hash(k, 42) - 0.5) * 0.66, 0.62 + hash(k, 43) * 0.5, 0.16]);
+      eyes(S, 0.13, 0.96, 0.17, 0.1, 0.6);
+      return { body: S, leg: leg('#8a6a3a', '#191627', 0.09, 0.32), hips: [[-0.2, 0.34, 0], [0.2, 0.34, 0]], h: 1.4 };
+    },
+    heap: function () {
+      var S = new Soup();
+      S.ball(0.7, mottle('#8a7a5a', 0.1), [0, 0.75, 0], [1.1, 0.8, 1]);
+      var bits = ['#c9803a', '#7fb05a', '#d93a3a', '#f2c33c', '#cfd4e8'];
+      for (var k = 0; k < 9; k++) { var a = k * 0.7; S.box(0.22, 0.14, 0.18, bits[k % 5], [Math.cos(a) * 0.45, 0.9 + (k % 3) * 0.18, Math.sin(a) * 0.4], [hash(k, 51), a, hash(k, 52)]); }
+      S.cyl(0.08, 0.1, 0.5, 6, '#cfd4e8', [0.25, 1.35, -0.1], [0, 0, 0.4]);
+      eyes(S, 0.18, 0.95, 0.62, 0.13, 0.6);
+      return { body: S, leg: leg('#6e5a3a', '#191627', 0.16, 0.36), hips: [[-0.3, 0.38, 0], [0.3, 0.38, 0]], h: 1.9 };
+    },
+    gloop: function () {
+      // THE GLOOP KING (THE UNDERGROUND's boss), built small, drawn ~2.8x
+      var S = new Soup();
+      S.ball(0.8, mottle('#8a4ac0', 0.06), [0, 0.8, 0], [1.1, 0.95, 1]); S.ball(0.5, '#a86ae0', [-0.2, 1.05, 0.3], [1, 0.7, 0.6]);
+      for (var k = 0; k < 5; k++) S.ball(0.16, '#7fd04a', [Math.cos(k * 1.25) * 0.75, 0.28, Math.sin(k * 1.25) * 0.75], [1, 0.5, 1]);
+      S.cyl(0.42, 0.36, 0.26, 8, '#f2c33c', [0, 1.62, 0]); for (var c = 0; c < 5; c++) S.box(0.1, 0.16, 0.1, '#f2c33c', [Math.cos(c * 1.25) * 0.36, 1.82, Math.sin(c * 1.25) * 0.36]);
+      S.ball(0.07, '#ff6fb5', [0, 1.65, 0.4]);
+      eyes(S, 0.24, 1.0, 0.78, 0.16, 0.6);
+      S.box(0.4, 0.08, 0.04, '#191627', [0, 0.66, 0.8]);
+      return { body: S, leg: leg('#6a3aa0', '#6a3aa0', 0.18, 0.2), hips: [[-0.4, 0.2, 0], [0.4, 0.2, 0]],
+        arm: leg('#8a4ac0', '#7fd04a', 0.16, 0.6), shoulders: [[-0.82, 1.0, 0], [0.82, 1.0, 0]], h: 1.6 };
+    },
+    gloopbat: function () {                    // FLYER (under): a goo bat
+      var S = new Soup();
+      S.ball(0.3, mottle('#6a4a9a', 0.08), [0, 0.6, 0]); S.box(0.08, 0.14, 0.06, '#6a4a9a', [-0.14, 0.92, 0], [0, 0, 0.3]); S.box(0.08, 0.14, 0.06, '#6a4a9a', [0.14, 0.92, 0], [0, 0, -0.3]);
+      eyes(S, 0.09, 0.64, 0.27, 0.08, 0.5);
+      var W = new Soup(); W.box(0.5, 0.03, 0.3, '#4a3a7a', [0.24, 0, 0]);
+      return { body: S, leg: W, hips: [[0.24, 0.68, 0], [-0.72, 0.68, 0]], h: 1.0 };
+    },
+    puff: function () {                        // SHOOTER (under): a spore-puffing mushroom
+      var S = new Soup();
+      S.cyl(0.36, 0.42, 0.6, 8, '#f2e8d8', [0, 0.6, 0]); S.ball(0.5, mottle('#4a8ad0', 0.06), [0, 1.0, 0], [1, 0.6, 1]);
+      for (var k = 0; k < 4; k++) S.ball(0.08, '#e8fbff', [Math.cos(k * 1.6) * 0.3, 1.2, Math.sin(k * 1.6) * 0.3]);
+      eyes(S, 0.1, 0.66, 0.2, 0.08, 0.55);
+      return { body: S, leg: leg('#d8cbb8', '#191627', 0.09, 0.26), hips: [[-0.12, 0.28, 0], [0.12, 0.28, 0]], h: 1.4 };
+    },
+    slimeball: function () {                   // SPLITTER (under): a big wobbly slime
+      var S = new Soup();
+      S.ball(0.56, mottle('#3ab0a0', 0.06), [0, 0.56, 0], [1.1, 0.9, 1.05]); S.ball(0.14, '#c8fff4', [-0.22, 0.82, 0.34]);
+      eyes(S, 0.15, 0.62, 0.55, 0.12, 0.5);
+      return { body: S, leg: leg('#2a8a7e', '#2a8a7e', 0.12, 0.14), hips: [[-0.24, 0.14, 0], [0.24, 0.14, 0]], h: 1.2 };
+    },
+    slimelet: function () {
+      var S = new Soup();
+      S.ball(0.24, mottle('#3ab0a0', 0.08), [0, 0.28, 0], [1.1, 0.85, 1]);
+      eyes(S, 0.07, 0.32, 0.22, 0.06, 0.5);
+      return { body: S, leg: leg('#2a8a7e', '#2a8a7e', 0.06, 0.08), hips: [[-0.08, 0.08, 0], [0.08, 0.08, 0]], h: 0.6 };
+    },
     // ---- SUPER DUDE LABS snacks (v0.99.7): mutated junk food ----
     zipper: function () {
       var S = new Soup();
@@ -716,6 +794,39 @@ window.PC3 = window.PC3 || {};
       for (var k = 0; k < 8; k++) S.box(0.125, 0.08, 1.01, k % 2 ? '#f2c33c' : '#191627', [-0.4375 + k * 0.125, 0.82, 0]);
       S.box(1.01, 0.04, 1.01, '#5a6070', [0, 1.0, 0]);
     },
+    // THE UNDERGROUND (v0.99.8): crystals, stalagmites, mushrooms, subway cars, pipes, lanterns, the cave wall
+    crystal: function (S) {
+      S.cyl(0.5, 0.6, 0.2, 7, '#5a5470', [0, 0.1, 0]);
+      var C5 = [[0, 1.0, 0, 0, 0, 0, 1.6], [0.3, 0.6, 0.1, 0, 0, -0.45, 1.0], [-0.28, 0.55, 0.12, 0.2, 0, 0.5, 0.9], [0.05, 0.5, -0.3, -0.45, 0, 0.1, 0.8]];
+      C5.forEach(function (c, i) { S.cyl(0.0, 0.26, c[6], 6, i ? '#b8f4ff' : '#dffaff', [c[0], c[1] * c[6] / 1.6 + 0.15, c[2]], [c[3], c[4], c[5]]); S.cyl(0.26, 0.2, 0.2, 6, '#9ae8ff', [c[0], 0.2, c[2]], [c[3], c[4], c[5]]); });
+    },
+    stalag: function (S) {
+      S.cyl(0.04, 0.5, 2.6, 7, mottle('#6c6488', 0.08), [0, 1.3, 0]); S.cyl(0.03, 0.3, 1.5, 6, mottle('#7a7296', 0.08), [0.42, 0.75, 0.2]);
+      S.cyl(0.03, 0.24, 1.0, 6, mottle('#605880', 0.08), [-0.36, 0.5, -0.18]); S.cyl(0.55, 0.65, 0.16, 7, '#6a6082', [0, 0.08, 0]);
+    },
+    shroom: function (S) {
+      S.cyl(0.22, 0.3, 1.5, 8, '#f2e8d8', [0, 0.75, 0]); S.cyl(0.32, 0.32, 0.06, 8, '#e0d2c0', [0, 1.1, 0]);
+      S.ball(0.85, '#e04a6a', [0, 1.55, 0], [1, 0.5, 1]); S.cyl(0.78, 0.6, 0.1, 10, '#f7e6d6', [0, 1.38, 0]);
+      for (var k = 0; k < 6; k++) { var a = k * 1.05 + 0.3; S.ball(0.11, '#fff6ec', [Math.cos(a) * 0.45, 1.82 - (k % 2) * 0.08, Math.sin(a) * 0.45], [1, 0.5, 1]); }
+      S.ball(0.11, '#fff6ec', [0, 1.98, 0], [1, 0.4, 1]);
+    },
+    subcar: function (S) {
+      S.box(1, 0.86, 1, mottle('#cfd4e8', 0.03), [0, 0.55, 0]); S.box(1.01, 0.1, 1.01, '#35d0ff', [0, 0.36, 0]);
+      S.box(1.012, 0.24, 1.012, '#5a6a80', [0, 0.72, 0]); for (var w = 0; w < 6; w++) S.box(0.11, 0.18, 1.016, '#9fdcff', [-0.42 + w * 0.168, 0.72, 0]);
+      S.box(0.98, 0.08, 0.9, '#9aa6b4', [0, 1.02, 0]); S.box(1.0, 0.12, 0.8, '#3a3550', [0, 0.06, 0]);
+    },
+    sewerpipe: function (S) {
+      S.cyl(1.5, 1.5, 1.8, 12, mottle('#8b879f', 0.06), [0, 0.75, 0], [Math.PI / 2, 0, 0]); S.cyl(1.2, 1.2, 1.82, 12, '#3a3550', [0, 0.75, 0], [Math.PI / 2, 0, 0]);
+      S.torus(1.6, 0.14, 14, '#6d6a8e', [0, 0.75, 0.9], [Math.PI / 2, 0, 0]); S.torus(1.6, 0.14, 14, '#6d6a8e', [0, 0.75, -0.3], [Math.PI / 2, 0, 0]);
+      S.box(0.8, 0.06, 1.2, '#7fd04a', [0, 0.05, 1.3]); S.box(0.5, 0.3, 0.06, '#7fd04a', [0, 0.2, 0.92]);
+    },
+    lantern: function (S) { S.box(0.1, 1.8, 0.1, '#5a4a3a', [0, 0.9, 0]); S.box(0.5, 0.06, 0.06, '#5a4a3a', [0.22, 1.78, 0]); S.box(0.26, 0.06, 0.26, '#3a3550', [0.42, 1.62, 0]); S.box(0.26, 0.06, 0.26, '#3a3550', [0.42, 1.3, 0]); },
+    lanternGlow: function (S) { S.box(0.2, 0.26, 0.2, '#ffd27a', [0.42, 1.46, 0]); },
+    cavewall: function (S) {
+      S.box(1, 1, 1, mottle('#6f6890', 0.06), [0, 0.5, 0]);
+      for (var k = 0; k < 6; k++) S.ball(0.22, mottle('#7d76a0', 0.08), [(hash(k, 31) - 0.5) * 0.8, 1.0, (hash(k, 32) - 0.5) * 0.8], [1, 0.4 + hash(k, 33) * 0.4, 1]);
+    },
+    boulder: function (S) { S.ball(0.42, mottle('#8a80a2', 0.14), [0, 0, 0]); S.box(0.16, 0.06, 0.16, '#7fd04a', [0.1, 0.38, 0.05]); eyes(S, 0.12, 0.06, 0.37, 0.1, 0.6); },
     // RUINS (v1.0, Megabonk's medieval structures): stone pillar + broken wall
     pillar: function (S) {
       S.box(0.9, 0.2, 0.9, mottle('#8f8a7c', 0.1), [0, 0.1, 0]);
@@ -783,9 +894,9 @@ window.PC3 = window.PC3 || {};
     },
     ac: function (S) { S.box(0.55, 0.36, 0.42, '#6d6a8e', [0, 0.18, 0]); S.cyl(0.3, 0.3, 0.04, 8, '#191627', [0, 0.37, 0]); S.box(0.57, 0.05, 0.44, '#8b879f', [0, 0.36, 0]); },
   };
-  var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1, beamcore: 1, eblob: 1, candy: 1, sprinkle: 1, icebolt: 1, spike: 1, flame: 1 };
-  var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1, shrineC: 1, shrineX: 1, portal: 1, arenaPost: 1, coffee: 1 };
-  var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pot: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1, houseBody: 1, houseRoof: 1, bakeryTop: 1, lollipop: 1, candycane: 1, fence: 1, labBlock: 1, labRoof: 1, tank: 1, crates: 1, reactor: 1, coil: 1, pipes: 1, labwall: 1 };
+  var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1, beamcore: 1, eblob: 1, candy: 1, sprinkle: 1, icebolt: 1, spike: 1, flame: 1, lanternGlow: 1 };
+  var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1, shrineC: 1, shrineX: 1, portal: 1, arenaPost: 1, coffee: 1, crystal: 1 };
+  var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pot: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1, houseBody: 1, houseRoof: 1, bakeryTop: 1, lollipop: 1, candycane: 1, fence: 1, crystal: 1, stalag: 1, shroom: 1, subcar: 1, sewerpipe: 1, lantern: 1, lanternGlow: 1, cavewall: 1, labBlock: 1, labRoof: 1, tank: 1, crates: 1, reactor: 1, coil: 1, pipes: 1, labwall: 1 };
 
 
   PC3.Models = function (sc) {
@@ -796,8 +907,8 @@ window.PC3 = window.PC3 || {};
     for (var k in BUILD) {
       var d = BUILD[k]();
       var m = { h: d.h, hips: d.hips, shoulders: d.shoulders || null,
-        body: new PC3.Inst(d.body.mesh('m_' + k, M.lit), k === 'frank' || k === 'broc' || k === 'cake' || k === 'vending' ? 4 : 128),
-        leg: new PC3.Inst(d.leg.mesh('m_' + k + '_leg', M.lit), k === 'frank' || k === 'broc' || k === 'cake' || k === 'vending' ? 8 : 256),
+        body: new PC3.Inst(d.body.mesh('m_' + k, M.lit), k === 'frank' || k === 'broc' || k === 'cake' || k === 'vending' || k === 'gloop' ? 4 : 128),
+        leg: new PC3.Inst(d.leg.mesh('m_' + k + '_leg', M.lit), k === 'frank' || k === 'broc' || k === 'cake' || k === 'vending' || k === 'gloop' ? 8 : 256),
         arm: d.arm ? new PC3.Inst(d.arm.mesh('m_' + k + '_arm', M.lit), 8) : null };
       this.snack[k] = m;
     }

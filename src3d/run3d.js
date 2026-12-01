@@ -16,6 +16,8 @@ window.PC3 = window.PC3 || {};
                toast: { h: 1.45, r: 16 }, pretzel: { h: 2.0, r: 24 },
                // ADVENTURE PARK (v0.99.3)
                apple: { h: 1.2, r: 13 }, peeler: { h: 1.3, r: 12 }, banana: { h: 1.6, r: 16 }, tomato: { h: 1.4, r: 17 }, melon: { h: 1.9, r: 24 },
+               // THE UNDERGROUND (v0.99.8)
+               blob: { h: 1.0, r: 12 }, drip: { h: 0.85, r: 9 }, eggy: { h: 1.35, r: 15 }, moldy: { h: 1.4, r: 16 }, heap: { h: 1.9, r: 24 },
                // SUPER DUDE LABS (v0.99.7)
                zipper: { h: 1.0, r: 11 }, sodacan: { h: 1.35, r: 14 }, chipbag: { h: 1.4, r: 16 }, menace: { h: 1.4, r: 20 }, burger: { h: 1.75, r: 24 },
                // SWEET SUBURBS (v0.99.6)
@@ -48,6 +50,11 @@ window.PC3 = window.PC3 || {};
     coconut:  { hp: 30, spd: 300, dmg: 10, xp: 1, kb: 0,   h: 0.84, r: 15, beh: 'roll' },
     cola:     { hp: 14, spd: 100, dmg: 7,  xp: 1, kb: 1,   h: 1.1,  r: 13, beh: 'fly' },
     nuggetbox:{ hp: 48, spd: 58,  dmg: 9,  xp: 2, kb: 0.6, h: 1.2,  r: 18, split: 'nugget' },
+    gloopbat: { hp: 14, spd: 104, dmg: 7,  xp: 1, kb: 1,   h: 1.0,  r: 13, beh: 'fly' },
+    puff:     { hp: 28, spd: 50,  dmg: 7,  xp: 2, kb: 0.8, h: 1.4,  r: 14, beh: 'shoot' },
+    slimeball:{ hp: 50, spd: 58,  dmg: 9,  xp: 2, kb: 0.6, h: 1.2,  r: 18, split: 'slimelet' },
+    slimelet: { hp: 10, spd: 118, dmg: 4,  xp: 1, kb: 1,   h: 0.6,  r: 9 },
+    boulder:  { hp: 34, spd: 300, dmg: 11, xp: 1, kb: 0,   h: 0.84, r: 15, beh: 'roll' },
     nugget:   { hp: 10, spd: 115, dmg: 4,  xp: 1, kb: 1,   h: 0.6,  r: 9 },
   };
   var FIZZ_FUSE = 1.0, FIZZ_R = 120, FIZZ_DMG = 12, SAUCE_DMG = 10;
@@ -69,6 +76,9 @@ window.PC3 = window.PC3 || {};
     labs: { roster: ['zipper', 'sodacan', 'chipbag', 'menace', 'burger'], boss: { key: 'vending', name: 'VENDING BEHEMOTH', short: 'BEHEMOTH', hp: 5000, spd: 88, contact: 24, sc: 2.7, h: 1.75 },
       crusher: 'BURGER CRUSHER', helpers: 'CHIP BAG HELPERS!', name: 'SUPER DUDE LABS',
       ex: { dasher: 'gummy', flyer: 'cola', shooter: 'squirt', splitter: 'nuggetbox', roller: 'meatball' } },
+    under: { roster: ['blob', 'drip', 'eggy', 'moldy', 'heap'], boss: { key: 'gloop', name: 'THE GLOOP KING', short: 'GLOOP', hp: 5600, spd: 90, contact: 24, sc: 2.8, h: 1.6 },
+      crusher: 'HEAP CRUSHER', helpers: 'BLOB HELPERS!', name: 'THE UNDERGROUND', sky: '#8a82b8',
+      ex: { dasher: 'gummy', flyer: 'gloopbat', shooter: 'puff', splitter: 'slimeball', roller: 'boulder' } },
   };
   PC3.STAGE_DEF = STAGE_DEF;
   var FRANK_SC = 3.3;    // the low-poly Frank is built hotdog-sized; he stands ~4.4 units
@@ -437,6 +447,11 @@ window.PC3 = window.PC3 || {};
     if (D) { D.install(this.stageId); this.shrines = D.makeShrines(); }
     this.makeLoot(); this.pads = {}; this.section = null;
     if (PC3.city && PC3.city.reset) PC3.city.reset();
+    // the sky / fog: daylight blue, or the stage's own (THE UNDERGROUND: a cave glow)
+    if (PC3.scene && PC3.SKY) {
+      var skyC = BABYLON.Color3.FromHexString(STAGE_DEF[this.stageId].sky && PC3.SKY !== '#1d1830' ? STAGE_DEF[this.stageId].sky : PC3.SKY);
+      PC3.scene.clearColor = new BABYLON.Color4(skyC.r, skyC.g, skyC.b, 1); PC3.scene.fogColor = skyC;
+    }
     if (PC3.map) PC3.map.base = PC3.map.paintBase(D ? D.R : 2);
     PC3.stageId = this.stageId;
   };
@@ -462,12 +477,12 @@ window.PC3 = window.PC3 || {};
     // v0.99.5: a NEW ROLE joins about every minute of the stage clock (wiki:
     // "a new enemy type joins the pool every 60 seconds")
     var odds = [
-      [60,  X.dasher,   sec === 'playground' || sec === 'downtown' || sec === 'culdesac' || sec === 'yard' ? 0.09 : 0.05],
+      [60,  X.dasher,   sec === 'playground' || sec === 'downtown' || sec === 'culdesac' || sec === 'yard' || sec === 'subway' ? 0.09 : 0.05],
       [120, 'fizz',     fz],
-      [150, X.flyer,    sec === 'woods' || sec === 'park' || sec === 'candy' || sec === 'reactor' ? 0.12 : 0.06],
-      [200, X.shooter,  sec === 'hills' || sec === 'plaza' || sec === 'lanes' || sec === 'control' ? 0.08 : 0.04],
+      [150, X.flyer,    sec === 'woods' || sec === 'park' || sec === 'candy' || sec === 'reactor' || sec === 'caves' ? 0.12 : 0.06],
+      [200, X.shooter,  sec === 'hills' || sec === 'plaza' || sec === 'lanes' || sec === 'control' || sec === 'mold' ? 0.08 : 0.04],
       [240, 'slinger',  sl],
-      [270, X.splitter, sec === 'pond' || sec === 'oldtown' || sec === 'bakery' || sec === 'goo' ? 0.09 : 0.05],
+      [270, X.splitter, sec === 'pond' || sec === 'oldtown' || sec === 'bakery' || sec === 'goo' || sec === 'canals' ? 0.09 : 0.05],
     ], acc = 0;
     for (var oi = 0; oi < odds.length; oi++) {
       if (!odds[oi][1] || te < odds[oi][0]) continue;
@@ -909,7 +924,7 @@ window.PC3 = window.PC3 || {};
       var e = this.addEnemy(def, x, y);
       e.spawnT = 0; e.rvx = side.x * def.spd; e.rvy = side.y * def.spd; e.life = 4.2; e.spin = 0;
     }
-    this.hud.toast('ROLLING ' + ({ meatball: 'MEATBALLS', coconut: 'COCONUTS', gumball: 'GUMBALLS' }[key] || 'SNACKS') + '! HOP OVER THEM!', '#ff9d3b');
+    this.hud.toast('ROLLING ' + ({ meatball: 'MEATBALLS', coconut: 'COCONUTS', gumball: 'GUMBALLS', boulder: 'BOULDERS' }[key] || 'SNACKS') + '! HOP OVER THEM!', '#ff9d3b');
   };
   PC3.Run.prototype.rollStep = function (e, dt, frozen) {
     if (frozen) return true;

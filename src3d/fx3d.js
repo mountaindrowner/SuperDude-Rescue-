@@ -91,5 +91,8 @@ window.PC3 = window.PC3 || {};
     frosting: [hx('#b8f0d8'), hx('#ff6fb5')], golemite: [hx('#b0703a'), hx('#fff2f6')], cake: [hx('#f2c8a0'), hx('#ff9ecb')],
     zipper: [hx('#8fd0f0'), hx('#cfd4e8')], sodacan: [hx('#3fa858'), hx('#ffffff')], chipbag: [hx('#e0452f'), hx('#f2d24a')],
     menace: [hx('#cfd4e8'), hx('#a8e04a')], burger: [hx('#d9a05a'), hx('#6e3f1e')], vending: [hx('#d93a3a'), hx('#8fd0f0')],
-    cola: [hx('#6e3f1e'), hx('#d93a3a')], nuggetbox: [hx('#d93a3a'), hx('#d9a05a')], nugget: [hx('#d9a05a'), hx('#f2c33c')] };
+    cola: [hx('#6e3f1e'), hx('#d93a3a')], nuggetbox: [hx('#d93a3a'), hx('#d9a05a')], nugget: [hx('#d9a05a'), hx('#f2c33c')],
+    blob: [hx('#7fd04a'), hx('#d8ffb0')], drip: [hx('#5ad0c8'), hx('#e0fffc')], eggy: [hx('#f7efe0'), hx('#f2c33c')],
+    moldy: [hx('#e8c890'), hx('#7fb05a')], heap: [hx('#8a7a5a'), hx('#c9803a')], gloop: [hx('#8a4ac0'), hx('#7fd04a')],
+    gloopbat: [hx('#6a4a9a'), hx('#4a3a7a')], puff: [hx('#4a8ad0'), hx('#f2e8d8')], slimeball: [hx('#3ab0a0'), hx('#c8fff4')], slimelet: [hx('#3ab0a0'), hx('#c8fff4')] };
 })();

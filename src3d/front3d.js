@@ -35,7 +35,7 @@ window.PC3 = window.PC3 || {};
       if (!d.best || d.best.length < 3) d.best = [0, 0, 0];
       // v0.99.3: records PER STAGE (d.by[stage]); the old ones become MAIN STREET's
       if (!d.by || typeof d.by !== 'object') d.by = { street: { wins: d.wins, best: d.best, tierOpen: d.tierOpen | 0 || 1 } };
-      if (d.stage !== 'park' && d.stage !== 'suburbs' && d.stage !== 'labs') d.stage = 'street';
+      if (d.stage !== 'park' && d.stage !== 'suburbs' && d.stage !== 'labs' && d.stage !== 'under') d.stage = 'street';
       Rec.data = d;
       var c = Rec.cur();
       d.tier = Math.max(1, Math.min(c.tierOpen, d.tier | 0 || 1));
@@ -82,7 +82,7 @@ window.PC3 = window.PC3 || {};
     { id: 'park', name: 'ADVENTURE PARK', line: 'Woods, hills, a big pond and a playground. Fruit and veggie snacks, and KING BROCCOLISK.', col: '#a8e04a', open: true },
     { id: 'suburbs', name: 'SWEET SUBURBS', line: 'Cul-de-sacs, a bakery, candy lane and backyard pools. Desserts on the loose, and KING CAKE.', col: '#ff9ecb', open: true },
     { id: 'labs', name: 'SUPER DUDE LABS', line: 'Control rooms, a reactor, a tank yard and the goo works. Junk food gone wild, and KING BEHEMOTH.', col: '#35d0ff', open: true },
-    { id: 'under', name: 'THE UNDERGROUND', col: '#b45ce8' },
+    { id: 'under', name: 'THE UNDERGROUND', line: 'Slime canals, crystal caves, a mushroom grove and the old subway. Slimes and leftovers, and the GLOOP KING.', col: '#b45ce8', open: true },
   ];
 
   PC3.Front = function (hud, run, onGo) {
