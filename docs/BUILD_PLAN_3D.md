@@ -307,7 +307,10 @@ page refreshed.
 Done in v0.85.0: items 1 (glow kit, crumbs, hit stop, pop numbers), 6
 (wide FOV camera, pop numbers, glowing gems, crowns, spawn from ground),
 7 (chest roulette, big level-up panel) and 8 (death cinematic, low-health
-music).
+music). Done in v0.86.0: items 2 and 3 (signature + evolved looks for all
+five weapons) and 5 (Big Frank: four telegraphed moves, dizzy windows,
+furious phase). Left in Phase 1: 4 (SFX polish + panning) and the two new
+snack behaviours (fizz bomb, red-circle shooter).
 
 
 1. `src3d/fx3d.js`: additive glow sprite pool, trails, impact bursts,

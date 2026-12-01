@@ -12,6 +12,26 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.86.0: Phase 1 slice 2 - weapon looks + BIG FRANK's fight.**
+  * Signature looks (glow kit): every shot has a glowing trail; RESIZER hits
+    pop a cyan shrink ring and squash the target (`e.shrinkT`); MEGA
+    RESIZER bolts are 1.8x with purple trails/rings. BLASTER: muzzle puff;
+    BUFFET BLASTER adds a gold shockwave ring. WHISK: wind streaks along
+    the orbit; TORNADO WHISK adds a spinning funnel of rings. SALT: crystal
+    flash + rising sparkles; SEASON STORM a double purple/white ring.
+    KETCHUP: drip trail + splash ring; CONDIMENT STORM alternates ketchup
+    and MUSTARD puddles (new `mustard` decal texture in gfx3d).
+  * BIG FRANK (`bossMove` rotation): HOP-STOMP (jumpable shock ring, red
+    glow) -> CHARGE (red lane of warning circles, crouch glow, 0.9 s tell;
+    into a wall = DIZZY 2 s: spinning gold stars, takes x1.5 damage, toast
+    the first time) -> MUSTARD SPRAY (warning circles where it lands, then
+    yellow puddles that hurt while you stand in them - hop) -> SUMMON 4
+    hot dog helpers (they rise from the ground). FURIOUS at half health:
+    red tint, +25% speed, shorter gaps, faster tells, 6 helpers / 5 splats,
+    bigger stomp. Still a survive-it boss; every hit now has a tell.
+  * Not yet: per-weapon sound polish beyond the existing voices, the
+    fizz-bomb + red-circle snacks (1d), stereo panning.
+
 - **2026-12-01 - v0.85.1: low-poly snack MODELS are the default again.** Mark:
   "return to your original enemy... 3D models." `PC3.snackSkin` defaults to
   'model' (new storage key `pc3d.snacks2` so old picks reset); the pixel

@@ -70,6 +70,17 @@ window.PC3 = window.PC3 || {};
       g.beginPath(); g.arc(32, 32, 20, 0, Math.PI * 2); g.fill();
       g.fillStyle = 'rgba(255,143,143,0.6)'; g.fillRect(24, 22, 6, 3);
     });
+    // MUSTARD splats (Big Frank's spray, CONDIMENT STORM's every other shell)
+    this.mustardTex = discTex(scene, 'mustardTex', function (g) {
+      g.fillStyle = 'rgba(242,195,60,0.9)';
+      for (var b = 0; b < 9; b++) {
+        var a = b / 9 * Math.PI * 2, r = 9 + (b % 3) * 4;
+        g.beginPath(); g.arc(32 + Math.cos(a) * 14, 32 + Math.sin(a) * 14, r, 0, Math.PI * 2); g.fill();
+      }
+      g.beginPath(); g.arc(32, 32, 20, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(201,140,20,0.9)'; g.beginPath(); g.arc(36, 36, 9, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255,241,168,0.8)'; g.fillRect(24, 22, 6, 3);
+    });
     this.warnTex = discTex(scene, 'warnTex', function (g) {
       g.fillStyle = 'rgba(255,80,80,0.28)'; g.beginPath(); g.arc(32, 32, 30, 0, Math.PI * 2); g.fill();
       g.strokeStyle = 'rgba(255,107,107,0.95)'; g.lineWidth = 4;
@@ -118,7 +129,7 @@ window.PC3 = window.PC3 || {};
     }
     var mesh = BABYLON.MeshBuilder.CreateGround('decal', { width: 1, height: 1 }, this.scene);
     var mat = PC3.unlitMat('decalMat', this.scene);
-    mat.diffuseTexture = kind === 'ring' ? this.ringTex : kind === 'puddle' ? this.puddleTex : this.warnTex;
+    mat.diffuseTexture = kind === 'ring' ? this.ringTex : kind === 'puddle' ? this.puddleTex : kind === 'mustard' ? this.mustardTex : this.warnTex;
     mat.useAlphaFromDiffuseTexture = true;
     mat.disableDepthWrite = true;
     mesh.material = mat;

@@ -62,7 +62,7 @@ window.PC3 = window.PC3 || {};
     this.px = 256; this.py = 256; this.alt = 0; this.vy = 0; this.face = -Math.PI / 2; this.moveAmt = 0;
     this.iframes = 0; this.hurtFlash = 0; this.shake = 0;
     this.enemies = []; this.shots = []; this.gems = []; this.chests = []; this.crates = []; this.puddles = []; this.rings = [];
-    this.lobs = []; this.sparks = []; this.corpses = [];
+    this.lobs = []; this.sparks = []; this.corpses = []; this.marks = []; this.hazards = [];
     this.weapons = []; this.passives = {}; this.passiveOrder = [];
     this._id = 1; this._acc = 0; this._ev = 0; this._crateT = 0; this._regen = 0;
     this.boss = null; this.cleared = false; this.overtime = false; this.otT = 0; this._otGold = 0; this.freezeT = 0;
@@ -303,6 +303,7 @@ window.PC3 = window.PC3 || {};
   };
   PC3.Run.prototype.hit = function (e, dmg, nx, ny) {
     if (e.dead) return;
+    if (e.boss && e.st === 'dizzy') dmg *= 1.5;                // dizzy = damage window
     e.hp -= dmg; e.flash = 0.09;
     if (nx || ny) { var kb = 70 * (e.kb === undefined ? 1 : e.kb); e.kx += nx * kb; e.ky += ny * kb; }
     var big = dmg >= 40;
@@ -440,9 +441,9 @@ window.PC3 = window.PC3 || {};
   };
 
   // ---- shots ------------------------------------------------------------
-  PC3.Run.prototype.shoot = function (kind, x, y, ang, speed, life, dmg, pierce) {
+  PC3.Run.prototype.shoot = function (kind, x, y, ang, speed, life, dmg, pierce, evo) {
     this.shots.push({ kind: kind, x: x, y: y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
-      life: life, dmg: dmg, pierce: pierce, hits: {}, alt: 0.95, spin: Math.random() * 6 });
+      life: life, dmg: dmg, pierce: pierce, hits: {}, alt: 0.95, spin: Math.random() * 6, evo: !!evo });
   };
   PC3.Run.prototype.updateShots = function (dt) {
     var self = this;
@@ -458,6 +459,10 @@ window.PC3 = window.PC3 || {};
           s.hits[e.id] = 1;
           var sl = Math.sqrt(s.vx * s.vx + s.vy * s.vy) || 1;
           self.hit(e, s.dmg, s.vx / sl, s.vy / sl);
+          if (s.kind === 'bolt') {                                   // the RESIZER: a shrink ring, the target squashes
+            e.shrinkT = 0.22;
+            self.gfx.glow.burst(e.x / U, e.hU * 0.55, -e.y / U, 0.3, s.evo ? 2.4 : 1.4, 0.2, PC3.GLOW.ring, s.evo ? PC3.COL.purple : PC3.COL.cyan);
+          }
           if (s.pierce-- <= 0) s.dead = true;
         });
         dead = s.dead;
@@ -480,7 +485,7 @@ window.PC3 = window.PC3 || {};
         var amount = w.amount + (st.extraProj || 0);
         for (var n = 0; n < amount; n++) {
           var a = base + (n - (amount - 1) / 2) * 0.12;
-          this.shoot('bolt', this.px, this.py, a, w.speed * st.projMult, w.range / w.speed + 0.15, w.dmg * dmgK, w.pierce);
+          this.shoot('bolt', this.px, this.py, a, w.speed * st.projMult, w.range / w.speed + 0.15, w.dmg * dmgK, w.pierce, w.evolved);
         }
         w.cdT = w.cd * st.cdMult;
       } else if (w.key === 'blaster') {
@@ -489,8 +494,12 @@ window.PC3 = window.PC3 || {};
         var pel = w.pellets + (st.extraProj || 0), arc = 40 * Math.PI / 180;
         for (var p = 0; p < pel; p++) {
           var pa = w.ring ? bb + p / pel * Math.PI * 2 : bb + (p / Math.max(1, pel - 1) - 0.5) * arc;   // BUFFET BLASTER: full circle
-          this.shoot('pellet', this.px, this.py, pa, 420 * st.projMult, 0.35, w.dmg * dmgK, 0);
+          this.shoot('pellet', this.px, this.py, pa, 420 * st.projMult, 0.35, w.dmg * dmgK, 0, w.evolved);
         }
+        // muzzle puff out of Danny's ray gun; BUFFET BLASTER: a full gold shockwave
+        var mz = this.gfx.glow;
+        mz.burst(this.px / U + Math.cos(bb) * 0.6, 0.95, -this.py / U - Math.sin(bb) * 0.6, 0.4, 1.3, 0.14, PC3.GLOW.dot, PC3.COL.gold);
+        if (w.evolved) mz.burst(this.px / U, 0.5, -this.py / U, 1, 9, 0.4, PC3.GLOW.ring, PC3.COL.gold);
         w.cdT = w.cd * st.cdMult;
       } else if (w.key === 'salt') {
         var R = w.radius * st.areaMult * 1.15, px = this.px, py = this.py, sd = w.dmg * dmgK;
@@ -500,6 +509,14 @@ window.PC3 = window.PC3 || {};
           self.hit(e, sd, dx / d, dy / d);
         });
         this.ring(px, py, R, 0.3, 'ring');
+        // SALT: a crystal flash and sparkles; SEASON STORM: a double purple-white ring
+        var gs = this.gfx.glow;
+        gs.burst(px / U, 0.4, -py / U, 1, R / U * 2.2, 0.3, PC3.GLOW.ring, w.evolved ? PC3.COL.purple : PC3.COL.white);
+        if (w.evolved) gs.burst(px / U, 0.9, -py / U, 1, R / U * 2.8, 0.45, PC3.GLOW.ring, PC3.COL.white);
+        for (var sk = 0; sk < (w.evolved ? 10 : 6); sk++) {
+          var sa2 = Math.random() * Math.PI * 2, sr2 = Math.random() * R / U;
+          gs.burst(px / U + Math.cos(sa2) * sr2, 0.3 + Math.random(), -py / U + Math.sin(sa2) * sr2, 0.6, 0.15, 0.5, PC3.GLOW.star, PC3.COL.white);
+        }
         for (var g = 0; g < 14; g++) {                  // a puff of salt grains
           var ga = g / 14 * Math.PI * 2;
           this.sparks.push({ kind: 'salt', X: px / U, Y: 0.9, Z: -py / U, vx: Math.cos(ga) * R / U * 3.2, vy: rnd(1, 3), vz: -Math.sin(ga) * R / U * 3.2, t: 0.3 });
@@ -550,6 +567,7 @@ window.PC3 = window.PC3 || {};
       L.t += dt;
       var k = Math.min(1, L.t / L.T), x = L.x0 + (L.x1 - L.x0) * k, y = L.y0 + (L.y1 - L.y0) * k;
       L.X = x / U; L.Y = 0.6 + Math.sin(k * Math.PI) * 3.2; L.Z = -y / U;
+      if (Math.random() < 0.6) this.gfx.glow.burst(L.X, L.Y, L.Z, 0.45, 0.15, 0.3, PC3.GLOW.dot, PC3.COL.ketchup);   // drip trail
       if (k < 1) continue;
       var w = L.w, R = w.burstR * this.stats.areaMult * 1.15, dmg = w.dmg * L.dmgK;
       this.near(x, y, R, function (e) {
@@ -559,7 +577,10 @@ window.PC3 = window.PC3 || {};
       });
       this.spark(x, y, 0.4, 6, 'shell');
       this.shake = Math.max(this.shake, 0.08);
-      var pd = this.gfx.decal('puddle');
+      // CONDIMENT STORM: every other splat is MUSTARD
+      this._mus = !this._mus;
+      var pd = this.gfx.decal(w.evolved && this._mus ? 'mustard' : 'puddle');
+      this.gfx.glow.burst(x / U, 0.3, -y / U, 0.5, R / U * 2.4, 0.3, PC3.GLOW.ring, PC3.COL.ketchup);
       this.gfx.placeDecal(pd, x, y, R * 1.05, 0.75);
       this.puddles.push({ d: pd, x: x, y: y, r: R, t: w.puddleLife * (this.stats.durMult || 1), dmg: w.puddleDmg * L.dmgK, tick: 0 });
       if (PC.audio && PC.audio.splat) PC.audio.splat();
@@ -795,28 +816,80 @@ window.PC3 = window.PC3 || {};
       B.x += (of ? of.x : dx / d) * sp * dt; B.y += (of ? of.y : dy / d) * sp * dt;
     } else if (B.st === 'chase') {
       var bf = this.flowDir(B.x, B.y), bux = bf ? bf.x : dx / d, buy = bf ? bf.y : dy / d;
-      B.x += bux * sp * (B.slowT > 0 ? 0.6 : 1) * dt; B.y += buy * sp * (B.slowT > 0 ? 0.6 : 1) * dt;
-      if (B.stT <= 0) {
-        B.nextMove = (B.nextMove + 1) % 2;
-        if (B.nextMove === 1) { B.st = 'windup'; B.stT = 0.9; B.cx = dx / d; B.cy = dy / d; this.hud.toast('CHARGE!', '#ff6b6b'); }
-        else { B.st = 'hop'; B.stT = 0.8; B.vy = 9; }
-        if (PC.audio && PC.audio.telegraph) PC.audio.telegraph();
-      }
+      var cs = sp * (B.slowT > 0 ? 0.6 : 1) * (B.fury ? 1.25 : 1);
+      B.x += bux * cs * dt; B.y += buy * cs * dt;
+      if (B.stT <= 0) this.bossMove(B, dx / d, dy / d);
     } else if (B.st === 'windup') {
+      // CHARGE tell: he crouches and glows, a red lane shows where he will run
       B.flash = 0.05; mv = 0;
-      if (B.stT <= 0) { B.st = 'charge'; B.stT = 0.85; }
+      if (B.stT <= 0) { B.st = 'charge'; B.stT = 0.85; this.clearMarks(); }
     } else if (B.st === 'charge') {
-      B.x += B.cx * 420 * dt; B.y += B.cy * 420 * dt; mv = 1.6;
-      if (B.stT <= 0) { B.st = 'chase'; B.stT = rnd(4.5, 6.5); }
+      var ox = B.x, oy = B.y;
+      B.x += B.cx * (B.fury ? 480 : 420) * dt; B.y += B.cy * (B.fury ? 480 : 420) * dt; mv = 1.6;
+      var pw = PC.resolveCircle(B.x, B.y, B.r * 0.7);
+      var bonk = Math.abs(pw.x - B.x) + Math.abs(pw.y - B.y) > 2;
+      if (bonk || B.stT <= 0) {
+        // into a wall = DIZZY: a damage window (stars, takes extra damage)
+        if (bonk) {
+          B.st = 'dizzy'; B.stT = B.fury ? 1.4 : 2.0; this.shake = 0.35;
+          this.gfx.glow.burst(B.x / U, 2, -B.y / U, 1, 5, 0.4, PC3.GLOW.ring, PC3.COL.gold);
+          if (!this._dizzyTold) { this._dizzyTold = true; this.hud.toast('FRANK IS DIZZY! HIT HIM NOW!', '#a8e04a'); }
+          if (PC.audio && PC.audio.clank) PC.audio.clank();
+        } else { B.st = 'chase'; B.stT = this.bossGap(B); }
+      }
+    } else if (B.st === 'dizzy') {
+      mv = 0; B.wob = (B.wob || 0) + dt * 9;
+      if (B.stT <= 0) { B.st = 'chase'; B.stT = this.bossGap(B); }
     } else if (B.st === 'hop') {
       B.vy -= GRAV * dt; B.alt = Math.max(0, B.alt + B.vy * dt); mv = 0.3;
       if (B.alt <= 0 && B.vy < 0) {
         // the stomp: a shock ring rolls out - be in the air when it passes
-        B.alt = 0; B.st = 'chase'; B.stT = rnd(4.5, 6.5);
-        this.shock = { x: B.x, y: B.y, r: 20, R: 300, hit: false, d: this.gfx.decal('warn') };
+        B.alt = 0; B.st = 'chase'; B.stT = this.bossGap(B);
+        this.shock = { x: B.x, y: B.y, r: 20, R: B.fury ? 380 : 300, hit: false, d: this.gfx.decal('warn') };
         this.shake = 0.3;
+        this.gfx.glow.burst(B.x / U, 0.2, -B.y / U, 1, 8, 0.5, PC3.GLOW.ring, PC3.COL.red);
         if (PC.audio && PC.audio.bossHit) PC.audio.bossHit();
       }
+    } else if (B.st === 'spray') {
+      // MUSTARD tell: red circles where it will land, then the splats
+      mv = 0;
+      if (B.stT <= 0) {
+        var self = this;
+        this.marks.forEach(function (m) {
+          var dm = self.gfx.decal('mustard'); self.gfx.placeDecal(dm, m.x, m.y, 46, 0.85);
+          self.hazards.push({ d: dm, x: m.x, y: m.y, r: 40, t: 3.5, dmg: 8 });
+          self.gfx.glow.burst(m.x / U, 0.3, -m.y / U, 0.5, 2.6, 0.3, PC3.GLOW.dot, PC3.COL.gold);
+        });
+        this.clearMarks();
+        if (PC.audio && PC.audio.splat) PC.audio.splat();
+        B.st = 'chase'; B.stT = this.bossGap(B);
+      }
+    } else if (B.st === 'summon') {
+      mv = 0;
+      if (B.stT <= 0) {
+        for (var si = 0; si < (B.fury ? 6 : 4); si++) {
+          var sa = si / (B.fury ? 6 : 4) * Math.PI * 2;
+          this.addEnemy(this.makeDef(2, false), B.x + Math.cos(sa) * 90, B.y + Math.sin(sa) * 90);
+        }
+        this.hud.toast('HOT DOG HELPERS!', '#ff9ecb');
+        B.st = 'chase'; B.stT = this.bossGap(B);
+      }
+    }
+    // PHASE 2 at half health: FURIOUS (faster, shorter gaps, red)
+    if (!B.super && !B.fury && B.hp < B.maxHp * 0.5) {
+      B.fury = true; this.shake = 0.4;
+      this.hud.toast(B.name + ' IS FURIOUS!', '#ff6b6b');
+      this.gfx.glow.burst(B.x / U, 2.5, -B.y / U, 1, 9, 0.6, PC3.GLOW.ring, PC3.COL.red);
+      if (PC.audio && PC.audio.roar) PC.audio.roar();
+    }
+    // hazards: mustard puddles hurt while you stand in them (hop over!)
+    for (var hz = this.hazards.length - 1; hz >= 0; hz--) {
+      var H = this.hazards[hz];
+      H.t -= dt;
+      H.d.mat.alpha = Math.min(0.85, H.t * 1.2);
+      var hdx = this.px - H.x, hdy = this.py - H.y;
+      if (hdx * hdx + hdy * hdy < H.r * H.r && this.alt < 0.3) this.hurt(H.dmg);
+      if (H.t <= 0) { this.gfx.freeDecal(H.d); this.hazards.splice(hz, 1); }
     }
     if (B.slowT > 0) B.slowT -= dt;
     if (B.flash > 0) B.flash -= dt;
@@ -843,7 +916,42 @@ window.PC3 = window.PC3 || {};
     }
     this.hud.boss(B.name, B.hp / B.maxHp);
   };
+  // Big Frank's move rotation: hop-stomp, charge, mustard spray, summon
+  PC3.Run.prototype.bossGap = function (B) { return rnd(3.5, 5) * (B.fury ? 0.7 : 1); };
+  PC3.Run.prototype.clearMarks = function () {
+    var self = this;
+    this.marks.forEach(function (m) { self.gfx.freeDecal(m.d); });
+    this.marks = [];
+  };
+  PC3.Run.prototype.bossMove = function (B, ux, uy) {
+    B.nextMove = (B.nextMove + 1) % 4;
+    var self = this;
+    if (B.nextMove === 1) {
+      B.st = 'windup'; B.stT = B.fury ? 0.7 : 0.9; B.cx = ux; B.cy = uy;
+      for (var k = 1; k <= 6; k++) {                               // the red lane
+        var mx = B.x + ux * k * 70, my = B.y + uy * k * 70, dm = this.gfx.decal('warn');
+        this.gfx.placeDecal(dm, mx, my, 38, 0.8); this.marks.push({ d: dm, x: mx, y: my });
+      }
+      this.hud.toast('CHARGE! GET OUT OF THE RED!', '#ff6b6b');
+    } else if (B.nextMove === 2) {
+      B.st = 'spray'; B.stT = 1.0;
+      for (var m = 0; m < (B.fury ? 5 : 3); m++) {                  // where the mustard will land
+        var ang = Math.atan2(this.py - B.y, this.px - B.x) + rnd(-0.5, 0.5), dist = rnd(110, 260);
+        var px2 = this.px + rnd(-50, 50) + (m ? Math.cos(ang + m) * 60 : 0), py2 = this.py + rnd(-50, 50) + (m ? Math.sin(ang + m) * 60 : 0);
+        var dw = this.gfx.decal('warn'); this.gfx.placeDecal(dw, px2, py2, 46, 0.8); this.marks.push({ d: dw, x: px2, y: py2 });
+      }
+      this.hud.toast('MUSTARD INCOMING!', '#f2c33c');
+    } else if (B.nextMove === 3) {
+      B.st = 'summon'; B.stT = 0.8;
+      this.gfx.glow.burst(B.x / U, 0.2, -B.y / U, 1, 7, 0.8, PC3.GLOW.ring, PC3.COL.pink);
+    } else {
+      B.st = 'hop'; B.stT = 0.8; B.vy = 9;
+    }
+    if (PC.audio && PC.audio.telegraph) PC.audio.telegraph();
+  };
   PC3.Run.prototype.bossDown = function (B) {
+    this.clearMarks();
+    var gfx = this.gfx; this.hazards.forEach(function (H) { gfx.freeDecal(H.d); }); this.hazards = [];
     this.kills++;
     this.dropChest(B.x, B.y, 'boss');
     for (var i = 0; i < 12; i++) this.dropGem(B.x + rnd(-60, 60), B.y + rnd(-60, 60), 20);
@@ -1021,7 +1129,8 @@ window.PC3 = window.PC3 || {};
       if (e.dead) continue;
       var col = e.flash > 0 ? FLASH : frozen ? ICE : e.elite ? GOLD : WHITE;
       var rise = e.spawnT > 0 ? -e.hU * (e.spawnT / RISE_T) : 0;
-      M.snackDraw(e.key, e.x, e.y, rise, PC3.yawOf(e.ang), e.sc, e.ph, frozen || e.spawnT > 0 ? 0 : 1, col, 0);
+      if (e.shrinkT > 0) e.shrinkT -= dt;
+      M.snackDraw(e.key, e.x, e.y, rise, PC3.yawOf(e.ang), e.sc, e.ph, frozen || e.spawnT > 0 ? 0 : 1, col, e.shrinkT > 0 ? e.shrinkT * 1.1 : 0);
       if (e.elite) M.draw('crown', e.x / U, rise + e.hU + 0.3 + Math.sin(t * 3 + e.id) * 0.05, -e.y / U, t * 1.2, 0, 0, 0.9, null);
       if (e.spawnT <= 0) G.addShadow(e.x, e.y, e.r / U * 1.3);
     }
@@ -1032,14 +1141,25 @@ window.PC3 = window.PC3 || {};
     var B = this.boss;
     if (B && !B.dead) {
       M.snackDraw('frank', B.x, B.y, B.alt, PC3.yawOf(B.ang), B.sc, B.ph, B.mv === undefined ? 1 : Math.min(1, B.mv),
-        B.flash > 0 ? HURT : B.super ? SUPER : WHITE, 0);
+        B.flash > 0 ? HURT : B.super ? SUPER : B.fury ? [1.35, 0.8, 0.75] : WHITE, 0);
       G.addShadow(B.x, B.y, B.r / U * 1.4);
       M.draw('crown', B.x / U, B.alt + B.hU + 0.5 + Math.sin(t * 2) * 0.08, -B.y / U, t * 0.8, 0, 0, 1.8, null);
+      if (B.st === 'dizzy') for (var ds = 0; ds < 4; ds++) {
+        var da = t * 5 + ds * Math.PI / 2;
+        G.glow.add(B.x / U + Math.cos(da) * 1.1, B.hU + 0.2, -B.y / U + Math.sin(da) * 1.1, 0.7, PC3.GLOW.star, PC3.COL.gold, 1);
+      }
+      if (B.st === 'windup' || B.st === 'spray' || B.st === 'summon') G.glow.add(B.x / U, B.hU * 0.5, -B.y / U, B.hU * 1.3, PC3.GLOW.dot, B.st === 'summon' ? PC3.COL.pink : PC3.COL.red, 0.5 + Math.sin(t * 20) * 0.2);
     }
     // shots
     for (i = 0; i < this.shots.length; i++) {
-      var s = this.shots[i];
-      M.draw(s.kind, s.x / U, s.alt, -s.y / U, s.spin, s.spin * 0.7, 0, 1, null);
+      var s = this.shots[i], sl2 = Math.sqrt(s.vx * s.vx + s.vy * s.vy) || 1;
+      M.draw(s.kind, s.x / U, s.alt, -s.y / U, s.spin, s.spin * 0.7, 0, s.evo ? 1.8 : 1, null);
+      // glowing trail behind every shot (MEGA RESIZER: thick purple-cyan)
+      var tc = s.kind === 'bolt' ? (s.evo ? PC3.COL.purple : PC3.COL.cyan) : PC3.COL.gold;
+      for (var tr = 1; tr <= (s.kind === 'bolt' ? 4 : 2); tr++) {
+        var back = tr * (s.kind === 'bolt' ? 9 : 7) * (s.evo ? 1.5 : 1);
+        G.glow.add((s.x - s.vx / sl2 * back) / U, s.alt, -(s.y - s.vy / sl2 * back) / U, (s.evo ? 0.9 : 0.55) * (1 - tr * 0.16), PC3.GLOW.dot, tc, 0.8 - tr * 0.15);
+      }
     }
     for (i = 0; i < this.lobs.length; i++) M.draw('shell', this.lobs[i].X, this.lobs[i].Y, this.lobs[i].Z, t * 8, t * 5, 0, 1, null);
     for (i = 0; i < this.weapons.length; i++) {
@@ -1047,7 +1167,17 @@ window.PC3 = window.PC3 || {};
       if (w.key !== 'whisk' || !w.pos) continue;
       for (var k = 0; k < w.pos.length; k++) {
         var wp = w.pos[k];
-        M.draw('whisk', wp.x / U, this.alt + 0.85, -wp.y / U, -wp.a, 0.5, w.ang * 3, 1.3, null);
+        M.draw('whisk', wp.x / U, this.alt + 0.85, -wp.y / U, -wp.a, 0.5, w.ang * 3, w.evolved ? 1.8 : 1.3, null);
+        // wind streaks along the orbit behind each whisk
+        var wr = Math.sqrt((wp.x - this.px) * (wp.x - this.px) + (wp.y - this.py) * (wp.y - this.py));
+        for (var ws = 1; ws <= 3; ws++) {
+          var wa = wp.a - ws * 0.22;
+          G.glow.add((this.px + Math.cos(wa) * wr) / U, this.alt + 0.85, -(this.py + Math.sin(wa) * wr) / U, 0.6 - ws * 0.1, PC3.GLOW.dot, PC3.COL.white, 0.45 - ws * 0.1);
+        }
+      }
+      if (w.key === 'whisk' && w.evolved && w.pos) {
+        // TORNADO WHISK: a spinning funnel of rings around Danny
+        for (var fr = 0; fr < 5; fr++) G.glow.add(this.px / U, this.alt + 0.3 + fr * 0.5, -this.py / U, 1.5 + fr * 0.8 + Math.sin(t * 9 + fr) * 0.2, PC3.GLOW.ring, PC3.COL.white, 0.35);
       }
     }
     for (i = 0; i < this.sparks.length; i++) {
