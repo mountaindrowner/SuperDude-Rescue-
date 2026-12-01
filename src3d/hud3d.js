@@ -52,7 +52,7 @@ window.PC3 = window.PC3 || {};
   // world px + altitude -> CSS px (null when behind the camera)
   PC3.Hud.prototype.project = function (x, y, alt) {
     var eng = PC3.engine, sc = PC3.scene, cam = PC3.cam;
-    this._v.set(x / U, alt, -y / U);
+    this._v.set(x / U, alt + (PC3.groundU ? PC3.groundU(x / U, -y / U) : 0), -y / U);
     var rw = eng.getRenderWidth(), rh = eng.getRenderHeight();
     var p = BABYLON.Vector3.Project(this._v, BABYLON.Matrix.IdentityReadOnly, sc.getTransformMatrix(), cam.viewport.toGlobal(rw, rh));
     if (p.z < 0 || p.z > 1) return null;

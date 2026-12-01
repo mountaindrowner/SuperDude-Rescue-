@@ -217,6 +217,8 @@ window.PC3 = window.PC3 || {};
     C.dist += (C.max - C.dist) * Math.min(1, dt * 8);
     var D = C.dist, cp = Math.cos(C.pitch), sp = Math.sin(C.pitch);
     cam.position.set(X - fx * cp * D, Y + C.h + sp * D, Z - fz * cp * D);
+    // never inside a hill behind you (v0.95.0 terrain)
+    if (PC3.groundU) { var gC = PC3.groundU(cam.position.x, cam.position.z) + 1.2; if (cam.position.y < gC) cam.position.y = gC; }
     _tgt = _tgt || new BABYLON.Vector3();
     _tgt.set(X + fx * 2.0, Y + C.h + 0.2, Z + fz * 2.0);
     cam.setTarget(_tgt);

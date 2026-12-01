@@ -76,6 +76,10 @@ window.PC3 = window.PC3 || {};
   // [sx, sy, sz]; col = [r, g, b] multiplier (null = white)
   PC3.Inst.prototype.add = function (x, y, z, yaw, pitch, roll, s, col) {
     if (this.n >= this.cap) this._grow();
+    // v0.95.0 TERRAIN: everything rides the ground under it (one height per
+    // snack while its parts are drawn, so they never split on a slope)
+    if (PC3._gLock !== null && PC3._gLock !== undefined) y += PC3._gLock;
+    else if (PC3.groundU) y += PC3.groundU(x, z);
     BABYLON.Quaternion.RotationYawPitchRollToRef(yaw || 0, pitch || 0, roll || 0, _q);
     if (typeof s === 'number') _s.set(s, s, s); else _s.set(s[0], s[1], s[2]);
     _t.set(x, y, z);
@@ -422,6 +426,11 @@ window.PC3 = window.PC3 || {};
   // walk phase, tint, squash (0..1 for the pop when it goes down)
   var U = 32;
   PC3.Models.prototype.snackDraw = function (key, x, y, alt, yaw, sc, ph, moving, col, squash) {
+    PC3._gLock = PC3.groundU ? PC3.groundU(x / 32, -y / 32) : 0;
+    this._snackDraw(key, x, y, alt, yaw, sc, ph, moving, col, squash);
+    PC3._gLock = null;
+  };
+  PC3.Models.prototype._snackDraw = function (key, x, y, alt, yaw, sc, ph, moving, col, squash) {
     var m = this.snack[key];
     if (!m) return;
     var skn = PC3.snackSkin !== 'model' && this.skin[key];

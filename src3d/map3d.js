@@ -52,6 +52,16 @@ window.PC3 = window.PC3 || {};
         g.fillStyle = 'rgba(0,0,0,0.35)';                        // a soft drop edge on the south side
         g.fillRect((b.x - this.x0) * k, (b.y + b.h - this.y0) * k, Math.max(1, b.w * k), Math.max(1, 3 * k * 8));
       }
+      // terraces: lighter = higher (the Megabonk map's look)
+      if (D && D.groundAt) {
+        var st = 16;
+        for (var ty = 0; ty < C; ty += st) for (var tx = 0; tx < C; tx += st) {
+          var hgt = D.groundAt(cx * C + tx + 8, cy * C + ty + 8);
+          if (hgt < 0.05) continue;
+          g.fillStyle = 'rgba(205,220,255,' + Math.min(0.55, hgt * 0.15).toFixed(3) + ')';
+          g.fillRect((cx * C + tx - this.x0) * k, (cy * C + ty - this.y0) * k, st * k + 0.6, st * k + 0.6);
+        }
+      }
       var rp = D ? D.ramps(cx, cy) : [];
       for (var r = 0; r < rp.length; r++) {
         var q = rp[r], gr = g.createLinearGradient(0, (q.y + q.h - this.y0) * k, 0, (q.y - this.y0) * k);

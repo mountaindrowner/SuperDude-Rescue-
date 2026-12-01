@@ -1648,7 +1648,7 @@ window.PC3 = window.PC3 || {};
     var k = cx + ',' + cy;
     if (this.pads[k] !== undefined) return this.pads[k];
     var sol = PC.chunkSolids(cx, cy), pad = null;
-    if (sol.length) {
+    if (sol.length && PC.hash01(cx, cy, 77) < 0.45) {                  // v0.95.0: fewer pads (not one in every block)
       var b = sol[0], x = b.x + b.w + 34, y = b.y + b.h * 0.5;
       if (this.validSpot(x, y, 24)) pad = { x: x, y: y };
     }
@@ -1771,7 +1771,7 @@ window.PC3 = window.PC3 || {};
     if (this.shake > 0) this.shake -= dt;
     this.draw(live ? dt : 0);
     var sh = this.shake > 0 ? this.shake * 0.5 : 0;
-    var cyT = this.floorY + (this.alt - this.floorY) * 0.35;
+    var cyT = this.floorY + (this.alt - this.floorY) * 0.35 + (PC3.groundU ? PC3.groundU(this.px / U, -this.py / U) : 0);   // v0.95.0: + the terrain
     this.camY = this.camY === undefined ? cyT : this.camY + (cyT - this.camY) * Math.min(1, dt * 6);
     PC3.updateCamera(dt, this.px / U + (Math.random() - 0.5) * sh, this.camY, -this.py / U + (Math.random() - 0.5) * sh,
       live ? mv : null);

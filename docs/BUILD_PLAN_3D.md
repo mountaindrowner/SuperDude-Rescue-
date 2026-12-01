@@ -47,7 +47,7 @@ where we stand):
 | Exploding enemies that LAUNCH you; red-circle ranged attackers | done (v0.87.0: Fizz Bomb, Sauce Slinger) | Phase 1d |
 | Lots of punchy sound on everything, driving rock/synth music | partly (voices exist) | Phase 1 (SFX), music later |
 | MOVEMENT that feels great: sprint, slide, bunny hop / jump pads, climbing slopes | done (v0.87.0: sprint, slide, double jump, jump pads, rooftops; v0.88.0: ramps) | movement pass |
-| Big open maps with SECTIONS, slopes, draw distance, explore for loot | done v0.88.0 (9x9 bounded district, 5 sections, ramps, scaffolds, entry toasts) | Phase 3 |
+| Big open maps with SECTIONS, slopes, draw distance, explore for loot | done v0.88.0 (9x9 bounded district, 5 sections, ramps, scaffolds, entry toasts); v0.94.0 minimap + MAP; v0.95.0 terraced terrain in the park + plaza | Phase 3 |
 | Charge shrines (stand in the zone, pick 1 of 3 stat boosts) | done v0.88.0 (6 shrines, 20% golden = legendary) | Phase 4 |
 | Challenge shrines (summon a marked horde for loot) | done v0.88.0 (4 shrines, marked horde, chest reward) | Phase 4 |
 | Chests that cost gold (rising price), pots and breakables everywhere | done v0.89.0 (~40 chests, 12 gold +8 each; ~270 pots) | Phase 4 |

@@ -111,7 +111,8 @@ window.PC3 = window.PC3 || {};
     if (ang !== null) b.row = PC3.dirRow(ang);
     var col = 0;
     if (moving > 0.05) { b.t += dt * (fps || 9) * Math.min(1.3, 0.5 + moving); col = Math.floor(b.t) % b.cols; }
-    sp.position.x = x / U; sp.position.z = -y / U; sp.position.y = alt + b.h * 0.5;
+    var gy = PC3.groundU ? PC3.groundU(x / U, -y / U) : 0;           // v0.95.0 terrain
+    sp.position.x = x / U; sp.position.z = -y / U; sp.position.y = gy + alt + b.h * 0.5;
     sp.cellIndex = b.row * b.cols + col;
   };
 
@@ -121,7 +122,7 @@ window.PC3 = window.PC3 || {};
     if (this.nShadow >= this.shadowCap) return;
     var o = this.nShadow * 16, B = this.shadowBuf, d = rU * 2;
     B[o] = d; B[o + 5] = 1; B[o + 10] = d;
-    B[o + 12] = x / U; B[o + 13] = (yU || 0) + 0.03; B[o + 14] = -y / U;
+    B[o + 12] = x / U; B[o + 13] = (yU || 0) + 0.03 + (PC3.groundU ? PC3.groundU(x / U, -y / U) : 0); B[o + 14] = -y / U;
     this.nShadow++;
   };
   PC3.Gfx.prototype.endShadows = function () {
@@ -147,7 +148,10 @@ window.PC3 = window.PC3 || {};
     return d;
   };
   PC3.Gfx.prototype.placeDecal = function (d, x, y, rPx, alpha, yOff) {
-    d.mesh.position.set(x / U, 0.04 + (yOff || 0), -y / U);
+    // on a slope a flat decal sits at its highest edge so it never sinks in
+    var gU = 0;
+    if (PC3.groundU) { var X = x / U, Z = -y / U, r = rPx / U; gU = Math.max(PC3.groundU(X, Z), PC3.groundU(X + r * 0.7, Z), PC3.groundU(X - r * 0.7, Z), PC3.groundU(X, Z + r * 0.7), PC3.groundU(X, Z - r * 0.7)); }
+    d.mesh.position.set(x / U, 0.04 + gU + (yOff || 0), -y / U);
     var s = rPx * 2 / U;
     d.mesh.scaling.set(s, 1, s);
     d.mat.alpha = alpha;

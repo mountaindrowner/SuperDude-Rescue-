@@ -302,8 +302,8 @@ PC.SNACK = PC.SNACK || {};
     CHEST_PRICE: 12,            // the first chest's price
     CHEST_PRICE_STEP: 8,        // each chest opened makes the next one dearer
     CHEST_GOLD: [0, 4],         // gold back from a paid chest (the loot is the point)
-    POTS_PER_CHUNK: [2, 4],     // breakable pots per chunk (more in open sections)
-    POT_COINS: [1, 3],          // coins from a pot
+    POTS_PER_CHUNK: [0, 1],     // breakable pots per chunk, +1 in open sections (v0.95.0: ~80, Megabonk ~45)
+    POT_COINS: [2, 5],          // coins from a pot (fewer pots, so each pays more)
     POT_TABLE: [                // what else a pot can hold (weights)
       { kind: 'none', w: 70 }, { kind: 'coinbag', w: 12 }, { kind: 'medkit', w: 8 },
       { kind: 'gem', w: 8 }, { kind: 'vacuum', w: 2 },

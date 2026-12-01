@@ -12,6 +12,27 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.95.0: TERRAIN PASS (terraced plateaus, varied scaffolds, fewer pots and pads).**
+  Mark: "Next" (after the Megabonk map comparison).
+  * `district3d.js` TERRAIN: GREEN BELT PARK and MARKET PLAZA (and the edge
+    by the wall) are TERRACED: flat plateaus up to 3 levels x 1.5 units with
+    short steep sides (value noise, quantized; a new layout every run;
+    tapers to 0 beside streets with buildings; flattened round shrines and
+    portal spots). `D.groundAt(x, y)` = a 16 px bilinear grid;
+    `PC3.groundU(X, Z)` in render units.
+  * It is a RENDER-ONLY height: game logic stays flat 2D (collision, hops,
+    contact, shots), so nothing can get stuck. Everything drawn rides it:
+    `PC3.Inst.add` adds the ground height (snackDraw locks one height per
+    snack so parts never split), glows, shadows, decals (at their highest
+    edge), the hero billboard, HUD projection, the camera (+ never inside a
+    hill), static props (trees, lamps).
+  * `city3d.js`: each chunk's ground is now a 32x32 grid shaped to the
+    terrain with vertex shading (sun from the SE; darker sides, lighter
+    tops). The MAP shades terraces lighter = higher.
+  * Variety: construction scaffolds differ per block (90-170 px, 1-3
+    storeys, shifted), with ramps sized to their height. Jump pads in ~45%
+    of building blocks (was every one). Pots ~80 (was ~270), 2-5 coins each.
+
 - **2026-12-01 - v0.94.0: the MAP (minimap + full MAP window) + Megabonk map reference.**
   Mark shared a Megabonk map screenshot and the wiki's Maps & stages page;
   the facts are saved in `docs/BUILD_PLAN_3D.md` section 2c (terraced

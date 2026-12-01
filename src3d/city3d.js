@@ -172,17 +172,24 @@ window.PC3 = window.PC3 || {};
     tex.anisotropicFilteringLevel = 4;
     var mat = unlitMat('chunkMat' + i, scene);
     mat.diffuseTexture = tex;
+    // v0.95.0: a GRID (not one quad) so the ground can take the terrain's
+    // hills; flat chunks just keep every height at 0
     var ground = new BABYLON.Mesh('ground' + i, scene);
-    var vd = new BABYLON.VertexData();
-    vd.positions = [0, 0, 0, CU, 0, 0, CU, 0, -CU, 0, 0, -CU];
-    vd.uvs = [0, 1, 1, 1, 1, 0, 0, 0];
-    vd.indices = [0, 1, 2, 0, 2, 3];
-    vd.normals = [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0];
-    vd.applyToMesh(ground);
+    var vd = new BABYLON.VertexData(), GN = GRID_N, pos = [], uv = [], ind = [], col = [];
+    for (var gj = 0; gj <= GN; gj++) for (var gi = 0; gi <= GN; gi++) {
+      pos.push(gi / GN * CU, 0, -gj / GN * CU); uv.push(gi / GN, 1 - gj / GN); col.push(1, 1, 1, 1);
+    }
+    for (gj = 0; gj < GN; gj++) for (gi = 0; gi < GN; gi++) {
+      var a = gj * (GN + 1) + gi;
+      ind.push(a, a + 1, a + GN + 2, a, a + GN + 2, a + GN + 1);
+    }
+    vd.positions = pos; vd.uvs = uv; vd.indices = ind; vd.colors = col;
+    vd.normals = []; BABYLON.VertexData.ComputeNormals(pos, ind, vd.normals);
+    vd.applyToMesh(ground, true);
     ground.material = mat;
     ground.isPickable = false;
     ground.setEnabled(false);
-    return { tex: tex, mat: mat, ground: ground, roof: null, walls: null, key: null };
+    return { tex: tex, mat: mat, ground: ground, roof: null, walls: null, key: null, pos: new Float32Array(pos), col: new Float32Array(col), hilly: false };
   };
 
   PC3.City.prototype.update = function (px, py, all) {
@@ -261,6 +268,35 @@ window.PC3 = window.PC3 || {};
     KEYS.forEach(function (n) { S[n].end(); });
   };
 
+  // lift the ground grid onto the terrain + shade it (sun from the south-east;
+  // a touch lighter the higher it is, like the map)
+  var GRID_N = 32;
+  PC3.City.prototype._shapeGround = function (s, cx, cy) {
+    var D = PC3.District, GN = GRID_N, P = s.pos, K = s.col, any = false, j, i;
+    var step = C / GN, gx = cx * C, gy = cy * C;
+    for (j = 0; j <= GN; j++) for (i = 0; i <= GN; i++) {
+      var h = D && D.groundAt ? D.groundAt(gx + i * step, gy + j * step) : 0, o = (j * (GN + 1) + i);
+      P[o * 3 + 1] = h;
+      if (h) any = true;
+      var sh = 1;
+      if (h || any) {
+        var hx = D.groundAt(gx + i * step + 8, gy + j * step) - D.groundAt(gx + i * step - 8, gy + j * step);
+        var hy = D.groundAt(gx + i * step, gy + j * step + 8) - D.groundAt(gx + i * step, gy + j * step - 8);
+        // gradient per unit (16 px = 0.5 units): slopes facing the SE sun stay bright
+        var gxU = hx / 0.5, gyU = hy / 0.5, nl = 1 / Math.sqrt(1 + gxU * gxU + gyU * gyU);
+        var lam = (0.45 * -gxU + 1.2 + 0.55 * gyU) * nl / 1.36;
+        sh = Math.max(0.42, Math.min(1.12, 0.22 + 0.8 * lam + h * 0.045));
+      }
+      K[o * 4] = K[o * 4 + 1] = K[o * 4 + 2] = sh;
+    }
+    if (!any && !s.hilly) return;                     // flat chunk, already flat
+    s.hilly = any;
+    s.ground.unfreezeWorldMatrix();
+    s.ground.updateVerticesData(BABYLON.VertexBuffer.PositionKind, P);
+    s.ground.updateVerticesData(BABYLON.VertexBuffer.ColorKind, K);
+    s.ground.refreshBoundingInfo();
+  };
+
   PC3.City.prototype._bake = function (s, cx, cy) {
     var g = s.tex.getContext();
     g.clearRect(0, 0, C, C);
@@ -269,6 +305,7 @@ window.PC3 = window.PC3 || {};
     PC3.dayGrade(g, C, C);
     s.tex.update(true);
     s.ground.position.set(cx * CU, 0, -cy * CU);
+    this._shapeGround(s, cx, cy);
     s.ground.setEnabled(true);
     s.ground.freezeWorldMatrix();
 
