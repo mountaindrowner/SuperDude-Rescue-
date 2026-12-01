@@ -12,6 +12,26 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.88.0: the BOUNDED DISTRICT with SECTIONS + SHRINES.**
+  Mark: "Yeah, let's go next" (open map + shrines before Phase 2 content).
+  * `src3d/district3d.js` (new): a 9x9-chunk district ringed by a wall of
+    tall border blocks. Sections by chunk: DOWNTOWN (centre 3x3, the old
+    grid), THE CONSTRUCTION YARD (north: scaffold platforms with RAMPS),
+    GREEN BELT PARK (south, open), MARKET PLAZA (west, open), OLD TOWN
+    (east, 55% of the buildings). It replaces `PC.chunkSolids`, so the 2D
+    painter, collision and the 3D blocks all agree. Entering a section
+    shows a coloured toast.
+  * Slopes: `District.rampHeightAt` feeds `floorAt`; ramps rise north onto
+    the 2-storey scaffolds (models `scaffold`, `ramp` in models3d.js).
+  * CHARGE SHRINES (6): stand in the 72 px ring for 3 s (leaving resets),
+    pick 1 of 3 stat boosts (`BOOSTS`); 20% are GOLDEN (legendary, doubled).
+  * CHALLENGE SHRINES (4): touch to summon a marked horde (10 + 2 per 2
+    stage-minutes, HP x2.5, purple stars); clear it for a chest.
+  * Shrines show tall light pillars (fx glow) so you can find them.
+  * Snack mix flavours by section (plaza more FIZZ, old town more SLINGER,
+    park weaker tiers, construction tougher).
+  * Checks: acceptance 78/78, story bot ERRORS none, district tour clean.
+
 - **2026-12-01 - v0.87.0: Phase 1 done (new snacks) + the MOVEMENT PASS.**
   Mark: the game must feel like an HOMAGE to Megabonk (build plan section 0,
   new signature scorecard); he agreed to pull movement forward.

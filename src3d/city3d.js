@@ -174,8 +174,23 @@ window.PC3 = window.PC3 || {};
   // the set of chunks changes (they never move)
   PC3.City.prototype.buildProps = function () {
     var M = PC3.gfx.models, S = M.set, k, i;
-    var KEYS = ['lamp', 'lampBulb', 'hydrant', 'bin', 'bench', 'planter', 'tree', 'fountain', 'water', 'tower', 'ac'];
+    var KEYS = ['lamp', 'lampBulb', 'hydrant', 'bin', 'bench', 'planter', 'tree', 'fountain', 'water', 'tower', 'ac', 'scaffold', 'ramp'];
     KEYS.forEach(function (n) { S[n].begin(); });
+    // the Construction Yard: scaffold platforms + their ramps (district3d)
+    if (PC3.District) for (k in this.live) {
+      var pc = k.split(','), cxi = +pc[0], cyi = +pc[1], sol = PC.chunkSolids(cxi, cyi);
+      for (i = 0; i < sol.length; i++) {
+        var sf = sol[i];
+        if (sf.kind !== 'scaffold') continue;
+        var hh = PC3.bldgFloors(sf) * FH;
+        S.scaffold.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, 0, 0, 0, [sf.w / U, hh, sf.h / U]);
+      }
+      var rp = PC3.District.ramps(cxi, cyi);
+      for (i = 0; i < rp.length; i++) {
+        var r = rp[i], L2 = r.h / U, rise = r.h1, hyp = Math.sqrt(L2 * L2 + rise * rise);
+        S.ramp.add((r.x + r.w / 2) / U, rise / 2, -(r.y + r.h / 2) / U, 0, -Math.atan2(rise, L2), 0, [r.w / U, 1, hyp]);
+      }
+    }
     for (k in this.live) {
       var L = this.live[k].props;
       if (!L) continue;
@@ -212,7 +227,9 @@ window.PC3 = window.PC3 || {};
     s.blds = [];
     var solids = PC.defaultChunkSolids(cx, cy);
     for (var n = 0; n < solids.length; n++) {
-      var b = solids[n], a = arch(b.v), fl = PC3.bldgFloors(b), h = fl * FH;
+      var b = solids[n];
+      if (b.kind === 'scaffold') continue;                 // drawn as a model (props), not a block
+      var a = arch(b.v), fl = PC3.bldgFloors(b), h = fl * FH;
       var x0 = b.x / U, x1 = (b.x + b.w) / U, zN = -b.y / U, zS = -(b.y + b.h) / U;
       // roof: the painted rooftop, minus the painted storefront strip
       var u0 = (b.x - wx) / C, u1 = (b.x + b.w - wx) / C;

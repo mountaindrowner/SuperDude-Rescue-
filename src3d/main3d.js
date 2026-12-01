@@ -7,6 +7,7 @@ window.PC3 = window.PC3 || {};
     var boot = document.getElementById('boot');
     if (boot) boot.style.display = 'none';
     var scene = PC3.boot(canvas);
+    if (PC3.District) PC3.District.install();             // v0.88.0: the bounded district with sections
     var city = PC3.city = new PC3.City(scene);
     var gfx = PC3.gfx = new PC3.Gfx(scene);
     var hud = PC3.hud = new PC3.Hud(document.getElementById('hud'));

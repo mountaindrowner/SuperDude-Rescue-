@@ -295,6 +295,30 @@ window.PC3 = window.PC3 || {};
       S.cyl(0.9, 0.9, 0.9, 8, '#5c4a40', [0, 1.15, 0]); S.cyl(0.92, 0.92, 0.08, 8, '#3c2f28', [0, 0.9, 0]);
       S.cyl(0.05, 1.0, 0.45, 8, '#2c2430', [0, 1.82, 0]);
     },
+    // CONSTRUCTION YARD (v0.88.0): a unit scaffold block (scaled per platform:
+    // 1 x 1 x 1, feet at 0) and a unit ramp plank (scaled + tilted per ramp)
+    scaffold: function (S) {
+      S.box(1, 0.08, 1, '#c9a032', [0, 0.96, 0]);                                    // deck
+      S.box(1.02, 0.04, 1.02, '#191627', [0, 0.91, 0]);
+      for (var i = 0; i < 4; i++) S.box(0.06, 0.92, 0.06, '#8b879f', [(i % 2 ? 0.45 : -0.45), 0.46, (i < 2 ? 0.45 : -0.45)]);
+      for (var j = 0; j < 2; j++) S.box(0.92, 0.05, 0.05, '#6d6a8e', [0, 0.3 + j * 0.3, 0.45 * (j ? 1 : -1)]);
+      for (var k = 0; k < 6; k++) S.box(0.16, 0.06, 0.02, k % 2 ? '#191627' : '#f2c33c', [-0.4 + k * 0.16, 0.99, 0.5]);   // hazard stripe
+    },
+    ramp: function (S) {
+      S.box(1, 0.12, 1, '#9a6b3d', [0, 0, 0]);
+      for (var k = 0; k < 5; k++) S.box(1.02, 0.03, 0.04, '#6e4a28', [0, 0.07, -0.4 + k * 0.2]);
+      for (var sd = -1; sd <= 1; sd += 2) S.box(0.06, 0.1, 1, '#f2c33c', [sd * 0.5, 0.08, 0]);
+    },
+    // SHRINES: charge (a crystal on a stone plinth), challenge (a purple star altar)
+    shrineC: function (S) {
+      S.cyl(1.3, 1.5, 0.3, 8, '#5a5678', [0, 0.15, 0]); S.cyl(0.6, 0.8, 0.9, 6, '#6d6a8e', [0, 0.75, 0]);
+      S.gem(0.42, '#a8e04a', [0, 1.75, 0], [1, 1.6, 1]);
+    },
+    shrineX: function (S) {
+      S.cyl(1.4, 1.6, 0.3, 6, '#2c2840', [0, 0.15, 0]); S.cyl(0.9, 1.1, 0.5, 6, '#3a3550', [0, 0.55, 0]);
+      for (var k = 0; k < 5; k++) { var a = k / 5 * Math.PI * 2; S.box(0.12, 0.6, 0.12, '#b45ce8', [Math.sin(a) * 0.45, 1.1, Math.cos(a) * 0.45], [0, 0, 0]); }
+      S.gem(0.3, '#b45ce8', [0, 1.6, 0], [1, 1.3, 1]);
+    },
     pad: function (S) {
       // a JUMP PAD: launches you onto rooftops
       S.cyl(1.4, 1.5, 0.14, 10, '#2c2840', [0, 0.07, 0]);
@@ -310,8 +334,8 @@ window.PC3 = window.PC3 || {};
     ac: function (S) { S.box(0.55, 0.36, 0.42, '#6d6a8e', [0, 0.18, 0]); S.cyl(0.3, 0.3, 0.04, 8, '#191627', [0, 0.37, 0]); S.box(0.57, 0.05, 0.44, '#8b879f', [0, 0.36, 0]); },
   };
   var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1 };
-  var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1 };
-  var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1 };
+  var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1, shrineC: 1, shrineX: 1 };
+  var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1 };
 
 
   PC3.Models = function (sc) {

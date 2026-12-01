@@ -71,6 +71,7 @@ window.PC3 = window.PC3 || {};
     this.lobs = []; this.sparks = []; this.corpses = []; this.marks = []; this.hazards = []; this.sauces = [];
     this.kvx = 0; this.kvy = 0; this.floorY = 0; this.jumps = 0; this.stamMax = 3; this.stam = 3;
     this.slideT = 0; this.slideCd = 0; this.pads = {};
+    this.shrines = PC3.District ? PC3.District.makeShrines() : []; this.section = null;
     this.weapons = []; this.passives = {}; this.passiveOrder = [];
     this._id = 1; this._acc = 0; this._ev = 0; this._crateT = 0; this._regen = 0;
     this.boss = null; this.cleared = false; this.overtime = false; this.otT = 0; this._otGold = 0; this.freezeT = 0;
@@ -282,10 +283,15 @@ window.PC3 = window.PC3 || {};
   };
   // the wave mix: from stage 2:00 some fizz bombs, from 4:00 some sauce slingers
   PC3.Run.prototype.nextDef = function (row) {
-    var te = this.te(), r = Math.random();
-    if (te >= 120 && r < 0.10) return this.makeExtra('fizz');
-    if (te >= 240 && r < 0.17) return this.makeExtra('slinger');
-    return this.makeDef(this.pickTier(row.w), false);
+    var te = this.te(), r = Math.random(), sec = this.section;
+    // each SECTION leans its own way (Megabonk: different areas, different threats)
+    var fz = sec === 'plaza' ? 0.2 : 0.1, sl = sec === 'oldtown' ? 0.16 : 0.07;
+    if (te >= 120 && r < fz) return this.makeExtra('fizz');
+    if (te >= 240 && r < fz + sl) return this.makeExtra('slinger');
+    var w = row.w;
+    if (sec === 'park') w = [w[0] + 2, w[1] + 2, w[2], w[3], w[4]];                 // light, fast crowds
+    else if (sec === 'construction') w = [w[0], w[1], w[2] + 2, w[3] + 2, w[4] + 1]; // sturdy ones
+    return this.makeDef(this.pickTier(w), false);
   };
   PC3.Run.prototype.validSpot = function (x, y, r) {
     var rs = PC.resolveCircle(x, y, r);
@@ -336,6 +342,10 @@ window.PC3 = window.PC3 || {};
     e.dead = true;
     if (e.boss) { this.bossDown(e); return; }
     this.kills++;
+    if (e.chal) {
+      var sh = e.chal; sh.left--;
+      if (sh.left <= 0) { this.hud.toast('CHALLENGE COMPLETE!', '#b45ce8'); this.dropChest(sh.x, sh.y, 'normal', this.te() >= S.EVO_CHEST_FROM_SEC); }
+    }
     if (e.elite) this.dropChest(e.x, e.y, 'normal', e.evo);
     else {
       this.dropGem(e.x, e.y, e.xp * S.GEM_VALUE * (this.mods.xp || 1));
@@ -1073,6 +1083,87 @@ window.PC3 = window.PC3 || {};
       best: Math.max(best, this.t), cleared: this.cleared, ot: this.otT });
   };
 
+  // ---- SHRINES + SECTIONS (v0.88.0) ---------------------------------------
+  var BOOSTS = [
+    { id: 'dmg',  title: 'POWER',      icon: 'icon_passive_battery',  desc: function (g) { return 'Everything hits ' + (g ? 16 : 8) + '% harder'; },
+      apply: function (st, g) { var f = 1 + (g ? 0.16 : 0.08); st.heroDmg *= f; st.dmgMult *= f; } },
+    { id: 'spd',  title: 'SPEED',      icon: 'icon_passive_shoes',    desc: function (g) { return 'Run ' + (g ? 16 : 8) + '% faster'; },
+      apply: function (st, g) { var f = 1 + (g ? 0.16 : 0.08); st.heroSpd *= f; st.spdMult *= f; } },
+    { id: 'cd',   title: 'QUICKNESS',  icon: 'icon_passive_fan',      desc: function (g) { return 'Weapons fire ' + (g ? 12 : 6) + '% sooner'; },
+      apply: function (st, g) { var f = 1 - (g ? 0.12 : 0.06); st.heroCd *= f; st.cdMult *= f; } },
+    { id: 'area', title: 'SIZE',       icon: 'icon_passive_servo',    desc: function (g) { return 'Blasts and rings ' + (g ? 20 : 10) + '% bigger'; },
+      apply: function (st, g) { var f = 1 + (g ? 0.2 : 0.1); st.metaArea = (st.metaArea || 1) * f; st.areaMult *= f; } },
+    { id: 'hp',   title: 'HEALTH',     icon: 'icon_passive_leftovers', desc: function (g) { return '+' + (g ? 40 : 20) + ' max health'; },
+      apply: function (st, g, R) { var n = g ? 40 : 20; st.metaHp = (st.metaHp || 0) + n; st.bonusHp += n; R.maxHp += n; R.hp += n; } },
+    { id: 'mag',  title: 'MAGNET',     icon: 'icon_passive_magnet',   desc: function (g) { return 'Pick up from ' + (g ? 50 : 25) + '% farther'; },
+      apply: function (st, g) { var f = 1 + (g ? 0.5 : 0.25); st.metaPickup = (st.metaPickup || 1) * f; st.pickupMult *= f; } },
+    { id: 'arm',  title: 'ARMOR',      icon: 'icon_passive_coat',     desc: function (g) { return 'Every hit hurts ' + (g ? 2 : 1) + ' less'; },
+      apply: function (st, g) { var n = g ? 2 : 1; st.metaArmor = (st.metaArmor || 0) + n; st.armor = (st.armor || 0) + n; } },
+    { id: 'xp',   title: 'WISDOM',     icon: 'gem_gold',              desc: function (g) { return 'Gems give ' + (g ? 20 : 10) + '% more XP'; },
+      apply: function (st, g) { st.growthMult = (st.growthMult || 1) * (1 + (g ? 0.2 : 0.1)); } },
+  ];
+  PC3.Run.prototype.updateWorld = function (dt) {
+    var D = PC3.District;
+    if (!D) return;
+    // entering a section: say its name
+    var sec = D.sectionAt(this.px, this.py);
+    if (sec !== this.section && sec !== 'border') {
+      if (this.section) this.hud.toast('ENTERING ' + D.SECTIONS[sec].name, D.SECTIONS[sec].col);
+      this.section = sec;
+    }
+    // shrines
+    var status = '';
+    for (var i = 0; i < this.shrines.length; i++) {
+      var sh = this.shrines[i];
+      if (sh.used) continue;
+      var dx = this.px - sh.x, dy = this.py - sh.y, d2 = dx * dx + dy * dy;
+      if (sh.type === 'charge') {
+        // CHARGE SHRINE: stand in the zone; stepping out resets it
+        if (d2 < 72 * 72 && this.alt < 0.5) {
+          sh.charge += dt / 3;
+          status = (sh.gold ? 'GOLDEN SHRINE ' : 'CHARGING ') + Math.floor(sh.charge * 100) + '%';
+          if (sh.charge >= 1) { sh.used = true; this.shrineBoost(sh); }
+        } else if (sh.charge > 0) sh.charge = 0;
+      } else if (d2 < 44 * 44 && this.alt < 0.5) {
+        // CHALLENGE SHRINE: step on it to summon a marked horde
+        sh.charge += dt / 0.8;
+        status = 'SUMMONING A CHALLENGE...';
+        if (sh.charge >= 1) { sh.used = true; this.startChallenge(sh); }
+      } else sh.charge = 0;
+    }
+    this.hud.status(status);
+  };
+  PC3.Run.prototype.shrineBoost = function (sh) {
+    var self = this, pool = BOOSTS.slice(), opts = [];
+    for (var i = 0; i < 3; i++) {
+      var b = pool.splice((Math.random() * pool.length) | 0, 1)[0];
+      opts.push({ kind: 'stat', title: b.title, icon: b.icon, tag: sh.gold ? 'LEGENDARY' : '+', desc: b.desc(sh.gold), boost: b, gold: sh.gold });
+    }
+    this.gfx.glow.burst(sh.x / U, 3, -sh.y / U, 1, 2, 0.8, PC3.GLOW.pillar, sh.gold ? PC3.COL.gold : PC3.COL.green, 8);
+    if (PC.audio && PC.audio.levelup) PC.audio.levelup();
+    this.state = 'cards';
+    this.hud.cards(sh.gold ? 'GOLDEN SHRINE!' : 'CHARGE SHRINE!', opts, function (c) {
+      c.boost.apply(self.stats, c.gold, self);
+      if (PC.audio && PC.audio.cardSelect) PC.audio.cardSelect();
+      self.hud.closeCards();
+      self.state = 'play';
+      if (self.pending > 0) self.openLevelUp();
+    });
+  };
+  PC3.Run.prototype.startChallenge = function (sh) {
+    var n = 10 + Math.floor(this.te() / 120) * 2;
+    for (var i = 0; i < n; i++) {
+      var a = i / n * Math.PI * 2, def = this.makeDef(this.pickTier(S.WAVES[Math.min(14, Math.floor(this.te() / 60))].w), false);
+      def.hp = Math.round(def.hp * 2.5);
+      var e = this.addEnemy(def, sh.x + Math.cos(a) * 220, sh.y + Math.sin(a) * 220);
+      e.chal = sh;
+    }
+    sh.left = n;
+    this.gfx.glow.burst(sh.x / U, 0.2, -sh.y / U, 1, 14, 0.8, PC3.GLOW.ring, PC3.COL.purple);
+    this.hud.toast('CHALLENGE! DEFEAT ALL ' + n + '!', '#b45ce8');
+    if (PC.audio && PC.audio.roar) PC.audio.roar();
+  };
+
   // ---- rooftops + jump pads ---------------------------------------------
   // the roof height under a world-px point (0 = the street)
   PC3.Run.prototype.floorAt = function (x, y) {
@@ -1081,6 +1172,7 @@ window.PC3 = window.PC3 || {};
       var b = sol[i];
       if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) h = Math.max(h, PC3.bldgFloors(b) * PC3.FLOOR_H);
     }
+    if (PC3.District) h = Math.max(h, PC3.District.rampHeightAt(x, y));     // SLOPES: walk up the ramps
     return h;
   };
   // circle vs only the buildings TALLER than you (so you can walk on roofs)
@@ -1217,6 +1309,7 @@ window.PC3 = window.PC3 || {};
       this.updateShots(dt);
       this.updateLobs(dt);
       this.updateSauces(dt);
+      this.updateWorld(dt);
       this.updateGems(dt);
       this.updateChests(dt);
       this.updateCrates(dt);
@@ -1336,6 +1429,22 @@ window.PC3 = window.PC3 || {};
     this.gfx.place(this.hero, this.px, this.py, this.alt, this.moveAmt > 0.05 ? this.face : null, this.moveAmt, dt, 10);
     if (this.moveAmt <= 0.05) { this.hero.row = PC3.dirRow(this.face); this.hero.sp.cellIndex = this.hero.row * this.hero.cols; }
     G.addShadow(this.px, this.py, 0.42 * Math.max(0.5, 1 - (this.alt - this.floorY) * 0.25), this.floorY);
+    // SHRINES: a tall light pillar each (seen from afar), the zone ring, charge glow
+    for (var shi = 0; shi < this.shrines.length; shi++) {
+      var sh = this.shrines[shi], SX = sh.x / U, SZ = -sh.y / U;
+      var shc = sh.type === 'challenge' ? PC3.COL.purple : sh.gold ? PC3.COL.gold : PC3.COL.green;
+      M.draw(sh.type === 'charge' ? 'shrineC' : 'shrineX', SX, 0, SZ, t * 0.6, 0, 0, sh.used ? 0.8 : 1.1, sh.used ? [0.45, 0.45, 0.5] : null);
+      if (sh.used) continue;
+      G.glow.add(SX, 7, SZ, 1.4, PC3.GLOW.pillar, shc, 0.55 + Math.sin(t * 3 + shi) * 0.15, 14);
+      if (sh.type === 'charge') {
+        G.glow.add(SX, 0.12, SZ, 72 * 2 / U, PC3.GLOW.ring, shc, 0.35 + sh.charge * 0.5);
+        if (sh.charge > 0) G.glow.add(SX, 0.15, SZ, 72 * 2 / U * sh.charge, PC3.GLOW.dot, shc, 0.5);
+      }
+    }
+    for (var ci = 0; ci < this.enemies.length; ci++) {
+      var ce = this.enemies[ci];
+      if (ce.chal && !ce.dead) G.glow.add(ce.x / U, ce.hU + 0.45, -ce.y / U, 0.55, PC3.GLOW.star, PC3.COL.purple, 0.9);
+    }
     // jump pads near Danny + sauce in flight
     var Cc = PC.CHUNK, pcx = Math.floor(this.px / Cc), pcy = Math.floor(this.py / Cc);
     for (var pj = pcy - 2; pj <= pcy + 2; pj++) for (var pi = pcx - 2; pi <= pcx + 2; pi++) {

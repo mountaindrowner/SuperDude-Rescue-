@@ -46,10 +46,10 @@ where we stand):
 | Boss with readable tells (golem-style timed mini-boss) | Big Frank done (v0.86.0); timed mini-boss per map | Phase 1, 3 |
 | Exploding enemies that LAUNCH you; red-circle ranged attackers | done (v0.87.0: Fizz Bomb, Sauce Slinger) | Phase 1d |
 | Lots of punchy sound on everything, driving rock/synth music | partly (voices exist) | Phase 1 (SFX), music later |
-| MOVEMENT that feels great: sprint, slide, bunny hop / jump pads, climbing slopes | done except slopes (v0.87.0: sprint, slide, double jump, jump pads, rooftops) | movement pass |
-| Big open maps with SECTIONS, slopes, draw distance, explore for loot | not yet (endless grid today) | Phase 3 |
-| Charge shrines (stand in the zone, pick 1 of 3 stat boosts) | not yet | Phase 4 |
-| Challenge shrines (summon a marked horde for loot) | not yet | Phase 4 |
+| MOVEMENT that feels great: sprint, slide, bunny hop / jump pads, climbing slopes | done (v0.87.0: sprint, slide, double jump, jump pads, rooftops; v0.88.0: ramps) | movement pass |
+| Big open maps with SECTIONS, slopes, draw distance, explore for loot | done v0.88.0 (9x9 bounded district, 5 sections, ramps, scaffolds, entry toasts) | Phase 3 |
+| Charge shrines (stand in the zone, pick 1 of 3 stat boosts) | done v0.88.0 (6 shrines, 20% golden = legendary) | Phase 4 |
+| Challenge shrines (summon a marked horde for loot) | done v0.88.0 (4 shrines, marked horde, chest reward) | Phase 4 |
 | Chests that cost gold (rising price), pots and breakables everywhere | not yet | Phase 4 |
 | Rarity tiers on upgrades (common to legendary), stat-heavy builds | not yet | Phase 4 |
 | Many weapons + "tome"-style stat books + stacking items | 5 weapons, 9 passives | Phase 2, 4 |

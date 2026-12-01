@@ -36,6 +36,7 @@ window.PC3 = window.PC3 || {};
     this.pauseBtn = el('button', 'h-pause', root, 'II');
     this.jumpBtn = el('button', 'h-jump', root, 'HOP');
     this.slideBtn = el('button', 'h-jump h-slide', root, 'SLIDE');
+    this.statusEl = el('div', 'h-status', root);
     this.stamBar = el('div', 'h-stam', root); this.stamFill = el('div', 'h-stamfill', this.stamBar);
     this.stick = el('div', 'h-stick', root); this.knob = el('div', 'h-knob', this.stick);
     var self = this;
@@ -175,6 +176,12 @@ window.PC3 = window.PC3 || {};
     this.gear.innerHTML = h;
   };
 
+  PC3.Hud.prototype.status = function (text) {
+    if (this._st === text) return;
+    this._st = text;
+    this.statusEl.textContent = text;
+    this.statusEl.style.display = text ? 'block' : 'none';
+  };
   PC3.Hud.prototype.boss = function (name, frac) {
     if (!name) { this.bossEl.style.display = 'none'; return; }
     this.bossEl.style.display = 'block';

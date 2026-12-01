@@ -96,6 +96,8 @@
     background: rgba(53,208,255,0.25); color: #f7f4ef; border: 3px solid rgba(53,208,255,0.8); }
   .h-slide { right: calc(env(safe-area-inset-right) + 108px); bottom: calc(env(safe-area-inset-bottom) + 40px);
     width: 64px; height: 64px; font-size: 12px; background: rgba(242,195,60,0.22); border-color: rgba(242,195,60,0.8); }
+  .h-status { display: none; position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 70px);
+    text-align: center; font-weight: 900; font-size: 20px; color: #f7f4ef; text-shadow: 2px 2px 0 #000, -2px -2px 0 #000; }
   .h-stam { display: none; position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 52px);
     width: 120px; height: 7px; background: #191627; border: 2px solid #000; }
   .h-stamfill { height: 100%; width: 100%; background: #a8e04a; }
@@ -112,7 +114,7 @@
 <canvas id="c3d"></canvas>
 <div id="hud"></div>
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
-<script>window.PC_BUILD = '0.87.0';</script>
+<script>window.PC_BUILD = '0.88.0';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {
@@ -150,6 +152,7 @@
     'src/snack/profile.js',
     'src3d/engine3d.js',
     'src3d/city3d.js',
+    'src3d/district3d.js',
     'src3d/models3d.js',
     'src3d/fx3d.js',
     'src3d/gfx3d.js',
