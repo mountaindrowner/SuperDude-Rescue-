@@ -12,6 +12,16 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - FULL BUILD PLAN for the 3D game: `docs/BUILD_PLAN_3D.md`.**
+  Mark after the v0.84.2 playtest: "played pretty well"; wants more effects,
+  abilities with intent, better SFX, a rounder and livelier Big Frank (he is
+  very strong, and that is OK), and a full plan to a Megabonk / VS-scale
+  game. The plan: 8 phases (1 game feel - effects, abilities, sound, Big
+  Frank; 2 content parity with Snack Attack; 3 five stages + bosses; 4
+  Megabonk systems; 5 front end + meta; 6 perf + platforms; 7 balance + QA;
+  8 launch), ~27-36 sessions, and six decisions for Mark (section 2) before
+  Phase 2. Phase 1's task list is at the end of the plan.
+
 - **2026-11-30 - v0.84.2: MAIN STREET 3D - 7-minute runs + EVOLUTIONS.** Mark:
   "the gameplay seems to take too long, let's do more like 7 minutes. I saw
   that my [weapon] maxed out, and I don't think the power is combined."

@@ -1,0 +1,226 @@
+# Portion Control 3D: full build plan
+
+From the Main Street 3D preview to a full game on the level of Megabonk and
+Vampire Survivors. Written 2026-12-01 after Mark's v0.84.2 playtest:
+
+> "It played pretty well. I would like more effects, more intentionality
+> with the abilities, so that they look cooler, better sound effects and
+> stuff. And Big Frank needs some work. He's just too rigid and square...
+> some more round shapes... He's also way too strong, but I guess that's
+> the point... Let's work on a full build plan to getting this game to a
+> fully realized full game like you would see in Megabonk or Vampire
+> Survivors."
+
+How to use this file: phases run in order; each phase lists its
+deliverables and an **acceptance** line that says how we know it is done.
+Sizes are in working sessions (one session is roughly one of today's long
+build turns). Mark's open decisions are in section 2; nothing past Phase 1
+should start until they are answered.
+
+---
+
+## 1. Where we are (v0.84.2)
+
+| Area | 3D today | Already built in 2D (reusable) |
+| --- | --- | --- |
+| Stages | 1 (Main Street, endless street grid) | 5 maps with painters: Street, Park, Suburbs, Labs, Underground |
+| Run | 7:00 clear + overtime, waves/events from `tuning.js` | Same schedule (15:00) |
+| Hero | Danny (8-direction pixel sprite) | 6 heroes with kits and growth; PixelLab has 8-dir Danny only |
+| Weapons | 5 (resizer, blaster, whisk, salt, ketchup) + 5 evolutions | 23 in the Snack pool + hero kits, 22 evolutions |
+| Passives | 9 | 13 incl. luck / growth / greed / soup |
+| Enemies | 5 snacks + elites (low-poly) | 25 snack types across 5 rosters |
+| Bosses | Big Frank (blocky, charge + stomp ring) | 5 district bosses with scripts |
+| Meta | Gold goes to the Snack wallet | Shop (19 PowerUps), 41 achievements, unlocks, hero shop |
+| Feel | Basic sparks, rings, decals, synth SFX, damage numbers | VFX toolkit (`docs/VFX_DNA.md`), 26-voice SFX table (`docs/SFX_VOICES.md`) |
+| Front end | One start card + results card | Full Phaser menus |
+| Tests | Kiting bot scripts in scratch | `snack_acceptance.js` (78), `story_bot.js`, `snack_bot.js` |
+
+The 3D mode reuses the 2D game's data and rules almost everywhere, which is
+why it moved fast. The plan keeps that: **one rules layer (`src/snack/`),
+two renderers**, until Mark decides otherwise.
+
+## 2. Decisions for Mark (answer before Phase 2)
+
+1. **Does 3D become THE Snack Attack?** Recommended: yes. 3D replaces the
+   2D survivors mode for new players, 2D stays as "Classic" until 3D has
+   all five stages, then retires. Story mode stays 2D.
+2. **Run length.** 7:00 per stage (current) with an optional endless after
+   the clear, or Megabonk's structure (timer, then a boss portal you choose
+   when to enter). Recommended: keep 7:00, add the portal choice in Phase 4.
+3. **Hero art.** All heroes as 8-direction pixel sprites like Danny
+   (consistent with the call on Danny). Cost: roughly 60 to 120 PixelLab
+   generations per hero for walk + a cast/attack + a hurt pose.
+4. **Difficulty target.** Who should clear Main Street on a first try: a
+   kid, or a skilled player? This sets Phase 7 balance targets.
+5. **Platforms.** Phones first (touch) and desktop (keyboard, gamepad)?
+   Gamepad support is cheap with Babylon and worth it.
+6. **Price / release.** Free on itch, pay-what-you-want, or paid 1.0.
+
+## 3. Phases
+
+### Phase 1. Game feel: effects, sound, Big Frank (Mark's asks) - 3 to 4 sessions
+
+The goal: every ability reads as a deliberate, satisfying thing, and Big
+Frank feels like a boss, not a box.
+
+**1a. 3D effects kit** (`src3d/fx3d.js`), built on the VFX DNA laws
+(stacked additive glows, pooled effect data drawn by one layer, motion over
+resolution):
+- Additive glow sprites and soft circles (the 3D version of the five-band
+  heat bed), trails behind fast shots, muzzle flashes, impact bursts with
+  debris, ground scorch/splash decals that fade, rising sparkle on pickups.
+- **Hit stop** (2 to 4 frames on heavy hits and kills of elites), tuned
+  screen shake by event size, enemy hit flash plus knockback squash,
+  **crit** hits with a bigger, gold, bouncing number.
+- Kill feedback: low-poly pieces that tumble and fade (snack "crumbs" in
+  the snack's colours) instead of only the squash-pop.
+- Level-up moment: a burst ring, a short slow-mo, a gold pillar.
+- Acceptance: a strip of 8 frames per effect reviewed with the
+  fresh-reviewer loop (method from claude-3d-character-skill); 60 fps budget
+  held with 300 snacks in headless measure (logic + submit under 5 ms).
+
+**1b. Abilities with intent.** Each weapon gets a signature look and sound,
+and its evolution looks clearly upgraded:
+
+| Weapon | Base look | Evolved look |
+| --- | --- | --- |
+| Resizer Ray | cyan bolt with a shrink-ring trail; target briefly squashes | MEGA RESIZER: thick triple beams, piercing streaks, shrink pulses |
+| Portion Blaster | crumb cone with a muzzle puff | BUFFET BLASTER: full 360 ring of plates and crumbs, shockwave decal |
+| Whisk Cyclone | spinning whisks with wind streak arcs | TORNADO WHISK: a visible funnel with debris orbiting |
+| Salt Shaker | crystalline ring with sparkling grains | SEASON STORM: wide glittering vortex, flakes on hit snacks |
+| Ketchup Artillery | arcing bottle with a drip trail, splat crater | CONDIMENT STORM: barrage with mustard + ketchup puddles |
+
+- SFX: port the 26-voice table (`docs/SFX_VOICES.md`) to the 3D page with
+  stereo panning by screen position and distance falloff; follow its
+  anti-cacophony rules (voice caps, ducking under the boss). Add footsteps,
+  hop and land, chest open fanfare, evolution sting, level-up jingle,
+  low-health heartbeat.
+- Acceptance: Mark can name each weapon with his eyes closed by sound, and
+  with sound off by its silhouette.
+
+**1c. Big Frank rebuild.**
+- Round shapes: a capsule-shaped sausage, a rounded bun (half-cylinder
+  pieces with bevels), round fists and feet, a big round mouth with teeth.
+  Built with higher-segment rounded primitives (still low-poly, flat
+  shaded) and reviewed with the fresh-reviewer loop against the 2D Frank.
+- Life: squash and stretch on steps and landings, jiggle (spring) on the bun
+  and mustard, an anticipation crouch before every attack, a "hurt" recoil.
+- Moves with clear tells (a red ground marker, a wind-up sound): charge,
+  hop-stomp ring (jumpable), mustard spray cone, hot-dog minion summon.
+  Phase 2 at half health (faster, angrier colours).
+- Strength: keep him a survive-it boss that is very strong, but make every
+  hit avoidable and add **damage windows** (he is dizzy for 2 s after a
+  charge into a wall). Show his attack pattern so deaths feel fair.
+- Acceptance: a kid can name what each tell means after one fight; bot
+  measures: no unavoidable damage (every hit preceded by a 0.6 s+ tell).
+
+### Phase 2. Content parity with Snack Attack - 5 to 7 sessions
+
+- **All 23 weapons** in 3D, built archetype by archetype
+  (`docs/ABILITY_ARCHETYPES.md`): orbiters, projectiles, auras, zones,
+  summons, beams, lobbed. Each uses the Phase 1 kit, has its 3D evolution,
+  and keeps its 2D numbers from `tuning.js`.
+- **All passives** (13) and the PowerUps shop effects (already applied).
+- **Heroes**: Victoria, Josh, Kevin, Carlos, Nayah as 8-direction pixel
+  sprites (PixelLab v3 from their shipped sprites, the same pipeline as
+  Danny) with their starting kits and growth (`HERO_GROWTH`).
+- Achievements and unlocks wired to 3D events (`snack/achievements.js`).
+- Acceptance: a port checklist with one row per weapon (look, sound,
+  numbers, evolution) all green; the acceptance suite extended with 3D
+  tests (below).
+
+### Phase 3. Worlds: five stages and their bosses - 6 to 8 sessions
+
+- 3D versions of Adventure Park, Sweet Suburbs, Super Dude Labs and The
+  Underground from their existing painters (the same trick as Main Street:
+  painted ground plus extruded solids), each with its low-poly props.
+- Each stage's five-snack roster as low-poly models, and its boss rebuilt
+  with Phase 1 quality: The Broccolisk, Layer Cake Colossus, Vending
+  Behemoth, The Gloop King.
+- Stage identity: lighting and fog colour per stage, ambient particles
+  (leaves, sprinkles, sparks, drips), stage music sets (already exist).
+- Acceptance: each stage clearable by the bot with a mid build; 60 fps
+  target held per stage.
+
+### Phase 4. The Megabonk layer: systems that make runs deep - 5 to 6 sessions
+
+- **Movement depth**: sprint, a slide, a double hop or jump pads; ramps and
+  rooftops you can reach (vertical play is Megabonk's signature).
+- **Interactables**: shrines (stand in to charge a buff), gold-cost chests
+  with rising prices, breakable pots and crates, a merchant, secret rooms.
+- **Rarity tiers** on level-up cards (common / rare / epic / legendary with
+  bigger numbers), rerolls, skips and banishes in 3D (already in 2D data).
+- **Items**: stacking passive relics found in chests (Megabonk items /
+  VS relics), each with a visible effect.
+- **Run structure**: after the clear, a boss portal you choose when to
+  enter; endless mode; difficulty tiers per stage (Tier 1 to 3) and the
+  TOUGH CROWD curse.
+- **Quests**: per-hero and per-stage challenges that unlock content.
+- Acceptance: three bot builds (glass cannon, tank, area) all viable;
+  runs differ meaningfully by build.
+
+### Phase 5. Front end and meta - 3 to 4 sessions
+
+- A 3D main menu (Danny on a rooftop, the city behind), hero select with a
+  turning preview, stage select with tier, the PowerUps shop, an unlock
+  tree, achievements, a collection/bestiary.
+- Run summary like VS: damage per weapon, kills, gold, time, best.
+- Settings: graphics quality (render scale, fog, crowd cap), audio
+  sliders, camera sensitivity and invert, control remap, reduced flashing.
+- Save: the Snack profile (separate save, try/catch storage), with
+  export/import for moving devices.
+
+### Phase 6. Performance and platforms - 2 to 3 sessions
+
+- Phone budget: auto quality (render height 400 to 540, crowd cap,
+  shadow count), measured on a real mid-range phone, not only headless.
+- Babylon size: ship a minified build (the vendored UMD is 6.8 MB) and
+  measure load time on mobile data.
+- Gamepad (Babylon gamepad manager), keyboard remap.
+- Offline-capable itch build; version check already exists.
+
+### Phase 7. Balance and QA - ongoing, 2 dedicated sessions
+
+- Port the bot harness to a committed `tools/snack3d_bot.js` (kiting, card
+  policy, metrics per minute) and a `tests/snack3d_acceptance.js` (boots,
+  every weapon fires, evolutions trigger, boss spawns, clear, overtime,
+  results, no page errors) that must pass before every ship, like the 78.
+- Balance targets from Mark's difficulty answer; curves stay in
+  `tuning.js` with VS reference values beside them.
+- Kid-safety and accessibility pass (text, flashing, colour-blind-safe
+  telegraphs).
+
+### Phase 8. Launch - 1 to 2 sessions
+
+- itch page refresh (`itch/PAGE.md`): new screenshots and a short gameplay
+  GIF of the 3D mode, credits, version 1.0, a "what's new" post.
+
+## 4. Order and rough total
+
+| Phase | Sessions |
+| --- | --- |
+| 1 Game feel (effects, abilities, sound, Big Frank) | 3 to 4 |
+| 2 Content parity (weapons, heroes, passives) | 5 to 7 |
+| 3 Five stages and bosses | 6 to 8 |
+| 4 Megabonk systems | 5 to 6 |
+| 5 Front end and meta | 3 to 4 |
+| 6 Performance and platforms | 2 to 3 |
+| 7 Balance and QA | 2 + ongoing |
+| 8 Launch | 1 to 2 |
+| **Total** | **about 27 to 36 sessions** |
+
+Every ship keeps the standing rules: version bump in three places, the 78
+Snack tests and the story bot pass, HANDOVER updated, push, and the play
+page refreshed.
+
+## 5. Phase 1, next session's task list
+
+1. `src3d/fx3d.js`: additive glow sprite pool, trails, impact bursts,
+   debris crumbs, hit stop, crit numbers.
+2. Resizer and Blaster signature looks + evolved looks.
+3. Whisk, Salt, Ketchup signature looks + evolved looks.
+4. 3D SFX: port the voice table, panning, footsteps, hop, chest, evolve,
+   level-up; anti-cacophony caps.
+5. Big Frank: round rebuild, squash/jiggle, four telegraphed moves, dizzy
+   windows, phase 2; fresh-reviewer loop on shape and motion.
+6. Ship, measure (fps + bot), refresh the play page.
