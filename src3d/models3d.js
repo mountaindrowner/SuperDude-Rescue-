@@ -295,6 +295,77 @@ window.PC3 = window.PC3 || {};
       eyes(S, 0.07, 0.42, 0.2, 0.06, 0.5);
       return { body: S, leg: leg('#5a2a7a', '#191627', 0.06, 0.16), hips: [[-0.07, 0.17, 0], [0.07, 0.17, 0]], h: 0.65 };
     },
+    // ---- SUPER DUDE LABS snacks (v0.99.7): mutated junk food ----
+    zipper: function () {
+      var S = new Soup();
+      S.box(0.62, 0.7, 0.2, mottle('#8fd0f0', 0.08), [0, 0.6, 0]); S.box(0.64, 0.08, 0.22, '#cfd4e8', [0, 0.97, 0]);
+      for (var k = 0; k < 8; k++) S.box(0.04, 0.06, 0.24, '#8b879f', [-0.28 + k * 0.08, 0.97, 0]);
+      eyes(S, 0.1, 0.66, 0.11, 0.08, 0.6);
+      S.box(0.18, 0.04, 0.03, '#191627', [0, 0.48, 0.11]);
+      return { body: S, leg: leg('#5a7a9a', '#191627', 0.07, 0.24), hips: [[-0.12, 0.26, 0], [0.12, 0.26, 0]], h: 1.0 };
+    },
+    sodacan: function () {
+      var S = new Soup();
+      S.cyl(0.62, 0.62, 0.95, 10, mottle('#3fa858', 0.06), [0, 0.76, 0]); S.cyl(0.64, 0.64, 0.12, 10, '#ffffff', [0, 0.84, 0]);
+      S.cyl(0.52, 0.62, 0.08, 10, '#cfd4e8', [0, 1.27, 0]); S.box(0.12, 0.03, 0.06, '#cfd4e8', [0.1, 1.32, 0]);
+      eyes(S, 0.1, 1.0, 0.31, 0.09, 0.55);
+      S.box(0.18, 0.04, 0.03, '#191627', [0, 0.62, 0.32]);
+      return { body: S, leg: leg('#2f7a40', '#191627', 0.09, 0.26), hips: [[-0.13, 0.28, 0], [0.13, 0.28, 0]], h: 1.35 };
+    },
+    chipbag: function () {
+      var S = new Soup();
+      S.box(0.8, 0.9, 0.36, mottle('#e0452f', 0.08), [0, 0.75, 0]); S.box(0.82, 0.1, 0.3, '#c0352a', [0, 1.24, 0]);
+      S.box(0.5, 0.3, 0.02, '#f2c33c', [0, 0.75, 0.19]); for (var k = 0; k < 3; k++) S.box(0.14, 0.12, 0.04, '#f2d24a', [(k - 1) * 0.18, 1.32, 0], [0, 0, (k - 1) * 0.4]);
+      eyes(S, 0.12, 0.9, 0.19, 0.09, 0.55);
+      return { body: S, leg: leg('#8f2626', '#191627', 0.1, 0.28), hips: [[-0.16, 0.3, 0], [0.16, 0.3, 0]], h: 1.4 };
+    },
+    menace: function () {
+      var S = new Soup();
+      S.box(1.0, 0.7, 0.7, mottle('#cfd4e8', 0.05), [0, 0.75, 0]); S.box(0.62, 0.48, 0.02, '#a8e04a', [-0.12, 0.75, 0.36]);
+      S.box(0.2, 0.5, 0.02, '#5a5678', [0.36, 0.75, 0.36]); for (var k = 0; k < 3; k++) S.box(0.08, 0.06, 0.02, '#35d0ff', [0.36, 0.9 - k * 0.12, 0.37]);
+      eyes(S, 0.12, 0.82, 0.38, 0.09, 0.6);
+      return { body: S, leg: leg('#6d6a8e', '#191627', 0.12, 0.38), hips: [[-0.28, 0.4, 0], [0.28, 0.4, 0]], h: 1.4 };
+    },
+    burger: function () {
+      var S = new Soup();
+      S.cyl(1.3, 1.2, 0.3, 12, '#d9a05a', [0, 0.55, 0]); S.cyl(1.4, 1.4, 0.24, 12, '#6e3f1e', [0, 0.82, 0]);
+      S.cyl(1.46, 1.46, 0.06, 12, '#6fae48', [0, 0.97, 0]); S.cyl(1.4, 1.4, 0.06, 4, '#f2c33c', [0, 1.02, 0], [0, Math.PI / 4, 0]);
+      S.ball(0.66, mottle('#d9a05a', 0.06), [0, 1.2, 0], [1, 0.55, 1]);
+      for (var k = 0; k < 6; k++) S.box(0.05, 0.03, 0.08, '#fff6e0', [(hash(k, 91) - 0.5) * 0.7, 1.5, (hash(k, 92) - 0.5) * 0.7]);
+      eyes(S, 0.18, 1.28, 0.58, 0.13, 0.6);
+      return { body: S, leg: leg('#8a4a2e', '#191627', 0.16, 0.38), hips: [[-0.3, 0.4, 0], [0.3, 0.4, 0]], h: 1.75 };
+    },
+    vending: function () {
+      // THE VENDING BEHEMOTH (SUPER DUDE LABS' boss), built small, drawn ~2.8x
+      var S = new Soup();
+      S.box(1.0, 1.4, 0.7, mottle('#d93a3a', 0.06), [0, 1.0, 0]); S.box(0.6, 1.0, 0.04, '#8fd0f0', [-0.12, 1.08, 0.36]);
+      for (var r = 0; r < 4; r++) for (var c = 0; c < 3; c++) S.box(0.12, 0.1, 0.04, ['#f2c33c', '#a8e04a', '#ff9ecb', '#35d0ff'][(r + c) % 4], [-0.3 + c * 0.18, 0.72 + r * 0.22, 0.37]);
+      S.box(0.22, 0.6, 0.04, '#5a5678', [0.36, 1.1, 0.36]); S.box(0.5, 0.12, 0.04, '#191627', [-0.1, 0.42, 0.37]);
+      eyes(S, 0.14, 1.52, 0.37, 0.1, 0.6);
+      return { body: S, leg: leg('#6d6a8e', '#191627', 0.14, 0.3), hips: [[-0.28, 0.32, 0], [0.28, 0.32, 0]],
+        arm: leg('#c0352a', '#8b879f', 0.12, 0.5), shoulders: [[-0.6, 1.3, 0], [0.6, 1.3, 0]], h: 1.75 };
+    },
+    cola: function () {                        // FLYER (labs): a cola bottle copter
+      var S = new Soup();
+      S.cyl(0.36, 0.42, 0.6, 8, mottle('#6e3f1e', 0.06), [0, 0.45, 0]); S.cyl(0.16, 0.36, 0.2, 8, '#6e3f1e', [0, 0.85, 0]);
+      S.cyl(0.18, 0.18, 0.1, 8, '#d93a3a', [0, 1.0, 0]); S.box(0.44, 0.12, 0.02, '#ffffff', [0, 0.45, 0.21]);
+      eyes(S, 0.08, 0.6, 0.2, 0.07, 0.55);
+      var W = new Soup(); W.box(0.9, 0.03, 0.12, '#cfd4e8', [0, 0, 0]);
+      return { body: S, leg: W, hips: [[0, 1.1, 0]], h: 1.1 };
+    },
+    nuggetbox: function () {                   // SPLITTER (labs): a box of nuggets
+      var S = new Soup();
+      S.box(0.9, 0.7, 0.7, mottle('#d93a3a', 0.06), [0, 0.65, 0]); S.box(0.92, 0.06, 0.72, '#f2c33c', [0, 0.9, 0]);
+      for (var k = 0; k < 4; k++) S.ball(0.14, '#d9a05a', [(k - 1.5) * 0.18, 1.05, 0]);
+      eyes(S, 0.14, 0.7, 0.36, 0.1, 0.55);
+      return { body: S, leg: leg('#8f2626', '#191627', 0.1, 0.26), hips: [[-0.18, 0.28, 0], [0.18, 0.28, 0]], h: 1.2 };
+    },
+    nugget: function () {
+      var S = new Soup();
+      S.ball(0.24, mottle('#d9a05a', 0.1), [0, 0.34, 0], [1.2, 0.8, 1]);
+      eyes(S, 0.07, 0.38, 0.2, 0.06, 0.5);
+      return { body: S, leg: leg('#a06a3a', '#191627', 0.06, 0.14), hips: [[-0.08, 0.15, 0], [0.08, 0.15, 0]], h: 0.6 };
+    },
     // ---- SWEET SUBURBS snacks (v0.99.6) ----
     chipbit: function () {
       var S = new Soup();
@@ -607,6 +678,44 @@ window.PC3 = window.PC3 || {};
       for (var k = 0; k < 6; k++) { S.box(0.08, 0.5, 0.05, '#ffffff', [-0.42 + k * 0.17, 0.25, 0]); S.cyl(0, 0.08, 0.08, 4, '#ffffff', [-0.42 + k * 0.17, 0.54, 0]); }
       S.box(1, 0.05, 0.04, '#f2f0ea', [0, 0.36, 0.02]); S.box(1, 0.05, 0.04, '#f2f0ea', [0, 0.16, 0.02]);
     },
+    // SUPER DUDE LABS (v0.99.7): blocks, machines, pipes, the perimeter wall
+    labBlock: function (S) {
+      S.box(1, 1, 1, '#e8eef4', [0, 0.5, 0]);
+      S.box(1.02, 0.08, 1.02, '#f2c33c', [0, 0.12, 0]); S.box(1.02, 0.06, 1.02, '#191627', [0, 0.18, 0]);
+      S.box(1.012, 0.12, 1.012, '#7fd4f4', [0, 0.7, 0]); S.box(1.014, 0.02, 1.014, '#5a6a80', [0, 0.7, 0]);
+      for (var w = 0; w < 4; w++) { S.box(0.02, 0.12, 1.016, '#5a6a80', [-0.375 + w * 0.25, 0.7, 0]); S.box(1.016, 0.12, 0.02, '#5a6a80', [0, 0.7, -0.375 + w * 0.25]); }
+      S.box(0.3, 0.32, 1.01, '#5a5678', [0, 0.36, 0]);
+      S.box(1.0, 0.04, 1.0, '#9aa6b4', [0, 1.0, 0]);
+    },
+    labRoof: function (S) { S.box(0.2, 0.14, 0.2, '#6d6a8e', [0.25, 0.07, 0.2]); S.cyl(0.14, 0.14, 0.2, 8, '#8b879f', [-0.25, 0.1, -0.2]); S.box(0.06, 0.06, 0.06, '#ff3b3b', [0.42, 0.04, -0.42]); },
+    tank: function (S) {
+      S.cyl(0.95, 1.0, 1.5, 12, mottle('#cfd4e8', 0.05), [0, 0.75, 0]); S.cyl(0.6, 0.95, 0.3, 12, '#b0b6c8', [0, 1.65, 0]);
+      S.cyl(1.0, 1.0, 0.1, 12, '#a8e04a', [0, 0.9, 0]); S.box(0.1, 1.6, 0.1, '#8b879f', [0.45, 0.8, 0.2]);
+    },
+    crates: function (S) {
+      S.box(0.9, 0.5, 0.9, mottle('#9a6b3d', 0.1), [0, 0.25, 0]); S.box(0.6, 0.45, 0.6, mottle('#b07a46', 0.1), [0.1, 0.72, -0.05], [0, 0.4, 0]);
+      S.box(0.92, 0.06, 0.92, '#6e4a28', [0, 0.25, 0]); S.box(0.62, 0.05, 0.62, '#6e4a28', [0.1, 0.72, -0.05], [0, 0.4, 0]);
+    },
+    reactor: function (S) {
+      S.cyl(1.0, 1.1, 0.3, 12, '#5a5678', [0, 0.15, 0]); S.cyl(0.7, 0.8, 2.2, 12, mottle('#cfd4e8', 0.05), [0, 1.4, 0]);
+      for (var r = 0; r < 3; r++) S.torus(0.82, 0.06, 12, '#a8e04a', [0, 0.8 + r * 0.6, 0]);
+      S.cyl(0.4, 0.7, 0.4, 12, '#8b879f', [0, 2.7, 0]); S.ball(0.22, '#a8e04a', [0, 3.0, 0]);
+    },
+    coil: function (S) {
+      S.cyl(0.5, 0.6, 0.3, 8, '#5a5678', [0, 0.15, 0]); S.cyl(0.14, 0.2, 1.6, 8, '#8b879f', [0, 1.0, 0]);
+      for (var r = 0; r < 4; r++) S.torus(0.36 - r * 0.04, 0.05, 10, '#c9803a', [0, 0.5 + r * 0.3, 0]);
+      S.ball(0.26, '#35d0ff', [0, 1.95, 0]);
+    },
+    pipes: function (S) {
+      for (var sd = -1; sd <= 1; sd += 2) { S.box(0.12, 2.6, 0.12, '#6d6a8e', [sd * 1.5, 1.3, 0]); }
+      S.cyl(0.24, 0.24, 3.2, 8, '#8b879f', [0, 2.55, 0.1], [0, 0, Math.PI / 2]); S.cyl(0.16, 0.16, 3.2, 8, '#a8e04a', [0, 2.6, -0.2], [0, 0, Math.PI / 2]);
+      S.box(3.2, 0.06, 0.5, '#f2c33c', [0, 2.3, 0]);
+    },
+    labwall: function (S) {
+      S.box(1, 1, 1, mottle('#8b94a4', 0.05), [0, 0.5, 0]);
+      for (var k = 0; k < 8; k++) S.box(0.125, 0.08, 1.01, k % 2 ? '#f2c33c' : '#191627', [-0.4375 + k * 0.125, 0.82, 0]);
+      S.box(1.01, 0.04, 1.01, '#5a6070', [0, 1.0, 0]);
+    },
     // RUINS (v1.0, Megabonk's medieval structures): stone pillar + broken wall
     pillar: function (S) {
       S.box(0.9, 0.2, 0.9, mottle('#8f8a7c', 0.1), [0, 0.1, 0]);
@@ -676,7 +785,7 @@ window.PC3 = window.PC3 || {};
   };
   var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1, beamcore: 1, eblob: 1, candy: 1, sprinkle: 1, icebolt: 1, spike: 1, flame: 1 };
   var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1, shrineC: 1, shrineX: 1, portal: 1, arenaPost: 1, coffee: 1 };
-  var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pot: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1, houseBody: 1, houseRoof: 1, bakeryTop: 1, lollipop: 1, candycane: 1, fence: 1 };
+  var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pot: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1, houseBody: 1, houseRoof: 1, bakeryTop: 1, lollipop: 1, candycane: 1, fence: 1, labBlock: 1, labRoof: 1, tank: 1, crates: 1, reactor: 1, coil: 1, pipes: 1, labwall: 1 };
 
 
   PC3.Models = function (sc) {
@@ -687,8 +796,8 @@ window.PC3 = window.PC3 || {};
     for (var k in BUILD) {
       var d = BUILD[k]();
       var m = { h: d.h, hips: d.hips, shoulders: d.shoulders || null,
-        body: new PC3.Inst(d.body.mesh('m_' + k, M.lit), k === 'frank' || k === 'broc' || k === 'cake' ? 4 : 128),
-        leg: new PC3.Inst(d.leg.mesh('m_' + k + '_leg', M.lit), k === 'frank' || k === 'broc' || k === 'cake' ? 8 : 256),
+        body: new PC3.Inst(d.body.mesh('m_' + k, M.lit), k === 'frank' || k === 'broc' || k === 'cake' || k === 'vending' ? 4 : 128),
+        leg: new PC3.Inst(d.leg.mesh('m_' + k + '_leg', M.lit), k === 'frank' || k === 'broc' || k === 'cake' || k === 'vending' ? 8 : 256),
         arm: d.arm ? new PC3.Inst(d.arm.mesh('m_' + k + '_arm', M.lit), 8) : null };
       this.snack[k] = m;
     }

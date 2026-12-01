@@ -355,10 +355,11 @@ window.PC3 = window.PC3 || {};
   var HOUSE_TINT = [[1, 0.86, 0.9], [0.86, 0.95, 1], [1, 0.97, 0.82], [0.88, 1, 0.9], [1, 0.9, 0.8], [1, 0.8, 0.9]];
   var ROOF_TINT = [[0.95, 0.45, 0.6], [0.45, 0.55, 0.85], [0.75, 0.45, 0.35], [0.45, 0.7, 0.5]];
   var CANDY_TINT = [null, [0.7, 0.85, 1.1], [1.1, 1, 0.6], [0.8, 1.1, 0.8]];
+  var LAB_TINT = [null, [0.8, 0.95, 1.05], [1.05, 1, 0.8], [0.85, 1.05, 0.92]];
   PC3.City.prototype.buildProps = function () {
     var M = PC3.gfx.models, S = M.set, k, i;
     var KEYS = ['lamp', 'lampBulb', 'hydrant', 'bin', 'bench', 'planter', 'tree', 'fountain', 'water', 'tower', 'ac', 'scaffold', 'ramp',
-      'pine', 'rock', 'bush', 'hedge', 'slide', 'swings', 'pillar', 'pillarB', 'ruinwall', 'houseBody', 'houseRoof', 'bakeryTop', 'lollipop', 'candycane', 'fence'];
+      'pine', 'rock', 'bush', 'hedge', 'slide', 'swings', 'pillar', 'pillarB', 'ruinwall', 'houseBody', 'houseRoof', 'bakeryTop', 'lollipop', 'candycane', 'fence', 'labBlock', 'labRoof', 'tank', 'crates', 'reactor', 'coil', 'pipes', 'labwall'];
     KEYS.forEach(function (n) { S[n].begin(); });
     // the Construction Yard: scaffold platforms + their ramps (district3d)
     if (PC3.District) for (k in this.live) {
@@ -368,6 +369,33 @@ window.PC3 = window.PC3 || {};
         // ADVENTURE PARK solids drawn as models (v0.99.3)
         if (sf.kind === 'tree') { S[sf.pine ? 'pine' : 'tree'].add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, PC.hash01(sf.x | 0, sf.y | 0, 93) * 6.3, 0, 0, sf.s * 1.25); continue; }
         if (sf.kind === 'rock') { S.rock.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, PC.hash01(sf.x | 0, sf.y | 0, 94) * 6.3, 0, 0, [sf.w / U, 0.9, sf.h / U]); continue; }
+        if (sf.kind === 'hedge' && PC3.District.stage === 'labs') {
+          // SUPER DUDE LABS: a steel perimeter wall, tanks + crates lining the inside
+          S.labwall.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, 0, 0, 0, [sf.w / U, 3.2, sf.h / U]);
+          var DL = PC3.District, sidesL = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+          for (var sl = 0; sl < 4; sl++) {
+            if (DL.section(cxi + sidesL[sl][0], cyi + sidesL[sl][1]) === 'border') continue;
+            for (var tl = 0; tl < 4; tl++) {
+              var alg = 64 + tl * 128, ins = 34;
+              var lx = sidesL[sl][0] === 0 ? sf.x + alg : (sidesL[sl][0] > 0 ? sf.x + sf.w - ins : sf.x + ins);
+              var ly = sidesL[sl][1] === 0 ? sf.y + alg : (sidesL[sl][1] > 0 ? sf.y + sf.h - ins : sf.y + ins);
+              S[tl & 1 ? 'crates' : 'tank'].add(lx / U, 0, -ly / U, PC.hash01(lx | 0, ly | 0, 95) * 6.3, 0, 0, tl & 1 ? 1.4 : 1.15);
+            }
+          }
+          continue;
+        }
+        if (sf.kind === 'lab') {
+          // SUPER DUDE LABS buildings: tinted metal blocks with a hazard band + roof gear
+          var lh = sf.house, LX = (sf.x + sf.w / 2) / U, LZ = -(sf.y + sf.h / 2) / U, lhh = (lh.tall || 1) * FH + 0.6;
+          S.labBlock.add(LX, 0, LZ, 0, 0, 0, [sf.w / U, lhh, sf.h / U], LAB_TINT[lh.tint || 0]);
+          S.labRoof.add(LX, lhh, LZ, 0, 0, 0, [sf.w / U, 1, sf.h / U]);
+          continue;
+        }
+        if (sf.kind === 'machine') {
+          var msc = { tank: 1, crates: 1.4, reactor: 1.35, coil: 1.2 }[sf.what] || 1;
+          S[sf.what].add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, PC.hash01(sf.x | 0, sf.y | 0, 99) * 6.3, 0, 0, msc);
+          continue;
+        }
         if (sf.kind === 'hedge') {
           // v1.0: the park's edge is a FOREST RIDGE - undergrowth + rows of pines
           // along the inside (Megabonk dresses its map edges as tree lines)
@@ -419,6 +447,7 @@ window.PC3 = window.PC3 || {};
           var yaw = Math.atan2(C1 - p.y, C0 - p.x);
           S.lamp.add(X, 0, Z, yaw, 0, 0, 1); S.lampBulb.add(X, 0, Z, yaw, 0, 0, 1);
         } else if (p.k === 'bench') S.bench.add(X, 0, Z, p.rot, 0, 0, 1);
+        else if (p.k === 'pipes') S.pipes.add(X, 0, Z, p.rot || 0, 0, 0, [1, 1, 1]);
         else if (p.k === 'fence') S.fence.add(X, 0, Z, p.rot || 0, 0, 0, [p.len / U, 1.2, 1]);
         else if ((p.k === 'tower' || p.k === 'ac') && p.b._gone) continue;
         else if (p.k === 'tower' || p.k === 'ac') S[p.k].add(X, PC3.bldgFloors(p.b) * FH, Z, spin, 0, 0, 1);
@@ -462,7 +491,9 @@ window.PC3 = window.PC3 || {};
   PC3.City.prototype._bake = function (s, cx, cy) {
     var g = s.tex.getContext();
     g.clearRect(0, 0, C, C);
-    if (PC3.District && PC3.District.stage === 'suburbs') {
+    if (PC3.District && PC3.District.stage === 'labs') {
+      s.props = PC3.District.paintLabs(g, cx, cy);      // v0.99.7 SUPER DUDE LABS
+    } else if (PC3.District && PC3.District.stage === 'suburbs') {
       s.props = PC3.District.paintSuburbs(g, cx, cy);   // v0.99.6 SWEET SUBURBS
     } else if (PC3.District && PC3.District.stage === 'park') {
       s.props = PC3.District.paintPark(g, cx, cy);   // v0.99.3 ADVENTURE PARK: painted in daylight already

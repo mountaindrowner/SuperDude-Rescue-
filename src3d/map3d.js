@@ -21,7 +21,9 @@ window.PC3 = window.PC3 || {};
     // ADVENTURE PARK (v0.99.3)
     gates: '#4f7f42', woods: '#2f5a33', hills: '#5a8a44', pond: '#3f6f52', playground: '#5f7f42',
     // SWEET SUBURBS (v0.99.6)
-    culdesac: '#5a8a48', bakery: '#7a6a62', yards: '#4f8a44', candy: '#7a5a72', lanes: '#5f8048' };
+    culdesac: '#5a8a48', bakery: '#7a6a62', yards: '#4f8a44', candy: '#7a5a72', lanes: '#5f8048',
+    // SUPER DUDE LABS (v0.99.7)
+    control: '#6a7890', reactor: '#5f7a62', yard: '#7a7462', goo: '#5f5a78', warehouse: '#6e6a62' };
 
   PC3.Map = function (run, hud) {
     var D = PC3.District, R = D ? D.R : 2, self = this;
@@ -51,8 +53,8 @@ window.PC3 = window.PC3 || {};
       for (var i = 0; i < sol.length; i++) {
         var b = sol[i];
         // the park's things: trees as dark dots, rocks grey, hedges, play sets sandy
-        if (b.kind === 'tree' || b.kind === 'rock' || b.kind === 'hedge' || b.kind === 'play' || b.kind === 'pillar' || b.kind === 'ruinwall' || b.kind === 'house' || b.kind === 'candy') {
-          g.fillStyle = { tree: '#1c3f20', rock: '#8a877d', hedge: '#122a15', play: '#d9c08a', pillar: '#c9c2b0', ruinwall: '#c9c2b0', house: b.house && b.house.bakery ? '#ff9ecb' : '#e8d8c8', candy: '#ff6fb5' }[b.kind];
+        if (b.kind === 'tree' || b.kind === 'rock' || b.kind === 'hedge' || b.kind === 'play' || b.kind === 'pillar' || b.kind === 'ruinwall' || b.kind === 'house' || b.kind === 'candy' || b.kind === 'lab' || b.kind === 'machine') {
+          g.fillStyle = { tree: '#1c3f20', rock: '#8a877d', hedge: PC3.District.stage === 'labs' ? '#3a4050' : '#122a15', play: '#d9c08a', pillar: '#c9c2b0', ruinwall: '#c9c2b0', house: b.house && b.house.bakery ? '#ff9ecb' : '#e8d8c8', candy: '#ff6fb5', lab: '#dfe6ee', machine: b.what === 'reactor' ? '#a8e04a' : '#b0b6c8' }[b.kind];
           if (b.kind === 'tree') { g.beginPath(); g.arc((b.x + b.w / 2 - this.x0) * k, (b.y + b.h / 2 - this.y0) * k, Math.max(1.5, 22 * k), 0, Math.PI * 2); g.fill(); }
           else g.fillRect((b.x - this.x0) * k, (b.y - this.y0) * k, Math.max(1, b.w * k), Math.max(1, b.h * k));
           continue;
@@ -89,11 +91,10 @@ window.PC3 = window.PC3 || {};
   // the park's dirt paths and ponds, once, after the ground (no tree stands on either)
   M.paintParkPaths = function (g, k) {
     var P = PC3.District.PARK, x0 = this.x0, y0 = this.y0;
-    var roads = PC3.District.stage === 'suburbs';
+    var roads = PC3.District.stage === 'suburbs' || PC3.District.stage === 'labs';
     g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = roads ? '#8a8a94' : '#a07a4a'; g.lineWidth = Math.max(2, (roads ? 62 : 46) * k);
     P.paths.forEach(function (L) { g.beginPath(); g.moveTo((L[0].x - x0) * k, (L[0].y - y0) * k); for (var j = 1; j < L.length; j++) g.lineTo((L[j].x - x0) * k, (L[j].y - y0) * k); g.stroke(); });
-    g.fillStyle = '#3a86c0';
-    P.ponds.forEach(function (pd) { g.beginPath(); g.arc((pd.x - x0) * k, (pd.y - y0) * k, pd.r * k, 0, Math.PI * 2); g.fill(); });
+    P.ponds.forEach(function (pd) { g.fillStyle = pd.goo ? '#9a4fd0' : '#3a86c0'; g.beginPath(); g.arc((pd.x - x0) * k, (pd.y - y0) * k, pd.r * k, 0, Math.PI * 2); g.fill(); });
     g.restore();
   };
   // ---- icons -------------------------------------------------------------

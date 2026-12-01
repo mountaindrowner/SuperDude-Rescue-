@@ -102,6 +102,13 @@ window.PC3 = window.PC3 || {};
         [16, null, 19, 22, 19, 16, 14, -1], [12, null, 16, 12, 9, null, 7, -1],
         [21, null, 19, 17, 16, 14, 12, 14], [17, null, 22, 21, 19, null, 17, 14],
         [16, 17, 19, 21, 22, null, 19, 16], [17, null, 16, -1, 12, 7, 12, null]] },
+    // SUPER DUDE LABS (v0.99.7): a bleepy lab arpeggio in E minor
+    labs: { bpm: 148, lead: 64, roots: [40, 36, 38, 35, 40, 36, 43, 35],
+      melody: [
+        [0, 7, 12, 7, 15, null, 12, 7], [0, 8, 12, 15, 17, null, 15, 12],
+        [2, 9, 14, 9, 17, null, 14, 10], [11, null, 14, 15, 14, 11, 7, -1],
+        [12, null, 15, 19, 22, 19, 15, 12], [20, null, 19, 17, 15, null, 12, 8],
+        [19, 17, 15, 14, 15, null, 19, 22], [23, null, 19, -1, 15, 11, 7, null]] },
     boss: { bpm: 166, lead: 62, roots: [38, 34, 36, 33, 38, 34, 31, 33],
       melody: [
         [12, null, null, 10, 12, 15, 13, 12], [10, null, 8, 10, 13, null, 10, 8],
@@ -114,7 +121,7 @@ window.PC3 = window.PC3 || {};
     mode: null, intensity: 0, rate: 1, step: 0, next: 0, timer: null, speed: 1,
     play: function (set) {
       if (!A()) return;
-      var mode = set === 'boss' ? 'boss' : (set === 'results' || set === 'gameover') ? 'off' : PC3.stageId === 'park' ? 'park' : PC3.stageId === 'suburbs' ? 'suburb' : 'city';
+      var mode = set === 'boss' ? 'boss' : (set === 'results' || set === 'gameover') ? 'off' : PC3.stageId === 'park' ? 'park' : PC3.stageId === 'suburbs' ? 'suburb' : PC3.stageId === 'labs' ? 'labs' : 'city';
       if (mode === 'off') { this.stop(); return; }
       if (this.mode === mode && this.timer) return;
       var was = !!this.timer;

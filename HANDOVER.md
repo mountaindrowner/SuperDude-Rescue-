@@ -12,6 +12,26 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.99.7: SUPER DUDE LABS, the fourth 3D stage.**
+  Mark: "Cool next".
+  * `district3d.js` stage 'labs': CENTRAL CONTROL (centre 3x3, nearly
+    flat), THE REACTOR (north), THE TANK YARD (south, high terraces), THE
+    GOO WORKS (west: purple goo pools), THE WAREHOUSE (east). `buildLabs`:
+    a straight grid of service ROADS (hazard stripes, asphalt, a glowing
+    cyan seam), goo pools, LAB BLOCKS (tinted metal, 1-2 storeys);
+    `labSolids` kinds: lab / machine (tank, crates, reactor, coil) / water /
+    hedge (the border); `paintLabs`: riveted metal floor plates, vents,
+    PIPE BRIDGES over the roads every other block.
+  * Models: labBlock + labRoof, tank, crates, reactor, coil, pipes,
+    labwall (the steel perimeter wall with tanks + crates inside it);
+    snacks ZIPPER, SODA CAN, CHIP BAG, MICROWAVE MENACE, BURGER (2D
+    ENEMY_DEFS numbers); boss THE VENDING BEHEMOTH (KING BEHEMOTH),
+    miniboss BURGER CRUSHER, "CHIP BAG HELPERS!"; role variants COLA
+    COPTER (flyer), NUGGET BOX (splitter into nuggets); squirts + meatballs.
+  * Music: a LABS theme (E minor arpeggio, 148 bpm). Map: lab colours, grey
+    roads, purple goo. Stage select: SUPER DUDE LABS open.
+  * Next: THE UNDERGROUND (d5: blob, drip, moldy, eggy, heap; Gloop King).
+
 - **2026-12-01 - v0.99.6: SWEET SUBURBS, the third 3D stage.**
   Mark: "Keep building".
   * `district3d.js` stage 'suburbs': THE CUL-DE-SAC (centre), THE BAKERY

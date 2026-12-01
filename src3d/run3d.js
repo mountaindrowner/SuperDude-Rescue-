@@ -16,6 +16,8 @@ window.PC3 = window.PC3 || {};
                toast: { h: 1.45, r: 16 }, pretzel: { h: 2.0, r: 24 },
                // ADVENTURE PARK (v0.99.3)
                apple: { h: 1.2, r: 13 }, peeler: { h: 1.3, r: 12 }, banana: { h: 1.6, r: 16 }, tomato: { h: 1.4, r: 17 }, melon: { h: 1.9, r: 24 },
+               // SUPER DUDE LABS (v0.99.7)
+               zipper: { h: 1.0, r: 11 }, sodacan: { h: 1.35, r: 14 }, chipbag: { h: 1.4, r: 16 }, menace: { h: 1.4, r: 20 }, burger: { h: 1.75, r: 24 },
                // SWEET SUBURBS (v0.99.6)
                chipbit: { h: 0.85, r: 10 }, donut: { h: 1.2, r: 13 }, cupcake: { h: 1.35, r: 16 }, frosting: { h: 1.2, r: 20 }, golemite: { h: 2.0, r: 24 } };
   // v0.82.2 (Mark: "a little bit smaller... size appropriate for a door"):
@@ -44,6 +46,9 @@ window.PC3 = window.PC3 || {};
     jellylet: { hp: 9,  spd: 115, dmg: 4,  xp: 1, kb: 1,   h: 0.65, r: 9 },
     gumball:  { hp: 30, spd: 310, dmg: 10, xp: 1, kb: 0,   h: 0.84, r: 15, beh: 'roll' },
     coconut:  { hp: 30, spd: 300, dmg: 10, xp: 1, kb: 0,   h: 0.84, r: 15, beh: 'roll' },
+    cola:     { hp: 14, spd: 100, dmg: 7,  xp: 1, kb: 1,   h: 1.1,  r: 13, beh: 'fly' },
+    nuggetbox:{ hp: 48, spd: 58,  dmg: 9,  xp: 2, kb: 0.6, h: 1.2,  r: 18, split: 'nugget' },
+    nugget:   { hp: 10, spd: 115, dmg: 4,  xp: 1, kb: 1,   h: 0.6,  r: 9 },
   };
   var FIZZ_FUSE = 1.0, FIZZ_R = 120, FIZZ_DMG = 12, SAUCE_DMG = 10;
   var RISE_T = 0.45;    // v0.85.0: snacks rise out of the ground (Megabonk)
@@ -61,6 +66,9 @@ window.PC3 = window.PC3 || {};
     suburbs: { roster: ['chipbit', 'donut', 'cupcake', 'frosting', 'golemite'], boss: { key: 'cake', name: 'LAYER CAKE COLOSSUS', short: 'CAKE', hp: 4200, spd: 94, contact: 22, sc: 2.9, h: 1.6 },
       crusher: 'COOKIE CRUSHER', helpers: 'CUPCAKE HELPERS!', name: 'SWEET SUBURBS',
       ex: { dasher: 'gummy', flyer: 'bubble', shooter: 'shaker', splitter: 'jelly', roller: 'gumball' } },
+    labs: { roster: ['zipper', 'sodacan', 'chipbag', 'menace', 'burger'], boss: { key: 'vending', name: 'VENDING BEHEMOTH', short: 'BEHEMOTH', hp: 5000, spd: 88, contact: 24, sc: 2.7, h: 1.75 },
+      crusher: 'BURGER CRUSHER', helpers: 'CHIP BAG HELPERS!', name: 'SUPER DUDE LABS',
+      ex: { dasher: 'gummy', flyer: 'cola', shooter: 'squirt', splitter: 'nuggetbox', roller: 'meatball' } },
   };
   PC3.STAGE_DEF = STAGE_DEF;
   var FRANK_SC = 3.3;    // the low-poly Frank is built hotdog-sized; he stands ~4.4 units
@@ -454,12 +462,12 @@ window.PC3 = window.PC3 || {};
     // v0.99.5: a NEW ROLE joins about every minute of the stage clock (wiki:
     // "a new enemy type joins the pool every 60 seconds")
     var odds = [
-      [60,  X.dasher,   sec === 'playground' || sec === 'downtown' || sec === 'culdesac' ? 0.09 : 0.05],
+      [60,  X.dasher,   sec === 'playground' || sec === 'downtown' || sec === 'culdesac' || sec === 'yard' ? 0.09 : 0.05],
       [120, 'fizz',     fz],
-      [150, X.flyer,    sec === 'woods' || sec === 'park' || sec === 'candy' ? 0.12 : 0.06],
-      [200, X.shooter,  sec === 'hills' || sec === 'plaza' || sec === 'lanes' ? 0.08 : 0.04],
+      [150, X.flyer,    sec === 'woods' || sec === 'park' || sec === 'candy' || sec === 'reactor' ? 0.12 : 0.06],
+      [200, X.shooter,  sec === 'hills' || sec === 'plaza' || sec === 'lanes' || sec === 'control' ? 0.08 : 0.04],
       [240, 'slinger',  sl],
-      [270, X.splitter, sec === 'pond' || sec === 'oldtown' || sec === 'bakery' ? 0.09 : 0.05],
+      [270, X.splitter, sec === 'pond' || sec === 'oldtown' || sec === 'bakery' || sec === 'goo' ? 0.09 : 0.05],
     ], acc = 0;
     for (var oi = 0; oi < odds.length; oi++) {
       if (!odds[oi][1] || te < odds[oi][0]) continue;
@@ -468,7 +476,7 @@ window.PC3 = window.PC3 || {};
     }
     var w = row.w;
     if (sec === 'park') w = [w[0] + 2, w[1] + 2, w[2], w[3], w[4]];                 // light, fast crowds
-    else if (sec === 'construction') w = [w[0], w[1], w[2] + 2, w[3] + 2, w[4] + 1]; // sturdy ones
+    else if (sec === 'construction' || sec === 'warehouse') w = [w[0], w[1], w[2] + 2, w[3] + 2, w[4] + 1]; // sturdy ones
     return this.makeDef(this.pickTier(w), false);
   };
   PC3.Run.prototype.validSpot = function (x, y, r) {

@@ -63,8 +63,9 @@
   DANNY LOOK; `assets/models/danny.glb`, rig script `tools/art/rig3d/rig.py`).
   DAYTIME since v0.91.0 (Mark): the 3D city grades the night painter's
   colours to daylight (`PC3.dayGrade`); `?night=1` shows the old look.
-- STAGES (v0.99.6): MAIN STREET, ADVENTURE PARK and SWEET SUBURBS (`PC3.District.install(stage)`,
-  `PC3.STAGE_DEF` in run3d.js; the park + suburbs are built for 3D in district3d.js).
+- STAGES (v0.99.7): MAIN STREET, ADVENTURE PARK, SWEET SUBURBS and SUPER DUDE LABS
+  (`PC3.District.install(stage)`, `PC3.STAGE_DEF` in run3d.js; park, suburbs and labs are
+  built for 3D in district3d.js).
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage
   clock) and weapons EVOLVE from chests like Snack Attack (v0.84.2).
 - Test with WebGL ON (`--use-angle=swiftshader`); `?dev=1` gives

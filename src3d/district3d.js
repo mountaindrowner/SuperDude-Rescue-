@@ -37,8 +37,23 @@ window.PC3 = window.PC3 || {};
     candy:    { name: 'CANDY LANE',          col: '#ff6fb5' },
     lanes:    { name: 'MAPLE LANES',         col: '#ff9d3b' },
   };
+  // SUPER DUDE LABS (v0.99.7)
+  var LAB_SECTIONS = {
+    control:   { name: 'CENTRAL CONTROL', col: '#35d0ff' },
+    reactor:   { name: 'THE REACTOR',     col: '#a8e04a' },
+    yard:      { name: 'THE TANK YARD',   col: '#f2c33c' },
+    goo:       { name: 'THE GOO WORKS',   col: '#b45ce8' },
+    warehouse: { name: 'THE WAREHOUSE',   col: '#ff9d3b' },
+  };
   D.section = function (cx, cy) {
     if (Math.abs(cx) > R || Math.abs(cy) > R) return 'border';
+    if (D.stage === 'labs') {
+      if (Math.abs(cx) <= 1 && Math.abs(cy) <= 1) return 'control';
+      if (cy <= -2) return 'reactor';
+      if (cy >= 2) return 'yard';
+      if (cx <= -2) return 'goo';
+      return 'warehouse';
+    }
     if (D.stage === 'suburbs') {
       if (Math.abs(cx) <= 1 && Math.abs(cy) <= 1) return 'culdesac';
       if (cy <= -2) return 'bakery';
@@ -67,6 +82,7 @@ window.PC3 = window.PC3 || {};
     if (cache[k]) return cache[k];
     if (D.stage === 'park') return (cache[k] = parkSolids(cx, cy));
     if (D.stage === 'suburbs') return (cache[k] = suburbSolids(cx, cy));
+    if (D.stage === 'labs') return (cache[k] = labSolids(cx, cy));
     var sec = D.section(cx, cy), out = [];
     if (sec === 'border') {
       // the city edge: a solid block, too tall to jump
@@ -141,10 +157,12 @@ window.PC3 = window.PC3 || {};
   function terrainWeight(sec) {
     if (D.stage === 'park') return sec === 'gates' ? 0.25 : 1;          // the whole park rolls, the gates stay gentle
     if (D.stage === 'suburbs') return sec === 'culdesac' ? 0.3 : sec === 'lanes' ? 0.6 : 1;
+    if (D.stage === 'labs') return sec === 'control' ? 0.3 : 1;
     return sec === 'park' || sec === 'plaza' || sec === 'border' ? 1 : 0;
   }
   var PARK_LEVELS = { hills: 3, woods: 2, playground: 1, pond: 1, gates: 1, border: 2 };
   var SUB_LEVELS = { yards: 2, candy: 2, bakery: 1, lanes: 1, culdesac: 1, border: 2 };
+  var LAB_LEVELS = { yard: 2, reactor: 2, goo: 1, warehouse: 1, control: 1, border: 2 };
   // v1.0: BLOCKY TERRACES (Mark: "study maps from Megabonk and have similar
   // styles"; his Megabonk map shot shows grid-aligned plateaus with sheer
   // cliffs and ramps). The land is a grid of 128 px CELLS, each at a whole
@@ -160,7 +178,7 @@ window.PC3 = window.PC3 || {};
     function cx0(ci) { return gx0 + ci * CELLPX + CELLPX / 2; }
     for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
       var x = cx0(i), y = cx0(j), sec = D.sectionAt(x, y), w = terrainWeight(sec);
-      var L = (D.stage === 'park' ? PARK_LEVELS : D.stage === 'suburbs' ? SUB_LEVELS : G.levels)[sec] || 0;
+      var L = (D.stage === 'park' ? PARK_LEVELS : D.stage === 'suburbs' ? SUB_LEVELS : D.stage === 'labs' ? LAB_LEVELS : G.levels)[sec] || 0;
       if (D.stage !== 'street' && sec === 'border') { LV[j * N + i] = 3; continue; }      // the tree ridge round the park / suburbs
       if (!w || !L) continue;
       var nz = vnoise(f1, x / 900, y / 900) * 0.72 + vnoise(f2, x / 330, y / 330) * 0.28;
@@ -180,7 +198,7 @@ window.PC3 = window.PC3 || {};
     for (k = 0; k < D.PORTALS.length; k++) lockAt(D.PORTALS[k].cx * C + 256, D.PORTALS[k].cy * C + 256, 110);
     lockAt(D.ARENA.x, D.ARENA.y, 440); lockAt(256, 330, 180);
     if (D.stage !== 'street') PARK.ponds.forEach(function (pd) { lockAt(pd.x, pd.y, pd.r + 30); });
-    if (D.stage === 'suburbs') PARK.houses.forEach(function (hs) { lockAt(hs.x + hs.w / 2, hs.y + hs.h / 2, Math.max(hs.w, hs.h) * 0.5); });
+    if (D.stage === 'suburbs' || D.stage === 'labs') PARK.houses.forEach(function (hs) { lockAt(hs.x + hs.w / 2, hs.y + hs.h / 2, Math.max(hs.w, hs.h) * 0.5); });
     // neighbours never more than one level apart (the unlocked side gives way)
     for (var pass = 0; pass < 8; pass++) {
       var changed = false;
@@ -552,13 +570,140 @@ window.PC3 = window.PC3 || {};
     return props;
   };
 
+  // ---- SUPER DUDE LABS: order at machine scale (v0.99.7) ---------------------
+  // Straight SERVICE ROADS on a grid (hazard-striped edges, a glowing seam),
+  // metal floor tiles, WAREHOUSE BLOCKS beside the roads (in PARK.houses, as
+  // kind 'lab'), TANKS + CRATE STACKS in the tank yard, REACTOR CORES and
+  // TESLA COILS up north, purple GOO POOLS in the goo works, overhead PIPE
+  // BRIDGES over the roads, a STEEL WALL round the edge.
+  function buildLabs() {
+    var i, k;
+    PARK.paths = []; PARK.ponds = []; PARK.houses = [];
+    [-1280, 256, 1792].forEach(function (v) {
+      PARK.paths.push([{ x: -2040, y: v }, { x: 2550, y: v }]);
+      PARK.paths.push([{ x: v, y: -2040 }, { x: v, y: 2550 }]);
+    });
+    var tries = 0;
+    while (PARK.ponds.length < 7 && tries++ < 300) {
+      var x = -2000 + Math.random() * 4400, y = -2000 + Math.random() * 4400, sec = D.sectionAt(x, y);
+      if (sec !== 'goo' && Math.random() > 0.06) continue;
+      var r = 60 + Math.random() * 50;
+      if (!farFromSpecial(x, y, r) || D.distToPath(x, y) < r + 70) continue;
+      if (PARK.ponds.some(function (o) { var dx = o.x - x, dy = o.y - y; return dx * dx + dy * dy < (o.r + r + 90) * (o.r + r + 90); })) continue;
+      PARK.ponds.push({ x: x, y: y, r: r, goo: true });
+    }
+    var want = { warehouse: 3, control: 2, reactor: 1, yard: 1, goo: 1 };
+    for (var cy = -R; cy <= R; cy++) for (var cx = -R; cx <= R; cx++) {
+      var sc = D.section(cx, cy), n = want[sc] || 0, placed = 0;
+      for (i = 0; i < 40 && placed < n; i++) {
+        var hx = cx * C + 70 + Math.random() * (C - 140), hy = cy * C + 70 + Math.random() * (C - 140);
+        var hw = sc === 'warehouse' ? 150 + Math.random() * 60 : 100 + Math.random() * 50, hh = sc === 'warehouse' ? 110 + Math.random() * 40 : 90 + Math.random() * 30;
+        var box = { x: hx - hw / 2, y: hy - hh / 2, w: hw, h: hh };
+        if (!farFromSpecial(hx, hy, Math.max(hw, hh) * 0.6)) continue;
+        var clear = true;
+        for (k = 0; k < 9 && clear; k++) { var sx = box.x + (k % 3) / 2 * box.w, sy = box.y + Math.floor(k / 3) / 2 * box.h; if (D.distToPath(sx, sy) < 56) clear = false; }
+        if (!clear) continue;
+        if (PARK.houses.some(function (o) { return box.x < o.x + o.w + 50 && box.x + box.w + 50 > o.x && box.y < o.y + o.h + 50 && box.y + box.h + 50 > o.y; })) continue;
+        if (PARK.ponds.some(function (o) { var dx = o.x - hx, dy = o.y - hy; return dx * dx + dy * dy < (o.r + 130) * (o.r + 130); })) continue;
+        box.lab = true; box.tint = Math.floor(Math.random() * 4); box.tall = sc === 'warehouse' ? 2 : 1 + (Math.random() < 0.4 ? 1 : 0);
+        PARK.houses.push(box); placed++;
+      }
+    }
+  }
+  function labSolids(cx, cy) {
+    var sec = D.section(cx, cy), out = [], i;
+    if (sec === 'border') { out.push({ x: cx * C, y: cy * C, w: C, h: C, _fl: 3, kind: 'hedge', border: true }); return out; }
+    PARK.houses.forEach(function (hs) {
+      if (Math.floor((hs.x + hs.w / 2) / C) !== cx || Math.floor((hs.y + hs.h / 2) / C) !== cy) return;
+      out.push({ x: hs.x, y: hs.y, w: hs.w, h: hs.h, _fl: hs.tall, kind: 'lab', house: hs });
+    });
+    PARK.ponds.forEach(function (pd) {
+      if (Math.floor(pd.x / C) !== cx || Math.floor(pd.y / C) !== cy) return;
+      var hs = pd.r * 0.78;
+      out.push({ x: pd.x - hs, y: pd.y - hs, w: hs * 2, h: hs * 2, _fl: 0, kind: 'water', pond: pd });
+    });
+    function free(x, y, r) {
+      if (x < cx * C + 10 || y < cy * C + 10 || x > cx * C + C - 10 || y > cy * C + C - 10) return false;
+      if (!farFromSpecial(x, y, r) || D.distToPath(x, y) < 44 + r) return false;
+      for (var j = 0; j < out.length; j++) { var o = out[j]; if (x > o.x - r - 18 && x < o.x + o.w + r + 18 && y > o.y - r - 18 && y < o.y + o.h + r + 18) return false; }
+      for (var q = 0; q < PARK.ponds.length; q++) { var pd = PARK.ponds[q], dx = pd.x - x, dy = pd.y - y; if (dx * dx + dy * dy < (pd.r + r + 20) * (pd.r + r + 20)) return false; }
+      return true;
+    }
+    var mach = { yard: [['tank', 4], ['crates', 2]], reactor: [['reactor', 1], ['coil', 2]], goo: [['tank', 1], ['crates', 1]], warehouse: [['crates', 3]], control: [['coil', 1], ['crates', 1]] }[sec] || [];
+    mach.forEach(function (m, mi) {
+      var placed = 0;
+      for (i = 0; i < m[1] * 4 && placed < m[1]; i++) {
+        var x = cx * C + h01(cx, cy, 300 + mi * 50 + i) * C, y = cy * C + h01(cx, cy, 400 + mi * 50 + i) * C, r = m[0] === 'reactor' ? 46 : m[0] === 'tank' ? 30 : 20;
+        if (!free(x, y, r)) continue;
+        out.push({ x: x - r, y: y - r, w: r * 2, h: r * 2, _fl: m[0] === 'crates' ? 1 : m[0] === 'reactor' ? 3 : 2, kind: 'machine', what: m[0] });
+        placed++;
+      }
+    });
+    return out;
+  }
+  D.paintLabs = function (g, cx, cy) {
+    var wx = cx * C, wy = cy * C, sec = D.section(cx, cy), props = [], i, k;
+    var base = { control: '#9aa6b4', reactor: '#8e9aa8', yard: '#a39c8a', goo: '#8a8aa0', warehouse: '#a0a4ac', border: '#6d7280' }[sec] || '#9aa6b4';
+    g.fillStyle = base; g.fillRect(0, 0, C, C);
+    // metal floor tiles: 64 px plates with seams + rivets, every few a darker plate
+    for (var ty = 0; ty < C; ty += 64) for (var tx = 0; tx < C; tx += 64) {
+      var hv = h01(Math.floor((wx + tx) / 64), Math.floor((wy + ty) / 64), 11);
+      g.fillStyle = hv < 0.15 ? 'rgba(0,0,0,0.1)' : hv > 0.9 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0)';
+      g.fillRect(tx, ty, 64, 64);
+      g.fillStyle = 'rgba(40,46,60,0.45)'; g.fillRect(tx, ty, 64, 2); g.fillRect(tx, ty, 2, 64);
+      g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(tx + 6, ty + 6, 2, 2); g.fillRect(tx + 56, ty + 6, 2, 2); g.fillRect(tx + 6, ty + 56, 2, 2); g.fillRect(tx + 56, ty + 56, 2, 2);
+    }
+    g.save(); g.translate(-wx, -wy); g.lineCap = 'butt';
+    // service roads: hazard stripes, asphalt, a glowing cyan seam
+    PARK.paths.forEach(function (L) {
+      var a = L[0], b = L[1], horiz = a.y === b.y;
+      g.fillStyle = '#191627';
+      if (horiz) g.fillRect(a.x, a.y - 44, b.x - a.x, 88); else g.fillRect(a.x - 44, a.y, 88, b.y - a.y);
+      for (var st = horiz ? a.x : a.y; st < (horiz ? b.x : b.y); st += 32) {
+        g.fillStyle = (Math.floor(st / 32) & 1) ? '#f2c33c' : '#191627';
+        if (horiz) { g.fillRect(st, a.y - 44, 32, 8); g.fillRect(st, a.y + 36, 32, 8); } else { g.fillRect(a.x - 44, st, 8, 32); g.fillRect(a.x + 36, st, 8, 32); }
+      }
+      g.fillStyle = '#4a4e5c';
+      if (horiz) g.fillRect(a.x, a.y - 36, b.x - a.x, 72); else g.fillRect(a.x - 36, a.y, 72, b.y - a.y);
+      g.fillStyle = '#35d0ff';
+      if (horiz) g.fillRect(a.x, a.y - 2, b.x - a.x, 4); else g.fillRect(a.x - 2, a.y, 4, b.y - a.y);
+      g.fillStyle = 'rgba(53,208,255,0.25)';
+      if (horiz) g.fillRect(a.x, a.y - 6, b.x - a.x, 12); else g.fillRect(a.x - 6, a.y, 12, b.y - a.y);
+    });
+    // goo pools: a dark rim, bubbling purple goo, a glow
+    PARK.ponds.forEach(function (pd) {
+      if (pd.x + pd.r + 30 < wx || pd.x - pd.r - 30 > wx + C || pd.y + pd.r + 30 < wy || pd.y - pd.r - 30 > wy + C) return;
+      g.fillStyle = '#3a3550'; g.beginPath(); g.arc(pd.x, pd.y, pd.r + 10, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#8a3ac0'; g.beginPath(); g.arc(pd.x, pd.y, pd.r, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#b45ce8'; g.beginPath(); g.arc(pd.x - 8, pd.y - 6, pd.r * 0.65, 0, Math.PI * 2); g.fill();
+      for (var bb = 0; bb < 6; bb++) { g.fillStyle = 'rgba(230,190,255,0.7)'; g.beginPath(); g.arc(pd.x + Math.cos(bb * 1.3) * pd.r * 0.5, pd.y + Math.sin(bb * 1.7) * pd.r * 0.5, 4 + (bb % 3) * 2, 0, Math.PI * 2); g.fill(); }
+    });
+    g.restore();
+    // vents + junk spills (the mutated mess, heaviest near central control)
+    for (i = 0; i < 3; i++) {
+      var vx = h01(cx, cy, 3000 + i) * C, vy = h01(cx, cy, 3100 + i) * C;
+      if (D.distToPath(wx + vx, wy + vy) < 60) continue;
+      g.fillStyle = '#3a3550'; g.fillRect(vx - 14, vy - 10, 28, 20);
+      g.fillStyle = '#6d6a8e'; for (k = 0; k < 4; k++) g.fillRect(vx - 12, vy - 8 + k * 5, 24, 2);
+    }
+    // props: overhead PIPE BRIDGES where a road crosses this chunk's middle line
+    PARK.paths.forEach(function (L) {
+      var a = L[0], horiz = a.y === L[1].y;
+      if ((cx + cy) & 1) return;                                  // every other block
+      if (horiz && a.y >= wy && a.y < wy + C) props.push({ k: 'pipes', x: wx + 256, y: a.y, rot: Math.PI / 2 });
+      else if (!horiz && a.x >= wx && a.x < wx + C) props.push({ k: 'pipes', x: a.x, y: wy + 256, rot: 0 });
+    });
+    return props;
+  };
+
   D.install = function (stage) {
     D.stage = stage || D.stage || 'street';
-    D.SECTIONS = D.stage === 'park' ? PARK_SECTIONS : D.stage === 'suburbs' ? SUB_SECTIONS : STREET_SECTIONS;
+    D.SECTIONS = D.stage === 'park' ? PARK_SECTIONS : D.stage === 'suburbs' ? SUB_SECTIONS : D.stage === 'labs' ? LAB_SECTIONS : STREET_SECTIONS;
     D.seed = Math.floor(Math.random() * 1000);
     cache = {};
     if (D.stage === 'park') buildPark();
     if (D.stage === 'suburbs') buildSuburbs();
+    if (D.stage === 'labs') buildLabs();
     PC.chunkSolids = D.solids;
     D.buildTerrain(Math.random() * 1000);
     // render units in, units out (X = x / 32, Z = -y / 32)
