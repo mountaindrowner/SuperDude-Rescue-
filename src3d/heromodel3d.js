@@ -21,7 +21,14 @@ window.PC3 = window.PC3 || {};
     var self = this;
     this.ready = false; this.scene = scene;
     if (!BABYLON.SceneLoader || !BABYLON.SceneLoader.ImportMeshAsync) return;
-    BABYLON.SceneLoader.ImportMeshAsync(null, 'assets/models/', 'danny.glb?v=' + (window.PC_BUILD || 'dev'), scene).then(function (res) {
+    // danny.glb; some web hosts will not serve .glb, so a renamed copy
+    // (danny.glb.wasm, the same bytes) is tried second. Loaded as glTF either way.
+    var files = ['danny.glb', 'danny.glb.wasm'];
+    function load(i) {
+      return BABYLON.SceneLoader.ImportMeshAsync(null, 'assets/models/', files[i] + '?v=' + (window.PC_BUILD || 'dev'), scene, null, '.glb')
+        .catch(function (e) { if (i + 1 < files.length) return load(i + 1); throw e; });
+    }
+    load(0).then(function (res) {
       var root = self.root = res.meshes[0];
       // the hero's PBR texture onto a plain lit material (like the low-poly
       // world: bright, no shiny metal; no environment map needed)
