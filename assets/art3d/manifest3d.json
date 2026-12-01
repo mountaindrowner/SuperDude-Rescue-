@@ -1,9 +1,44 @@
 {
+ "carlos": {
+  "ch": 50,
+  "cols": 6,
+  "cw": 38,
+  "file": "assets/art3d/carlos.png",
+  "rows": 8
+ },
  "danny": {
   "ch": 51,
   "cols": 6,
   "cw": 42,
   "file": "assets/art3d/danny.png",
+  "rows": 8
+ },
+ "josh": {
+  "ch": 49,
+  "cols": 6,
+  "cw": 28,
+  "file": "assets/art3d/josh.png",
+  "rows": 8
+ },
+ "kevin": {
+  "ch": 50,
+  "cols": 6,
+  "cw": 32,
+  "file": "assets/art3d/kevin.png",
+  "rows": 8
+ },
+ "nayah": {
+  "ch": 50,
+  "cols": 6,
+  "cw": 34,
+  "file": "assets/art3d/nayah.png",
+  "rows": 8
+ },
+ "victoria": {
+  "ch": 50,
+  "cols": 6,
+  "cw": 30,
+  "file": "assets/art3d/victoria.png",
   "rows": 8
  }
 }

@@ -92,9 +92,15 @@ window.PC3 = window.PC3 || {};
   };
 
   // ---- Danny's billboard ------------------------------------------------
-  PC3.Gfx.prototype.heroBill = function (hU) {
-    var A = PC.ART3D.danny;
-    var sp = new BABYLON.Sprite('danny', this.heroMgr);
+  PC3.Gfx.prototype.heroBill = function (hU, id) {
+    // v0.93.0: any hero of the crew (their own 8-direction atlas + manager)
+    var A = PC.ART3D[id || 'danny'] || PC.ART3D.danny, mgr = this.heroMgr;
+    if (id && id !== 'danny' && PC.ART3D[id]) {
+      mgr = this.heroMgrs = this.heroMgrs || {};
+      mgr = mgr[id] || (mgr[id] = new BABYLON.SpriteManager('sm_' + id, v(A.file), 2, { width: A.cw, height: A.ch }, this.scene, 0.01, NEAREST));
+      mgr.isPickable = false;
+    }
+    var sp = new BABYLON.Sprite(id || 'danny', mgr);
     sp.isPickable = false;
     var b = { sp: sp, cols: A.cols, h: hU, w: hU * A.cw / A.ch, t: 0, row: 0 };
     sp.width = b.w; sp.height = b.h;

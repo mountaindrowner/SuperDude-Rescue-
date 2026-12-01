@@ -342,6 +342,25 @@ window.PC3 = window.PC3 || {};
       for (var sd = -1; sd <= 1; sd += 2) S.box(0.3, 0.5, 0.4, '#3a3550', [sd * 1.25, 0.25, 0]);
     },
     arenaPost: function (S) { S.cyl(0.3, 0.4, 1.6, 6, '#3a3550', [0, 0.8, 0]); S.gem(0.22, '#ff6b6b', [0, 1.8, 0], [1, 1.5, 1]); },
+    // HERO KIT models (v0.93.0)
+    turret: function (S) {                       // Victoria's pocket sentry
+      for (var k = 0; k < 3; k++) { var a = k / 3 * Math.PI * 2; S.box(0.06, 0.5, 0.06, '#5a5678', [Math.cos(a) * 0.2, 0.22, Math.sin(a) * 0.2], [Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35]); }
+      S.cyl(0.42, 0.46, 0.22, 8, '#cfd4e8', [0, 0.52, 0]); S.box(0.12, 0.12, 0.46, '#35d0ff', [0, 0.56, 0.26]);
+      S.gem(0.08, '#35d0ff', [0, 0.72, 0]);
+    },
+    rope: function (S) { S.box(0.16, 0.1, 0.34, '#c9a05a', [0, 0, 0]); S.box(0.17, 0.04, 0.06, '#8a6a3a', [0, 0, 0.1]); },
+    thorns: function (S) {                       // Nayah's thorn patch (unit radius)
+      S.cyl(2, 2, 0.04, 10, '#3f7a3a', [0, 0.02, 0]);
+      for (var k = 0; k < 9; k++) { var a = k / 9 * Math.PI * 2, r = 0.35 + (k % 3) * 0.2; S.cyl(0, 0.14, 0.4, 4, '#2f5e2c', [Math.cos(a) * r, 0.2, Math.sin(a) * r], [Math.cos(a) * 0.4, 0, Math.sin(a) * 0.4]); }
+      for (var f = 0; f < 4; f++) { var b = f / 4 * Math.PI * 2 + 0.4; S.ball(0.08, f % 2 ? '#ff9ecb' : '#f2e66a', [Math.cos(b) * 0.55, 0.1, Math.sin(b) * 0.55]); }
+    },
+    seed: function (S) { S.ball(0.14, '#8a5a2a', [0, 0, 0], [1, 1.3, 1]); S.box(0.04, 0.12, 0.04, '#a8e04a', [0, 0.17, 0]); },
+    beamcore: function (S) { S.box(1, 1, 1, '#fff6c8', [0, 0, 0.5]); },
+    jet: function (S) {                          // Kevin's rescue jet (flies over the strike lane)
+      S.box(0.5, 0.4, 2.2, '#cfd4e8', [0, 0, 0]); S.box(2.6, 0.1, 0.7, '#8b879f', [0, 0, -0.1]);
+      S.box(1, 0.08, 0.4, '#8b879f', [0, 0.05, -0.95]); S.box(0.08, 0.5, 0.4, '#d93a3a', [0, 0.3, -0.95]);
+      S.box(0.36, 0.2, 0.5, '#35d0ff', [0, 0.22, 0.55]);
+    },
     pot: function (S) {
       // a breakable clay POT (v0.89.0): smash it for coins
       S.cyl(0.36, 0.24, 0.3, 8, '#c96b3a', [0, 0.15, 0]); S.cyl(0.2, 0.36, 0.24, 8, '#b45a2e', [0, 0.42, 0]);
@@ -349,7 +368,7 @@ window.PC3 = window.PC3 || {};
     },
     ac: function (S) { S.box(0.55, 0.36, 0.42, '#6d6a8e', [0, 0.18, 0]); S.cyl(0.3, 0.3, 0.04, 8, '#191627', [0, 0.37, 0]); S.box(0.57, 0.05, 0.44, '#8b879f', [0, 0.36, 0]); },
   };
-  var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1 };
+  var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1, beamcore: 1 };
   var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1, shrineC: 1, shrineX: 1, portal: 1, arenaPost: 1 };
   var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pot: 1 };
 

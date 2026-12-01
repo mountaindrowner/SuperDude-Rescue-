@@ -53,8 +53,8 @@
 - `play3d.html` + `src3d/` (Babylon.js in `vendor/babylon.js`). It reuses the
   2D street painter, collision, ENEMY_DEFS and every Snack Attack knob in
   `src/snack/tuning.js`; gold goes to the Snack Attack wallet.
-- Look (v0.84.1, Mark's call): DANNY is pixel art (his 8-direction sprite,
-  `assets/art3d/danny.png`); the snacks, Big Frank, pickups, shots and street
+- Look (v0.84.1, Mark's call): the HEROES are pixel art (8-direction sprites,
+  `assets/art3d/<hero>.png`; all six playable since v0.93.0); the snacks, Big Frank, pickups, shots and street
   props are low-poly models built in code (`src3d/models3d.js`, thin
   instances; props via the 2D painter's `PC.paintRecord`). The city is
   painted pixel textures on block shapes; buildings fade when they hide Danny.

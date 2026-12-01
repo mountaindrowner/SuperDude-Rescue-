@@ -54,7 +54,31 @@ window.PC3 = window.PC3 || {};
       base: { cd: 3.2, dmg: 16, burstR: 38, shells: 1, puddleLife: 2.5, puddleDmg: 3 },
       lv: [function (w) { w.dmg = 24; }, function (w) { w.burstR = 48; w.puddleLife = 3.2; }, function (w) { w.shells = 2; }, function (w) { w.dmg = 34; w.puddleDmg = 6; }],
       lvDesc: ['Damage up!', 'Bigger splats!', 'Twin shells!', 'Extra sticky!'] },
+    // ---- THE CREW'S SIGNATURE WEAPONS (v0.93.0; numbers = systems/kits.js) ----
+    sentry: { title: 'POCKET SENTRY', icon: 'icon_weapon_sentry', desc: "Vic's pellet turrets", hero: 'victoria',
+      base: { cd: 7, maxTurrets: 2, fireCd: 0.55, dmg: 8, range: 200, life: 14 },
+      lv: [function (w) { w.fireCd = 0.38; }, function (w) { w.dmg = 12; }, function (w) { w.maxTurrets = 3; }, function (w) { w.range = 260; w.dmg = 16; }],
+      lvDesc: ['Faster firing!', 'Damage up!', 'Third turret!', 'Range + damage up!'] },
+    lasso: { title: 'ROPE CYCLONE', icon: 'icon_weapon_lasso', desc: "Josh's spinning rope ring", hero: 'josh',
+      base: { rMin: 36, rMax: 64, dmg: 10, tickCd: 0.5 },
+      lv: [function (w) { w.dmg = 12; }, function (w) { w.rMin = 44; w.rMax = 78; }, function (w) { w.tickCd = 0.35; }, function (w) { w.dmg = 18; }],
+      lvDesc: ['Damage up!', 'Wider swing!', 'Faster whipping!', 'Rope of legend!'] },
+    strike: { title: 'RESCUE STRIKE', icon: 'icon_weapon_strike', desc: "Kevin's marked air strafe", hero: 'kevin',
+      base: { cd: 6, dmg: 20, count: 4, radius: 34 },
+      lv: [function (w) { w.dmg = 28; }, function (w) { w.count = 6; }, function (w) { w.cd = 4.5; }, function (w) { w.dmg = 40; w.radius = 42; }],
+      lvDesc: ['Bigger booms!', 'Longer strafe!', 'Faster support!', 'Full barrage!'] },
+    beam: { title: 'COMET BEAM', icon: 'icon_weapon_beam', desc: "Carlos' far-piercing comet", hero: 'carlos',
+      base: { cd: 10, dmg: 50, width: 26, beams: 1, range: 430 },
+      lv: [function (w) { w.dmg = 70; }, function (w) { w.width = 34; w.cd = 8.5; }, function (w) { w.beams = 2; }, function (w) { w.dmg = 95; w.cd = 7.5; w.width = 40; }],
+      lvDesc: ['Heavier beam!', 'Wider + faster!', 'Twin beams!', 'Cosmic lance!'] },
+    seeds: { title: 'THORN SEEDS', icon: 'icon_weapon_seeds', desc: "Nayah's blooming thorn patches", hero: 'nayah',
+      base: { cd: 2.2, dmg: 6, radius: 34, life: 4, maxPatches: 6 },
+      lv: [function (w) { w.dmg = 9; }, function (w) { w.radius = 44; w.life = 5; }, function (w) { w.cd = 1.6; }, function (w) { w.dmg = 13; w.maxPatches = 8; }],
+      lvDesc: ['Damage up!', 'Bigger + longer!', 'Faster seeding!', 'Sharper thorns!'] },
   };
+  W.resizer.hero = 'danny';
+  // each hero: their signature weapon (the 3D roster, v0.93.0)
+  PC3.HERO_KIT = { danny: 'resizer', victoria: 'sentry', josh: 'lasso', kevin: 'strike', carlos: 'beam', nayah: 'seeds' };
   var PASSIVE_KEYS = ['battery', 'fan', 'shoes', 'servo', 'lens', 'magnet', 'coat', 'leftovers', 'slowcooker'];
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -83,6 +107,21 @@ window.PC3 = window.PC3 || {};
     this.hp = this.maxHp;
     this.hero = gfx.heroBill(HERO_H);
     this.addWeapon('resizer');
+  };
+
+  // the chosen hero (front3d.js GO): their sprite, signature weapon, growth
+  PC3.Run.prototype.setHero = function (id) {
+    if (!PC.ART3D[id]) id = 'danny';
+    this.heroId = id;
+    if (id !== 'danny') {
+      this.hero.sp.dispose();
+      this.hero = this.gfx.heroBill(HERO_H, id);
+    }
+    this.weapons = [];
+    var w = this.addWeapon(PC3.HERO_KIT[id] || 'resizer');
+    var extra = (S.HERO_START_RANKS || {})[id] || 0;
+    for (var i = 0; i < extra; i++) this.rankWeapon(w);
+    this.hud.weapons(this);
   };
 
   // ---- stats: the Snack PowerUps shop, exactly as snack/run.js does ----
@@ -158,6 +197,7 @@ window.PC3 = window.PC3 || {};
     if (this.weapons.length < S.WEAPON_SLOTS) {
       for (k in W) {
         if (this.weapons.some(function (x) { return x.key === k; })) continue;
+        if (W[k].hero && W[k].hero !== (this.heroId || 'danny')) continue;     // signature weapons stay with their hero
         opts.push({ kind: 'nw', key: k, title: W[k].title, icon: W[k].icon, tag: 'NEW!', desc: W[k].desc });
       }
     }
@@ -239,7 +279,7 @@ window.PC3 = window.PC3 || {};
       this.wall = !!S.XP_SPIKES[this.level];
       this.pending++;
       var self = this;
-      S.heroGrow({ hero: { id: 'danny', name: 'DANNY' }, level: this.level, stats: this.stats,
+      S.heroGrow({ hero: { id: this.heroId || 'danny', name: (this.heroId || 'danny').toUpperCase() }, level: this.level, stats: this.stats,
         floatText: function (t) { self.hud.toast(t, '#a8e04a'); } });
     }
     if (this.pending > 0 && this.state === 'play') this.openLevelUp();
@@ -534,6 +574,11 @@ window.PC3 = window.PC3 || {};
     for (var i = 0; i < this.weapons.length; i++) {
       var w = this.weapons[i], dmgK = st.dmgMult * (w.mastery || 1);
       if (w.key === 'whisk') { this.whisk(w, dt, dmgK); continue; }
+      if (w.key === 'lasso') { this.lasso(w, dt, dmgK); continue; }
+      if (w.key === 'sentry') { this.sentry(w, dt, dmgK); continue; }
+      if (w.key === 'strike') { this.strike(w, dt, dmgK); continue; }
+      if (w.key === 'beam') { this.beam(w, dt, dmgK); continue; }
+      if (w.key === 'seeds') { this.seeds(w, dt, dmgK); continue; }
       w.cdT -= dt;
       if (w.cdT > 0) continue;
       if (w.key === 'resizer') {
@@ -616,6 +661,203 @@ window.PC3 = window.PC3 || {};
       });
     }
     if (this.t - (w._gc || 0) > 5) { w._gc = this.t; w.hitCd = {}; }
+  };
+  // ---- THE CREW'S KITS (v0.93.0) ------------------------------------------
+  // a per-weapon, per-snack hit cooldown (keyed by snack id, in run seconds)
+  function ready(self, w, e, cd) {
+    if ((w.hitCd[e.id] || 0) > self.t) return false;
+    w.hitCd[e.id] = self.t + cd;
+    return true;
+  }
+  // VICTORIA: drops pellet turrets that shoot the nearest snack
+  PC3.Run.prototype.sentry = function (w, dt, dmgK) {
+    var st = this.stats, self = this, i;
+    w.turrets = w.turrets || [];
+    w.cdT -= dt;
+    if (w.cdT <= 0) {
+      w.cdT = w.cd * st.cdMult;
+      var max = (w.maxTurrets || 2) + (st.extraProj || 0);
+      if (w.turrets.length >= max) w.turrets.shift();
+      w.turrets.push({ x: this.px, y: this.py, t: w.life * (st.durMult || 1), fireT: 0.25, yaw: this.face, pop: 0.3 });
+      this.gfx.glow.burst(this.px / U, 0.2, -this.py / U, 0.4, 3, 0.4, PC3.GLOW.ring, PC3.COL.cyan);
+      if (PC.audio && PC.audio.ui) PC.audio.ui();
+    }
+    for (i = w.turrets.length - 1; i >= 0; i--) {
+      var tu = w.turrets[i];
+      tu.t -= dt; if (tu.pop > 0) tu.pop -= dt;
+      if (tu.t <= 0) { w.turrets.splice(i, 1); continue; }
+      tu.fireT -= dt;
+      if (tu.fireT > 0) continue;
+      var best = null, bd = w.range * w.range * st.areaMult;
+      this.near(tu.x, tu.y, w.range, function (e) {
+        var dx = e.x - tu.x, dy = e.y - tu.y, d = dx * dx + dy * dy;
+        if (d < bd) { bd = d; best = e; }
+      });
+      if (!best) { tu.fireT = 0.2; continue; }
+      tu.fireT = w.fireCd;
+      var a = Math.atan2(best.y - tu.y, best.x - tu.x);
+      tu.yaw = a;
+      this.shoot('pellet', tu.x + Math.cos(a) * 12, tu.y + Math.sin(a) * 12, a, 460 * st.projMult, w.range / 460 + 0.1, w.dmg * dmgK, w.evolved ? 1 : 0, w.evolved);
+      this.gfx.glow.burst((tu.x + Math.cos(a) * 14) / U, 0.6, -(tu.y + Math.sin(a) * 14) / U, 0.3, 0.9, 0.1, PC3.GLOW.dot, PC3.COL.cyan);
+      if (PC.audio) PC.audio.weaponVoice('sentry');
+    }
+    if (this.t - (w._gc || 0) > 5) { w._gc = this.t; w.hitCd = {}; }
+  };
+  // JOSH: a rope loop swinging around him (wide at LV1, a full ring at max)
+  PC3.Run.prototype.lasso = function (w, dt, dmgK) {
+    var self = this, st = this.stats;
+    w.spin = Math.min(1, (w.spin === undefined ? 0.25 : w.spin) + dt / 1.4);
+    w.ang = (w.ang || 0) + dt * (9 - 4 * w.spin);
+    var am = st.areaMult * 1.15;
+    var r = (w.rMin + (w.rMax - w.rMin) * (0.5 + 0.5 * Math.sin(this.t * 5.2))) * am;
+    var k = w.evolved ? 1 : Math.min(1, (w.level - 1) / 4);
+    var loopR = (16 + (r - 16) * k) * (0.35 + 0.65 * w.spin), orbit = (r - loopR) * (1 - k);
+    var cx = this.px + Math.cos(w.ang) * orbit, cy = this.py + Math.sin(w.ang) * orbit;
+    w.loop = { x: cx, y: cy, r: loopR };
+    var dmg = w.dmg * dmgK;
+    this.near(cx, cy, loopR + 20, function (e) {
+      var dx = e.x - cx, dy = e.y - cy, d = Math.sqrt(dx * dx + dy * dy);
+      if (Math.abs(d - loopR) > e.r + 9) return;
+      if (!ready(self, w, e, w.tickCd)) return;
+      var fx = e.x - self.px, fy = e.y - self.py, fl = Math.sqrt(fx * fx + fy * fy) || 1;
+      self.hit(e, dmg, fx / fl, fy / fl);
+      if (w.stun || w.evolved) e.slowT = Math.max(e.slowT || 0, 0.5);
+    });
+    if (PC.audio && Math.random() < dt * 2) PC.audio.weaponVoice('lasso');
+    if (this.t - (w._gc || 0) > 5) { w._gc = this.t; w.hitCd = {}; }
+  };
+  // KEVIN: marks the densest crowd, then a rescue jet strafes it with blasts
+  PC3.Run.prototype.strike = function (w, dt, dmgK) {
+    var st = this.stats, self = this;
+    if (!w.pend) {
+      w.cdT -= dt;
+      if (w.cdT > 0) return;
+      // densest cluster: sample snacks, count neighbours within 60 px
+      var best = null, bn = 0, list = this.enemies;
+      for (var s = 0; s < Math.min(24, list.length); s++) {
+        var e = list[(Math.random() * list.length) | 0], n = 0;
+        if (!e || e.dead) continue;
+        var dx0 = e.x - this.px, dy0 = e.y - this.py;
+        if (dx0 * dx0 + dy0 * dy0 > 420 * 420) continue;
+        this.near(e.x, e.y, 60, function (o) { var dx = o.x - e.x, dy = o.y - e.y; if (dx * dx + dy * dy < 3600) n++; });
+        if (n > bn) { bn = n; best = e; }
+      }
+      if (!best) { w.cdT = 0.4; return; }
+      w.cdT = w.cd * st.cdMult;
+      var total = w.count + (st.extraProj || 0), ang = Math.random() * Math.PI;
+      w.pend = { x: best.x, y: best.y, ang: ang, at: 0.8, fired: 0, next: 0, total: total, marks: [] };
+      for (var m = 0; m < total; m++) {
+        var idx = m - (total - 1) / 2, mx = best.x + Math.cos(ang) * idx * 40, my = best.y + Math.sin(ang) * idx * 40;
+        var dm = this.gfx.decal('warn'); this.gfx.placeDecal(dm, mx, my, w.radius * st.areaMult, 0.75);
+        w.pend.marks.push(dm);
+      }
+      if (PC.audio && PC.audio.telegraph) PC.audio.telegraph();
+      return;
+    }
+    var p = w.pend;
+    p.at -= dt;
+    p.jet = (p.jet || 0) + dt;
+    if (p.at > 0) return;
+    p.next -= dt;
+    if (p.next > 0) return;
+    p.next = 0.08;
+    var idx2 = p.fired - (p.total - 1) / 2, bx = p.x + Math.cos(p.ang) * idx2 * 40, by = p.y + Math.sin(p.ang) * idx2 * 40;
+    var R = w.radius * st.areaMult, dmg = w.dmg * dmgK;
+    this.near(bx, by, R, function (e) {
+      var dx = e.x - bx, dy = e.y - by, d = Math.sqrt(dx * dx + dy * dy) || 1;
+      if (d > R + e.r) return;
+      self.hit(e, e.boss ? Math.min(dmg, 200) : dmg, dx / d, dy / d);
+    });
+    this.smashPots(bx, by, R);
+    var gl = this.gfx.glow;
+    gl.burst(bx / U, 0.6, -by / U, 0.6, R / U * 2.6, 0.35, PC3.GLOW.dot, PC3.COL.gold);
+    gl.burst(bx / U, 0.15, -by / U, 0.4, R / U * 2.4, 0.4, PC3.GLOW.ring, PC3.COL.red);
+    gl.burst(bx / U, 2, -by / U, 0.5, 1.4, 0.3, PC3.GLOW.pillar, PC3.COL.gold, 4);
+    this.crumbs(bx, by, 0.4, 'pot', 4);
+    this.shake = Math.max(this.shake, 0.12);
+    if (PC.audio && PC.audio.boom) PC.audio.boom();
+    if (p.marks[p.fired]) this.gfx.freeDecal(p.marks[p.fired]);
+    p.fired++;
+    if (p.fired >= p.total) { w.pend = null; }
+  };
+  // CARLOS: charge (0.9 s, motes gather), then a thick comet beam (0.55 s)
+  PC3.Run.prototype.beam = function (w, dt, dmgK) {
+    var self = this, st = this.stats;
+    w.st = w.st || 'idle';
+    if (w.st === 'idle') {
+      w.cdT -= dt;
+      if (w.cdT > 0) return;
+      var tg = this.nearest(w.range);
+      if (!tg) { w.cdT = 0.3; return; }
+      w.dir = Math.atan2(tg.y - this.py, tg.x - this.px);
+      w.st = 'charge'; w.chT = 0.9;
+      if (PC.audio) PC.audio.weaponVoice('beam');
+      return;
+    }
+    if (w.st === 'charge') {
+      w.chT -= dt;
+      if (w.chT <= 0) { w.st = 'fire'; w.fT = 0.55; this.shake = Math.max(this.shake, 0.15); if (PC.audio && PC.audio.boom) PC.audio.boom(); }
+      return;
+    }
+    w.fT -= dt;
+    var n = w.beams + (st.extraProj || 0), w2 = w.width * st.areaMult * 0.5, dmg = w.dmg * dmgK;
+    w.dirs = [];
+    for (var b = 0; b < n; b++) {
+      var a = w.dir + (b - (n - 1) / 2) * 0.3, ca = Math.cos(a), sa = Math.sin(a), px = this.px, py = this.py;
+      w.dirs.push(a);
+      this.near(px + ca * w.range * 0.5, py + sa * w.range * 0.5, w.range * 0.55, function (e) {
+        var rx = e.x - px, ry = e.y - py, along = rx * ca + ry * sa;
+        if (along < -6 || along > w.range) return;
+        if (Math.abs(-rx * sa + ry * ca) > w2 + e.r) return;
+        if (!ready(self, w, e, 0.22)) return;
+        self.hit(e, dmg, ca, sa);
+      });
+    }
+    if (w.fT <= 0) { w.st = 'idle'; w.cdT = w.cd * st.cdMult; w.dirs = null; }
+    if (this.t - (w._gc || 0) > 5) { w._gc = this.t; w.hitCd = {}; }
+  };
+  // NAYAH: lobbed seeds bloom into thorn patches that sting and slow
+  PC3.Run.prototype.seeds = function (w, dt, dmgK) {
+    var self = this, st = this.stats, i;
+    w.patches = w.patches || []; w.flying = w.flying || [];
+    w.cdT -= dt;
+    if (w.cdT <= 0) {
+      w.cdT = w.cd * st.cdMult;
+      var n = 1 + (st.extraProj || 0);
+      for (var s = 0; s < n; s++) {
+        var tg = this.randomTarget(300), tx, ty;
+        if (tg) { tx = tg.x; ty = tg.y; } else { tx = this.px + Math.cos(this.face) * rnd(90, 180); ty = this.py + Math.sin(this.face) * rnd(90, 180); }
+        w.flying.push({ x0: this.px, y0: this.py, x1: tx + rnd(-20, 20) * s, y1: ty + rnd(-20, 20) * s, t: 0, T: 0.5 });
+      }
+      if (PC.audio) PC.audio.weaponVoice('seeds');
+    }
+    for (i = w.flying.length - 1; i >= 0; i--) {
+      var f = w.flying[i];
+      f.t += dt;
+      var k = Math.min(1, f.t / f.T);
+      f.X = (f.x0 + (f.x1 - f.x0) * k) / U; f.Z = -(f.y0 + (f.y1 - f.y0) * k) / U; f.Y = 0.8 + Math.sin(k * Math.PI) * 2.2;
+      if (k < 1) continue;
+      w.flying.splice(i, 1);
+      if (w.patches.length >= w.maxPatches) w.patches.shift();
+      w.patches.push({ x: f.x1, y: f.y1, t: w.life * (st.durMult || 1), tick: 0, grow: 0 });
+      this.gfx.glow.burst(f.x1 / U, 0.2, -f.y1 / U, 0.4, w.radius * st.areaMult * 2.4 / U, 0.4, PC3.GLOW.ring, PC3.COL.green);
+    }
+    var r = w.radius * st.areaMult * 1.15, dmg = w.dmg * dmgK;
+    for (i = w.patches.length - 1; i >= 0; i--) {
+      var pt = w.patches[i];
+      pt.t -= dt; pt.grow = Math.min(1, pt.grow + dt * 4);
+      if (pt.t <= 0) { w.patches.splice(i, 1); continue; }
+      pt.tick -= dt;
+      if (pt.tick > 0) continue;
+      pt.tick = 0.5;
+      this.near(pt.x, pt.y, r, function (e) {
+        var dx = e.x - pt.x, dy = e.y - pt.y;
+        if (dx * dx + dy * dy > (r + e.r) * (r + e.r)) return;
+        var d = Math.sqrt(dx * dx + dy * dy) || 1;
+        self.hit(e, dmg, dx / d * 0.3, dy / d * 0.3);
+        e.slowT = Math.max(e.slowT || 0, 0.7);           // the thorns root
+      });
+    }
   };
   PC3.Run.prototype.updateLobs = function (dt) {
     var self = this;
@@ -1603,6 +1845,60 @@ window.PC3 = window.PC3 || {};
       if (w.key === 'whisk' && w.evolved && w.pos) {
         // TORNADO WHISK: a spinning funnel of rings around Danny
         for (var fr = 0; fr < 5; fr++) G.glow.add(this.px / U, this.alt + 0.3 + fr * 0.5, -this.py / U, 1.5 + fr * 0.8 + Math.sin(t * 9 + fr) * 0.2, PC3.GLOW.ring, PC3.COL.white, 0.35);
+      }
+    }
+    // the crew's kits (v0.93.0)
+    for (i = 0; i < this.weapons.length; i++) {
+      var kw = this.weapons[i], kk;
+      if (kw.key === 'sentry' && kw.turrets) for (kk = 0; kk < kw.turrets.length; kk++) {
+        var tu = kw.turrets[kk], tsc = (kw.evolved ? 1.3 : 1.05) * (tu.pop > 0 ? 1 + tu.pop : 1);
+        if (tu.t < 2 && Math.floor(t * 12) % 2) continue;                  // blinks out
+        M.draw('turret', tu.x / U, 0, -tu.y / U, PC3.yawOf(tu.yaw), 0, 0, tsc, null);
+        G.addShadow(tu.x, tu.y, 0.35);
+        G.glow.add(tu.x / U, 0.75 * tsc, -tu.y / U, 0.5, PC3.GLOW.dot, PC3.COL.cyan, 0.5 + Math.sin(t * 8 + kk) * 0.2);
+      }
+      if (kw.key === 'lasso' && kw.loop) {
+        var L = kw.loop, segs = Math.max(10, Math.round(L.r / 5)), ly = this.alt + 0.7;
+        for (kk = 0; kk < segs; kk++) {
+          var la = kk / segs * Math.PI * 2 + kw.ang;
+          M.draw('rope', (L.x + Math.cos(la) * L.r) / U, ly, -(L.y + Math.sin(la) * L.r) / U, -la, 0, 0, kw.evolved ? 1.5 : 1, null);
+        }
+        // the rope from Josh's hand to the loop
+        var hx = L.x + Math.cos(Math.atan2(this.py - L.y, this.px - L.x)) * L.r, hy = L.y + Math.sin(Math.atan2(this.py - L.y, this.px - L.x)) * L.r;
+        for (kk = 1; kk < 5; kk++) {
+          var q = kk / 5;
+          M.draw('rope', (this.px + (hx - this.px) * q) / U, ly + 0.15 * Math.sin(q * Math.PI), -(this.py + (hy - this.py) * q) / U, -Math.atan2(hy - this.py, hx - this.px) + Math.PI / 2, 0, 0, 0.8, null);
+        }
+        if (kw.evolved) G.glow.add(L.x / U, 0.15, -L.y / U, L.r * 2 / U, PC3.GLOW.ring, PC3.COL.gold, 0.4);
+      }
+      if (kw.key === 'strike' && kw.pend) {
+        // the rescue jet sweeps along the lane, high over the street
+        var pj = kw.pend, jk = Math.min(1.2, pj.jet / (0.8 + pj.total * 0.08)), jlen = (pj.total + 6) * 40;
+        var jx = pj.x + Math.cos(pj.ang) * (jk - 0.5) * jlen, jy = pj.y + Math.sin(pj.ang) * (jk - 0.5) * jlen;
+        M.draw('jet', jx / U, 6.5, -jy / U, PC3.yawOf(pj.ang), 0, 0, 1.6, null);
+        G.glow.add((jx - Math.cos(pj.ang) * 60) / U, 6.5, -(jy - Math.sin(pj.ang) * 60) / U, 1.1, PC3.GLOW.dot, PC3.COL.gold, 0.7);
+      }
+      if (kw.key === 'beam') {
+        if (kw.st === 'charge') {
+          var ck = 1 - Math.max(0, kw.chT) / 0.9;
+          for (kk = 0; kk < 6; kk++) { var ma = t * 3.1 + kk * 1.05, md = (1 - ck) * 1.4 + 0.2; G.glow.add(this.px / U + Math.cos(ma) * md, this.alt + 1 + Math.sin(ma * 1.3) * 0.3, -this.py / U + Math.sin(ma) * md, 0.35, PC3.GLOW.dot, PC3.COL.gold, 0.9); }
+          G.glow.add(this.px / U + Math.cos(kw.dir) * 0.5, this.alt + 1, -this.py / U - Math.sin(kw.dir) * 0.5, 0.3 + ck * 1.2, PC3.GLOW.dot, PC3.COL.white, 0.9);
+        } else if (kw.st === 'fire' && kw.dirs) {
+          var fk = Math.max(0, kw.fT) / 0.55, bw = kw.width * this.stats.areaMult / U;
+          for (kk = 0; kk < kw.dirs.length; kk++) {
+            var ba = kw.dirs[kk], bL = kw.range / U, bx0 = this.px / U, bz0 = -this.py / U;
+            M.draw('beamcore', bx0, this.alt + 1, bz0, PC3.yawOf(ba), 0, 0, [bw * 0.45 * (0.6 + fk * 0.4), bw * 0.3, bL], null);
+            for (var bs = 0; bs < bL; bs += 0.7) G.glow.add(bx0 + Math.cos(ba) * bs, this.alt + 1, bz0 - Math.sin(ba) * bs, bw * (1.1 + Math.sin(t * 30 + bs) * 0.15) * (0.5 + fk * 0.5), PC3.GLOW.dot, PC3.COL.gold, 0.55);
+          }
+        }
+      }
+      if (kw.key === 'seeds') {
+        if (kw.flying) for (kk = 0; kk < kw.flying.length; kk++) { var sf = kw.flying[kk]; if (sf.X !== undefined) M.draw('seed', sf.X, sf.Y, sf.Z, t * 6, t * 4, 0, 1.3, null); }
+        if (kw.patches) for (kk = 0; kk < kw.patches.length; kk++) {
+          var tp = kw.patches[kk], tr2 = kw.radius * this.stats.areaMult * 1.15 / U * tp.grow * (tp.t < 0.5 ? tp.t * 2 : 1);
+          M.draw('thorns', tp.x / U, 0, -tp.y / U, kk, 0, 0, [tr2 * 0.55, Math.min(1, tr2 * 0.6), tr2 * 0.55], kw.evolved ? [1.1, 1.3, 0.9] : null);
+          G.glow.add(tp.x / U, 0.1, -tp.y / U, tr2 * 2, PC3.GLOW.ring, PC3.COL.green, 0.3);
+        }
       }
     }
     for (i = 0; i < this.sparks.length; i++) {

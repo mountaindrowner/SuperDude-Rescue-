@@ -12,6 +12,31 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.93.0: THE WHOLE CREW PLAYS (Victoria, Josh, Kevin, Carlos, Nayah).**
+  Mark: "Next" (the hero select was waiting for them).
+  * ART: five PixelLab v3 8-direction characters + template walks made from
+    each hero's shipped side-view sprite (`pc3d_<hero>` in the library, 50
+    generations, ~5,830 left). PixelLab rotated their labels a quarter turn
+    (its "south" was really east) and doubled some views, so the packer
+    remaps (`CREW_MAP` in `tools/art/pl3d/pack3d.py`: S, SW, E, NE, N real;
+    W, NW, SE mirrored). Atlases `assets/art3d/<hero>.png`. Scripts now
+    live in `tools/art/pl3d/` (pl3d2.py, pl3d_heroes.py, pack3d.py; zips in
+    a `zips/` folder beside them; key from `$PIXELLAB_API_KEY`).
+  * KITS in `run3d.js` (numbers from `systems/kits.js`, ranks 6-8 and the
+    evolutions from tuning/evolutions as in Snack Attack):
+    POCKET SENTRY (turret models that shoot pellets; SENTRY SWARM),
+    ROPE CYCLONE (a rope loop swinging wide at LV1, a full ring at max;
+    CYCLONE TITAN slows), RESCUE STRIKE (marks the densest crowd with red
+    circles, a rescue jet flies over, a line of blasts; CARPET RESCUE),
+    COMET BEAM (0.9 s charge with gathering motes, a thick gold beam;
+    COMET BARRAGE = 3), THORN SEEDS (lobbed seeds bloom into thorn patches
+    that sting and slow; JUNGLE BLOOM).
+  * `run.setHero(id)` at GO: the hero's billboard (`gfx.heroBill(h, id)`,
+    one sprite manager per hero), their weapon (+ `HERO_START_RANKS`), their
+    growth (`HERO_GROWTH` via `heroGrow`). Signature weapons never show up
+    in another hero's level-up cards.
+  * Tested: every hero starts, kits fire and KO, every evolution applies.
+
 - **2026-12-01 - v0.92.0: the FRONT END (menus, hero + stage select, tiers, teleport-in).**
   Mark: "Next" (Phase 5's menu flow from his Megabonk notes).
   * `src3d/front3d.js` (new): MAIN MENU over the BLURRED LIVE city (CSS

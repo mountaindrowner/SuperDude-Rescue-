@@ -26,6 +26,7 @@ window.PC3 = window.PC3 || {};
       try { if (PC.audio) { PC.audio.unlock(); PC.audio.startMusic('city'); } } catch (e) {}
       hud.closeCards();
       PC3.camState.yaw = 0;
+      run.setHero(PC3.Rec.get().hero || 'danny');           // v0.93.0: the whole crew
       run.state = 'play';
       hud.banner('MAIN STREET', 'GROW STRONG, THEN BEAT THE KING!');
     }

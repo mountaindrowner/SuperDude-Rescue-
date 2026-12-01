@@ -58,11 +58,11 @@ window.PC3 = window.PC3 || {};
   // the heroes: Danny plays now; the rest of the crew join in Phase 2
   var HEROES = [
     { id: 'danny', line: 'The hero of Adventure City. Big heart, bigger ray gun.', weapon: 'resizer', open: true },
-    { id: 'victoria', line: 'Time tech with a pocket full of sentry bots.' },
-    { id: 'josh', line: 'Zookeeper with a spinning rope and a soft spot for critters.' },
-    { id: 'kevin', line: 'Captain who calls in rescue strikes from the sky.' },
-    { id: 'carlos', line: 'Galaxy guide with starry tricks.' },
-    { id: 'nayah', line: 'Nature expert who keeps the crew healthy.' },
+    { id: 'victoria', line: 'Time tech with a pocket full of sentry turrets.', weapon: 'sentry', open: true },
+    { id: 'josh', line: 'Zookeeper with a spinning rope and a soft spot for critters.', weapon: 'lasso', open: true },
+    { id: 'kevin', line: 'Captain who calls a rescue jet down on the biggest crowd.', weapon: 'strike', open: true },
+    { id: 'carlos', line: 'Galaxy guide who charges up one mighty comet beam.', weapon: 'beam', open: true },
+    { id: 'nayah', line: 'Nature expert whose thorn seeds sting and slow.', weapon: 'seeds', open: true },
   ];
   var STAGES = [
     { id: 'street', name: 'MAIN STREET', line: 'Downtown, the park, the plaza and more. Find the portal and beat KING FRANK.', col: '#f2c33c', open: true },
@@ -77,6 +77,7 @@ window.PC3 = window.PC3 || {};
     this.root = el('div', 'f-root', document.body);
     this.screen = null; this.heroI = 0;
     Rec.load();
+    for (var hi = 0; hi < HEROES.length; hi++) if (HEROES[hi].id === Rec.get().hero) this.heroI = hi;
   };
   var F = PC3.Front.prototype;
 

@@ -52,9 +52,9 @@ where we stand):
 | Challenge shrines (summon a marked horde for loot) | done v0.88.0 (4 shrines, marked horde, chest reward) | Phase 4 |
 | Chests that cost gold (rising price), pots and breakables everywhere | done v0.89.0 (~40 chests, 12 gold +8 each; ~270 pots) | Phase 4 |
 | Rarity tiers on upgrades (common to legendary), stat-heavy builds | done v0.89.0 (5 tiers, bonus stat per card, luck shifts odds) | Phase 4 |
-| Many weapons + "tome"-style stat books + stacking items | 5 weapons, 9 passives | Phase 2, 4 |
+| Many weapons + "tome"-style stat books + stacking items | 10 weapons (5 hero kits, v0.93.0), 9 passives | Phase 2, 4 |
 | Boss portal you choose to enter; final swarm if you wait | done v0.90.0 (portal at 4:00, KING FRANK arena = the win, FINAL SWARM at 7:00) | Phase 4 |
-| Character select: rank, runs, one-line sheet, start kit, skins; quests unlock heroes | screen done v0.92.0 (Danny playable, 5 heroes COMING SOON); quests later | Phase 2, 5 |
+| Character select: rank, runs, one-line sheet, start kit, skins; quests unlock heroes | done v0.93.0 (all 6 heroes playable with their 3D kits); quests later | Phase 2, 5 |
 | Menu over a blurred live 3D scene; fade + load + teleport-in start | done v0.92.0 (front3d.js) | Phase 5 |
 | Difficulty tiers per map, overwhelming by design | done v0.92.0 (TIER 1-3, win to unlock the next) | Phase 4, 7 |
 
