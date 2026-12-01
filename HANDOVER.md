@@ -12,6 +12,16 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.96.1: softer textures (Mark: "the brown texturing... a
+  little much. Same with the grass... trees a little more textured... the
+  brown tiles less numerous").**
+  * Construction GRAVEL, park DIRT, terrace ROCK sides: closer colours,
+    8 px patches, +-2% grain (was +-8%). GRASS: closer greens, 16 px patches,
+    rare flowers. Plaza PAVING slabs 32 px (4x fewer). Yellow road paint is
+    now fully removed on park paths and plaza paving.
+  * TREES: `PC3.mottle(hex, amt)` (models3d.js) gives each leaf facet its own
+    shade (+-12%), plus three small leaf clumps; the trunk is mottled too.
+
 - **2026-12-01 - v0.96.0: SURFACE TEXTURES for the world (ground + walls).**
   Mark: "improve texturing on almost everything. Let's start with map
   texturing... just a little bit... fine if it looks a little pixelated."

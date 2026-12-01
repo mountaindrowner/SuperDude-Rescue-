@@ -80,10 +80,10 @@ window.PC3 = window.PC3 || {};
     return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
   }
   function hexRGB(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
-  var DIRT = hexRGB('#a57c52'), DIRT2 = hexRGB('#8c6642'), GRAVEL = hexRGB('#a39580'), GRAVEL2 = hexRGB('#857766');
+  var DIRT = hexRGB('#a57c52'), DIRT2 = hexRGB('#9a7349'), GRAVEL = hexRGB('#a19582'), GRAVEL2 = hexRGB('#978b78');   // v0.96.1: softer
   var PAVE = [hexRGB('#cdbb9c'), hexRGB('#bba68a'), hexRGB('#d6c7aa')], GROUT = hexRGB('#94816a');
-  var GRASS = [hexRGB('#6fae48'), hexRGB('#63a042'), hexRGB('#7cbb52'), hexRGB('#5a9440')];
-  var ROCK = [hexRGB('#8e7f6c'), hexRGB('#7a6c5c'), hexRGB('#9d8e78')], STONE = [hexRGB('#b7b0a4'), hexRGB('#a59e92'), hexRGB('#c4bdb1')];
+  var GRASS = [hexRGB('#6cab47'), hexRGB('#67a544'), hexRGB('#71b04b'), hexRGB('#64a142')];   // v0.96.1: closer shades
+  var ROCK = [hexRGB('#8f816e'), hexRGB('#867865'), hexRGB('#968873')], STONE = [hexRGB('#b7b0a4'), hexRGB('#a59e92'), hexRGB('#c4bdb1')];
   PC3.texturize = function (g, cx, cy) {
     if (!PC3.DAY) return;
     var D = PC3.District, sec = D ? D.section(cx, cy) : 'downtown';
@@ -106,30 +106,30 @@ window.PC3 = window.PC3 || {};
       }
       if (h > 0.15 && slope > 0.18) {
         // a cliff side: layered rock in bands that follow the height
-        var band = Math.floor((h * 3 + n * 0.4)) % 3; out = ROCK[band]; k = 0.92 + n * 0.16;
+        var band = Math.floor(h * 3 + ih(X >> 3, Y >> 3, 15) * 0.3) % 3; out = ROCK[band]; k = 0.97 + n * 0.05;   // v0.96.1: softer
       } else if (h > 0.15) {
         if (sec === 'park') {
-          out = GRASS[(ih(X >> 3, Y >> 3, 8) * 4) | 0];                    // grass in 8 px patches
-          if (ih(X >> 1, Y >> 1, 9) > 0.992) out = ih(X >> 1, Y >> 1, 4) > 0.5 ? [235, 214, 90] : [240, 240, 230];   // a few flowers
-          k = 0.97 + n * 0.06;
+          out = GRASS[(ih(X >> 4, Y >> 4, 8) * 4) | 0];                    // grass in 16 px patches
+          if (ih(X >> 1, Y >> 1, 9) > 0.996) out = ih(X >> 1, Y >> 1, 4) > 0.5 ? [235, 214, 90] : [240, 240, 230];   // a rare flower
+          k = 0.985 + n * 0.03;
         } else {
           out = STONE[(ih(X >> 5, Y >> 5, 10) * 3) | 0]; k = 0.98 + n * 0.04;   // one colour per stone
           if ((X & 31) < 2 || (Y & 31) < 2) out = GROUT;
         }
-      } else if ((sec === 'park' || sec === 'plaza') && r > 165 && gr > 125 && b < 120 && r - b > 70) {
+      } else if ((sec === 'park' || sec === 'plaza') && r > 165 && gr > 125 && b < 175 && r - b > 55 && r >= gr) {
         // no yellow road paint on park paths or plaza paving
-        out = sec === 'park' ? DIRT : PAVE[(ih(X >> 4, Y >> 4, 12) * 3) | 0]; k = 0.97 + n * 0.05;
-        if (sec === 'plaza' && ((X & 15) < 2 || (Y & 15) < 2)) out = GROUT;
+        out = sec === 'park' ? DIRT : PAVE[(ih(X >> 5, Y >> 5, 12) * 3) | 0]; k = 0.98 + n * 0.03;
+        if (sec === 'plaza' && ((X & 31) < 2 || (Y & 31) < 2)) out = GROUT;
       } else if (green) {
-        out = null; k = 0.93 + ih(X >> 3, Y >> 3, 14) * 0.1 + n * 0.04;       // painted grass: patches + tufts
-        if (ih(X >> 1, Y >> 1, 3) > 0.95) k = 0.82;
+        out = null; k = 0.97 + ih(X >> 4, Y >> 4, 14) * 0.05 + n * 0.02;      // painted grass: soft patches + a few tufts
+        if (ih(X >> 1, Y >> 1, 3) > 0.975) k = 0.9;
       } else if (grey && mx < 150) {
         // asphalt / dark ground, by section
-        if (sec === 'park') { out = ih(X >> 2, Y >> 2, 11) > 0.5 ? DIRT : DIRT2; k = 0.95 + n * 0.08; if (ih(X >> 1, Y >> 1, 5) > 0.97) out = GRAVEL; }
+        if (sec === 'park') { out = ih(X >> 3, Y >> 3, 11) > 0.5 ? DIRT : DIRT2; k = 0.975 + n * 0.04; if (ih(X >> 1, Y >> 1, 5) > 0.985) out = GRAVEL; }
         else if (sec === 'plaza') {
-          out = PAVE[(ih(X >> 4, Y >> 4, 12) * 3) | 0]; k = 0.97 + n * 0.05;   // one colour per paving slab
-          if ((X & 15) < 2 || (Y & 15) < 2) out = GROUT;
-        } else if (sec === 'construction') { out = ih(X >> 2, Y >> 2, 13) > 0.45 ? GRAVEL : GRAVEL2; k = 0.94 + n * 0.1; }
+          out = PAVE[(ih(X >> 5, Y >> 5, 12) * 3) | 0]; k = 0.98 + n * 0.03;   // one colour per paving slab (32 px: 4x fewer)
+          if ((X & 31) < 2 || (Y & 31) < 2) out = GROUT;
+        } else if (sec === 'construction') { out = ih(X >> 3, Y >> 3, 13) > 0.5 ? GRAVEL : GRAVEL2; k = 0.98 + n * 0.035; }
         else { k = 0.93 + n * 0.12; if (ih(X >> 3, Y >> 1, 6) > 0.985) k = 0.72; }  // asphalt grit + little cracks
       } else if (grey) {
         // pavements and roofs: slab lines every 32 px + speckle

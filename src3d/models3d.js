@@ -15,6 +15,17 @@ window.PC3 = window.PC3 || {};
     return d || [c.r, c.g, c.b];
   }
 
+  // a per-facet colour wobble (+-amt) from a hash of the facet's centre
+  function mottle(hex, amt) {
+    var c = BABYLON.Color3.FromHexString(hex);
+    return function (x, y, z) {
+      var h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; h -= Math.floor(h);
+      var k = 1 + (h - 0.5) * 2 * amt;
+      return new BABYLON.Color3(Math.min(1, c.r * k), Math.min(1, c.g * k), Math.min(1, c.b * k)).toHexString();
+    };
+  }
+  PC3.mottle = mottle;
+
   // ---- a flat triangle soup: every face gets its own vertices + colour ----
   function Soup() { this.P = []; this.C = []; }
   var _v = new V3();
@@ -288,8 +299,11 @@ window.PC3 = window.PC3 || {};
       S.ball(0.24, '#3f6b3d', [-0.22, 0.48, 0]); S.ball(0.3, '#57895a', [0.06, 0.55, 0]); S.ball(0.2, '#3f6b3d', [0.3, 0.46, 0.05]);
     },
     tree: function (S) {
-      S.cyl(0.18, 0.26, 1.1, 5, '#5c4033', [0, 0.55, 0]);
-      S.ball(0.75, '#3f6b3d', [0, 1.55, 0], [1, 0.9, 1]); S.ball(0.5, '#57895a', [0.15, 2.1, 0.05]);
+      // v0.96.1: leaves get a little texture - each facet a slightly different
+      // green, plus a few small clumps (Mark: "just a little bit")
+      S.cyl(0.18, 0.26, 1.1, 5, mottle('#5c4033', 0.08), [0, 0.55, 0]);
+      S.ball(0.75, mottle('#3f6b3d', 0.12), [0, 1.55, 0], [1, 0.9, 1]); S.ball(0.5, mottle('#57895a', 0.1), [0.15, 2.1, 0.05]);
+      S.ball(0.26, '#4e8650', [-0.5, 1.8, 0.3]); S.ball(0.22, '#64995d', [0.45, 1.45, -0.45]); S.ball(0.2, '#365f35', [0.1, 1.2, 0.6]);
     },
     fountain: function (S) {
       S.cyl(1.8, 1.9, 0.3, 10, '#5a5678', [0, 0.15, 0]);
