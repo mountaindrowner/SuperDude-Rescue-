@@ -179,6 +179,43 @@ exports into the same thin-instance format the snacks use. Needs: Mark's
 Tripo API key (the API may bill separately from website credits) and
 network access for this environment to the Tripo API host.
 
+## 2c. Megabonk reference: the map + stage script (Mark, 2026-12-01)
+
+Mark shared a Megabonk map screenshot and the community wiki's "Maps &
+stages" page (game v1.0.69). Reference only: numbers and structure to aim
+for, never names or assets.
+
+**The map screen**: a full-screen MAP window (green title bar, red close X,
+N and S compass marks). The world is TERRACED TERRAIN, not streets: big
+irregular plateaus, lighter = higher, black = the lowest pits. Icons: ~40
+chests (yellow), ~45 pots (white dots), ~6 charge shrines (green
+diamonds), red hearts, a pink square, a blue double chevron, the player as
+a blue arrow.
+
+**Maps and tiers**: Forest and Desert have 3 stages (10:00, 9:00, 8:00);
+Graveyard is one 16:00 stage. Tier N plays stages 1..N, then a final-boss
+map. Tier scaling: enemy HP x0.80 / x0.95 / x1.05, damage x0.75 / x0.95 /
+x1.10.
+
+**The stage script** (stage 1): start enemy; 3:00 miniboss (30 s);
+4:00 swarm event (30 s); 7:00 stronger swarm (30 s); 8:00 miniboss; 10:00
+FINAL SWARM. A new enemy type joins every 60 s. Two minibosses per map,
+drawn without repeats. During a swarm event normal spawns stop; during a
+miniboss they slow to 25%.
+
+**Crowd size**: (5 + 200 x stage progress) x (1 + 0.7 x Difficulty + 0.4 x
+stage index) x enemy amount; hard cap 550. Run timer: enemy HP +10% and
+damage +2.8% per minute, carried across stages.
+
+**Final swarm**: starts when the stage boss dies or the timer ends. Enemy
+HP + (4^minutes - 1), damage + (2^minutes - 1); swarm spawns x1.3 HP, x1.2
+speed; target 2.5 per second of swarm, cap 400 then 300; the swarm enemy
+upgrades on a clock (0:00, 1:00, 6:00, 12:00).
+
+**Graveyard extras**: a balance shrine (one stat x2, one x0.5), coffins
+(boss fights), 22 gravestones (+10% XP, +5% difficulty), 1.5x chests,
+2x shrine slots, pumpkins instead of pots, 4-8 microwaves.
+
 ## 3. Phases
 
 ### Phase 1. Game feel: effects, sound, Big Frank (Mark's asks) - 3 to 4 sessions

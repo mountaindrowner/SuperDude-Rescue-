@@ -12,6 +12,7 @@ window.PC3 = window.PC3 || {};
     var gfx = PC3.gfx = new PC3.Gfx(scene);
     var hud = PC3.hud = new PC3.Hud(document.getElementById('hud'));
     var run = PC3.game = new PC3.Run(gfx, hud);
+    var map = PC3.map = new PC3.Map(run, hud);              // v0.94.0 minimap + MAP window (M)
     // start on the crossroads of the spawn chunk, facing up the street
     run.px = 256; run.py = 330;
     PC3.camState.yaw = 0;
@@ -76,6 +77,8 @@ window.PC3 = window.PC3 || {};
         PC3.input.jump = false;
         return;
       }
+      if (map.open) { if (code === 'Escape' || code === 'KeyM' || code === 'Tab') map.close(); return; }
+      if (code === 'KeyM' || code === 'Tab') { map.toggle(); return; }
       if (code === 'Escape' || code === 'KeyP') PC3.togglePause();
       if (code === 'KeyV' && run.state === 'play') hud.camCycle();
       hud.key(code);
@@ -92,6 +95,7 @@ window.PC3 = window.PC3 || {};
       PC3.now += dt;
       if (run.state === 'title') PC3.camState.yaw += dt * 0.12;   // the menu's slow orbit around Danny
       run.update(dt);
+      map.frame(dt);
       city.update(run.px, run.py, false);
       scene.render();
     });

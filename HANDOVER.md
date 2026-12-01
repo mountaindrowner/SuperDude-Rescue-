@@ -12,6 +12,24 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.94.0: the MAP (minimap + full MAP window) + Megabonk map reference.**
+  Mark shared a Megabonk map screenshot and the wiki's Maps & stages page;
+  the facts are saved in `docs/BUILD_PLAN_3D.md` section 2c (terraced
+  terrain, the stage script with minibosses at 3:00 / 8:00 and swarm
+  events at 4:00 / 7:00, the crowd formula, the exponential final swarm).
+  * `src3d/map3d.js` (new): a 112 px MINIMAP top right (1,400 px window
+    around you, north up, your arrow + the camera's look wedge, ~10 fps) and
+    the full MAP window (M, TAB, or tap the minimap; pauses with state
+    'map'; Escape / X / tapping outside closes): green title bar, red X, N
+    and S marks, a key. The ground is a height map tinted by section
+    (lighter = taller); icons follow Megabonk's colours: chests yellow, pots
+    white, charge shrines green (golden = gold), challenge purple, used =
+    grey, the boss portal a pulsing pink-red diamond, jump pads blue
+    chevrons, the boss red, the arena ring.
+  * What the full map shows: our district is a regular grid (identical
+    scaffold blocks, a pad in every block, ~270 pots) where Megabonk's is
+    big irregular terraced plateaus with ~45 pots. That is the next map pass.
+
 - **2026-12-01 - v0.93.0: THE WHOLE CREW PLAYS (Victoria, Josh, Kevin, Carlos, Nayah).**
   Mark: "Next" (the hero select was waiting for them).
   * ART: five PixelLab v3 8-direction characters + template walks made from

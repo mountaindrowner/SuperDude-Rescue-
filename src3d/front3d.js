@@ -216,6 +216,7 @@ window.PC3 = window.PC3 || {};
       '<div><b>HOP</b> SPACE or HOP (tap again in the air to DOUBLE HOP)</div>' +
       '<div><b>SPRINT</b> hold SHIFT, or push the stick all the way</div>' +
       '<div><b>SLIDE</b> C or SLIDE (zip right through the snacks)</div>' +
+      '<div><b>MAP</b> M, or tap the minimap in the corner</div>' +
       '<div>Blue JUMP PADS launch you onto the rooftops. Smash POTS for coins and spend gold on TREASURE CHESTS.</div>' +
       '<div>Stand in a green SHRINE for a boost. Touch a purple one to call a challenge.</div>' +
       '<div>At ' + clock(PC.SNACK.PORTAL3D.OPEN_AT) + ' a BOSS PORTAL opens: step in and beat KING FRANK to win! At ' + clock(PC.SNACK.ARCADE3D.RUN_SEC) + ' the FINAL SWARM comes.</div>');

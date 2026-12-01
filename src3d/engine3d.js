@@ -18,6 +18,7 @@ window.PC3 = window.PC3 || {};
   window.addEventListener('keydown', function (e) {
     I.keys[e.code] = true;
     if (e.code === 'Space') { I.jump = true; e.preventDefault(); }
+    if (e.code === 'Tab') e.preventDefault();                // TAB opens the MAP (v0.94.0)
     if (e.code === 'KeyC' || e.code === 'ControlLeft' || e.code === 'ControlRight') I.slide = true;   // v0.87.0 slide
     if (/^Arrow/.test(e.code)) e.preventDefault();
     if (PC3.onKey) PC3.onKey(e.code);
