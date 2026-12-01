@@ -275,13 +275,37 @@ PC.SNACK = PC.SNACK || {};
   // SPIKE_MULT: the level 20 / 40 XP walls (XP_SPIKES) are sized for long
   // runs; at full size the 3D run froze at LV 40 for its last 2.5 minutes.
   T.ARCADE3D = { RUN_SEC: 420, CLOCK: 900 / 420, XP_MULT: 2.2, SPIKE_MULT: 0.4 };
+  // MAIN STREET 3D STAGE SCRIPT (v0.98.0, the Megabonk wiki Mark shared,
+  // docs/BUILD_PLAN_3D.md 2c). A tier = how many stages you play (Tier 1 =
+  // 1, Tier 2 = 2, Tier 3 = 3); each stage is shorter and tougher, on a new
+  // terrain layout, and you keep your build.
+  T.STAGE3D = {
+    LENGTHS: [420, 380, 340],          // run seconds per stage      vs 10:00, 9:00, 8:00
+    // the script, as fractions of the stage                       vs the wiki's stage timelines
+    SCRIPT: [
+      [{ at: 0.30, type: 'mini' }, { at: 0.40, type: 'swarm', tier: 0 }, { at: 0.70, type: 'swarm', tier: 2 }, { at: 0.80, type: 'mini' }],
+      [{ at: 0.22, type: 'mini' }, { at: 0.33, type: 'swarm', tier: 0 }, { at: 0.67, type: 'swarm', tier: 2 }, { at: 0.78, type: 'mini' }],
+      [{ at: 0.19, type: 'mini' }, { at: 0.31, type: 'swarm', tier: 1 }, { at: 0.50, type: 'swarm', tier: 3 }, { at: 0.63, type: 'mini' }],
+    ],
+    SWARM_SEC: 21,                     // a swarm event's length    vs 30 s
+    SWARM_RATE: 7,                     // swarm spawns per second (normal spawns stop)
+    MINI_SLOW: 0.4,                    // normal crowd while a miniboss is up   vs 25%
+    MINIBOSSES: ['frank', 'crusher'],  // two per stage, no repeats until both are used
+    CRUSHER_HP: 0.65,                  // x Big Frank's HP formula
+    PORTAL_AT: 0.57,                   // the boss portal opens at this part of the stage
+    STAGE_HP: 0.5,                     // +50% snack + boss HP per later stage   vs run timer +10%/min
+    STAGE_CROWD: 0.4,                  // +40% crowd per later stage            vs 0.4 x stage index
+    // THE FINAL SWARM (at the end of the clock): every snack that spawns
+    // gets HP x 4^minutes and damage x 2^minutes, x1.3 HP, x1.2 speed
+    FINAL: { hpBase: 4, dmgBase: 2, hpX: 1.3, spdX: 1.2, perSec: 2.5, cap1: 400, cap2: 300 },
+  };
   // MAIN STREET 3D difficulty TIERS (v0.92.0, Megabonk): win a tier to open
   // the next. hp/dmg scale every snack (and the bosses' HP), spawn scales
   // the crowd, gold scales coins (harder = richer).
   T.TIERS3D = [
-    { label: 'NORMAL', col: '#a8e04a', hp: 1,   dmg: 1,    spawn: 1,    gold: 1,   desc: 'The classic lunch rush.' },
-    { label: 'HARD',   col: '#f2c33c', hp: 1.7, dmg: 1.25, spawn: 1.25, gold: 1.4, desc: 'Tougher snacks, bigger crowds, more gold.' },
-    { label: 'SUPER',  col: '#ff6b6b', hp: 2.6, dmg: 1.5,  spawn: 1.5,  gold: 1.8, desc: 'Only for true Super Dudes. Lots of gold!' },
+    { label: 'NORMAL', col: '#a8e04a', hp: 1,   dmg: 1,    spawn: 1,    gold: 1,   desc: 'ONE stage. The classic lunch rush.' },
+    { label: 'HARD',   col: '#f2c33c', hp: 1.7, dmg: 1.25, spawn: 1.25, gold: 1.4, desc: 'TWO stages. Tougher snacks, bigger crowds, more gold.' },
+    { label: 'SUPER',  col: '#ff6b6b', hp: 2.6, dmg: 1.5,  spawn: 1.5,  gold: 1.8, desc: 'THREE stages. Only for true Super Dudes. Lots of gold!' },
   ];
   // MAIN STREET 3D run ending (v0.90.0, the Megabonk homage): a BOSS PORTAL
   // opens mid-run; step in to fight KING FRANK for the win. Wait until the

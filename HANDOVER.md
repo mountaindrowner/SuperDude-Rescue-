@@ -12,6 +12,36 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.98.0: THE STAGE SCRIPT (Megabonk wiki): minibosses, swarm events, exponential final swarm, multi-stage tiers.**
+  Mark: "Keep on processing the next phase" (he will send more hero model
+  files later; the 3D Danny's movement is "not great" for now).
+  * Knobs: `S.STAGE3D` in tuning.js (each with its wiki reference value).
+  * Stages: 7:00 / 6:20 / 5:40 (vs 10 / 9 / 8 min). TIER 1 = 1 stage,
+    TIER 2 = 2, TIER 3 = 3. After KING FRANK on a stage that is not the
+    tier's last: STAGE n CLEAR! and a portal in the arena; step in = the next
+    stage (`nextStage`: a new terrain layout, new shrines, chests and pots,
+    the city re-baked via `PC3.City.reset`, the minimap repainted; you keep
+    level, weapons, passives and gold). Later stages: snack + boss HP +50%
+    and crowd +40% per stage. HUD clock reads "STAGE 2  01:23"; results show
+    STAGE n / N and the TOTAL time.
+  * The script (fractions of the stage, the wiki's three timelines): two
+    MINIBOSSES (0.30 / 0.80 on stage 1), drawn without repeats from BIG
+    FRANK and the new PRETZEL CRUSHER (a giant crowned pretzel, 0.65 x
+    Frank's HP; every ~3.5 s a red circle under it, then a SLAM: be out or
+    in the air; golden chest + gems when beaten; its own boss bar). Two 21 s
+    SWARM EVENTS (0.40 and 0.70): normal spawns stop, 7 swarm snacks a
+    second pour in (the second swarm is a tougher tier). While a miniboss
+    is up the normal crowd drops to 40%. The Snack schedule's 'boss' event
+    is off in 3D (the script brings the minibosses); its elites and rings
+    stay. The boss portal opens at 0.57 of each stage.
+  * FINAL SWARM: no more Supersized Frank chaser. Every snack that spawns
+    gets HP x 1.3 x 4^minutes and damage x 2^minutes, +20% speed (purple
+    tint); the crowd grows 2.5 a second of swarm, capped 400 then 300. The
+    portal is still the way out. Overtime gold stays.
+  * Tested: the script fires on time, the Crusher drops a golden chest, the
+    swarm HP climbs (321 -> 430 -> 5,113 at minute 2), tier 2 goes King ->
+    STAGE 1 CLEAR -> portal -> STAGE 2 with the build kept.
+
 - **2026-12-01 - v0.97.0: DANNY AS MARK'S RIGGED 3D MODEL (Tripo) - walking.**
   Mark made a Tripo AI scientist model of Danny: "Let's try it out and see
   if we can walk. Give it a good skeleton."

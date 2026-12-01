@@ -43,7 +43,7 @@ where we stand):
 | 3-offer level-up panel taking most of the screen | done (v0.85.0) | Phase 1 |
 | Death cinematic; low-health music slows and distorts | done (v0.85.0) | Phase 1 |
 | Flashy abilities with trails, rings, explosions | done for 5 weapons (v0.86.0) | Phase 1-2 |
-| Boss with readable tells (golem-style timed mini-boss) | Big Frank done (v0.86.0); timed mini-boss per map | Phase 1, 3 |
+| Boss with readable tells (golem-style timed mini-boss) | done v0.98.0: two timed minibosses a stage (Big Frank, Pretzel Crusher) | Phase 1, 3 |
 | Exploding enemies that LAUNCH you; red-circle ranged attackers | done (v0.87.0: Fizz Bomb, Sauce Slinger) | Phase 1d |
 | Lots of punchy sound on everything, driving rock/synth music | partly (voices exist) | Phase 1 (SFX), music later |
 | MOVEMENT that feels great: sprint, slide, bunny hop / jump pads, climbing slopes | done (v0.87.0: sprint, slide, double jump, jump pads, rooftops; v0.88.0: ramps) | movement pass |
@@ -56,7 +56,7 @@ where we stand):
 | Boss portal you choose to enter; final swarm if you wait | done v0.90.0 (portal at 4:00, KING FRANK arena = the win, FINAL SWARM at 7:00) | Phase 4 |
 | Character select: rank, runs, one-line sheet, start kit, skins; quests unlock heroes | done v0.93.0 (all 6 heroes playable with their 3D kits); quests later | Phase 2, 5 |
 | Menu over a blurred live 3D scene; fade + load + teleport-in start | done v0.92.0 (front3d.js) | Phase 5 |
-| Difficulty tiers per map, overwhelming by design | done v0.92.0 (TIER 1-3, win to unlock the next) | Phase 4, 7 |
+| Difficulty tiers per map, overwhelming by design | done v0.92.0 (TIER 1-3); v0.98.0 tiers = 1/2/3 stages, exponential final swarm | Phase 4, 7 |
 
 **Recommendation:** the biggest Megabonk feelings still missing are
 MOVEMENT (sprint, slide, jumps, slopes) and OPEN MAPS WITH SECTIONS. Both are

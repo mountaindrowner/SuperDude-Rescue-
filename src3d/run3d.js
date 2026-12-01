@@ -82,7 +82,7 @@ window.PC3 = window.PC3 || {};
   var PASSIVE_KEYS = ['battery', 'fan', 'shoes', 'servo', 'lens', 'magnet', 'coat', 'leftovers', 'slowcooker'];
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
-  var L3 = S.LOOT3D || {}, P3 = S.PORTAL3D || {};
+  var L3 = S.LOOT3D || {}, P3 = S.PORTAL3D || {}, ST = S.STAGE3D || null;
   function TIER() { var T = S.TIERS3D; return (T && T[(PC3.tier || 1) - 1]) || { hp: 1, dmg: 1, spawn: 1, gold: 1 }; }
 
   PC3.Run = function (gfx, hud) {
@@ -100,6 +100,8 @@ window.PC3 = window.PC3 || {};
     this.shrines = PC3.District ? PC3.District.makeShrines() : []; this.section = null;
     this.makeLoot();                                          // v0.89.0 pots + gold-cost chests
     this.portal = null; this.finalFight = false; this.won = false;   // v0.90.0
+    this.stageI = 0; this.runT = 0; this.stageLen = ST ? ST.LENGTHS[0] : A3.RUN_SEC;   // v0.98.0 stages
+    this._sc = 0; this.swarmEv = null; this.miniBag = []; this.miniE = null; this._swAcc = 0;
     this.weapons = []; this.passives = {}; this.passiveOrder = [];
     this._id = 1; this._acc = 0; this._ev = 0; this._crateT = 0; this._regen = 0;
     this.boss = null; this.cleared = false; this.overtime = false; this.otT = 0; this._otGold = 0; this.freezeT = 0;
@@ -335,6 +337,8 @@ window.PC3 = window.PC3 || {};
   };
   // the STAGE clock: the 15:00 schedule, run fast so it fits the 7:00 arcade run
   PC3.Run.prototype.te = function () { return this.t * A3.CLOCK; };
+  // later stages: tougher snacks and bosses (v0.98.0)
+  PC3.Run.prototype.stageK = function () { return 1 + (ST ? ST.STAGE_HP : 0) * (this.stageI || 0); };
   // Snack Attack's XP curve with the level 20 / 40 walls scaled for the short run
   function xpToNext(level) {
     var spike = S.XP_SPIKES[level] || 0;
@@ -381,10 +385,15 @@ window.PC3 = window.PC3 || {};
   };
   PC3.Run.prototype.addEnemy = function (def, x, y) {
     var k = def.scaleK || 1;
-    var TT = TIER(), hp = Math.round(def.hp * TT.hp);     // v0.92.0 difficulty tier
+    var TT = TIER(), hp = Math.round(def.hp * TT.hp * this.stageK());     // v0.92.0 tier, v0.98.0 stage
     var e = { id: this._id++, key: def.key, x: x, y: y, r: def.r * k, hp: hp, maxHp: hp, spd: def.spd,
       dmg: def.dmg * TT.dmg, xp: def.xp, kb: def.kb, elite: !!def.elite, sc: k * (def.elite ? 1 : 1), hU: def.h * k,
       kx: 0, ky: 0, flash: 0, slowT: 0, ang: 0, ph: Math.random() * 6, spawnT: RISE_T };
+    if (this.overtime && ST && !def.noSwarm) {
+      // THE FINAL SWARM: HP x 4^minutes, damage x 2^minutes (+30% HP, +20% speed)
+      var F = ST.FINAL, m = this.otT / 60, hk = F.hpX * Math.pow(F.hpBase, m);
+      e.hp = e.maxHp = Math.round(e.hp * hk); e.dmg *= Math.pow(F.dmgBase, m); e.spd *= F.spdX; e.swarm = true;
+    }
     this.enemies.push(e);
     // it climbs out of the ground: a dust ring where it breaks through
     this.gfx.glow.burst(x / U, 0.1, -y / U, 0.3, def.h * k * 1.3, 0.45, PC3.GLOW.ring, [0.55, 0.5, 0.65]);
@@ -412,7 +421,14 @@ window.PC3 = window.PC3 || {};
       var sh = e.chal; sh.left--;
       if (sh.left <= 0) { this.hud.toast('CHALLENGE COMPLETE!', '#b45ce8'); this.dropChest(sh.x, sh.y, 'normal', this.te() >= S.EVO_CHEST_FROM_SEC); }
     }
-    if (e.elite) this.dropChest(e.x, e.y, 'normal', e.evo);
+    if (e.mini) {
+      this.dropChest(e.x, e.y, 'boss'); this.miniE = null; this.hud.boss(null);
+      if (e.warn) { this.gfx.freeDecal(e.warn); e.warn = null; }
+      this.hud.toast('YOU BEAT THE ' + e.name + '!', '#a8e04a');
+      this.hitStop = 0.12; this.shake = 0.4;
+      for (var mg = 0; mg < 10; mg++) this.dropGem(e.x + rnd(-50, 50), e.y + rnd(-50, 50), 20);
+    }
+    else if (e.elite) this.dropChest(e.x, e.y, 'normal', e.evo);
     else {
       this.dropGem(e.x, e.y, e.xp * S.GEM_VALUE * (this.mods.xp || 1));
       if (Math.random() < (L3.KILL_COIN_ODDS || S.COIN_ODDS)) this.dropCoin(e.x + 8, e.y + 6, 1);
@@ -1091,7 +1107,7 @@ window.PC3 = window.PC3 || {};
 
   // ---- BIG FRANK: the 7:30 survive-it boss, jump his stomp ring ------
   PC3.Run.prototype.spawnBoss = function (supersized, king) {
-    var lv = Math.max(S.BOSS_HP_MIN_LEVEL, this.level), hp = Math.round(FRANK.hp * S.BOSS_HP_PER_LEVEL * lv * (king ? P3.KING_HP || 1.6 : 1) * TIER().hp);
+    var lv = Math.max(S.BOSS_HP_MIN_LEVEL, this.level), hp = Math.round(FRANK.hp * S.BOSS_HP_PER_LEVEL * lv * (king ? P3.KING_HP || 1.6 : 1) * TIER().hp * this.stageK());
     var a = Math.random() * Math.PI * 2, x = this.px + Math.cos(a) * (king ? 300 : 520), y = this.py + Math.sin(a) * (king ? 300 : 520);
     var p = PC.resolveCircle(x, y, 40);
     var sc = FRANK_SC * (supersized ? S.OVERTIME.SCALE : king ? P3.KING_SCALE || 1.25 : 1);
@@ -1268,20 +1284,24 @@ window.PC3 = window.PC3 || {};
     this.hud.boss(null);
     this.hud.toast('YOU BEAT ' + B.name + '!', '#a8e04a');
     if (PC.audio) { if (PC.audio.bossDie) PC.audio.bossDie(); PC.audio.startMusic('city'); }
-    if (B.king) this.victory();
+    if (B.king) { if (ST && this.stageI + 1 < (PC3.tier || 1)) this.stageClear(); else this.victory(); }
   };
 
   // ---- the stage clock -----------------------------------------------
   PC3.Run.prototype.director = function (dt) {
     var t = this.t;
-    if (!this.portal && t >= (P3.OPEN_AT || 240)) this.openPortal();
-    if (!this.cleared && !this.finalFight && t >= A3.RUN_SEC) { this.clear(); return; }
+    if (!this.portal && t >= (ST ? this.stageLen * ST.PORTAL_AT : P3.OPEN_AT || 240)) this.openPortal();
+    if (!this.cleared && !this.finalFight && t >= this.stageLen) { this.clear(); return; }
+    if (ST && !this.finalFight && !this.overtime) this.stageScript(dt);
     if (this.cleared && !this.overtime && !this.finalFight) {
       this._celebrate -= dt;
       if (this._celebrate <= 0) {
         this.overtime = true;
         if (this.boss && !this.boss.dead) { if (this.shock) { this.gfx.freeDecal(this.shock.d); this.shock = null; } this.boss = null; }
-        this.spawnBoss(true);
+        this.hud.boss(null); this.clearMarks();
+        if (this.miniE) { if (this.miniE.warn) this.gfx.freeDecal(this.miniE.warn); this.miniE.dead = true; this.miniE = null; }
+        if (!ST) this.spawnBoss(true);          // v0.98.0: the exponential FINAL SWARM replaces the chaser
+        this.swarmEv = null;
       }
       return;
     }
@@ -1290,9 +1310,25 @@ window.PC3 = window.PC3 || {};
       if (this._otGold >= S.OVERTIME.GOLD_EVERY) { this._otGold = 0; this.addGold(S.OVERTIME.GOLD); this.hud.toast('+' + S.OVERTIME.GOLD + ' OVERTIME GOLD', '#f2c33c'); }
     }
     var te = this.te(), row = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(te / 60))];
-    var k = (1 + (this.stats.curse || 0)) * (this.overtime ? 1.5 : 1) * TIER().spawn, minOn = row.min * k, live = this.enemies.length;   // v0.90.0: the FINAL SWARM is thicker
-    if (this.boss && !this.boss.dead && !this.overtime) minOn *= S.BOSS_BREATHER;
+    var k = (1 + (this.stats.curse || 0)) * (this.overtime && !ST ? 1.5 : 1) * TIER().spawn * (1 + (ST ? ST.STAGE_CROWD : 0) * this.stageI), minOn = row.min * k, live = this.enemies.length;   // v0.90.0: the FINAL SWARM is thicker
+    if (((this.boss && !this.boss.dead) || (this.miniE && !this.miniE.dead)) && !this.overtime) minOn *= ST ? ST.MINI_SLOW : S.BOSS_BREATHER;
     var cap = this.overtime ? 360 : 300;
+    if (ST && this.overtime) {
+      // the final swarm's crowd: 2.5 more per second of swarm, capped (wiki)
+      var F = ST.FINAL;
+      minOn = Math.min(F.perSec * this.otT + 40, this.otT < 120 ? F.cap1 : F.cap2) * k;
+      cap = this.otT < 120 ? F.cap1 : F.cap2;
+    }
+    if (this.swarmEv) {
+      // a SWARM EVENT: normal spawns stop, the swarm snack pours in
+      this.swarmEv.t -= dt;
+      this._swAcc += dt * ST.SWARM_RATE;
+      while (this._swAcc >= 1 && live < cap) { this._swAcc -= 1; live++; var sd = this.makeDef(this.swarmEv.tier, false); sd.spd *= 1.25; var se = this.spawnAt(sd); if (se) se.swarmEv = true; }
+      if (this.swarmEv.t <= 0) { this.swarmEv = null; this.hud.toast('THE SWARM THINS OUT', '#a8e04a'); }
+      var E0 = S.EVENTS;
+      while (this._ev < E0.length && this.te() >= E0[this._ev].at) { this.event(E0[this._ev]); this._ev++; }
+      return;
+    }
     if (live < minOn) {
       for (var r = 0; r < S.REFILL_PER_FRAME && live < minOn && live < cap; r++, live++) this.spawnAt(this.nextDef(row));
       this._acc = 0;
@@ -1305,6 +1341,89 @@ window.PC3 = window.PC3 || {};
     }
     var E = S.EVENTS;
     while (this._ev < E.length && te >= E[this._ev].at) { this.event(E[this._ev]); this._ev++; }
+  };
+  // ---- THE STAGE SCRIPT (v0.98.0): minibosses + swarm events on a clock ----
+  PC3.Run.prototype.stageScript = function (dt) {
+    var sc = ST.SCRIPT[Math.min(this.stageI, ST.SCRIPT.length - 1)];
+    while (this._sc < sc.length && this.t >= sc[this._sc].at * this.stageLen) {
+      var ev = sc[this._sc++];
+      if (ev.type === 'mini') this.spawnMini();
+      else if (ev.type === 'swarm') {
+        this.swarmEv = { t: ST.SWARM_SEC, tier: Math.min(4, ev.tier + this.stageI) };
+        this._swAcc = 0;
+        this.hud.banner(ev.tier >= 2 ? 'BIG SNACK SWARM!' : 'SNACK SWARM!', 'HOLD ON FOR ' + ST.SWARM_SEC + ' SECONDS!');
+        if (PC.audio && PC.audio.roar) PC.audio.roar();
+      }
+    }
+  };
+  // two minibosses a stage, drawn without repeats: BIG FRANK or the PRETZEL CRUSHER
+  PC3.Run.prototype.spawnMini = function () {
+    if (!this.miniBag.length) {
+      this.miniBag = ST.MINIBOSSES.slice();
+      if (Math.random() < 0.5) this.miniBag.reverse();
+    }
+    var which = this.miniBag.shift();
+    if (which === 'frank' && this.boss) which = 'crusher';
+    if (which === 'frank') { this.spawnBoss(false); return; }
+    // the PRETZEL CRUSHER: a giant crowned pretzel; every few seconds it rears
+    // up (a red circle shows where) and SLAMS - be out of the circle or in the air
+    var def = this.makeDef(4, false);
+    var lv = Math.max(S.BOSS_HP_MIN_LEVEL, this.level);
+    def.hp = Math.round(FRANK.hp * S.BOSS_HP_PER_LEVEL * lv * ST.CRUSHER_HP);
+    def.scaleK = 2.8; def.spd = 62; def.dmg = 18; def.kb = 0.05; def.xp = 60; def.noSwarm = true;
+    var e = this.spawnAt(def);
+    if (!e) return;
+    e.mini = true; e.name = 'PRETZEL CRUSHER'; e.slamT = 3.5;
+    this.miniE = e;
+    this.hud.toast('THE PRETZEL CRUSHER IS HERE!', '#ff6b6b');
+    this.hud.toast('GET OUT OF THE RED CIRCLE!', '#f7f4ef');
+    if (PC.audio && PC.audio.roar) PC.audio.roar();
+  };
+  PC3.Run.prototype.crusherStep = function (e, dt) {
+    e.slamT -= dt;
+    var R2 = 150 * (this.stats.areaMult > 1.5 ? 1 : 1);
+    if (e.slamT <= 0.9 && !e.warn) { e.warn = this.gfx.decal('warn'); e.slamX = e.x; e.slamY = e.y; if (PC.audio && PC.audio.telegraph) PC.audio.telegraph(); }
+    if (e.warn) this.gfx.placeDecal(e.warn, e.slamX, e.slamY, R2, 0.55 + Math.sin(this.t * 20) * 0.25);
+    if (e.slamT <= 0) {
+      e.slamT = 3.2 + Math.random();
+      var dx = this.px - e.slamX, dy = this.py - e.slamY;
+      if (dx * dx + dy * dy < R2 * R2 && this.alt - this.floorY < DODGE_ALT) this.hurt(20 * TIER().dmg);
+      if (e.warn) { this.gfx.freeDecal(e.warn); e.warn = null; }
+      this.shake = Math.max(this.shake, 0.3);
+      this.gfx.glow.burst(e.slamX / U, 0.2, -e.slamY / U, 1, R2 * 2 / U, 0.45, PC3.GLOW.ring, PC3.COL.red);
+      this.crumbs(e.slamX, e.slamY, 0.6, 'pretzel', 12);
+      if (PC.audio && PC.audio.bossHit) PC.audio.bossHit();
+    }
+  };
+  // after KING FRANK on a stage that is not the tier's last: a portal onward
+  PC3.Run.prototype.stageClear = function () {
+    var A = this.arena || { x: this.px, y: this.py };
+    this.portal = { x: A.x, y: A.y, charge: 0, next: true };
+    this.hud.banner('STAGE ' + (this.stageI + 1) + ' CLEAR!', 'STEP INTO THE PORTAL FOR STAGE ' + (this.stageI + 2));
+    if (PC.audio && PC.audio.fanfare) PC.audio.fanfare();
+  };
+  PC3.Run.prototype.nextStage = function () {
+    var D = PC3.District, gfx = this.gfx;
+    this.runT += this.t;
+    this.stageI++;
+    this.t = 0; this.stageLen = ST.LENGTHS[Math.min(this.stageI, ST.LENGTHS.length - 1)];
+    this._ev = 0; this._sc = 0; this.swarmEv = null; this.miniE = null;
+    this.cleared = false; this.overtime = false; this.otT = 0; this.finalFight = false; this.arena = null; this.won = false;
+    this.portal = null; this.boss = null; this.hud.boss(null);
+    this.enemies.length = 0; this.lobs.length = 0; this.gems.length = 0; this.chests.length = 0; this.crates.length = 0; this.sauces.length = 0;
+    this.clearMarks();
+    this.hazards.forEach(function (H) { gfx.freeDecal(H.d); }); this.hazards = [];
+    if (this.shock) { gfx.freeDecal(this.shock.d); this.shock = null; }
+    // a new stage: new terrain, new shrines, new loot
+    if (D) { D.buildTerrain(Math.random() * 1000); this.shrines = D.makeShrines(); }
+    this.makeLoot(); this.pads = {};
+    if (PC3.city && PC3.city.reset) PC3.city.reset();
+    if (PC3.map) PC3.map.base = PC3.map.paintBase(D ? D.R : 2);
+    this.px = 256; this.py = 330; this.alt = 0; this.vy = 0; this.floorY = 0;
+    PC3.camState.yaw = 0;
+    this.popT = 0.45;
+    if (PC.audio) PC.audio.startMusic('city');
+    this.hud.banner('STAGE ' + (this.stageI + 1), 'TOUGHER SNACKS. KEEP GOING!');
   };
   PC3.Run.prototype.pickTier = function (w) {
     var tot = 0, i;
@@ -1322,7 +1441,7 @@ window.PC3 = window.PC3 || {};
       var def = this.makeDef(S.TIERS.indexOf(ev.tier), false);
       for (var i = 0; i < ev.n; i++) this.spawnAt(def, (i / ev.n) * Math.PI * 2);
       this.hud.toast('SURROUNDED!', '#ff9ecb');
-    } else if (ev.type === 'boss' && !this.boss) {
+    } else if (ev.type === 'boss' && !this.boss && !ST) {
       this.spawnBoss(false);
     }
   };
@@ -1357,10 +1476,11 @@ window.PC3 = window.PC3 || {};
     try { best = parseFloat(localStorage.getItem('pc3d.best') || '0') || 0; if (this.t > best) localStorage.setItem('pc3d.best', String(this.t)); } catch (e) {}
     try { PC.SnackProfile.save(); } catch (e2) {}
     if (PC.audio) PC.audio.startMusic(won ? 'results' : 'gameover');
-    var king = won && this.finalFight, opened = 0, tier = PC3.tier || 1;
-    if (PC3.Rec) { opened = PC3.Rec.commit(tier, this.t, king); best = PC3.Rec.get().best[tier - 1]; }
-    this.hud.results({ won: won, t: this.t, level: this.level, kills: this.kills, gold: this.gold,
-      best: Math.max(best, this.t), cleared: this.cleared, ot: this.otT, king: king, tier: tier, opened: opened });
+    var king = won && this.finalFight, opened = 0, tier = PC3.tier || 1, total = this.runT + this.t;
+    if (PC3.Rec) { opened = PC3.Rec.commit(tier, total, king); best = PC3.Rec.get().best[tier - 1]; }
+    this.hud.results({ won: won, t: total, level: this.level, kills: this.kills, gold: this.gold,
+      best: Math.max(best, total), cleared: this.cleared, ot: this.otT, king: king, tier: tier, opened: opened,
+      stage: this.stageI + 1, stages: ST ? (PC3.tier || 1) : 1 });
   };
 
   // ---- LOOT (v0.89.0, Megabonk): clay POTS to smash for coins, and
@@ -1471,12 +1591,12 @@ window.PC3 = window.PC3 || {};
   };
   PC3.Run.prototype.updatePortal = function (dt) {
     var P = this.portal;
-    if (!P || this.finalFight) return '';
+    if (!P || (this.finalFight && !P.next) || this.won) return '';
     var dx = this.px - P.x, dy = this.py - P.y, R = P3.RADIUS || 60;
     if (dx * dx + dy * dy < R * R && this.alt < 0.6) {
       P.charge += dt / (P3.ENTER_SEC || 2);
       if (P.charge >= 1) { this.enterPortal(); return ''; }
-      return 'ENTERING THE BOSS PORTAL ' + Math.floor(P.charge * 100) + '%';
+      return (P.next ? 'TO STAGE ' + (this.stageI + 2) + ' ' : 'ENTERING THE BOSS PORTAL ') + Math.floor(P.charge * 100) + '%';
     }
     P.charge = Math.max(0, P.charge - dt);
     return '';
@@ -1488,11 +1608,18 @@ window.PC3 = window.PC3 || {};
   };
   PC3.Run.prototype.warpStep = function (dt) {
     this.warpT += dt;
+    if (this.warpT >= 0.5 && this.portal && this.portal.next) {
+      this.nextStage();
+      this.hud.fade(0, 0.6);
+      this.warpT = 0.5; this.state = 'play'; this.iframes = Math.max(this.iframes, 1.5);
+      return;
+    }
     if (this.warpT >= 0.5 && !this.finalFight) {
       // in the dark: clear the street, move to the arena, bring out the king
       var gfx = this.gfx, i;
       this.finalFight = true;
       this.enemies.length = 0; this.lobs.length = 0;
+      this.swarmEv = null; if (this.miniE && this.miniE.warn) this.gfx.freeDecal(this.miniE.warn); this.miniE = null;
       this.clearMarks();
       this.hazards.forEach(function (H) { gfx.freeDecal(H.d); }); this.hazards = [];
       if (this.shock) { gfx.freeDecal(this.shock.d); this.shock = null; }
@@ -1549,6 +1676,10 @@ window.PC3 = window.PC3 || {};
       apply: function (st, m) { st.growthMult = (st.growthMult || 1) * (1 + 0.1 * m); } },
   ];
   PC3.Run.prototype.updateWorld = function (dt) {
+    if (this.miniE && !this.boss) {
+      if (this.miniE.dead) this.miniE = null;
+      else this.hud.boss(this.miniE.name, this.miniE.hp / this.miniE.maxHp);
+    }
     var D = PC3.District;
     if (!D) return;
     // entering a section: say its name
@@ -1795,11 +1926,11 @@ window.PC3 = window.PC3 || {};
     for (i = 0; i < this.enemies.length; i++) {
       var e = this.enemies[i];
       if (e.dead) continue;
-      var col = e.flash > 0 ? FLASH : frozen ? ICE : e.elite ? GOLD : WHITE;
+      var col = e.flash > 0 ? FLASH : frozen ? ICE : e.elite || e.mini ? GOLD : e.swarm ? SUPER : WHITE;
       var rise = e.spawnT > 0 ? -e.hU * (e.spawnT / RISE_T) : 0;
       if (e.shrinkT > 0) e.shrinkT -= dt;
       M.snackDraw(e.key, e.x, e.y, rise, PC3.yawOf(e.ang), e.sc, e.ph, frozen || e.spawnT > 0 ? 0 : 1, col, e.shrinkT > 0 ? e.shrinkT * 1.1 : 0);
-      if (e.elite) M.draw('crown', e.x / U, rise + e.hU + 0.3 + Math.sin(t * 3 + e.id) * 0.05, -e.y / U, t * 1.2, 0, 0, 0.9, null);
+      if (e.elite || e.mini) M.draw('crown', e.x / U, rise + e.hU + 0.3 + Math.sin(t * 3 + e.id) * 0.05, -e.y / U, t * 1.2, 0, 0, 0.9, null);
       if (e.spawnT <= 0) G.addShadow(e.x, e.y, e.r / U * 1.3);
     }
     for (i = 0; i < this.corpses.length; i++) {
@@ -1944,7 +2075,7 @@ window.PC3 = window.PC3 || {};
     }
     // the BOSS PORTAL (a spinning ring + a tall red-purple light) and the arena posts
     var PO = this.portal;
-    if (PO && !this.finalFight) {
+    if (PO && (!this.finalFight || PO.next)) {
       var POX = PO.x / U, POZ = -PO.y / U;
       M.draw('portal', POX, 0, POZ, t * 0.4, 0, 0, 1.3, null);
       G.glow.add(POX, 9, POZ, 2.2, PC3.GLOW.pillar, PC3.COL.purple, 0.7 + Math.sin(t * 4) * 0.15, 18);
@@ -2088,6 +2219,7 @@ window.PC3 = window.PC3 || {};
         continue;
       }
       if (e.key === 'fizz' && !frozen && this.fizzStep(e, d, dt)) continue;
+      if (e.mini && !frozen) this.crusherStep(e, dt);
       var spd = frozen ? 0 : e.spd * (e.slowT > 0 ? 0.5 : 1);
       var away = false;
       if (e.key === 'slinger' && !frozen) {

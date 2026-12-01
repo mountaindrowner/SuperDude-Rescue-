@@ -221,7 +221,8 @@ window.PC3 = window.PC3 || {};
       '<div><b>MAP</b> M, or tap the minimap in the corner</div>' +
       '<div>Blue JUMP PADS launch you onto the rooftops. Smash POTS for coins and spend gold on TREASURE CHESTS.</div>' +
       '<div>Stand in a green SHRINE for a boost. Touch a purple one to call a challenge.</div>' +
-      '<div>At ' + clock(PC.SNACK.PORTAL3D.OPEN_AT) + ' a BOSS PORTAL opens: step in and beat KING FRANK to win! At ' + clock(PC.SNACK.ARCADE3D.RUN_SEC) + ' the FINAL SWARM comes.</div>');
+      '<div>Each stage brings two MINIBOSSES and two SNACK SWARMS. Then a BOSS PORTAL opens: step in and beat KING FRANK! When the clock runs out the FINAL SWARM comes, and it gets tougher every minute.</div>' +
+      '<div>TIER 1 is one stage, TIER 2 two stages, TIER 3 three. You keep your build between stages.</div>');
     var b = el('div', 'f-btns', p);
     this.btn(b, 'BACK', function () { self.main(); }, true);
     this._back = function () { self.main(); };

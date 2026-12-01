@@ -302,6 +302,18 @@ window.PC3 = window.PC3 || {};
     return { tex: tex, mat: mat, ground: ground, roof: null, walls: null, key: null, pos: new Float32Array(pos), col: new Float32Array(col), hilly: false };
   };
 
+  // a new stage (v0.98.0): forget every baked chunk so the new terrain bakes in
+  PC3.City.prototype.reset = function () {
+    for (var k in this.live) {
+      var s = this.live[k];
+      s.key = null; s.ground.setEnabled(false);
+      if (s.roof) { s.roof.dispose(); s.roof = null; }
+      if (s.walls) { s.walls.dispose(); s.walls = null; }
+      s.props = null;
+    }
+    this.live = {};
+    this.propsDirty = true;
+  };
   PC3.City.prototype.update = function (px, py, all) {
     var ccx = Math.floor(px / C), ccy = Math.floor(py / C), R = this.R, want = {}, k, i;
     for (var dy = -R; dy <= R; dy++) for (var dx = -R; dx <= R; dx++) want[(ccx + dx) + ',' + (ccy + dy)] = true;
