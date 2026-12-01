@@ -43,8 +43,11 @@ def frames_raw(z, key=None):
     st = meta['states'][0]['frames']
     rot = st['rotations']
     walk = {}
-    for akey, adict in st.get('animations', {}).items():
-        if not akey.startswith('walk'): continue
+    # several walk groups (HD heroes: a full template walk + skeleton-v3 FIX
+    # groups that redo only the directions that drifted): per direction, the
+    # group with the FEWEST directions wins - that is the fix
+    groups = [(len(adict), akey, adict) for akey, adict in st.get('animations', {}).items() if akey.startswith('walk')]
+    for n, akey, adict in sorted(groups):
         for d, lst in adict.items(): walk.setdefault(d, lst)
     out = {}
     if key in STATIC:

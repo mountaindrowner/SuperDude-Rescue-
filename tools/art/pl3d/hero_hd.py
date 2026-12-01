@@ -37,6 +37,7 @@ LOOK = {
     'danny':    'the same boy as the style image: white lab coat, navy cap, dark goggles with cyan lenses, black shirt, blue jeans, brown shoes, a small cyan ray gun in his right hand',
     'josh':     'the same young man as the style image: brown wide-brim hat with a dark band, brown hair, olive-khaki shirt with rolled sleeves, olive-khaki trousers, dark brown belt, brown boots, a coiled brown rope at his hip',
     'kevin':    'the same young man as the style image: tan skin, wavy shoulder-length brown hair, big friendly smile, black t-shirt with a white winged star emblem, olive green harness straps with pouches on the chest, grey belt buckle, olive cargo pants with grey knee pads, black fingerless gloves, grey-brown combat boots, a small orange tag on his belt',
+    'carlos':   'the same boy as the style image: light tan skin, a golden-yellow hood pulled up over his head, light blue goggles resting on his forehead, blue zip-up jacket with darker blue panels, blue trousers, white sneakers, brown backpack straps over his shoulders',
     'victoria': 'the same girl as the style image: auburn hair in a high ponytail, purple headband, light blue-grey short-sleeve shirt, dark navy vest, a bright green gadget at her waist, purple wristband, blue jeans, dark brown boots',
 }
 TAIL = '; full body, front view, standing'

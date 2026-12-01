@@ -12,6 +12,17 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.99.12: HD KEVIN from MARK'S CONCEPT (pick #2).** Mark sent a
+  new look for Kevin (`tools/art/pl3d/concepts/kevin_concept.png`: wavy brown
+  hair, black tee with a winged star, olive harness + pouches, cargo pants with
+  knee pads, fingerless gloves). hero_hd.py CONCEPT mode: the concept is keyed,
+  fit into the 128 canvas (Pro Flash rejects a style image bigger than the
+  canvas) and leads instead of the old sprite. Template walk drifted (white
+  boots, stiff legs, a brown flap) -> front/back/left/right redone with
+  skeleton-v3 (14 gens). pack3d.py now picks, per direction, the walk group
+  with the FEWEST directions (= the fix group; PixelLab's naming of the
+  groups is not stable). 98x127 cells. Carlos's three fronts wait on a pick.
+
 - **2026-12-01 - v0.99.11: HD JOSH (Mark picked #2).** Template walk held up;
   only his front walk was redone with skeleton-v3 (the hip rope popped). 72x106
   cells. PixelLab character fe169577-... KEVIN: my first fronts used my own

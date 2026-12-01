@@ -85,6 +85,35 @@
     "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/kevin_front0.png",
     "source_image_id": "40eb84c8-5123-5d4f-8f4f-a669c1d564dc"
    }
+  },
+  "char": "373c9aa3-6a61-4de6-8bc7-8557031c7fbf",
+  "pick": 2,
+  "walk_jobs": [
+   "8e6c69ec-97f8-4c54-b735-7a812d83d86e",
+   "d9927bab-5029-4a4c-bd0b-cd7e46141be7",
+   "5f195aff-fbdc-4e7b-a1cc-3b50a3782492",
+   "4d563e8f-0992-458d-ab6e-d6c581fcb45e",
+   "cd0fdbda-a7f7-4509-a43d-b3be4be52514",
+   "918df853-a6de-473b-9a2c-0cd024e2cd3d",
+   "a7cfaa19-0b63-4180-ac55-4751cfba323c",
+   "3475d799-4e4a-4c1c-a7ab-5511eb868ce2"
+  ],
+  "walk_done": true
+ },
+ "carlos": {
+  "fronts": {
+   "2": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/carlos_front2.png",
+    "source_image_id": "2dec1c38-13a4-550d-8fb2-55333c3db3d1"
+   },
+   "1": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/carlos_front1.png",
+    "source_image_id": "0cd31b5a-3585-5429-ad47-58fcd938acf6"
+   },
+   "0": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/carlos_front0.png",
+    "source_image_id": "ea76dc19-3518-5f16-89ef-b1bb34c12d35"
+   }
   }
  }
 }

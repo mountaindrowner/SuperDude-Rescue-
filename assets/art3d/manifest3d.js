@@ -26,10 +26,11 @@ PC.ART3D = {
   "rows": 8
  },
  "kevin": {
-  "ch": 50,
+  "ch": 127,
   "cols": 6,
-  "cw": 32,
+  "cw": 98,
   "file": "assets/art3d/kevin.png",
+  "hd": 1,
   "rows": 8
  },
  "nayah": {
