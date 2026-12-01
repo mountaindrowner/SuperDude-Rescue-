@@ -12,6 +12,27 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.99.6: SWEET SUBURBS, the third 3D stage.**
+  Mark: "Keep building".
+  * `district3d.js` stage 'suburbs': THE CUL-DE-SAC (centre), THE BAKERY
+    DISTRICT (north: big pink bakeries with a giant cupcake on the roof),
+    THE BACKYARDS (south: pools + picket fences, the highest terraces),
+    CANDY LANE (west: giant lollipops + candy canes), MAPLE LANES (east:
+    rows of houses). `buildSuburbs`: two wobbly ring ROADS + four spokes
+    (kerb, sidewalk, asphalt, dashed line), ~70 HOUSES lining them (each
+    faces its road; locked flat on the terraces; solid, one storey to stand
+    on), pools; `paintSuburbs`: striped lawns, driveways, FROSTING PUDDLES
+    (more near the bakery), mailbox bushes, lamps. Border: the tree ridge
+    with oaks. `suburbSolids` kinds: house / water / tree / candy / hedge.
+  * Models: houseBody + houseRoof (tinted per house: 6 pastel walls, 4
+    roofs), bakeryTop, lollipop, candycane, fence; snacks CHIPBIT, DONUT,
+    CUPCAKE, FROSTING, GOLEMITE (2D ENEMY_DEFS numbers); boss THE LAYER
+    CAKE COLOSSUS (KING CAKE in the arena), miniboss COOKIE CRUSHER,
+    "CUPCAKE HELPERS!"; role variants SPRINKLE SHAKER (shooter), JELLY CUBE
+    (splitter into jellylets), GUMBALL rollers; gummies + gum bubbles.
+  * Music: a SUBURB theme (F major, 140 bpm). Map: suburb colours, grey
+    roads, houses (bakeries pink). Stage select: SWEET SUBURBS open.
+
 - **2026-12-01 - v0.99.5: MEGABONK ENEMY ROLES (darters, flyers, shooters, splitters, rollers, tanks).**
   Mark: "Continue to the next phase" (after "same with enemies later").
   Research + the full list: `docs/BUILD_PLAN_3D.md` 2f.

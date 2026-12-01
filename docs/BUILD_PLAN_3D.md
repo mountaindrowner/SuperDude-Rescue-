@@ -396,9 +396,9 @@ circles).
 
 ### Phase 3. Worlds: five stages and their bosses - 6 to 8 sessions
 
-**Status (v0.99.3):** MAIN STREET + ADVENTURE PARK done in 3D (stage system,
+**Status (v0.99.6):** MAIN STREET + ADVENTURE PARK + SWEET SUBURBS done in 3D (stage system,
 per-stage records, park built for 3D, its snacks + THE BROCCOLISK). Next:
-Sweet Suburbs, Super Dude Labs, The Underground.
+Super Dude Labs, The Underground.
 
 - 3D versions of Adventure Park, Sweet Suburbs, Super Dude Labs and The
   Underground from their existing painters (the same trick as Main Street:

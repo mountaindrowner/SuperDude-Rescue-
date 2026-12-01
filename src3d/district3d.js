@@ -29,8 +29,23 @@ window.PC3 = window.PC3 || {};
     pond:       { name: 'THE BIG POND',    col: '#35d0ff' },
     playground: { name: 'THE PLAYGROUND',  col: '#ff9ecb' },
   };
+  // SWEET SUBURBS (v0.99.6)
+  var SUB_SECTIONS = {
+    culdesac: { name: 'THE CUL-DE-SAC',      col: '#f2c33c' },
+    bakery:   { name: 'THE BAKERY DISTRICT', col: '#ff9ecb' },
+    yards:    { name: 'THE BACKYARDS',       col: '#a8e04a' },
+    candy:    { name: 'CANDY LANE',          col: '#ff6fb5' },
+    lanes:    { name: 'MAPLE LANES',         col: '#ff9d3b' },
+  };
   D.section = function (cx, cy) {
     if (Math.abs(cx) > R || Math.abs(cy) > R) return 'border';
+    if (D.stage === 'suburbs') {
+      if (Math.abs(cx) <= 1 && Math.abs(cy) <= 1) return 'culdesac';
+      if (cy <= -2) return 'bakery';
+      if (cy >= 2) return 'yards';
+      if (cx <= -2) return 'candy';
+      return 'lanes';
+    }
     if (D.stage === 'park') {
       if (Math.abs(cx) <= 1 && Math.abs(cy) <= 1) return 'gates';
       if (cy <= -2) return 'woods';
@@ -51,6 +66,7 @@ window.PC3 = window.PC3 || {};
     var k = cx + ',' + cy;
     if (cache[k]) return cache[k];
     if (D.stage === 'park') return (cache[k] = parkSolids(cx, cy));
+    if (D.stage === 'suburbs') return (cache[k] = suburbSolids(cx, cy));
     var sec = D.section(cx, cy), out = [];
     if (sec === 'border') {
       // the city edge: a solid block, too tall to jump
@@ -124,9 +140,11 @@ window.PC3 = window.PC3 || {};
   }
   function terrainWeight(sec) {
     if (D.stage === 'park') return sec === 'gates' ? 0.25 : 1;          // the whole park rolls, the gates stay gentle
+    if (D.stage === 'suburbs') return sec === 'culdesac' ? 0.3 : sec === 'lanes' ? 0.6 : 1;
     return sec === 'park' || sec === 'plaza' || sec === 'border' ? 1 : 0;
   }
   var PARK_LEVELS = { hills: 3, woods: 2, playground: 1, pond: 1, gates: 1, border: 2 };
+  var SUB_LEVELS = { yards: 2, candy: 2, bakery: 1, lanes: 1, culdesac: 1, border: 2 };
   // v1.0: BLOCKY TERRACES (Mark: "study maps from Megabonk and have similar
   // styles"; his Megabonk map shot shows grid-aligned plateaus with sheer
   // cliffs and ramps). The land is a grid of 128 px CELLS, each at a whole
@@ -142,8 +160,8 @@ window.PC3 = window.PC3 || {};
     function cx0(ci) { return gx0 + ci * CELLPX + CELLPX / 2; }
     for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
       var x = cx0(i), y = cx0(j), sec = D.sectionAt(x, y), w = terrainWeight(sec);
-      var L = (D.stage === 'park' ? PARK_LEVELS : G.levels)[sec] || 0;
-      if (D.stage === 'park' && sec === 'border') { LV[j * N + i] = 3; continue; }      // the forest ridge round the park
+      var L = (D.stage === 'park' ? PARK_LEVELS : D.stage === 'suburbs' ? SUB_LEVELS : G.levels)[sec] || 0;
+      if (D.stage !== 'street' && sec === 'border') { LV[j * N + i] = 3; continue; }      // the tree ridge round the park / suburbs
       if (!w || !L) continue;
       var nz = vnoise(f1, x / 900, y / 900) * 0.72 + vnoise(f2, x / 330, y / 330) * 0.28;
       LV[j * N + i] = Math.max(0, Math.min(L, Math.floor(Math.max(0, (nz - 0.22) / 0.6) * (L + 0.999) * w)));
@@ -161,7 +179,8 @@ window.PC3 = window.PC3 || {};
     for (k = 0; k < D.SHRINES.length; k++) lockAt(D.SHRINES[k].cx * C + 256, D.SHRINES[k].cy * C + 256, 110);
     for (k = 0; k < D.PORTALS.length; k++) lockAt(D.PORTALS[k].cx * C + 256, D.PORTALS[k].cy * C + 256, 110);
     lockAt(D.ARENA.x, D.ARENA.y, 440); lockAt(256, 330, 180);
-    if (D.stage === 'park') PARK.ponds.forEach(function (pd) { lockAt(pd.x, pd.y, pd.r + 30); });
+    if (D.stage !== 'street') PARK.ponds.forEach(function (pd) { lockAt(pd.x, pd.y, pd.r + 30); });
+    if (D.stage === 'suburbs') PARK.houses.forEach(function (hs) { lockAt(hs.x + hs.w / 2, hs.y + hs.h / 2, Math.max(hs.w, hs.h) * 0.5); });
     // neighbours never more than one level apart (the unlocked side gives way)
     for (var pass = 0; pass < 8; pass++) {
       var changed = false;
@@ -384,12 +403,162 @@ window.PC3 = window.PC3 || {};
     return props;
   };
 
+  // ---- SWEET SUBURBS: crescent streets, houses in rows, the dessert flood ----
+  // (v0.99.6) ROADS = two wobbly ring streets + four spokes (stored in
+  // PARK.paths so distToPath works); HOUSES line the roads (pastel walls,
+  // pitched roofs, drawn as models); the BAKERY DISTRICT has big pink
+  // bakeries; CANDY LANE giant lollipops + candy canes; BACKYARDS pools +
+  // picket fences; FROSTING PUDDLES everywhere (painted).
+  PARK.houses = [];
+  function buildSuburbs() {
+    var i, k, rs = D.seed;
+    PARK.paths = []; PARK.ponds = []; PARK.houses = []; PARK.frost = [];
+    [900, 1750].forEach(function (rad, ri) {
+      var ring = [];
+      for (i = 0; i <= 56; i++) {
+        var a = i / 56 * Math.PI * 2, rr = rad + Math.sin(a * 2 + rs + ri) * 120 + Math.sin(a * 5 + rs) * 40;
+        ring.push({ x: 256 + Math.cos(a) * rr, y: 256 + Math.sin(a) * rr });
+      }
+      PARK.paths.push(ring);
+    });
+    for (k = 0; k < 4; k++) {
+      var sp = [], ang = k * Math.PI / 2 + Math.PI / 4 + 0.2 * Math.sin(rs + k);
+      for (i = 0; i <= 12; i++) { var d = 260 + i / 12 * 1800, wob = Math.sin(i * 0.8 + rs + k) * 60; sp.push({ x: 256 + Math.cos(ang) * d - Math.sin(ang) * wob, y: 256 + Math.sin(ang) * d + Math.cos(ang) * wob }); }
+      PARK.paths.push(sp);
+    }
+    // backyard pools
+    var tries = 0;
+    while (PARK.ponds.length < 6 && tries++ < 300) {
+      var x = -2000 + Math.random() * 4400, y = -2000 + Math.random() * 4400, sec = D.sectionAt(x, y);
+      if (sec !== 'yards' && Math.random() > 0.08) continue;
+      var r = 55 + Math.random() * 30;
+      if (!farFromSpecial(x, y, r) || D.distToPath(x, y) < r + 90) continue;
+      if (PARK.ponds.some(function (o) { var dx = o.x - x, dy = o.y - y; return dx * dx + dy * dy < 300 * 300; })) continue;
+      PARK.ponds.push({ x: x, y: y, r: r, pool: true });
+    }
+    // houses along the roads: a lot sits 95-125 px off the road, facing it
+    var want = { lanes: 5, culdesac: 3, bakery: 2, yards: 2, candy: 1 };
+    for (var cy = -R; cy <= R; cy++) for (var cx = -R; cx <= R; cx++) {
+      var sc = D.section(cx, cy), n = want[sc] || 0, placed = 0;
+      for (i = 0; i < 40 && placed < n; i++) {
+        var hx = cx * C + 60 + Math.random() * (C - 120), hy = cy * C + 60 + Math.random() * (C - 120), dp = D.distToPath(hx, hy);
+        if (dp < 95 || dp > 170) continue;
+        var big = sc === 'bakery', hw = big ? 150 + Math.random() * 40 : 90 + Math.random() * 30, hh = big ? 120 + Math.random() * 30 : 80 + Math.random() * 20;
+        var box = { x: hx - hw / 2, y: hy - hh / 2, w: hw, h: hh };
+        if (!farFromSpecial(hx, hy, Math.max(hw, hh) * 0.6) || D.distToPath(box.x, box.y) < 50 || D.distToPath(box.x + box.w, box.y + box.h) < 50 ||
+            D.distToPath(box.x + box.w, box.y) < 50 || D.distToPath(box.x, box.y + box.h) < 50) continue;
+        if (PARK.houses.some(function (o) { return box.x < o.x + o.w + 40 && box.x + box.w + 40 > o.x && box.y < o.y + o.h + 40 && box.y + box.h + 40 > o.y; })) continue;
+        if (PARK.ponds.some(function (o) { var dx = o.x - hx, dy = o.y - hy; return dx * dx + dy * dy < (o.r + 110) * (o.r + 110); })) continue;
+        box.bakery = big; box.tint = Math.floor(Math.random() * 6); box.roof = Math.floor(Math.random() * 4);
+        // face the nearest road (the door side), snapped to the four axes
+        var fb = 0, fd = 1e9;
+        for (var fa = 0; fa < 4; fa++) { var ang2 = fa * Math.PI / 2, dd2 = D.distToPath(hx + Math.cos(ang2) * 140, hy + Math.sin(ang2) * 140); if (dd2 < fd) { fd = dd2; fb = ang2; } }
+        box.face = fb;
+        PARK.houses.push(box); placed++;
+      }
+    }
+  }
+  function suburbSolids(cx, cy) {
+    var sec = D.section(cx, cy), out = [], i;
+    if (sec === 'border') { out.push({ x: cx * C, y: cy * C, w: C, h: C, _fl: 3, kind: 'hedge', border: true }); return out; }
+    PARK.houses.forEach(function (hs) {
+      if (Math.floor((hs.x + hs.w / 2) / C) !== cx || Math.floor((hs.y + hs.h / 2) / C) !== cy) return;
+      out.push({ x: hs.x, y: hs.y, w: hs.w, h: hs.h, _fl: hs.bakery ? 2 : 1, kind: 'house', house: hs });
+    });
+    PARK.ponds.forEach(function (pd) {
+      if (Math.floor(pd.x / C) !== cx || Math.floor(pd.y / C) !== cy) return;
+      var hs = pd.r * 0.78;
+      out.push({ x: pd.x - hs, y: pd.y - hs, w: hs * 2, h: hs * 2, _fl: 0, kind: 'water', pond: pd });
+    });
+    function free(x, y, r) {
+      if (x < cx * C + 10 || y < cy * C + 10 || x > cx * C + C - 10 || y > cy * C + C - 10) return false;
+      if (!farFromSpecial(x, y, r) || D.distToPath(x, y) < 40 + r) return false;
+      for (var j = 0; j < out.length; j++) { var o = out[j]; if (x > o.x - r - 16 && x < o.x + o.w + r + 16 && y > o.y - r - 16 && y < o.y + o.h + r + 16) return false; }
+      return true;
+    }
+    // trees (front-yard oaks), and CANDY LANE's giant sweets
+    var nt = sec === 'yards' ? 4 : sec === 'candy' ? 1 : 2;
+    for (i = 0; i < nt * 3 && out.filter(function (o) { return o.kind === 'tree'; }).length < nt; i++) {
+      var x = cx * C + h01(cx, cy, 300 + i) * C, y = cy * C + h01(cx, cy, 400 + i) * C;
+      if (!free(x, y, 14)) continue;
+      out.push({ x: x - 14, y: y - 14, w: 28, h: 28, _fl: 2, kind: 'tree', pine: false, s: 0.8 + h01(cx, cy, 600 + i) * 0.4 });
+    }
+    var nc = sec === 'candy' ? 4 : sec === 'bakery' ? 1 : 0;
+    for (i = 0; i < nc * 3 && out.filter(function (o) { return o.kind === 'candy'; }).length < nc; i++) {
+      var qx = cx * C + h01(cx, cy, 700 + i) * C, qy = cy * C + h01(cx, cy, 710 + i) * C;
+      if (!free(qx, qy, 16)) continue;
+      out.push({ x: qx - 12, y: qy - 12, w: 24, h: 24, _fl: 2, kind: 'candy', what: h01(cx, cy, 720 + i) < 0.5 ? 'lollipop' : 'candycane', tint: (h01(cx, cy, 730 + i) * 4) | 0 });
+    }
+    return out;
+  }
+  D.paintSuburbs = function (g, cx, cy) {
+    var wx = cx * C, wy = cy * C, sec = D.section(cx, cy), props = [], i, k;
+    var base = { culdesac: '#7cc45a', bakery: '#86c862', yards: '#6fbd52', candy: '#8ccf6a', lanes: '#79c058', border: '#4f9a42' }[sec] || '#7cc45a';
+    g.fillStyle = base; g.fillRect(0, 0, C, C);
+    // lawn stripes (mowed) + tufts
+    for (i = 0; i < C; i += 32) { g.fillStyle = (Math.floor((wx + i) / 32) & 1) ? 'rgba(255,255,255,0.05)' : 'rgba(0,40,0,0.04)'; g.fillRect(i, 0, 32, C); }
+    for (i = 0; i < 160; i++) { g.fillStyle = i % 3 ? 'rgba(30,90,30,0.3)' : 'rgba(210,250,160,0.35)'; g.fillRect((h01(cx, cy, 1000 + i) * C) | 0, (h01(cx, cy, 2000 + i) * C) | 0, 2, 4); }
+    g.save(); g.translate(-wx, -wy); g.lineCap = 'round'; g.lineJoin = 'round';
+    // roads: kerb, sidewalk, asphalt, a dashed centre line
+    PARK.paths.forEach(function (L) {
+      [[78, '#d9d4c8'], [62, '#9a9aa2'], [56, '#6e6f7a']].forEach(function (st) {
+        g.strokeStyle = st[1]; g.lineWidth = st[0]; g.beginPath(); g.moveTo(L[0].x, L[0].y);
+        for (var j = 1; j < L.length; j++) g.lineTo(L[j].x, L[j].y);
+        g.stroke();
+      });
+      g.strokeStyle = '#f2e6a0'; g.lineWidth = 3; g.setLineDash([16, 18]); g.beginPath(); g.moveTo(L[0].x, L[0].y);
+      for (var q = 1; q < L.length; q++) g.lineTo(L[q].x, L[q].y);
+      g.stroke(); g.setLineDash([]);
+    });
+    // driveways from each house to the road + a paved patio
+    PARK.houses.forEach(function (hs) {
+      if (hs.x + hs.w + 160 < wx || hs.x - 160 > wx + C || hs.y + hs.h + 160 < wy || hs.y - 160 > wy + C) return;
+      var cxh = hs.x + hs.w / 2, cyh = hs.y + hs.h / 2, best = null, bd = 1e9;
+      for (var a = 0; a < 8; a++) { var ex = cxh + Math.cos(a * Math.PI / 4) * 150, ey = cyh + Math.sin(a * Math.PI / 4) * 150, dd = D.distToPath(ex, ey); if (dd < bd) { bd = dd; best = { x: ex, y: ey }; } }
+      g.strokeStyle = '#c9c2b0'; g.lineWidth = 26; g.lineCap = 'butt';
+      g.beginPath(); g.moveTo(cxh, cyh); g.lineTo(best.x, best.y); g.stroke();
+      g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(hs.x + 6, hs.y + hs.h, hs.w, 10);       // a soft shadow line
+    });
+    // pools: white tile edge, blue water, a lighter shallow end
+    PARK.ponds.forEach(function (pd) {
+      if (pd.x + pd.r + 30 < wx || pd.x - pd.r - 30 > wx + C || pd.y + pd.r + 30 < wy || pd.y - pd.r - 30 > wy + C) return;
+      g.fillStyle = '#f2f0ea'; g.fillRect(pd.x - pd.r - 10, pd.y - pd.r - 10, pd.r * 2 + 20, pd.r * 2 + 20);
+      g.fillStyle = '#4fb8e8'; g.fillRect(pd.x - pd.r, pd.y - pd.r, pd.r * 2, pd.r * 2);
+      g.fillStyle = '#7fd4f4'; g.fillRect(pd.x - pd.r, pd.y - pd.r, pd.r * 0.7, pd.r * 2);
+      g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(pd.x - pd.r * 0.3, pd.y - pd.r * 0.5, pd.r * 0.5, 4);
+    });
+    g.restore();
+    // FROSTING PUDDLES (the dessert flood): pink / white / mint blobs, more near the bakery
+    var nf = sec === 'bakery' ? 5 : sec === 'candy' ? 3 : 1;
+    for (i = 0; i < nf; i++) {
+      var fx = h01(cx, cy, 3000 + i) * C, fy = h01(cx, cy, 3100 + i) * C, fr = 18 + h01(cx, cy, 3200 + i) * 26;
+      g.fillStyle = ['#ffb3d1', '#fff2f6', '#b8f0d8'][i % 3];
+      for (k = 0; k < 5; k++) { g.beginPath(); g.arc(fx + (h01(i, k, 3300) - 0.5) * fr, fy + (h01(k, i, 3400) - 0.5) * fr, fr * (0.5 + h01(i, k, 3500) * 0.4), 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = ['#ff6fb5', '#f2c33c', '#35d0ff', '#a8e04a'][i % 4];
+      for (k = 0; k < 6; k++) g.fillRect((fx + (h01(i, k, 3600) - 0.5) * fr * 1.5) | 0, (fy + (h01(k, i, 3700) - 0.5) * fr * 1.5) | 0, 5, 2);
+    }
+    // props: mailboxes at the driveways, picket fences in the backyards, bushes
+    PARK.houses.forEach(function (hs) {
+      var mx = hs.x + hs.w / 2, my = hs.y + hs.h / 2;
+      if (Math.floor(mx / C) !== cx || Math.floor(my / C) !== cy) return;
+      props.push({ k: 'bush', x: hs.x - 14, y: hs.y + hs.h + 14 });
+      props.push({ k: 'bush', x: hs.x + hs.w + 14, y: hs.y + hs.h + 14 });
+      if (sec === 'yards') props.push({ k: 'fence', x: mx, y: hs.y - 40, rot: 0, len: hs.w + 30 });
+    });
+    for (i = 0; i < 2; i++) {
+      var lx = wx + h01(cx, cy, 5000 + i) * C, ly = wy + h01(cx, cy, 5100 + i) * C, dp = D.distToPath(lx, ly);
+      if (dp > 40 && dp < 58 && farFromSpecial(lx, ly, 0)) props.push({ k: 'lamp', x: lx, y: ly });
+    }
+    return props;
+  };
+
   D.install = function (stage) {
     D.stage = stage || D.stage || 'street';
-    D.SECTIONS = D.stage === 'park' ? PARK_SECTIONS : STREET_SECTIONS;
+    D.SECTIONS = D.stage === 'park' ? PARK_SECTIONS : D.stage === 'suburbs' ? SUB_SECTIONS : STREET_SECTIONS;
     D.seed = Math.floor(Math.random() * 1000);
     cache = {};
     if (D.stage === 'park') buildPark();
+    if (D.stage === 'suburbs') buildSuburbs();
     PC.chunkSolids = D.solids;
     D.buildTerrain(Math.random() * 1000);
     // render units in, units out (X = x / 32, Z = -y / 32)

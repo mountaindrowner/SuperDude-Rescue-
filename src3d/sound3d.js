@@ -95,6 +95,13 @@ window.PC3 = window.PC3 || {};
         [14, null, 11, 14, 18, null, 16, 14], [16, 14, 12, 11, 12, null, 7, -1],
         [19, null, 21, 19, 16, 14, 16, 19], [21, null, 24, 21, 17, 16, 12, 9],
         [14, 16, 18, 19, 21, null, 18, 14], [19, null, 18, -1, 14, 11, 7, null]] },
+    // SWEET SUBURBS (v0.99.6): a sugary bounce in F major
+    suburb: { bpm: 140, lead: 65, roots: [41, 46, 48, 41, 38, 46, 48, 48],
+      melody: [
+        [12, 14, 16, 19, 16, null, 14, 12], [10, null, 14, 17, 21, null, 19, 17],
+        [16, null, 19, 22, 19, 16, 14, -1], [12, null, 16, 12, 9, null, 7, -1],
+        [21, null, 19, 17, 16, 14, 12, 14], [17, null, 22, 21, 19, null, 17, 14],
+        [16, 17, 19, 21, 22, null, 19, 16], [17, null, 16, -1, 12, 7, 12, null]] },
     boss: { bpm: 166, lead: 62, roots: [38, 34, 36, 33, 38, 34, 31, 33],
       melody: [
         [12, null, null, 10, 12, 15, 13, 12], [10, null, 8, 10, 13, null, 10, 8],
@@ -107,7 +114,7 @@ window.PC3 = window.PC3 || {};
     mode: null, intensity: 0, rate: 1, step: 0, next: 0, timer: null, speed: 1,
     play: function (set) {
       if (!A()) return;
-      var mode = set === 'boss' ? 'boss' : (set === 'results' || set === 'gameover') ? 'off' : PC3.stageId === 'park' ? 'park' : 'city';
+      var mode = set === 'boss' ? 'boss' : (set === 'results' || set === 'gameover') ? 'off' : PC3.stageId === 'park' ? 'park' : PC3.stageId === 'suburbs' ? 'suburb' : 'city';
       if (mode === 'off') { this.stop(); return; }
       if (this.mode === mode && this.timer) return;
       var was = !!this.timer;

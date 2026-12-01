@@ -15,7 +15,9 @@ window.PC3 = window.PC3 || {};
   var LOOK = { fry: { h: 1.3, r: 13 }, popcorn: { h: 1.25, r: 13 }, hotdog: { h: 1.3, r: 16 },
                toast: { h: 1.45, r: 16 }, pretzel: { h: 2.0, r: 24 },
                // ADVENTURE PARK (v0.99.3)
-               apple: { h: 1.2, r: 13 }, peeler: { h: 1.3, r: 12 }, banana: { h: 1.6, r: 16 }, tomato: { h: 1.4, r: 17 }, melon: { h: 1.9, r: 24 } };
+               apple: { h: 1.2, r: 13 }, peeler: { h: 1.3, r: 12 }, banana: { h: 1.6, r: 16 }, tomato: { h: 1.4, r: 17 }, melon: { h: 1.9, r: 24 },
+               // SWEET SUBURBS (v0.99.6)
+               chipbit: { h: 0.85, r: 10 }, donut: { h: 1.2, r: 13 }, cupcake: { h: 1.35, r: 16 }, frosting: { h: 1.2, r: 20 }, golemite: { h: 2.0, r: 24 } };
   // v0.82.2 (Mark: "a little bit smaller... size appropriate for a door"):
   // 1.9 -> 1.45 units; the painted doors are ~1.5 (city3d.js wall atlas)
   var HERO_H = 1.45, HERO_R = 13;
@@ -37,6 +39,10 @@ window.PC3 = window.PC3 || {};
     wedge:    { hp: 8,  spd: 112, dmg: 4,  xp: 1, kb: 1,   h: 0.7,  r: 9 },
     grapelet: { hp: 8,  spd: 112, dmg: 4,  xp: 1, kb: 1,   h: 0.65, r: 9 },
     meatball: { hp: 30, spd: 300, dmg: 10, xp: 1, kb: 0,   h: 0.84, r: 15, beh: 'roll' },
+    shaker:   { hp: 26, spd: 52,  dmg: 6,  xp: 2, kb: 0.8, h: 1.4,  r: 14, beh: 'shoot' },
+    jelly:    { hp: 44, spd: 60,  dmg: 8,  xp: 2, kb: 0.6, h: 1.3,  r: 18, split: 'jellylet' },
+    jellylet: { hp: 9,  spd: 115, dmg: 4,  xp: 1, kb: 1,   h: 0.65, r: 9 },
+    gumball:  { hp: 30, spd: 310, dmg: 10, xp: 1, kb: 0,   h: 0.84, r: 15, beh: 'roll' },
     coconut:  { hp: 30, spd: 300, dmg: 10, xp: 1, kb: 0,   h: 0.84, r: 15, beh: 'roll' },
   };
   var FIZZ_FUSE = 1.0, FIZZ_R = 120, FIZZ_DMG = 12, SAUCE_DMG = 10;
@@ -52,6 +58,9 @@ window.PC3 = window.PC3 || {};
     park: { roster: ['apple', 'peeler', 'banana', 'tomato', 'melon'], boss: { key: 'broc', name: 'THE BROCCOLISK', short: 'BROCCOLISK', hp: 3400, spd: 108, contact: 20, sc: 3.0, h: 1.45 },
       crusher: 'MELON CRUSHER', helpers: 'APPLE HELPERS!', name: 'ADVENTURE PARK',
       ex: { dasher: 'gummy', flyer: 'berry', shooter: 'corn', splitter: 'grape', roller: 'coconut' } },
+    suburbs: { roster: ['chipbit', 'donut', 'cupcake', 'frosting', 'golemite'], boss: { key: 'cake', name: 'LAYER CAKE COLOSSUS', short: 'CAKE', hp: 4200, spd: 94, contact: 22, sc: 2.9, h: 1.6 },
+      crusher: 'COOKIE CRUSHER', helpers: 'CUPCAKE HELPERS!', name: 'SWEET SUBURBS',
+      ex: { dasher: 'gummy', flyer: 'bubble', shooter: 'shaker', splitter: 'jelly', roller: 'gumball' } },
   };
   PC3.STAGE_DEF = STAGE_DEF;
   var FRANK_SC = 3.3;    // the low-poly Frank is built hotdog-sized; he stands ~4.4 units
@@ -445,12 +454,12 @@ window.PC3 = window.PC3 || {};
     // v0.99.5: a NEW ROLE joins about every minute of the stage clock (wiki:
     // "a new enemy type joins the pool every 60 seconds")
     var odds = [
-      [60,  X.dasher,   sec === 'playground' || sec === 'downtown' ? 0.09 : 0.05],
+      [60,  X.dasher,   sec === 'playground' || sec === 'downtown' || sec === 'culdesac' ? 0.09 : 0.05],
       [120, 'fizz',     fz],
-      [150, X.flyer,    sec === 'woods' || sec === 'park' ? 0.12 : 0.06],
-      [200, X.shooter,  sec === 'hills' || sec === 'plaza' ? 0.08 : 0.04],
+      [150, X.flyer,    sec === 'woods' || sec === 'park' || sec === 'candy' ? 0.12 : 0.06],
+      [200, X.shooter,  sec === 'hills' || sec === 'plaza' || sec === 'lanes' ? 0.08 : 0.04],
       [240, 'slinger',  sl],
-      [270, X.splitter, sec === 'pond' || sec === 'oldtown' ? 0.09 : 0.05],
+      [270, X.splitter, sec === 'pond' || sec === 'oldtown' || sec === 'bakery' ? 0.09 : 0.05],
     ], acc = 0;
     for (var oi = 0; oi < odds.length; oi++) {
       if (!odds[oi][1] || te < odds[oi][0]) continue;
@@ -892,7 +901,7 @@ window.PC3 = window.PC3 || {};
       var e = this.addEnemy(def, x, y);
       e.spawnT = 0; e.rvx = side.x * def.spd; e.rvy = side.y * def.spd; e.life = 4.2; e.spin = 0;
     }
-    this.hud.toast('ROLLING ' + (key === 'meatball' ? 'MEATBALLS' : 'COCONUTS') + '! HOP OVER THEM!', '#ff9d3b');
+    this.hud.toast('ROLLING ' + ({ meatball: 'MEATBALLS', coconut: 'COCONUTS', gumball: 'GUMBALLS' }[key] || 'SNACKS') + '! HOP OVER THEM!', '#ff9d3b');
   };
   PC3.Run.prototype.rollStep = function (e, dt, frozen) {
     if (frozen) return true;
@@ -2237,7 +2246,7 @@ window.PC3 = window.PC3 || {};
     var k = cx + ',' + cy;
     if (this.pads[k] !== undefined) return this.pads[k];
     var sol = PC.chunkSolids(cx, cy), pad = null;
-    if (this.stageId === 'park') return (this.pads[k] = null);         // the park has hills, not pads
+    if (this.stageId !== 'street') return (this.pads[k] = null);       // the park + suburbs have hills, not pads
     if (sol.length && PC.hash01(cx, cy, 77) < 0.45) {                  // v0.95.0: fewer pads (not one in every block)
       var b = sol[0], x = b.x + b.w + 34, y = b.y + b.h * 0.5;
       if (this.validSpot(x, y, 24)) pad = { x: x, y: y };

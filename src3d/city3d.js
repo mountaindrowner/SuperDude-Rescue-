@@ -351,10 +351,14 @@ window.PC3 = window.PC3 || {};
 
   // the low-poly street furniture of every live chunk, refilled only when
   // the set of chunks changes (they never move)
+  // house + candy tints (multipliers on the near-white models)
+  var HOUSE_TINT = [[1, 0.86, 0.9], [0.86, 0.95, 1], [1, 0.97, 0.82], [0.88, 1, 0.9], [1, 0.9, 0.8], [1, 0.8, 0.9]];
+  var ROOF_TINT = [[0.95, 0.45, 0.6], [0.45, 0.55, 0.85], [0.75, 0.45, 0.35], [0.45, 0.7, 0.5]];
+  var CANDY_TINT = [null, [0.7, 0.85, 1.1], [1.1, 1, 0.6], [0.8, 1.1, 0.8]];
   PC3.City.prototype.buildProps = function () {
     var M = PC3.gfx.models, S = M.set, k, i;
     var KEYS = ['lamp', 'lampBulb', 'hydrant', 'bin', 'bench', 'planter', 'tree', 'fountain', 'water', 'tower', 'ac', 'scaffold', 'ramp',
-      'pine', 'rock', 'bush', 'hedge', 'slide', 'swings', 'pillar', 'pillarB', 'ruinwall'];
+      'pine', 'rock', 'bush', 'hedge', 'slide', 'swings', 'pillar', 'pillarB', 'ruinwall', 'houseBody', 'houseRoof', 'bakeryTop', 'lollipop', 'candycane', 'fence'];
     KEYS.forEach(function (n) { S[n].begin(); });
     // the Construction Yard: scaffold platforms + their ramps (district3d)
     if (PC3.District) for (k in this.live) {
@@ -375,11 +379,22 @@ window.PC3 = window.PC3 || {};
               var along = 32 + tq * 64 + row * 32, inset = 24 + row * 52;
               var tx = sides[sd][0] === 0 ? sf.x + along : (sides[sd][0] > 0 ? sf.x + sf.w - inset : sf.x + inset);
               var ty = sides[sd][1] === 0 ? sf.y + along : (sides[sd][1] > 0 ? sf.y + sf.h - inset : sf.y + inset);
-              S.pine.add(tx / U, 0, -ty / U, PC.hash01(tx | 0, ty | 0, 95) * 6.3, 0, 0, 1.3 + PC.hash01(tx | 0, ty | 0, 96) * 0.6);
+              if (D2.stage === 'suburbs') S.tree.add(tx / U, 0, -ty / U, PC.hash01(tx | 0, ty | 0, 95) * 6.3, 0, 0, 1.4 + PC.hash01(tx | 0, ty | 0, 96) * 0.5);
+              else S.pine.add(tx / U, 0, -ty / U, PC.hash01(tx | 0, ty | 0, 95) * 6.3, 0, 0, 1.3 + PC.hash01(tx | 0, ty | 0, 96) * 0.6);
             }
           }
           continue;
         }
+        if (sf.kind === 'house') {
+          // SWEET SUBURBS houses: pastel walls, a contrasting roof, door to the road
+          var hs = sf.house, HX = (sf.x + sf.w / 2) / U, HZ = -(sf.y + sf.h / 2) / U, yawH = PC3.yawOf(hs.face || 0);
+          var side = (hs.face || 0) % Math.PI === 0, dW = (side ? sf.h : sf.w) / U, dD = (side ? sf.w : sf.h) / U, hgt = hs.bakery ? 3.4 : 2.4;
+          S.houseBody.add(HX, 0, HZ, yawH, 0, 0, [dW, hgt, dD], HOUSE_TINT[hs.bakery ? 5 : hs.tint]);
+          S.houseRoof.add(HX, 0, HZ, yawH, 0, 0, [dW, hgt, dD], ROOF_TINT[hs.bakery ? 0 : hs.roof]);
+          if (hs.bakery) S.bakeryTop.add(HX, hgt * 1.2, HZ, 0, 0, 0, 2.4);
+          continue;
+        }
+        if (sf.kind === 'candy') { S[sf.what].add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, PC.hash01(sf.x | 0, sf.y | 0, 98) * 6.3, 0, 0, 1.5, CANDY_TINT[sf.tint || 0]); continue; }
         if (sf.kind === 'pillar') { S[sf.broken ? 'pillarB' : 'pillar'].add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, PC.hash01(sf.x | 0, sf.y | 0, 97) * 6.3, 0, 0, 1.0); continue; }
         if (sf.kind === 'ruinwall') { S.ruinwall.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, sf.horiz ? Math.PI / 2 : 0, 0, 0, [0.7, 1.9, Math.max(sf.w, sf.h) / U]); continue; }
         if (sf.kind === 'play') { S[sf.what].add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, 0, 0, 0, 1.3); continue; }
@@ -404,6 +419,7 @@ window.PC3 = window.PC3 || {};
           var yaw = Math.atan2(C1 - p.y, C0 - p.x);
           S.lamp.add(X, 0, Z, yaw, 0, 0, 1); S.lampBulb.add(X, 0, Z, yaw, 0, 0, 1);
         } else if (p.k === 'bench') S.bench.add(X, 0, Z, p.rot, 0, 0, 1);
+        else if (p.k === 'fence') S.fence.add(X, 0, Z, p.rot || 0, 0, 0, [p.len / U, 1.2, 1]);
         else if ((p.k === 'tower' || p.k === 'ac') && p.b._gone) continue;
         else if (p.k === 'tower' || p.k === 'ac') S[p.k].add(X, PC3.bldgFloors(p.b) * FH, Z, spin, 0, 0, 1);
         else if (p.k === 'fountain') { S.fountain.add(X, 0, Z, 0, 0, 0, 1); S.water.add(X, 0, Z, 0, 0, 0, 1); }
@@ -446,7 +462,9 @@ window.PC3 = window.PC3 || {};
   PC3.City.prototype._bake = function (s, cx, cy) {
     var g = s.tex.getContext();
     g.clearRect(0, 0, C, C);
-    if (PC3.District && PC3.District.stage === 'park') {
+    if (PC3.District && PC3.District.stage === 'suburbs') {
+      s.props = PC3.District.paintSuburbs(g, cx, cy);   // v0.99.6 SWEET SUBURBS
+    } else if (PC3.District && PC3.District.stage === 'park') {
       s.props = PC3.District.paintPark(g, cx, cy);   // v0.99.3 ADVENTURE PARK: painted in daylight already
     } else {
       PC.paintRecord = [];

@@ -35,7 +35,7 @@ window.PC3 = window.PC3 || {};
       if (!d.best || d.best.length < 3) d.best = [0, 0, 0];
       // v0.99.3: records PER STAGE (d.by[stage]); the old ones become MAIN STREET's
       if (!d.by || typeof d.by !== 'object') d.by = { street: { wins: d.wins, best: d.best, tierOpen: d.tierOpen | 0 || 1 } };
-      if (d.stage !== 'park') d.stage = 'street';
+      if (d.stage !== 'park' && d.stage !== 'suburbs') d.stage = 'street';
       Rec.data = d;
       var c = Rec.cur();
       d.tier = Math.max(1, Math.min(c.tierOpen, d.tier | 0 || 1));
@@ -80,7 +80,7 @@ window.PC3 = window.PC3 || {};
   var STAGES = [
     { id: 'street', name: 'MAIN STREET', line: 'Downtown, the plaza, the construction yard and more. Find the portal and beat KING FRANK.', col: '#f2c33c', open: true },
     { id: 'park', name: 'ADVENTURE PARK', line: 'Woods, hills, a big pond and a playground. Fruit and veggie snacks, and KING BROCCOLISK.', col: '#a8e04a', open: true },
-    { id: 'suburbs', name: 'SWEET SUBURBS', col: '#ff9ecb' },
+    { id: 'suburbs', name: 'SWEET SUBURBS', line: 'Cul-de-sacs, a bakery, candy lane and backyard pools. Desserts on the loose, and KING CAKE.', col: '#ff9ecb', open: true },
     { id: 'labs', name: 'SUPER DUDE LABS', col: '#35d0ff' },
     { id: 'under', name: 'THE UNDERGROUND', col: '#b45ce8' },
   ];
