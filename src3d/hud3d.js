@@ -83,17 +83,78 @@ window.PC3 = window.PC3 || {};
       var p = n.t > 0 ? this.project(n.x, n.y, n.alt) : null;
       if (!p) { n.el.style.display = 'none'; if (n.t <= 0) n.t = 0; continue; }
       n.el.style.display = 'block';
-      n.el.style.transform = 'translate(' + (p.x | 0) + 'px,' + (p.y | 0) + 'px) translate(-50%,-50%)';
+      // POP: numbers burst in big and settle (Megabonk), crits bigger + gold
+      var age = n.T - n.t, pop = age < 0.12 ? 1 + (1 - age / 0.12) * (n.big ? 1.1 : 0.7) : 1;
+      n.el.style.transform = 'translate(' + (p.x | 0) + 'px,' + (p.y | 0) + 'px) translate(-50%,-50%) scale(' + pop.toFixed(2) + ')';
       n.el.style.opacity = Math.min(1, n.t * 3).toFixed(2);
     }
   };
-  PC3.Hud.prototype.num = function (x, y, alt, v, col) {
+  PC3.Hud.prototype.num = function (x, y, alt, v, col, big) {
     var best = null;
     for (var i = 0; i < this.nums.length; i++) { if (this.nums[i].t <= 0) { best = this.nums[i]; break; } }
     if (!best) return;
-    best.t = 0.6; best.x = x + (Math.random() - 0.5) * 16; best.y = y; best.alt = alt;
-    best.el.textContent = Math.round(v);
+    best.T = best.t = big ? 0.8 : 0.6; best.big = !!big;
+    best.x = x + (Math.random() - 0.5) * 18; best.y = y; best.alt = alt;
+    best.el.textContent = Math.round(v) + (big ? '!' : '');
+    best.el.className = 'h-num' + (big ? ' big' : '');
     best.el.style.color = col || '#f7f4ef';
+  };
+
+  // fade the whole screen to black (alpha 1) or back (0) over sec
+  PC3.Hud.prototype.fade = function (alpha, sec) {
+    if (!this.fadeEl) { this.fadeEl = el('div', 'h-fade', this.root); }
+    var f = this.fadeEl;
+    f.style.transition = 'opacity ' + (sec || 1) + 's ease-in';
+    setTimeout(function () { f.style.opacity = alpha; }, 20);
+  };
+
+  // THE CHEST WINDOW: shake -> tap -> roulette -> reveal -> TAKE
+  PC3.Hud.prototype.chestWindow = function (kind, icons, open, done) {
+    var o = this.overlay, self = this;
+    o.innerHTML = ''; o.style.display = 'flex';
+    var box = el('div', 'h-chestwin', o);
+    el('div', 'h-ctitle', box, kind === 'boss' ? 'A GOLDEN CHEST!' : 'A CHEST!');
+    var stage = el('div', 'h-cheststage', box);
+    var chest = el('img', 'h-chestimg shake', stage); chest.src = art('pickup_chest_1');
+    if (kind === 'boss') chest.className += ' gold';
+    var hint = el('div', 'h-sub', box, 'TAP THE CHEST!');
+    var shakeSnd = setInterval(function () { if (PC.audio && PC.audio.clank) PC.audio.clank(); }, 420);
+    var opened = false;
+    function tap(ev) {
+      if (ev) ev.stopPropagation();
+      if (opened) return;
+      opened = true; clearInterval(shakeSnd);
+      chest.className = 'h-chestimg' + (kind === 'boss' ? ' gold' : '');
+      hint.textContent = '';
+      // the roulette: icons flicker in the chest, slowing down
+      var spin = el('img', 'h-roulette', stage), n = 0, delay = 45;
+      (function tick() {
+        spin.src = art(icons[(Math.random() * icons.length) | 0]);
+        if (PC.audio && PC.audio.ui) PC.audio.ui();
+        n++; delay *= 1.12;
+        if (n < 16) setTimeout(tick, delay);
+        else reveal();
+      })();
+    }
+    function reveal() {
+      var res = open();
+      if (PC.audio) { if (res.got.some(function (g) { return g.evo; }) && PC.audio.evolve) PC.audio.evolve(); else if (PC.audio.chest) PC.audio.chest(); }
+      stage.innerHTML = '';
+      var burst = el('div', 'h-chestburst', stage);
+      var list = el('div', 'h-cards', box);
+      res.got.forEach(function (g) {
+        el('div', 'h-card' + (g.evo ? ' evo' : ''), list,
+          '<img src="' + art(g.icon) + '"><div class="ct"><div class="cn">' + g.title + '</div><div class="cd">' + (g.desc || '') + '</div></div>');
+      });
+      el('div', 'h-sub', box, '<b style="color:#f2c33c;font-size:22px">+' + res.gold + ' GOLD</b>');
+      var take = el('button', 'h-btn main', box, 'TAKE IT!');
+      self._pick = function () { finish(); };
+      take.addEventListener('click', function (e2) { e2.stopPropagation(); finish(); });
+    }
+    function finish() { self._pick = null; self.closeCards(); done(); }
+    chest.addEventListener('click', tap);
+    stage.addEventListener('click', tap);
+    this._pick = function () { tap(); };            // keys 1-4 / space also open it
   };
 
   PC3.Hud.prototype.weapons = function (R) {

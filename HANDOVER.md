@@ -12,6 +12,34 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.85.0: BUILD PLAN Phase 1, slice 1 (Megabonk feel).** Tripo
+  skipped for now (key valid on the v2 API `api.tripo3d.ai` but API balance
+  0; Mark's credits look like website credits; Default env now allows
+  openapi.tripo3d.com + api.tripo3d.ai; a SuperDude-Rescue env also exists).
+  * `src3d/fx3d.js` (new): additive GLOW sprites (code-drawn stepped soft
+    dot / ring / star / pillar), immediate pool + timed bursts; palette
+    `PC3.COL`, per-snack crumb colours `PC3.CRUMB`.
+  * Camera: FOV portrait 1.2 -> 1.45 (horizontal), landscape 0.95 -> 1.15;
+    pitch 0.5 -> 0.66 (~38 deg), distance 8.6.
+  * Snacks RISE out of the ground (`RISE_T` 0.45 s, dust ring, no contact
+    while rising); elites and Big Frank wear a gold CROWN (models3d `crown`).
+  * Pop-out damage numbers (big outline, scale pop; >= 40 dmg = gold "!"),
+    hit flashes, kill CRUMBS in each snack's colours, elite kills = HIT STOP
+    0.08 s + gold ring; glowing gems (tinted pulse per tier).
+  * Level-up: gold pillar + ring; the card panel is ~80% of the screen
+    (64 px icons, 20 px names, 15 px text).
+  * CHEST WINDOW: pickup pauses the game; the chest shakes (clank) until
+    tapped (or keys), an icon roulette slows down, then a burst and the
+    reward cards (EVOLVED! in gold) + gold, TAKE IT!. `openChest` now
+    returns { got: [{icon,title,desc,evo}], gold }.
+  * DEATH CINEMATIC: state 'dying' 1.8 s - camera pushes in, Danny topples,
+    fade to black, then the results card.
+  * LOW HEALTH: music slows and sags (playbackRate 0.82, pitch drops) under
+    30% HP - `PC.audio.setMusicRate` (new, shared audio.js, unused by 2D).
+  * Showcase script (scratch t3d/showcase.js) captures each moment.
+  Next Phase 1 slices: per-weapon signature looks + sounds (1b), Big Frank
+  moves / tells / dizzy windows (1c), fizz-bomb + red-circle snacks (1d).
+
 - **2026-12-01 - v0.84.5: 3D pixel-skin Danny REMOVED.** Mark: "Nope, it
   doesn't look good." Danny is his 8-direction pixel sprite only (button,
   `danny_w*` skins and `skin_danny*.png` removed; `skin3d.py` still supports

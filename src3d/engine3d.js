@@ -95,7 +95,7 @@ window.PC3 = window.PC3 || {};
       if (cam) {
         var portrait = (canvas.clientWidth || 1) < (canvas.clientHeight || 1);
         cam.fovMode = portrait ? BABYLON.Camera.FOVMODE_HORIZONTAL_FIXED : BABYLON.Camera.FOVMODE_VERTICAL_FIXED;
-        cam.fov = portrait ? 1.2 : 0.95;
+        cam.fov = portrait ? 1.45 : 1.15;   // v0.85.0: WIDE, almost fisheye (Megabonk)
       }
     }
     PC3.RENDER_H = 540;
@@ -128,7 +128,7 @@ window.PC3 = window.PC3 || {};
   // never needs two thumbs. v0.82.2: ONE steady angle - buildings in the
   // way fade out instead (city3d.js PC3.City.fade), so the camera no
   // longer has to climb over them or push in.
-  var C = PC3.camState = { yaw: 0, dist: 9.0, max: 9.0, pitch: 0.5, base: 0.5, h: 0.85 };
+  var C = PC3.camState = { yaw: 0, dist: 8.6, max: 8.6, pitch: 0.66, base: 0.66, h: 0.85 };   // ~38 deg down
   PC3.camFwd = { x: 0, z: 1 };
   PC3.camRight = { x: 1, z: 0 };
   var _tgt = null;

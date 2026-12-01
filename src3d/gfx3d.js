@@ -29,6 +29,7 @@ window.PC3 = window.PC3 || {};
     key.diffuse = BABYLON.Color3.FromHexString('#ffd9a0');
     key.intensity = 0.75;
     this.models = new PC3.Models(scene);
+    this.glow = new PC3.Glow(scene);
 
     var A = PC.ART3D.danny;
     this.heroMgr = new BABYLON.SpriteManager('sm_danny', v(A.file), 2, { width: A.cw, height: A.ch }, scene, 0.01, NEAREST);

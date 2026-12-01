@@ -274,10 +274,16 @@ window.PC3 = window.PC3 || {};
       S.cyl(0.9, 0.9, 0.9, 8, '#5c4a40', [0, 1.15, 0]); S.cyl(0.92, 0.92, 0.08, 8, '#3c2f28', [0, 0.9, 0]);
       S.cyl(0.05, 1.0, 0.45, 8, '#2c2430', [0, 1.82, 0]);
     },
+    crown: function (S) {
+      // an elite's gold crown (Megabonk: stronger enemies wear one)
+      for (var i = 0; i < 4; i++) S.box(i % 2 ? 0.08 : 0.5, 0.14, i % 2 ? 0.5 : 0.08, '#f2c33c', [i === 1 ? 0.21 : i === 3 ? -0.21 : 0, 0, i === 0 ? 0.21 : i === 2 ? -0.21 : 0]);
+      for (var k = 0; k < 8; k++) { var a = k / 8 * Math.PI * 2; S.box(0.07, 0.14, 0.07, k % 2 ? '#ffe28a' : '#f2c33c', [Math.sin(a) * 0.22, 0.13, Math.cos(a) * 0.22]); }
+      S.gem(0.06, '#ff6b6b', [0, 0.02, 0.25], [1, 1.3, 0.6]);
+    },
     ac: function (S) { S.box(0.55, 0.36, 0.42, '#6d6a8e', [0, 0.18, 0]); S.cyl(0.3, 0.3, 0.04, 8, '#191627', [0, 0.37, 0]); S.box(0.57, 0.05, 0.44, '#8b879f', [0, 0.36, 0]); },
   };
   var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1 };
-  var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1 };
+  var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1 };
   var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1 };
 
 

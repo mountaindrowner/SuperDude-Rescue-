@@ -1,0 +1,87 @@
+// fx3d.js - the 3D effects kit, part 1 (v0.85.0, build plan Phase 1a).
+// Additive GLOWS drawn as camera-facing sprites: one soft-circle texture
+// painted in code (stacked rings, the VFX DNA "five-band" idea), one sprite
+// manager with ADD blending, refilled every frame from a pool (immediate
+// mode, like the instance sets). Used for gem shine, hit flashes, kill
+// pops, pickup sparkles, the level-up pillar and spawn puffs.
+window.PC3 = window.PC3 || {};
+(function () {
+  var NEAREST = BABYLON.Texture.NEAREST_SAMPLINGMODE;
+
+  function glowCanvas() {
+    // 4 cells (32 px): soft dot, hard ring, star, pillar
+    var cv = document.createElement('canvas');
+    cv.width = 128; cv.height = 32;
+    var g = cv.getContext('2d');
+    // 0: soft dot from stacked rings (pixel steps, not a smooth gradient)
+    for (var r = 15, a = 0.08; r >= 2; r -= 2, a += 0.07) {
+      g.fillStyle = 'rgba(255,255,255,' + Math.min(1, a).toFixed(2) + ')';
+      g.beginPath(); g.arc(16, 16, r, 0, Math.PI * 2); g.fill();
+    }
+    // 1: ring
+    g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 3;
+    g.beginPath(); g.arc(48, 16, 12, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 2;
+    g.beginPath(); g.arc(48, 16, 8, 0, Math.PI * 2); g.stroke();
+    // 2: four-point star
+    g.fillStyle = 'rgba(255,255,255,0.95)';
+    g.fillRect(64 + 15, 2, 2, 28); g.fillRect(64 + 2, 15, 28, 2);
+    g.fillRect(64 + 13, 13, 6, 6);
+    g.fillStyle = 'rgba(255,255,255,0.45)';
+    g.fillRect(64 + 14, 6, 4, 20); g.fillRect(64 + 6, 14, 20, 4);
+    // 3: pillar (bright core, soft sides)
+    for (var x = 0; x < 16; x++) {
+      var d = Math.abs(x - 7.5) / 7.5;
+      g.fillStyle = 'rgba(255,255,255,' + (0.9 * (1 - d * d)).toFixed(2) + ')';
+      g.fillRect(96 + 8 + x, 0, 1, 32);
+    }
+    return cv;
+  }
+  PC3.GLOW = { dot: 0, ring: 1, star: 2, pillar: 3 };
+
+  PC3.Glow = function (scene) {
+    var m = new BABYLON.SpriteManager('sm_glow', glowCanvas().toDataURL(), 1400, { width: 32, height: 32 }, scene, 0.01, NEAREST);
+    m.blendMode = BABYLON.Engine.ALPHA_ADD;
+    m.disableDepthWrite = true;
+    m.isPickable = false;
+    this.mgr = m; this.list = []; this.n = 0;
+    this.live = [];          // timed glows: { X, Y, Z, s0, s1, t, T, cell, col }
+  };
+  PC3.Glow.prototype.begin = function () { this.n = 0; };
+  // X, Y, Z units; size units; cell; col [r, g, b] 0..1; alpha 0..1
+  PC3.Glow.prototype.add = function (X, Y, Z, size, cell, col, alpha, h) {
+    if (this.n >= 1400) return;
+    var sp = this.list[this.n];
+    if (!sp) { sp = new BABYLON.Sprite('g', this.mgr); sp.isPickable = false; this.list.push(sp); }
+    this.n++;
+    sp.isVisible = true;
+    sp.position.set(X, Y, Z); sp.width = size; sp.height = h || size; sp.cellIndex = cell || 0;
+    var a = alpha === undefined ? 1 : alpha;
+    sp.color.set(col[0] * a, col[1] * a, col[2] * a, 1);
+  };
+  // a glow that lives T seconds, growing s0 -> s1 and fading
+  PC3.Glow.prototype.burst = function (X, Y, Z, s0, s1, T, cell, col, h) {
+    if (this.live.length > 300) this.live.shift();
+    this.live.push({ X: X, Y: Y, Z: Z, s0: s0, s1: s1, t: 0, T: T, cell: cell || 0, col: col, h: h || 0 });
+  };
+  PC3.Glow.prototype.step = function (dt) {
+    for (var i = this.live.length - 1; i >= 0; i--) {
+      var g = this.live[i];
+      g.t += dt;
+      var k = g.t / g.T;
+      if (k >= 1) { this.live[i] = this.live[this.live.length - 1]; this.live.pop(); continue; }
+      var s = g.s0 + (g.s1 - g.s0) * (1 - (1 - k) * (1 - k));
+      this.add(g.X, g.Y, g.Z, s, g.cell, g.col, 1 - k * k, g.h ? g.h * (1 - k * 0.3) : 0);
+    }
+  };
+  PC3.Glow.prototype.end = function () { for (var i = this.n; i < this.list.length; i++) this.list[i].isVisible = false; };
+
+  // palette (VFX DNA colours) as 0..1 triples
+  function hx(h) { var c = BABYLON.Color3.FromHexString(h); return [c.r, c.g, c.b]; }
+  PC3.COL = { gold: hx('#f2c33c'), cyan: hx('#35d0ff'), red: hx('#ff6b6b'), green: hx('#a8e04a'),
+    white: hx('#f7f4ef'), pink: hx('#ff9ecb'), ketchup: hx('#d93a3a'), cream: hx('#fff6e0'), purple: hx('#b45ce8') };
+  // each snack's crumb colours (kill debris)
+  PC3.CRUMB = { fry: [hx('#d7352f'), hx('#f2c33c')], popcorn: [hx('#f2e6d8'), hx('#d7352f')],
+    hotdog: [hx('#c4452f'), hx('#e0a458')], toast: [hx('#c9ccd8'), hx('#e8b56a')],
+    pretzel: [hx('#b5651d'), hx('#f7f4ef')], frank: [hx('#c4452f'), hx('#f2c33c')] };
+})();

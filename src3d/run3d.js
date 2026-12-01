@@ -19,6 +19,7 @@ window.PC3 = window.PC3 || {};
   var HERO_H = 1.45, HERO_R = 13;
   PC3.HERO_H = HERO_H;
   var JUMP_V = 7.6, GRAV = 22, DODGE_ALT = 0.62;   // a hop clears snacks
+  var RISE_T = 0.45;    // v0.85.0: snacks rise out of the ground (Megabonk)
   var PICK_3D = 1.3;     // 3D pickup reach vs 2D (third-person depth is hard to judge)
   var SPAWN_R0 = 440, SPAWN_R1 = 580, FAR_R = 1400;
   var FRANK = { hp: 3000, spd: 100, contact: 20, name: 'BIG FRANK' };   // systems/boss.js PC.BOSS_D1
@@ -182,6 +183,9 @@ window.PC3 = window.PC3 || {};
     var self = this;
     this.state = 'cards';
     if (PC.audio) PC.audio.levelup();
+    var gl = this.gfx.glow;
+    gl.burst(this.px / U, 3, -this.py / U, 1.0, 1.6, 0.9, PC3.GLOW.pillar, PC3.COL.gold, 7);
+    gl.burst(this.px / U, 0.15, -this.py / U, 0.5, 6, 0.7, PC3.GLOW.ring, PC3.COL.gold);
     this.hud.cards('LEVEL ' + this.level + '!', this.cards(), function (c) {
       self.take(c);
       if (PC.audio) PC.audio.cardSelect();
@@ -287,8 +291,10 @@ window.PC3 = window.PC3 || {};
     var k = def.scaleK || 1;
     var e = { id: this._id++, key: def.key, x: x, y: y, r: def.r * k, hp: def.hp, maxHp: def.hp, spd: def.spd,
       dmg: def.dmg, xp: def.xp, kb: def.kb, elite: !!def.elite, sc: k * (def.elite ? 1 : 1), hU: def.h * k,
-      kx: 0, ky: 0, flash: 0, slowT: 0, ang: 0, ph: Math.random() * 6 };
+      kx: 0, ky: 0, flash: 0, slowT: 0, ang: 0, ph: Math.random() * 6, spawnT: RISE_T };
     this.enemies.push(e);
+    // it climbs out of the ground: a dust ring where it breaks through
+    this.gfx.glow.burst(x / U, 0.1, -y / U, 0.3, def.h * k * 1.3, 0.45, PC3.GLOW.ring, [0.55, 0.5, 0.65]);
     return e;
   };
   PC3.Run.prototype.removeEnemy = function (i) {
@@ -299,7 +305,9 @@ window.PC3 = window.PC3 || {};
     if (e.dead) return;
     e.hp -= dmg; e.flash = 0.09;
     if (nx || ny) { var kb = 70 * (e.kb === undefined ? 1 : e.kb); e.kx += nx * kb; e.ky += ny * kb; }
-    this.hud.num(e.x, e.y, e.hU + 0.2, dmg, e.boss ? '#ff6b6b' : '#f7f4ef');
+    var big = dmg >= 40;
+    this.hud.num(e.x, e.y, e.hU + 0.2, dmg, big ? '#f2c33c' : e.boss ? '#ff6b6b' : '#f7f4ef', big);
+    if (Math.random() < 0.5) this.gfx.glow.burst(e.x / U, e.hU * 0.55, -e.y / U, 0.3, big ? 1.3 : 0.8, 0.12, PC3.GLOW.dot, big ? PC3.COL.gold : PC3.COL.white);
     if (e.hp <= 0) this.kill(e);
   };
   PC3.Run.prototype.kill = function (e) {
@@ -314,7 +322,22 @@ window.PC3 = window.PC3 || {};
     // a squashy POP: the model flattens out over a blink
     this.corpses.push({ key: e.key, x: e.x, y: e.y, yaw: PC3.yawOf(e.ang), sc: e.sc, t: 0, elite: e.elite });
     this.spark(e.x, e.y, 0.6 * e.sc, 4);
+    this.crumbs(e.x, e.y, e.hU, e.key, e.elite ? 14 : 6);
+    this.gfx.glow.burst(e.x / U, e.hU * 0.5, -e.y / U, 0.4, e.hU * 1.4, 0.22, PC3.GLOW.dot, e.elite ? PC3.COL.gold : PC3.COL.cream);
+    if (e.elite) {
+      this.hitStop = 0.08; this.shake = Math.max(this.shake, 0.25);
+      this.gfx.glow.burst(e.x / U, 0.15, -e.y / U, 0.5, 5, 0.5, PC3.GLOW.ring, PC3.COL.gold);
+    }
     if (PC.audio) PC.audio.pop();
+  };
+  // kill debris: chunky crumbs in the snack's own colours, tumbling out
+  PC3.Run.prototype.crumbs = function (x, y, hU, key, n) {
+    var C = PC3.CRUMB[key] || [PC3.COL.cream, PC3.COL.gold];
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, sp = rnd(2.5, 5);
+      this.sparks.push({ kind: 'crumb', X: x / U, Y: hU * rnd(0.3, 0.7), Z: -y / U, vx: Math.cos(a) * sp, vy: rnd(3, 6.5), vz: Math.sin(a) * sp,
+        t: rnd(0.45, 0.7), col: C[i % C.length], sz: rnd(1.4, 2.4) });
+    }
   };
 
   // ---- the spatial hash (rebuilt every frame) -----------------------
@@ -652,7 +675,7 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.updateChests = function (dt) {
     for (var i = this.chests.length - 1; i >= 0; i--) {
       var c = this.chests[i], dx = this.px - c.x, dy = this.py - c.y;
-      if (dx * dx + dy * dy < 34 * 34) { this.openChest(c.kind, c.evo); this.spark(c.x, c.y, 0.8, 10, 'spark'); this.chests.splice(i, 1); }
+      if (dx * dx + dy * dy < 34 * 34) { this.chestWindow(c.kind, c.evo); this.spark(c.x, c.y, 0.8, 10, 'spark'); this.chests.splice(i, 1); }
     }
     this.hud.pointers(this);
   };
@@ -680,6 +703,7 @@ window.PC3 = window.PC3 || {};
     var T = S.CHEST[kind] || S.CHEST.normal, luck = 1 + (this.stats.luck || 0), r = Math.random();
     var n = r < T.five * luck ? 5 : r < (T.five + T.three) * luck ? 3 : 1;
     var got = [], self = this, evolved = false;
+    // rewards come back as cards for the chest window: { icon, title, desc, evo }
     for (var i = 0; i < n; i++) {
       var ev = (evo && !evolved) ? this.evolvable() : null;
       if (ev) {
@@ -687,7 +711,7 @@ window.PC3 = window.PC3 || {};
         ev.w.evolved = true; ev.w.title = ev.rec.name;
         ev.w.mastery = (ev.w.mastery || 1) * (S.EVO_MASTERY || 1);
         ev.w.cdT = 0; evolved = true;
-        got.push('EVOLVED! ' + ev.rec.name);
+        got.push({ icon: W[ev.w.key].icon, title: 'EVOLVED! ' + ev.rec.name, desc: ev.rec.desc, evo: true });
         this.hud.weapons(this, true);
         if (PC.audio && PC.audio.evolve) PC.audio.evolve();
         continue;
@@ -697,13 +721,24 @@ window.PC3 = window.PC3 || {};
       PASSIVE_KEYS.forEach(function (k) { var P = S.passive(k); if (self.passives[k] && self.passives[k] < P.max) opts.push({ p: k }); });
       if (!opts.length) break;
       var o = opts[(Math.random() * opts.length) | 0];
-      if (o.w) { this.rankWeapon(o.w); got.push(W[o.w.key].title + ' LV ' + o.w.level); }
-      else { this.rankPassive(o.p); got.push(S.passive(o.p).name + ' LV ' + this.passives[o.p]); }
+      if (o.w) { this.rankWeapon(o.w); got.push({ icon: W[o.w.key].icon, title: (o.w.title || W[o.w.key].title) + ' LV ' + o.w.level, desc: o.w.level <= 5 ? W[o.w.key].lvDesc[o.w.level - 2] || '' : S.stepDesc(S.WEAPON_LEVELS[o.w.key][o.w.level - 6]) }); }
+      else { this.rankPassive(o.p); var PP = S.passive(o.p); got.push({ icon: PP.icon, title: PP.name + ' LV ' + this.passives[o.p], desc: PP.desc }); }
     }
     var gold = Math.round(rnd(T.gold[0], T.gold[1]));
     this.addGold(gold);
-    if (PC.audio && PC.audio.chest) PC.audio.chest();
-    this.hud.chest(got, gold * Math.round((this.stats.greedMult || 1) * 100) / 100);
+    return { got: got, gold: Math.round(gold * (this.stats.greedMult || 1) * (this.mods.gold || 1)) };
+  };
+  // THE CHEST WINDOW (Megabonk): the game pauses, the chest shakes until you
+  // tap it, a roulette of icons flickers, then it pops open on the rewards
+  PC3.Run.prototype.chestWindow = function (kind, evo) {
+    var self = this, pool = [];
+    this.state = 'chest';
+    this.weapons.forEach(function (w) { pool.push(W[w.key].icon); });
+    PASSIVE_KEYS.forEach(function (k) { var P = S.passive(k); if (P) pool.push(P.icon); });
+    this.hud.chestWindow(kind, pool, function () { return self.openChest(kind, evo); }, function () {
+      self.state = 'play';
+      if (self.pending > 0) self.openLevelUp();
+    });
   };
   PC3.Run.prototype.updateCrates = function (dt) {
     this._crateT += dt;
@@ -882,9 +917,25 @@ window.PC3 = window.PC3 || {};
     if (PC.audio && PC.audio.fanfare) PC.audio.fanfare();
     try { localStorage.setItem('pc3d.cleared', '1'); } catch (e) {}
   };
+  // DEATH CINEMATIC (Megabonk): the camera pushes in, Danny topples, all fades black
   PC3.Run.prototype.end = function (won) {
+    if (this.state === 'over' || this.state === 'dying') return;
+    if (won) { this.finishEnd(true); return; }
+    this.state = 'dying'; this.dieT = 0;
+    this.hud.fade(1, 1.5);
+    if (PC.audio && PC.audio.setMusicRate) PC.audio.setMusicRate(0.6);
+  };
+  PC3.Run.prototype.dyingStep = function (dt) {
+    this.dieT += dt;
+    var C = PC3.camState, k = Math.min(1, this.dieT / 1.2);
+    C.max = 8.6 - 5.4 * k; C.base = 0.66 - 0.32 * k;
+    this.hero.sp.angle = -Math.min(1, this.dieT / 0.45) * Math.PI / 2;
+    if (this.dieT > 1.8) this.finishEnd(false);
+  };
+  PC3.Run.prototype.finishEnd = function (won) {
     if (this.state === 'over') return;
     this.state = 'over';
+    if (PC.audio && PC.audio.setMusicRate) PC.audio.setMusicRate(1);
     var best = 0;
     try { best = parseFloat(localStorage.getItem('pc3d.best') || '0') || 0; if (this.t > best) localStorage.setItem('pc3d.best', String(this.t)); } catch (e) {}
     try { PC.SnackProfile.save(); } catch (e2) {}
@@ -898,8 +949,14 @@ window.PC3 = window.PC3 || {};
     var I = PC3.input, st = this.stats;
     var mv = PC3.readMove();
     var live = this.state === 'play';
+    if (live && this.hitStop > 0) { this.hitStop -= dt; live = false; }      // HIT STOP: a beat of freeze
+    if (this.state === 'dying') this.dyingStep(dt);
     if (live) {
       this.t += dt;
+      // low health: the music slows and sags (Megabonk), back to normal when healed
+      var mr = this.hp / this.maxHp < 0.3 ? 0.82 : 1;
+      this.musRate = this.musRate === undefined ? 1 : this.musRate + (mr - this.musRate) * Math.min(1, dt * 1.5);
+      if (Math.abs(this.musRate - (this._musSet || 1)) > 0.01 && PC.audio && PC.audio.setMusicRate) { this._musSet = this.musRate; PC.audio.setMusicRate(this.musRate); }
       // move, relative to the camera
       var F = PC3.camFwd, Rt = PC3.camRight;
       var wx = Rt.x * mv.x + F.x * mv.y, wz = Rt.z * mv.x + F.z * mv.y;
@@ -956,13 +1013,17 @@ window.PC3 = window.PC3 || {};
     var M = this.models, G = this.gfx, i, frozen = this.freezeT > 0, t = this.t;
     PC3.Inst.beginFrame();
     G.beginShadows();
+    G.glow.begin();
+    G.glow.step(dt);
     // snacks
     for (i = 0; i < this.enemies.length; i++) {
       var e = this.enemies[i];
       if (e.dead) continue;
       var col = e.flash > 0 ? FLASH : frozen ? ICE : e.elite ? GOLD : WHITE;
-      M.snackDraw(e.key, e.x, e.y, 0, PC3.yawOf(e.ang), e.sc, e.ph, frozen ? 0 : 1, col, 0);
-      G.addShadow(e.x, e.y, e.r / U * 1.3);
+      var rise = e.spawnT > 0 ? -e.hU * (e.spawnT / RISE_T) : 0;
+      M.snackDraw(e.key, e.x, e.y, rise, PC3.yawOf(e.ang), e.sc, e.ph, frozen || e.spawnT > 0 ? 0 : 1, col, 0);
+      if (e.elite) M.draw('crown', e.x / U, rise + e.hU + 0.3 + Math.sin(t * 3 + e.id) * 0.05, -e.y / U, t * 1.2, 0, 0, 0.9, null);
+      if (e.spawnT <= 0) G.addShadow(e.x, e.y, e.r / U * 1.3);
     }
     for (i = 0; i < this.corpses.length; i++) {
       var c = this.corpses[i];
@@ -973,6 +1034,7 @@ window.PC3 = window.PC3 || {};
       M.snackDraw('frank', B.x, B.y, B.alt, PC3.yawOf(B.ang), B.sc, B.ph, B.mv === undefined ? 1 : Math.min(1, B.mv),
         B.flash > 0 ? HURT : B.super ? SUPER : WHITE, 0);
       G.addShadow(B.x, B.y, B.r / U * 1.4);
+      M.draw('crown', B.x / U, B.alt + B.hU + 0.5 + Math.sin(t * 2) * 0.08, -B.y / U, t * 0.8, 0, 0, 1.8, null);
     }
     // shots
     for (i = 0; i < this.shots.length; i++) {
@@ -990,12 +1052,18 @@ window.PC3 = window.PC3 || {};
     }
     for (i = 0; i < this.sparks.length; i++) {
       var sp = this.sparks[i], sk = Math.max(0.2, sp.t / 0.35);
-      M.draw(sp.kind === 'salt' ? 'salt' : sp.kind === 'shell' ? 'shell' : 'spark', sp.X, sp.Y, sp.Z, sp.t * 20, sp.t * 13, 0, sp.kind === 'shell' ? sk * 0.6 : sk, null);
+      if (sp.kind === 'crumb') M.draw('spark', sp.X, sp.Y, sp.Z, sp.t * 14, sp.t * 9, 0, sp.sz * Math.min(1, sp.t * 3), sp.col);
+      else M.draw(sp.kind === 'salt' ? 'salt' : sp.kind === 'shell' ? 'shell' : 'spark', sp.X, sp.Y, sp.Z, sp.t * 20, sp.t * 13, 0, sp.kind === 'shell' ? sk * 0.6 : sk, null);
     }
     // pickups
     for (i = 0; i < this.gems.length; i++) {
       var g = this.gems[i], gy = 0.42 + Math.sin(g.bob) * 0.08, X = g.x / U, Z = -g.y / U;
-      if (g.kind === 'gem') M.draw('gem' + gemTier(g.v), X, gy, Z, t * 2 + g.bob, 0, 0, 1, null);
+      if (g.kind === 'gem') {
+        var tier = gemTier(g.v);
+        M.draw('gem' + tier, X, gy, Z, t * 2 + g.bob, 0, 0, 1, null);
+        // luminous: a pulsing glow behind every gem (Megabonk)
+        G.glow.add(X, gy, Z, 0.7 + tier * 0.25 + Math.sin(t * 5 + g.bob) * 0.08, PC3.GLOW.dot, tier === 0 ? PC3.COL.cyan : tier === 1 ? PC3.COL.green : PC3.COL.gold, 0.55);
+      }
       else if (g.kind === 'coin') M.draw('coin', X, gy, Z, t * 4 + g.bob, 0, 0, 1, null);
       else { M.draw(ITEM_MODEL[g.kind] || 'coinbag', X, 0.05 + Math.abs(Math.sin(t * 3)) * 0.12, Z, t * 1.5, 0, 0, 1, null); G.addShadow(g.x, g.y, 0.35); }
     }
@@ -1016,6 +1084,7 @@ window.PC3 = window.PC3 || {};
     if (this.moveAmt <= 0.05) { this.hero.row = PC3.dirRow(this.face); this.hero.sp.cellIndex = this.hero.row * this.hero.cols; }
     G.addShadow(this.px, this.py, 0.42 * Math.max(0.5, 1 - this.alt * 0.25));
     G.endShadows();
+    G.glow.end();
     PC3.Inst.endFrame();
   };
 
@@ -1024,6 +1093,7 @@ window.PC3 = window.PC3 || {};
     for (var i = this.enemies.length - 1; i >= 0; i--) {
       var e = this.enemies[i];
       if (e.dead) { this.removeEnemy(i); continue; }
+      if (e.spawnT > 0) { e.spawnT -= dt; continue; }     // still climbing out
       var dx = px - e.x, dy = py - e.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
       if (d > FAR_R) {
         // VS rule: a snack left far behind re-enters ahead of you

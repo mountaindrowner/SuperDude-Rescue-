@@ -292,6 +292,14 @@ window.PC = window.PC || {};
       curSet = null; wantSet = null;
     },
     currentSet: function () { return curSet; },
+    // v0.85.0 (Main Street 3D): low health slows and sags the music; 1 = normal
+    setMusicRate: function (r) {
+      if (!musicEl) return;
+      try {
+        musicEl.preservesPitch = false; musicEl.mozPreservesPitch = false; musicEl.webkitPreservesPitch = false;
+        musicEl.playbackRate = Math.max(0.5, Math.min(1.5, r));
+      } catch (e) {}
+    },
     setHidden: function (h) {
       // coming back to the tab resumes only music that SHOULD be playing
       // (it used to restart a track that stopMusic had stopped)

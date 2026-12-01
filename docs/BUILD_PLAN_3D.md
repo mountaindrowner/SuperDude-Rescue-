@@ -302,7 +302,13 @@ Every ship keeps the standing rules: version bump in three places, the 78
 Snack tests and the story bot pass, HANDOVER updated, push, and the play
 page refreshed.
 
-## 5. Phase 1, next session's task list
+## 5. Phase 1 task list (status)
+
+Done in v0.85.0: items 1 (glow kit, crumbs, hit stop, pop numbers), 6
+(wide FOV camera, pop numbers, glowing gems, crowns, spawn from ground),
+7 (chest roulette, big level-up panel) and 8 (death cinematic, low-health
+music).
+
 
 1. `src3d/fx3d.js`: additive glow sprite pool, trails, impact bursts,
    debris crumbs, hit stop, crit numbers.
