@@ -19,6 +19,12 @@ window.PC3 = window.PC3 || {};
   var HERO_H = 1.45, HERO_R = 13;
   PC3.HERO_H = HERO_H;
   var JUMP_V = 7.6, GRAV = 22, DODGE_ALT = 0.62;   // a hop clears snacks
+  // v0.87.0 (build plan 1d): two 3D-only snacks with real behaviours
+  var EXTRA = {
+    fizz:    { hp: 14, spd: 118, dmg: 4, xp: 2, kb: 1, h: 1.25, r: 13 },   // FIZZ BOMB: gets close, hisses, explodes
+    slinger: { hp: 30, spd: 74,  dmg: 6, xp: 3, kb: 0.8, h: 1.4, r: 15 },  // SAUCE SLINGER: lobs sauce at red circles
+  };
+  var FIZZ_FUSE = 1.0, FIZZ_R = 120, FIZZ_DMG = 12, SAUCE_DMG = 10;
   var RISE_T = 0.45;    // v0.85.0: snacks rise out of the ground (Megabonk)
   var PICK_3D = 1.3;     // 3D pickup reach vs 2D (third-person depth is hard to judge)
   var SPAWN_R0 = 440, SPAWN_R1 = 580, FAR_R = 1400;
@@ -62,7 +68,9 @@ window.PC3 = window.PC3 || {};
     this.px = 256; this.py = 256; this.alt = 0; this.vy = 0; this.face = -Math.PI / 2; this.moveAmt = 0;
     this.iframes = 0; this.hurtFlash = 0; this.shake = 0;
     this.enemies = []; this.shots = []; this.gems = []; this.chests = []; this.crates = []; this.puddles = []; this.rings = [];
-    this.lobs = []; this.sparks = []; this.corpses = []; this.marks = []; this.hazards = [];
+    this.lobs = []; this.sparks = []; this.corpses = []; this.marks = []; this.hazards = []; this.sauces = [];
+    this.kvx = 0; this.kvy = 0; this.floorY = 0; this.jumps = 0; this.stamMax = 3; this.stam = 3;
+    this.slideT = 0; this.slideCd = 0; this.pads = {};
     this.weapons = []; this.passives = {}; this.passiveOrder = [];
     this._id = 1; this._acc = 0; this._ev = 0; this._crateT = 0; this._regen = 0;
     this.boss = null; this.cleared = false; this.overtime = false; this.otT = 0; this._otGold = 0; this.freezeT = 0;
@@ -266,6 +274,19 @@ window.PC3 = window.PC3 || {};
     var spike = S.XP_SPIKES[level] || 0;
     return S.xpToNext(level) - spike + Math.round(spike * (A3.SPIKE_MULT === undefined ? 1 : A3.SPIKE_MULT));
   }
+  PC3.Run.prototype.makeExtra = function (key) {
+    var d = EXTRA[key], min = this.te() / 60, curse = this.stats.curse || 0;
+    var step = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(min))];
+    return { key: key, xp: d.xp, h: d.h, r: d.r, kb: d.kb, scaleK: 1, spd: d.spd * (1 + 0.5 * curse),
+      hp: Math.round(d.hp * this.mods.enemyHp * (1 + curse) * step.hp), dmg: Math.round(d.dmg * step.dmg) };
+  };
+  // the wave mix: from stage 2:00 some fizz bombs, from 4:00 some sauce slingers
+  PC3.Run.prototype.nextDef = function (row) {
+    var te = this.te(), r = Math.random();
+    if (te >= 120 && r < 0.10) return this.makeExtra('fizz');
+    if (te >= 240 && r < 0.17) return this.makeExtra('slinger');
+    return this.makeDef(this.pickTier(row.w), false);
+  };
   PC3.Run.prototype.validSpot = function (x, y, r) {
     var rs = PC.resolveCircle(x, y, r);
     return Math.abs(rs.x - x) + Math.abs(rs.y - y) < 1;
@@ -986,13 +1007,13 @@ window.PC3 = window.PC3 || {};
     if (this.boss && !this.boss.dead && !this.overtime) minOn *= S.BOSS_BREATHER;
     var cap = 300;
     if (live < minOn) {
-      for (var r = 0; r < S.REFILL_PER_FRAME && live < minOn && live < cap; r++, live++) this.spawnAt(this.makeDef(this.pickTier(row.w), false));
+      for (var r = 0; r < S.REFILL_PER_FRAME && live < minOn && live < cap; r++, live++) this.spawnAt(this.nextDef(row));
       this._acc = 0;
     } else {
       this._acc += dt;
       if (this._acc >= row.int / k && live < Math.min(cap, row.max * k)) {
         this._acc = 0;
-        for (var n = 0; n < row.per; n++) this.spawnAt(this.makeDef(this.pickTier(row.w), false));
+        for (var n = 0; n < row.per; n++) this.spawnAt(this.nextDef(row));
       }
     }
     var E = S.EVENTS;
@@ -1052,6 +1073,58 @@ window.PC3 = window.PC3 || {};
       best: Math.max(best, this.t), cleared: this.cleared, ot: this.otT });
   };
 
+  // ---- rooftops + jump pads ---------------------------------------------
+  // the roof height under a world-px point (0 = the street)
+  PC3.Run.prototype.floorAt = function (x, y) {
+    var C = PC.CHUNK, sol = PC.chunkSolids(Math.floor(x / C), Math.floor(y / C)), h = 0;
+    for (var i = 0; i < sol.length; i++) {
+      var b = sol[i];
+      if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) h = Math.max(h, PC3.bldgFloors(b) * PC3.FLOOR_H);
+    }
+    return h;
+  };
+  // circle vs only the buildings TALLER than you (so you can walk on roofs)
+  PC3.Run.prototype.resolveAt = function (x, y, r, Y) {
+    var C = PC.CHUNK;
+    for (var cy = Math.floor((y - r) / C); cy <= Math.floor((y + r) / C); cy++) {
+      for (var cx = Math.floor((x - r) / C); cx <= Math.floor((x + r) / C); cx++) {
+        var sol = PC.chunkSolids(cx, cy);
+        for (var i = 0; i < sol.length; i++) {
+          var s = sol[i];
+          if (PC3.bldgFloors(s) * PC3.FLOOR_H <= Y + 0.05) continue;
+          var nx = Math.max(s.x, Math.min(x, s.x + s.w)), ny = Math.max(s.y, Math.min(y, s.y + s.h));
+          var dx = x - nx, dy = y - ny, d2 = dx * dx + dy * dy;
+          if (d2 >= r * r) continue;
+          if (d2 > 0.0001) { var d = Math.sqrt(d2), push = (r - d) / d; x += dx * push; y += dy * push; }
+          else {
+            var l = x - s.x, rr = s.x + s.w - x, t = y - s.y, bo = s.y + s.h - y, m = Math.min(l, rr, t, bo);
+            if (m === l) x = s.x - r; else if (m === rr) x = s.x + s.w + r; else if (m === t) y = s.y - r; else y = s.y + s.h + r;
+          }
+        }
+      }
+    }
+    return { x: x, y: y };
+  };
+  // one jump pad per chunk, on the street beside its first building
+  PC3.Run.prototype.padsOf = function (cx, cy) {
+    var k = cx + ',' + cy;
+    if (this.pads[k] !== undefined) return this.pads[k];
+    var sol = PC.chunkSolids(cx, cy), pad = null;
+    if (sol.length) {
+      var b = sol[0], x = b.x + b.w + 34, y = b.y + b.h * 0.5;
+      if (this.validSpot(x, y, 24)) pad = { x: x, y: y };
+    }
+    return (this.pads[k] = pad);
+  };
+  PC3.Run.prototype.padNear = function (x, y) {
+    var C = PC.CHUNK, cx = Math.floor(x / C), cy = Math.floor(y / C);
+    for (var j = cy - 1; j <= cy + 1; j++) for (var i = cx - 1; i <= cx + 1; i++) {
+      var p = this.padsOf(i, j);
+      if (p && (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y) < 26 * 26) return p;
+    }
+    return null;
+  };
+
   // ---- the frame -------------------------------------------------------
   PC3.Run.prototype.update = function (dt) {
     var I = PC3.input, st = this.stats;
@@ -1066,23 +1139,70 @@ window.PC3 = window.PC3 || {};
       this.musRate = this.musRate === undefined ? 1 : this.musRate + (mr - this.musRate) * Math.min(1, dt * 1.5);
       if (Math.abs(this.musRate - (this._musSet || 1)) > 0.01 && PC.audio && PC.audio.setMusicRate) { this._musSet = this.musRate; PC.audio.setMusicRate(this.musRate); }
       // move, relative to the camera
+      // ---- MOVEMENT (v0.87.0, the Megabonk pass): sprint, slide, double
+      // jump, rooftops you can stand on, jump pads, knockback
       var F = PC3.camFwd, Rt = PC3.camRight;
       var wx = Rt.x * mv.x + F.x * mv.y, wz = Rt.z * mv.x + F.z * mv.y;
       var spd = PC.PLAYER.SPEED * st.spdMult;
       this.moveAmt = Math.sqrt(mv.x * mv.x + mv.y * mv.y);
-      if (this.moveAmt > 0.05) {
-        this.px += wx * spd * dt; this.py -= wz * spd * dt;
-        this.face = Math.atan2(-wz, wx);
+      var sprinting = this.moveAmt > 0.3 && this.stam > 0.05 && this.slideT <= 0 &&
+        (I.keys.ShiftLeft || I.keys.ShiftRight || (I.joy && this.moveAmt > 0.97));
+      if (sprinting) { spd *= 1.4; this.stam = Math.max(0, this.stam - dt); }
+      else this.stam = Math.min(this.stamMax, this.stam + dt * 0.75);
+      if (this.moveAmt > 0.05) this.face = Math.atan2(-wz, wx);
+      var vx = this.moveAmt > 0.05 ? wx * spd : 0, vy2 = this.moveAmt > 0.05 ? -wz * spd : 0;
+      // SLIDE: a fast low burst you can slip through snacks with
+      if (this.slideCd > 0) this.slideCd -= dt;
+      if (I.slide && this.slideCd <= 0) {
+        this.slideT = 0.42; this.slideCd = 1.1; this.slideAng = this.face;
+        if (PC.audio && PC.audio.slide) PC.audio.slide();
       }
-      var p = PC.resolveCircle(this.px, this.py, HERO_R);
-      this.px = p.x; this.py = p.y;
-      // jump
-      if (I.jump && this.alt <= 0) { this.vy = JUMP_V; if (PC.audio && PC.audio.ui) PC.audio.ui(); }
+      I.slide = false;
+      if (this.slideT > 0) {
+        this.slideT -= dt;
+        var ss = PC.PLAYER.SPEED * st.spdMult * 2.4;
+        vx = Math.cos(this.slideAng) * ss; vy2 = Math.sin(this.slideAng) * ss;
+        this.gfx.glow.burst(this.px / U, this.floorY + 0.1, -this.py / U, 0.5, 0.15, 0.35, PC3.GLOW.dot, [0.6, 0.55, 0.7]);
+      }
+      vx += this.kvx; vy2 += this.kvy;
+      this.kvx *= Math.max(0, 1 - dt * 4); this.kvy *= Math.max(0, 1 - dt * 4);
+      var q = this.resolveAt(this.px + vx * dt, this.py + vy2 * dt, HERO_R, this.alt);
+      this.px = q.x; this.py = q.y;
+      // footsteps
+      if (this.moveAmt > 0.05 && this.alt <= this.floorY + 0.01) {
+        this._stepT = (this._stepT || 0) - dt * (sprinting ? 1.5 : 1);
+        if (this._stepT <= 0) { this._stepT = 0.3; if (PC.audio && PC.audio.step) PC.audio.step(); }
+      }
+      // vertical: floors are the street (0) or the roof you stand on
+      this.floorY = this.floorAt(this.px, this.py);
+      var grounded = this.alt <= this.floorY + 0.001 && this.vy <= 0;
+      if (I.jump) {
+        if (grounded) { this.vy = JUMP_V; this.jumps = 1; if (PC.audio && PC.audio.ui) PC.audio.ui(); }
+        else if (this.jumps < 2) {                                    // DOUBLE JUMP
+          this.vy = JUMP_V * 0.9; this.jumps = 2;
+          this.gfx.glow.burst(this.px / U, this.alt, -this.py / U, 0.4, 2.2, 0.3, PC3.GLOW.ring, PC3.COL.white);
+          if (PC.audio && PC.audio.ui) PC.audio.ui();
+        }
+      }
       I.jump = false;
-      if (this.alt > 0 || this.vy > 0) {
-        this.vy -= GRAV * dt; this.alt += this.vy * dt;
-        if (this.alt <= 0) { this.alt = 0; this.vy = 0; }
+      // JUMP PADS: up onto the rooftops
+      if (grounded && this.floorY < 0.1) {
+        var pad = this.padNear(this.px, this.py);
+        if (pad) {
+          this.vy = 15.5; this.jumps = 1;
+          this.gfx.glow.burst(pad.x / U, 2.5, -pad.y / U, 1, 1.6, 0.6, PC3.GLOW.pillar, PC3.COL.cyan, 6);
+          if (!this._padTold) { this._padTold = true; this.hud.toast('JUMP PAD! LAND ON THE ROOFTOPS!', '#35d0ff'); }
+          if (PC.audio && PC.audio.pad) PC.audio.pad();
+        }
       }
+      if (this.alt > this.floorY || this.vy > 0) {
+        this.vy -= GRAV * dt; this.alt += this.vy * dt;
+        if (this.alt <= this.floorY) {
+          if (this.vy < -9 && PC.audio && PC.audio.land) PC.audio.land();
+          if (this.vy < -9) this.gfx.glow.burst(this.px / U, this.floorY + 0.1, -this.py / U, 0.4, 2.4, 0.3, PC3.GLOW.ring, [0.7, 0.65, 0.8]);
+          this.alt = this.floorY; this.vy = 0; this.jumps = 0;
+        }
+      } else this.alt = this.floorY;
       if (this.iframes > 0) this.iframes -= dt;
       if (this.freezeT > 0) this.freezeT -= dt;
       this._regen += dt;
@@ -1096,6 +1216,7 @@ window.PC3 = window.PC3 || {};
       this.updateWeapons(dt);
       this.updateShots(dt);
       this.updateLobs(dt);
+      this.updateSauces(dt);
       this.updateGems(dt);
       this.updateChests(dt);
       this.updateCrates(dt);
@@ -1106,7 +1227,9 @@ window.PC3 = window.PC3 || {};
     if (this.shake > 0) this.shake -= dt;
     this.draw(live ? dt : 0);
     var sh = this.shake > 0 ? this.shake * 0.5 : 0;
-    PC3.updateCamera(dt, this.px / U + (Math.random() - 0.5) * sh, this.alt * 0.35, -this.py / U + (Math.random() - 0.5) * sh,
+    var cyT = this.floorY + (this.alt - this.floorY) * 0.35;
+    this.camY = this.camY === undefined ? cyT : this.camY + (cyT - this.camY) * Math.min(1, dt * 6);
+    PC3.updateCamera(dt, this.px / U + (Math.random() - 0.5) * sh, this.camY, -this.py / U + (Math.random() - 0.5) * sh,
       live ? mv : null);
     // see-through: fade whatever building stands between the camera and Danny
     if (PC3.city) PC3.city.fade(PC3.cam.position, this.px / U, this.alt, -this.py / U, HERO_H, dt);
@@ -1212,10 +1335,80 @@ window.PC3 = window.PC3 || {};
     this.hero.sp.color.set(1, this.hurtFlash > 0 ? 0.5 : 1, this.hurtFlash > 0 ? 0.5 : 1, blink ? 0.55 : 1);
     this.gfx.place(this.hero, this.px, this.py, this.alt, this.moveAmt > 0.05 ? this.face : null, this.moveAmt, dt, 10);
     if (this.moveAmt <= 0.05) { this.hero.row = PC3.dirRow(this.face); this.hero.sp.cellIndex = this.hero.row * this.hero.cols; }
-    G.addShadow(this.px, this.py, 0.42 * Math.max(0.5, 1 - this.alt * 0.25));
+    G.addShadow(this.px, this.py, 0.42 * Math.max(0.5, 1 - (this.alt - this.floorY) * 0.25), this.floorY);
+    // jump pads near Danny + sauce in flight
+    var Cc = PC.CHUNK, pcx = Math.floor(this.px / Cc), pcy = Math.floor(this.py / Cc);
+    for (var pj = pcy - 2; pj <= pcy + 2; pj++) for (var pi = pcx - 2; pi <= pcx + 2; pi++) {
+      var pd2 = this.padsOf(pi, pj);
+      if (!pd2) continue;
+      M.draw('pad', pd2.x / U, 0, -pd2.y / U, t, 0, 0, 1, null);
+      G.glow.add(pd2.x / U, 0.4, -pd2.y / U, 1.6 + Math.sin(t * 6) * 0.2, PC3.GLOW.dot, PC3.COL.cyan, 0.6);
+    }
+    for (var si2 = 0; si2 < this.sauces.length; si2++) {
+      var sc2 = this.sauces[si2];
+      if (sc2.X === undefined) continue;
+      M.draw('shell', sc2.X, sc2.Y, sc2.Z, t * 8, t * 5, 0, 1.1, null);
+      G.glow.add(sc2.X, sc2.Y, sc2.Z, 0.7, PC3.GLOW.dot, PC3.COL.ketchup, 0.6);
+    }
     G.endShadows();
     G.glow.end();
     PC3.Inst.endFrame();
+  };
+
+  // FIZZ BOMB: close in, then a fuse - hiss, flash - and BOOM. The blast
+  // LAUNCHES Danny (Megabonk's exploding bugs) and hurts snacks nearby too.
+  PC3.Run.prototype.fizzStep = function (e, d, dt) {
+    if (d < 80) e.fuse = (e.fuse || 0) + dt; else if (e.fuse) e.fuse = Math.max(0, e.fuse - dt * 0.5);
+    if (!e.fuse) return false;
+    e.flash = Math.sin(e.fuse * (8 + e.fuse * 30)) > 0 ? 0.05 : 0;
+    e.hissT = (e.hissT || 0) - dt;
+    if (e.hissT <= 0) { e.hissT = 0.25; if (PC.audio && PC.audio.hiss) PC.audio.hiss(); }
+    if (e.fuse < FIZZ_FUSE) return false;
+    var self = this, x = e.x, y = e.y;
+    if (d < FIZZ_R && this.alt < 0.8) {
+      this.hurt(FIZZ_DMG);
+      var ax = (this.px - x) / (d || 1), ay = (this.py - y) / (d || 1);
+      this.kvx += ax * 520; this.kvy += ay * 520;            // LAUNCHED
+      this.vy = Math.max(this.vy, 8.5); this.alt = Math.max(this.alt, this.floorY + 0.05); this.jumps = 1;
+    }
+    this.near(x, y, FIZZ_R, function (o) {
+      if (o === e || o.boss) return;
+      var ox = o.x - x, oy = o.y - y, od = Math.sqrt(ox * ox + oy * oy) || 1;
+      if (od < FIZZ_R) self.hit(o, 40, ox / od * 3, oy / od * 3);
+    });
+    var gl = this.gfx.glow;
+    gl.burst(x / U, 0.6, -y / U, 0.6, FIZZ_R / U * 2.4, 0.35, PC3.GLOW.ring, [1, 0.55, 0.2]);
+    gl.burst(x / U, 0.8, -y / U, 0.6, 3.2, 0.25, PC3.GLOW.dot, PC3.COL.gold);
+    this.crumbs(x, y, e.hU, 'fry', 12);
+    this.shake = Math.max(this.shake, 0.3);
+    if (PC.audio && PC.audio.boom) PC.audio.boom();
+    e.hp = 0; this.kill(e);
+    return true;
+  };
+  // SAUCE SLINGER: a red circle where you stand, then the sauce lands there
+  PC3.Run.prototype.lobSauce = function (e) {
+    var tx = this.px + (Math.random() - 0.5) * 30, ty = this.py + (Math.random() - 0.5) * 30, dm = this.gfx.decal('warn');
+    var ty0 = this.floorAt(tx, ty);
+    this.gfx.placeDecal(dm, tx, ty, 46, 0.85, ty0);
+    this.sauces.push({ x0: e.x, y0: e.y, x1: tx, y1: ty, t: 0, T: 1.0, d: dm, floor: ty0 });
+    if (PC.audio && PC.audio.lob) PC.audio.lob();
+  };
+  PC3.Run.prototype.updateSauces = function (dt) {
+    for (var i = this.sauces.length - 1; i >= 0; i--) {
+      var S2 = this.sauces[i];
+      S2.t += dt;
+      var k = Math.min(1, S2.t / S2.T);
+      S2.X = (S2.x0 + (S2.x1 - S2.x0) * k) / U; S2.Z = -(S2.y0 + (S2.y1 - S2.y0) * k) / U;
+      S2.Y = 1.2 + (S2.floor - 1.2) * k + Math.sin(k * Math.PI) * 3.5;
+      if (k < 1) continue;
+      var dx = this.px - S2.x1, dy = this.py - S2.y1;
+      if (dx * dx + dy * dy < 46 * 46 && this.alt - S2.floor < 0.4) this.hurt(SAUCE_DMG);
+      this.gfx.glow.burst(S2.x1 / U, S2.floor + 0.3, -S2.y1 / U, 0.5, 3, 0.3, PC3.GLOW.ring, PC3.COL.ketchup);
+      this.crumbs(S2.x1, S2.y1, 0.4, 'fry', 5);
+      if (PC.audio && PC.audio.splat) PC.audio.splat();
+      this.gfx.freeDecal(S2.d);
+      this.sauces.splice(i, 1);
+    }
   };
 
   PC3.Run.prototype.updateEnemies = function (dt) {
@@ -1232,7 +1425,15 @@ window.PC3 = window.PC3 || {};
         if (this.validSpot(nx, ny, e.r)) { e.x = nx; e.y = ny; }
         continue;
       }
+      if (e.key === 'fizz' && !frozen && this.fizzStep(e, d, dt)) continue;
       var spd = frozen ? 0 : e.spd * (e.slowT > 0 ? 0.5 : 1);
+      var away = false;
+      if (e.key === 'slinger' && !frozen) {
+        // keep a throwing distance, lob sauce at where you stand
+        if (d < 230) away = true; else if (d < 330) spd = 0;
+        e.cd = (e.cd === undefined ? 1 + Math.random() * 2 : e.cd) - dt;
+        if (e.cd <= 0 && d < 460) { e.cd = 3.2; this.lobSauce(e); }
+      }
       if (e.slowT > 0) e.slowT -= dt;
       if (e.flash > 0) e.flash -= dt;
       // straight at you unless a building is in the way (checked a few
@@ -1240,6 +1441,7 @@ window.PC3 = window.PC3 || {};
       e.lt = (e.lt || Math.random() * 0.3) - dt;
       if (e.lt <= 0) { e.lt = 0.3; e.blocked = d > 90 && !this.lineClear(e.x, e.y, px, py); }
       var fd = e.blocked ? this.flowDir(e.x, e.y) : null, ux = fd ? fd.x : dx / d, uy = fd ? fd.y : dy / d;
+      if (away) { ux = -dx / d; uy = -dy / d; }
       var vx = ux * spd + e.kx, vy = uy * spd + e.ky;
       e.kx *= Math.max(0, 1 - dt * 9); e.ky *= Math.max(0, 1 - dt * 9);
       // soft separation (only close neighbours)
@@ -1256,7 +1458,7 @@ window.PC3 = window.PC3 || {};
       e.x = rs.x; e.y = rs.y;
       // contact (a hop over them dodges it)
       if (d < e.r + HERO_R && this.alt < DODGE_ALT) this.hurt(e.dmg);
-      e.ang = Math.atan2(uy, ux);
+      e.ang = away ? Math.atan2(dy, dx) : Math.atan2(uy, ux);
       if (!frozen) e.ph += dt * e.spd / 9;
     }
   };

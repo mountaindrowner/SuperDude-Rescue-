@@ -12,6 +12,32 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.87.0: Phase 1 done (new snacks) + the MOVEMENT PASS.**
+  Mark: the game must feel like an HOMAGE to Megabonk (build plan section 0,
+  new signature scorecard); he agreed to pull movement forward.
+  * MOVEMENT (`run3d.js update`): SPRINT (Shift, or the stick pushed to the
+    edge; x1.4, 3 s stamina, green bar while not full); SLIDE (C / Ctrl /
+    touch SLIDE button; 0.42 s at x2.4, 1.1 s cooldown, dust); DOUBLE JUMP;
+    KNOCKBACK velocity (`kvx/kvy`); ROOFTOPS are real floors: `floorAt()`
+    gives the roof height under you, `resolveAt()` collides only with
+    buildings TALLER than you, so you land on, walk across and fall off
+    roofs; JUMP PADS (one per chunk, beside its first building, `padsOf`):
+    vy 15.5 (~5.5 units, onto 2-3 storey roofs; double jump reaches more).
+    Camera follows the floor height smoothly (`camY`); shadows sit on roofs.
+    Snacks can't reach the roofs (contact needs you near the street), but
+    sauce and blasts can.
+  * NEW SNACKS (3D-only `EXTRA` defs, mixed into the waves by `nextDef`):
+    FIZZ BOMB (soda can, from stage 2:00, ~10%): within 80 px a 1 s fuse
+    (hiss + flashing), then a 120 px blast - 12 damage + LAUNCHES Danny
+    (knockback + up) and 40 damage to nearby snacks. SAUCE SLINGER (pizza
+    slice, from stage 4:00, ~7%): keeps 230-330 px away, every 3.2 s puts a
+    red warning circle where you stand, sauce lands 1 s later (10 damage,
+    reaches rooftops).
+  * SFX (`audio.js`, 3D-only): step, land, slide, pad, hiss, boom, lob.
+  * Start card lists the new controls.
+  Next (build plan): Phase 2 content parity, or more of the Megabonk
+  scorecard (open maps with sections, shrines). Ask Mark.
+
 - **2026-12-01 - v0.86.0: Phase 1 slice 2 - weapon looks + BIG FRANK's fight.**
   * Signature looks (glow kit): every shot has a glowing trail; RESIZER hits
     pop a cyan shrink ring and squash the target (`e.shrinkT`); MEGA

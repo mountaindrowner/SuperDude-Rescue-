@@ -14,10 +14,11 @@ window.PC3 = window.PC3 || {};
   PC3.DEV = /[?&]dev=1/.test(location.search);
 
   // ---- input -------------------------------------------------------
-  var I = PC3.input = { keys: {}, jump: false, camDrag: 0, lastCam: -99, joy: null, cam: null, touch: false };
+  var I = PC3.input = { keys: {}, jump: false, slide: false, camDrag: 0, lastCam: -99, joy: null, cam: null, touch: false };
   window.addEventListener('keydown', function (e) {
     I.keys[e.code] = true;
     if (e.code === 'Space') { I.jump = true; e.preventDefault(); }
+    if (e.code === 'KeyC' || e.code === 'ControlLeft' || e.code === 'ControlRight') I.slide = true;   // v0.87.0 slide
     if (/^Arrow/.test(e.code)) e.preventDefault();
     if (PC3.onKey) PC3.onKey(e.code);
   });

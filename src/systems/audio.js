@@ -395,6 +395,14 @@ window.PC = window.PC || {};
       noise(0.5, 0.09, 5200); noise(0.6, 0.045, 2400);
     },
     ui: function () { tone('square', 660, 880, 0.05, 0.1); },
+    // v0.87.0 Main Street 3D movement + snack sounds (unused by the 2D game)
+    step: function () { noise(0.03, 0.045, 1800); },
+    land: function () { noise(0.07, 0.12, 700); tone('sine', 140, 70, 0.08, 0.12); },
+    slide: function () { noise(0.22, 0.12, 2400); },
+    pad: function () { tone('square', 330, 990, 0.22, 0.16); tone('sine', 660, 1320, 0.18, 0.1); },
+    hiss: function () { noise(0.12, 0.06, 3200); },
+    boom: function () { noise(0.35, 0.3, 500); tone('sawtooth', 160, 40, 0.3, 0.24); },
+    lob: function () { tone('sine', 520, 260, 0.14, 0.12); },
     chest: function () {
       duck(200);
       tone('square', 440, 660, 0.08, 0.14); noise(0.12, 0.1, 1800);

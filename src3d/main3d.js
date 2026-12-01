@@ -44,7 +44,10 @@ window.PC3 = window.PC3 || {};
       '<div>Run, hop and blast your way through the snack flood.</div>' +
       '<div class="note">MOVE: WASD or left thumb</div>' +
       '<div class="note">TURN: drag, or Q and E</div>' +
-      '<div class="note">HOP: SPACE or the HOP button (hop over snacks and stomps!)</div>' +
+      '<div class="note">HOP: SPACE or HOP (tap again in the air to DOUBLE HOP)</div>' +
+      '<div class="note">SPRINT: hold SHIFT, or push the stick all the way</div>' +
+      '<div class="note">SLIDE: C or SLIDE (zip right through the snacks)</div>' +
+      '<div class="note">Blue JUMP PADS launch you onto the rooftops!</div>' +
       (best ? '<div class="note">BEST TIME ' + PC3.clock(best) + '</div>' : '') +
       '<div class="note">PREVIEW BUILD</div></div>', [
       { label: 'START', main: true, fn: go },

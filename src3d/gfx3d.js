@@ -109,11 +109,11 @@ window.PC3 = window.PC3 || {};
 
   // ---- shadows (reset each frame, then push) -------------------------
   PC3.Gfx.prototype.beginShadows = function () { this.nShadow = 0; };
-  PC3.Gfx.prototype.addShadow = function (x, y, rU) {
+  PC3.Gfx.prototype.addShadow = function (x, y, rU, yU) {
     if (this.nShadow >= this.shadowCap) return;
     var o = this.nShadow * 16, B = this.shadowBuf, d = rU * 2;
     B[o] = d; B[o + 5] = 1; B[o + 10] = d;
-    B[o + 12] = x / U; B[o + 13] = 0.03; B[o + 14] = -y / U;
+    B[o + 12] = x / U; B[o + 13] = (yU || 0) + 0.03; B[o + 14] = -y / U;
     this.nShadow++;
   };
   PC3.Gfx.prototype.endShadows = function () {

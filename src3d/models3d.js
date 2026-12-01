@@ -189,6 +189,27 @@ window.PC3 = window.PC3 || {};
       S.box(0.26, 0.06, 0.04, '#191627', [0, 1.08, 0.16]);
       return { body: S, leg: leg('#8a4a14', '#191627', 0.2, 0.36), hips: [[-0.26, 0.42, 0], [0.26, 0.42, 0]], h: 2.0 };
     },
+    fizz: function () {
+      // FIZZ BOMB (v0.87.0): a shaken soda can - gets close, hisses, goes BOOM
+      var S = new Soup();
+      S.cyl(0.56, 0.56, 0.78, 8, function (x, y, z) { return y > 0.62 && y < 0.82 ? '#f7f4ef' : '#d7352f'; }, [0, 0.62, 0]);
+      S.cyl(0.5, 0.56, 0.06, 8, '#cfd4e8', [0, 1.03, 0]);                               // lid
+      S.box(0.14, 0.04, 0.06, '#8b879f', [0.06, 1.07, 0.02], [0, 0.4, 0]);              // tab
+      for (var i = 0; i < 5; i++) S.ball(0.05 + hash(i, 21) * 0.04, '#f7f4ef', [(hash(i, 22) - 0.5) * 0.3, 1.12 + hash(i, 23) * 0.18, (hash(i, 24) - 0.5) * 0.3]);   // fizz
+      eyes(S, 0.11, 0.55, 0.28, 0.12, 0.5);
+      S.box(0.16, 0.08, 0.04, '#191627', [0, 0.38, 0.28]);
+      return { body: S, leg: leg('#2c2840', '#f7f4ef', 0.1, 0.22), hips: [[-0.12, 0.22, 0], [0.12, 0.22, 0]], h: 1.25 };
+    },
+    slinger: function () {
+      // SAUCE SLINGER (v0.87.0): a pizza slice that lobs sauce from range
+      var S = new Soup();
+      S.cyl(0.0, 0.95, 1.0, 3, function (x, y, z) { return y < 0.42 ? '#c9853a' : '#f2c33c'; }, [0, 0.82, 0], [0, Math.PI, 0], [1, 1, 0.32]);
+      for (var i = 0; i < 4; i++) S.cyl(0.14, 0.14, 0.04, 8, '#b02a2a', [(hash(i, 31) - 0.5) * 0.4, 0.55 + hash(i, 32) * 0.5, 0.11], [Math.PI / 2, 0, 0]);
+      S.box(0.84, 0.12, 0.2, '#9a5b25', [0, 0.36, 0]);                                  // crust
+      eyes(S, 0.1, 0.68, 0.12, 0.1, 0.4);
+      S.box(0.16, 0.05, 0.04, '#191627', [0, 0.52, 0.12]);
+      return { body: S, leg: leg('#7a3b2a', '#191627', 0.09, 0.26), hips: [[-0.14, 0.27, 0], [0.14, 0.27, 0]], h: 1.4 };
+    },
     frank: function () {
       // BIG FRANK, built at hotdog scale and drawn ~3.3x
       var S = new Soup();
@@ -274,6 +295,12 @@ window.PC3 = window.PC3 || {};
       S.cyl(0.9, 0.9, 0.9, 8, '#5c4a40', [0, 1.15, 0]); S.cyl(0.92, 0.92, 0.08, 8, '#3c2f28', [0, 0.9, 0]);
       S.cyl(0.05, 1.0, 0.45, 8, '#2c2430', [0, 1.82, 0]);
     },
+    pad: function (S) {
+      // a JUMP PAD: launches you onto rooftops
+      S.cyl(1.4, 1.5, 0.14, 10, '#2c2840', [0, 0.07, 0]);
+      S.cyl(1.1, 1.1, 0.06, 10, '#35d0ff', [0, 0.16, 0]);
+      for (var k = 0; k < 3; k++) S.box(0.5 - k * 0.12, 0.04, 0.1, '#e8fbff', [0, 0.2, -0.25 + k * 0.22], [0, 0, 0]);
+    },
     crown: function (S) {
       // an elite's gold crown (Megabonk: stronger enemies wear one)
       for (var i = 0; i < 4; i++) S.box(i % 2 ? 0.08 : 0.5, 0.14, i % 2 ? 0.5 : 0.08, '#f2c33c', [i === 1 ? 0.21 : i === 3 ? -0.21 : 0, 0, i === 0 ? 0.21 : i === 2 ? -0.21 : 0]);
@@ -282,7 +309,7 @@ window.PC3 = window.PC3 || {};
     },
     ac: function (S) { S.box(0.55, 0.36, 0.42, '#6d6a8e', [0, 0.18, 0]); S.cyl(0.3, 0.3, 0.04, 8, '#191627', [0, 0.37, 0]); S.box(0.57, 0.05, 0.44, '#8b879f', [0, 0.36, 0]); },
   };
-  var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1 };
+  var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1 };
   var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1 };
   var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1 };
 

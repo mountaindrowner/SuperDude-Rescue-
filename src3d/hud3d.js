@@ -35,10 +35,13 @@ window.PC3 = window.PC3 || {};
     this.overlay = el('div', 'h-over', root);
     this.pauseBtn = el('button', 'h-pause', root, 'II');
     this.jumpBtn = el('button', 'h-jump', root, 'HOP');
+    this.slideBtn = el('button', 'h-jump h-slide', root, 'SLIDE');
+    this.stamBar = el('div', 'h-stam', root); this.stamFill = el('div', 'h-stamfill', this.stamBar);
     this.stick = el('div', 'h-stick', root); this.knob = el('div', 'h-knob', this.stick);
     var self = this;
     this.pauseBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); if (PC3.togglePause) PC3.togglePause(); });
     this.jumpBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); PC3.input.jump = true; });
+    this.slideBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); PC3.input.slide = true; });
     this._v = new BABYLON.Vector3();
     this._lastGear = '';
   };
@@ -68,6 +71,11 @@ window.PC3 = window.PC3 || {};
     // touch controls
     var I = PC3.input;
     this.jumpBtn.style.display = I.touch ? 'block' : 'none';
+    this.slideBtn.style.display = I.touch ? 'block' : 'none';
+    // stamina (sprint) bar: only while it is not full
+    var sf = R.stam === undefined ? 1 : R.stam / R.stamMax;
+    this.stamBar.style.display = sf < 0.999 ? 'block' : 'none';
+    this.stamFill.style.width = (sf * 100).toFixed(1) + '%';
     if (I.joy) {
       this.stick.style.display = 'block';
       this.stick.style.left = (I.joy.x0 - 50) + 'px'; this.stick.style.top = (I.joy.y0 - 50) + 'px';

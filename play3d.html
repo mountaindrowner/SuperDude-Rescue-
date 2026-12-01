@@ -94,6 +94,11 @@
   .h-jump { display: none; position: absolute; right: calc(env(safe-area-inset-right) + 22px); bottom: calc(env(safe-area-inset-bottom) + 70px);
     width: 76px; height: 76px; border-radius: 50%; font-family: inherit; font-weight: bold; font-size: 16px;
     background: rgba(53,208,255,0.25); color: #f7f4ef; border: 3px solid rgba(53,208,255,0.8); }
+  .h-slide { right: calc(env(safe-area-inset-right) + 108px); bottom: calc(env(safe-area-inset-bottom) + 40px);
+    width: 64px; height: 64px; font-size: 12px; background: rgba(242,195,60,0.22); border-color: rgba(242,195,60,0.8); }
+  .h-stam { display: none; position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 52px);
+    width: 120px; height: 7px; background: #191627; border: 2px solid #000; }
+  .h-stamfill { height: 100%; width: 100%; background: #a8e04a; }
   .h-stick { display: none; position: absolute; width: 100px; height: 100px; border-radius: 50%;
     border: 3px solid rgba(247,244,239,0.35); background: rgba(25,22,39,0.25); }
   .h-knob { position: absolute; left: 30px; top: 30px; width: 40px; height: 40px; border-radius: 50%; background: rgba(247,244,239,0.45); }
@@ -107,7 +112,7 @@
 <canvas id="c3d"></canvas>
 <div id="hud"></div>
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
-<script>window.PC_BUILD = '0.86.0';</script>
+<script>window.PC_BUILD = '0.87.0';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {

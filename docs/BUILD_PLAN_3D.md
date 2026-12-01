@@ -44,9 +44,9 @@ where we stand):
 | Death cinematic; low-health music slows and distorts | done (v0.85.0) | Phase 1 |
 | Flashy abilities with trails, rings, explosions | done for 5 weapons (v0.86.0) | Phase 1-2 |
 | Boss with readable tells (golem-style timed mini-boss) | Big Frank done (v0.86.0); timed mini-boss per map | Phase 1, 3 |
-| Exploding enemies that LAUNCH you; red-circle ranged attackers | next | Phase 1d |
+| Exploding enemies that LAUNCH you; red-circle ranged attackers | done (v0.87.0: Fizz Bomb, Sauce Slinger) | Phase 1d |
 | Lots of punchy sound on everything, driving rock/synth music | partly (voices exist) | Phase 1 (SFX), music later |
-| MOVEMENT that feels great: sprint, slide, bunny hop / jump pads, climbing slopes | not yet | Phase 4 (pull forward?) |
+| MOVEMENT that feels great: sprint, slide, bunny hop / jump pads, climbing slopes | done except slopes (v0.87.0: sprint, slide, double jump, jump pads, rooftops) | movement pass |
 | Big open maps with SECTIONS, slopes, draw distance, explore for loot | not yet (endless grid today) | Phase 3 |
 | Charge shrines (stand in the zone, pick 1 of 3 stat boosts) | not yet | Phase 4 |
 | Challenge shrines (summon a marked horde for loot) | not yet | Phase 4 |
