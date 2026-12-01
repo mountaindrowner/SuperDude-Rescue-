@@ -1,7 +1,8 @@
 # Portion Control 3D: full build plan
 
 From the Main Street 3D preview to a full game on the level of Megabonk and
-Vampire Survivors. Written 2026-12-01 after Mark's v0.84.2 playtest:
+Vampire Survivors. Written 2026-12-01 after Mark's v0.84.2 playtest (updated the same day
+with his Megabonk playthrough notes, section 2b):
 
 > "It played pretty well. I would like more effects, more intentionality
 > with the abilities, so that they look cooler, better sound effects and
@@ -55,6 +56,80 @@ two renderers**, until Mark decides otherwise.
 5. **Platforms.** Phones first (touch) and desktop (keyboard, gamepad)?
    Gamepad support is cheap with Babylon and worth it.
 6. **Price / release.** Free on itch, pay-what-you-want, or paid 1.0.
+
+
+## 2b. Megabonk reference: Mark's playthrough notes (2026-12-01)
+
+Mark played Megabonk in a browser and called out what makes it work. These
+notes are the quality bar for every phase below. (Mechanics are from his
+play and public guides; we do not use decompiled code or assets.)
+
+**Presentation**
+- Crisp menu over a blurred, live 3D scene with a slow camera bob; PLAY in
+  the centre, settings, language.
+- Character select: a limited starting roster you unlock over time; a side
+  panel with rank, runs played, a one-sentence description, the starting
+  active ability and passive; skins along the bottom.
+- Map select shows your high score, the difficulty tier, challenges.
+- Confirm: fade out, loading screen, music starts, the hero teleports in
+  and "pops out".
+- Camera: about 45 degrees above and behind, a WIDE field of view (almost
+  fisheye), free rotation. Wide open spaces read better than tight
+  streets: our city should be less dense.
+- Strong, vibrant colours; big pixel-font numbers that pop; low-poly
+  everything with pixel textures you can see (sharp, not smooth). Low-poly
+  3D plus 2D pixel art together is part of the charm.
+- Death: the camera zooms in, the hero falls over, everything fades to black.
+- Low health: the music slows down and distorts.
+- Music: driving rock / synth, drums, Castlevania-like energy.
+
+**Level-ups and chests**
+- XP tiers: each level takes a bit longer.
+- Level-up takes about 80% of the screen: 3 offers, very plainly worded,
+  big numbers.
+- Chest: a window opens with the chest shaking (sound), you press it, a
+  roulette of items flickers, it opens with an effect, the item shows what
+  it does, you take it.
+
+**Combat and enemies**
+- Abilities are 3D effects with real presence: a fireball is a flaming orb
+  trailing rings of fire. Lots of sound on everything.
+- Gems glow (luminous), not just little crystals.
+- Enemies rise out of the ground to spawn. Simple, readable designs.
+- Distinct enemy types: bugs that EXPLODE if you stay close too long (and
+  launch you, which is fun), ranged enemies that drop red danger circles,
+  heavies. Stronger enemies wear a CROWN over their heads.
+- Enemy mix depends on the map section and your level.
+- A timed mini-boss (the Stone Golem) with its own effects.
+
+**The map**
+- Distinct sections (ruins, zombie area, golem area), each with its own
+  challenges and loot, so you are encouraged to explore.
+- Not a flat plane: slopes and ramps to go up and down.
+- Good draw distance, low detail.
+- Charge shrines: stand in the coloured zone for a few seconds, pick 1 of
+  3 stat boosts (golden shrines: legendary only).
+- Challenge shrines: summon a horde (marked with icons), clear it for loot.
+
+**What this means for us (folded into the phases below)**
+- Phase 1 grows: wide FOV + 45 degree camera, pop-out pixel numbers,
+  glowing gems, the chest roulette window, the 80% level-up panel, spawn
+  from the ground, death cinematic, low-health music effect, elite crowns,
+  the exploding bug and the red-circle ranged snack.
+- Phase 3 grows: maps become bounded districts with SECTIONS and slopes,
+  wider and less dense than today's street grid, each with a timed
+  mini-boss; a NEW, more unique city-food roster.
+- Phase 4 keeps charge and challenge shrines as the first interactables.
+- Phase 5 follows the menu flow above step by step.
+
+**Asset pipeline option: Tripo3D (Mark has credits).** Tripo's official
+API has a P series made for low-poly output (text or image to model). The
+pipeline would be: Tripo generates an enemy or boss from our concept
+sprite, Blender (the `bpy` module, already proven here) cleans it up,
+bakes colours to vertex colours and splits limbs for animation, then
+exports into the same thin-instance format the snacks use. Needs: Mark's
+Tripo API key (the API may bill separately from website credits) and
+network access for this environment to the Tripo API host.
 
 ## 3. Phases
 
@@ -114,6 +189,15 @@ and its evolution looks clearly upgraded:
 - Acceptance: a kid can name what each tell means after one fight; bot
   measures: no unavoidable damage (every hit preceded by a 0.6 s+ tell).
 
+**1d. Megabonk feel items** (from section 2b): wide FOV and a 45 degree
+camera; big pop-out pixel numbers; glowing gems; enemies rise out of the
+ground; elite crowns; the chest window with a shaking chest and an item
+roulette; the level-up panel at about 80% of the screen with 3 plainly
+worded offers; the death cinematic (zoom, fall, fade to black); music that
+slows and distorts at low health; two new snack behaviours (an exploding
+"fizz bomb" that launches you, and a ranged snack that drops red danger
+circles).
+
 ### Phase 2. Content parity with Snack Attack - 5 to 7 sessions
 
 - **All 23 weapons** in 3D, built archetype by archetype
@@ -139,6 +223,11 @@ and its evolution looks clearly upgraded:
   Behemoth, The Gloop King.
 - Stage identity: lighting and fog colour per stage, ambient particles
   (leaves, sprinkles, sparks, drips), stage music sets (already exist).
+- Maps become BOUNDED districts with sections (for Main Street: downtown
+  blocks, a park strip, a construction site with ramps, rooftops), slopes
+  and wide open spaces (less dense than today), a timed mini-boss per map.
+- A new, more unique city-food enemy roster with real behaviours
+  (exploders, shooters, chargers, splitters), designed for readability.
 - Acceptance: each stage clearable by the bot with a mid build; 60 fps
   target held per stage.
 
@@ -199,7 +288,7 @@ and its evolution looks clearly upgraded:
 
 | Phase | Sessions |
 | --- | --- |
-| 1 Game feel (effects, abilities, sound, Big Frank) | 3 to 4 |
+| 1 Game feel (effects, abilities, sound, Big Frank, Megabonk feel items) | 5 to 6 |
 | 2 Content parity (weapons, heroes, passives) | 5 to 7 |
 | 3 Five stages and bosses | 6 to 8 |
 | 4 Megabonk systems | 5 to 6 |
@@ -207,7 +296,7 @@ and its evolution looks clearly upgraded:
 | 6 Performance and platforms | 2 to 3 |
 | 7 Balance and QA | 2 + ongoing |
 | 8 Launch | 1 to 2 |
-| **Total** | **about 27 to 36 sessions** |
+| **Total** | **about 29 to 38 sessions** |
 
 Every ship keeps the standing rules: version bump in three places, the 78
 Snack tests and the story bot pass, HANDOVER updated, push, and the play
@@ -223,4 +312,7 @@ page refreshed.
    level-up; anti-cacophony caps.
 5. Big Frank: round rebuild, squash/jiggle, four telegraphed moves, dizzy
    windows, phase 2; fresh-reviewer loop on shape and motion.
-6. Ship, measure (fps + bot), refresh the play page.
+6. Wide FOV camera, pop numbers, glowing gems, crowns, spawn-from-ground.
+7. Chest roulette window and the big level-up panel.
+8. Death cinematic and the low-health music effect.
+9. Ship, measure (fps + bot), refresh the play page.
