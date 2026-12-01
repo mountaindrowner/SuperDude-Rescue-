@@ -12,6 +12,23 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - HD hero sprites: one SUPER DUDE DANNY per option (Mark: "Create a
+  super dude Danny of each option").** `tools/art/pl3d/danny_options.py`
+  (sheet sent to Mark; nothing in the game changed). Findings:
+  A original 30x45. B v3 rotate (`/generate-8-rotations-v3` of the original
+  front frame): faithful in all 8 directions but no bigger (~2 gens). C Pro
+  create_from_concept (portrait + 9x front on a 1024 board, original sprite as
+  style): 69x105 and faithful from the FRONT, but it INVENTED A BACKPACK in
+  every other direction (~24 gens). D Pro Flash: the words "Super Dude Danny"
+  in the prompt made a caped superhero (rejected); the retry with NO NAME, a
+  plain list of what is visible, the original front frame at 2x as the style
+  image (usage: "This IS the character...") gave 3 faithful fronts at 57x90,
+  then `/create-character-pro-flash` (source_image_id) turned the chosen one
+  into 8 faithful directions (6 gens a front, 2 for the turn). E: the Tripo
+  3D Danny (note: RED cap + PINK coat, vs the pixel Danny's NAVY cap + WHITE
+  coat). Waiting on Mark's pick. Never put a character's NAME in a PixelLab
+  prompt; describe only what the reference shows.
+
 - **2026-12-01 - HD hero sprites: first attempt REJECTED, nothing shipped.**
   Mark: "Go for the sprites", then "Kevin looks ridiculous and they're not at
   all the same as the original". `tools/art/pl3d/pl3d_hd.py` used PixelLab
