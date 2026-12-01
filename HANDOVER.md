@@ -12,6 +12,25 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.96.0: SURFACE TEXTURES for the world (ground + walls).**
+  Mark: "improve texturing on almost everything. Let's start with map
+  texturing... just a little bit... fine if it looks a little pixelated."
+  * `city3d.js` `PC3.texturize(g, cx, cy)` runs on every baked chunk after
+    the day grade (~11-15 ms a chunk, at bake time only). 2x2 pixel blocks,
+    integer hashes of WORLD pixels (seamless across chunks). By surface:
+    asphalt grit + a few little cracks; pavements and roofs: slab lines
+    every 32 px + speckle; painted grass: 8 px patches + tufts. By section:
+    GREEN BELT PARK roads become DIRT PATHS (gravel flecks), MARKET PLAZA
+    becomes PAVING SLABS (one colour per slab, grout lines), THE
+    CONSTRUCTION YARD becomes GRAVEL; yellow road paint is removed in the
+    park and plaza. TERRACES: grassy tops with a few flowers (park), big
+    stone blocks (plaza), and rocky cliff sides in bands by height.
+  * Wall atlas (`wallSurface`): archetype 0 red BRICK (staggered bricks +
+    mortar), 1 cream STUCCO (blotches), 2 teal CLAPBOARD SIDING, 3 mustard
+    STONE BLOCKS. Night mode (`?night=1`) keeps the old look.
+  * Next texture targets Mark asked about: the low-poly models (snacks,
+    props, pickups) are still flat colours.
+
 - **2026-12-01 - v0.95.0: TERRAIN PASS (terraced plateaus, varied scaffolds, fewer pots and pads).**
   Mark: "Next" (after the Megabonk map comparison).
   * `district3d.js` TERRAIN: GREEN BELT PARK and MARKET PLAZA (and the edge

@@ -36,6 +36,116 @@ window.PC3 = window.PC3 || {};
   };
 
   // ---- the wall atlas: 4 archetypes x (upper floor, ground floor) ----
+  // ---- SURFACE TEXTURES (v0.96.0, Mark: "a little bit more texture... so
+  // it's not just one blank boring colour... fine if it looks pixelated") ----
+  function shade(hex, k) {
+    var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, gg = (n >> 8) & 255, b = n & 255;
+    function c(v) { return Math.max(0, Math.min(255, Math.round(v * k))); }
+    return 'rgb(' + c(r) + ',' + c(gg) + ',' + c(b) + ')';
+  }
+  // the wall atlas: 0 brick, 1 stucco, 2 clapboard siding, 3 big stone blocks
+  function wallSurface(g, a, y0, base, trim) {
+    var x, y, i;
+    if (a === 0 || a === 3) {
+      var bw = a === 0 ? 8 : 16, bh = a === 0 ? 4 : 8;
+      for (y = 0; y < 32; y += bh) for (x = -bw; x < 64; x += bw) {
+        var off = ((y / bh) % 2) * (bw / 2), k = 0.9 + PC.hash01(x + off, y + y0, 61 + a) * 0.18;
+        g.fillStyle = shade(base, k); g.fillRect(x + off, y0 + y, bw - 1, bh - 1);
+      }
+      g.fillStyle = shade(trim, a === 0 ? 1.15 : 1.05);                     // mortar lines
+      for (y = bh - 1; y < 32; y += bh) g.fillRect(0, y0 + y, 64, 1);
+      for (y = 0; y < 32; y += bh) for (x = ((y / bh) % 2) * (bw / 2) + bw - 1; x < 64; x += bw) g.fillRect(x, y0 + y, 1, bh);
+    } else if (a === 1) {
+      for (i = 0; i < 140; i++) {                                            // stucco: soft blotches
+        x = (PC.hash01(i, 7, 71) * 64) | 0; y = (PC.hash01(i, 9, 72) * 32) | 0;
+        g.fillStyle = shade(base, 0.9 + PC.hash01(i, 3, 73) * 0.16); g.fillRect(x, y0 + y, 2, 2);
+      }
+    } else {
+      for (y = 0; y < 32; y += 3) {                                          // clapboard siding
+        g.fillStyle = shade(base, 1.06); g.fillRect(0, y0 + y, 64, 1);
+        g.fillStyle = shade(trim, 1.1); g.fillRect(0, y0 + y + 2, 64, 1);
+      }
+      for (i = 0; i < 6; i++) { g.fillStyle = shade(trim, 1.05); g.fillRect((PC.hash01(i, a, 74) * 64) | 0, y0 + ((PC.hash01(i, a, 75) * 30) | 0), 1, 3); }
+    }
+  }
+
+  // the GROUND: every baked chunk gets pixel texture by what it is (asphalt,
+  // pavement, grass, roofs) and by section: park paths are dirt, the plaza is
+  // paving stones, the yard is gravel; the terraces get grassy or stone tops
+  // and rocky layered sides. Integer hashes of WORLD pixels, so it is
+  // seamless across chunks; 2x2 pixel blocks for a chunky look.
+  function ih(x, y, s) {
+    var h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 2246822519);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  function hexRGB(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  var DIRT = hexRGB('#a57c52'), DIRT2 = hexRGB('#8c6642'), GRAVEL = hexRGB('#a39580'), GRAVEL2 = hexRGB('#857766');
+  var PAVE = [hexRGB('#cdbb9c'), hexRGB('#bba68a'), hexRGB('#d6c7aa')], GROUT = hexRGB('#94816a');
+  var GRASS = [hexRGB('#6fae48'), hexRGB('#63a042'), hexRGB('#7cbb52'), hexRGB('#5a9440')];
+  var ROCK = [hexRGB('#8e7f6c'), hexRGB('#7a6c5c'), hexRGB('#9d8e78')], STONE = [hexRGB('#b7b0a4'), hexRGB('#a59e92'), hexRGB('#c4bdb1')];
+  PC3.texturize = function (g, cx, cy) {
+    if (!PC3.DAY) return;
+    var D = PC3.District, sec = D ? D.section(cx, cy) : 'downtown';
+    var id = g.getImageData(0, 0, C, C), px = id.data, wx = cx * C, wy = cy * C;
+    // terrain heights at 8 px (for tops vs sides)
+    var hasT = sec === 'park' || sec === 'plaza', HN = C / 8 + 1, HG = null;
+    if (hasT && D.groundAt) {
+      HG = new Float32Array(HN * HN);
+      for (var hj = 0; hj < HN; hj++) for (var hi = 0; hi < HN; hi++) HG[hj * HN + hi] = D.groundAt(wx + hi * 8, wy + hj * 8);
+    }
+    for (var by = 0; by < C; by += 2) for (var bx = 0; bx < C; bx += 2) {
+      var o = (by * C + bx) * 4, r = px[o], gr = px[o + 1], b = px[o + 2];
+      var X = wx + bx, Y = wy + by, n = ih(X >> 1, Y >> 1, 1), out = null, k = 1;
+      var mx = Math.max(r, gr, b), mn = Math.min(r, gr, b), grey = mx - mn < 26, green = gr > r + 14 && gr > b + 4;
+      // terraces first: grassy (park) or stone (plaza) tops, rocky sides
+      var h = 0, slope = 0;
+      if (HG) {
+        var ci = bx >> 3, cj = by >> 3, a0 = HG[cj * HN + ci], a1 = HG[cj * HN + ci + 1], a2 = HG[(cj + 1) * HN + ci];
+        h = a0; slope = Math.abs(a1 - a0) + Math.abs(a2 - a0);
+      }
+      if (h > 0.15 && slope > 0.18) {
+        // a cliff side: layered rock in bands that follow the height
+        var band = Math.floor((h * 3 + n * 0.4)) % 3; out = ROCK[band]; k = 0.92 + n * 0.16;
+      } else if (h > 0.15) {
+        if (sec === 'park') {
+          out = GRASS[(ih(X >> 3, Y >> 3, 8) * 4) | 0];                    // grass in 8 px patches
+          if (ih(X >> 1, Y >> 1, 9) > 0.992) out = ih(X >> 1, Y >> 1, 4) > 0.5 ? [235, 214, 90] : [240, 240, 230];   // a few flowers
+          k = 0.97 + n * 0.06;
+        } else {
+          out = STONE[(ih(X >> 5, Y >> 5, 10) * 3) | 0]; k = 0.98 + n * 0.04;   // one colour per stone
+          if ((X & 31) < 2 || (Y & 31) < 2) out = GROUT;
+        }
+      } else if ((sec === 'park' || sec === 'plaza') && r > 165 && gr > 125 && b < 120 && r - b > 70) {
+        // no yellow road paint on park paths or plaza paving
+        out = sec === 'park' ? DIRT : PAVE[(ih(X >> 4, Y >> 4, 12) * 3) | 0]; k = 0.97 + n * 0.05;
+        if (sec === 'plaza' && ((X & 15) < 2 || (Y & 15) < 2)) out = GROUT;
+      } else if (green) {
+        out = null; k = 0.93 + ih(X >> 3, Y >> 3, 14) * 0.1 + n * 0.04;       // painted grass: patches + tufts
+        if (ih(X >> 1, Y >> 1, 3) > 0.95) k = 0.82;
+      } else if (grey && mx < 150) {
+        // asphalt / dark ground, by section
+        if (sec === 'park') { out = ih(X >> 2, Y >> 2, 11) > 0.5 ? DIRT : DIRT2; k = 0.95 + n * 0.08; if (ih(X >> 1, Y >> 1, 5) > 0.97) out = GRAVEL; }
+        else if (sec === 'plaza') {
+          out = PAVE[(ih(X >> 4, Y >> 4, 12) * 3) | 0]; k = 0.97 + n * 0.05;   // one colour per paving slab
+          if ((X & 15) < 2 || (Y & 15) < 2) out = GROUT;
+        } else if (sec === 'construction') { out = ih(X >> 2, Y >> 2, 13) > 0.45 ? GRAVEL : GRAVEL2; k = 0.94 + n * 0.1; }
+        else { k = 0.93 + n * 0.12; if (ih(X >> 3, Y >> 1, 6) > 0.985) k = 0.72; }  // asphalt grit + little cracks
+      } else if (grey) {
+        // pavements and roofs: slab lines every 32 px + speckle
+        k = 0.95 + n * 0.08;
+        if ((X & 31) < 1 || (Y & 31) < 1) k = 0.84;
+      } else k = 0.96 + n * 0.07;                                             // anything coloured: a light grain
+      for (var dy = 0; dy < 2; dy++) for (var dx = 0; dx < 2; dx++) {
+        var q = ((by + dy) * C + bx + dx) * 4;
+        if (!px[q + 3]) continue;
+        if (out) { px[q] = Math.min(255, out[0] * k); px[q + 1] = Math.min(255, out[1] * k); px[q + 2] = Math.min(255, out[2] * k); }
+        else { px[q] = Math.min(255, px[q] * k); px[q + 1] = Math.min(255, px[q + 1] * k); px[q + 2] = Math.min(255, px[q + 2] * k); }
+      }
+    }
+    g.putImageData(id, 0, 0);
+  };
+
   function wallCanvas() {
     var cv = document.createElement('canvas');
     cv.width = 64; cv.height = 256;
@@ -50,8 +160,8 @@ window.PC3 = window.PC3 || {};
       for (var gnd = 0; gnd < 2; gnd++) {
         var y0 = (a * 2 + gnd) * 32;
         g.fillStyle = WALL[a]; g.fillRect(0, y0, 64, 32);
-        // brick-ish speckle
-        for (var k = 0; k < 40; k++) {
+        if (day) wallSurface(g, a, y0, WALL[a], TRIM[a]);       // v0.96.0: real brick / stucco / siding / stone
+        else for (var k = 0; k < 40; k++) {                       // night: the old brick-ish speckle
           var r = PC.hash01(a * 7 + gnd, k, 31);
           g.fillStyle = TRIM[a];
           g.fillRect((r * 64) | 0, y0 + ((PC.hash01(k, a, 33) * 32) | 0), 2, 1);
@@ -303,6 +413,7 @@ window.PC3 = window.PC3 || {};
     PC.paintRecord = [];
     try { PC.paintChunkD1(null, g, cx, cy); } finally { s.props = PC.paintRecord; PC.paintRecord = null; }
     PC3.dayGrade(g, C, C);
+    PC3.texturize(g, cx, cy);                    // v0.96.0 surface textures
     s.tex.update(true);
     s.ground.position.set(cx * CU, 0, -cy * CU);
     this._shapeGround(s, cx, cy);
