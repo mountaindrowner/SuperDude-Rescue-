@@ -102,17 +102,17 @@
  },
  "carlos": {
   "fronts": {
+   "0": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/carlos_front0.png",
+    "source_image_id": "4ebdcb34-e8a8-5b22-bb2e-a32a46254e3f"
+   },
    "2": {
     "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/carlos_front2.png",
-    "source_image_id": "2dec1c38-13a4-550d-8fb2-55333c3db3d1"
+    "source_image_id": "34093712-2a3b-5609-bfdb-77008f8c871d"
    },
    "1": {
     "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/carlos_front1.png",
-    "source_image_id": "0cd31b5a-3585-5429-ad47-58fcd938acf6"
-   },
-   "0": {
-    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/carlos_front0.png",
-    "source_image_id": "ea76dc19-3518-5f16-89ef-b1bb34c12d35"
+    "source_image_id": "0024aaf6-614d-5e63-b69b-f55197c130b9"
    }
   }
  }

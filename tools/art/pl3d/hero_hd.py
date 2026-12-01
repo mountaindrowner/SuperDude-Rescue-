@@ -37,12 +37,12 @@ LOOK = {
     'danny':    'the same boy as the style image: white lab coat, navy cap, dark goggles with cyan lenses, black shirt, blue jeans, brown shoes, a small cyan ray gun in his right hand',
     'josh':     'the same young man as the style image: brown wide-brim hat with a dark band, brown hair, olive-khaki shirt with rolled sleeves, olive-khaki trousers, dark brown belt, brown boots, a coiled brown rope at his hip',
     'kevin':    'the same young man as the style image: tan skin, wavy shoulder-length brown hair, big friendly smile, black t-shirt with a white winged star emblem, olive green harness straps with pouches on the chest, grey belt buckle, olive cargo pants with grey knee pads, black fingerless gloves, grey-brown combat boots, a small orange tag on his belt',
-    'carlos':   'the same boy as the style image: light tan skin, a golden-yellow hood pulled up over his head, light blue goggles resting on his forehead, blue zip-up jacket with darker blue panels, blue trousers, white sneakers, brown backpack straps over his shoulders',
+    'carlos':   'the same young man as the style image: tan skin, short dark brown hair, big friendly grin, a blue denim jacket with rolled sleeves over a mustard-yellow hoodie, a brown chest strap with green and yellow carabiners and a purple flashlight clipped on, a black camera hanging at his hip, a brown backpack with a rolled bedroll, a white telescope sticking up over his shoulder, black fingerless gloves, grey-mauve cargo pants, tan work boots',
     'victoria': 'the same girl as the style image: auburn hair in a high ponytail, purple headband, light blue-grey short-sleeve shirt, dark navy vest, a bright green gadget at her waist, purple wristband, blue jeans, dark brown boots',
 }
 TAIL = '; full body, front view, standing'
 # Mark's CONCEPT art: when a hero has one, it leads instead of the old sprite
-CONCEPT = {'kevin': os.path.join(HERE, 'concepts', 'kevin_concept.png')}
+CONCEPT = {'kevin': os.path.join(HERE, 'concepts', 'kevin_concept.png'), 'carlos': os.path.join(HERE, 'concepts', 'carlos_concept.png')}
 CONCEPT_TAIL = '; a pixel art game sprite with a dark outline, full body, front view, standing naturally with both arms relaxed down at his sides'
 
 def concept_ref(key):
@@ -81,7 +81,7 @@ def fronts(key, n=3):
     st = P.load(); s = st.setdefault(key, {}); s.setdefault('fronts', {})
     if key in CONCEPT:
         ref = concept_ref(key); ref.save(os.path.join(OUT, '%s_concept_ref.png' % key))
-        usage = 'This IS the character design: a 3D model shown in a T-pose. Keep his face, hair, skin tone, outfit, straps, pouches, knee pads, boots and colours exactly; redraw him as a pixel art sprite with arms relaxed at his sides.'
+        usage = 'This IS the character design: a 3D model shown in a T-pose. Keep the face, hair, skin tone, outfit, every piece of gear and the colours exactly; redraw him as a pixel art sprite with arms relaxed at his sides.'
         desc = LOOK[key] + CONCEPT_TAIL
     else:
         f2 = front(key); f2 = f2.resize((f2.width * 2, f2.height * 2), Image.NEAREST)
