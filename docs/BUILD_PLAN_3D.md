@@ -284,6 +284,34 @@ two rows of pines.
 per-stage weather event like the Desert sandstorm, crypt / coffin style set
 pieces for a spooky stage.
 
+## 2f. Megabonk reference: enemies (2026-12-01)
+
+From the wiki page Mark shared (2c), public guides (fextralife, megabonkwiki,
+TV Tropes) and Mark's notes. Forest: Goblin, Strong Goblin, Goblin Tank,
+Golem, Slime, Bee, Boomer Spider. Desert: Mummy (+ Tank, Ancient), Scorpion,
+Dusty Skeleton, Tumblebone, Wisp, Cactus Shooter. Graveyard: ghosts that
+"float through walls". Roles we read from them: basic RUSHERS; STRONG /
+TANK versions of the basics; scorpions that "dart around in groups of three
+to five" and poison on hit; FLYERS (bees, wisps, ghosts) that ignore walls;
+EXPLODERS (the boomer spider; Mark: "bugs that explode... and launch you");
+SHOOTERS + area denial (cactus; Mark: "red circles"); ROLLERS ("roll across
+the screen in semi-random patterns"); SPLITTERS (slimes). Also: a new type
+joins every minute; simple readable designs; elites wear crowns; enemies
+rise from the ground (Mark's notes).
+
+**What we built (v0.99.5)**, each with a Main Street / Adventure Park
+version: GUMMY BEARS (darter packs of 4: dash, pause, dash; a bump makes you
+STICKY, 30% slower for 1.6 s), GUM BUBBLE / BUZZ BERRY (flyers at head
+height, weave, ignore walls + cliffs; a hop does not dodge them), MUSTARD
+SQUIRTER / CORN COB (keep a distance, glow, fire a straight blob you can
+hop over), CHEESE WHEEL / GRAPE BUNCH (split into three fast little ones),
+ROLLING MEATBALLS / COCONUTS (lines of six roll across your path every
+~35 s from mid-stage; hop or blast them), ARMORED snacks (a helmet, x4 HP,
+bigger, slower, hard to shove; ~6% late in a stage). They join on the stage
+clock: darters 1:00, (fizz 2:00), flyers 2:30, shooters 3:20, (slingers
+4:00), splitters 4:30, rollers 5:00, armor 6:00 (stage time; the 3D run
+clock is ~2.1x faster). Sections lean their own way.
+
 ## 3. Phases
 
 ### Phase 1. Game feel: effects, sound, Big Frank (Mark's asks) - 3 to 4 sessions

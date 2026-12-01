@@ -12,6 +12,23 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.99.5: MEGABONK ENEMY ROLES (darters, flyers, shooters, splitters, rollers, tanks).**
+  Mark: "Continue to the next phase" (after "same with enemies later").
+  Research + the full list: `docs/BUILD_PLAN_3D.md` 2f.
+  * `run3d.js`: EXTRA defs with `beh` (dash / fly / shoot / roll), `pack`,
+    `split`; `STAGE_DEF[stage].ex` picks each role's snack per stage;
+    `nextDef` adds a role about every stage-minute (odds lean by section);
+    `makeDef` makes ~6% of late snacks ARMORED; `addEnemy` spawns packs;
+    behaviours in `updateEnemies`; `enemyShot` / `updateEShots` (straight
+    blobs, hop to dodge); `spawnRollers` / `rollStep` (lines of 6, die on
+    buildings or after 4.2 s); splitters burst in `kill`; `stickyT` slows
+    Danny 30%. Draw: flyers hover + flap, rollers tumble, helmets, the
+    shooters' aim glow, the blobs with trails, a pink sticky ring.
+  * New models (models3d.js): gummy, bubble, berry, squirt, corn, cheese,
+    wedge, grape, grapelet (BUILD); meatball, coconut, helmet, eblob (SIMPLE).
+  * Tested on both stages: every role spawns and acts, packs, sticky,
+    shots, splits, rollers; no errors.
+
 - **2026-12-01 - v0.99.4: MEGABONK-STYLE MAPS (blocky terraces, real cliffs, ruins, forest ridge).**
   Mark: "Let's study maps from Megabonk and have similar styles. Same with
   enemies later." Research notes: `docs/BUILD_PLAN_3D.md` 2e.

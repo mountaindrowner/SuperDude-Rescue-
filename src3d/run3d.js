@@ -25,6 +25,19 @@ window.PC3 = window.PC3 || {};
   var EXTRA = {
     fizz:    { hp: 14, spd: 118, dmg: 4, xp: 2, kb: 1, h: 1.25, r: 13 },   // FIZZ BOMB: gets close, hisses, explodes
     slinger: { hp: 30, spd: 74,  dmg: 6, xp: 3, kb: 0.8, h: 1.4, r: 15 },  // SAUCE SLINGER: lobs sauce at red circles
+    // v0.99.5 Megabonk's enemy ROLES (build plan 2f): darter packs, flyers,
+    // straight shooters, splitters, rollers (+ an armored tank variant)
+    gummy:    { hp: 9,  spd: 150, dmg: 5,  xp: 1, kb: 1,   h: 0.95, r: 11, beh: 'dash', pack: 4 },
+    bubble:   { hp: 12, spd: 96,  dmg: 6,  xp: 1, kb: 1,   h: 1.0,  r: 13, beh: 'fly' },
+    berry:    { hp: 12, spd: 100, dmg: 6,  xp: 1, kb: 1,   h: 1.0,  r: 13, beh: 'fly' },
+    squirt:   { hp: 24, spd: 50,  dmg: 6,  xp: 2, kb: 0.8, h: 1.45, r: 14, beh: 'shoot' },
+    corn:     { hp: 24, spd: 50,  dmg: 6,  xp: 2, kb: 0.8, h: 1.4,  r: 14, beh: 'shoot' },
+    cheese:   { hp: 40, spd: 60,  dmg: 8,  xp: 2, kb: 0.6, h: 1.3,  r: 18, split: 'wedge' },
+    grape:    { hp: 40, spd: 60,  dmg: 8,  xp: 2, kb: 0.6, h: 1.35, r: 18, split: 'grapelet' },
+    wedge:    { hp: 8,  spd: 112, dmg: 4,  xp: 1, kb: 1,   h: 0.7,  r: 9 },
+    grapelet: { hp: 8,  spd: 112, dmg: 4,  xp: 1, kb: 1,   h: 0.65, r: 9 },
+    meatball: { hp: 30, spd: 300, dmg: 10, xp: 1, kb: 0,   h: 0.84, r: 15, beh: 'roll' },
+    coconut:  { hp: 30, spd: 300, dmg: 10, xp: 1, kb: 0,   h: 0.84, r: 15, beh: 'roll' },
   };
   var FIZZ_FUSE = 1.0, FIZZ_R = 120, FIZZ_DMG = 12, SAUCE_DMG = 10;
   var RISE_T = 0.45;    // v0.85.0: snacks rise out of the ground (Megabonk)
@@ -34,9 +47,11 @@ window.PC3 = window.PC3 || {};
   // v0.99.3 STAGES: each stage's snacks (tiers 0-4) and its boss family
   var STAGE_DEF = {
     street: { roster: ['fry', 'popcorn', 'hotdog', 'toast', 'pretzel'], boss: { key: 'frank', name: 'BIG FRANK', short: 'FRANK', hp: 3000, spd: 100, contact: 20, sc: 3.3, h: 1.33 },
-      crusher: 'PRETZEL CRUSHER', helpers: 'HOT DOG HELPERS!', name: 'MAIN STREET' },
+      crusher: 'PRETZEL CRUSHER', helpers: 'HOT DOG HELPERS!', name: 'MAIN STREET',
+      ex: { dasher: 'gummy', flyer: 'bubble', shooter: 'squirt', splitter: 'cheese', roller: 'meatball' } },
     park: { roster: ['apple', 'peeler', 'banana', 'tomato', 'melon'], boss: { key: 'broc', name: 'THE BROCCOLISK', short: 'BROCCOLISK', hp: 3400, spd: 108, contact: 20, sc: 3.0, h: 1.45 },
-      crusher: 'MELON CRUSHER', helpers: 'APPLE HELPERS!', name: 'ADVENTURE PARK' },
+      crusher: 'MELON CRUSHER', helpers: 'APPLE HELPERS!', name: 'ADVENTURE PARK',
+      ex: { dasher: 'gummy', flyer: 'berry', shooter: 'corn', splitter: 'grape', roller: 'coconut' } },
   };
   PC3.STAGE_DEF = STAGE_DEF;
   var FRANK_SC = 3.3;    // the low-poly Frank is built hotdog-sized; he stands ~4.4 units
@@ -382,6 +397,11 @@ window.PC3 = window.PC3 || {};
       hp: Math.round(d.hp * (1 + S.ENEMY_HP_PER_MIN * min) * this.mods.enemyHp * (1 + curse) * step.hp),
       dmg: Math.round(d.dmg * (1 + S.ENEMY_DMG_PER_MIN * min) * step.dmg), scaleK: 1 };
     if (step.hp > 1) def.scaleK = Math.min(1.25, 1 + (step.hp - 1) * 0.12);
+    // v0.99.5 the TANK role (Megabonk's Goblin Tank): late in a stage some
+    // snacks come ARMORED - a helmet, x4 HP, bigger, slower, hard to shove
+    if (!elite && this.te() >= 360 && Math.random() < 0.06) {
+      def.armor = true; def.hp *= 4; def.scaleK *= 1.45; def.spd *= 0.72; def.kb = 0.12; def.xp *= 3; def.dmg = Math.round(def.dmg * 1.4);
+    }
     if (elite) {
       var lvE = Math.max(S.ELITE_HP_MIN_LEVEL, this.level);
       def.elite = true; def.scaleK = 1.6;
@@ -414,15 +434,29 @@ window.PC3 = window.PC3 || {};
     var d = EXTRA[key], min = this.te() / 60, curse = this.stats.curse || 0;
     var step = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(min))];
     return { key: key, xp: d.xp, h: d.h, r: d.r, kb: d.kb, scaleK: 1, spd: d.spd * (1 + 0.5 * curse),
-      hp: Math.round(d.hp * this.mods.enemyHp * (1 + curse) * step.hp), dmg: Math.round(d.dmg * step.dmg) };
+      hp: Math.round(d.hp * this.mods.enemyHp * (1 + curse) * step.hp), dmg: Math.round(d.dmg * step.dmg),
+      beh: d.beh, pack: d.pack, split: d.split };
   };
   // the wave mix: from stage 2:00 some fizz bombs, from 4:00 some sauce slingers
   PC3.Run.prototype.nextDef = function (row) {
-    var te = this.te(), r = Math.random(), sec = this.section;
+    var te = this.te(), r = Math.random(), sec = this.section, X = this.sdef().ex || {};
     // each SECTION leans its own way (Megabonk: different areas, different threats)
     var fz = sec === 'plaza' ? 0.2 : 0.1, sl = sec === 'oldtown' ? 0.16 : 0.07;
-    if (te >= 120 && r < fz) return this.makeExtra('fizz');
-    if (te >= 240 && r < fz + sl) return this.makeExtra('slinger');
+    // v0.99.5: a NEW ROLE joins about every minute of the stage clock (wiki:
+    // "a new enemy type joins the pool every 60 seconds")
+    var odds = [
+      [60,  X.dasher,   sec === 'playground' || sec === 'downtown' ? 0.09 : 0.05],
+      [120, 'fizz',     fz],
+      [150, X.flyer,    sec === 'woods' || sec === 'park' ? 0.12 : 0.06],
+      [200, X.shooter,  sec === 'hills' || sec === 'plaza' ? 0.08 : 0.04],
+      [240, 'slinger',  sl],
+      [270, X.splitter, sec === 'pond' || sec === 'oldtown' ? 0.09 : 0.05],
+    ], acc = 0;
+    for (var oi = 0; oi < odds.length; oi++) {
+      if (!odds[oi][1] || te < odds[oi][0]) continue;
+      acc += odds[oi][2];
+      if (r < acc) return this.makeExtra(odds[oi][1]);
+    }
     var w = row.w;
     if (sec === 'park') w = [w[0] + 2, w[1] + 2, w[2], w[3], w[4]];                 // light, fast crowds
     else if (sec === 'construction') w = [w[0], w[1], w[2] + 2, w[3] + 2, w[4] + 1]; // sturdy ones
@@ -460,7 +494,15 @@ window.PC3 = window.PC3 || {};
       var F = ST.FINAL, m = this.otT / 60, hk = F.hpX * Math.pow(F.hpBase, m);
       e.hp = e.maxHp = Math.round(e.hp * hk); e.dmg *= Math.pow(F.dmgBase, m); e.spd *= F.spdX; e.swarm = true;
     }
+    if (def.beh) { e.beh = def.beh; e.bt = Math.random(); }
+    if (def.split) e.split = def.split;
+    if (def.armor) e.armor = true;
+    if (def.beh === 'fly') { e.flyH = 1.3 + Math.random() * 0.4; e.wob = Math.random() * 6; }
     this.enemies.push(e);
+    if (def.pack && !def.packed) {                     // DARTERS come as a pack
+      var pd = {}; for (var pk in def) pd[pk] = def[pk]; pd.packed = true;
+      for (var pi = 1; pi < def.pack; pi++) { var pa = pi / def.pack * Math.PI * 2; if (this.validSpot(x + Math.cos(pa) * 34, y + Math.sin(pa) * 34, def.r)) this.addEnemy(pd, x + Math.cos(pa) * 34, y + Math.sin(pa) * 34); }
+    }
     // it climbs out of the ground: a dust ring where it breaks through
     this.gfx.glow.burst(x / U, 0.1, -y / U, 0.3, def.h * k * 1.3, 0.45, PC3.GLOW.ring, [0.55, 0.5, 0.65]);
     return e;
@@ -488,6 +530,12 @@ window.PC3 = window.PC3 || {};
     e.dead = true;
     if (e.boss) { this.bossDown(e); return; }
     this.kills++;
+    // v0.99.5 SPLITTERS burst into three fast little ones
+    if (e.split && !e.mini) {
+      var sd2 = this.makeExtra(e.split);
+      for (var sp3 = 0; sp3 < 3; sp3++) { var sa3 = sp3 / 3 * Math.PI * 2 + Math.random(); var ne = this.addEnemy(sd2, e.x + Math.cos(sa3) * 24, e.y + Math.sin(sa3) * 24); ne.spawnT = 0; }
+      this.gfx.glow.burst(e.x / U, e.hU * 0.5, -e.y / U, 0.4, 2.4, 0.25, PC3.GLOW.ring, PC3.COL.gold);
+    }
     // v0.99.2 items on a KO
     if (this.items.goldtooth && Math.random() < PC3.itemChance(this, 'goldtooth', 0.08)) this.dropCoin(e.x - 8, e.y + 4, 1);
     if (this.items.bandage && Math.random() < PC3.itemChance(this, 'bandage', 0.15)) { this.hp = Math.min(this.maxHp, this.hp + 2); this.gfx.glow.burst(this.px / U, 1, -this.py / U, 0.3, 1.2, 0.3, PC3.GLOW.dot, PC3.COL.green); }
@@ -814,6 +862,48 @@ window.PC3 = window.PC3 || {};
     }
     if (this.t - (w._gc || 0) > 5) { w._gc = this.t; w.hitCd = {}; }
   };
+  // ---- v0.99.5 ENEMY SHOTS (the shooters) + ROLLER lines -------------------
+  PC3.Run.prototype.enemyShot = function (e, ang) {
+    this.eshots = this.eshots || [];
+    this.eshots.push({ x: e.x + Math.cos(ang) * 18, y: e.y + Math.sin(ang) * 18, vx: Math.cos(ang) * 230, vy: Math.sin(ang) * 230, t: 2.6, dmg: Math.max(6, Math.round(e.dmg * 1.4)) });
+    this.gfx.glow.burst((e.x + Math.cos(ang) * 18) / U, e.hU * 0.8, -(e.y + Math.sin(ang) * 18) / U, 0.4, 1.2, 0.15, PC3.GLOW.dot, PC3.COL.gold);
+    if (PC.audio && PC.audio.lob && Math.random() < 0.4) PC.audio.lob();
+  };
+  PC3.Run.prototype.updateEShots = function (dt) {
+    var L = this.eshots;
+    if (!L) return;
+    for (var i = L.length - 1; i >= 0; i--) {
+      var b = L[i];
+      b.x += b.vx * dt; b.y += b.vy * dt; b.t -= dt;
+      var dx = this.px - b.x, dy = this.py - b.y;
+      if (dx * dx + dy * dy < 22 * 22 && this.alt - this.floorY < 0.9) { this.hurt(b.dmg); b.t = 0; this.gfx.glow.burst(b.x / U, 0.8, -b.y / U, 0.3, 1.6, 0.2, PC3.GLOW.dot, PC3.COL.gold); }
+      if (b.t <= 0 || PC3.heightAt(b.x, b.y) > 0.9) { L[i] = L[L.length - 1]; L.pop(); }
+    }
+  };
+  // a line of ROLLERS sweeps across your path (Megabonk's tumbling bones)
+  PC3.Run.prototype.spawnRollers = function () {
+    var key = (this.sdef().ex || {}).roller;
+    if (!key) return;
+    var ang = Math.random() * Math.PI * 2, side = { x: Math.cos(ang), y: Math.sin(ang) }, perp = { x: -side.y, y: side.x };
+    var def = this.makeExtra(key), n = 6;
+    for (var i = 0; i < n; i++) {
+      var off = (i - (n - 1) / 2) * 56 + (Math.random() - 0.5) * 20;
+      var x = this.px - side.x * 560 + perp.x * off, y = this.py - side.y * 560 + perp.y * off;
+      var e = this.addEnemy(def, x, y);
+      e.spawnT = 0; e.rvx = side.x * def.spd; e.rvy = side.y * def.spd; e.life = 4.2; e.spin = 0;
+    }
+    this.hud.toast('ROLLING ' + (key === 'meatball' ? 'MEATBALLS' : 'COCONUTS') + '! HOP OVER THEM!', '#ff9d3b');
+  };
+  PC3.Run.prototype.rollStep = function (e, dt, frozen) {
+    if (frozen) return true;
+    e.life -= dt; e.spin += dt * 12;
+    e.x += e.rvx * dt; e.y += e.rvy * dt;
+    var dx = this.px - e.x, dy = this.py - e.y;
+    if (e.life <= 0 || PC3.heightAt(e.x, e.y) > 0.5) { e.dead = true; return true; }
+    if (dx * dx + dy * dy < (e.r + HERO_R) * (e.r + HERO_R) && this.alt < DODGE_ALT) { this.hurt(e.dmg); e.dead = true; this.crumbs(e.x, e.y, 0.5, e.key, 6); }
+    return true;
+  };
+
   // ---- THE ARSENAL behaviours (v0.99.1) ---------------------------------
   function cool(self, w, dt, st) { w.cdT -= dt; if (w.cdT > 0) return false; w.cdT = w.cd * st.cdMult; return true; }
   function aimAt(self, range) { var t = self.nearest(range); return t ? Math.atan2(t.y - self.py, t.x - self.px) : self.face; }
@@ -2184,6 +2274,7 @@ window.PC3 = window.PC3 || {};
       var F = PC3.camFwd, Rt = PC3.camRight;
       var wx = Rt.x * mv.x + F.x * mv.y, wz = Rt.z * mv.x + F.z * mv.y;
       var spd = PC.PLAYER.SPEED * (A3.MOVE_MULT || 1) * st.spdMult;
+      if (this.stickyT > 0) { this.stickyT -= dt; spd *= 0.7; }                // gummy STICKY
       this.moveAmt = Math.sqrt(mv.x * mv.x + mv.y * mv.y);
       var sprinting = this.moveAmt > 0.3 && this.stam > 0.05 && this.slideT <= 0 &&
         (I.keys.ShiftLeft || I.keys.ShiftRight || (I.joy && this.moveAmt > 0.97));
@@ -2285,6 +2376,9 @@ window.PC3 = window.PC3 || {};
       this.updateShots(dt);
       this.updateLobs(dt);
       this.updateSauces(dt);
+      this.updateEShots(dt);
+      // ROLLER lines from the middle of a stage (every ~35 s of run time)
+      if (this.te() >= 300 && !this.finalFight) { this._rollT = (this._rollT === undefined ? 8 : this._rollT) - dt; if (this._rollT <= 0) { this._rollT = 30 + Math.random() * 12; this.spawnRollers(); } }
       this.updateLoot(dt);
       this._portalStatus = this.updatePortal(dt);
       this.updateWorld(dt);
@@ -2390,10 +2484,27 @@ window.PC3 = window.PC3 || {};
       var col = e.flash > 0 ? FLASH : frozen || e.iceT > 0 ? ICE : e.elite || e.mini ? GOLD : e.swarm ? SUPER : WHITE;
       var rise = e.spawnT > 0 ? -e.hU * (e.spawnT / RISE_T) : 0;
       if (e.shrinkT > 0) e.shrinkT -= dt;
-      M.snackDraw(e.key, e.x, e.y, rise, PC3.yawOf(e.ang), e.sc, e.ph, frozen || e.spawnT > 0 ? 0 : 1, col, e.shrinkT > 0 ? e.shrinkT * 1.1 : 0);
+      // v0.99.5 roles: rollers tumble, flyers hover at head height, tanks wear a helmet, shooters glow before they fire
+      if (e.beh === 'roll') {
+        M.draw(e.key, e.x / U, 0.42, -e.y / U, PC3.yawOf(Math.atan2(e.rvy, e.rvx)), e.spin || 0, 0, 1.25, col);
+        G.addShadow(e.x, e.y, 0.5);
+        G.glow.add((e.x - e.rvx * 0.05) / U, 0.2, -(e.y - e.rvy * 0.05) / U, 0.9, PC3.GLOW.dot, [0.7, 0.6, 0.5], 0.35);
+        continue;
+      }
+      var fly = e.beh === 'fly' ? e.flyH + Math.sin(t * 4 + e.id) * 0.15 : 0;
+      M.snackDraw(e.key, e.x, e.y, rise + fly, PC3.yawOf(e.ang), e.sc, e.beh === 'fly' ? t * 30 + e.id : e.ph, frozen || e.spawnT > 0 ? 0 : 1, e.armor && col === WHITE ? [0.85, 0.85, 0.9] : col, e.shrinkT > 0 ? e.shrinkT * 1.1 : 0);
+      if (e.armor) M.draw('helmet', e.x / U, rise + e.hU * 0.92, -e.y / U, PC3.yawOf(e.ang), 0, 0, e.sc * 0.8, null);
+      if (e.aim) G.glow.add(e.x / U, e.hU * 0.8, -e.y / U, 1.2 + Math.sin(t * 25) * 0.3, PC3.GLOW.dot, PC3.COL.gold, 0.7);
       if (e.elite || e.mini) M.draw('crown', e.x / U, rise + e.hU + 0.3 + Math.sin(t * 3 + e.id) * 0.05, -e.y / U, t * 1.2, 0, 0, 0.9, null);
       if (e.spawnT <= 0) G.addShadow(e.x, e.y, e.r / U * 1.3);
     }
+    if (this.eshots) for (i = 0; i < this.eshots.length; i++) {
+      var eb = this.eshots[i], ebl = Math.sqrt(eb.vx * eb.vx + eb.vy * eb.vy) || 1;
+      M.draw('eblob', eb.x / U, 0.8, -eb.y / U, t * 6, t * 4, 0, 1.3, null);
+      for (var et = 1; et <= 3; et++) G.glow.add((eb.x - eb.vx / ebl * et * 8) / U, 0.8, -(eb.y - eb.vy / ebl * et * 8) / U, 0.55 - et * 0.1, PC3.GLOW.dot, PC3.COL.gold, 0.7 - et * 0.15);
+      G.addShadow(eb.x, eb.y, 0.2);
+    }
+    if (this.stickyT > 0) G.glow.add(this.px / U, 0.2, -this.py / U, 1.4, PC3.GLOW.ring, PC3.COL.pink, 0.6);
     for (i = 0; i < this.corpses.length; i++) {
       var c = this.corpses[i];
       M.snackDraw(c.key, c.x, c.y, 0, c.yaw, c.sc, 0, 0, FLASH, Math.min(1, c.t / 0.22));
@@ -2690,6 +2801,22 @@ window.PC3 = window.PC3 || {};
       if (e.mini && !frozen) this.crusherStep(e, dt);
       var spd = frozen ? 0 : e.spd * (e.slowT > 0 ? 0.5 : 1);
       var away = false;
+      // ---- v0.99.5 ROLES ----
+      if (e.beh === 'roll') { if (this.rollStep(e, dt, frozen)) continue; continue; }
+      if (e.beh === 'dash' && !frozen) {                 // DARTER: dash, pause, dash
+        e.bt = (e.bt || 0) + dt;
+        var cyc = e.bt % 1.15;
+        spd = cyc < 0.55 ? e.spd * 1.5 : e.spd * 0.12;
+      }
+      if (e.beh === 'shoot' && !frozen) {                // SHOOTER: keep a distance, glow, fire straight
+        if (d < 240) away = true; else if (d < 340) spd = 0;
+        e.cd = (e.cd === undefined ? 1.5 + Math.random() * 2 : e.cd) - dt;
+        if (e.cd <= 0.5 && !e.aim && d < 480) e.aim = true;
+        if (e.cd <= 0) {
+          e.cd = 2.6 + Math.random(); e.aim = false;
+          if (d < 520) this.enemyShot(e, Math.atan2(dy, dx));
+        }
+      }
       if (e.key === 'slinger' && !frozen) {
         // keep a throwing distance, lob sauce at where you stand
         if (d < 230) away = true; else if (d < 330) spd = 0;
@@ -2702,7 +2829,12 @@ window.PC3 = window.PC3 || {};
       // times a second per snack, staggered), then follow the flow field
       e.lt = (e.lt || Math.random() * 0.3) - dt;
       if (e.lt <= 0) { e.lt = 0.3; e.blocked = d > 90 && !this.lineClear(e.x, e.y, px, py); }
-      var fd = e.blocked ? this.flowDir(e.x, e.y) : null, ux = fd ? fd.x : dx / d, uy = fd ? fd.y : dy / d;
+      var fd = e.blocked && e.beh !== 'fly' ? this.flowDir(e.x, e.y) : null, ux = fd ? fd.x : dx / d, uy = fd ? fd.y : dy / d;
+      if (e.beh === 'fly') {                             // FLYER: weaves at head height, over everything
+        e.wob += dt * 3;
+        var wv = Math.sin(e.wob) * 0.6; ux = dx / d - dy / d * wv; uy = dy / d + dx / d * wv;
+        var ul = Math.sqrt(ux * ux + uy * uy) || 1; ux /= ul; uy /= ul;
+      }
       if (away) { ux = -dx / d; uy = -dy / d; }
       var vx = ux * spd + e.kx, vy = uy * spd + e.ky;
       e.kx *= Math.max(0, 1 - dt * 9); e.ky *= Math.max(0, 1 - dt * 9);
@@ -2716,10 +2848,10 @@ window.PC3 = window.PC3 || {};
         sx += ox * push; sy += oy * push;
       });
       e.x += vx * dt + sx * Math.min(1, dt * 8); e.y += vy * dt + sy * Math.min(1, dt * 8);
-      var rs = PC.resolveCircle(e.x, e.y, e.r * 0.8);
-      e.x = rs.x; e.y = rs.y;
-      // contact (a hop over them dodges it)
-      if (d < e.r + HERO_R && this.alt < DODGE_ALT) {
+      if (e.beh !== 'fly') { var rs = PC.resolveCircle(e.x, e.y, e.r * 0.8); e.x = rs.x; e.y = rs.y; }
+      // contact (a hop over them dodges it - but not a FLYER at head height)
+      if (d < e.r + HERO_R && (this.alt < DODGE_ALT || (e.beh === 'fly' && this.alt < 2.4))) {
+        if (e.beh === 'dash') { this.stickyT = 1.6; }        // a gummy bump: STICKY (slower for a moment)
         if (this.items.cactus && (e.thornT || 0) < this.t) { e.thornT = this.t + 0.5; this.hit(e, 20 * this.items.cactus, -dx / d, -dy / d); this.gfx.glow.burst(e.x / U, e.hU * 0.5, -e.y / U, 0.3, 1.2, 0.15, PC3.GLOW.star, PC3.COL.green); }
         this.hurt(e.dmg);
       }

@@ -228,6 +228,73 @@ window.PC3 = window.PC3 || {};
       S.box(0.16, 0.05, 0.04, '#191627', [0, 0.52, 0.12]);
       return { body: S, leg: leg('#7a3b2a', '#191627', 0.09, 0.26), hips: [[-0.14, 0.27, 0], [0.14, 0.27, 0]], h: 1.4 };
     },
+    // ---- THE NEW ARCHETYPES (v0.99.5, after Megabonk's enemy roles) ----
+    gummy: function () {                       // pack DARTER
+      var S = new Soup();
+      S.ball(0.3, mottle('#ff4f6f', 0.08), [0, 0.42, 0], [1, 1.1, 0.9]); S.ball(0.22, mottle('#ff6f8a', 0.08), [0, 0.8, 0.02]);
+      S.ball(0.08, '#ff4f6f', [-0.15, 0.98, 0]); S.ball(0.08, '#ff4f6f', [0.15, 0.98, 0]);
+      eyes(S, 0.07, 0.83, 0.19, 0.07, 0.5);
+      return { body: S, leg: leg('#d93a5a', '#d93a5a', 0.09, 0.16), hips: [[-0.12, 0.18, 0], [0.12, 0.18, 0]], h: 0.95 };
+    },
+    bubble: function () {                      // FLYER (street): a floating gum bubble
+      var S = new Soup();
+      S.ball(0.42, mottle('#ff9ecb', 0.06), [0, 0.5, 0]); S.ball(0.1, '#ffffff', [-0.16, 0.7, 0.3]);
+      eyes(S, 0.12, 0.55, 0.39, 0.1, 0.4);
+      S.box(0.14, 0.04, 0.04, '#191627', [0, 0.38, 0.4]);
+      return { body: S, leg: leg('#f7f4ef', '#f7f4ef', 0.02, 0.3), hips: [[0, 0.1, 0]], h: 1.0 };
+    },
+    berry: function () {                       // FLYER (park): a buzzing blueberry with wings
+      var S = new Soup();
+      S.ball(0.36, mottle('#4a5fd0', 0.08), [0, 0.5, 0]); S.box(0.16, 0.05, 0.16, '#2f3a8a', [0, 0.85, 0]);
+      for (var k = 0; k < 4; k++) S.box(0.05, 0.03, 0.12, '#5aa04f', [0, 0.89, 0], [0, k * 0.8, 0]);
+      eyes(S, 0.1, 0.55, 0.33, 0.09, 0.5);
+      var W = new Soup(); W.box(0.42, 0.03, 0.26, '#e8fbff', [0.2, 0, 0]);
+      return { body: S, leg: W, hips: [[0.2, 0.65, 0], [-0.62, 0.65, 0]], h: 1.0 };
+    },
+    squirt: function () {                      // SHOOTER (street): a mustard bottle
+      var S = new Soup();
+      S.cyl(0.42, 0.48, 0.8, 8, mottle('#f2c33c', 0.06), [0, 0.68, 0]); S.cyl(0.22, 0.36, 0.2, 8, '#d93a3a', [0, 1.18, 0]);
+      S.cyl(0.04, 0.12, 0.26, 6, '#d93a3a', [0, 1.4, 0]);
+      eyes(S, 0.1, 0.8, 0.23, 0.09, 0.55);
+      S.box(0.16, 0.04, 0.03, '#191627', [0, 0.6, 0.24]);
+      return { body: S, leg: leg('#a67426', '#191627', 0.09, 0.26), hips: [[-0.11, 0.28, 0], [0.11, 0.28, 0]], h: 1.45 };
+    },
+    corn: function () {                        // SHOOTER (park): a corn cob
+      var S = new Soup();
+      S.cyl(0.38, 0.44, 0.9, 8, function (x, y, z) { return (Math.floor(y * 14) + Math.floor(Math.atan2(x, z) * 2.5)) % 2 ? '#f2d24a' : '#e0b830'; }, [0, 0.74, 0]);
+      for (var h2 = -1; h2 <= 1; h2 += 2) S.box(0.12, 0.7, 0.3, '#6fae48', [h2 * 0.22, 0.6, -0.05], [0, 0, h2 * 0.25]);
+      eyes(S, 0.1, 0.9, 0.21, 0.09, 0.55);
+      S.box(0.16, 0.04, 0.03, '#191627', [0, 0.72, 0.22]);
+      return { body: S, leg: leg('#5a8a3a', '#2f5a2f', 0.09, 0.26), hips: [[-0.11, 0.28, 0], [0.11, 0.28, 0]], h: 1.4 };
+    },
+    cheese: function () {                      // SPLITTER (street): a cheese wheel
+      var S = new Soup();
+      S.cyl(1.0, 1.0, 0.5, 10, mottle('#f2d24a', 0.06), [0, 0.7, 0], [Math.PI / 2, 0, 0]);
+      for (var hh = 0; hh < 5; hh++) S.ball(0.06, '#d9b030', [(hash(hh, 61) - 0.5) * 0.6, 0.5 + hash(hh, 62) * 0.5, 0.25]);
+      eyes(S, 0.14, 0.85, 0.27, 0.1, 0.5);
+      S.box(0.22, 0.05, 0.04, '#191627', [0, 0.6, 0.27]);
+      return { body: S, leg: leg('#a67426', '#191627', 0.1, 0.24), hips: [[-0.16, 0.24, 0], [0.16, 0.24, 0]], h: 1.3 };
+    },
+    wedge: function () {
+      var S = new Soup();
+      S.cyl(0.1, 0.6, 0.36, 3, mottle('#f2d24a', 0.06), [0, 0.38, 0], [0, 0, 0]);
+      eyes(S, 0.07, 0.42, 0.14, 0.06, 0.5);
+      return { body: S, leg: leg('#a67426', '#191627', 0.06, 0.18), hips: [[-0.08, 0.2, 0], [0.08, 0.2, 0]], h: 0.7 };
+    },
+    grape: function () {                       // SPLITTER (park): a bunch of grapes
+      var S = new Soup();
+      var pts = [[0, 1.05, 0], [-0.2, 0.86, 0.05], [0.2, 0.86, 0.05], [0, 0.82, -0.18], [-0.1, 0.64, 0.1], [0.12, 0.64, 0.1], [0, 0.46, 0.05]];
+      pts.forEach(function (q, i) { S.ball(0.17, mottle(i % 2 ? '#8a4ac0' : '#a05ad8', 0.08), q); });
+      S.box(0.04, 0.16, 0.04, '#6e4a2e', [0, 1.25, 0]); S.box(0.2, 0.03, 0.12, '#57a04f', [0.1, 1.22, 0], [0, 0, 0.4]);
+      eyes(S, 0.08, 0.86, 0.23, 0.07, 0.5);
+      return { body: S, leg: leg('#5a2a7a', '#191627', 0.08, 0.24), hips: [[-0.1, 0.26, 0], [0.1, 0.26, 0]], h: 1.35 };
+    },
+    grapelet: function () {
+      var S = new Soup();
+      S.ball(0.22, mottle('#a05ad8', 0.08), [0, 0.38, 0]);
+      eyes(S, 0.07, 0.42, 0.2, 0.06, 0.5);
+      return { body: S, leg: leg('#5a2a7a', '#191627', 0.06, 0.16), hips: [[-0.07, 0.17, 0], [0.07, 0.17, 0]], h: 0.65 };
+    },
     // ---- ADVENTURE PARK snacks (v0.99.3) ----
     apple: function () {
       var S = new Soup();
@@ -437,6 +504,11 @@ window.PC3 = window.PC3 || {};
       S.box(1.9, 0.08, 0.08, '#f2c33c', [0, 1.55, 0]);
       for (var q = -1; q <= 1; q += 2) { S.box(0.02, 1.0, 0.02, '#cfd4e8', [q * 0.4, 1.05, 0]); S.box(0.3, 0.05, 0.16, '#35d0ff', [q * 0.4, 0.55, 0]); }
     },
+    // ROLLERS (v0.99.5, Megabonk's tumbling bones): a meatball / a coconut
+    meatball: function (S) { S.ball(0.42, mottle('#8a4a2e', 0.16), [0, 0, 0]); S.box(0.2, 0.05, 0.2, '#d93a3a', [0, 0.38, 0]); eyes(S, 0.12, 0.08, 0.36, 0.1, 0.6); },
+    coconut: function (S) { S.ball(0.42, mottle('#6e4a2e', 0.16), [0, 0, 0]); for (var k = 0; k < 3; k++) S.ball(0.06, '#3a2a1a', [(k - 1) * 0.12, 0.12, 0.38]); eyes(S, 0.12, -0.02, 0.38, 0.09, 0.6); },
+    helmet: function (S) { S.cyl(0.6, 0.7, 0.3, 8, mottle('#8b879f', 0.1), [0, 0.12, 0]); S.cyl(0.85, 0.85, 0.06, 8, '#6d6a8e', [0, 0, 0]); S.box(0.08, 0.2, 0.08, '#cfd4e8', [0, 0.32, 0]); },
+    eblob: function (S) { S.ball(0.18, '#ffd24a', [0, 0, 0]); S.ball(0.1, '#fff6c8', [0.05, 0.05, 0.08]); },
     // RUINS (v1.0, Megabonk's medieval structures): stone pillar + broken wall
     pillar: function (S) {
       S.box(0.9, 0.2, 0.9, mottle('#8f8a7c', 0.1), [0, 0.1, 0]);
@@ -504,7 +576,7 @@ window.PC3 = window.PC3 || {};
     },
     ac: function (S) { S.box(0.55, 0.36, 0.42, '#6d6a8e', [0, 0.18, 0]); S.cyl(0.3, 0.3, 0.04, 8, '#191627', [0, 0.37, 0]); S.box(0.57, 0.05, 0.44, '#8b879f', [0, 0.36, 0]); },
   };
-  var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1, beamcore: 1, candy: 1, sprinkle: 1, icebolt: 1, spike: 1, flame: 1 };
+  var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1, beamcore: 1, eblob: 1, candy: 1, sprinkle: 1, icebolt: 1, spike: 1, flame: 1 };
   var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1, shrineC: 1, shrineX: 1, portal: 1, arenaPost: 1, coffee: 1 };
   var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pot: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1 };
 
