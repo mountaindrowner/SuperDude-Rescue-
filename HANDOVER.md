@@ -12,6 +12,15 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.99.11: HD JOSH (Mark picked #2).** Template walk held up;
+  only his front walk was redone with skeleton-v3 (the hip rope popped). 72x106
+  cells. PixelLab character fe169577-... KEVIN: my first fronts used my own
+  wrong "dark brown skin" note (his sprite + portrait are LIGHT TAN: measured
+  217,163,125); rejected before Mark saw them, redone from the art - his
+  three fronts wait on Mark's pick. hero_hd.py now saves only its own hero's
+  state (parallel runs used to overwrite each other). Rule: CHECK COLOURS
+  AGAINST THE ORIGINAL PIXELS, never trust an old description.
+
 - **2026-12-01 - v0.99.10: HD HEROES begin (Danny + Victoria), option D.**
   Mark: "D is great. Do the next character", picked Victoria #2.
   `tools/art/pl3d/hero_hd.py`: `fronts <hero>` (3 Pro Flash candidates, the

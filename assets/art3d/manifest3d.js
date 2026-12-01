@@ -18,10 +18,11 @@ PC.ART3D = {
   "rows": 8
  },
  "josh": {
-  "ch": 49,
+  "ch": 106,
   "cols": 6,
-  "cw": 28,
+  "cw": 72,
   "file": "assets/art3d/josh.png",
+  "hd": 1,
   "rows": 8
  },
  "kevin": {

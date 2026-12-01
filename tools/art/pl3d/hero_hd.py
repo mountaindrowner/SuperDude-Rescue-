@@ -21,9 +21,11 @@ from PIL import Image, ImageDraw, ImageFont
 # several heroes can run at once (separate processes): every save MERGES this
 # process's heroes into the file on disk instead of overwriting the others
 _save0 = P.save
+KEY = None                                   # the one hero this process works on
 def _merge_save(st):
     disk = P.load()
-    for k, v in st.items(): disk[k] = v
+    for k, v in st.items():
+        if KEY is None or k == KEY: disk[k] = v
     _save0(disk)
 P.save = _merge_save
 REPO = '/home/user/SuperDude-Rescue-/'
@@ -34,6 +36,7 @@ DIRS8 = P.DIRS8
 LOOK = {
     'danny':    'the same boy as the style image: white lab coat, navy cap, dark goggles with cyan lenses, black shirt, blue jeans, brown shoes, a small cyan ray gun in his right hand',
     'josh':     'the same young man as the style image: brown wide-brim hat with a dark band, brown hair, olive-khaki shirt with rolled sleeves, olive-khaki trousers, dark brown belt, brown boots, a coiled brown rope at his hip',
+    'kevin':    'the same young man as the style image: light tan skin, short dark brown hair swept back, calm face, dark navy uniform jacket with a red patch on the chest, dark belt, black trousers, black boots',
     'victoria': 'the same girl as the style image: auburn hair in a high ponytail, purple headband, light blue-grey short-sleeve shirt, dark navy vest, a bright green gadget at her waist, purple wristband, blue jeans, dark brown boots',
 }
 TAIL = '; full body, front view, standing'
@@ -108,6 +111,7 @@ def walk(key):
 
 if __name__ == '__main__':
     cmd, key = sys.argv[1], sys.argv[2]
+    KEY = key
     P.log('balance', P.call('GET', '/balance').get('subscription', {}).get('generations'))
     if cmd == 'fronts': fronts(key)
     elif cmd == 'turn': turn(key, int(sys.argv[3]))
