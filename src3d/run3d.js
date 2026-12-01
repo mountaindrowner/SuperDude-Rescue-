@@ -2208,6 +2208,30 @@ window.PC3 = window.PC3 || {};
       vx += this.kvx; vy2 += this.kvy;
       this.kvx *= Math.max(0, 1 - dt * 4); this.kvy *= Math.max(0, 1 - dt * 4);
       var q = this.resolveAt(this.px + vx * dt, this.py + vy2 * dt, HERO_R, this.alt);
+      // v1.0 CLIFFS (Megabonk-style terraces): a step up more than ~0.4 units
+      // blocks you unless you are high enough in the air (a double hop clears
+      // one level) or you take a RAMP; stepping off a ledge drops you.
+      var Dg = PC3.District;
+      if (Dg && Dg.groundAt) {
+        // a CLIFF is ground rising faster than 0.035 units per px (ramps: ~0.012)
+        var px0 = this.px, py0 = this.py, g0 = Dg.groundAt(px0, py0), abs0 = g0 + this.alt, nx = q.x, ny = q.y;
+        var steepUp = function (x, y) {
+          var mdx = x - px0, mdy = y - py0, ml = Math.sqrt(mdx * mdx + mdy * mdy);
+          if (ml < 0.01) return false;
+          var ax = px0 + mdx / ml * 18, ay = py0 + mdy / ml * 18, ga = Dg.groundAt(ax, ay), gm = Dg.groundAt(x, y);
+          var top = Math.max(ga, gm);
+          return (top - g0) / 18 > 0.035 && top - g0 > 0.3 && abs0 < top - 0.1;
+        };
+        if (steepUp(nx, ny)) {
+          if (!steepUp(nx, py0)) ny = py0;                       // slide along the cliff
+          else if (!steepUp(px0, ny)) nx = px0;
+          else { nx = px0; ny = py0; }
+        }
+        q.x = nx; q.y = ny;
+        var g1 = Dg.groundAt(nx, ny), dg = g0 - g1, mv2 = Math.sqrt((nx - px0) * (nx - px0) + (ny - py0) * (ny - py0)) || 1;
+        var onGround = this.alt <= this.floorY + 0.01 && this.vy <= 0;
+        if ((dg > 0 && dg / mv2 > 0.035) || !onGround) this.alt = Math.max(0, this.alt + dg);   // off a ledge: fall; mid-air: keep the true height
+      }
       this.px = q.x; this.py = q.y;
       // footsteps
       if (this.moveAmt > 0.05 && this.alt <= this.floorY + 0.01) {

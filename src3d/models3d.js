@@ -437,6 +437,27 @@ window.PC3 = window.PC3 || {};
       S.box(1.9, 0.08, 0.08, '#f2c33c', [0, 1.55, 0]);
       for (var q = -1; q <= 1; q += 2) { S.box(0.02, 1.0, 0.02, '#cfd4e8', [q * 0.4, 1.05, 0]); S.box(0.3, 0.05, 0.16, '#35d0ff', [q * 0.4, 0.55, 0]); }
     },
+    // RUINS (v1.0, Megabonk's medieval structures): stone pillar + broken wall
+    pillar: function (S) {
+      S.box(0.9, 0.2, 0.9, mottle('#8f8a7c', 0.1), [0, 0.1, 0]);
+      S.cyl(0.62, 0.7, 1.0, 8, mottle('#b7b0a0', 0.1), [0, 0.7, 0]);
+      S.cyl(0.6, 0.62, 0.5, 8, mottle('#aaa292', 0.12), [0, 1.45, 0]);
+      S.box(0.86, 0.16, 0.86, mottle('#9c9585', 0.1), [0, 1.78, 0]);
+    },
+    pillarB: function (S) {
+      S.box(0.9, 0.2, 0.9, mottle('#8f8a7c', 0.1), [0, 0.1, 0]);
+      S.cyl(0.6, 0.7, 0.9, 8, mottle('#b7b0a0', 0.1), [0, 0.65, 0]);
+      S.box(0.3, 0.2, 0.3, mottle('#aaa292', 0.1), [0.35, 0.1, 0.4], [0.3, 0.5, 0.2]);
+      S.box(0.25, 0.18, 0.25, mottle('#9c9585', 0.1), [-0.4, 0.09, -0.3], [0, 0.8, 0.4]);
+    },
+    ruinwall: function (S) {
+      // stone blocks in courses with a broken, stepped top + moss
+      for (var r = 0; r < 3; r++) for (var c = 0; c < 4; c++) {
+        if (r === 2 && (c === 0 || c === 3)) continue;
+        S.box(0.24, 0.3, 0.98, mottle(r % 2 ? '#aaa292' : '#b7b0a0', 0.1), [-0.36 + c * 0.24 + (r % 2 ? 0.06 : 0), 0.15 + r * 0.3, 0]);
+      }
+      S.box(0.3, 0.05, 1.0, '#5a9a4a', [0.05, 0.92, 0]);
+    },
     // THE ARSENAL models (v0.99.1): chunky, readable, made to glow
     candy: function (S) { S.ball(0.22, '#ff6fb5', [0, 0, 0]); S.torus(0.4, 0.06, 10, '#ffffff', [0, 0, 0], [Math.PI / 2, 0, 0]); S.torus(0.4, 0.06, 10, '#7fe3ff', [0, 0, 0], [0, 0, Math.PI / 2]); },
     cutter: function (S) {
@@ -485,7 +506,7 @@ window.PC3 = window.PC3 || {};
   };
   var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1, beamcore: 1, candy: 1, sprinkle: 1, icebolt: 1, spike: 1, flame: 1 };
   var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1, shrineC: 1, shrineX: 1, portal: 1, arenaPost: 1, coffee: 1 };
-  var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pot: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1 };
+  var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pot: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1 };
 
 
   PC3.Models = function (sc) {

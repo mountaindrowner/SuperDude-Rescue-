@@ -255,6 +255,35 @@ SPRINKLE SWARM = homing missiles, SKILLET SWING = the sword slash, ESPRESSO
 CANNON = the charged sniper shot, MICROWAVE BEAM = a sweeping beam, FRIDGE
 WALL = the barrier, THE GIZMOTRON = a companion drone.
 
+## 2e. Megabonk reference: map style (2026-12-01)
+
+Mark: "Let's study maps from Megabonk and have similar styles. Same with
+enemies later." Public sources (fan wikis, reviews; the wiki pages
+themselves are blocked from our build environment) + Mark's map screenshot:
+
+- Forest: "hills, valleys, trees, medieval structures", "lush woodland,
+  medieval ruins, and significant verticality"; its in-game line is "A green
+  place full of trees, birds, and great vibes". Desert: sandstorms that hide
+  enemies. Graveyard: a dark cemetery with crypts, tombstones and coffins.
+- Map edges are dressed as tree lines / forest ridges, not walls.
+- A "minimalist low-poly" look: simple models and textures so 300+ enemies
+  stay smooth; bright, saturated colours.
+- Mark's screenshot: the terrain is GRID-ALIGNED, BLOCKY plateaus (lighter =
+  higher, black = the lowest pits) with sheer cliffs; a player complaint
+  even mentions "ramps with sharp corners and walls".
+
+**What we built (v0.99.4)**: blocky terraces on a 128 px cell grid (whole
+levels, neighbours never more than one level apart, ramp cells between
+levels, locked flat around shrines / portals / the arena / the start /
+ponds); cliffs are REAL for the player (a step up blocks you unless you
+double hop or take a ramp; ledges drop you); park RUINS (stone pillars +
+broken walls you can stand on); the park edge is a raised FOREST RIDGE with
+two rows of pines.
+
+**Still to borrow**: enemy design (Mark's "same with enemies later"), a
+per-stage weather event like the Desert sandstorm, crypt / coffin style set
+pieces for a spooky stage.
+
 ## 3. Phases
 
 ### Phase 1. Game feel: effects, sound, Big Frank (Mark's asks) - 3 to 4 sessions

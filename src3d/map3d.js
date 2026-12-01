@@ -49,8 +49,8 @@ window.PC3 = window.PC3 || {};
       for (var i = 0; i < sol.length; i++) {
         var b = sol[i];
         // the park's things: trees as dark dots, rocks grey, hedges, play sets sandy
-        if (b.kind === 'tree' || b.kind === 'rock' || b.kind === 'hedge' || b.kind === 'play') {
-          g.fillStyle = { tree: '#1c3f20', rock: '#8a877d', hedge: '#122a15', play: '#d9c08a' }[b.kind];
+        if (b.kind === 'tree' || b.kind === 'rock' || b.kind === 'hedge' || b.kind === 'play' || b.kind === 'pillar' || b.kind === 'ruinwall') {
+          g.fillStyle = { tree: '#1c3f20', rock: '#8a877d', hedge: '#122a15', play: '#d9c08a', pillar: '#c9c2b0', ruinwall: '#c9c2b0' }[b.kind];
           if (b.kind === 'tree') { g.beginPath(); g.arc((b.x + b.w / 2 - this.x0) * k, (b.y + b.h / 2 - this.y0) * k, Math.max(1.5, 22 * k), 0, Math.PI * 2); g.fill(); }
           else g.fillRect((b.x - this.x0) * k, (b.y - this.y0) * k, Math.max(1, b.w * k), Math.max(1, b.h * k));
           continue;

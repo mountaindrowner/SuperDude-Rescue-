@@ -127,41 +127,86 @@ window.PC3 = window.PC3 || {};
     return sec === 'park' || sec === 'plaza' || sec === 'border' ? 1 : 0;
   }
   var PARK_LEVELS = { hills: 3, woods: 2, playground: 1, pond: 1, gates: 1, border: 2 };
+  // v1.0: BLOCKY TERRACES (Mark: "study maps from Megabonk and have similar
+  // styles"; his Megabonk map shot shows grid-aligned plateaus with sheer
+  // cliffs and ramps). The land is a grid of 128 px CELLS, each at a whole
+  // LEVEL; neighbours differ by at most one level (so every cliff can be
+  // double-hopped), some edges get a RAMP cell, and the spots that must stay
+  // level (shrines, portals, the arena, the start, ponds) are locked flat.
+  var CELLPX = 128, cellN = Math.round((2 * R + 3) * C / CELLPX), LV = null, RAMP = null;
+  D.CELLPX = CELLPX;
   D.buildTerrain = function (seed) {
-    var f1 = rnd2(seed), f2 = rnd2(seed + 9.3), n = gn + 1;
-    grid = new Float32Array(n * n);
-    // per-chunk weight (0 next to streets with buildings), blurred so edges taper
-    for (var j = 0; j < n; j++) for (var i = 0; i < n; i++) {
-      var x = gx0 + i * G.cell, y = gx0 + j * G.cell, w = 0, L = 0, cnt = 0;
-      for (var oy = -1; oy <= 1; oy++) for (var ox = -1; ox <= 1; ox++) {
-        var sec = D.sectionAt(x + ox * 170, y + oy * 170);
-        w += terrainWeight(sec); cnt++;
-        L = Math.max(L, (D.stage === 'park' ? PARK_LEVELS : G.levels)[sec] || 0);
-      }
-      w = smooth(Math.max(0, Math.min(1, (w / cnt - 0.34) / 0.66)));
-      if (!w) continue;
-      // big plateaus: two octaves of value noise, then TERRACED
+    var f1 = rnd2(seed), f2 = rnd2(seed + 9.3), n = gn + 1, N = cellN, i, j, k;
+    LV = new Int8Array(N * N); RAMP = new Int8Array(N * N);     // RAMP: 0 none, 1..4 = toward +x, -x, +y, -y
+    var lock = new Uint8Array(N * N);
+    function cx0(ci) { return gx0 + ci * CELLPX + CELLPX / 2; }
+    for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+      var x = cx0(i), y = cx0(j), sec = D.sectionAt(x, y), w = terrainWeight(sec);
+      var L = (D.stage === 'park' ? PARK_LEVELS : G.levels)[sec] || 0;
+      if (D.stage === 'park' && sec === 'border') { LV[j * N + i] = 3; continue; }      // the forest ridge round the park
+      if (!w || !L) continue;
       var nz = vnoise(f1, x / 900, y / 900) * 0.72 + vnoise(f2, x / 330, y / 330) * 0.28;
-      var t = Math.max(0, Math.min(0.999, (nz - 0.2) / 0.62)) * (L || 2);
-      var lv = Math.floor(t), fr = t - lv;
-      var h = lv + smooth(Math.max(0, (fr - 0.84) / 0.16));       // flat tops, short steep sides
-      grid[j * n + i] = h * G.levelH * w;
+      LV[j * N + i] = Math.max(0, Math.min(L, Math.floor(Math.max(0, (nz - 0.22) / 0.6) * (L + 0.999) * w)));
     }
-    // keep the shrine pads, the boss portal spots and the arena centre level
-    function flatten(px, py, r) {
-      var i0 = Math.floor((px - r - gx0) / G.cell), i1 = Math.ceil((px + r - gx0) / G.cell);
-      var j0 = Math.floor((py - r - gx0) / G.cell), j1 = Math.ceil((py + r - gx0) / G.cell);
-      var hc = D.groundAt(px, py);
-      for (var jj = Math.max(0, j0); jj <= Math.min(n - 1, j1); jj++) for (var ii = Math.max(0, i0); ii <= Math.min(n - 1, i1); ii++) {
-        var dx = gx0 + ii * G.cell - px, dy = gx0 + jj * G.cell - py, d = Math.sqrt(dx * dx + dy * dy);
-        if (d > r) continue;
-        var k = smooth(Math.min(1, Math.max(0, (r - d) / (r * 0.45))));
-        grid[jj * n + ii] = grid[jj * n + ii] * (1 - k) + hc * k;
+    // lock the special spots flat (at the level found at their centre)
+    function lockAt(px, py, r) {
+      var ci = Math.floor((px - gx0) / CELLPX), cj = Math.floor((py - gx0) / CELLPX), lv = LV[cj * N + ci] || 0, rc = Math.ceil(r / CELLPX);
+      for (var jj = cj - rc; jj <= cj + rc; jj++) for (var ii = ci - rc; ii <= ci + rc; ii++) {
+        if (ii < 0 || jj < 0 || ii >= N || jj >= N) continue;
+        var dx = cx0(ii) - px, dy = cx0(jj) - py;
+        if (dx * dx + dy * dy > (r + CELLPX * 0.6) * (r + CELLPX * 0.6)) continue;
+        LV[jj * N + ii] = lv; lock[jj * N + ii] = 1;
       }
     }
-    for (var s2 = 0; s2 < D.SHRINES.length; s2++) flatten(D.SHRINES[s2].cx * C + 256, D.SHRINES[s2].cy * C + 256, 110);
-    for (var p2 = 0; p2 < D.PORTALS.length; p2++) flatten(D.PORTALS[p2].cx * C + 256, D.PORTALS[p2].cy * C + 256, 110);
-    if (D.stage === 'park') { flatten(D.ARENA.x, D.ARENA.y, 380); flatten(256, 330, 160); PARK.ponds.forEach(function (pd) { flatten(pd.x, pd.y, pd.r + 40); }); }
+    for (k = 0; k < D.SHRINES.length; k++) lockAt(D.SHRINES[k].cx * C + 256, D.SHRINES[k].cy * C + 256, 110);
+    for (k = 0; k < D.PORTALS.length; k++) lockAt(D.PORTALS[k].cx * C + 256, D.PORTALS[k].cy * C + 256, 110);
+    lockAt(D.ARENA.x, D.ARENA.y, 440); lockAt(256, 330, 180);
+    if (D.stage === 'park') PARK.ponds.forEach(function (pd) { lockAt(pd.x, pd.y, pd.r + 30); });
+    // neighbours never more than one level apart (the unlocked side gives way)
+    for (var pass = 0; pass < 8; pass++) {
+      var changed = false;
+      for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+        var c = j * N + i, nb = [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]];
+        for (k = 0; k < 4; k++) {
+          var a = nb[k][0], b = nb[k][1];
+          if (a < 0 || b < 0 || a >= N || b >= N) continue;
+          var m = b * N + a, d = LV[m] - LV[c];
+          if (Math.abs(d) <= 1) continue;
+          if (!lock[m]) LV[m] = LV[c] + (d > 0 ? 1 : -1);
+          else if (!lock[c]) LV[c] = LV[m] + (d > 0 ? -1 : 1);
+          changed = true;
+        }
+      }
+      if (!changed) break;
+    }
+    // RAMPS: some unlocked cells below a one-level step lean up to it
+    for (j = 1; j < N - 1; j++) for (i = 1; i < N - 1; i++) {
+      var cc = j * N + i;
+      if (lock[cc] || f1(i * 3 + 1, j * 5 + 2) > 0.34) continue;
+      var dirs = [[1, 0, 1], [-1, 0, 2], [0, 1, 3], [0, -1, 4]];
+      for (k = 0; k < 4; k++) {
+        var dd = dirs[(k + ((i + j) & 3)) % 4];
+        if (LV[(j + dd[1]) * N + i + dd[0]] === LV[cc] + 1) { RAMP[cc] = dd[2]; break; }
+      }
+    }
+    // bake the 16 px height grid: flat cells, sheer one-step cliffs, ramps
+    grid = new Float32Array(n * n);
+    for (j = 0; j < n; j++) for (i = 0; i < n; i++) {
+      var px = gx0 + i * G.cell, py = gx0 + j * G.cell;
+      var ci = Math.min(N - 1, Math.floor((px - gx0) / CELLPX)), cj = Math.min(N - 1, Math.floor((py - gx0) / CELLPX)), ce = cj * N + ci;
+      var h = LV[ce], rp = RAMP[ce];
+      if (rp) {
+        var fx = (px - gx0) / CELLPX - ci, fy = (py - gx0) / CELLPX - cj;
+        h += rp === 1 ? fx : rp === 2 ? 1 - fx : rp === 3 ? fy : 1 - fy;
+      }
+      grid[j * n + i] = h * G.levelH;
+    }
+  };
+  // which cells are ramps (for the map + textures)
+  D.isRamp = function (x, y) {
+    if (!RAMP) return false;
+    var ci = Math.floor((x - gx0) / CELLPX), cj = Math.floor((y - gx0) / CELLPX);
+    return ci >= 0 && cj >= 0 && ci < cellN && cj < cellN && RAMP[cj * cellN + ci] > 0;
   };
   // ground height (units) under a world-px point, bilinear
   D.groundAt = function (x, y) {
@@ -258,6 +303,19 @@ window.PC3 = window.PC3 || {};
     for (i = 0; i < 2; i++) {
       var rx = cx * C + h01(cx, cy, 700 + i) * C, ry = cy * C + h01(cx, cy, 710 + i) * C;
       if (h01(cx, cy, 720 + i) < 0.55 && free(rx, ry, 18)) out.push({ x: rx - 18, y: ry - 14, w: 36, h: 28, _fl: 1, kind: 'rock' });
+    }
+    // RUINS (Megabonk's "medieval structures" on the plateaus): a broken wall
+    // flanked by pillars, in the woods + hills
+    if ((sec === 'woods' || sec === 'hills') && h01(cx, cy, 900) < 0.45) {
+      var rx0 = cx * C + 120 + h01(cx, cy, 901) * 260, ry0 = cy * C + 120 + h01(cx, cy, 902) * 260, horiz = h01(cx, cy, 903) < 0.5;
+      if (free(rx0, ry0, 70)) {
+        var ww = horiz ? 92 : 18, wh = horiz ? 18 : 92;
+        out.push({ x: rx0 - ww / 2, y: ry0 - wh / 2, w: ww, h: wh, _fl: 1, kind: 'ruinwall', horiz: horiz });
+        for (var pp = -1; pp <= 1; pp += 2) {
+          var qx = rx0 + (horiz ? pp * 66 : 0), qy = ry0 + (horiz ? 0 : pp * 66);
+          out.push({ x: qx - 11, y: qy - 11, w: 22, h: 22, _fl: 1, kind: 'pillar', broken: h01(cx, cy, 910 + pp) < 0.5 });
+        }
+      }
     }
     if (sec === 'playground') {
       var px = cx * C + 140 + h01(cx, cy, 800) * 220, py = cy * C + 140 + h01(cx, cy, 801) * 220, which = (cx * 7 + cy * 3 + D.seed) & 3;

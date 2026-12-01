@@ -354,7 +354,7 @@ window.PC3 = window.PC3 || {};
   PC3.City.prototype.buildProps = function () {
     var M = PC3.gfx.models, S = M.set, k, i;
     var KEYS = ['lamp', 'lampBulb', 'hydrant', 'bin', 'bench', 'planter', 'tree', 'fountain', 'water', 'tower', 'ac', 'scaffold', 'ramp',
-      'pine', 'rock', 'bush', 'hedge', 'slide', 'swings'];
+      'pine', 'rock', 'bush', 'hedge', 'slide', 'swings', 'pillar', 'pillarB', 'ruinwall'];
     KEYS.forEach(function (n) { S[n].begin(); });
     // the Construction Yard: scaffold platforms + their ramps (district3d)
     if (PC3.District) for (k in this.live) {
@@ -364,7 +364,24 @@ window.PC3 = window.PC3 || {};
         // ADVENTURE PARK solids drawn as models (v0.99.3)
         if (sf.kind === 'tree') { S[sf.pine ? 'pine' : 'tree'].add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, PC.hash01(sf.x | 0, sf.y | 0, 93) * 6.3, 0, 0, sf.s * 1.25); continue; }
         if (sf.kind === 'rock') { S.rock.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, PC.hash01(sf.x | 0, sf.y | 0, 94) * 6.3, 0, 0, [sf.w / U, 0.9, sf.h / U]); continue; }
-        if (sf.kind === 'hedge') { S.hedge.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, 0, 0, 0, [sf.w / U, 3.2, sf.h / U]); continue; }
+        if (sf.kind === 'hedge') {
+          // v1.0: the park's edge is a FOREST RIDGE - undergrowth + rows of pines
+          // along the inside (Megabonk dresses its map edges as tree lines)
+          S.hedge.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, 0, 0, 0, [sf.w / U, 1.3, sf.h / U]);
+          var D2 = PC3.District, sides = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+          for (var sd = 0; sd < 4; sd++) {
+            if (D2.section(cxi + sides[sd][0], cyi + sides[sd][1]) === 'border') continue;
+            for (var tq = 0; tq < 8; tq++) for (var row = 0; row < 2; row++) {
+              var along = 32 + tq * 64 + row * 32, inset = 24 + row * 52;
+              var tx = sides[sd][0] === 0 ? sf.x + along : (sides[sd][0] > 0 ? sf.x + sf.w - inset : sf.x + inset);
+              var ty = sides[sd][1] === 0 ? sf.y + along : (sides[sd][1] > 0 ? sf.y + sf.h - inset : sf.y + inset);
+              S.pine.add(tx / U, 0, -ty / U, PC.hash01(tx | 0, ty | 0, 95) * 6.3, 0, 0, 1.3 + PC.hash01(tx | 0, ty | 0, 96) * 0.6);
+            }
+          }
+          continue;
+        }
+        if (sf.kind === 'pillar') { S[sf.broken ? 'pillarB' : 'pillar'].add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, PC.hash01(sf.x | 0, sf.y | 0, 97) * 6.3, 0, 0, 1.0); continue; }
+        if (sf.kind === 'ruinwall') { S.ruinwall.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, sf.horiz ? Math.PI / 2 : 0, 0, 0, [0.7, 1.9, Math.max(sf.w, sf.h) / U]); continue; }
         if (sf.kind === 'play') { S[sf.what].add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, 0, 0, 0, 1.3); continue; }
         if (sf.kind !== 'scaffold') continue;
         var hh = PC3.bldgFloors(sf) * FH;

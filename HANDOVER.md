@@ -12,6 +12,27 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.99.4: MEGABONK-STYLE MAPS (blocky terraces, real cliffs, ruins, forest ridge).**
+  Mark: "Let's study maps from Megabonk and have similar styles. Same with
+  enemies later." Research notes: `docs/BUILD_PLAN_3D.md` 2e.
+  * `district3d.js buildTerrain`: BLOCKY TERRACES on a 128 px cell grid
+    (`D.CELLPX`): each cell a whole level (park: hills 3, woods 2, others 1;
+    the park border a level-3 ridge; street: its park + plaza sections),
+    neighbours at most one level apart (locked cells win), ~1/3 of the
+    cells below a step become RAMPS, shrines / portals / arena / start /
+    ponds locked flat. Baked to the 16 px height grid: sheer one-level
+    cliffs. `D.isRamp(x, y)`.
+  * CLIFFS ARE REAL for Danny (`run3d.js` movement): ground rising faster
+    than 0.035 units per px is a cliff; you are blocked (slide along it)
+    unless your true height clears the top (a DOUBLE HOP clears one level,
+    a single hop does not) or you take a ramp; stepping off a ledge drops
+    you with gravity. Snacks still flow over the terrain (render offset),
+    so the crowd never gets stuck. Tested on both stages.
+  * Park RUINS: a broken stone wall (stand on it) between two pillars
+    (whole or broken), in the woods + hills (~45% of blocks); models
+    `pillar`, `pillarB`, `ruinwall`. The park edge is a FOREST RIDGE: a low
+    hedge plus two rows of tall pines along the inside of every border block.
+
 - **2026-12-01 - v0.99.3: ADVENTURE PARK, the second 3D stage.**
   Mark: "Okay let's keep going".
   * STAGES: `PC3.District.install(stage)` ('street' | 'park') swaps the whole
