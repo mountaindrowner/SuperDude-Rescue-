@@ -124,7 +124,7 @@ window.PC3 = window.PC3 || {};
     var o = this.overlay, self = this;
     o.innerHTML = ''; o.style.display = 'flex';
     var box = el('div', 'h-chestwin', o);
-    el('div', 'h-ctitle', box, kind === 'boss' ? 'A GOLDEN CHEST!' : 'A CHEST!');
+    el('div', 'h-ctitle', box, kind === 'boss' ? 'A GOLDEN CHEST!' : kind === 'paid' ? 'TREASURE CHEST!' : 'A CHEST!');
     var stage = el('div', 'h-cheststage', box);
     var chest = el('img', 'h-chestimg shake', stage); chest.src = art('pickup_chest_1');
     if (kind === 'boss') chest.className += ' gold';
@@ -241,6 +241,7 @@ window.PC3 = window.PC3 || {};
     opts.forEach(function (c, i) {
       var b = el('button', 'h-card', list,
         '<img src="' + art(c.icon) + '"><div class="ct"><div class="cn">' + c.title + ' <span class="tag">' + c.tag + '</span></div><div class="cd">' + c.desc + '</div></div><div class="ck">' + (i + 1) + '</div>');
+      if (c.col) { b.style.boxShadow = 'inset 0 0 0 3px ' + c.col + ', 0 0 12px ' + c.col; b.className += ' rare'; }
       b.addEventListener('click', function (e) { e.stopPropagation(); if (self._pick) self._pick(i); });
     });
   };

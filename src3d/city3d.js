@@ -27,7 +27,7 @@ window.PC3 = window.PC3 || {};
 
   // tallest roof under a world-px point (0 on the street)
   PC3.heightAt = function (x, y) {
-    var s = PC.defaultChunkSolids(Math.floor(x / C), Math.floor(y / C));
+    var s = PC.chunkSolids(Math.floor(x / C), Math.floor(y / C));   // v0.89.0: the district's solids (was the default grid)
     for (var i = 0; i < s.length; i++) {
       var b = s[i];
       if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return PC3.bldgFloors(b) * FH + 0.15;
@@ -225,7 +225,7 @@ window.PC3 = window.PC3 || {};
     var wx = cx * C, wy = cy * C;
     var rp = [], ru = [], ri = [], wp = [], wu = [], wi = [], wc = [], rc = [];
     s.blds = [];
-    var solids = PC.defaultChunkSolids(cx, cy);
+    var solids = PC.chunkSolids(cx, cy);                 // v0.89.0 fix: the district's solids, not the default grid
     for (var n = 0; n < solids.length; n++) {
       var b = solids[n];
       if (b.kind === 'scaffold') continue;                 // drawn as a model (props), not a block

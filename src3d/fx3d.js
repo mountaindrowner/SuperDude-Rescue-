@@ -83,5 +83,6 @@ window.PC3 = window.PC3 || {};
   // each snack's crumb colours (kill debris)
   PC3.CRUMB = { fry: [hx('#d7352f'), hx('#f2c33c')], popcorn: [hx('#f2e6d8'), hx('#d7352f')],
     hotdog: [hx('#c4452f'), hx('#e0a458')], toast: [hx('#c9ccd8'), hx('#e8b56a')],
-    pretzel: [hx('#b5651d'), hx('#f7f4ef')], frank: [hx('#c4452f'), hx('#f2c33c')] };
+    pretzel: [hx('#b5651d'), hx('#f7f4ef')], frank: [hx('#c4452f'), hx('#f2c33c')],
+    pot: [hx('#c96b3a'), hx('#8a4424')] };
 })();

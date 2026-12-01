@@ -50,8 +50,8 @@ where we stand):
 | Big open maps with SECTIONS, slopes, draw distance, explore for loot | done v0.88.0 (9x9 bounded district, 5 sections, ramps, scaffolds, entry toasts) | Phase 3 |
 | Charge shrines (stand in the zone, pick 1 of 3 stat boosts) | done v0.88.0 (6 shrines, 20% golden = legendary) | Phase 4 |
 | Challenge shrines (summon a marked horde for loot) | done v0.88.0 (4 shrines, marked horde, chest reward) | Phase 4 |
-| Chests that cost gold (rising price), pots and breakables everywhere | not yet | Phase 4 |
-| Rarity tiers on upgrades (common to legendary), stat-heavy builds | not yet | Phase 4 |
+| Chests that cost gold (rising price), pots and breakables everywhere | done v0.89.0 (~40 chests, 12 gold +8 each; ~270 pots) | Phase 4 |
+| Rarity tiers on upgrades (common to legendary), stat-heavy builds | done v0.89.0 (5 tiers, bonus stat per card, luck shifts odds) | Phase 4 |
 | Many weapons + "tome"-style stat books + stacking items | 5 weapons, 9 passives | Phase 2, 4 |
 | Boss portal you choose to enter; final swarm if you wait | not yet | Phase 4 |
 | Character select: rank, runs, one-line sheet, start kit, skins; quests unlock heroes | not yet | Phase 2, 5 |

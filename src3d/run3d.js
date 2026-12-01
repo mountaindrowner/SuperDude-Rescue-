@@ -58,6 +58,7 @@ window.PC3 = window.PC3 || {};
   var PASSIVE_KEYS = ['battery', 'fan', 'shoes', 'servo', 'lens', 'magnet', 'coat', 'leftovers', 'slowcooker'];
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
+  var L3 = S.LOOT3D || {};
 
   PC3.Run = function (gfx, hud) {
     this.gfx = gfx; this.hud = hud; this.models = gfx.models;
@@ -72,6 +73,7 @@ window.PC3 = window.PC3 || {};
     this.kvx = 0; this.kvy = 0; this.floorY = 0; this.jumps = 0; this.stamMax = 3; this.stam = 3;
     this.slideT = 0; this.slideCd = 0; this.pads = {};
     this.shrines = PC3.District ? PC3.District.makeShrines() : []; this.section = null;
+    this.makeLoot();                                          // v0.89.0 pots + gold-cost chests
     this.weapons = []; this.passives = {}; this.passiveOrder = [];
     this._id = 1; this._acc = 0; this._ev = 0; this._crateT = 0; this._regen = 0;
     this.boss = null; this.cleared = false; this.overtime = false; this.otT = 0; this._otGold = 0; this.freezeT = 0;
@@ -175,13 +177,34 @@ window.PC3 = window.PC3 || {};
     for (i = opts.length - 1; i > 0; i--) { var j = (Math.random() * (i + 1)) | 0, tmp = opts[i]; opts[i] = opts[j]; opts[j] = tmp; }
     var luck = this.stats.luck || 0, n = Math.random() < (1 - 1 / (1 + luck * S.FOURTH_CARD_PER_LUCK * 2)) ? 4 : 3;
     opts = opts.slice(0, n);
+    // RARITY (v0.89.0, Megabonk): each card rolls a tier; above COMMON it
+    // carries a bonus stat boost too (bigger the rarer). Luck shifts the odds.
+    for (i = 0; i < opts.length; i++) {
+      var rar = this.rollRarity(), c = opts[i];
+      c.rar = rar; c.col = rar.bonus ? rar.col : null;
+      if (rar.bonus) {
+        var bb = BOOSTS[(Math.random() * BOOSTS.length) | 0];
+        c.boost = bb; c.m = rar.bonus;
+        c.tag += ' <span class="rar" style="color:' + rar.col + '">' + rar.name + '</span>';
+        c.desc += '<div class="bonus" style="color:' + rar.col + '">+ BONUS ' + bb.title + ': ' + bb.desc(rar.bonus) + '</div>';
+      }
+    }
     if (!opts.length) {
       opts = [{ kind: 'gold', title: 'BAG OF GOLD', icon: 'pickup_coin', tag: '+25', desc: '25 gold for the shop' },
               { kind: 'heal', title: 'HOT MEAL', icon: 'pickup_medkit', tag: '+30', desc: 'Heal 30 health' }];
     }
     return opts;
   };
+  PC3.Run.prototype.rollRarity = function () {
+    var R = L3.RARITY, boost = 1 + (this.stats.luck || 0) * (L3.RARITY_LUCK || 0), tot = 0, i;
+    if (!R) return { bonus: 0 };
+    for (i = 0; i < R.length; i++) tot += R[i].w * (i ? boost : 1);
+    var r = Math.random() * tot;
+    for (i = 0; i < R.length; i++) { r -= R[i].w * (i ? boost : 1); if (r <= 0) return R[i]; }
+    return R[0];
+  };
   PC3.Run.prototype.take = function (c) {
+    if (c.boost && c.m) c.boost.apply(this.stats, c.m, this);
     if (c.kind === 'w') this.rankWeapon(c.w);
     else if (c.kind === 'nw') this.addWeapon(c.key);
     else if (c.kind === 'p') this.rankPassive(c.key);
@@ -349,7 +372,7 @@ window.PC3 = window.PC3 || {};
     if (e.elite) this.dropChest(e.x, e.y, 'normal', e.evo);
     else {
       this.dropGem(e.x, e.y, e.xp * S.GEM_VALUE * (this.mods.xp || 1));
-      if (Math.random() < S.COIN_ODDS) this.dropCoin(e.x + 8, e.y + 6, 1);
+      if (Math.random() < (L3.KILL_COIN_ODDS || S.COIN_ODDS)) this.dropCoin(e.x + 8, e.y + 6, 1);
     }
     // a squashy POP: the model flattens out over a blink
     this.corpses.push({ key: e.key, x: e.x, y: e.y, yaw: PC3.yawOf(e.ang), sc: e.sc, t: 0, elite: e.elite });
@@ -658,6 +681,7 @@ window.PC3 = window.PC3 || {};
       if (dmg) self.hit(e, e.boss ? Math.min(dmg, 200) : dmg, dx / d, dy / d);
     });
     this.ring(x, y, R, 0.45, 'ring');
+    this.smashPots(x, y, R);
   };
 
   // ---- sparks ---------------------------------------------------------
@@ -1084,24 +1108,113 @@ window.PC3 = window.PC3 || {};
       best: Math.max(best, this.t), cleared: this.cleared, ot: this.otT });
   };
 
+  // ---- LOOT (v0.89.0, Megabonk): clay POTS to smash for coins, and
+  // GOLD-COST CHESTS dotted around the district; each one opened makes the
+  // next one dearer. Knobs: S.LOOT3D in tuning.js.
+  PC3.Run.prototype.makeLoot = function () {
+    var D = PC3.District, C = PC.CHUNK, R = D ? D.R : 2, self = this;
+    this.pots = {}; this.paid = []; this.chestPrice = L3.CHEST_PRICE || 12;
+    function farFromThings(x, y) {
+      if (Math.abs(x - 256) + Math.abs(y - 300) < 220) return false;          // the start spot
+      for (var i = 0; i < self.shrines.length; i++) {
+        var sh = self.shrines[i];
+        if (Math.abs(x - sh.x) < 130 && Math.abs(y - sh.y) < 130) return false;
+      }
+      if (D && D.rampHeightAt(x, y) > 0) return false;
+      return true;
+    }
+    for (var cy = -R; cy <= R; cy++) for (var cx = -R; cx <= R; cx++) {
+      var sec = D ? D.section(cx, cy) : 'downtown', list = [], open = sec === 'park' || sec === 'plaza';
+      var PP = L3.POTS_PER_CHUNK || [2, 4], n = Math.round(rnd(PP[0], PP[1])) + (open ? 1 : 0);
+      for (var tries = 0; tries < 30 && list.length < n; tries++) {
+        var x = cx * C + rnd(30, C - 30), y = cy * C + rnd(30, C - 30);
+        if (!this.validSpot(x, y, 24) || !farFromThings(x, y)) continue;
+        list.push({ x: x, y: y, yaw: Math.random() * 6 });
+      }
+      this.pots[cx + ',' + cy] = list;
+      if (Math.random() < (L3.CHEST_ODDS || 0.5)) {
+        for (var t2 = 0; t2 < 30; t2++) {
+          var x2 = cx * C + rnd(60, C - 60), y2 = cy * C + rnd(60, C - 60);
+          if (!this.validSpot(x2, y2, 30) || !farFromThings(x2, y2)) continue;
+          this.paid.push({ x: x2, y: y2, yaw: Math.random() * 6, used: false });
+          break;
+        }
+      }
+    }
+  };
+  PC3.Run.prototype.breakPot = function (p) {
+    var LC = L3.POT_COINS || [1, 3], n = Math.round(rnd(LC[0], LC[1])), i;
+    for (i = 0; i < n; i++) { var a = Math.random() * 6.28; this.dropCoin(p.x + Math.cos(a) * 14, p.y + Math.sin(a) * 14, 1); }
+    var tab = L3.POT_TABLE || [], tot = 0;
+    tab.forEach(function (o) { tot += o.w; });
+    var r = Math.random() * tot, kind = 'none';
+    for (i = 0; i < tab.length; i++) { r -= tab[i].w; if (r <= 0) { kind = tab[i].kind; break; } }
+    if (kind === 'gem') this.dropGem(p.x, p.y + 10, 8 * S.GEM_VALUE);
+    else if (kind !== 'none') this.dropItem(p.x, p.y + 10, kind);
+    this.crumbs(p.x, p.y, 0.5, 'pot', 8);
+    this.spark(p.x, p.y, 0.4, 4);
+    if (PC.audio && PC.audio.clank) PC.audio.clank();
+  };
+  PC3.Run.prototype.smashPots = function (x, y, R) {
+    var C = PC.CHUNK, c0 = Math.floor((x - R) / C), c1 = Math.floor((x + R) / C), r0 = Math.floor((y - R) / C), r1 = Math.floor((y + R) / C);
+    for (var cy = r0; cy <= r1; cy++) for (var cx = c0; cx <= c1; cx++) {
+      var list = this.pots && this.pots[cx + ',' + cy];
+      if (!list) continue;
+      for (var i = list.length - 1; i >= 0; i--) {
+        var p = list[i], dx = p.x - x, dy = p.y - y;
+        if (dx * dx + dy * dy < R * R) { this.breakPot(p); list.splice(i, 1); }
+      }
+    }
+  };
+  PC3.Run.prototype.updateLoot = function (dt) {
+    // pots: smash by running into them (or sliding through), or any blast
+    if (this.alt - this.floorY < 1.2 && this.floorY < 0.5) this.smashPots(this.px, this.py, this.slideT > 0 ? 44 : 30);
+    // gold-cost chests
+    var status = '';
+    for (var i = 0; i < this.paid.length; i++) {
+      var c = this.paid[i];
+      if (c.used) continue;
+      var dx = this.px - c.x, dy = this.py - c.y, d2 = dx * dx + dy * dy;
+      if (d2 > 110 * 110 || this.alt > 0.6) continue;
+      var price = this.chestPrice;
+      if (this.gold >= price) {
+        status = 'CHEST: ' + price + ' GOLD. STEP ON IT TO OPEN!';
+        if (d2 < 36 * 36) {
+          c.used = true;
+          this.gold -= price;
+          try { PC.SnackProfile.spendGold(price); } catch (e) {}
+          this.chestPrice += L3.CHEST_PRICE_STEP || 8;
+          this.spark(c.x, c.y, 0.8, 10, 'spark');
+          this.hud.num(c.x, c.y, 1.4, '-' + price, '#f2c33c', true);
+          this.chestWindow('paid', this.te() >= S.EVO_CHEST_FROM_SEC);
+          status = '';
+          break;
+        }
+      } else status = 'CHEST: NEED ' + price + ' GOLD (YOU HAVE ' + this.gold + ')';
+    }
+    this._lootStatus = status;
+  };
+
   // ---- SHRINES + SECTIONS (v0.88.0) ---------------------------------------
+  // v0.89.0: m = strength (1 normal, 2 golden shrine; card rarity bonuses 0.5 to 2)
+  function pc(n, m) { return Math.round(n * m); }
   var BOOSTS = [
-    { id: 'dmg',  title: 'POWER',      icon: 'icon_passive_battery',  desc: function (g) { return 'Everything hits ' + (g ? 16 : 8) + '% harder'; },
-      apply: function (st, g) { var f = 1 + (g ? 0.16 : 0.08); st.heroDmg *= f; st.dmgMult *= f; } },
-    { id: 'spd',  title: 'SPEED',      icon: 'icon_passive_shoes',    desc: function (g) { return 'Run ' + (g ? 16 : 8) + '% faster'; },
-      apply: function (st, g) { var f = 1 + (g ? 0.16 : 0.08); st.heroSpd *= f; st.spdMult *= f; } },
-    { id: 'cd',   title: 'QUICKNESS',  icon: 'icon_passive_fan',      desc: function (g) { return 'Weapons fire ' + (g ? 12 : 6) + '% sooner'; },
-      apply: function (st, g) { var f = 1 - (g ? 0.12 : 0.06); st.heroCd *= f; st.cdMult *= f; } },
-    { id: 'area', title: 'SIZE',       icon: 'icon_passive_servo',    desc: function (g) { return 'Blasts and rings ' + (g ? 20 : 10) + '% bigger'; },
-      apply: function (st, g) { var f = 1 + (g ? 0.2 : 0.1); st.metaArea = (st.metaArea || 1) * f; st.areaMult *= f; } },
-    { id: 'hp',   title: 'HEALTH',     icon: 'icon_passive_leftovers', desc: function (g) { return '+' + (g ? 40 : 20) + ' max health'; },
-      apply: function (st, g, R) { var n = g ? 40 : 20; st.metaHp = (st.metaHp || 0) + n; st.bonusHp += n; R.maxHp += n; R.hp += n; } },
-    { id: 'mag',  title: 'MAGNET',     icon: 'icon_passive_magnet',   desc: function (g) { return 'Pick up from ' + (g ? 50 : 25) + '% farther'; },
-      apply: function (st, g) { var f = 1 + (g ? 0.5 : 0.25); st.metaPickup = (st.metaPickup || 1) * f; st.pickupMult *= f; } },
-    { id: 'arm',  title: 'ARMOR',      icon: 'icon_passive_coat',     desc: function (g) { return 'Every hit hurts ' + (g ? 2 : 1) + ' less'; },
-      apply: function (st, g) { var n = g ? 2 : 1; st.metaArmor = (st.metaArmor || 0) + n; st.armor = (st.armor || 0) + n; } },
-    { id: 'xp',   title: 'WISDOM',     icon: 'gem_gold',              desc: function (g) { return 'Gems give ' + (g ? 20 : 10) + '% more XP'; },
-      apply: function (st, g) { st.growthMult = (st.growthMult || 1) * (1 + (g ? 0.2 : 0.1)); } },
+    { id: 'dmg',  title: 'POWER',      icon: 'icon_passive_battery',  desc: function (m) { return 'Everything hits ' + pc(8, m) + '% harder'; },
+      apply: function (st, m) { var f = 1 + 0.08 * m; st.heroDmg *= f; st.dmgMult *= f; } },
+    { id: 'spd',  title: 'SPEED',      icon: 'icon_passive_shoes',    desc: function (m) { return 'Run ' + pc(8, m) + '% faster'; },
+      apply: function (st, m) { var f = 1 + 0.08 * m; st.heroSpd *= f; st.spdMult *= f; } },
+    { id: 'cd',   title: 'QUICKNESS',  icon: 'icon_passive_fan',      desc: function (m) { return 'Weapons fire ' + pc(6, m) + '% sooner'; },
+      apply: function (st, m) { var f = 1 - 0.06 * m; st.heroCd *= f; st.cdMult *= f; } },
+    { id: 'area', title: 'SIZE',       icon: 'icon_passive_servo',    desc: function (m) { return 'Blasts and rings ' + pc(10, m) + '% bigger'; },
+      apply: function (st, m) { var f = 1 + 0.1 * m; st.metaArea = (st.metaArea || 1) * f; st.areaMult *= f; } },
+    { id: 'hp',   title: 'HEALTH',     icon: 'icon_passive_leftovers', desc: function (m) { return '+' + pc(20, m) + ' max health'; },
+      apply: function (st, m, R) { var n = pc(20, m); st.metaHp = (st.metaHp || 0) + n; st.bonusHp += n; R.maxHp += n; R.hp += n; } },
+    { id: 'mag',  title: 'MAGNET',     icon: 'icon_passive_magnet',   desc: function (m) { return 'Pick up from ' + pc(25, m) + '% farther'; },
+      apply: function (st, m) { var f = 1 + 0.25 * m; st.metaPickup = (st.metaPickup || 1) * f; st.pickupMult *= f; } },
+    { id: 'arm',  title: 'ARMOR',      icon: 'icon_passive_coat',     desc: function (m) { return 'Every hit hurts ' + Math.max(1, pc(1, m)) + ' less'; },
+      apply: function (st, m) { var n = Math.max(1, pc(1, m)); st.metaArmor = (st.metaArmor || 0) + n; st.armor = (st.armor || 0) + n; } },
+    { id: 'xp',   title: 'WISDOM',     icon: 'gem_gold',              desc: function (m) { return 'Gems give ' + pc(10, m) + '% more XP'; },
+      apply: function (st, m) { st.growthMult = (st.growthMult || 1) * (1 + 0.1 * m); } },
   ];
   PC3.Run.prototype.updateWorld = function (dt) {
     var D = PC3.District;
@@ -1132,19 +1245,19 @@ window.PC3 = window.PC3 || {};
         if (sh.charge >= 1) { sh.used = true; this.startChallenge(sh); }
       } else sh.charge = 0;
     }
-    this.hud.status(status);
+    this.hud.status(status || this._lootStatus || '');
   };
   PC3.Run.prototype.shrineBoost = function (sh) {
     var self = this, pool = BOOSTS.slice(), opts = [];
     for (var i = 0; i < 3; i++) {
       var b = pool.splice((Math.random() * pool.length) | 0, 1)[0];
-      opts.push({ kind: 'stat', title: b.title, icon: b.icon, tag: sh.gold ? 'LEGENDARY' : '+', desc: b.desc(sh.gold), boost: b, gold: sh.gold });
+      opts.push({ kind: 'stat', title: b.title, icon: b.icon, tag: sh.gold ? 'LEGENDARY' : '+', desc: b.desc(sh.gold ? 2 : 1), boost: b, m: sh.gold ? 2 : 1, col: sh.gold ? '#f2c33c' : null });
     }
     this.gfx.glow.burst(sh.x / U, 3, -sh.y / U, 1, 2, 0.8, PC3.GLOW.pillar, sh.gold ? PC3.COL.gold : PC3.COL.green, 8);
     if (PC.audio && PC.audio.levelup) PC.audio.levelup();
     this.state = 'cards';
     this.hud.cards(sh.gold ? 'GOLDEN SHRINE!' : 'CHARGE SHRINE!', opts, function (c) {
-      c.boost.apply(self.stats, c.gold, self);
+      c.boost.apply(self.stats, c.m, self);
       if (PC.audio && PC.audio.cardSelect) PC.audio.cardSelect();
       self.hud.closeCards();
       self.state = 'play';
@@ -1310,6 +1423,7 @@ window.PC3 = window.PC3 || {};
       this.updateShots(dt);
       this.updateLobs(dt);
       this.updateSauces(dt);
+      this.updateLoot(dt);
       this.updateWorld(dt);
       this.updateGems(dt);
       this.updateChests(dt);
@@ -1422,6 +1536,20 @@ window.PC3 = window.PC3 || {};
     for (i = 0; i < this.crates.length; i++) {
       M.draw('crate', this.crates[i].x / U, 0, -this.crates[i].y / U, this.crates[i].yaw, 0, 0, 1, null);
       G.addShadow(this.crates[i].x, this.crates[i].y, 0.55);
+    }
+    // pots near Danny; gold-cost chests (with a short gold light pillar each)
+    var PCk = PC.CHUNK, qcx = Math.floor(this.px / PCk), qcy = Math.floor(this.py / PCk);
+    for (var qj = qcy - 2; qj <= qcy + 2; qj++) for (var qi = qcx - 2; qi <= qcx + 2; qi++) {
+      var pl = this.pots[qi + ',' + qj];
+      if (!pl) continue;
+      for (var pk = 0; pk < pl.length; pk++) { M.draw('pot', pl[pk].x / U, 0, -pl[pk].y / U, pl[pk].yaw, 0, 0, 1.4, null); G.addShadow(pl[pk].x, pl[pk].y, 0.5); }
+    }
+    for (i = 0; i < this.paid.length; i++) {
+      var pc2 = this.paid[i];
+      if (pc2.used) continue;
+      var pdx = pc2.x - this.px, pdy = pc2.y - this.py;
+      if (pdx * pdx + pdy * pdy < 1400 * 1400) { M.draw('chest', pc2.x / U, 0, -pc2.y / U, pc2.yaw, 0, 0, 1.15, null); G.addShadow(pc2.x, pc2.y, 0.6); }
+      G.glow.add(pc2.x / U, 3, -pc2.y / U, 0.7, PC3.GLOW.pillar, PC3.COL.gold, 0.35 + Math.sin(t * 2 + i) * 0.1, 6);
     }
     // Danny: his 8-direction pixel sprite (v0.84.1: Mark wants HIM in pixel art)
     var blink = this.iframes > 0 && Math.floor(t * 20) % 2 === 0;

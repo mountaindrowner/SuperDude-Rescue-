@@ -145,6 +145,12 @@ PC.SnackProfile = (function () {
       d.wallet += n; d.lifetimeGold += n; d.life.gold += n;
       save();
     },
+    // MAIN STREET 3D spends run gold on chests (v0.89.0); never below 0
+    spendGold: function (n) {
+      var d = P.get();
+      d.wallet = Math.max(0, d.wallet - n);
+      save();
+    },
     addRelic: function (id) {
       var d = P.get();
       if (has(d.relics, id)) return false;     // one-time, ever

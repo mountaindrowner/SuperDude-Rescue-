@@ -275,6 +275,30 @@ PC.SNACK = PC.SNACK || {};
   // SPIKE_MULT: the level 20 / 40 XP walls (XP_SPIKES) are sized for long
   // runs; at full size the 3D run froze at LV 40 for its last 2.5 minutes.
   T.ARCADE3D = { RUN_SEC: 420, CLOCK: 900 / 420, XP_MULT: 2.2, SPIKE_MULT: 0.4 };
+  // MAIN STREET 3D loot (v0.89.0, the Megabonk homage: gold-cost chests, pots,
+  // rarity). Gold picked up still goes to the shop wallet; chests spend it.
+  T.LOOT3D = {
+    CHEST_ODDS: 0.5,            // chance a district chunk holds a gold-cost chest
+    CHEST_PRICE: 12,            // the first chest's price
+    CHEST_PRICE_STEP: 8,        // each chest opened makes the next one dearer
+    CHEST_GOLD: [0, 4],         // gold back from a paid chest (the loot is the point)
+    POTS_PER_CHUNK: [2, 4],     // breakable pots per chunk (more in open sections)
+    POT_COINS: [1, 3],          // coins from a pot
+    POT_TABLE: [                // what else a pot can hold (weights)
+      { kind: 'none', w: 70 }, { kind: 'coinbag', w: 12 }, { kind: 'medkit', w: 8 },
+      { kind: 'gem', w: 8 }, { kind: 'vacuum', w: 2 },
+    ],
+    // level-up card RARITY: odds (luck shifts them up) + the bonus stat it adds
+    RARITY: [
+      { id: 'common',    name: 'COMMON',    col: '#cfd4e8', w: 62,  bonus: 0 },
+      { id: 'uncommon',  name: 'UNCOMMON',  col: '#a8e04a', w: 24,  bonus: 0.5 },
+      { id: 'rare',      name: 'RARE',      col: '#35d0ff', w: 10,  bonus: 1 },
+      { id: 'epic',      name: 'EPIC',      col: '#b45ce8', w: 3.4, bonus: 1.5 },
+      { id: 'legendary', name: 'LEGENDARY', col: '#f2c33c', w: 0.6, bonus: 2 },
+    ],
+    RARITY_LUCK: 1.5,
+    KILL_COIN_ODDS: 0.1,        // 3D: a pop drops a coin a bit more often (chests need gold)           // luck multiplies the odds of everything above common
+  };
   T.EVO_MASTERY = 1.5;          // an evolved weapon's damage x this          vs: evolutions far outclass level 8
 
   // ================================================== HERO GROWTH
@@ -321,6 +345,7 @@ PC.SNACK = PC.SNACK || {};
   T.CHEST = {
     normal: { three: 0.10, five: 0.02, gold: [15, 40] },     // v0.81.3: twice the chests now (14 elites)
     boss:   { three: 0.70, five: 0.30, gold: [120, 200] },
+    paid:   { three: 0.12, five: 0.03, gold: [0, 4] },        // MAIN STREET 3D gold-cost chests (v0.89.0)
   };
   // a regular pop rarely drops a coin (gold is not a kill salary)
   T.COIN_ODDS = 0.05;           // vs: coins come from light sources, not kills

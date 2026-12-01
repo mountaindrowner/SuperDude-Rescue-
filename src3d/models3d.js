@@ -331,11 +331,16 @@ window.PC3 = window.PC3 || {};
       for (var k = 0; k < 8; k++) { var a = k / 8 * Math.PI * 2; S.box(0.07, 0.14, 0.07, k % 2 ? '#ffe28a' : '#f2c33c', [Math.sin(a) * 0.22, 0.13, Math.cos(a) * 0.22]); }
       S.gem(0.06, '#ff6b6b', [0, 0.02, 0.25], [1, 1.3, 0.6]);
     },
+    pot: function (S) {
+      // a breakable clay POT (v0.89.0): smash it for coins
+      S.cyl(0.36, 0.24, 0.3, 8, '#c96b3a', [0, 0.15, 0]); S.cyl(0.2, 0.36, 0.24, 8, '#b45a2e', [0, 0.42, 0]);
+      S.cyl(0.25, 0.25, 0.08, 8, '#8a4424', [0, 0.58, 0]); S.cyl(0.37, 0.37, 0.05, 8, '#f2c33c', [0, 0.3, 0]);
+    },
     ac: function (S) { S.box(0.55, 0.36, 0.42, '#6d6a8e', [0, 0.18, 0]); S.cyl(0.3, 0.3, 0.04, 8, '#191627', [0, 0.37, 0]); S.box(0.57, 0.05, 0.44, '#8b879f', [0, 0.36, 0]); },
   };
   var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1 };
   var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1, shrineC: 1, shrineX: 1 };
-  var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1 };
+  var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pot: 1 };
 
 
   PC3.Models = function (sc) {

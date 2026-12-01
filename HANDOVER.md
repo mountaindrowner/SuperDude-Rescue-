@@ -12,6 +12,26 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.89.0: LOOT PASS (gold-cost chests, pots, card rarity) + a district fix.**
+  * FIX: `city3d.js` built its blocks (and `PC3.heightAt`) from
+    `PC.defaultChunkSolids`, so v0.88.0 still DREW the old grid in the park
+    and plaza (walk-through buildings) and never drew the border wall. Now
+    both read `PC.chunkSolids` (the district).
+  * Knobs: `S.LOOT3D` in tuning.js (+ `CHEST.paid`).
+  * GOLD-COST CHESTS (`makeLoot`, `updateLoot`): ~half the district chunks
+    hold one (short gold light pillar). Walk near: status shows the price or
+    "NEED N GOLD"; step on it to pay and open (TREASURE CHEST! window, can
+    evolve from 5:00 stage time). Price 12, +8 per chest opened. Spending
+    also comes out of the shop wallet (`SnackProfile.spendGold`, new).
+  * POTS: 2-4 per chunk (+1 in open sections), smash by running or sliding
+    into them, or with any blast: 1-3 coins, sometimes a coin bag, medkit,
+    big gem or vacuum. Kills drop a coin 10% of the time in 3D (2D: 5%).
+  * RARITY on level-up cards: COMMON / UNCOMMON / RARE / EPIC / LEGENDARY
+    (62 / 24 / 10 / 3.4 / 0.6, luck multiplies the rare side). Above common
+    a card adds a BONUS stat boost (the shrine BOOSTS, x0.5 to x2) and gets a
+    coloured frame. `BOOSTS` now take a strength multiplier `m`.
+  * Checks: acceptance 78/78, story bot ERRORS none, loot test clean.
+
 - **2026-12-01 - v0.88.1: ADJUSTABLE CAMERA.** Mark: "I'd prefer if the
   camera was adjustable and not just at one fixed position."
   * `engine3d.js`: `camState.user` = the player's own zoom (4.5 to 14
