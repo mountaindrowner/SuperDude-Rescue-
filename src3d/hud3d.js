@@ -217,7 +217,13 @@ window.PC3 = window.PC3 || {};
 
   // chest pointer: an edge arrow toward the nearest chest
   PC3.Hud.prototype.pointers = function (R) {
-    var c = R.chests[0];
+    // a dropped chest first; else the BOSS PORTAL (v0.90.0: a purple arrow)
+    var c = R.chests[0], port = !c && R.portal && !R.finalFight;
+    if (port) c = R.portal;
+    if (this._arrowKind !== (port ? 'p' : 'c')) {
+      this._arrowKind = port ? 'p' : 'c';
+      this.arrow.innerHTML = port ? '<div class="h-portarrow">!</div>' : '<img src="' + art('pickup_chest_1') + '">';
+    }
     if (!c) { this.arrow.style.display = 'none'; return; }
     var cv = PC3.engine.getRenderingCanvas(), W = cv.clientWidth, H = cv.clientHeight;
     var p = this.project(c.x, c.y, 0.6);
@@ -267,13 +273,14 @@ window.PC3 = window.PC3 || {};
   PC3.Hud.prototype.results = function (r) {
     var sub = '<div class="res">' +
       '<div>SURVIVED <b>' + clock(r.t) + '</b></div>' +
-      (r.cleared ? '<div>OVERTIME <b>' + clock(r.ot) + '</b></div>' : '') +
+      (r.cleared && !r.king ? '<div>OVERTIME <b>' + clock(r.ot) + '</b></div>' : '') +
       '<div>LEVEL <b>' + r.level + '</b></div>' +
       '<div>SNACKS STOPPED <b>' + r.kills + '</b></div>' +
       '<div>GOLD <b>' + r.gold + '</b></div>' +
       '<div class="note">Your gold is in the SNACK ATTACK shop.</div>' +
       '<div class="note">BEST TIME ' + clock(r.best) + '</div></div>';
-    this.menu(r.cleared ? 'YOU SURVIVED!' : 'LUNCH IS OVER!', sub, [
+    if (r.king) sub = sub.replace('<div class="res">', '<div class="res"><div style="color:#f2c33c">YOU BEAT <b>KING FRANK</b>!</div>');
+    this.menu(r.king ? 'YOU WON!' : r.cleared ? 'YOU SURVIVED!' : 'LUNCH IS OVER!', sub, [
       { label: 'PLAY AGAIN', main: true, fn: function () { location.reload(); } },
       { label: 'BACK TO TITLE', fn: function () { location.href = 'index.html'; } },
     ]);

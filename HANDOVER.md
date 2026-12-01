@@ -12,6 +12,24 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.90.0: the BOSS PORTAL, KING FRANK and the FINAL SWARM.**
+  Mark: "Okay next" (the run needed a real ending).
+  * Knobs: `S.PORTAL3D` in tuning.js. Spots + arena in `district3d.js`
+    (`D.PORTALS`, `D.ARENA` = the middle of MARKET PLAZA; two charge shrines
+    moved to (-4, +-1) to keep the arena clear).
+  * At 4:00 run time (`OPEN_AT`) a BOSS PORTAL opens on a district edge (a
+    tall purple light, a spinning ring, a purple "!" arrow). Stand in it for
+    2 s: fade out, the street is cleared, Danny lands in the plaza arena (20
+    red light posts, a fence keeps you and the boss in), KING FRANK appears
+    (Big Frank's moves, x1.6 HP, x1.25 size, gold, a giant crown).
+  * Beat him: YOU WON! banner, results after 3 s titled YOU WON! with
+    "YOU BEAT KING FRANK!" (`pc3d.won` saved).
+  * At 7:00 without the fight: FINAL SWARM (the old overtime: Supersized
+    Frank chases, now with 1.5x the snacks, cap 360). The portal stays open:
+    reach it and the chaser is gone, the king fight starts.
+  * Start card + banner explain it. Tested: open, enter, fence, win,
+    results; swarm then escape through the portal.
+
 - **2026-12-01 - v0.89.0: LOOT PASS (gold-cost chests, pots, card rarity) + a district fix.**
   * FIX: `city3d.js` built its blocks (and `PC3.heightAt`) from
     `PC.defaultChunkSolids`, so v0.88.0 still DREW the old grid in the park

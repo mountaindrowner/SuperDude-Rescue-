@@ -58,7 +58,7 @@ window.PC3 = window.PC3 || {};
   var PASSIVE_KEYS = ['battery', 'fan', 'shoes', 'servo', 'lens', 'magnet', 'coat', 'leftovers', 'slowcooker'];
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
-  var L3 = S.LOOT3D || {};
+  var L3 = S.LOOT3D || {}, P3 = S.PORTAL3D || {};
 
   PC3.Run = function (gfx, hud) {
     this.gfx = gfx; this.hud = hud; this.models = gfx.models;
@@ -74,6 +74,7 @@ window.PC3 = window.PC3 || {};
     this.slideT = 0; this.slideCd = 0; this.pads = {};
     this.shrines = PC3.District ? PC3.District.makeShrines() : []; this.section = null;
     this.makeLoot();                                          // v0.89.0 pots + gold-cost chests
+    this.portal = null; this.finalFight = false; this.won = false;   // v0.90.0
     this.weapons = []; this.passives = {}; this.passiveOrder = [];
     this._id = 1; this._acc = 0; this._ev = 0; this._crateT = 0; this._regen = 0;
     this.boss = null; this.cleared = false; this.overtime = false; this.otT = 0; this._otGold = 0; this.freezeT = 0;
@@ -845,15 +846,21 @@ window.PC3 = window.PC3 || {};
   };
 
   // ---- BIG FRANK: the 7:30 survive-it boss, jump his stomp ring ------
-  PC3.Run.prototype.spawnBoss = function (supersized) {
-    var lv = Math.max(S.BOSS_HP_MIN_LEVEL, this.level), hp = Math.round(FRANK.hp * S.BOSS_HP_PER_LEVEL * lv);
-    var a = Math.random() * Math.PI * 2, x = this.px + Math.cos(a) * 520, y = this.py + Math.sin(a) * 520;
+  PC3.Run.prototype.spawnBoss = function (supersized, king) {
+    var lv = Math.max(S.BOSS_HP_MIN_LEVEL, this.level), hp = Math.round(FRANK.hp * S.BOSS_HP_PER_LEVEL * lv * (king ? P3.KING_HP || 1.6 : 1));
+    var a = Math.random() * Math.PI * 2, x = this.px + Math.cos(a) * (king ? 300 : 520), y = this.py + Math.sin(a) * (king ? 300 : 520);
     var p = PC.resolveCircle(x, y, 40);
-    var sc = FRANK_SC * (supersized ? S.OVERTIME.SCALE : 1);
+    var sc = FRANK_SC * (supersized ? S.OVERTIME.SCALE : king ? P3.KING_SCALE || 1.25 : 1);
     var boss = { id: this._id++, boss: true, key: 'frank', x: p.x, y: p.y, r: supersized ? 64 : 44, hp: hp, maxHp: hp,
       spd: FRANK.spd, dmg: FRANK.contact, sc: sc, hU: 1.33 * sc, kx: 0, ky: 0, kb: 0, flash: 0, slowT: 0, ang: 0, ph: 0,
       st: 'chase', stT: 3, nextMove: 0, name: supersized ? 'SUPERSIZED ' + FRANK.name : FRANK.name, alt: 0, vy: 0, super: !!supersized };
+    if (king) { boss.king = true; boss.name = 'KING FRANK'; boss.r = 54; boss.stT = 2; }
     this.boss = boss;
+    if (king) {
+      if (PC.audio) { if (PC.audio.roar) PC.audio.roar(); PC.audio.startMusic('boss'); }
+      this.hud.banner('KING FRANK', 'BEAT HIM TO WIN!');
+      return;
+    }
     if (PC.audio) { if (PC.audio.roar) PC.audio.roar(); PC.audio.startMusic('boss'); }
     this.hud.toast(supersized ? 'OVERTIME! ' + boss.name + '!' : boss.name + ' IS HERE!', '#ff6b6b');
     if (!supersized) this.hud.toast('SURVIVE ' + boss.name + '! HOP HIS STOMPS!', '#f7f4ef');
@@ -1017,13 +1024,15 @@ window.PC3 = window.PC3 || {};
     this.hud.boss(null);
     this.hud.toast('YOU BEAT ' + B.name + '!', '#a8e04a');
     if (PC.audio) { if (PC.audio.bossDie) PC.audio.bossDie(); PC.audio.startMusic('city'); }
+    if (B.king) this.victory();
   };
 
   // ---- the stage clock -----------------------------------------------
   PC3.Run.prototype.director = function (dt) {
     var t = this.t;
-    if (!this.cleared && t >= A3.RUN_SEC) { this.clear(); return; }
-    if (this.cleared && !this.overtime) {
+    if (!this.portal && t >= (P3.OPEN_AT || 240)) this.openPortal();
+    if (!this.cleared && !this.finalFight && t >= A3.RUN_SEC) { this.clear(); return; }
+    if (this.cleared && !this.overtime && !this.finalFight) {
       this._celebrate -= dt;
       if (this._celebrate <= 0) {
         this.overtime = true;
@@ -1037,9 +1046,9 @@ window.PC3 = window.PC3 || {};
       if (this._otGold >= S.OVERTIME.GOLD_EVERY) { this._otGold = 0; this.addGold(S.OVERTIME.GOLD); this.hud.toast('+' + S.OVERTIME.GOLD + ' OVERTIME GOLD', '#f2c33c'); }
     }
     var te = this.te(), row = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(te / 60))];
-    var k = 1 + (this.stats.curse || 0), minOn = row.min * k, live = this.enemies.length;
+    var k = (1 + (this.stats.curse || 0)) * (this.overtime ? 1.5 : 1), minOn = row.min * k, live = this.enemies.length;   // v0.90.0: the FINAL SWARM is thicker
     if (this.boss && !this.boss.dead && !this.overtime) minOn *= S.BOSS_BREATHER;
-    var cap = 300;
+    var cap = this.overtime ? 360 : 300;
     if (live < minOn) {
       for (var r = 0; r < S.REFILL_PER_FRAME && live < minOn && live < cap; r++, live++) this.spawnAt(this.nextDef(row));
       this._acc = 0;
@@ -1076,7 +1085,7 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.clear = function () {
     this.cleared = true; this._celebrate = S.OVERTIME.CELEBRATE_SEC;
     var outlasted = this.boss && !this.boss.dead ? this.boss.name : null;
-    this.hud.banner('YOU SURVIVED!', outlasted ? 'YOU OUTLASTED ' + outlasted + '!' : 'MAIN STREET CLEARED');
+    this.hud.banner('FINAL SWARM!', this.portal ? 'RUN FOR THE BOSS PORTAL!' : (outlasted ? 'YOU OUTLASTED ' + outlasted + '!' : 'MAIN STREET CLEARED'));
     if (PC.audio && PC.audio.fanfare) PC.audio.fanfare();
     try { localStorage.setItem('pc3d.cleared', '1'); } catch (e) {}
   };
@@ -1105,7 +1114,7 @@ window.PC3 = window.PC3 || {};
     try { PC.SnackProfile.save(); } catch (e2) {}
     if (PC.audio) PC.audio.startMusic(won ? 'results' : 'gameover');
     this.hud.results({ won: won, t: this.t, level: this.level, kills: this.kills, gold: this.gold,
-      best: Math.max(best, this.t), cleared: this.cleared, ot: this.otT });
+      best: Math.max(best, this.t), cleared: this.cleared, ot: this.otT, king: won && this.finalFight });
   };
 
   // ---- LOOT (v0.89.0, Megabonk): clay POTS to smash for coins, and
@@ -1195,6 +1204,83 @@ window.PC3 = window.PC3 || {};
     this._lootStatus = status;
   };
 
+  // ---- THE BOSS PORTAL + KING FRANK (v0.90.0, Megabonk) ------------------
+  // The portal opens at P3.OPEN_AT on the district edge (a tall red-purple
+  // light). Stand in it to warp to the plaza arena and fight KING FRANK;
+  // beat him to WIN. If the clock runs out first, the FINAL SWARM comes, and
+  // the portal is still the way out.
+  PC3.Run.prototype.openPortal = function () {
+    var D = PC3.District, C = PC.CHUNK, best = null, bd = -1;
+    var spots = D ? D.PORTALS : [{ cx: 2, cy: 0 }];
+    for (var i = 0; i < spots.length; i++) {
+      var x = spots[i].cx * C + 256, y = spots[i].cy * C + 256;
+      var p = PC.resolveCircle(x, y, 40), dx = p.x - this.px, dy = p.y - this.py, d = dx * dx + dy * dy;
+      // the farthest spot from Danny, with a little luck so it moves around
+      d *= 0.6 + Math.random() * 0.8;
+      if (d > bd) { bd = d; best = { x: p.x, y: p.y, charge: 0 }; }
+    }
+    this.portal = best;
+    this.hud.banner('BOSS PORTAL!', 'FOLLOW THE ARROW. STEP IN TO FACE THE KING!');
+    if (PC.audio && PC.audio.fanfare) PC.audio.fanfare();
+  };
+  PC3.Run.prototype.updatePortal = function (dt) {
+    var P = this.portal;
+    if (!P || this.finalFight) return '';
+    var dx = this.px - P.x, dy = this.py - P.y, R = P3.RADIUS || 60;
+    if (dx * dx + dy * dy < R * R && this.alt < 0.6) {
+      P.charge += dt / (P3.ENTER_SEC || 2);
+      if (P.charge >= 1) { this.enterPortal(); return ''; }
+      return 'ENTERING THE BOSS PORTAL ' + Math.floor(P.charge * 100) + '%';
+    }
+    P.charge = Math.max(0, P.charge - dt);
+    return '';
+  };
+  PC3.Run.prototype.enterPortal = function () {
+    this.state = 'warp'; this.warpT = 0;
+    this.hud.fade(1, 0.45);
+    if (PC.audio && PC.audio.pad) PC.audio.pad();
+  };
+  PC3.Run.prototype.warpStep = function (dt) {
+    this.warpT += dt;
+    if (this.warpT >= 0.5 && !this.finalFight) {
+      // in the dark: clear the street, move to the arena, bring out the king
+      var gfx = this.gfx, i;
+      this.finalFight = true;
+      this.enemies.length = 0; this.lobs.length = 0;
+      this.clearMarks();
+      this.hazards.forEach(function (H) { gfx.freeDecal(H.d); }); this.hazards = [];
+      if (this.shock) { gfx.freeDecal(this.shock.d); this.shock = null; }
+      if (this.boss) { this.boss = null; this.hud.boss(null); }
+      this.overtime = false;              // the chaser is gone: this is the last fight
+      var A = PC3.District ? PC3.District.ARENA : { x: this.px, y: this.py };
+      this.arena = { x: A.x, y: A.y, R: P3.ARENA_R || 430 };
+      this.px = A.x; this.py = A.y + 200; this.alt = 0; this.vy = 0; this.floorY = 0; this.kvx = this.kvy = 0;
+      PC3.camState.yaw = 0;
+      for (i = 0; i < this.gems.length; i++) if (this.gems[i].kind === 'gem' || this.gems[i].kind === 'coin') this.gems[i].fly = true;
+      this.spawnBoss(false, true);
+      var B = this.boss; B.x = A.x; B.y = A.y - 160;
+      this.hud.fade(0, 0.6);
+      this.gfx.glow.burst(this.px / U, 2, -this.py / U, 0.5, 3, 0.7, PC3.GLOW.pillar, PC3.COL.purple, 8);
+    }
+    if (this.warpT >= 1.1) { this.state = 'play'; this.iframes = Math.max(this.iframes, 1.2); }
+  };
+  // keep Danny (and the king) inside the arena fence
+  PC3.Run.prototype.fence = function () {
+    var A = this.arena;
+    if (!A) return;
+    var dx = this.px - A.x, dy = this.py - A.y, d = Math.sqrt(dx * dx + dy * dy);
+    if (d > A.R) { this.px = A.x + dx / d * A.R; this.py = A.y + dy / d * A.R; }
+    var B = this.boss;
+    if (B) { dx = B.x - A.x; dy = B.y - A.y; d = Math.sqrt(dx * dx + dy * dy); if (d > A.R - 20) { B.x = A.x + dx / d * (A.R - 20); B.y = A.y + dy / d * (A.R - 20); } }
+  };
+  PC3.Run.prototype.victory = function () {
+    this.won = true; this.winT = P3.WIN_DELAY || 3;
+    this.enemies.forEach(function (e) { e.shrinkT = 0.3; });
+    this.hud.banner('YOU WON!', 'MAIN STREET IS SAVED!');
+    if (PC.audio && PC.audio.fanfare) PC.audio.fanfare();
+    try { localStorage.setItem('pc3d.won', '1'); } catch (e) {}
+  };
+
   // ---- SHRINES + SECTIONS (v0.88.0) ---------------------------------------
   // v0.89.0: m = strength (1 normal, 2 golden shrine; card rarity bonuses 0.5 to 2)
   function pc(n, m) { return Math.round(n * m); }
@@ -1245,7 +1331,7 @@ window.PC3 = window.PC3 || {};
         if (sh.charge >= 1) { sh.used = true; this.startChallenge(sh); }
       } else sh.charge = 0;
     }
-    this.hud.status(status || this._lootStatus || '');
+    this.hud.status(this._portalStatus || status || this._lootStatus || '');
   };
   PC3.Run.prototype.shrineBoost = function (sh) {
     var self = this, pool = BOOSTS.slice(), opts = [];
@@ -1338,6 +1424,7 @@ window.PC3 = window.PC3 || {};
     var live = this.state === 'play';
     if (live && this.hitStop > 0) { this.hitStop -= dt; live = false; }      // HIT STOP: a beat of freeze
     if (this.state === 'dying') this.dyingStep(dt);
+    if (this.state === 'warp') this.warpStep(dt);
     if (live) {
       this.t += dt;
       // low health: the music slows and sags (Megabonk), back to normal when healed
@@ -1419,11 +1506,14 @@ window.PC3 = window.PC3 || {};
       this.buildHash();
       this.updateEnemies(dt);
       this.updateBoss(dt);
+      this.fence();
+      if (this.won && (this.winT -= dt) <= 0) { this.won = false; this.finishEnd(true); return; }
       this.updateWeapons(dt);
       this.updateShots(dt);
       this.updateLobs(dt);
       this.updateSauces(dt);
       this.updateLoot(dt);
+      this._portalStatus = this.updatePortal(dt);
       this.updateWorld(dt);
       this.updateGems(dt);
       this.updateChests(dt);
@@ -1472,9 +1562,9 @@ window.PC3 = window.PC3 || {};
     var B = this.boss;
     if (B && !B.dead) {
       M.snackDraw('frank', B.x, B.y, B.alt, PC3.yawOf(B.ang), B.sc, B.ph, B.mv === undefined ? 1 : Math.min(1, B.mv),
-        B.flash > 0 ? HURT : B.super ? SUPER : B.fury ? [1.35, 0.8, 0.75] : WHITE, 0);
+        B.flash > 0 ? HURT : B.super ? SUPER : B.king ? (B.fury ? [1.5, 0.85, 0.5] : GOLD) : B.fury ? [1.35, 0.8, 0.75] : WHITE, 0);
       G.addShadow(B.x, B.y, B.r / U * 1.4);
-      M.draw('crown', B.x / U, B.alt + B.hU + 0.5 + Math.sin(t * 2) * 0.08, -B.y / U, t * 0.8, 0, 0, 1.8, null);
+      M.draw('crown', B.x / U, B.alt + B.hU + 0.5 + Math.sin(t * 2) * 0.08, -B.y / U, t * 0.8, 0, 0, B.king ? 2.8 : 1.8, null);
       if (B.st === 'dizzy') for (var ds = 0; ds < 4; ds++) {
         var da = t * 5 + ds * Math.PI / 2;
         G.glow.add(B.x / U + Math.cos(da) * 1.1, B.hU + 0.2, -B.y / U + Math.sin(da) * 1.1, 0.7, PC3.GLOW.star, PC3.COL.gold, 1);
@@ -1550,6 +1640,25 @@ window.PC3 = window.PC3 || {};
       var pdx = pc2.x - this.px, pdy = pc2.y - this.py;
       if (pdx * pdx + pdy * pdy < 1400 * 1400) { M.draw('chest', pc2.x / U, 0, -pc2.y / U, pc2.yaw, 0, 0, 1.15, null); G.addShadow(pc2.x, pc2.y, 0.6); }
       G.glow.add(pc2.x / U, 3, -pc2.y / U, 0.7, PC3.GLOW.pillar, PC3.COL.gold, 0.35 + Math.sin(t * 2 + i) * 0.1, 6);
+    }
+    // the BOSS PORTAL (a spinning ring + a tall red-purple light) and the arena posts
+    var PO = this.portal;
+    if (PO && !this.finalFight) {
+      var POX = PO.x / U, POZ = -PO.y / U;
+      M.draw('portal', POX, 0, POZ, t * 0.4, 0, 0, 1.3, null);
+      G.glow.add(POX, 9, POZ, 2.2, PC3.GLOW.pillar, PC3.COL.purple, 0.7 + Math.sin(t * 4) * 0.15, 18);
+      G.glow.add(POX, 2.1, POZ, 3.2 + Math.sin(t * 6) * 0.3, PC3.GLOW.dot, PC3.COL.red, 0.55);
+      G.glow.add(POX, 0.12, POZ, (P3.RADIUS || 60) * 2 / U, PC3.GLOW.ring, PC3.COL.purple, 0.4 + PO.charge * 0.6);
+      for (var ps = 0; ps < 5; ps++) { var pa = t * 2 + ps * 1.256; G.glow.add(POX + Math.cos(pa) * 1.6, 2.1 + Math.sin(pa) * 1.6, POZ, 0.5, PC3.GLOW.star, PC3.COL.pink, 0.9); }
+    }
+    if (this.arena) {
+      var AR = this.arena;
+      for (var ap = 0; ap < 20; ap++) {
+        var aa = ap / 20 * Math.PI * 2, AX = (AR.x + Math.cos(aa) * AR.R) / U, AZ = -(AR.y + Math.sin(aa) * AR.R) / U;
+        M.draw('arenaPost', AX, 0, AZ, aa, 0, 0, 1.2, null);
+        G.glow.add(AX, 2.2, AZ, 1.1, PC3.GLOW.dot, PC3.COL.red, 0.6 + Math.sin(t * 5 + ap) * 0.2);
+      }
+      G.glow.add(AR.x / U, 0.1, -AR.y / U, AR.R * 2 / U, PC3.GLOW.ring, PC3.COL.red, 0.35);
     }
     // Danny: his 8-direction pixel sprite (v0.84.1: Mark wants HIM in pixel art)
     var blink = this.iframes > 0 && Math.floor(t * 20) % 2 === 0;

@@ -275,6 +275,18 @@ PC.SNACK = PC.SNACK || {};
   // SPIKE_MULT: the level 20 / 40 XP walls (XP_SPIKES) are sized for long
   // runs; at full size the 3D run froze at LV 40 for its last 2.5 minutes.
   T.ARCADE3D = { RUN_SEC: 420, CLOCK: 900 / 420, XP_MULT: 2.2, SPIKE_MULT: 0.4 };
+  // MAIN STREET 3D run ending (v0.90.0, the Megabonk homage): a BOSS PORTAL
+  // opens mid-run; step in to fight KING FRANK for the win. Wait until the
+  // clock runs out and the FINAL SWARM comes (the portal stays open).
+  T.PORTAL3D = {
+    OPEN_AT: 240,               // run seconds (4:00 of 7:00; Big Frank comes at 3:30)
+    ENTER_SEC: 2,               // stand in the portal this long to go through
+    RADIUS: 60,                 // px, the portal's zone
+    ARENA_R: 430,               // px, the boss arena (an invisible fence + light posts)
+    KING_HP: 1.6,               // x Big Frank's HP formula
+    KING_SCALE: 1.25,           // x Big Frank's size
+    WIN_DELAY: 3,               // seconds of celebration before the results
+  };
   // MAIN STREET 3D loot (v0.89.0, the Megabonk homage: gold-cost chests, pots,
   // rarity). Gold picked up still goes to the shop wallet; chests spend it.
   T.LOOT3D = {

@@ -26,7 +26,7 @@ window.PC3 = window.PC3 || {};
       try { if (PC.audio) { PC.audio.unlock(); PC.audio.startMusic('city'); } } catch (e) {}
       hud.closeCards();
       run.state = 'play';
-      hud.banner('MAIN STREET', 'SURVIVE ' + PC3.clock(PC.SNACK.ARCADE3D.RUN_SEC) + '!');
+      hud.banner('MAIN STREET', 'GROW STRONG, THEN BEAT THE KING!');
     }
     var best = 0;
     try { best = parseFloat(localStorage.getItem('pc3d.best') || '0') || 0; } catch (e) {}
@@ -49,6 +49,7 @@ window.PC3 = window.PC3 || {};
       '<div class="note">SPRINT: hold SHIFT, or push the stick all the way</div>' +
       '<div class="note">SLIDE: C or SLIDE (zip right through the snacks)</div>' +
       '<div class="note">Blue JUMP PADS launch you onto the rooftops!</div>' +
+      '<div class="note">At ' + PC3.clock(PC.SNACK.PORTAL3D.OPEN_AT) + ' a BOSS PORTAL opens. Step in and beat KING FRANK to win! At ' + PC3.clock(PC.SNACK.ARCADE3D.RUN_SEC) + ' the FINAL SWARM comes.</div>' +
       (best ? '<div class="note">BEST TIME ' + PC3.clock(best) + '</div>' : '') +
       '<div class="note">PREVIEW BUILD</div></div>', [
       { label: 'START', main: true, fn: go },

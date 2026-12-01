@@ -69,7 +69,7 @@ window.PC3 = window.PC3 || {};
 
   // SHRINES (fixed spots, in open sections so they are easy to reach)
   D.SHRINES = [
-    { type: 'charge', cx: -3, cy: 0 }, { type: 'charge', cx: -3, cy: -1 }, { type: 'charge', cx: 0, cy: 3 },
+    { type: 'charge', cx: -4, cy: 1 }, { type: 'charge', cx: -4, cy: -1 }, { type: 'charge', cx: 0, cy: 3 },   // v0.90.0: the first two moved clear of the arena
     { type: 'charge', cx: -2, cy: 3 }, { type: 'charge', cx: 3, cy: 0 }, { type: 'charge', cx: 0, cy: -3 },
     { type: 'challenge', cx: -3, cy: 2 }, { type: 'challenge', cx: 3, cy: 3 }, { type: 'challenge', cx: 2, cy: -3 },
     { type: 'challenge', cx: -3, cy: -3 },
@@ -80,5 +80,9 @@ window.PC3 = window.PC3 || {};
         gold: s.type === 'charge' && Math.random() < 0.2, left: 0 };
     });
   };
+  // BOSS PORTAL spots (v0.90.0): one is picked per run, on the district edge
+  D.PORTALS = [{ cx: -4, cy: 0 }, { cx: 4, cy: 0 }, { cx: 0, cy: 4 }, { cx: 0, cy: -4 }];
+  // the KING FRANK arena: the middle of MARKET PLAZA (wide open)
+  D.ARENA = { x: -3 * C + 128, y: 256 };       // all plaza: 430 px each way stays open
   D.install = function () { PC.chunkSolids = D.solids; };
 })();
