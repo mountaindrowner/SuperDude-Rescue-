@@ -12,6 +12,30 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.97.0: DANNY AS MARK'S RIGGED 3D MODEL (Tripo) - walking.**
+  Mark made a Tripo AI scientist model of Danny: "Let's try it out and see
+  if we can walk. Give it a good skeleton."
+  * Pipeline (scratch tools + `tools/art/rig3d/rig.py`): the Tripo GLB was
+    491k triangles, meshopt-compressed (Blender can't read that). With
+    `@gltf-transform/cli`: copy (decode) -> dequantize -> weld -> simplify
+    (ratio 0.025) -> resize 1024 = 12,274 triangles. Blender 5 (bpy):
+    bake + turn to face -Y, normalise to height 1, a 19-bone humanoid
+    (hips, spine, chest, neck, head; shoulder / upper arm / forearm / hand;
+    thigh / shin / foot) placed from measured proportions (T-pose arms at
+    0.665 H, coat to 0.25 H, big head), bone-heat weights (+ nearest-bone
+    fill for the ~340 verts heat missed), three loops keyed in armature
+    space: idle (48 f), walk (24 f), run (16 f, leaning). Base colour only
+    (normal / metal maps dropped). `assets/models/danny.glb` = 849 KB.
+  * Engine: `vendor/babylon.glTF2FileLoader.min.js` (official 7.54.3
+    loader, Apache-2.0, credited). `src3d/heromodel3d.js`: loads the GLB,
+    swaps the PBR material for a plain lit one (bright, no env map), plays
+    idle / walk / run together and BLENDS by speed (walk speeds up with the
+    stick, sprint = run), turns smoothly to the heading, red hurt flash,
+    i-frame blink, teleport pop, death topple. Only for DANNY; the pixel
+    sprite shows until it loads and for the other heroes.
+  * Choice: SETTINGS > DANNY LOOK: 3D MODEL / PIXEL (`pc3d.hero3d`,
+    default 3D); `?hero3d=0|1` wins.
+
 - **2026-12-01 - v0.96.1: softer textures (Mark: "the brown texturing... a
   little much. Same with the grass... trees a little more textured... the
   brown tiles less numerous").**

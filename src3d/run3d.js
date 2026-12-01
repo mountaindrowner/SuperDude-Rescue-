@@ -1686,6 +1686,7 @@ window.PC3 = window.PC3 || {};
       this.moveAmt = Math.sqrt(mv.x * mv.x + mv.y * mv.y);
       var sprinting = this.moveAmt > 0.3 && this.stam > 0.05 && this.slideT <= 0 &&
         (I.keys.ShiftLeft || I.keys.ShiftRight || (I.joy && this.moveAmt > 0.97));
+      this.sprinting = sprinting;
       if (sprinting) { spd *= 1.4; this.stam = Math.max(0, this.stam - dt); }
       else this.stam = Math.min(this.stamMax, this.stam + dt * 0.75);
       if (this.moveAmt > 0.05) this.face = Math.atan2(-wz, wx);
@@ -1974,6 +1975,12 @@ window.PC3 = window.PC3 || {};
       if (this.popT > 0) this.popT -= dt; else this.popT = undefined;
     }
     if (this.moveAmt <= 0.05) { this.hero.row = PC3.dirRow(this.face); this.hero.sp.cellIndex = this.hero.row * this.hero.cols; }
+    // v0.97.0: Danny as Mark's rigged 3D model (settings DANNY LOOK)
+    var HM = PC3.heroModel;
+    if (HM && HM.ready) {
+      if ((this.heroId || 'danny') === 'danny' && PC3._heroLook === '3d') { this.hero.sp.isVisible = false; HM.place(this, dt); }
+      else HM.hide();
+    }
     G.addShadow(this.px, this.py, 0.42 * Math.max(0.5, 1 - (this.alt - this.floorY) * 0.25), this.floorY);
     // SHRINES: a tall light pillar each (seen from afar), the zone ring, charge glow
     for (var shi = 0; shi < this.shrines.length; shi++) {

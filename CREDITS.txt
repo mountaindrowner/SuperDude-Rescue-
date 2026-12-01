@@ -4,6 +4,7 @@ A Super Dude Danny Adventure
 Created by Mark and the Super Dude Danny team.
 Story, characters, music and game design: the Super Dude Danny team.
 Pixel art: made with PixelLab, directed by the Super Dude Danny team.
+Danny 3D model (Main Street 3D): made by Mark with Tripo AI; rigged and animated for the game.
 
 
 THIRD-PARTY SOFTWARE
@@ -35,3 +36,10 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 Main Street 3D character method (review loop, spring-driven coat motion)
 adapted from claude-3d-character-skill by Ivan Vasilev (MIT license).
+
+Babylon.js 7.54.3 (vendor/babylon.js) and its glTF 2.0 loader
+(vendor/babylon.glTF2FileLoader.min.js)
+https://www.babylonjs.com
+Copyright (c) Microsoft Corporation and the Babylon.js contributors.
+Licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
