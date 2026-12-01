@@ -62,6 +62,9 @@ where we stand):
 MOVEMENT (sprint, slide, jumps, slopes) and OPEN MAPS WITH SECTIONS. Both are
 scheduled late (Phases 3-4); consider pulling a movement pass forward to
 right after Phase 1, because it changes how every other system feels.
+**Mark agreed (2026-12-01): a MOVEMENT PASS comes right after Phase 1** -
+sprint, slide, jump pads, ramps and reachable rooftops on Main Street -
+before Phase 2.
 
 ---
 
