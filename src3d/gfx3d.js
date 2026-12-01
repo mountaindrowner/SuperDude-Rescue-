@@ -8,10 +8,13 @@ window.PC3 = window.PC3 || {};
   function v(url) { return url + '?v=' + (window.PC_BUILD || 'dev'); }
 
   function discTex(scene, name, draw) {
-    var t = new BABYLON.DynamicTexture(name, { width: 64, height: 64 }, scene, false, NEAREST);
+    // v0.99.9 HD: drawn at 4x (256 px) and filtered smoothly
+    var t = new BABYLON.DynamicTexture(name, { width: 256, height: 256 }, scene, true, BABYLON.Texture.TRILINEAR_SAMPLINGMODE);
     var g = t.getContext();
-    g.clearRect(0, 0, 64, 64);
+    g.clearRect(0, 0, 256, 256);
+    g.save(); g.scale(4, 4);
     draw(g);
+    g.restore();
     t.update(true);
     t.hasAlpha = true;
     return t;

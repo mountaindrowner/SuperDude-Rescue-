@@ -11,7 +11,7 @@
     font-family: "Courier New", Courier, monospace; color: #f7f4ef; }
   #c3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none;
     image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; }
-  #hud { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+  #hud { position: absolute; inset: 0; pointer-events: none; z-index: 5; zoom: var(--uiz, 1); }
   #hud button, #hud .h-over { pointer-events: auto; }
   .h-top { position: absolute; left: 0; right: 0; top: 0; padding: env(safe-area-inset-top) 8px 0 8px; }
   .h-xp { height: 9px; background: #191627; border: 2px solid #000; margin-top: 4px; }
@@ -114,7 +114,7 @@
   #boot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: bold;
     font-size: 16px; color: #cfd4e8; z-index: 1; }
   /* v0.92.0 FRONT END: menus over the blurred, live city */
-  .f-root { display: none; position: absolute; inset: 0; z-index: 20; flex-direction: column; align-items: center; justify-content: center;
+  .f-root { display: none; position: absolute; inset: 0; z-index: 20; zoom: var(--uiz, 1); flex-direction: column; align-items: center; justify-content: center;
     background: linear-gradient(180deg, rgba(20,40,80,0.25), rgba(15,12,28,0.55)); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
     padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px); box-sizing: border-box; overflow-y: auto; }
   .f-page { display: flex; flex-direction: column; align-items: center; width: min(100%, 560px); gap: 12px; }
@@ -177,7 +177,7 @@
     border: 3px solid #d9dccb; box-shadow: 0 0 0 2px #000, 0 2px 8px rgba(0,0,0,0.5); image-rendering: pixelated; pointer-events: auto; cursor: pointer; }
   .m-wrap { position: absolute; inset: 0; z-index: 30; background: rgba(8,10,20,0.6); display: flex; align-items: center; justify-content: center;
     -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
-  .m-win { display: flex; flex-direction: column; align-items: center; }
+  .m-win { zoom: var(--uiz, 1); display: flex; flex-direction: column; align-items: center; }
   .m-n, .m-s { font-size: 30px; font-weight: 900; color: #f7f4ef; text-shadow: 2px 2px 0 #000; line-height: 1.1; }
   .m-bar { align-self: stretch; display: flex; justify-content: space-between; align-items: center; background: #5aa46e; border: 3px solid #d9dccb;
     border-bottom: none; box-shadow: 0 0 0 2px #000; padding: 4px 6px 4px 12px; font-size: 24px; font-weight: 900; color: #f7f4ef; text-shadow: 2px 2px 0 #000; }
@@ -194,7 +194,7 @@
 <canvas id="c3d"></canvas>
 <div id="hud"></div>
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
-<script>window.PC_BUILD = '0.99.8';</script>
+<script>window.PC_BUILD = '0.99.9';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {

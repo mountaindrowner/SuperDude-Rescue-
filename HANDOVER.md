@@ -12,6 +12,43 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.99.9: HD PASS (1080p, HD textures + meshes, solid collision).**
+  Mark: "I want the game to play at 1080... an asset pass... every asset,
+  every house, every environmental thing... solid mesh, solid collision,
+  solid graphical resolution".
+  * RESOLUTION: the 3D game rendered 540 px tall on purpose (the old low-fi
+    call) and CSS-stretched it. `engine3d.js` fit() now renders at the
+    screen's real pixels up to 1080 tall, with MSAA; SETTINGS > GRAPHICS:
+    HD 1080 (default) / MEDIUM 720 / RETRO 540 (`PC3.quality()`,
+    `pc3d.quality`, `?q=`). Crisp-pixel CSS scaling only in RETRO.
+  * UI SCALE: the HUD, menus and MAP were laid out in phone px; `--uiz`
+    (CSS zoom, `PC3.uiZ` = screen / ~520x600, min 1) grows them on big
+    screens. Damage numbers, the off-screen arrow, the joystick and the map
+    divide by it. Phones stay at 1.
+  * TEXTURES: ground chunks bake at 2x (1024 px; `City.ts`, painters draw in
+    world px through a 2x transform; dayGrade + texturize work at full
+    size), the building wall atlas at 4x (256x1024) with HD detail (thin
+    mortar, window mullions, frame shadows, door panels), mipmaps on;
+    effect discs (rings, puddles, warnings) and glow sprites at 4x, smooth.
+    Minimap + MAP canvases doubled.
+  * MESHES: `models3d.js` Soup spheres 20 -> 80 facets, round cylinders and
+    rings ~1.5x sides (tiny bits + 6-sided crystals as built). RETRO keeps
+    the old counts.
+  * COLLISION: `tools/collision_audit.js` (new) checks every placed model's
+    footprint against its collision on all 5 stages. Fixes: every standing
+    prop (lamps, hydrants, bins, benches, planters, street trees, fountains,
+    bushes, lanterns, fences, pipe-bridge posts) now gets a solid fitted to
+    its mesh when its chunk bakes (`propSolid`, kind 'prop', hidden from the
+    painters via `District._painting`); every drawn kind solid (trees, rocks,
+    pillars, candy, machines, cave things, play sets) is refit to its mesh
+    (`fitTo`); solids are as tall as their model (low things can be hopped
+    onto). Trees + mushrooms + stalagmites collide at the trunk (walk under
+    canopies). Labs tanks / reactors / coils and Underground stalagmites drawn
+    bigger to fill their spots. Audit: 0 ghosts, 0 invisible walls.
+  * Not done (next): the five pixel-art heroes are still pixel sprites
+    (crisp but low-res at 1080); boss + snack TEXTURES; texturize grain is
+    still 2 world px.
+
 - **2026-12-01 - v0.99.8: THE UNDERGROUND, the fifth (last) 3D stage.**
   Mark: "Go for it". All five stages are now playable in 3D.
   * `district3d.js` stage 'under': THE JUNCTION (centre, gentle), SLIME

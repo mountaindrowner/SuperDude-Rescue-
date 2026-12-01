@@ -99,18 +99,41 @@ window.PC3 = window.PC3 || {};
     return { x: x, y: y };
   };
 
+  // ---- render quality (v0.99.9) -------------------------------------------
+  PC3.QUALITY_H = { hd: 1080, medium: 720, retro: 540 };
+  PC3.QUALITY_NAME = { hd: 'HD 1080', medium: 'MEDIUM 720', retro: 'RETRO 540' };
+  PC3.quality = function () {
+    if (PC3._q) return PC3._q;
+    var m = /[?&]q=(hd|medium|retro)/.exec(location.search), q = m ? m[1] : null;
+    if (!q) { try { q = localStorage.getItem('pc3d.quality'); } catch (e) {} }
+    return (PC3._q = PC3.QUALITY_H[q] ? q : 'hd');
+  };
+  PC3.setQuality = function (q) {
+    PC3._q = PC3.QUALITY_H[q] ? q : 'hd';
+    try { localStorage.setItem('pc3d.quality', PC3._q); } catch (e) {}
+    if (PC3.refit) PC3.refit();
+  };
+  PC3.cycleQuality = function () { var o = ['hd', 'medium', 'retro']; PC3.setQuality(o[(o.indexOf(PC3.quality()) + 1) % 3]); };
+
   // ---- boot ----------------------------------------------------------
   PC3.SKY = /[?&]night=1/.test(location.search) ? '#1d1830' : '#9fdcff';   // v0.91.0: a DAYTIME sky (Mark)
   PC3.boot = function (canvas) {
     var engine = new BABYLON.Engine(canvas, false,
-      { preserveDrawingBuffer: false, stencil: false, antialias: false, powerPreference: 'high-performance',
+      { preserveDrawingBuffer: false, stencil: false, antialias: true, powerPreference: 'high-performance',
         doNotHandleContextLost: false }, false);
-    // LOW-FI ON PURPOSE (Mark: "I like that Megabonk is relatively low
-    // quality art"): render about 540 px tall and let CSS scale it up
-    // with crisp pixels. Cheap on phones, and it reads as one style.
+    // v0.99.9 HD (Mark: "I want the game to play at 1080"): render at the
+    // screen's real pixels, up to 1080 tall (QUALITY setting: HD 1080,
+    // MEDIUM 720, RETRO 540 = the old low-fi look, scaled with crisp pixels).
     function fit() {
-      var h = canvas.clientHeight || window.innerHeight || 540;
-      engine.setHardwareScalingLevel(Math.max(1, h / PC3.RENDER_H));
+      var h = canvas.clientHeight || window.innerHeight || 540, dpr = window.devicePixelRatio || 1;
+      // UI SCALE: the HUD + menus were laid out for phones; grow them with big screens
+      var W = window.innerWidth || 480, Hh = window.innerHeight || 540;
+      PC3.uiZ = Math.max(1, Math.round(Math.min(W / 520, Hh / 600) * 20) / 20);
+      document.documentElement.style.setProperty('--uiz', PC3.uiZ);
+      PC3.RENDER_H = PC3.QUALITY_H[PC3.quality()] || 1080;
+      var rh = Math.min(PC3.RENDER_H, Math.round(h * dpr));
+      engine.setHardwareScalingLevel(h / Math.max(1, rh));
+      canvas.style.imageRendering = PC3.quality() === 'retro' ? 'pixelated' : 'auto';   // smooth scaling unless RETRO
       engine.resize();
       // portrait phones: hold the WIDTH of the view, not the height, or
       // the street turns into a keyhole
@@ -121,8 +144,8 @@ window.PC3 = window.PC3 || {};
         cam.fov = portrait ? 1.45 : 1.15;   // v0.85.0: WIDE, almost fisheye (Megabonk)
       }
     }
-    PC3.RENDER_H = 540;
     fit();
+    PC3.refit = fit;
     window.addEventListener('resize', fit);
     window.addEventListener('orientationchange', function () { setTimeout(fit, 200); });
 

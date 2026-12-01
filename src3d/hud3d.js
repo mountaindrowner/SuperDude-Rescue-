@@ -57,7 +57,8 @@ window.PC3 = window.PC3 || {};
     var p = BABYLON.Vector3.Project(this._v, BABYLON.Matrix.IdentityReadOnly, sc.getTransformMatrix(), cam.viewport.toGlobal(rw, rh));
     if (p.z < 0 || p.z > 1) return null;
     var cv = eng.getRenderingCanvas();
-    return { x: p.x * cv.clientWidth / rw, y: p.y * cv.clientHeight / rh };
+    var z = PC3.uiZ || 1;                          // v0.99.9: the HUD is zoomed, so place in HUD px
+    return { x: p.x * cv.clientWidth / rw / z, y: p.y * cv.clientHeight / rh / z };
   };
 
   PC3.Hud.prototype.frame = function (R, dt) {
@@ -82,8 +83,9 @@ window.PC3 = window.PC3 || {};
     this.stamFill.style.width = (sf * 100).toFixed(1) + '%';
     if (I.joy) {
       this.stick.style.display = 'block';
-      this.stick.style.left = (I.joy.x0 - 50) + 'px'; this.stick.style.top = (I.joy.y0 - 50) + 'px';
-      var dx = I.joy.x - I.joy.x0, dy = I.joy.y - I.joy.y0, d = Math.sqrt(dx * dx + dy * dy), m = Math.min(1, 40 / (d || 1));
+      var jz = PC3.uiZ || 1;
+      this.stick.style.left = (I.joy.x0 / jz - 50) + 'px'; this.stick.style.top = (I.joy.y0 / jz - 50) + 'px';
+      var dx = (I.joy.x - I.joy.x0) / jz, dy = (I.joy.y - I.joy.y0) / jz, d = Math.sqrt(dx * dx + dy * dy), m = Math.min(1, 40 / (d || 1));
       if (d > 40) { dx *= m; dy *= m; }
       this.knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
     } else this.stick.style.display = 'none';
@@ -232,7 +234,7 @@ window.PC3 = window.PC3 || {};
       this.arrow.innerHTML = port ? '<div class="h-portarrow">!</div>' : '<img src="' + art('pickup_chest_1') + '">';
     }
     if (!c) { this.arrow.style.display = 'none'; return; }
-    var cv = PC3.engine.getRenderingCanvas(), W = cv.clientWidth, H = cv.clientHeight;
+    var cv = PC3.engine.getRenderingCanvas(), W = cv.clientWidth / (PC3.uiZ || 1), H = cv.clientHeight / (PC3.uiZ || 1);
     var p = this.project(c.x, c.y, 0.6);
     if (p && p.x > 20 && p.x < W - 20 && p.y > 60 && p.y < H - 20) { this.arrow.style.display = 'none'; return; }
     var dx = c.x - R.px, dy = c.y - R.py;

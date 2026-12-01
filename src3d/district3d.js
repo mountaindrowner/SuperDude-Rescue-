@@ -92,7 +92,14 @@ window.PC3 = window.PC3 || {};
   D.sectionAt = function (x, y) { return D.section(Math.floor(x / C), Math.floor(y / C)); };
 
   var cache = {};
+  // v0.99.9: props (lamps, benches, bushes...) get collision boxes fitted to
+  // their meshes when a chunk bakes (city3d.js), appended as kind 'prop'.
+  // The painters never see them (the street painter would draw buildings).
   D.solids = function (cx, cy) {
+    var a = rawSolids(cx, cy);
+    return D._painting && a._props ? a.filter(function (s) { return s.kind !== 'prop'; }) : a;
+  };
+  function rawSolids(cx, cy) {
     var k = cx + ',' + cy;
     if (cache[k]) return cache[k];
     if (D.stage === 'park') return (cache[k] = parkSolids(cx, cy));
@@ -120,7 +127,7 @@ window.PC3 = window.PC3 || {};
     }
     cache[k] = out;
     return out;
-  };
+  }
   // ramps: { x, y, w, h (px rect), h1 (top height, units), up: 'n' } - the
   // floor rises toward the north edge of the rect
   D.ramps = function (cx, cy) {

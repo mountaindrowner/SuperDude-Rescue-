@@ -34,7 +34,7 @@ window.PC3 = window.PC3 || {};
     this.base = this.paintBase(R);
     // the minimap (top right, under the pause / CAM buttons)
     this.mini = el('canvas', 'm-mini', hud.root);
-    this.mini.width = this.mini.height = 128;
+    this.mini.width = this.mini.height = 256;          // v0.99.9 HD
     this.mini.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); self.toggle(); });
     this.miniT = 0;
     this.open = false;
@@ -43,7 +43,7 @@ window.PC3 = window.PC3 || {};
 
   // the static ground: section tint + every solid shaded by its height
   M.paintBase = function (R) {
-    var N = 576, k = N / this.size, cv = document.createElement('canvas');
+    var N = 1152, k = N / this.size, cv = document.createElement('canvas');
     cv.width = cv.height = N;
     var g = cv.getContext('2d'), D = PC3.District;
     g.fillStyle = GROUND.border; g.fillRect(0, 0, N, N);
@@ -61,7 +61,7 @@ window.PC3 = window.PC3 || {};
           else g.fillRect((b.x - this.x0) * k, (b.y - this.y0) * k, Math.max(1, b.w * k), Math.max(1, b.h * k));
           continue;
         }
-        if (b.kind === 'water') continue;
+        if (b.kind === 'water' || b.kind === 'prop') continue;
         var fl = b.kind === 'scaffold' ? 2 : PC3.bldgFloors(b);
         var L = Math.min(86, 52 + fl * 7);                       // lighter = higher (a height map)
         g.fillStyle = b.kind === 'scaffold' ? '#b9965a' : 'hsl(222, 22%, ' + L + '%)';
@@ -195,7 +195,7 @@ window.PC3 = window.PC3 || {};
     if (this.miniT > 0) return;
     this.miniT = 0.1;
     var g = this.mini.getContext('2d'), ws = 1400;
-    this.draw(g, 128, R.px - ws / 2, R.py - ws / 2, ws, false);
+    this.draw(g, 256, R.px - ws / 2, R.py - ws / 2, ws, false);
   };
 
   // ---- the full MAP window ------------------------------------------------
@@ -211,14 +211,14 @@ window.PC3 = window.PC3 || {};
     var x = el('button', 'm-x', bar, 'X');
     x.addEventListener('click', function (e) { e.stopPropagation(); self.close(); });
     var cv = el('canvas', 'm-big', win);
-    var N = Math.round(Math.min(window.innerWidth * 0.9, window.innerHeight * 0.72, 640));
-    cv.width = cv.height = N * 2; cv.style.width = cv.style.height = N + 'px';
+    var uz = PC3.uiZ || 1, N = Math.round(Math.min(window.innerWidth / uz * 0.9, window.innerHeight / uz * 0.72, 640));
+    cv.width = cv.height = Math.round(N * 2 * uz); cv.style.width = cv.style.height = N + 'px';
     el('div', 'm-s', win, 'S');
     el('div', 'm-key', win,
       '<span><i style="background:#f2c33c"></i>CHEST</span><span><i style="background:#f7f4ef"></i>POT</span>' +
       '<span><i class="d" style="background:#4fe06a"></i>SHRINE</span><span><i class="d" style="background:#b45ce8"></i>CHALLENGE</span>' +
       '<span><i class="d" style="background:#ff3d8a"></i>BOSS PORTAL</span><span><i style="background:#35b8ff"></i>YOU</span>');
-    this.draw(cv.getContext('2d'), N * 2, this.x0, this.y0, this.size, true);
+    this.draw(cv.getContext('2d'), cv.width, this.x0, this.y0, this.size, true);
     o.addEventListener('pointerdown', function (e) { if (e.target === o) self.close(); });
     if (PC.audio && PC.audio.ui) PC.audio.ui();
   };

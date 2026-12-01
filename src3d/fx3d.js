@@ -11,8 +11,9 @@ window.PC3 = window.PC3 || {};
   function glowCanvas() {
     // 4 cells (32 px): soft dot, hard ring, star, pillar
     var cv = document.createElement('canvas');
-    cv.width = 128; cv.height = 32;
+    cv.width = 512; cv.height = 128;            // v0.99.9 HD: 4x cells
     var g = cv.getContext('2d');
+    g.scale(4, 4);
     // 0: soft dot from stacked rings (pixel steps, not a smooth gradient)
     for (var r = 15, a = 0.08; r >= 2; r -= 2, a += 0.07) {
       g.fillStyle = 'rgba(255,255,255,' + Math.min(1, a).toFixed(2) + ')';
@@ -40,7 +41,7 @@ window.PC3 = window.PC3 || {};
   PC3.GLOW = { dot: 0, ring: 1, star: 2, pillar: 3 };
 
   PC3.Glow = function (scene) {
-    var m = new BABYLON.SpriteManager('sm_glow', glowCanvas().toDataURL(), 1400, { width: 32, height: 32 }, scene, 0.01, NEAREST);
+    var m = new BABYLON.SpriteManager('sm_glow', glowCanvas().toDataURL(), 1400, { width: 128, height: 128 }, scene, 0.01, BABYLON.Texture.BILINEAR_SAMPLINGMODE);
     m.blendMode = BABYLON.Engine.ALPHA_ADD;
     m.disableDepthWrite = true;
     m.isPickable = false;

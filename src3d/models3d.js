@@ -54,9 +54,14 @@ window.PC3 = window.PC3 || {};
     return this;
   };
   Soup.prototype.box = function (w, h, d, col, p, r) { return this.add(MB.CreateBox('b', { width: w, height: h, depth: d }, scene), col, { p: p, r: r }); };
-  Soup.prototype.cyl = function (dt, db, h, n, col, p, r, s) { return this.add(MB.CreateCylinder('c', { diameterTop: dt, diameterBottom: db, height: h, tessellation: n }, scene), col, { p: p, r: r, s: s }); };
-  Soup.prototype.ball = function (rad, col, p, s) { return this.add(MB.CreateIcoSphere('i', { radius: rad, subdivisions: 1, flat: true }, scene), col, { p: p, s: s }); };
-  Soup.prototype.torus = function (d, th, n, col, p, r, s) { return this.add(MB.CreateTorus('t', { diameter: d, thickness: th, tessellation: n }, scene), col, { p: p, r: r, s: s }); };
+  // v0.99.9 HD: rounder silhouettes at 1080 (still flat-shaded low poly).
+  // Spheres go from 20 to 80 facets, round cylinders + rings get ~1.5x the
+  // sides; tiny bits (eye shines, rivets) and 6-sided crystals stay as built.
+  function hi() { return !(PC3.quality && PC3.quality() === 'retro'); }
+  function sides(n, size) { return hi() && n >= 8 && size >= 0.2 ? Math.max(12, Math.round(n * 1.5)) : n; }
+  Soup.prototype.cyl = function (dt, db, h, n, col, p, r, s) { return this.add(MB.CreateCylinder('c', { diameterTop: dt, diameterBottom: db, height: h, tessellation: sides(n, Math.max(dt, db)) }, scene), col, { p: p, r: r, s: s }); };
+  Soup.prototype.ball = function (rad, col, p, s) { return this.add(MB.CreateIcoSphere('i', { radius: rad, subdivisions: hi() && rad >= 0.12 ? 2 : 1, flat: true }, scene), col, { p: p, s: s }); };
+  Soup.prototype.torus = function (d, th, n, col, p, r, s) { return this.add(MB.CreateTorus('t', { diameter: d, thickness: th, tessellation: sides(n, d) }, scene), col, { p: p, r: r, s: s }); };
   Soup.prototype.gem = function (size, col, p, s) { return this.add(MB.CreatePolyhedron('g', { type: 1, size: size }, scene), col, { p: p, s: s }); };
   Soup.prototype.mesh = function (name, mat) {
     var m = new BABYLON.Mesh(name, scene), vd = new BABYLON.VertexData(), n = this.P.length / 3, ind = [];
