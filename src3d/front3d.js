@@ -1,0 +1,260 @@
+// front3d.js - MAIN STREET 3D's front end (v0.92.0, the Megabonk homage):
+// a crisp menu over the BLURRED, LIVE city (the camera slowly circles
+// Danny), then HERO SELECT (rank, runs, a one-line sheet, starting weapon
+// and passive, skins), STAGE SELECT (best time, wins, difficulty TIERS),
+// SETTINGS, and the start: fade out, a loading card, music, and Danny
+// TELEPORTS IN with a pop. Records live in localStorage 'pc3d.rec' (every
+// access in try/catch: itch's iframe can throw).
+window.PC3 = window.PC3 || {};
+(function () {
+  function art(k) { return 'assets/art/' + k + '.png?v=' + (window.PC_BUILD || 'dev'); }
+  function el(tag, cls, parent, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html !== undefined) e.innerHTML = html;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function clock(s) { return PC3.clock ? PC3.clock(s) : Math.floor(s) + 's'; }
+
+  // ---- records -----------------------------------------------------------
+  var Rec = PC3.Rec = {
+    data: null,
+    load: function () {
+      var d = null;
+      try { d = JSON.parse(localStorage.getItem('pc3d.rec') || 'null'); } catch (e) { d = null; }
+      if (!d || typeof d !== 'object') {
+        d = { runs: 0, wins: [0, 0, 0], best: [0, 0, 0], tierOpen: 1, hero: 'danny', tier: 1 };
+        // carry the old single records over (v0.90.0 and before)
+        try {
+          d.best[0] = parseFloat(localStorage.getItem('pc3d.best') || '0') || 0;
+          if (localStorage.getItem('pc3d.won')) { d.wins[0] = 1; d.tierOpen = 2; }
+        } catch (e) {}
+      }
+      if (!d.wins || d.wins.length < 3) d.wins = [0, 0, 0];
+      if (!d.best || d.best.length < 3) d.best = [0, 0, 0];
+      d.tierOpen = Math.max(1, Math.min(3, d.tierOpen | 0 || 1));
+      d.tier = Math.max(1, Math.min(d.tierOpen, d.tier | 0 || 1));
+      Rec.data = d;
+      return d;
+    },
+    get: function () { return Rec.data || Rec.load(); },
+    save: function () { try { localStorage.setItem('pc3d.rec', JSON.stringify(Rec.get())); } catch (e) {} },
+    // end of a run: returns the tier newly unlocked (or 0)
+    commit: function (tier, t, won) {
+      var d = Rec.get(), i = tier - 1, opened = 0;
+      d.runs++;
+      d.best[i] = Math.max(d.best[i] || 0, t);
+      if (won) {
+        d.wins[i] = (d.wins[i] || 0) + 1;
+        if (tier < 3 && d.tierOpen <= tier) { d.tierOpen = tier + 1; opened = tier + 1; }
+      }
+      Rec.save();
+      return opened;
+    },
+    rank: function () { var d = Rec.get(); return 1 + d.wins[0] + d.wins[1] * 2 + d.wins[2] * 3; },
+  };
+
+  // the heroes: Danny plays now; the rest of the crew join in Phase 2
+  var HEROES = [
+    { id: 'danny', line: 'The hero of Adventure City. Big heart, bigger ray gun.', weapon: 'resizer', open: true },
+    { id: 'victoria', line: 'Time tech with a pocket full of sentry bots.' },
+    { id: 'josh', line: 'Zookeeper with a spinning rope and a soft spot for critters.' },
+    { id: 'kevin', line: 'Captain who calls in rescue strikes from the sky.' },
+    { id: 'carlos', line: 'Galaxy guide with starry tricks.' },
+    { id: 'nayah', line: 'Nature expert who keeps the crew healthy.' },
+  ];
+  var STAGES = [
+    { id: 'street', name: 'MAIN STREET', line: 'Downtown, the park, the plaza and more. Find the portal and beat KING FRANK.', col: '#f2c33c', open: true },
+    { id: 'park', name: 'ADVENTURE PARK', col: '#a8e04a' },
+    { id: 'suburbs', name: 'SWEET SUBURBS', col: '#ff9ecb' },
+    { id: 'labs', name: 'SUPER DUDE LABS', col: '#35d0ff' },
+    { id: 'under', name: 'THE UNDERGROUND', col: '#b45ce8' },
+  ];
+
+  PC3.Front = function (hud, run, onGo) {
+    this.hud = hud; this.run = run; this.onGo = onGo;
+    this.root = el('div', 'f-root', document.body);
+    this.screen = null; this.heroI = 0;
+    Rec.load();
+  };
+  var F = PC3.Front.prototype;
+
+  F.open = function () {
+    this.root.style.display = 'flex';
+    this.hud.root.style.visibility = 'hidden';
+    this.main();
+  };
+  F.close = function () {
+    this.root.style.display = 'none';
+    this.root.innerHTML = '';
+    this.hud.root.style.visibility = '';
+    this.screen = null;
+  };
+  F.page = function (name, title) {
+    this.root.innerHTML = '';
+    this.screen = name;
+    var p = el('div', 'f-page f-' + name, this.root);
+    if (title) el('div', 'f-title', p, title);
+    this._main = null;
+    return p;
+  };
+  F.btn = function (parent, label, fn, main, cls) {
+    var b = el('button', 'f-btn' + (main ? ' main' : '') + (cls ? ' ' + cls : ''), parent, label);
+    b.addEventListener('click', function (e) { e.stopPropagation(); try { if (PC.audio && PC.audio.cardSelect) PC.audio.cardSelect(); } catch (er) {} fn(); });
+    if (main) this._main = fn;
+    return b;
+  };
+  F.key = function (code) {
+    if ((code === 'Enter' || code === 'Space') && this._main) { this._main(); return true; }
+    if (code === 'Escape' && this._back) { this._back(); return true; }
+    return false;
+  };
+
+  // ---- MAIN MENU ------------------------------------------------------------
+  F.main = function () {
+    var self = this, p = this.page('main');
+    el('div', 'f-logo', p, '<div class="f-small">PORTION CONTROL</div><div class="f-big">MAIN STREET <span>3D</span></div>');
+    var b = el('div', 'f-btns', p);
+    this.btn(b, 'PLAY', function () { self.heroes(); }, true);
+    this.btn(b, 'SETTINGS', function () { self.settings(); });
+    this.btn(b, 'HOW TO PLAY', function () { self.howto(); });
+    this.btn(b, 'BACK TO TITLE', function () { location.href = 'index.html'; });
+    var d = Rec.get();
+    el('div', 'f-foot', p, 'RANK ' + Rec.rank() + ' &nbsp; RUNS ' + d.runs + ' &nbsp; v' + (window.PC_BUILD || ''));
+    this._back = null;
+  };
+
+  // ---- HERO SELECT ----------------------------------------------------------
+  F.heroes = function () {
+    var self = this, p = this.page('heroes', 'CHOOSE YOUR HERO'), d = Rec.get();
+    var H = HEROES[this.heroI], R = PC.heroById ? PC.heroById(H.id) : { name: H.id.toUpperCase(), role: '' };
+    var card = el('div', 'f-hero', p);
+    el('img', 'f-portrait' + (H.open ? '' : ' locked'), card).src = art('portrait_' + H.id);
+    var info = el('div', 'f-info', card);
+    el('div', 'f-name', info, R.name + (H.open ? '' : ' <span class="f-soon">COMING SOON</span>'));
+    el('div', 'f-role', info, R.role);
+    el('div', 'f-line', info, H.line);
+    if (H.open) {
+      var WD = PC3.WEAPONS && PC3.WEAPONS[H.weapon], G = PC.SNACK.HERO_GROWTH && PC.SNACK.HERO_GROWTH[H.id];
+      el('div', 'f-stats', info, 'RANK <b>' + Rec.rank() + '</b> &nbsp; RUNS <b>' + d.runs + '</b> &nbsp; WINS <b>' + (d.wins[0] + d.wins[1] + d.wins[2]) + '</b>');
+      if (WD) el('div', 'f-kit', info, '<img src="' + art(WD.icon) + '"><div><b>START: ' + WD.title + '</b><br>' + WD.desc + '</div>');
+      if (G) el('div', 'f-kit', info, '<div class="f-pass">+</div><div><b>PASSIVE</b><br>' + G.label + '</div>');
+      el('div', 'f-skins', info, 'SKINS <span class="f-skin on">CLASSIC</span>');
+    } else el('div', 'f-stats', info, 'Joins the 3D crew in a future update!');
+    var row = el('div', 'f-row', p);
+    HEROES.forEach(function (h, i) {
+      var t = el('button', 'f-tile' + (i === self.heroI ? ' on' : '') + (h.open ? '' : ' locked'), row, '<img src="' + art('portrait_' + h.id) + '">');
+      t.addEventListener('click', function (e) { e.stopPropagation(); self.heroI = i; self.heroes(); });
+    });
+    var b = el('div', 'f-btns wide', p);
+    if (H.open) this.btn(b, 'NEXT', function () { Rec.get().hero = H.id; self.stages(); }, true);
+    else { var x = this.btn(b, 'COMING SOON', function () {}, false, 'off'); x.disabled = true; this._main = function () { self.heroI = 0; self.heroes(); }; }
+    this.btn(b, 'BACK', function () { self.main(); });
+    this._back = function () { self.main(); };
+  };
+
+  // ---- STAGE + TIER SELECT -------------------------------------------------
+  F.stages = function () {
+    var self = this, p = this.page('stages', 'CHOOSE A STAGE'), d = Rec.get(), T = PC.SNACK.TIERS3D || [];
+    var list = el('div', 'f-stages', p);
+    STAGES.forEach(function (s) {
+      var c = el('div', 'f-stage' + (s.open ? ' on' : ' locked'), list);
+      c.style.borderColor = s.col;
+      el('div', 'f-sname', c, s.name + (s.open ? '' : ' <span class="f-soon">COMING SOON</span>')).style.color = s.col;
+      if (!s.open) return;
+      el('div', 'f-line', c, s.line);
+      el('div', 'f-stats', c, 'BEST <b>' + clock(d.best[d.tier - 1] || 0) + '</b> &nbsp; WINS <b>' + (d.wins[d.tier - 1] || 0) + '</b> (TIER ' + d.tier + ')');
+      var tiers = el('div', 'f-tiers', c);
+      T.forEach(function (t, i) {
+        var open = i + 1 <= d.tierOpen;
+        var b = el('button', 'f-tier' + (d.tier === i + 1 ? ' on' : '') + (open ? '' : ' locked'), tiers,
+          '<b>TIER ' + (i + 1) + '</b><br>' + t.label + (open ? '' : '<br><small>WIN TIER ' + i + '</small>'));
+        b.style.setProperty('--tc', t.col);
+        b.addEventListener('click', function (e) { e.stopPropagation(); if (!open) return; d.tier = i + 1; Rec.save(); self.stages(); });
+      });
+      var td = T[d.tier - 1];
+      if (td) el('div', 'f-tdesc', c, td.desc);
+    });
+    var b = el('div', 'f-btns wide', p);
+    this.btn(b, 'GO!', function () { self.go(); }, true);
+    this.btn(b, 'BACK', function () { self.heroes(); });
+    this._back = function () { self.heroes(); };
+  };
+
+  // ---- SETTINGS / HOW TO PLAY -------------------------------------------------
+  F.settings = function () {
+    var self = this, p = this.page('settings', 'SETTINGS'), box = el('div', 'f-set', p);
+    function slider(label, get, set) {
+      var r = el('div', 'f-srow', box, '<span>' + label + '</span>');
+      var s = el('input', '', r); s.type = 'range'; s.min = 0; s.max = 100; s.value = Math.round(get() * 100);
+      s.addEventListener('input', function () { set(s.value / 100); });
+      s.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    }
+    var A = PC.audio;
+    if (A && A.getVols) {
+      slider('MUSIC', function () { return A.getVols().music / 0.3; }, function (v) { A.setMusicVol(v * 0.3); });
+      slider('SOUNDS', function () { return A.getVols().sfx; }, function (v) { A.setSfxVol(v); });
+    }
+    function toggle(get, flip) {
+      var b = self.btn(box, get(), function () { flip(); b.textContent = get(); });
+    }
+    toggle(function () { return 'CAMERA AUTO-TURN: ' + (PC3.camAuto() ? 'ON' : 'OFF'); }, function () { PC3.camAuto(!PC3.camAuto()); });
+    toggle(function () { return 'CAMERA: ' + PC3.CAM_PRESETS[PC3.camState.user.preset || 0].name; }, function () { PC3.camPreset(); PC3.camSave(); });
+    if (PC3.snackLabel) toggle(PC3.snackLabel, PC3.cycleSnacks);
+    var b = el('div', 'f-btns', p);
+    this.btn(b, 'BACK', function () { self.main(); }, true);
+    this._back = function () { self.main(); };
+  };
+  F.howto = function () {
+    var self = this, p = this.page('howto', 'HOW TO PLAY');
+    el('div', 'f-how', p,
+      '<div>Run, hop and blast your way through the snack flood.</div>' +
+      '<div><b>MOVE</b> WASD or left thumb</div>' +
+      '<div><b>CAMERA</b> drag to turn and tilt, wheel or pinch to zoom, CAM for presets</div>' +
+      '<div><b>HOP</b> SPACE or HOP (tap again in the air to DOUBLE HOP)</div>' +
+      '<div><b>SPRINT</b> hold SHIFT, or push the stick all the way</div>' +
+      '<div><b>SLIDE</b> C or SLIDE (zip right through the snacks)</div>' +
+      '<div>Blue JUMP PADS launch you onto the rooftops. Smash POTS for coins and spend gold on TREASURE CHESTS.</div>' +
+      '<div>Stand in a green SHRINE for a boost. Touch a purple one to call a challenge.</div>' +
+      '<div>At ' + clock(PC.SNACK.PORTAL3D.OPEN_AT) + ' a BOSS PORTAL opens: step in and beat KING FRANK to win! At ' + clock(PC.SNACK.ARCADE3D.RUN_SEC) + ' the FINAL SWARM comes.</div>');
+    var b = el('div', 'f-btns', p);
+    this.btn(b, 'BACK', function () { self.main(); }, true);
+    this._back = function () { self.main(); };
+  };
+
+  // ---- GO: fade, a loading card, then Danny teleports in -----------------------
+  F.go = function () {
+    var self = this, d = Rec.get();
+    PC3.tier = d.tier; Rec.save();
+    try { if (PC.audio) PC.audio.unlock(); } catch (e) {}      // inside the tap: browsers need the gesture
+    try { sessionStorage.setItem('pc3d.quick', '1'); } catch (e) {}
+    this.root.innerHTML = '';
+    var fade = el('div', 'f-fade', this.root);
+    var T = (PC.SNACK.TIERS3D || [])[d.tier - 1];
+    el('div', 'f-load', fade, '<div class="f-big">MAIN STREET</div><div class="f-small">' + (T ? 'TIER ' + d.tier + ': ' + T.label : '') + '</div><div class="f-tip">TIP: ' + PC3.Front.tip() + '</div>');
+    this._main = null; this._back = null;
+    setTimeout(function () { fade.className += ' in'; }, 20);
+    setTimeout(function () {
+      fade.className = 'f-fade in out';
+      self.onGo();
+      self.teleportIn();
+    }, 1300);
+    setTimeout(function () { self.close(); }, 1900);
+  };
+  PC3.Front.tip = function () {
+    var tips = ['Hop over Big Frank\'s stomp ring!', 'Slide right through a crowd of snacks.', 'Golden shrines only offer LEGENDARY boosts.',
+      'A weapon at max level plus its partner evolves in a chest.', 'Gold chests get pricier each time you open one.',
+      'Rare cards carry a bonus boost.', 'Jump pads reach the rooftops, where most snacks cannot follow.'];
+    return tips[(Math.random() * tips.length) | 0];
+  };
+  // Danny pops out of a light pillar
+  F.teleportIn = function () {
+    var R = this.run, gl = R.gfx.glow, U = PC3.U;
+    gl.burst(R.px / U, 4, -R.py / U, 0.4, 2.2, 0.9, PC3.GLOW.pillar, PC3.COL.cyan, 12);
+    gl.burst(R.px / U, 0.15, -R.py / U, 0.5, 7, 0.6, PC3.GLOW.ring, PC3.COL.cyan);
+    gl.burst(R.px / U, 1, -R.py / U, 0.3, 3.5, 0.5, PC3.GLOW.dot, PC3.COL.white);
+    R.popT = 0.45;
+    try { if (PC.audio && PC.audio.pad) PC.audio.pad(); } catch (e) {}
+  };
+})();

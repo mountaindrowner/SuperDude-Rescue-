@@ -275,6 +275,14 @@ PC.SNACK = PC.SNACK || {};
   // SPIKE_MULT: the level 20 / 40 XP walls (XP_SPIKES) are sized for long
   // runs; at full size the 3D run froze at LV 40 for its last 2.5 minutes.
   T.ARCADE3D = { RUN_SEC: 420, CLOCK: 900 / 420, XP_MULT: 2.2, SPIKE_MULT: 0.4 };
+  // MAIN STREET 3D difficulty TIERS (v0.92.0, Megabonk): win a tier to open
+  // the next. hp/dmg scale every snack (and the bosses' HP), spawn scales
+  // the crowd, gold scales coins (harder = richer).
+  T.TIERS3D = [
+    { label: 'NORMAL', col: '#a8e04a', hp: 1,   dmg: 1,    spawn: 1,    gold: 1,   desc: 'The classic lunch rush.' },
+    { label: 'HARD',   col: '#f2c33c', hp: 1.7, dmg: 1.25, spawn: 1.25, gold: 1.4, desc: 'Tougher snacks, bigger crowds, more gold.' },
+    { label: 'SUPER',  col: '#ff6b6b', hp: 2.6, dmg: 1.5,  spawn: 1.5,  gold: 1.8, desc: 'Only for true Super Dudes. Lots of gold!' },
+  ];
   // MAIN STREET 3D run ending (v0.90.0, the Megabonk homage): a BOSS PORTAL
   // opens mid-run; step in to fight KING FRANK for the win. Wait until the
   // clock runs out and the FINAL SWARM comes (the portal stays open).

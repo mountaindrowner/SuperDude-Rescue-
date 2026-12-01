@@ -25,37 +25,33 @@ window.PC3 = window.PC3 || {};
       started = true;
       try { if (PC.audio) { PC.audio.unlock(); PC.audio.startMusic('city'); } } catch (e) {}
       hud.closeCards();
+      PC3.camState.yaw = 0;
       run.state = 'play';
       hud.banner('MAIN STREET', 'GROW STRONG, THEN BEAT THE KING!');
     }
-    var best = 0;
-    try { best = parseFloat(localStorage.getItem('pc3d.best') || '0') || 0; } catch (e) {}
     // SNACK LOOK (v0.84.3 test): pixel-skinned bodies or the low-poly models.
     // ?snacks=pixel|model wins, else the last pick (storage may throw).
     var sm = /[?&]snacks=(pixel|model)/.exec(location.search), ssv = null;
     try { ssv = localStorage.getItem('pc3d.snacks2'); } catch (e) {}
     PC3.snackSkin = sm ? sm[1] : (ssv === 'pixel' ? 'pixel' : 'model');   // v0.85.1: models are the default again (Mark)
-    function snackLabel() { return 'SNACKS: ' + (PC3.snackSkin === 'model' ? 'LOW-POLY MODELS' : 'PIXEL SKINS'); }
-    function cycleSnacks() {
+    PC3.snackLabel = function () { return 'SNACKS: ' + (PC3.snackSkin === 'model' ? 'LOW-POLY MODELS' : 'PIXEL SKINS'); };
+    PC3.cycleSnacks = function () {
       PC3.snackSkin = PC3.snackSkin === 'model' ? 'pixel' : 'model';
       try { localStorage.setItem('pc3d.snacks2', PC3.snackSkin); } catch (e) {}
-      var b = document.getElementById('snackBtn'); if (b) b.textContent = snackLabel();
-    }
-    hud.menu('MAIN STREET 3D', '<div class="res">' +
-      '<div>Run, hop and blast your way through the snack flood.</div>' +
-      '<div class="note">MOVE: WASD or left thumb</div>' +
-      '<div class="note">CAMERA: drag to turn and tilt, wheel or pinch to zoom, CAM for presets</div>' +
-      '<div class="note">HOP: SPACE or HOP (tap again in the air to DOUBLE HOP)</div>' +
-      '<div class="note">SPRINT: hold SHIFT, or push the stick all the way</div>' +
-      '<div class="note">SLIDE: C or SLIDE (zip right through the snacks)</div>' +
-      '<div class="note">Blue JUMP PADS launch you onto the rooftops!</div>' +
-      '<div class="note">At ' + PC3.clock(PC.SNACK.PORTAL3D.OPEN_AT) + ' a BOSS PORTAL opens. Step in and beat KING FRANK to win! At ' + PC3.clock(PC.SNACK.ARCADE3D.RUN_SEC) + ' the FINAL SWARM comes.</div>' +
-      (best ? '<div class="note">BEST TIME ' + PC3.clock(best) + '</div>' : '') +
-      '<div class="note">PREVIEW BUILD</div></div>', [
-      { label: 'START', main: true, fn: go },
-      { label: snackLabel(), id: 'snackBtn', fn: cycleSnacks },
-      { label: 'BACK TO TITLE', fn: function () { location.href = 'index.html'; } },
-    ]);
+    };
+    // v0.92.0 FRONT END (front3d.js): menu over the blurred live city, hero +
+    // stage select, then the teleport-in. PLAY AGAIN skips straight to the go.
+    var front = PC3.front = new PC3.Front(hud, run, go);
+    var quick = false;
+    try { quick = sessionStorage.getItem('pc3d.quick') === '1'; } catch (e) {}
+    if (quick) {
+      // the first tap unlocks audio (browsers need a gesture) and starts the run
+      PC3.tier = PC3.Rec.get().tier;
+      hud.menu('READY?', '<div class="res"><div>' + 'TIER ' + PC3.tier + ': ' + PC.SNACK.TIERS3D[PC3.tier - 1].label + '</div></div>', [
+        { label: 'GO!', main: true, fn: function () { hud.closeCards(); go(); front.teleportIn(); } },
+        { label: 'MAIN MENU', fn: function () { hud.closeCards(); front.open(); } },
+      ]);
+    } else front.open();
 
     PC3.togglePause = function () {
       if (run.state === 'play') {
@@ -73,7 +69,12 @@ window.PC3 = window.PC3 || {};
       } else if (run.state === 'paused') { hud.closeCards(); run.state = 'play'; }
     };
     PC3.onKey = function (code) {
-      if (run.state === 'title' && (code === 'Enter' || code === 'Space')) { go(); PC3.input.jump = false; return; }
+      if (run.state === 'title') {
+        if (front.screen && front.key(code)) { PC3.input.jump = false; return; }
+        if (!front.screen && (code === 'Enter' || code === 'Space') && quick) { hud.closeCards(); go(); front.teleportIn(); PC3.input.jump = false; return; }
+        PC3.input.jump = false;
+        return;
+      }
       if (code === 'Escape' || code === 'KeyP') PC3.togglePause();
       if (code === 'KeyV' && run.state === 'play') hud.camCycle();
       hud.key(code);
@@ -88,6 +89,7 @@ window.PC3 = window.PC3 || {};
       var now = performance.now(), dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       PC3.now += dt;
+      if (run.state === 'title') PC3.camState.yaw += dt * 0.12;   // the menu's slow orbit around Danny
       run.update(dt);
       city.update(run.px, run.py, false);
       scene.render();

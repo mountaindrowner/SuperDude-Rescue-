@@ -278,10 +278,14 @@ window.PC3 = window.PC3 || {};
       '<div>SNACKS STOPPED <b>' + r.kills + '</b></div>' +
       '<div>GOLD <b>' + r.gold + '</b></div>' +
       '<div class="note">Your gold is in the SNACK ATTACK shop.</div>' +
-      '<div class="note">BEST TIME ' + clock(r.best) + '</div></div>';
+      '<div class="note">BEST ' + clock(r.best) + '</div></div>';
     if (r.king) sub = sub.replace('<div class="res">', '<div class="res"><div style="color:#f2c33c">YOU BEAT <b>KING FRANK</b>!</div>');
+    var TD = PC.SNACK.TIERS3D && PC.SNACK.TIERS3D[(r.tier || 1) - 1];
+    if (TD) sub = sub.replace('<div class="res">', '<div class="res"><div style="color:' + TD.col + '">TIER ' + r.tier + ': ' + TD.label + '</div>');
+    if (r.opened) sub = sub.replace('<div class="note">BEST', '<div style="color:#a8e04a">TIER ' + r.opened + ' UNLOCKED!</div><div class="note">BEST');
     this.menu(r.king ? 'YOU WON!' : r.cleared ? 'YOU SURVIVED!' : 'LUNCH IS OVER!', sub, [
       { label: 'PLAY AGAIN', main: true, fn: function () { location.reload(); } },
+      { label: 'MAIN MENU', fn: function () { try { sessionStorage.removeItem('pc3d.quick'); } catch (e) {} location.reload(); } },
       { label: 'BACK TO TITLE', fn: function () { location.href = 'index.html'; } },
     ]);
   };

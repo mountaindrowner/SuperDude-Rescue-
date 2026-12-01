@@ -59,6 +59,7 @@ window.PC3 = window.PC3 || {};
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
   var L3 = S.LOOT3D || {}, P3 = S.PORTAL3D || {};
+  function TIER() { var T = S.TIERS3D; return (T && T[(PC3.tier || 1) - 1]) || { hp: 1, dmg: 1, spawn: 1, gold: 1 }; }
 
   PC3.Run = function (gfx, hud) {
     this.gfx = gfx; this.hud = hud; this.models = gfx.models;
@@ -244,7 +245,7 @@ window.PC3 = window.PC3 || {};
     if (this.pending > 0 && this.state === 'play') this.openLevelUp();
   };
   PC3.Run.prototype.addGold = function (n) {
-    n = Math.max(1, Math.round(n * (this.stats.greedMult || 1) * (this.mods.gold || 1)));
+    n = Math.max(1, Math.round(n * (this.stats.greedMult || 1) * (this.mods.gold || 1) * TIER().gold));
     this.gold += n;
     try { PC.SnackProfile.addGold(n); } catch (e) {}
     if (PC.audio) PC.audio.coin();
@@ -340,8 +341,9 @@ window.PC3 = window.PC3 || {};
   };
   PC3.Run.prototype.addEnemy = function (def, x, y) {
     var k = def.scaleK || 1;
-    var e = { id: this._id++, key: def.key, x: x, y: y, r: def.r * k, hp: def.hp, maxHp: def.hp, spd: def.spd,
-      dmg: def.dmg, xp: def.xp, kb: def.kb, elite: !!def.elite, sc: k * (def.elite ? 1 : 1), hU: def.h * k,
+    var TT = TIER(), hp = Math.round(def.hp * TT.hp);     // v0.92.0 difficulty tier
+    var e = { id: this._id++, key: def.key, x: x, y: y, r: def.r * k, hp: hp, maxHp: hp, spd: def.spd,
+      dmg: def.dmg * TT.dmg, xp: def.xp, kb: def.kb, elite: !!def.elite, sc: k * (def.elite ? 1 : 1), hU: def.h * k,
       kx: 0, ky: 0, flash: 0, slowT: 0, ang: 0, ph: Math.random() * 6, spawnT: RISE_T };
     this.enemies.push(e);
     // it climbs out of the ground: a dust ring where it breaks through
@@ -847,7 +849,7 @@ window.PC3 = window.PC3 || {};
 
   // ---- BIG FRANK: the 7:30 survive-it boss, jump his stomp ring ------
   PC3.Run.prototype.spawnBoss = function (supersized, king) {
-    var lv = Math.max(S.BOSS_HP_MIN_LEVEL, this.level), hp = Math.round(FRANK.hp * S.BOSS_HP_PER_LEVEL * lv * (king ? P3.KING_HP || 1.6 : 1));
+    var lv = Math.max(S.BOSS_HP_MIN_LEVEL, this.level), hp = Math.round(FRANK.hp * S.BOSS_HP_PER_LEVEL * lv * (king ? P3.KING_HP || 1.6 : 1) * TIER().hp);
     var a = Math.random() * Math.PI * 2, x = this.px + Math.cos(a) * (king ? 300 : 520), y = this.py + Math.sin(a) * (king ? 300 : 520);
     var p = PC.resolveCircle(x, y, 40);
     var sc = FRANK_SC * (supersized ? S.OVERTIME.SCALE : king ? P3.KING_SCALE || 1.25 : 1);
@@ -1046,7 +1048,7 @@ window.PC3 = window.PC3 || {};
       if (this._otGold >= S.OVERTIME.GOLD_EVERY) { this._otGold = 0; this.addGold(S.OVERTIME.GOLD); this.hud.toast('+' + S.OVERTIME.GOLD + ' OVERTIME GOLD', '#f2c33c'); }
     }
     var te = this.te(), row = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(te / 60))];
-    var k = (1 + (this.stats.curse || 0)) * (this.overtime ? 1.5 : 1), minOn = row.min * k, live = this.enemies.length;   // v0.90.0: the FINAL SWARM is thicker
+    var k = (1 + (this.stats.curse || 0)) * (this.overtime ? 1.5 : 1) * TIER().spawn, minOn = row.min * k, live = this.enemies.length;   // v0.90.0: the FINAL SWARM is thicker
     if (this.boss && !this.boss.dead && !this.overtime) minOn *= S.BOSS_BREATHER;
     var cap = this.overtime ? 360 : 300;
     if (live < minOn) {
@@ -1113,8 +1115,10 @@ window.PC3 = window.PC3 || {};
     try { best = parseFloat(localStorage.getItem('pc3d.best') || '0') || 0; if (this.t > best) localStorage.setItem('pc3d.best', String(this.t)); } catch (e) {}
     try { PC.SnackProfile.save(); } catch (e2) {}
     if (PC.audio) PC.audio.startMusic(won ? 'results' : 'gameover');
+    var king = won && this.finalFight, opened = 0, tier = PC3.tier || 1;
+    if (PC3.Rec) { opened = PC3.Rec.commit(tier, this.t, king); best = PC3.Rec.get().best[tier - 1]; }
     this.hud.results({ won: won, t: this.t, level: this.level, kills: this.kills, gold: this.gold,
-      best: Math.max(best, this.t), cleared: this.cleared, ot: this.otT, king: won && this.finalFight });
+      best: Math.max(best, this.t), cleared: this.cleared, ot: this.otT, king: king, tier: tier, opened: opened });
   };
 
   // ---- LOOT (v0.89.0, Megabonk): clay POTS to smash for coins, and
@@ -1665,6 +1669,14 @@ window.PC3 = window.PC3 || {};
     this.hero.sp.isVisible = true;
     this.hero.sp.color.set(1, this.hurtFlash > 0 ? 0.5 : 1, this.hurtFlash > 0 ? 0.5 : 1, blink ? 0.55 : 1);
     this.gfx.place(this.hero, this.px, this.py, this.alt, this.moveAmt > 0.05 ? this.face : null, this.moveAmt, dt, 10);
+    // TELEPORT-IN pop (front3d.js): grow from nothing with a little overshoot
+    if (this.popT !== undefined) {
+      var hb = this.hero, pk = this.popT > 0 ? 1 - this.popT / 0.45 : 1;
+      var psc = pk < 0.6 ? pk / 0.6 * 1.25 : 1.25 - (pk - 0.6) / 0.4 * 0.25;
+      hb.sp.width = hb.w * psc; hb.sp.height = hb.h * psc;
+      hb.sp.position.y = this.alt + hb.h * psc * 0.5;
+      if (this.popT > 0) this.popT -= dt; else this.popT = undefined;
+    }
     if (this.moveAmt <= 0.05) { this.hero.row = PC3.dirRow(this.face); this.hero.sp.cellIndex = this.hero.row * this.hero.cols; }
     G.addShadow(this.px, this.py, 0.42 * Math.max(0.5, 1 - (this.alt - this.floorY) * 0.25), this.floorY);
     // SHRINES: a tall light pillar each (seen from afar), the zone ring, charge glow

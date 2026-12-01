@@ -12,6 +12,28 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.92.0: the FRONT END (menus, hero + stage select, tiers, teleport-in).**
+  Mark: "Next" (Phase 5's menu flow from his Megabonk notes).
+  * `src3d/front3d.js` (new): MAIN MENU over the BLURRED LIVE city (CSS
+    backdrop blur, the camera orbits Danny while `run.state === 'title'`):
+    PLAY, SETTINGS (music + sound sliders, camera auto-turn, camera preset,
+    snack look), HOW TO PLAY, BACK TO TITLE; footer rank, runs, version.
+  * HERO SELECT: portrait, name, role, a one-line sheet, RANK / RUNS / WINS,
+    starting weapon (icon), passive (`HERO_GROWTH` label), skins (CLASSIC).
+    Victoria, Josh, Kevin, Carlos, Nayah show greyed as COMING SOON.
+  * STAGE SELECT: Main Street (best time + wins per tier) and the other four
+    stages as COMING SOON; TIER 1 NORMAL / 2 HARD / 3 SUPER chips (`S.TIERS3D`
+    in tuning.js: snack HP + damage, boss HP, crowd, gold). Win a tier (beat
+    KING FRANK) to open the next.
+  * GO: fade to black, a loading card (stage, tier, a tip), music, then Danny
+    TELEPORTS IN (light pillar, ring, a scale pop, `run.popT`).
+  * Records: `PC3.Rec` in localStorage `pc3d.rec` (runs, wins/best per tier,
+    tierOpen, hero, tier); migrates the old `pc3d.best` / `pc3d.won`.
+    Results show the tier and "TIER n UNLOCKED!", and a MAIN MENU button.
+    PLAY AGAIN (sessionStorage `pc3d.quick`) skips to a READY? / GO! card
+    (one tap, so audio can unlock).
+  * Test scripts: start with `PC3.front.go()` (or click PLAY, NEXT, GO!).
+
 - **2026-12-01 - v0.91.0: DAYLIGHT.** Mark: "our color palettes are too
   dark and dull, and I want it to be daylight."
   * `city3d.js`: `PC3.DAY` (default on; `?night=1` brings the old night).

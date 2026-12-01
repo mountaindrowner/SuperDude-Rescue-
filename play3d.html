@@ -111,6 +111,63 @@
   .h-knob { position: absolute; left: 30px; top: 30px; width: 40px; height: 40px; border-radius: 50%; background: rgba(247,244,239,0.45); }
   #boot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: bold;
     font-size: 16px; color: #cfd4e8; z-index: 1; }
+  /* v0.92.0 FRONT END: menus over the blurred, live city */
+  .f-root { display: none; position: absolute; inset: 0; z-index: 20; flex-direction: column; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, rgba(20,40,80,0.25), rgba(15,12,28,0.55)); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+    padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px); box-sizing: border-box; overflow-y: auto; }
+  .f-page { display: flex; flex-direction: column; align-items: center; width: min(100%, 560px); gap: 12px; }
+  .f-title { font-size: 28px; font-weight: 900; letter-spacing: 2px; color: #f2c33c; text-shadow: 3px 3px 0 #000; text-align: center; }
+  .f-logo { text-align: center; margin-bottom: 18px; animation: fbob 2.4s ease-in-out infinite alternate; }
+  .f-small { font-size: 15px; letter-spacing: 4px; color: #e8fbff; text-shadow: 2px 2px 0 #000; font-weight: bold; }
+  .f-big { font-size: clamp(34px, 9vw, 56px); font-weight: 900; letter-spacing: 2px; color: #f2c33c; text-shadow: 4px 4px 0 #000, 0 0 18px rgba(242,195,60,0.5); line-height: 1.05; }
+  .f-big span { color: #35d0ff; }
+  @keyframes fbob { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
+  .f-btns { display: flex; flex-direction: column; gap: 10px; width: min(80vw, 300px); }
+  .f-btns.wide { flex-direction: row; width: min(92vw, 420px); }
+  .f-btns.wide .f-btn { flex: 1; }
+  .f-btn { font-family: inherit; font-weight: 900; font-size: 18px; letter-spacing: 1px; padding: 12px; background: rgba(44,40,64,0.92); color: #f7f4ef;
+    border: 3px solid #000; box-shadow: inset 0 0 0 2px #5a5678; cursor: pointer; }
+  .f-btn:hover { box-shadow: inset 0 0 0 2px #f2c33c; }
+  .f-btn.main { background: #f2c33c; color: #191627; box-shadow: inset 0 0 0 2px #fff1a8, 0 0 16px rgba(242,195,60,0.6); font-size: 22px; }
+  .f-btn.off { opacity: 0.5; }
+  .f-foot { font-size: 12px; color: #e8fbff; text-shadow: 1px 1px 0 #000; margin-top: 10px; }
+  .f-hero { display: flex; gap: 14px; background: rgba(25,22,39,0.88); border: 3px solid #000; box-shadow: inset 0 0 0 2px #5a5678; padding: 12px; width: 100%; box-sizing: border-box; }
+  .f-portrait { width: 120px; height: 120px; image-rendering: pixelated; flex: none; background: #2c2840; border: 2px solid #000; object-fit: contain; }
+  .f-portrait.locked, .f-tile.locked img { filter: grayscale(1) brightness(0.55); }
+  .f-info { flex: 1; font-size: 13px; display: flex; flex-direction: column; gap: 5px; }
+  .f-name { font-size: 24px; font-weight: 900; color: #f2c33c; }
+  .f-role { color: #35d0ff; font-weight: bold; letter-spacing: 1px; }
+  .f-line { color: #cfd4e8; }
+  .f-stats b { color: #35d0ff; }
+  .f-kit { display: flex; gap: 8px; align-items: center; background: #2c2840; padding: 4px 6px; }
+  .f-kit img { width: 32px; height: 32px; image-rendering: pixelated; }
+  .f-pass { width: 32px; height: 32px; line-height: 32px; text-align: center; font-weight: 900; font-size: 22px; color: #a8e04a; }
+  .f-skins { font-size: 12px; color: #cfd4e8; }
+  .f-skin { display: inline-block; padding: 2px 6px; border: 2px solid #f2c33c; color: #f2c33c; margin-left: 4px; }
+  .f-soon { font-size: 11px; color: #ff9ecb; letter-spacing: 1px; vertical-align: middle; }
+  .f-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .f-tile { width: 58px; height: 58px; padding: 0; background: #2c2840; border: 3px solid #000; cursor: pointer; }
+  .f-tile img { width: 100%; height: 100%; image-rendering: pixelated; object-fit: contain; }
+  .f-tile.on { border-color: #f2c33c; box-shadow: 0 0 10px #f2c33c; }
+  .f-stages { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .f-stage { background: rgba(25,22,39,0.88); border: 3px solid; padding: 10px; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+  .f-stage.locked { opacity: 0.6; padding: 6px 10px; }
+  .f-sname { font-size: 20px; font-weight: 900; letter-spacing: 1px; }
+  .f-tiers { display: flex; gap: 6px; }
+  .f-tier { flex: 1; font-family: inherit; font-size: 12px; padding: 6px 2px; background: #2c2840; color: var(--tc); border: 3px solid #000; cursor: pointer; }
+  .f-tier.on { border-color: var(--tc); box-shadow: 0 0 10px var(--tc); }
+  .f-tier.locked { opacity: 0.45; color: #8b879f; }
+  .f-tdesc { color: #cfd4e8; font-style: italic; }
+  .f-set { display: flex; flex-direction: column; gap: 10px; width: min(86vw, 340px); }
+  .f-srow { display: flex; align-items: center; gap: 10px; font-weight: bold; background: rgba(25,22,39,0.88); padding: 8px; border: 3px solid #000; }
+  .f-srow span { width: 80px; }
+  .f-srow input { flex: 1; }
+  .f-how { background: rgba(25,22,39,0.9); border: 3px solid #000; padding: 12px; font-size: 13px; display: flex; flex-direction: column; gap: 7px; max-width: 520px; }
+  .f-how b { color: #f2c33c; }
+  .f-fade { position: absolute; inset: 0; background: #0d0b18; opacity: 0; transition: opacity 0.45s; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .f-fade.in { opacity: 1; }
+  .f-fade.out { opacity: 0; transition: opacity 0.6s; }
+  .f-tip { margin-top: 18px; font-size: 13px; color: #cfd4e8; }
 </style>
 </head>
 <body oncontextmenu="return false">
@@ -119,7 +176,7 @@
 <canvas id="c3d"></canvas>
 <div id="hud"></div>
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
-<script>window.PC_BUILD = '0.91.0';</script>
+<script>window.PC_BUILD = '0.92.0';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {
@@ -163,6 +220,7 @@
     'src3d/gfx3d.js',
     'src3d/hud3d.js',
     'src3d/run3d.js',
+    'src3d/front3d.js',
     'src3d/main3d.js',
   ];
   for (var i = 0; i < files.length; i++) {
