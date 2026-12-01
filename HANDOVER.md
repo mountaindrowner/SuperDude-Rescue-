@@ -12,6 +12,20 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.98.1: PACING (Mark played: "enemy spawn too fast right off the beginning... too overpowered... gain abilities too fast... my movement is too fast").**
+  All knobs in `S.ARCADE3D` / `S.STAGE3D` (tuning.js):
+  * GENTLE START: each stage's crowd starts at 30% of the schedule and
+    ramps to full over 150 s (`START_CROWD`, `CROWD_RAMP_SEC`; min crowd,
+    max crowd and spawn interval all scale). The 3D clock runs the 15:00
+    schedule ~2.1x fast, which is why the old start felt instant.
+  * SLOWER POWER: `XP_MULT` 2.2 -> 1.0. Bot (kiting, 4x sim): LV 6-7 at
+    1:00 and 13-15 at 2:00 (was LV 10 and 19).
+  * SLOWER DANNY: `MOVE_MULT` 0.85 (190 -> ~162 px/s; sprint and slide scale too).
+  * Swarm events 7 -> 5 snacks a second; Pretzel Crusher slam 20 -> 14
+    damage, circle 150 -> 130 px. The kiting bot dies ~2:50-3:20 because it
+    does not step out of red circles; a person should last longer - needs
+    Mark's playtest.
+
 - **2026-12-01 - v0.98.0: THE STAGE SCRIPT (Megabonk wiki): minibosses, swarm events, exponential final swarm, multi-stage tiers.**
   Mark: "Keep on processing the next phase" (he will send more hero model
   files later; the 3D Danny's movement is "not great" for now).

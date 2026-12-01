@@ -274,7 +274,12 @@ PC.SNACK = PC.SNACK || {};
   // Snack Attack (2D) keeps its 15:00.
   // SPIKE_MULT: the level 20 / 40 XP walls (XP_SPIKES) are sized for long
   // runs; at full size the 3D run froze at LV 40 for its last 2.5 minutes.
-  T.ARCADE3D = { RUN_SEC: 420, CLOCK: 900 / 420, XP_MULT: 2.2, SPIKE_MULT: 0.4 };
+  T.ARCADE3D = { RUN_SEC: 420, CLOCK: 900 / 420, XP_MULT: 1.0, SPIKE_MULT: 0.4,   // v0.98.1: XP 2.2 -> 1.0 (Mark: "gaining abilities too fast")
+    // v0.98.1 (Mark: "enemy spawn too fast right off the beginning"): each
+    // stage's crowd starts at START_CROWD of the schedule and ramps to full
+    // over CROWD_RAMP_SEC (vs Megabonk: the crowd grows 5 -> 205 over a stage)
+    START_CROWD: 0.3, CROWD_RAMP_SEC: 150,
+    MOVE_MULT: 0.85 };                // v0.98.1: Danny runs 15% slower in 3D (Mark: "my movement is too fast")
   // MAIN STREET 3D STAGE SCRIPT (v0.98.0, the Megabonk wiki Mark shared,
   // docs/BUILD_PLAN_3D.md 2c). A tier = how many stages you play (Tier 1 =
   // 1, Tier 2 = 2, Tier 3 = 3); each stage is shorter and tougher, on a new
@@ -288,10 +293,11 @@ PC.SNACK = PC.SNACK || {};
       [{ at: 0.19, type: 'mini' }, { at: 0.31, type: 'swarm', tier: 1 }, { at: 0.50, type: 'swarm', tier: 3 }, { at: 0.63, type: 'mini' }],
     ],
     SWARM_SEC: 21,                     // a swarm event's length    vs 30 s
-    SWARM_RATE: 7,                     // swarm spawns per second (normal spawns stop)
+    SWARM_RATE: 5,                     // swarm spawns per second (normal spawns stop; v0.98.1: 7 -> 5)
     MINI_SLOW: 0.4,                    // normal crowd while a miniboss is up   vs 25%
     MINIBOSSES: ['frank', 'crusher'],  // two per stage, no repeats until both are used
     CRUSHER_HP: 0.65,                  // x Big Frank's HP formula
+    CRUSHER_R: 130, CRUSHER_SLAM: 14,  // its slam circle (px) + damage (v0.98.1: 150 / 20 -> 130 / 14; Frank's stomp is 15)
     PORTAL_AT: 0.57,                   // the boss portal opens at this part of the stage
     STAGE_HP: 0.5,                     // +50% snack + boss HP per later stage   vs run timer +10%/min
     STAGE_CROWD: 0.4,                  // +40% crowd per later stage            vs 0.4 x stage index

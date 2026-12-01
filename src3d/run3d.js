@@ -1310,7 +1310,8 @@ window.PC3 = window.PC3 || {};
       if (this._otGold >= S.OVERTIME.GOLD_EVERY) { this._otGold = 0; this.addGold(S.OVERTIME.GOLD); this.hud.toast('+' + S.OVERTIME.GOLD + ' OVERTIME GOLD', '#f2c33c'); }
     }
     var te = this.te(), row = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(te / 60))];
-    var k = (1 + (this.stats.curse || 0)) * (this.overtime && !ST ? 1.5 : 1) * TIER().spawn * (1 + (ST ? ST.STAGE_CROWD : 0) * this.stageI), minOn = row.min * k, live = this.enemies.length;   // v0.90.0: the FINAL SWARM is thicker
+    var ramp = this.overtime ? 1 : Math.min(1, (A3.START_CROWD || 1) + (1 - (A3.START_CROWD || 1)) * this.t / (A3.CROWD_RAMP_SEC || 1));   // v0.98.1 a gentle start
+    var k = (1 + (this.stats.curse || 0)) * (this.overtime && !ST ? 1.5 : 1) * TIER().spawn * (1 + (ST ? ST.STAGE_CROWD : 0) * this.stageI) * ramp, minOn = row.min * k, live = this.enemies.length;   // v0.90.0: the FINAL SWARM is thicker
     if (((this.boss && !this.boss.dead) || (this.miniE && !this.miniE.dead)) && !this.overtime) minOn *= ST ? ST.MINI_SLOW : S.BOSS_BREATHER;
     var cap = this.overtime ? 360 : 300;
     if (ST && this.overtime) {
@@ -1381,13 +1382,13 @@ window.PC3 = window.PC3 || {};
   };
   PC3.Run.prototype.crusherStep = function (e, dt) {
     e.slamT -= dt;
-    var R2 = 150 * (this.stats.areaMult > 1.5 ? 1 : 1);
+    var R2 = ST.CRUSHER_R || 130;
     if (e.slamT <= 0.9 && !e.warn) { e.warn = this.gfx.decal('warn'); e.slamX = e.x; e.slamY = e.y; if (PC.audio && PC.audio.telegraph) PC.audio.telegraph(); }
     if (e.warn) this.gfx.placeDecal(e.warn, e.slamX, e.slamY, R2, 0.55 + Math.sin(this.t * 20) * 0.25);
     if (e.slamT <= 0) {
       e.slamT = 3.2 + Math.random();
       var dx = this.px - e.slamX, dy = this.py - e.slamY;
-      if (dx * dx + dy * dy < R2 * R2 && this.alt - this.floorY < DODGE_ALT) this.hurt(20 * TIER().dmg);
+      if (dx * dx + dy * dy < R2 * R2 && this.alt - this.floorY < DODGE_ALT) this.hurt((ST.CRUSHER_SLAM || 14) * TIER().dmg);
       if (e.warn) { this.gfx.freeDecal(e.warn); e.warn = null; }
       this.shake = Math.max(this.shake, 0.3);
       this.gfx.glow.burst(e.slamX / U, 0.2, -e.slamY / U, 1, R2 * 2 / U, 0.45, PC3.GLOW.ring, PC3.COL.red);
@@ -1813,7 +1814,7 @@ window.PC3 = window.PC3 || {};
       // jump, rooftops you can stand on, jump pads, knockback
       var F = PC3.camFwd, Rt = PC3.camRight;
       var wx = Rt.x * mv.x + F.x * mv.y, wz = Rt.z * mv.x + F.z * mv.y;
-      var spd = PC.PLAYER.SPEED * st.spdMult;
+      var spd = PC.PLAYER.SPEED * (A3.MOVE_MULT || 1) * st.spdMult;
       this.moveAmt = Math.sqrt(mv.x * mv.x + mv.y * mv.y);
       var sprinting = this.moveAmt > 0.3 && this.stam > 0.05 && this.slideT <= 0 &&
         (I.keys.ShiftLeft || I.keys.ShiftRight || (I.joy && this.moveAmt > 0.97));
@@ -1831,7 +1832,7 @@ window.PC3 = window.PC3 || {};
       I.slide = false;
       if (this.slideT > 0) {
         this.slideT -= dt;
-        var ss = PC.PLAYER.SPEED * st.spdMult * 2.4;
+        var ss = PC.PLAYER.SPEED * (A3.MOVE_MULT || 1) * st.spdMult * 2.4;
         vx = Math.cos(this.slideAng) * ss; vy2 = Math.sin(this.slideAng) * ss;
         this.gfx.glow.burst(this.px / U, this.floorY + 0.1, -this.py / U, 0.5, 0.15, 0.35, PC3.GLOW.dot, [0.6, 0.55, 0.7]);
       }
