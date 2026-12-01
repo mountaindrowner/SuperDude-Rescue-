@@ -41,8 +41,11 @@ window.PC3 = window.PC3 || {};
     cv.width = 64; cv.height = 256;
     var g = cv.getContext('2d');
     g.imageSmoothingEnabled = false;
-    var WALL = ['#3e3a5e', '#5a4652', '#36496a', '#4c4262'];
-    var TRIM = ['#2a2742', '#3c2f38', '#25324a', '#332b45'];
+    var day = PC3.DAY;
+    // v0.91.0 daylight: brick red, cream, teal, mustard (night: the old purples)
+    var WALL = day ? ['#c8574a', '#f0dcb4', '#4fa3a5', '#e0a93e'] : ['#3e3a5e', '#5a4652', '#36496a', '#4c4262'];
+    var TRIM = day ? ['#8e3a33', '#b89c78', '#33706f', '#a67426'] : ['#2a2742', '#3c2f38', '#25324a', '#332b45'];
+    var FRAME = day ? '#f7f4ef' : '#191627', GLASS = day ? '#7fc8f0' : '#c9a032', SHINE = day ? '#e8fbff' : '#e8c463', DIM = day ? '#5aa6d6' : '#2c2840';
     for (var a = 0; a < 4; a++) {
       for (var gnd = 0; gnd < 2; gnd++) {
         var y0 = (a * 2 + gnd) * 32;
@@ -59,34 +62,80 @@ window.PC3 = window.PC3 || {};
           for (var w = 0; w < 4; w++) {
             var lit = PC.hash01(a, w, 41) > 0.4;
             var wx = 4 + w * 16;
-            g.fillStyle = '#191627'; g.fillRect(wx - 1, y0 + 8, 10, 14);
-            g.fillStyle = lit ? '#c9a032' : '#2c2840'; g.fillRect(wx, y0 + 9, 8, 12);
-            if (lit) { g.fillStyle = '#e8c463'; g.fillRect(wx + 1, y0 + 10, 2, 3); }
+            g.fillStyle = FRAME; g.fillRect(wx - 1, y0 + 8, 10, 14);
+            g.fillStyle = lit ? GLASS : DIM; g.fillRect(wx, y0 + 9, 8, 12);
+            if (lit || day) { g.fillStyle = SHINE; g.fillRect(wx + 1, y0 + 10, 2, 3); }
             g.fillStyle = TRIM[a]; g.fillRect(wx - 1, y0 + 22, 10, 2);   // sill
           }
         } else {
           // the ground floor: a lit shop window + a door
-          g.fillStyle = '#191627'; g.fillRect(4, y0 + 8, 38, 22);
-          g.fillStyle = '#c9a032'; g.fillRect(5, y0 + 9, 36, 20);
-          g.fillStyle = '#e8c463'; g.fillRect(6, y0 + 10, 10, 3);
-          g.fillStyle = 'rgba(25,22,39,0.5)'; g.fillRect(5, y0 + 21, 36, 8);
+          g.fillStyle = FRAME; g.fillRect(4, y0 + 8, 38, 22);
+          g.fillStyle = GLASS; g.fillRect(5, y0 + 9, 36, 20);
+          g.fillStyle = SHINE; g.fillRect(6, y0 + 10, 10, 3);
+          g.fillStyle = day ? 'rgba(40,90,130,0.35)' : 'rgba(25,22,39,0.5)'; g.fillRect(5, y0 + 21, 36, 8);
           if (a === 0) {                                                  // striped awning
-            for (var s = 0; s < 44; s += 8) { g.fillStyle = (s / 8) % 2 ? '#8f2626' : '#cfd4e8'; g.fillRect(s, y0 + 3, 8, 5); }
+            for (var s = 0; s < 44; s += 8) { g.fillStyle = (s / 8) % 2 ? (day ? '#e04848' : '#8f2626') : (day ? '#ffffff' : '#cfd4e8'); g.fillRect(s, y0 + 3, 8, 5); }
           } else if (a === 3) {                                           // diner checker band
-            for (var c2 = 0; c2 < 44; c2 += 4) { g.fillStyle = (c2 / 4) % 2 ? '#8f2626' : '#f2e6d8'; g.fillRect(c2, y0 + 3, 4, 4); }
+            for (var c2 = 0; c2 < 44; c2 += 4) { g.fillStyle = (c2 / 4) % 2 ? (day ? '#e04848' : '#8f2626') : '#f2e6d8'; g.fillRect(c2, y0 + 3, 4, 4); }
           }
           // a DANNY-SIZED door (v0.82.2): 28 of the 32 px = ~1.5 units, a
           // touch taller than Danny (1.45), with a lit transom over it
           g.fillStyle = TRIM[a]; g.fillRect(46, y0 + 2, 16, 30);
-          g.fillStyle = '#191627'; g.fillRect(48, y0 + 4, 12, 28);
-          g.fillStyle = '#c9a032'; g.fillRect(49, y0 + 5, 10, 3);
-          g.fillStyle = '#2c2840'; g.fillRect(49, y0 + 10, 10, 21);
+          g.fillStyle = FRAME; g.fillRect(48, y0 + 4, 12, 28);
+          g.fillStyle = GLASS; g.fillRect(49, y0 + 5, 10, 3);
+          g.fillStyle = day ? '#6e4a2e' : '#2c2840'; g.fillRect(49, y0 + 10, 10, 21);
           g.fillStyle = '#8b879f'; g.fillRect(57, y0 + 20, 2, 2);
         }
       }
     }
     return cv;
   }
+
+  // ---- DAYLIGHT (v0.91.0, Mark: "too dark and dull, I want it daylight") ----
+  // The 2D street painter is shared with the 2D game and painted for night,
+  // so the 3D city GRADES its pixels: purple greys turn into sunny concrete
+  // and asphalt, everything is lifted, real colours get punchier. A small
+  // cache keeps it fast (the painter uses a few dozen colours). ?night=1
+  // keeps the old look.
+  PC3.DAY = !/[?&]night=1/.test(location.search);
+  var gradeCache = {};
+  function grade(r, g, b) {
+    var k = (r << 16) | (g << 8) | b, c = gradeCache[k];
+    if (c) return c;
+    var R = r / 255, G = g / 255, B = b / 255, mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+    var L = (mx + mn) / 2, d = mx - mn, S = d ? d / (1 - Math.abs(2 * L - 1)) : 0, H = 0;
+    if (d) H = mx === R ? ((G - B) / d + 6) % 6 : mx === G ? (B - R) / d + 2 : (R - G) / d + 4;
+    H *= 60;
+    if (H > 225 && H < 300 && S < 0.45) { H = 215 + (H - 225) * 0.15; S *= 0.45; }   // night purple-grey -> cool daylight grey
+    else S = Math.min(1, S * 1.25);                                                  // real colours: punchier
+    L = Math.min(0.97, 0.2 + L * 1.05);
+    var C2 = (1 - Math.abs(2 * L - 1)) * S, X = C2 * (1 - Math.abs((H / 60) % 2 - 1)), m = L - C2 / 2, o;
+    o = H < 60 ? [C2, X, 0] : H < 120 ? [X, C2, 0] : H < 180 ? [0, C2, X] : H < 240 ? [0, X, C2] : H < 300 ? [X, 0, C2] : [C2, 0, X];
+    c = [((o[0] + m) * 255) | 0, ((o[1] + m) * 255) | 0, ((o[2] + m) * 255) | 0];
+    gradeCache[k] = c;
+    return c;
+  }
+  // models: only their night purple-greys (benches, bins, stone, metal) move to daylight
+  PC3.dayModelRGB = function (r, g, b) {
+    if (!PC3.DAY) return null;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, L = (mx + mn) / 2;
+    if (!d) return null;
+    var S = d / (1 - Math.abs(2 * L - 1)), H = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    H *= 60;
+    if (!(H > 225 && H < 300 && S < 0.45)) return null;
+    var c = grade((r * 255) | 0, (g * 255) | 0, (b * 255) | 0);
+    return [c[0] / 255, c[1] / 255, c[2] / 255];
+  };
+  PC3.dayGrade = function (g, w, h) {
+    if (!PC3.DAY) return;
+    var id = g.getImageData(0, 0, w, h), px = id.data;
+    for (var i = 0; i < px.length; i += 4) {
+      if (!px[i + 3]) continue;
+      var c = grade(px[i], px[i + 1], px[i + 2]);
+      px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2];
+    }
+    g.putImageData(id, 0, 0);
+  };
 
   function unlitMat(name, scene) {
     var m = new BABYLON.StandardMaterial(name, scene);
@@ -217,6 +266,7 @@ window.PC3 = window.PC3 || {};
     g.clearRect(0, 0, C, C);
     PC.paintRecord = [];
     try { PC.paintChunkD1(null, g, cx, cy); } finally { s.props = PC.paintRecord; PC.paintRecord = null; }
+    PC3.dayGrade(g, C, C);
     s.tex.update(true);
     s.ground.position.set(cx * CU, 0, -cy * CU);
     s.ground.setEnabled(true);
@@ -242,9 +292,9 @@ window.PC3 = window.PC3 || {};
       var w0 = wp.length / 3;
       // walls: south (lit), east, west, north (darkest) - sun from the SE
       quadWalls(wp, wu, wi, wc, x0, zS, x1, zS, fl, a, 1.0);     // south
-      quadWalls(wp, wu, wi, wc, x1, zS, x1, zN, fl, a, 0.78);    // east
-      quadWalls(wp, wu, wi, wc, x0, zN, x0, zS, fl, a, 0.66);    // west
-      quadWalls(wp, wu, wi, wc, x1, zN, x0, zN, fl, a, 0.52);    // north
+      quadWalls(wp, wu, wi, wc, x1, zS, x1, zN, fl, a, PC3.DAY ? 0.88 : 0.78);    // east
+      quadWalls(wp, wu, wi, wc, x0, zN, x0, zS, fl, a, PC3.DAY ? 0.8 : 0.66);    // west
+      quadWalls(wp, wu, wi, wc, x1, zN, x0, zN, fl, a, PC3.DAY ? 0.72 : 0.52);    // north
       s.blds.push({ b: b, r0: bi, w0: w0, w1: wp.length / 3, x0: x0, x1: x1, z0: zS, z1: zN, h: h, a: b._fade || 1 });
     }
     if (rp.length) {

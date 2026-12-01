@@ -10,7 +10,10 @@ window.PC3 = window.PC3 || {};
 (function () {
   var MB = BABYLON.MeshBuilder, V3 = BABYLON.Vector3;
   var scene = null;
-  function hexRGB(h) { var c = BABYLON.Color3.FromHexString(h); return [c.r, c.g, c.b]; }
+  function hexRGB(h) {
+    var c = BABYLON.Color3.FromHexString(h), d = PC3.dayModelRGB && PC3.dayModelRGB(c.r, c.g, c.b);   // v0.91.0 daylight
+    return d || [c.r, c.g, c.b];
+  }
 
   // ---- a flat triangle soup: every face gets its own vertices + colour ----
   function Soup() { this.P = []; this.C = []; }
@@ -102,7 +105,7 @@ window.PC3 = window.PC3 || {};
   function mats(sc) {
     var lit = new BABYLON.StandardMaterial('lowpoly', sc);
     lit.specularColor = new BABYLON.Color3(0, 0, 0);
-    lit.emissiveColor = new BABYLON.Color3(0.15, 0.15, 0.18);      // night lift (v0.83.2: less magenta)
+    lit.emissiveColor = /[?&]night=1/.test(location.search) ? new BABYLON.Color3(0.15, 0.15, 0.18) : new BABYLON.Color3(0.12, 0.12, 0.12);   // v0.91.0 daylight
     var glow = new BABYLON.StandardMaterial('glow', sc);
     glow.disableLighting = true; glow.emissiveColor = new BABYLON.Color3(1, 1, 1);
     var gem = new BABYLON.StandardMaterial('gemMat', sc);

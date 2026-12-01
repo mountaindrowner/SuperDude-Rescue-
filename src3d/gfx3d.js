@@ -22,12 +22,14 @@ window.PC3 = window.PC3 || {};
     // night street light: a cool sky fill + a warm low streetlamp key
     var hemi = new BABYLON.HemisphericLight('sky', new BABYLON.Vector3(0.2, 1, -0.3), scene);
     // v0.83.2: cooler, less magenta (review: whites were reading lilac)
-    hemi.diffuse = BABYLON.Color3.FromHexString('#c3c9e6');
-    hemi.groundColor = BABYLON.Color3.FromHexString('#38344f');
-    hemi.intensity = 0.8;
+    var day = PC3.DAY !== false && !/[?&]night=1/.test(location.search);
+    // v0.91.0 DAYLIGHT: a bright sky fill + a warm high sun (night: the old rig)
+    hemi.diffuse = BABYLON.Color3.FromHexString(day ? '#ffffff' : '#c3c9e6');
+    hemi.groundColor = BABYLON.Color3.FromHexString(day ? '#9aa3b8' : '#38344f');
+    hemi.intensity = day ? 1.0 : 0.8;
     var key = new BABYLON.DirectionalLight('key', new BABYLON.Vector3(-0.55, -1, 0.65), scene);
-    key.diffuse = BABYLON.Color3.FromHexString('#ffd9a0');
-    key.intensity = 0.75;
+    key.diffuse = BABYLON.Color3.FromHexString(day ? '#fff1d6' : '#ffd9a0');
+    key.intensity = day ? 0.85 : 0.75;
     this.models = new PC3.Models(scene);
     this.glow = new PC3.Glow(scene);
 
@@ -41,7 +43,7 @@ window.PC3 = window.PC3 || {};
     disc.bakeCurrentTransformIntoVertices();
     var sm = PC3.unlitMat('shadowMat', scene);
     sm.emissiveColor = new BABYLON.Color3(0.04, 0.03, 0.08);
-    sm.alpha = 0.42;
+    sm.alpha = day ? 0.32 : 0.42;
     sm.disableDepthWrite = true;
     disc.material = sm;
     disc.isPickable = false;

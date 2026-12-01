@@ -59,6 +59,8 @@
   instances; props via the 2D painter's `PC.paintRecord`). The city is
   painted pixel textures on block shapes; buildings fade when they hide Danny.
   (Pixel-skinned snack bodies exist as a start-card option, default OFF.)
+  DAYTIME since v0.91.0 (Mark): the 3D city grades the night painter's
+  colours to daylight (`PC3.dayGrade`); `?night=1` shows the old look.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage
   clock) and weapons EVOLVE from chests like Snack Attack (v0.84.2).
 - Test with WebGL ON (`--use-angle=swiftshader`); `?dev=1` gives

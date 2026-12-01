@@ -99,7 +99,7 @@ window.PC3 = window.PC3 || {};
   };
 
   // ---- boot ----------------------------------------------------------
-  PC3.SKY = '#1d1830';
+  PC3.SKY = /[?&]night=1/.test(location.search) ? '#1d1830' : '#9fdcff';   // v0.91.0: a DAYTIME sky (Mark)
   PC3.boot = function (canvas) {
     var engine = new BABYLON.Engine(canvas, false,
       { preserveDrawingBuffer: false, stencil: false, antialias: false, powerPreference: 'high-performance',
@@ -130,7 +130,7 @@ window.PC3 = window.PC3 || {};
     scene.clearColor = new BABYLON.Color4(sky.r, sky.g, sky.b, 1);
     scene.fogMode = BABYLON.Scene.FOGMODE_LINEAR;
     scene.fogColor = sky;
-    scene.fogStart = 16; scene.fogEnd = 36;
+    scene.fogStart = 24; scene.fogEnd = 56;
     scene.skipPointerMovePicking = true;
     scene.autoClearDepthAndStencil = true;
     scene.blockMaterialDirtyMechanism = false;
@@ -203,7 +203,7 @@ window.PC3 = window.PC3 || {};
     if (!C.cine) { C.max = C.user.dist; C.base = C.user.pitch; }
     // a farther camera sees farther: push the fog back with it
     var sc = PC3.scene;
-    if (sc) { var far = Math.max(0, C.dist - 8.6) * 1.6; sc.fogStart = 16 + far; sc.fogEnd = 36 + far; cam.maxZ = 60 + far; }
+    if (sc) { var far = Math.max(0, C.dist - 8.6) * 1.6; sc.fogStart = 24 + far; sc.fogEnd = 56 + far; cam.maxZ = 64 + far; }
     // auto-follow: swing behind the run, never fighting a manual turn
     if (C.user.auto && move && (move.x || move.y) && PC3.now - I.lastCam > 1.4) {
       var follow = I.touch ? 1.6 : 0.7;

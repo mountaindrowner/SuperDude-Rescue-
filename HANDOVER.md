@@ -12,6 +12,20 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.91.0: DAYLIGHT.** Mark: "our color palettes are too
+  dark and dull, and I want it to be daylight."
+  * `city3d.js`: `PC3.DAY` (default on; `?night=1` brings the old night).
+    The shared 2D street painter still paints night colours, so the 3D city
+    GRADES each baked chunk texture (`PC3.dayGrade`, a cached per-colour
+    remap): night purple-greys become cool daylight greys, everything is
+    lifted, real colours get 25% more saturation.
+  * Wall atlas: daytime brick red / cream / teal / mustard with white
+    frames and sky-blue glass (no more lit yellow windows); softer face
+    shading. Models: only their purple-greys are remapped
+    (`PC3.dayModelRGB` in `hexRGB`), snack colours untouched.
+  * Sky `#9fdcff`, fog pushed back (24 to 56), white sky fill + a warm sun,
+    lighter blob shadows. The 2D game is unchanged.
+
 - **2026-12-01 - v0.90.0: the BOSS PORTAL, KING FRANK and the FINAL SWARM.**
   Mark: "Okay next" (the run needed a real ending).
   * Knobs: `S.PORTAL3D` in tuning.js. Spots + arena in `district3d.js`
