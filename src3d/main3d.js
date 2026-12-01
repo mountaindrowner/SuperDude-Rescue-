@@ -34,15 +34,6 @@ window.PC3 = window.PC3 || {};
     var sm = /[?&]snacks=(pixel|model)/.exec(location.search), ssv = null;
     try { ssv = localStorage.getItem('pc3d.snacks'); } catch (e) {}
     PC3.snackSkin = sm ? sm[1] : (ssv === 'model' ? 'model' : 'pixel');
-    var dm = /[?&]danny=(sprite|3d)/.exec(location.search), dsv = null;
-    try { dsv = localStorage.getItem('pc3d.dannylook'); } catch (e) {}
-    PC3.dannyLook = dm ? dm[1] : (dsv === '3d' ? '3d' : 'sprite');
-    function dannyLabel() { return 'DANNY: ' + (PC3.dannyLook === 'sprite' ? 'PIXEL SPRITE' : '3D PIXEL SKIN'); }
-    function cycleDanny() {
-      PC3.dannyLook = PC3.dannyLook === 'sprite' ? '3d' : 'sprite';
-      try { localStorage.setItem('pc3d.dannylook', PC3.dannyLook); } catch (e) {}
-      var b = document.getElementById('dannyBtn'); if (b) b.textContent = dannyLabel();
-    }
     function snackLabel() { return 'SNACKS: ' + (PC3.snackSkin === 'model' ? 'LOW-POLY MODELS' : 'PIXEL SKINS'); }
     function cycleSnacks() {
       PC3.snackSkin = PC3.snackSkin === 'model' ? 'pixel' : 'model';
@@ -57,7 +48,6 @@ window.PC3 = window.PC3 || {};
       (best ? '<div class="note">BEST TIME ' + PC3.clock(best) + '</div>' : '') +
       '<div class="note">PREVIEW BUILD</div></div>', [
       { label: 'START', main: true, fn: go },
-      { label: dannyLabel(), id: 'dannyBtn', fn: cycleDanny },
       { label: snackLabel(), id: 'snackBtn', fn: cycleSnacks },
       { label: 'BACK TO TITLE', fn: function () { location.href = 'index.html'; } },
     ]);

@@ -1010,25 +1010,6 @@ window.PC3 = window.PC3 || {};
     }
     // Danny: his 8-direction pixel sprite (v0.84.1: Mark wants HIM in pixel art)
     var blink = this.iframes > 0 && Math.floor(t * 20) % 2 === 0;
-    // 3D-2D DANNY (v0.84.4): his pixel views on a lofted polygon body, one
-    // body per walk frame so the legs really step (assets/art3d/skin3d.js)
-    var MS = this.gfx.models.skin;
-    if (PC3.dannyLook !== 'sprite' && MS.danny) {
-      this.hero.sp.isVisible = false;
-      var want = PC3.yawOf(this.face);
-      if (this.drawYaw === undefined) this.drawYaw = want;
-      var dyw = want - this.drawYaw; while (dyw > Math.PI) dyw -= 2 * Math.PI; while (dyw < -Math.PI) dyw += 2 * Math.PI;
-      this.drawYaw += dyw * Math.min(1, dt * 16);
-      var mvA = this.moveAmt > 0.05 ? this.moveAmt : 0;
-      this.heroPh = (this.heroPh || 0) + dt * 10 * Math.min(1.3, 0.5 + mvA) * (mvA ? 1 : 0);
-      var dk = mvA ? 'danny_w' + (Math.floor(this.heroPh) % 6) : 'danny', DS = MS[dk] || MS.danny;
-      var tint = this.hurtFlash > 0 ? HURT : blink ? FLASH : null;
-      DS.add(this.px / U, this.alt, -this.py / U, this.drawYaw, 0, Math.sin(this.heroPh * 0.5) * 0.03 * mvA, HERO_H, tint);
-      G.addShadow(this.px, this.py, 0.42 * Math.max(0.5, 1 - this.alt * 0.25));
-      G.endShadows();
-      PC3.Inst.endFrame();
-      return;
-    }
     this.hero.sp.isVisible = true;
     this.hero.sp.color.set(1, this.hurtFlash > 0 ? 0.5 : 1, this.hurtFlash > 0 ? 0.5 : 1, blink ? 0.55 : 1);
     this.gfx.place(this.hero, this.px, this.py, this.alt, this.moveAmt > 0.05 ? this.face : null, this.moveAmt, dt, 10);

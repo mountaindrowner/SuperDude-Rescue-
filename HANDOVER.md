@@ -12,6 +12,11 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.84.5: 3D pixel-skin Danny REMOVED.** Mark: "Nope, it
+  doesn't look good." Danny is his 8-direction pixel sprite only (button,
+  `danny_w*` skins and `skin_danny*.png` removed; `skin3d.py` still supports
+  `@frames` for later). Pixel-skinned snacks + Big Frank stay.
+
 - **2026-12-01 - v0.84.4: 3D PIXEL SKIN DANNY (option).** Mark: "What about
   Danny? The new 3D-2D effect." `tools/art/skin3d.py` now also builds WALK
   FRAMES (`key=zip@6` -> `danny_w0..w5`, one lofted body per frame, from the
