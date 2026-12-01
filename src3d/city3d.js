@@ -30,6 +30,7 @@ window.PC3 = window.PC3 || {};
     var s = PC.chunkSolids(Math.floor(x / C), Math.floor(y / C));   // v0.89.0: the district's solids (was the default grid)
     for (var i = 0; i < s.length; i++) {
       var b = s[i];
+      if (b.kind === 'tree' || b.kind === 'rock' || b.kind === 'water' || b.kind === 'play') continue;   // shots fly over / past park things
       if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return PC3.bldgFloors(b) * FH + 0.15;
     }
     return 0;
@@ -352,13 +353,19 @@ window.PC3 = window.PC3 || {};
   // the set of chunks changes (they never move)
   PC3.City.prototype.buildProps = function () {
     var M = PC3.gfx.models, S = M.set, k, i;
-    var KEYS = ['lamp', 'lampBulb', 'hydrant', 'bin', 'bench', 'planter', 'tree', 'fountain', 'water', 'tower', 'ac', 'scaffold', 'ramp'];
+    var KEYS = ['lamp', 'lampBulb', 'hydrant', 'bin', 'bench', 'planter', 'tree', 'fountain', 'water', 'tower', 'ac', 'scaffold', 'ramp',
+      'pine', 'rock', 'bush', 'hedge', 'slide', 'swings'];
     KEYS.forEach(function (n) { S[n].begin(); });
     // the Construction Yard: scaffold platforms + their ramps (district3d)
     if (PC3.District) for (k in this.live) {
       var pc = k.split(','), cxi = +pc[0], cyi = +pc[1], sol = PC.chunkSolids(cxi, cyi);
       for (i = 0; i < sol.length; i++) {
         var sf = sol[i];
+        // ADVENTURE PARK solids drawn as models (v0.99.3)
+        if (sf.kind === 'tree') { S[sf.pine ? 'pine' : 'tree'].add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, PC.hash01(sf.x | 0, sf.y | 0, 93) * 6.3, 0, 0, sf.s * 1.25); continue; }
+        if (sf.kind === 'rock') { S.rock.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, PC.hash01(sf.x | 0, sf.y | 0, 94) * 6.3, 0, 0, [sf.w / U, 0.9, sf.h / U]); continue; }
+        if (sf.kind === 'hedge') { S.hedge.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, 0, 0, 0, [sf.w / U, 3.2, sf.h / U]); continue; }
+        if (sf.kind === 'play') { S[sf.what].add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, 0, 0, 0, 1.3); continue; }
         if (sf.kind !== 'scaffold') continue;
         var hh = PC3.bldgFloors(sf) * FH;
         S.scaffold.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, 0, 0, 0, [sf.w / U, hh, sf.h / U]);
@@ -422,10 +429,14 @@ window.PC3 = window.PC3 || {};
   PC3.City.prototype._bake = function (s, cx, cy) {
     var g = s.tex.getContext();
     g.clearRect(0, 0, C, C);
-    PC.paintRecord = [];
-    try { PC.paintChunkD1(null, g, cx, cy); } finally { s.props = PC.paintRecord; PC.paintRecord = null; }
-    PC3.dayGrade(g, C, C);
-    PC3.texturize(g, cx, cy);                    // v0.96.0 surface textures
+    if (PC3.District && PC3.District.stage === 'park') {
+      s.props = PC3.District.paintPark(g, cx, cy);   // v0.99.3 ADVENTURE PARK: painted in daylight already
+    } else {
+      PC.paintRecord = [];
+      try { PC.paintChunkD1(null, g, cx, cy); } finally { s.props = PC.paintRecord; PC.paintRecord = null; }
+      PC3.dayGrade(g, C, C);
+      PC3.texturize(g, cx, cy);                    // v0.96.0 surface textures
+    }
     s.tex.update(true);
     s.ground.position.set(cx * CU, 0, -cy * CU);
     this._shapeGround(s, cx, cy);
@@ -438,7 +449,7 @@ window.PC3 = window.PC3 || {};
     var solids = PC.chunkSolids(cx, cy);                 // v0.89.0 fix: the district's solids, not the default grid
     for (var n = 0; n < solids.length; n++) {
       var b = solids[n];
-      if (b.kind === 'scaffold') continue;                 // drawn as a model (props), not a block
+      if (b.kind) continue;                               // scaffolds + park trees / rocks / water / hedges / play sets: models (props), not blocks
       var a = arch(b.v), fl = PC3.bldgFloors(b), h = fl * FH;
       var x0 = b.x / U, x1 = (b.x + b.w) / U, zN = -b.y / U, zS = -(b.y + b.h) / U;
       // roof: the painted rooftop, minus the painted storefront strip

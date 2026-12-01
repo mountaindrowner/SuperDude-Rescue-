@@ -33,26 +33,39 @@ window.PC3 = window.PC3 || {};
       }
       if (!d.wins || d.wins.length < 3) d.wins = [0, 0, 0];
       if (!d.best || d.best.length < 3) d.best = [0, 0, 0];
-      d.tierOpen = Math.max(1, Math.min(3, d.tierOpen | 0 || 1));
-      d.tier = Math.max(1, Math.min(d.tierOpen, d.tier | 0 || 1));
+      // v0.99.3: records PER STAGE (d.by[stage]); the old ones become MAIN STREET's
+      if (!d.by || typeof d.by !== 'object') d.by = { street: { wins: d.wins, best: d.best, tierOpen: d.tierOpen | 0 || 1 } };
+      if (d.stage !== 'park') d.stage = 'street';
       Rec.data = d;
+      var c = Rec.cur();
+      d.tier = Math.max(1, Math.min(c.tierOpen, d.tier | 0 || 1));
       return d;
+    },
+    // the selected stage's records
+    cur: function (stage) {
+      var d = Rec.data, k = stage || d.stage || 'street';
+      var c = d.by[k] || (d.by[k] = { wins: [0, 0, 0], best: [0, 0, 0], tierOpen: 1 });
+      if (!c.wins || c.wins.length < 3) c.wins = [0, 0, 0];
+      if (!c.best || c.best.length < 3) c.best = [0, 0, 0];
+      c.tierOpen = Math.max(1, Math.min(3, c.tierOpen | 0 || 1));
+      return c;
     },
     get: function () { return Rec.data || Rec.load(); },
     save: function () { try { localStorage.setItem('pc3d.rec', JSON.stringify(Rec.get())); } catch (e) {} },
     // end of a run: returns the tier newly unlocked (or 0)
     commit: function (tier, t, won) {
-      var d = Rec.get(), i = tier - 1, opened = 0;
+      var d = Rec.get(), c = Rec.cur(), i = tier - 1, opened = 0;
       d.runs++;
-      d.best[i] = Math.max(d.best[i] || 0, t);
+      c.best[i] = Math.max(c.best[i] || 0, t);
       if (won) {
-        d.wins[i] = (d.wins[i] || 0) + 1;
-        if (tier < 3 && d.tierOpen <= tier) { d.tierOpen = tier + 1; opened = tier + 1; }
+        c.wins[i] = (c.wins[i] || 0) + 1;
+        if (tier < 3 && c.tierOpen <= tier) { c.tierOpen = tier + 1; opened = tier + 1; }
       }
       Rec.save();
       return opened;
     },
-    rank: function () { var d = Rec.get(); return 1 + d.wins[0] + d.wins[1] * 2 + d.wins[2] * 3; },
+    wins: function () { var d = Rec.get(), n = 0; for (var k in d.by) n += d.by[k].wins[0] + d.by[k].wins[1] + d.by[k].wins[2]; return n; },
+    rank: function () { var d = Rec.get(), n = 1; for (var k in d.by) n += d.by[k].wins[0] + d.by[k].wins[1] * 2 + d.by[k].wins[2] * 3; return n; },
   };
 
   // the heroes: Danny plays now; the rest of the crew join in Phase 2
@@ -65,8 +78,8 @@ window.PC3 = window.PC3 || {};
     { id: 'nayah', line: 'Nature expert whose thorn seeds sting and slow.', weapon: 'seeds', open: true },
   ];
   var STAGES = [
-    { id: 'street', name: 'MAIN STREET', line: 'Downtown, the park, the plaza and more. Find the portal and beat KING FRANK.', col: '#f2c33c', open: true },
-    { id: 'park', name: 'ADVENTURE PARK', col: '#a8e04a' },
+    { id: 'street', name: 'MAIN STREET', line: 'Downtown, the plaza, the construction yard and more. Find the portal and beat KING FRANK.', col: '#f2c33c', open: true },
+    { id: 'park', name: 'ADVENTURE PARK', line: 'Woods, hills, a big pond and a playground. Fruit and veggie snacks, and KING BROCCOLISK.', col: '#a8e04a', open: true },
     { id: 'suburbs', name: 'SWEET SUBURBS', col: '#ff9ecb' },
     { id: 'labs', name: 'SUPER DUDE LABS', col: '#35d0ff' },
     { id: 'under', name: 'THE UNDERGROUND', col: '#b45ce8' },
@@ -138,7 +151,7 @@ window.PC3 = window.PC3 || {};
     el('div', 'f-line', info, H.line);
     if (H.open) {
       var WD = PC3.WEAPONS && PC3.WEAPONS[H.weapon], G = PC.SNACK.HERO_GROWTH && PC.SNACK.HERO_GROWTH[H.id];
-      el('div', 'f-stats', info, 'RANK <b>' + Rec.rank() + '</b> &nbsp; RUNS <b>' + d.runs + '</b> &nbsp; WINS <b>' + (d.wins[0] + d.wins[1] + d.wins[2]) + '</b>');
+      el('div', 'f-stats', info, 'RANK <b>' + Rec.rank() + '</b> &nbsp; RUNS <b>' + d.runs + '</b> &nbsp; WINS <b>' + Rec.wins() + '</b>');
       if (WD) el('div', 'f-kit', info, '<img src="' + art(WD.icon) + '"><div><b>START: ' + WD.title + '</b><br>' + WD.desc + '</div>');
       if (G) el('div', 'f-kit', info, '<div class="f-pass">+</div><div><b>PASSIVE</b><br>' + G.label + '</div>');
       el('div', 'f-skins', info, 'SKINS <span class="f-skin on">CLASSIC</span>');
@@ -160,15 +173,21 @@ window.PC3 = window.PC3 || {};
     var self = this, p = this.page('stages', 'CHOOSE A STAGE'), d = Rec.get(), T = PC.SNACK.TIERS3D || [];
     var list = el('div', 'f-stages', p);
     STAGES.forEach(function (s) {
-      var c = el('div', 'f-stage' + (s.open ? ' on' : ' locked'), list);
+      var picked = s.open && d.stage === s.id;
+      var c = el('div', 'f-stage' + (s.open ? ' on' : ' locked') + (picked ? ' picked' : ''), list);
       c.style.borderColor = s.col;
-      el('div', 'f-sname', c, s.name + (s.open ? '' : ' <span class="f-soon">COMING SOON</span>')).style.color = s.col;
+      el('div', 'f-sname', c, s.name + (s.open ? (picked ? '' : ' <span class="f-soon" style="color:#cfd4e8">TAP TO PICK</span>') : ' <span class="f-soon">COMING SOON</span>')).style.color = s.col;
       if (!s.open) return;
+      if (!picked) {
+        c.addEventListener('click', function (e) { e.stopPropagation(); d.stage = s.id; d.tier = Math.min(d.tier, Rec.cur(s.id).tierOpen); Rec.save(); self.stages(); });
+        return;
+      }
+      var rc = Rec.cur(s.id);
       el('div', 'f-line', c, s.line);
-      el('div', 'f-stats', c, 'BEST <b>' + clock(d.best[d.tier - 1] || 0) + '</b> &nbsp; WINS <b>' + (d.wins[d.tier - 1] || 0) + '</b> (TIER ' + d.tier + ')');
+      el('div', 'f-stats', c, 'BEST <b>' + clock(rc.best[d.tier - 1] || 0) + '</b> &nbsp; WINS <b>' + (rc.wins[d.tier - 1] || 0) + '</b> (TIER ' + d.tier + ')');
       var tiers = el('div', 'f-tiers', c);
       T.forEach(function (t, i) {
-        var open = i + 1 <= d.tierOpen;
+        var open = i + 1 <= rc.tierOpen;
         var b = el('button', 'f-tier' + (d.tier === i + 1 ? ' on' : '') + (open ? '' : ' locked'), tiers,
           '<b>TIER ' + (i + 1) + '</b><br>' + t.label + (open ? '' : '<br><small>WIN TIER ' + i + '</small>'));
         b.style.setProperty('--tc', t.col);
@@ -223,7 +242,7 @@ window.PC3 = window.PC3 || {};
       '<div><b>MAP</b> M, or tap the minimap in the corner</div>' +
       '<div>Blue JUMP PADS launch you onto the rooftops. Smash POTS for coins and spend gold on TREASURE CHESTS.</div>' +
       '<div>Stand in a green SHRINE for a boost. Touch a purple one to call a challenge.</div>' +
-      '<div>Each stage brings two MINIBOSSES and two SNACK SWARMS. Then a BOSS PORTAL opens: step in and beat KING FRANK! When the clock runs out the FINAL SWARM comes, and it gets tougher every minute.</div>' +
+      '<div>Each stage brings two MINIBOSSES and two SNACK SWARMS. Then a BOSS PORTAL opens: step in and beat the KING! When the clock runs out the FINAL SWARM comes, and it gets tougher every minute.</div>' +
       '<div>TIER 1 is one stage, TIER 2 two stages, TIER 3 three. You keep your build between stages.</div>');
     var b = el('div', 'f-btns', p);
     this.btn(b, 'BACK', function () { self.main(); }, true);
@@ -239,7 +258,8 @@ window.PC3 = window.PC3 || {};
     this.root.innerHTML = '';
     var fade = el('div', 'f-fade', this.root);
     var T = (PC.SNACK.TIERS3D || [])[d.tier - 1];
-    el('div', 'f-load', fade, '<div class="f-big">MAIN STREET</div><div class="f-small">' + (T ? 'TIER ' + d.tier + ': ' + T.label : '') + '</div><div class="f-tip">TIP: ' + PC3.Front.tip() + '</div>');
+    var SD = PC3.STAGE_DEF && PC3.STAGE_DEF[d.stage];
+    el('div', 'f-load', fade, '<div class="f-big">' + (SD ? SD.name : 'MAIN STREET') + '</div><div class="f-small">' + (T ? 'TIER ' + d.tier + ': ' + T.label : '') + '</div><div class="f-tip">TIP: ' + PC3.Front.tip() + '</div>');
     this._main = null; this._back = null;
     setTimeout(function () { fade.className += ' in'; }, 20);
     setTimeout(function () {

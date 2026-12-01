@@ -27,12 +27,13 @@ window.PC3 = window.PC3 || {};
     function go() {
       if (started) return;
       started = true;
+      if ((PC3.Rec.get().stage || 'street') !== (run.stageId || 'street')) run.setStage(PC3.Rec.get().stage);   // v0.99.3 stages
       try { if (PC.audio) { PC.audio.unlock(); PC.audio.startMusic('city'); } } catch (e) {}
       hud.closeCards();
       PC3.camState.yaw = 0;
       run.setHero(PC3.Rec.get().hero || 'danny');           // v0.93.0: the whole crew
       run.state = 'play';
-      hud.banner('MAIN STREET', 'GROW STRONG, THEN BEAT THE KING!');
+      hud.banner(run.sdef().name, 'GROW STRONG, THEN BEAT THE KING!');
     }
     // SNACK LOOK (v0.84.3 test): pixel-skinned bodies or the low-poly models.
     // ?snacks=pixel|model wins, else the last pick (storage may throw).

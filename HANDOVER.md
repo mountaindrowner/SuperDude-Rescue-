@@ -12,6 +12,32 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.99.3: ADVENTURE PARK, the second 3D stage.**
+  Mark: "Okay let's keep going".
+  * STAGES: `PC3.District.install(stage)` ('street' | 'park') swaps the whole
+    world (sections, solids, terrain, shrines, loot, the city re-bake, the
+    map). `run.setStage(id)`; `PC3.STAGE_DEF` (run3d.js) holds each stage's
+    snack roster (tiers 0-4), boss family, crusher + helper names, name.
+    The menu: pick a stage card (TAP TO PICK), then its tier; records are
+    PER STAGE now (`PC3.Rec.cur()`, `pc3d.rec.by[stage]`, old records move
+    to MAIN STREET; rank and wins add up all stages).
+  * The park is built FOR 3D (district3d.js, not the 2D ParkLayout):
+    THE PARK GATES (centre), THE WILD WOODS (north, dense oaks + pines),
+    ROLLING HILLS (south, 3-level terraces), THE BIG POND (west, ponds),
+    THE PLAYGROUND (east, slides + swings on sand); winding dirt PATHS (a
+    wobbly ring + 4 spokes), flower beds, bushes, benches, lamps, rocks, a
+    HEDGE wall; a new layout every run (D.seed). Solids carry a `kind`:
+    tree (blocks you, shots fly past; you can hop onto them), rock (step
+    up), water (blocks, no standing), hedge (the wall), play. All drawn as
+    low-poly models (pine, rock, bush, hedge, slide, swings in models3d.js).
+    The ground is painted directly in daylight (`D.paintPark`). No jump
+    pads in the park.
+  * Snacks: APPLE, PEELER, BANANA, TOMATO, MELON (2D ENEMY_DEFS numbers) as
+    new low-poly models; boss THE BROCCOLISK (new model; KING BROCCOLISK
+    in the arena), miniboss MELON CRUSHER, "APPLE HELPERS!".
+  * Music: a brighter PARK theme (G major, 144 bpm) in sound3d.js.
+  * Map: park colours, dirt paths, ponds, tree dots.
+
 - **2026-12-01 - v0.99.2: ITEMS (21 stacking items from chests, Megabonk-style).**
   Mark: "Go next". Megabonk's item rules (public guides): items mainly come
   from chests, luck = better items, most STACK and buff one stat, a few are

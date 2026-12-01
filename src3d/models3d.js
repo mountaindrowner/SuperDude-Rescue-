@@ -228,6 +228,65 @@ window.PC3 = window.PC3 || {};
       S.box(0.16, 0.05, 0.04, '#191627', [0, 0.52, 0.12]);
       return { body: S, leg: leg('#7a3b2a', '#191627', 0.09, 0.26), hips: [[-0.14, 0.27, 0], [0.14, 0.27, 0]], h: 1.4 };
     },
+    // ---- ADVENTURE PARK snacks (v0.99.3) ----
+    apple: function () {
+      var S = new Soup();
+      S.ball(0.42, mottle('#d93a3a', 0.1), [0, 0.64, 0], [1, 0.95, 1]);
+      S.ball(0.14, '#e85a4a', [-0.16, 0.86, 0.22]);
+      S.box(0.05, 0.18, 0.05, '#6e4a2e', [0, 1.1, 0]); S.box(0.2, 0.04, 0.1, '#57a04f', [0.1, 1.12, 0], [0, 0, 0.4]);
+      eyes(S, 0.13, 0.7, 0.38, 0.11, 0.4);
+      S.box(0.18, 0.04, 0.04, '#191627', [0, 0.52, 0.4]);
+      return { body: S, leg: leg('#7a1d1d', '#f2e6d8', 0.1, 0.24), hips: [[-0.14, 0.26, 0], [0.14, 0.26, 0]], h: 1.2 };
+    },
+    peeler: function () {
+      var S = new Soup();
+      S.box(0.3, 0.62, 0.2, mottle('#8b879f', 0.08), [0, 0.56, 0]);
+      S.box(0.22, 0.5, 0.06, '#e8eef8', [0, 1.1, 0]); S.box(0.06, 0.42, 0.07, '#9fa8b8', [0, 1.1, 0.01]);
+      S.box(0.32, 0.06, 0.22, '#5a5678', [0, 0.86, 0]);
+      eyes(S, 0.07, 0.66, 0.11, 0.08, 0.6);
+      S.box(0.14, 0.03, 0.03, '#191627', [0, 0.47, 0.11]);
+      return { body: S, leg: leg('#3a3550', '#191627', 0.08, 0.26), hips: [[-0.08, 0.27, 0], [0.08, 0.27, 0]], h: 1.3 };
+    },
+    banana: function () {
+      var S = new Soup(), col = mottle('#f2e06a', 0.08);
+      for (var i = 0; i < 5; i++) {
+        var t = i / 4, a = (t - 0.5) * 1.0;
+        S.box(0.3, 0.32, 0.3, col, [Math.sin(a) * 0.25 - 0.05, 0.42 + t * 1.0, 0], [0, 0, -a]);
+      }
+      S.box(0.12, 0.14, 0.12, '#6e4a2e', [0.2, 1.5, 0]); S.box(0.1, 0.1, 0.1, '#3a2a1a', [-0.25, 0.32, 0]);
+      eyes(S, 0.08, 0.98, 0.16, 0.09, 0.4);
+      S.box(0.14, 0.04, 0.03, '#191627', [-0.02, 0.8, 0.16]);
+      return { body: S, leg: leg('#a08a3a', '#191627', 0.09, 0.26), hips: [[-0.1, 0.28, 0], [0.1, 0.28, 0]], h: 1.6 };
+    },
+    tomato: function () {
+      var S = new Soup();
+      S.ball(0.5, mottle('#e0452f', 0.08), [0, 0.7, 0], [1.1, 0.85, 1.05]);
+      for (var k = 0; k < 5; k++) { var a = k / 5 * Math.PI * 2; S.box(0.06, 0.04, 0.26, '#4b9446', [Math.cos(a) * 0.12, 1.1, Math.sin(a) * 0.12], [0, -a, 0]); }
+      S.box(0.05, 0.12, 0.05, '#3f7a35', [0, 1.18, 0]);
+      eyes(S, 0.15, 0.78, 0.45, 0.12, 0.5);
+      S.box(0.26, 0.05, 0.04, '#191627', [0, 0.58, 0.47]);
+      return { body: S, leg: leg('#8f2626', '#191627', 0.11, 0.24), hips: [[-0.17, 0.26, 0], [0.17, 0.26, 0]], h: 1.4 };
+    },
+    melon: function () {
+      var S = new Soup();
+      S.ball(0.78, function (x, y, z) { var a = Math.atan2(x, z) + Math.PI; return Math.floor(a / (Math.PI / 6)) % 2 ? '#2f7a33' : '#5aa04f'; }, [0, 1.0, 0], [1, 0.9, 1]);
+      eyes(S, 0.22, 1.12, 0.7, 0.16, 0.6);
+      S.box(0.4, 0.07, 0.05, '#191627', [0, 0.82, 0.72]);
+      for (var tt = 0; tt < 4; tt++) S.box(0.06, 0.07, 0.04, '#ff9e9e', [-0.12 + tt * 0.08, 0.86, 0.74]);
+      return { body: S, leg: leg('#2f5a2f', '#191627', 0.16, 0.32), hips: [[-0.25, 0.34, 0], [0.25, 0.34, 0]], h: 1.9 };
+    },
+    broc: function () {
+      // THE BROCCOLISK (ADVENTURE PARK's boss), built small, drawn ~3x
+      var S = new Soup();
+      S.cyl(0.36, 0.46, 0.7, 7, mottle('#9fd07a', 0.08), [0, 0.62, 0]);
+      var top = [[0, 1.28, 0, 0.34], [0.3, 1.12, 0.05, 0.26], [-0.3, 1.12, 0.05, 0.26], [0.18, 1.18, -0.24, 0.24], [-0.18, 1.2, -0.24, 0.24], [0.14, 1.42, 0.12, 0.22], [-0.16, 1.4, 0.1, 0.2]];
+      top.forEach(function (b2, i) { S.ball(b2[3], mottle(i % 2 ? '#2f7a33' : '#3f8f3e', 0.14), [b2[0], b2[1], b2[2]]); });
+      eyes(S, 0.1, 0.82, 0.21, 0.1, 0.55);
+      S.box(0.24, 0.09, 0.03, '#191627', [0, 0.62, 0.22]);
+      for (var t2 = 0; t2 < 4; t2++) S.box(0.04, 0.05, 0.03, '#f7f4ef', [-0.075 + t2 * 0.05, 0.65, 0.235]);
+      return { body: S, leg: leg('#6f9f4f', '#2f5a2f', 0.12, 0.28), hips: [[-0.14, 0.3, 0], [0.14, 0.3, 0]],
+        arm: leg('#7fb05a', '#3f8f3e', 0.09, 0.36), shoulders: [[-0.4, 0.85, 0.02], [0.4, 0.85, 0.02]], h: 1.45 };
+    },
     frank: function () {
       // BIG FRANK, built at hotdog scale and drawn ~3.3x
       var S = new Soup();
@@ -360,6 +419,24 @@ window.PC3 = window.PC3 || {};
       for (var sd = -1; sd <= 1; sd += 2) S.box(0.3, 0.5, 0.4, '#3a3550', [sd * 1.25, 0.25, 0]);
     },
     arenaPost: function (S) { S.cyl(0.3, 0.4, 1.6, 6, '#3a3550', [0, 0.8, 0]); S.gem(0.22, '#ff6b6b', [0, 1.8, 0], [1, 1.5, 1]); },
+    // ADVENTURE PARK models (v0.99.3)
+    pine: function (S) {
+      S.cyl(0.14, 0.2, 0.7, 5, mottle('#5c4033', 0.08), [0, 0.35, 0]);
+      S.cyl(0, 1.3, 1.0, 7, mottle('#2f6b3d', 0.12), [0, 1.0, 0]); S.cyl(0, 1.0, 0.9, 7, mottle('#3a7d48', 0.12), [0, 1.55, 0]); S.cyl(0, 0.62, 0.7, 7, mottle('#4a8f55', 0.1), [0, 2.05, 0]);
+    },
+    rock: function (S) { S.ball(0.55, mottle('#8a877d', 0.14), [0, 0.25, 0], [1, 0.6, 0.85]); S.ball(0.3, mottle('#9d9a8f', 0.1), [0.25, 0.45, 0.1], [1, 0.7, 1]); },
+    bush: function (S) { S.ball(0.42, mottle('#3f8a3e', 0.14), [0, 0.32, 0], [1.2, 0.8, 1]); S.ball(0.3, mottle('#57a04f', 0.12), [0.25, 0.45, 0.1]); S.ball(0.26, mottle('#4b9446', 0.12), [-0.25, 0.4, -0.1]); },
+    hedge: function (S) { S.box(1, 1, 1, mottle('#2f6b33', 0.1), [0, 0.5, 0]); S.box(1.02, 0.08, 1.02, mottle('#4b8f45', 0.12), [0, 1.0, 0]); },
+    slide: function (S) {
+      S.box(0.08, 1.4, 0.08, '#d93a3a', [-0.9, 0.7, -0.2]); S.box(0.08, 1.4, 0.08, '#d93a3a', [-0.9, 0.7, 0.2]);
+      S.box(0.5, 0.08, 0.5, '#f2c33c', [-0.9, 1.4, 0]); S.box(1.9, 0.06, 0.4, '#35d0ff', [0.05, 0.75, 0], [0, 0, -0.68]);
+      for (var k = 0; k < 4; k++) S.box(0.06, 0.06, 0.44, '#8b879f', [-1.05, 0.3 + k * 0.3, 0]);
+    },
+    swings: function (S) {
+      for (var sd = -1; sd <= 1; sd += 2) { S.box(0.08, 1.6, 0.08, '#d93a3a', [sd * 0.9, 0.8, -0.3], [0.2, 0, 0]); S.box(0.08, 1.6, 0.08, '#d93a3a', [sd * 0.9, 0.8, 0.3], [-0.2, 0, 0]); }
+      S.box(1.9, 0.08, 0.08, '#f2c33c', [0, 1.55, 0]);
+      for (var q = -1; q <= 1; q += 2) { S.box(0.02, 1.0, 0.02, '#cfd4e8', [q * 0.4, 1.05, 0]); S.box(0.3, 0.05, 0.16, '#35d0ff', [q * 0.4, 0.55, 0]); }
+    },
     // THE ARSENAL models (v0.99.1): chunky, readable, made to glow
     candy: function (S) { S.ball(0.22, '#ff6fb5', [0, 0, 0]); S.torus(0.4, 0.06, 10, '#ffffff', [0, 0, 0], [Math.PI / 2, 0, 0]); S.torus(0.4, 0.06, 10, '#7fe3ff', [0, 0, 0], [0, 0, Math.PI / 2]); },
     cutter: function (S) {
@@ -408,7 +485,7 @@ window.PC3 = window.PC3 || {};
   };
   var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1, beamcore: 1, candy: 1, sprinkle: 1, icebolt: 1, spike: 1, flame: 1 };
   var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1, shrineC: 1, shrineX: 1, portal: 1, arenaPost: 1, coffee: 1 };
-  var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pot: 1 };
+  var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pot: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1 };
 
 
   PC3.Models = function (sc) {
@@ -419,8 +496,8 @@ window.PC3 = window.PC3 || {};
     for (var k in BUILD) {
       var d = BUILD[k]();
       var m = { h: d.h, hips: d.hips, shoulders: d.shoulders || null,
-        body: new PC3.Inst(d.body.mesh('m_' + k, M.lit), k === 'frank' ? 4 : 128),
-        leg: new PC3.Inst(d.leg.mesh('m_' + k + '_leg', M.lit), k === 'frank' ? 8 : 256),
+        body: new PC3.Inst(d.body.mesh('m_' + k, M.lit), k === 'frank' || k === 'broc' ? 4 : 128),
+        leg: new PC3.Inst(d.leg.mesh('m_' + k + '_leg', M.lit), k === 'frank' || k === 'broc' ? 8 : 256),
         arm: d.arm ? new PC3.Inst(d.arm.mesh('m_' + k + '_arm', M.lit), 8) : null };
       this.snack[k] = m;
     }

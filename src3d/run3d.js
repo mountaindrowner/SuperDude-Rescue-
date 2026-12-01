@@ -13,7 +13,9 @@ window.PC3 = window.PC3 || {};
   // size (models3d.js; h = units tall, r = collision px). Speeds / HP / damage stay
   // the 2D table's (systems/spawn.js PC.ENEMY_DEFS).
   var LOOK = { fry: { h: 1.3, r: 13 }, popcorn: { h: 1.25, r: 13 }, hotdog: { h: 1.3, r: 16 },
-               toast: { h: 1.45, r: 16 }, pretzel: { h: 2.0, r: 24 } };
+               toast: { h: 1.45, r: 16 }, pretzel: { h: 2.0, r: 24 },
+               // ADVENTURE PARK (v0.99.3)
+               apple: { h: 1.2, r: 13 }, peeler: { h: 1.3, r: 12 }, banana: { h: 1.6, r: 16 }, tomato: { h: 1.4, r: 17 }, melon: { h: 1.9, r: 24 } };
   // v0.82.2 (Mark: "a little bit smaller... size appropriate for a door"):
   // 1.9 -> 1.45 units; the painted doors are ~1.5 (city3d.js wall atlas)
   var HERO_H = 1.45, HERO_R = 13;
@@ -29,6 +31,14 @@ window.PC3 = window.PC3 || {};
   var PICK_3D = 1.3;     // 3D pickup reach vs 2D (third-person depth is hard to judge)
   var SPAWN_R0 = 440, SPAWN_R1 = 580, FAR_R = 1400;
   var FRANK = { hp: 3000, spd: 100, contact: 20, name: 'BIG FRANK' };   // systems/boss.js PC.BOSS_D1
+  // v0.99.3 STAGES: each stage's snacks (tiers 0-4) and its boss family
+  var STAGE_DEF = {
+    street: { roster: ['fry', 'popcorn', 'hotdog', 'toast', 'pretzel'], boss: { key: 'frank', name: 'BIG FRANK', short: 'FRANK', hp: 3000, spd: 100, contact: 20, sc: 3.3, h: 1.33 },
+      crusher: 'PRETZEL CRUSHER', helpers: 'HOT DOG HELPERS!', name: 'MAIN STREET' },
+    park: { roster: ['apple', 'peeler', 'banana', 'tomato', 'melon'], boss: { key: 'broc', name: 'THE BROCCOLISK', short: 'BROCCOLISK', hp: 3400, spd: 108, contact: 20, sc: 3.0, h: 1.45 },
+      crusher: 'MELON CRUSHER', helpers: 'APPLE HELPERS!', name: 'ADVENTURE PARK' },
+  };
+  PC3.STAGE_DEF = STAGE_DEF;
   var FRANK_SC = 3.3;    // the low-poly Frank is built hotdog-sized; he stands ~4.4 units
 
   // ---- the five 3D weapons (2D numbers: systems/weapons.js, arsenal2.js)
@@ -364,7 +374,7 @@ window.PC3 = window.PC3 || {};
 
   // ---- enemies --------------------------------------------------------
   PC3.Run.prototype.makeDef = function (tier, elite) {
-    var key = ROSTER[tier] || 'fry', d = PC.ENEMY_DEFS[key], L = LOOK[key];
+    var key = (this.sdef().roster)[tier] || 'fry', d = PC.ENEMY_DEFS[key], L = LOOK[key];
     var min = this.te() / 60, curse = this.stats.curse || 0;
     var step = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(min))];
     var def = { key: key, xp: d.xp, h: L.h, r: L.r, kb: d.kbMult,
@@ -382,6 +392,17 @@ window.PC3 = window.PC3 || {};
   };
   // the STAGE clock: the 15:00 schedule, run fast so it fits the 7:00 arcade run
   PC3.Run.prototype.te = function () { return this.t * A3.CLOCK; };
+  PC3.Run.prototype.sdef = function () { return STAGE_DEF[this.stageId || 'street'] || STAGE_DEF.street; };
+  // switch the world to a stage (v0.99.3): district, city, shrines, loot, map
+  PC3.Run.prototype.setStage = function (id) {
+    var D = PC3.District;
+    this.stageId = STAGE_DEF[id] ? id : 'street';
+    if (D) { D.install(this.stageId); this.shrines = D.makeShrines(); }
+    this.makeLoot(); this.pads = {}; this.section = null;
+    if (PC3.city && PC3.city.reset) PC3.city.reset();
+    if (PC3.map) PC3.map.base = PC3.map.paintBase(D ? D.R : 2);
+    PC3.stageId = this.stageId;
+  };
   // later stages: tougher snacks and bosses (v0.98.0)
   PC3.Run.prototype.stageK = function () { return 1 + (ST ? ST.STAGE_HP : 0) * (this.stageI || 0); };
   // Snack Attack's XP curve with the level 20 / 40 walls scaled for the short run
@@ -1440,18 +1461,19 @@ window.PC3 = window.PC3 || {};
 
   // ---- BIG FRANK: the 7:30 survive-it boss, jump his stomp ring ------
   PC3.Run.prototype.spawnBoss = function (supersized, king) {
-    var lv = Math.max(S.BOSS_HP_MIN_LEVEL, this.level), hp = Math.round(FRANK.hp * S.BOSS_HP_PER_LEVEL * lv * (king ? P3.KING_HP || 1.6 : 1) * TIER().hp * this.stageK());
+    var BD = this.sdef().boss;
+    var lv = Math.max(S.BOSS_HP_MIN_LEVEL, this.level), hp = Math.round(BD.hp * S.BOSS_HP_PER_LEVEL * lv * (king ? P3.KING_HP || 1.6 : 1) * TIER().hp * this.stageK());
     var a = Math.random() * Math.PI * 2, x = this.px + Math.cos(a) * (king ? 300 : 520), y = this.py + Math.sin(a) * (king ? 300 : 520);
     var p = PC.resolveCircle(x, y, 40);
-    var sc = FRANK_SC * (supersized ? S.OVERTIME.SCALE : king ? P3.KING_SCALE || 1.25 : 1);
-    var boss = { id: this._id++, boss: true, key: 'frank', x: p.x, y: p.y, r: supersized ? 64 : 44, hp: hp, maxHp: hp,
-      spd: FRANK.spd, dmg: FRANK.contact, sc: sc, hU: 1.33 * sc, kx: 0, ky: 0, kb: 0, flash: 0, slowT: 0, ang: 0, ph: 0,
-      st: 'chase', stT: 3, nextMove: 0, name: supersized ? 'SUPERSIZED ' + FRANK.name : FRANK.name, alt: 0, vy: 0, super: !!supersized };
-    if (king) { boss.king = true; boss.name = 'KING FRANK'; boss.r = 54; boss.stT = 2; }
+    var sc = BD.sc * (supersized ? S.OVERTIME.SCALE : king ? P3.KING_SCALE || 1.25 : 1);
+    var boss = { id: this._id++, boss: true, key: BD.key, x: p.x, y: p.y, r: supersized ? 64 : 44, hp: hp, maxHp: hp,
+      spd: BD.spd, dmg: BD.contact, sc: sc, hU: BD.h * sc, kx: 0, ky: 0, kb: 0, flash: 0, slowT: 0, ang: 0, ph: 0,
+      st: 'chase', stT: 3, nextMove: 0, name: supersized ? 'SUPERSIZED ' + BD.name : BD.name, alt: 0, vy: 0, super: !!supersized };
+    if (king) { boss.king = true; boss.name = 'KING ' + BD.short; boss.r = 54; boss.stT = 2; }
     this.boss = boss;
     if (king) {
       if (PC.audio) { if (PC.audio.roar) PC.audio.roar(); PC.audio.startMusic('boss'); }
-      this.hud.banner('KING FRANK', 'BEAT HIM TO WIN!');
+      this.hud.banner(boss.name, 'BEAT HIM TO WIN!');
       return;
     }
     if (PC.audio) { if (PC.audio.roar) PC.audio.roar(); PC.audio.startMusic('boss'); }
@@ -1488,7 +1510,7 @@ window.PC3 = window.PC3 || {};
         if (bonk) {
           B.st = 'dizzy'; B.stT = B.fury ? 1.4 : 2.0; this.shake = 0.35;
           this.gfx.glow.burst(B.x / U, 2, -B.y / U, 1, 5, 0.4, PC3.GLOW.ring, PC3.COL.gold);
-          if (!this._dizzyTold) { this._dizzyTold = true; this.hud.toast('FRANK IS DIZZY! HIT HIM NOW!', '#a8e04a'); }
+          if (!this._dizzyTold) { this._dizzyTold = true; this.hud.toast(this.sdef().boss.short + ' IS DIZZY! HIT HIM NOW!', '#a8e04a'); }
           if (PC.audio && PC.audio.clank) PC.audio.clank();
         } else { B.st = 'chase'; B.stT = this.bossGap(B); }
       }
@@ -1526,7 +1548,7 @@ window.PC3 = window.PC3 || {};
           var sa = si / (B.fury ? 6 : 4) * Math.PI * 2;
           this.addEnemy(this.makeDef(2, false), B.x + Math.cos(sa) * 90, B.y + Math.sin(sa) * 90);
         }
-        this.hud.toast('HOT DOG HELPERS!', '#ff9ecb');
+        this.hud.toast(this.sdef().helpers, '#ff9ecb');
         B.st = 'chase'; B.stT = this.bossGap(B);
       }
     }
@@ -1611,7 +1633,7 @@ window.PC3 = window.PC3 || {};
     this.dropChest(B.x, B.y, 'boss');
     for (var i = 0; i < 12; i++) this.dropGem(B.x + rnd(-60, 60), B.y + rnd(-60, 60), 20);
     this.spark(B.x, B.y, 2, 16, 'spark');
-    this.corpses.push({ key: 'frank', x: B.x, y: B.y, yaw: PC3.yawOf(B.ang), sc: B.sc, t: 0 });
+    this.corpses.push({ key: B.key, x: B.x, y: B.y, yaw: PC3.yawOf(B.ang), sc: B.sc, t: 0 });
     if (this.shock) { this.gfx.freeDecal(this.shock.d); this.shock = null; }
     this.boss = null;
     this.hud.boss(null);
@@ -1704,13 +1726,13 @@ window.PC3 = window.PC3 || {};
     // up (a red circle shows where) and SLAMS - be out of the circle or in the air
     var def = this.makeDef(4, false);
     var lv = Math.max(S.BOSS_HP_MIN_LEVEL, this.level);
-    def.hp = Math.round(FRANK.hp * S.BOSS_HP_PER_LEVEL * lv * ST.CRUSHER_HP);
+    def.hp = Math.round(this.sdef().boss.hp * S.BOSS_HP_PER_LEVEL * lv * ST.CRUSHER_HP);
     def.scaleK = 2.8; def.spd = 62; def.dmg = 18; def.kb = 0.05; def.xp = 60; def.noSwarm = true;
     var e = this.spawnAt(def);
     if (!e) return;
-    e.mini = true; e.name = 'PRETZEL CRUSHER'; e.slamT = 3.5;
+    e.mini = true; e.name = this.sdef().crusher; e.slamT = 3.5;
     this.miniE = e;
-    this.hud.toast('THE PRETZEL CRUSHER IS HERE!', '#ff6b6b');
+    this.hud.toast('THE ' + e.name + ' IS HERE!', '#ff6b6b');
     this.hud.toast('GET OUT OF THE RED CIRCLE!', '#f7f4ef');
     if (PC.audio && PC.audio.roar) PC.audio.roar();
   };
@@ -1726,7 +1748,7 @@ window.PC3 = window.PC3 || {};
       if (e.warn) { this.gfx.freeDecal(e.warn); e.warn = null; }
       this.shake = Math.max(this.shake, 0.3);
       this.gfx.glow.burst(e.slamX / U, 0.2, -e.slamY / U, 1, R2 * 2 / U, 0.45, PC3.GLOW.ring, PC3.COL.red);
-      this.crumbs(e.slamX, e.slamY, 0.6, 'pretzel', 12);
+      this.crumbs(e.slamX, e.slamY, 0.6, e.key, 12);
       if (PC.audio && PC.audio.bossHit) PC.audio.bossHit();
     }
   };
@@ -1751,7 +1773,7 @@ window.PC3 = window.PC3 || {};
     this.hazards.forEach(function (H) { gfx.freeDecal(H.d); }); this.hazards = [];
     if (this.shock) { gfx.freeDecal(this.shock.d); this.shock = null; }
     // a new stage: new terrain, new shrines, new loot
-    if (D) { D.buildTerrain(Math.random() * 1000); this.shrines = D.makeShrines(); }
+    if (D) { D.install(D.stage); this.shrines = D.makeShrines(); }
     this.makeLoot(); this.pads = {};
     if (PC3.city && PC3.city.reset) PC3.city.reset();
     if (PC3.map) PC3.map.base = PC3.map.paintBase(D ? D.R : 2);
@@ -1816,7 +1838,7 @@ window.PC3 = window.PC3 || {};
     if (PC3.Rec) { opened = PC3.Rec.commit(tier, total, king); best = PC3.Rec.get().best[tier - 1]; }
     this.hud.results({ won: won, t: total, level: this.level, kills: this.kills, gold: this.gold,
       best: Math.max(best, total), cleared: this.cleared, ot: this.otT, king: king, tier: tier, opened: opened,
-      stage: this.stageI + 1, stages: ST ? (PC3.tier || 1) : 1 });
+      stage: this.stageI + 1, stages: ST ? (PC3.tier || 1) : 1, kingName: 'KING ' + this.sdef().boss.short, stageName: this.sdef().name });
   };
 
   // ---- LOOT (v0.89.0, Megabonk): clay POTS to smash for coins, and
@@ -2092,6 +2114,7 @@ window.PC3 = window.PC3 || {};
     var C = PC.CHUNK, sol = PC.chunkSolids(Math.floor(x / C), Math.floor(y / C)), h = 0;
     for (var i = 0; i < sol.length; i++) {
       var b = sol[i];
+      if (b.kind === 'water') continue;                       // ponds: no standing on them
       if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) h = Math.max(h, PC3.bldgFloors(b) * PC3.FLOOR_H);
     }
     if (PC3.District) h = Math.max(h, PC3.District.rampHeightAt(x, y));     // SLOPES: walk up the ramps
@@ -2105,7 +2128,7 @@ window.PC3 = window.PC3 || {};
         var sol = PC.chunkSolids(cx, cy);
         for (var i = 0; i < sol.length; i++) {
           var s = sol[i];
-          if (PC3.bldgFloors(s) * PC3.FLOOR_H <= Y + 0.05) continue;
+          if (s.kind !== 'water' && PC3.bldgFloors(s) * PC3.FLOOR_H <= Y + 0.05) continue;
           var nx = Math.max(s.x, Math.min(x, s.x + s.w)), ny = Math.max(s.y, Math.min(y, s.y + s.h));
           var dx = x - nx, dy = y - ny, d2 = dx * dx + dy * dy;
           if (d2 >= r * r) continue;
@@ -2124,6 +2147,7 @@ window.PC3 = window.PC3 || {};
     var k = cx + ',' + cy;
     if (this.pads[k] !== undefined) return this.pads[k];
     var sol = PC.chunkSolids(cx, cy), pad = null;
+    if (this.stageId === 'park') return (this.pads[k] = null);         // the park has hills, not pads
     if (sol.length && PC.hash01(cx, cy, 77) < 0.45) {                  // v0.95.0: fewer pads (not one in every block)
       var b = sol[0], x = b.x + b.w + 34, y = b.y + b.h * 0.5;
       if (this.validSpot(x, y, 24)) pad = { x: x, y: y };
@@ -2352,7 +2376,7 @@ window.PC3 = window.PC3 || {};
     }
     var B = this.boss;
     if (B && !B.dead) {
-      M.snackDraw('frank', B.x, B.y, B.alt, PC3.yawOf(B.ang), B.sc, B.ph, B.mv === undefined ? 1 : Math.min(1, B.mv),
+      M.snackDraw(B.key, B.x, B.y, B.alt, PC3.yawOf(B.ang), B.sc, B.ph, B.mv === undefined ? 1 : Math.min(1, B.mv),
         B.flash > 0 ? HURT : B.super ? SUPER : B.king ? (B.fury ? [1.5, 0.85, 0.5] : GOLD) : B.fury ? [1.35, 0.8, 0.75] : WHITE, 0);
       G.addShadow(B.x, B.y, B.r / U * 1.4);
       M.draw('crown', B.x / U, B.alt + B.hU + 0.5 + Math.sin(t * 2) * 0.08, -B.y / U, t * 0.8, 0, 0, B.king ? 2.8 : 1.8, null);

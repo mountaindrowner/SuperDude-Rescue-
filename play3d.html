@@ -154,6 +154,8 @@
   .f-stages { display: flex; flex-direction: column; gap: 8px; width: 100%; }
   .f-stage { background: rgba(25,22,39,0.88); border: 3px solid; padding: 10px; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
   .f-stage.locked { opacity: 0.6; padding: 6px 10px; }
+  .f-stage.on:not(.picked) { cursor: pointer; padding: 6px 10px; }
+  .f-stage.picked { box-shadow: 0 0 14px rgba(242,195,60,0.45); }
   .f-sname { font-size: 20px; font-weight: 900; letter-spacing: 1px; }
   .f-tiers { display: flex; gap: 6px; }
   .f-tier { flex: 1; font-family: inherit; font-size: 12px; padding: 6px 2px; background: #2c2840; color: var(--tc); border: 3px solid #000; cursor: pointer; }
@@ -192,7 +194,7 @@
 <canvas id="c3d"></canvas>
 <div id="hud"></div>
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
-<script>window.PC_BUILD = '0.99.2';</script>
+<script>window.PC_BUILD = '0.99.3';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {
