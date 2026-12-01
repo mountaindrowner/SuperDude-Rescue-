@@ -29,6 +29,17 @@ window.PC3 = window.PC3 || {};
     }
     var best = 0;
     try { best = parseFloat(localStorage.getItem('pc3d.best') || '0') || 0; } catch (e) {}
+    // SNACK LOOK (v0.84.3 test): pixel-skinned bodies or the low-poly models.
+    // ?snacks=pixel|model wins, else the last pick (storage may throw).
+    var sm = /[?&]snacks=(pixel|model)/.exec(location.search), ssv = null;
+    try { ssv = localStorage.getItem('pc3d.snacks'); } catch (e) {}
+    PC3.snackSkin = sm ? sm[1] : (ssv === 'model' ? 'model' : 'pixel');
+    function snackLabel() { return 'SNACKS: ' + (PC3.snackSkin === 'model' ? 'LOW-POLY MODELS' : 'PIXEL SKINS'); }
+    function cycleSnacks() {
+      PC3.snackSkin = PC3.snackSkin === 'model' ? 'pixel' : 'model';
+      try { localStorage.setItem('pc3d.snacks', PC3.snackSkin); } catch (e) {}
+      var b = document.getElementById('snackBtn'); if (b) b.textContent = snackLabel();
+    }
     hud.menu('MAIN STREET 3D', '<div class="res">' +
       '<div>Run, hop and blast your way through the snack flood.</div>' +
       '<div class="note">MOVE: WASD or left thumb</div>' +
@@ -37,6 +48,7 @@ window.PC3 = window.PC3 || {};
       (best ? '<div class="note">BEST TIME ' + PC3.clock(best) + '</div>' : '') +
       '<div class="note">PREVIEW BUILD</div></div>', [
       { label: 'START', main: true, fn: go },
+      { label: snackLabel(), id: 'snackBtn', fn: cycleSnacks },
       { label: 'BACK TO TITLE', fn: function () { location.href = 'index.html'; } },
     ]);
 

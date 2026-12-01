@@ -12,6 +12,25 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.84.3: PIXEL-SKINNED snacks + Big Frank (test, now default).**
+  Mark on Megabonk: "they created the polygonal body base... and then
+  slapped on pixel art... not depth on the model, just a polygonal shape
+  and then pixel art. Let's try that too."
+  * `tools/art/skin3d.py` (run with the scratch venv's PIL + numpy, reads
+    the PixelLab v3 zips `pc3d_<key>.zip`): lofts a polygon body from the
+    FRONT (south) and SIDE (east) silhouettes row by row (chamfered
+    8-point rings every 3 px), then UV-maps every face to the pixel view
+    that sees it squarely (S / N / E / W, by outward normal). Alpha-tested
+    texture, nearest sampling. Output: `assets/art3d/skin_<key>.png` (4-cell
+    atlas) + `assets/art3d/skin3d.js` (height-1 mesh data). ~290-500 tris.
+    Gotcha fixed: the ring winding faces inward (normal = -cross).
+  * `models3d.js`: `this.skin[key]` thin-instance sets (lit + emissive 0.42
+    so pixel colours stay bright); `snackDraw` uses them unless
+    `PC3.snackSkin === 'model'` - one painted body that hops and waddles.
+  * Start card button: SNACKS: PIXEL SKINS / LOW-POLY MODELS (storage key
+    `pc3d.snacks`, or `?snacks=pixel|model`). Default PIXEL SKINS.
+  * Big Frank this way is round automatically (his sprite's curves).
+
 - **2026-12-01 - FULL BUILD PLAN for the 3D game: `docs/BUILD_PLAN_3D.md`.**
   Mark after the v0.84.2 playtest: "played pretty well"; wants more effects,
   abilities with intent, better SFX, a rounder and livelier Big Frank (he is

@@ -294,6 +294,28 @@ window.PC3 = window.PC3 || {};
         arm: d.arm ? new PC3.Inst(d.arm.mesh('m_' + k + '_arm', M.lit), 8) : null };
       this.snack[k] = m;
     }
+    // PIXEL-SKINNED bodies (v0.84.3 test, Mark: "they created the polygonal
+    // body base and then slapped on pixel art... let's try that too"):
+    // a lofted polygon body + its 4 pixel views projected on (skin3d.js,
+    // made by the scratch skin3d.py from the PixelLab rotations)
+    this.skin = {};
+    var SK3 = PC.SKIN3D || {};
+    for (var sk in SK3) {
+      var D = SK3[sk], mesh = new BABYLON.Mesh('skin_' + sk, sc), vd = new BABYLON.VertexData(), n = D.p.length / 3, ind = [];
+      for (var vi = 0; vi < n; vi++) ind.push(vi);
+      vd.positions = D.p; vd.uvs = D.uv; vd.indices = ind;
+      vd.normals = []; BABYLON.VertexData.ComputeNormals(D.p, ind, vd.normals);
+      vd.applyToMesh(mesh);
+      var tx = new BABYLON.Texture(D.file + '?v=' + (window.PC_BUILD || 'dev'), sc, true, true, BABYLON.Texture.NEAREST_SAMPLINGMODE);
+      tx.hasAlpha = true;
+      var mt = new BABYLON.StandardMaterial('skinMat_' + sk, sc);
+      mt.diffuseTexture = tx; mt.specularColor = new BABYLON.Color3(0, 0, 0);
+      mt.emissiveColor = new BABYLON.Color3(0.42, 0.42, 0.45);      // keep the pixel colours bright, facets still shade
+      mt.transparencyMode = BABYLON.Material.MATERIAL_ALPHATEST; mt.alphaCutOff = 0.5;
+      mt.backFaceCulling = false;
+      mesh.material = mt; mesh.isPickable = false;
+      this.skin[sk] = new PC3.Inst(mesh, sk === 'frank' ? 4 : 256);
+    }
     this.set = {};
     for (var s in SIMPLE) {
       var S = new Soup();
@@ -310,6 +332,15 @@ window.PC3 = window.PC3 || {};
   PC3.Models.prototype.snackDraw = function (key, x, y, alt, yaw, sc, ph, moving, col, squash) {
     var m = this.snack[key];
     if (!m) return;
+    var skn = PC3.snackSkin !== 'model' && this.skin[key];
+    if (skn) {
+      // one painted body: it hops and waddles instead of swinging legs
+      var hU = m.h * sc, hop = Math.abs(Math.sin(ph)) * 0.09 * hU * moving, sq0 = squash || 0;
+      var land = moving ? Math.max(0, 1 - Math.abs(Math.sin(ph)) * 6) * 0.06 : 0;
+      var syk = hU * (1 - sq0 * 0.75 - land), sxk = hU * (1 + sq0 * 0.5 + land * 0.6);
+      skn.add(x / U, alt + hop, -y / U, yaw, 0, Math.sin(ph) * 0.12 * moving, [sxk, syk, sxk], col);
+      return;
+    }
     var X = x / U, Z = -y / U, sw = Math.sin(ph) * 0.65 * moving, bob = Math.abs(Math.sin(ph)) * 0.05 * m.h * moving;
     var roll = Math.sin(ph) * 0.1 * moving, sq = squash || 0;
     var sy = sc * (1 - sq * 0.75), sxz = sc * (1 + sq * 0.5);
