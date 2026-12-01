@@ -32,12 +32,12 @@ window.PC3 = window.PC3 || {};
     // SNACK LOOK (v0.84.3 test): pixel-skinned bodies or the low-poly models.
     // ?snacks=pixel|model wins, else the last pick (storage may throw).
     var sm = /[?&]snacks=(pixel|model)/.exec(location.search), ssv = null;
-    try { ssv = localStorage.getItem('pc3d.snacks'); } catch (e) {}
-    PC3.snackSkin = sm ? sm[1] : (ssv === 'model' ? 'model' : 'pixel');
+    try { ssv = localStorage.getItem('pc3d.snacks2'); } catch (e) {}
+    PC3.snackSkin = sm ? sm[1] : (ssv === 'pixel' ? 'pixel' : 'model');   // v0.85.1: models are the default again (Mark)
     function snackLabel() { return 'SNACKS: ' + (PC3.snackSkin === 'model' ? 'LOW-POLY MODELS' : 'PIXEL SKINS'); }
     function cycleSnacks() {
       PC3.snackSkin = PC3.snackSkin === 'model' ? 'pixel' : 'model';
-      try { localStorage.setItem('pc3d.snacks', PC3.snackSkin); } catch (e) {}
+      try { localStorage.setItem('pc3d.snacks2', PC3.snackSkin); } catch (e) {}
       var b = document.getElementById('snackBtn'); if (b) b.textContent = snackLabel();
     }
     hud.menu('MAIN STREET 3D', '<div class="res">' +

@@ -12,6 +12,11 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.85.1: low-poly snack MODELS are the default again.** Mark:
+  "return to your original enemy... 3D models." `PC3.snackSkin` defaults to
+  'model' (new storage key `pc3d.snacks2` so old picks reset); the pixel
+  skins stay on the start-card button for comparison.
+
 - **2026-12-01 - v0.85.0: BUILD PLAN Phase 1, slice 1 (Megabonk feel).** Tripo
   skipped for now (key valid on the v2 API `api.tripo3d.ai` but API balance
   0; Mark's credits look like website credits; Default env now allows
