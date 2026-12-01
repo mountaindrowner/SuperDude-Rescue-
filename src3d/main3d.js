@@ -44,7 +44,7 @@ window.PC3 = window.PC3 || {};
     hud.menu('MAIN STREET 3D', '<div class="res">' +
       '<div>Run, hop and blast your way through the snack flood.</div>' +
       '<div class="note">MOVE: WASD or left thumb</div>' +
-      '<div class="note">TURN: drag, or Q and E</div>' +
+      '<div class="note">CAMERA: drag to turn and tilt, wheel or pinch to zoom, CAM for presets</div>' +
       '<div class="note">HOP: SPACE or HOP (tap again in the air to DOUBLE HOP)</div>' +
       '<div class="note">SPRINT: hold SHIFT, or push the stick all the way</div>' +
       '<div class="note">SLIDE: C or SLIDE (zip right through the snacks)</div>' +
@@ -59,8 +59,13 @@ window.PC3 = window.PC3 || {};
     PC3.togglePause = function () {
       if (run.state === 'play') {
         run.state = 'paused';
-        hud.menu('PAUSED', null, [
+        function autoLabel() { return 'CAMERA AUTO-TURN: ' + (PC3.camAuto() ? 'ON' : 'OFF'); }
+        hud.menu('PAUSED', '<div class="res">' +
+          '<div class="note">CAMERA: drag to turn and tilt, wheel or pinch to zoom</div>' +
+          '<div class="note">Keys: Q E turn, R F tilt, Z X zoom, V presets</div></div>', [
           { label: 'KEEP GOING', main: true, fn: function () { hud.closeCards(); run.state = 'play'; } },
+          { label: autoLabel(), id: 'autoBtn', fn: function () { PC3.camAuto(!PC3.camAuto()); var b = document.getElementById('autoBtn'); if (b) b.textContent = autoLabel(); } },
+          { label: 'RESET CAMERA', fn: function () { PC3.camPreset(0); PC3.camSave(); } },
           { label: 'START OVER', fn: function () { location.reload(); } },
           { label: 'BACK TO TITLE', fn: function () { try { PC.SnackProfile.save(); } catch (e) {} location.href = 'index.html'; } },
         ]);
@@ -69,6 +74,7 @@ window.PC3 = window.PC3 || {};
     PC3.onKey = function (code) {
       if (run.state === 'title' && (code === 'Enter' || code === 'Space')) { go(); PC3.input.jump = false; return; }
       if (code === 'Escape' || code === 'KeyP') PC3.togglePause();
+      if (code === 'KeyV' && run.state === 'play') hud.camCycle();
       hud.key(code);
     };
     document.addEventListener('visibilitychange', function () {

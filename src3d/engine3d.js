@@ -14,7 +14,7 @@ window.PC3 = window.PC3 || {};
   PC3.DEV = /[?&]dev=1/.test(location.search);
 
   // ---- input -------------------------------------------------------
-  var I = PC3.input = { keys: {}, jump: false, slide: false, camDrag: 0, lastCam: -99, joy: null, cam: null, touch: false };
+  var I = PC3.input = { keys: {}, jump: false, slide: false, camDrag: 0, camTilt: 0, lastCam: -99, joy: null, cam: null, touch: false };
   window.addEventListener('keydown', function (e) {
     I.keys[e.code] = true;
     if (e.code === 'Space') { I.jump = true; e.preventDefault(); }
@@ -23,7 +23,7 @@ window.PC3 = window.PC3 || {};
     if (PC3.onKey) PC3.onKey(e.code);
   });
   window.addEventListener('keyup', function (e) { I.keys[e.code] = false; });
-  window.addEventListener('blur', function () { I.keys = {}; I.joy = null; I.cam = null; });
+  window.addEventListener('blur', function () { I.keys = {}; I.joy = null; I.cam = null; I.cam2 = null; });
   // a phone shows its HOP button from the first frame, not the first drag
   try { I.touch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && !window.matchMedia('(pointer: fine)').matches); } catch (e) {}
   document.addEventListener('pointerdown', function (e) {
@@ -40,6 +40,10 @@ window.PC3 = window.PC3 || {};
         I.joy = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY };
       } else if (!I.cam) {
         I.cam = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      } else if (!I.cam2) {
+        // a second finger on the camera side: PINCH to zoom (v0.88.1)
+        I.cam2 = { id: e.pointerId, x: e.clientX, y: e.clientY };
+        I.pinch = Math.max(20, Math.sqrt(Math.pow(I.cam2.x - I.cam.x, 2) + Math.pow(I.cam2.y - I.cam.y, 2)));
       }
       try { el.setPointerCapture(e.pointerId); } catch (er) {}
       if (PC3.onGesture) PC3.onGesture();
@@ -47,13 +51,30 @@ window.PC3 = window.PC3 || {};
     });
     el.addEventListener('pointermove', function (e) {
       if (I.joy && e.pointerId === I.joy.id) { I.joy.x = e.clientX; I.joy.y = e.clientY; }
-      else if (I.cam && e.pointerId === I.cam.id) {
-        I.camDrag += e.clientX - I.cam.x; I.cam.x = e.clientX; I.lastCam = PC3.now;
+      else if (I.cam && (e.pointerId === I.cam.id || (I.cam2 && e.pointerId === I.cam2.id))) {
+        var p = e.pointerId === I.cam.id ? I.cam : I.cam2;
+        if (I.cam2) {
+          p.x = e.clientX; p.y = e.clientY;
+          var d = Math.max(20, Math.sqrt(Math.pow(I.cam2.x - I.cam.x, 2) + Math.pow(I.cam2.y - I.cam.y, 2)));
+          PC3.camZoom(I.pinch / d);            // fingers apart = closer
+          I.pinch = d;
+        } else {
+          // sideways drag turns, up/down drag tilts (v0.88.1)
+          I.camDrag += e.clientX - p.x; I.camTilt += e.clientY - p.y;
+          p.x = e.clientX; p.y = e.clientY;
+        }
+        I.lastCam = PC3.now;
       }
     });
+    // mouse wheel / trackpad: zoom
+    el.addEventListener('wheel', function (e) {
+      PC3.camZoom(Math.exp(Math.max(-1, Math.min(1, e.deltaY / 300))));
+      e.preventDefault();
+    }, { passive: false });
     function up(e) {
       if (I.joy && e.pointerId === I.joy.id) I.joy = null;
-      if (I.cam && e.pointerId === I.cam.id) I.cam = null;
+      if (I.cam2 && e.pointerId === I.cam2.id) I.cam2 = null;
+      else if (I.cam && e.pointerId === I.cam.id) { I.cam = I.cam2; I.cam2 = null; }
     }
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
@@ -130,6 +151,41 @@ window.PC3 = window.PC3 || {};
   // way fade out instead (city3d.js PC3.City.fade), so the camera no
   // longer has to climb over them or push in.
   var C = PC3.camState = { yaw: 0, dist: 8.6, max: 8.6, pitch: 0.66, base: 0.66, h: 0.85 };   // ~38 deg down
+  // v0.88.1 ADJUSTABLE CAMERA (Mark): the player's own zoom + tilt. Drag
+  // up/down or R/F tilts, wheel / pinch / Z and X zoom, the CAM button
+  // cycles presets. Saved between runs (storage may throw in the iframe).
+  var DIST_MIN = 4.5, DIST_MAX = 14, TILT_MIN = 0.3, TILT_MAX = 1.15;
+  PC3.CAM_PRESETS = [
+    { name: 'NORMAL', dist: 8.6, pitch: 0.66 },
+    { name: 'CLOSE', dist: 5.6, pitch: 0.45 },
+    { name: 'FAR', dist: 12, pitch: 0.78 },
+    { name: 'HIGH', dist: 11, pitch: 1.1 },
+  ];
+  C.user = { dist: 8.6, pitch: 0.66, auto: true, preset: 0 };
+  try {
+    var sv = JSON.parse(localStorage.getItem('pc3d.cam') || 'null');
+    if (sv && typeof sv.dist === 'number') { C.user.dist = sv.dist; C.user.pitch = sv.pitch; C.user.auto = sv.auto !== false; C.user.preset = sv.preset | 0; }
+  } catch (e) {}
+  var _saveT = 0;
+  PC3.camSave = function () {
+    try { localStorage.setItem('pc3d.cam', JSON.stringify(C.user)); } catch (e) {}
+  };
+  function clampUser() {
+    C.user.dist = Math.max(DIST_MIN, Math.min(DIST_MAX, C.user.dist));
+    C.user.pitch = Math.max(TILT_MIN, Math.min(TILT_MAX, C.user.pitch));
+    _saveT = 0.6;
+  }
+  PC3.camZoom = function (f) { C.user.dist *= f; clampUser(); };
+  PC3.camTiltBy = function (r) { C.user.pitch += r; clampUser(); };
+  PC3.camPreset = function (i) {
+    if (i === undefined) i = (C.user.preset + 1) % PC3.CAM_PRESETS.length;
+    var p = PC3.CAM_PRESETS[i];
+    C.user.preset = i; C.user.dist = p.dist; C.user.pitch = p.pitch; clampUser();
+    return p.name;
+  };
+  PC3.camAuto = function (on) { if (on !== undefined) { C.user.auto = !!on; PC3.camSave(); } return C.user.auto; };
+  C.max = C.dist = C.user.dist; C.base = C.pitch = C.user.pitch;
+  C.cine = false;    // the death cinematic takes over max/base
   PC3.camFwd = { x: 0, z: 1 };
   PC3.camRight = { x: 1, z: 0 };
   var _tgt = null;
@@ -138,16 +194,26 @@ window.PC3 = window.PC3 || {};
     if (I.camDrag) { C.yaw += I.camDrag * 0.0065; I.camDrag = 0; }
     if (I.keys.KeyQ) { C.yaw -= 2.2 * dt; I.lastCam = PC3.now; }
     if (I.keys.KeyE) { C.yaw += 2.2 * dt; I.lastCam = PC3.now; }
+    if (I.camTilt) { PC3.camTiltBy(I.camTilt * 0.004); I.camTilt = 0; }
+    if (I.keys.KeyR) PC3.camTiltBy(1.0 * dt);
+    if (I.keys.KeyF) PC3.camTiltBy(-1.0 * dt);
+    if (I.keys.KeyZ) PC3.camZoom(1 - 1.2 * dt);
+    if (I.keys.KeyX) PC3.camZoom(1 + 1.2 * dt);
+    if (_saveT > 0 && (_saveT -= dt) <= 0) PC3.camSave();
+    if (!C.cine) { C.max = C.user.dist; C.base = C.user.pitch; }
+    // a farther camera sees farther: push the fog back with it
+    var sc = PC3.scene;
+    if (sc) { var far = Math.max(0, C.dist - 8.6) * 1.6; sc.fogStart = 16 + far; sc.fogEnd = 36 + far; cam.maxZ = 60 + far; }
     // auto-follow: swing behind the run, never fighting a manual turn
-    if (move && (move.x || move.y) && PC3.now - I.lastCam > 1.4) {
+    if (C.user.auto && move && (move.x || move.y) && PC3.now - I.lastCam > 1.4) {
       var follow = I.touch ? 1.6 : 0.7;
       C.yaw += move.x * follow * dt * Math.min(1, Math.abs(move.y) + 0.35);
     }
     var fx = Math.sin(C.yaw), fz = Math.cos(C.yaw);
     PC3.camFwd.x = fx; PC3.camFwd.z = fz;
     PC3.camRight.x = fz; PC3.camRight.z = -fx;
-    C.pitch += (C.base - C.pitch) * Math.min(1, dt * 4);
-    C.dist += (C.max - C.dist) * Math.min(1, dt * 4);
+    C.pitch += (C.base - C.pitch) * Math.min(1, dt * 8);
+    C.dist += (C.max - C.dist) * Math.min(1, dt * 8);
     var D = C.dist, cp = Math.cos(C.pitch), sp = Math.sin(C.pitch);
     cam.position.set(X - fx * cp * D, Y + C.h + sp * D, Z - fz * cp * D);
     _tgt = _tgt || new BABYLON.Vector3();

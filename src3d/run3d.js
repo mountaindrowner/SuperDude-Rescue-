@@ -1067,7 +1067,8 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.dyingStep = function (dt) {
     this.dieT += dt;
     var C = PC3.camState, k = Math.min(1, this.dieT / 1.2);
-    C.max = 8.6 - 5.4 * k; C.base = 0.66 - 0.32 * k;
+    C.cine = true;     // swoop in from wherever the player set the camera
+    C.max = C.user.dist + (3.2 - C.user.dist) * k; C.base = C.user.pitch + (0.34 - C.user.pitch) * k;
     this.hero.sp.angle = -Math.min(1, this.dieT / 0.45) * Math.PI / 2;
     if (this.dieT > 1.8) this.finishEnd(false);
   };

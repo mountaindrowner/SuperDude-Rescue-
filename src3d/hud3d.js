@@ -34,6 +34,7 @@ window.PC3 = window.PC3 || {};
     this.arrow = el('div', 'h-arrow', root, '<img src="' + art('pickup_chest_1') + '">');
     this.overlay = el('div', 'h-over', root);
     this.pauseBtn = el('button', 'h-pause', root, 'II');
+    this.camBtn = el('button', 'h-cam', root, 'CAM');     // v0.88.1: cycles camera presets
     this.jumpBtn = el('button', 'h-jump', root, 'HOP');
     this.slideBtn = el('button', 'h-jump h-slide', root, 'SLIDE');
     this.statusEl = el('div', 'h-status', root);
@@ -41,6 +42,7 @@ window.PC3 = window.PC3 || {};
     this.stick = el('div', 'h-stick', root); this.knob = el('div', 'h-knob', this.stick);
     var self = this;
     this.pauseBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); if (PC3.togglePause) PC3.togglePause(); });
+    this.camBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); self.camCycle(); });
     this.jumpBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); PC3.input.jump = true; });
     this.slideBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); PC3.input.slide = true; });
     this._v = new BABYLON.Vector3();
@@ -176,6 +178,11 @@ window.PC3 = window.PC3 || {};
     this.gear.innerHTML = h;
   };
 
+  PC3.Hud.prototype.camCycle = function () {
+    if (!PC3.camPreset) return;
+    this.toast('CAMERA: ' + PC3.camPreset(), '#35d0ff');
+    PC3.camSave();
+  };
   PC3.Hud.prototype.status = function (text) {
     if (this._st === text) return;
     this._st = text;

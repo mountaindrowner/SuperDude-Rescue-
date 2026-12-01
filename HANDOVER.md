@@ -12,6 +12,19 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.88.1: ADJUSTABLE CAMERA.** Mark: "I'd prefer if the
+  camera was adjustable and not just at one fixed position."
+  * `engine3d.js`: `camState.user` = the player's own zoom (4.5 to 14
+    units) and tilt (0.3 to 1.15 rad), saved as `pc3d.cam` (try/catch).
+    Drag sideways turns, drag up/down tilts; mouse wheel or a two-finger
+    PINCH on the camera side zooms; keys Q E turn, R F tilt, Z X zoom, V
+    cycles presets. Fog and draw distance push back when zoomed out.
+  * Presets (`PC3.CAM_PRESETS`): NORMAL, CLOSE, FAR, HIGH; the CAM button
+    (HUD, top right) cycles them with a toast.
+  * Pause menu: camera help, CAMERA AUTO-TURN ON/OFF (the swing behind the
+    run direction), RESET CAMERA.
+  * The death cinematic swoops in from wherever the camera was (`C.cine`).
+
 - **2026-12-01 - v0.88.0: the BOUNDED DISTRICT with SECTIONS + SHRINES.**
   Mark: "Yeah, let's go next" (open map + shrines before Phase 2 content).
   * `src3d/district3d.js` (new): a 9x9-chunk district ringed by a wall of
