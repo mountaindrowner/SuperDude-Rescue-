@@ -143,6 +143,7 @@ window.PC3 = window.PC3 || {};
     this.shrines = PC3.District ? PC3.District.makeShrines() : []; this.section = null;
     this.makeLoot();                                          // v0.89.0 pots + gold-cost chests
     this.portal = null; this.finalFight = false; this.won = false;   // v0.90.0
+    this.items = {}; this.itemOrder = [];                    // v0.99.2 items
     this.stageI = 0; this.runT = 0; this.stageLen = ST ? ST.LENGTHS[0] : A3.RUN_SEC;   // v0.98.0 stages
     this._sc = 0; this.swarmEv = null; this.miniBag = []; this.miniE = null; this._swAcc = 0;
     this.weapons = []; this.passives = {}; this.passiveOrder = [];
@@ -450,11 +451,15 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.hit = function (e, dmg, nx, ny) {
     if (e.dead) return;
     if (e.boss && e.st === 'dizzy') dmg *= 1.5;                // dizzy = damage window
+    // v0.99.2 items: CRITS (double, a big orange number) and the ICE CUBE freeze
+    var crit = this.stats.critChance && Math.random() < this.stats.critChance;
+    if (crit) dmg *= 2;
+    if (this.items.icecube && !e.boss && Math.random() < PC3.itemChance(this, 'icecube', 0.08)) { e.slowT = Math.max(e.slowT || 0, 2); e.iceT = 2; }
     e.hp -= dmg; e.flash = 0.09;
     if (PC3.sfx) PC3.sfx.hit(e.x, e.y);
     if (nx || ny) { var kb = 70 * (e.kb === undefined ? 1 : e.kb); e.kx += nx * kb; e.ky += ny * kb; }
-    var big = dmg >= 40;
-    this.hud.num(e.x, e.y, e.hU + 0.2, dmg, big ? '#f2c33c' : e.boss ? '#ff6b6b' : '#f7f4ef', big);
+    var big = dmg >= 40 || crit;
+    this.hud.num(e.x, e.y, e.hU + 0.2, crit ? Math.round(dmg) + '!' : dmg, crit ? '#ff9d3b' : big ? '#f2c33c' : e.boss ? '#ff6b6b' : '#f7f4ef', big);
     if (Math.random() < 0.5) this.gfx.glow.burst(e.x / U, e.hU * 0.55, -e.y / U, 0.3, big ? 1.3 : 0.8, 0.12, PC3.GLOW.dot, big ? PC3.COL.gold : PC3.COL.white);
     if (e.hp <= 0) this.kill(e);
   };
@@ -462,9 +467,19 @@ window.PC3 = window.PC3 || {};
     e.dead = true;
     if (e.boss) { this.bossDown(e); return; }
     this.kills++;
+    // v0.99.2 items on a KO
+    if (this.items.goldtooth && Math.random() < PC3.itemChance(this, 'goldtooth', 0.08)) this.dropCoin(e.x - 8, e.y + 4, 1);
+    if (this.items.bandage && Math.random() < PC3.itemChance(this, 'bandage', 0.15)) { this.hp = Math.min(this.maxHp, this.hp + 2); this.gfx.glow.burst(this.px / U, 1, -this.py / U, 0.3, 1.2, 0.3, PC3.GLOW.dot, PC3.COL.green); }
+    if (this.items.pepper && (this._pepper || 0) < 3 && Math.random() < PC3.itemChance(this, 'pepper', 0.12)) {
+      this._pepper = (this._pepper || 0) + 1;                     // a chain can only go 3 deep
+      this.splashAt(e.x, e.y, 64, 25 * this.stats.dmgMult, PC3.COL.red);
+      this.gfx.glow.burst(e.x / U, 0.6, -e.y / U, 0.5, 3.2, 0.3, PC3.GLOW.dot, [1, 0.45, 0.15]);
+      if (PC.audio && PC.audio.boom && Math.random() < 0.3) PC.audio.boom();
+      this._pepper--;
+    }
     if (e.chal) {
       var sh = e.chal; sh.left--;
-      if (sh.left <= 0) { this.hud.toast('CHALLENGE COMPLETE!', '#b45ce8'); this.dropChest(sh.x, sh.y, 'normal', this.te() >= S.EVO_CHEST_FROM_SEC); }
+      if (sh.left <= 0) { this.hud.toast('CHALLENGE COMPLETE!', '#b45ce8'); this.dropChest(sh.x, sh.y, 'item'); }
     }
     if (e.mini) {
       this.dropChest(e.x, e.y, 'boss'); this.miniE = null; this.hud.boss(null);
@@ -1346,6 +1361,12 @@ window.PC3 = window.PC3 || {};
     return null;
   };
   PC3.Run.prototype.openChest = function (kind, evo) {
+    if (kind === 'item' && PC3.ITEMS) {
+      // v0.99.2: treasure + challenge chests hold an ITEM (Megabonk); luck = better ones
+      var id = PC3.rollItem(this), I = PC3.giveItem(this, id), RR = PC3.ITEM_RAR[I.rar], cnt = this.items[id];
+      var g0 = Math.round(rnd(0, 4)); this.addGold(g0);
+      return { got: [{ icon: PC3.itemIcon(id), title: I.name + (cnt > 1 ? ' x' + cnt : '') + ' <span style="color:' + RR.col + '">' + RR.name + '</span>', desc: I.desc, evo: I.rar === 'legendary' }], gold: g0 };
+    }
     var T = S.CHEST[kind] || S.CHEST.normal, luck = 1 + (this.stats.luck || 0), r = Math.random();
     var n = r < T.five * luck ? 5 : r < (T.five + T.three) * luck ? 3 : 1;
     var got = [], self = this, evolved = false;
@@ -1379,8 +1400,11 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.chestWindow = function (kind, evo) {
     var self = this, pool = [];
     this.state = 'chest';
-    this.weapons.forEach(function (w) { pool.push(W[w.key].icon); });
-    PASSIVE_KEYS.forEach(function (k) { var P = S.passive(k); if (P) pool.push(P.icon); });
+    if (kind === 'item' && PC3.ITEMS) { for (var ik in PC3.ITEMS) pool.push(PC3.itemIcon(ik)); }
+    else {
+      this.weapons.forEach(function (w) { pool.push(W[w.key].icon); });
+      PASSIVE_KEYS.forEach(function (k) { var P = S.passive(k); if (P) pool.push(P.icon); });
+    }
     this.hud.chestWindow(kind, pool, function () { return self.openChest(kind, evo); }, function () {
       self.state = 'play';
       if (self.pending > 0) self.openLevelUp();
@@ -1864,17 +1888,19 @@ window.PC3 = window.PC3 || {};
       var dx = this.px - c.x, dy = this.py - c.y, d2 = dx * dx + dy * dy;
       if (d2 > 110 * 110 || this.alt > 0.6) continue;
       var price = this.chestPrice;
+      if (c.free === undefined) c.free = this.items.key ? Math.random() < PC3.itemChance(this, 'key', 0.2) : false;
+      if (c.free) price = 0;
       if (this.gold >= price) {
-        status = 'CHEST: ' + price + ' GOLD. STEP ON IT TO OPEN!';
+        status = price ? 'CHEST: ' + price + ' GOLD. STEP ON IT TO OPEN!' : 'FREE CHEST! STEP ON IT TO OPEN!';
         if (d2 < 36 * 36) {
           c.used = true;
           this.gold -= price;
-          try { PC.SnackProfile.spendGold(price); } catch (e) {}
-          this.chestPrice += L3.CHEST_PRICE_STEP || 8;
+          if (price) { try { PC.SnackProfile.spendGold(price); } catch (e) {} this.chestPrice += L3.CHEST_PRICE_STEP || 8; }
+          else this.hud.toast('THE SKELETON KEY OPENS IT FREE!', '#b45ce8');
           this.spark(c.x, c.y, 0.8, 10, 'spark');
           this.hud.num(c.x, c.y, 1.4, '-' + price, '#f2c33c', true);
           if (PC3.sfx) PC3.sfx.pay();
-          this.chestWindow('paid', this.te() >= S.EVO_CHEST_FROM_SEC);
+          this.chestWindow('item');
           status = '';
           break;
         }
@@ -2169,8 +2195,8 @@ window.PC3 = window.PC3 || {};
       var grounded = this.alt <= this.floorY + 0.001 && this.vy <= 0;
       if (I.jump) {
         if (grounded) { this.vy = JUMP_V; this.jumps = 1; if (PC3.sfx) PC3.sfx.hop(); else if (PC.audio && PC.audio.ui) PC.audio.ui(); }
-        else if (this.jumps < 2) {                                    // DOUBLE JUMP
-          this.vy = JUMP_V * 0.9; this.jumps = 2;
+        else if (this.jumps < 2 + (this.items.propeller || 0)) {      // DOUBLE JUMP (+1 per PROPELLER HAT)
+          this.vy = JUMP_V * 0.9; this.jumps++;
           if (PC3.sfx) PC3.sfx.hop2();
           this.gfx.glow.burst(this.px / U, this.alt, -this.py / U, 0.4, 2.2, 0.3, PC3.GLOW.ring, PC3.COL.white);
           if (!PC3.sfx && PC.audio && PC.audio.ui) PC.audio.ui();
@@ -2645,7 +2671,10 @@ window.PC3 = window.PC3 || {};
       var rs = PC.resolveCircle(e.x, e.y, e.r * 0.8);
       e.x = rs.x; e.y = rs.y;
       // contact (a hop over them dodges it)
-      if (d < e.r + HERO_R && this.alt < DODGE_ALT) this.hurt(e.dmg);
+      if (d < e.r + HERO_R && this.alt < DODGE_ALT) {
+        if (this.items.cactus && (e.thornT || 0) < this.t) { e.thornT = this.t + 0.5; this.hit(e, 20 * this.items.cactus, -dx / d, -dy / d); this.gfx.glow.burst(e.x / U, e.hU * 0.5, -e.y / U, 0.3, 1.2, 0.15, PC3.GLOW.star, PC3.COL.green); }
+        this.hurt(e.dmg);
+      }
       e.ang = away ? Math.atan2(dy, dx) : Math.atan2(uy, ux);
       if (!frozen) e.ph += dt * e.spd / 9;
     }

@@ -33,6 +33,8 @@
   .h-gear { position: absolute; left: 8px; top: calc(env(safe-area-inset-top) + 58px); display: flex; flex-wrap: wrap; width: 190px; gap: 2px; }
   .h-gear .g { position: relative; width: 26px; height: 26px; background: rgba(25,22,39,0.8); border: 2px solid #000; }
   .h-gear .g.p { background: rgba(53,40,70,0.8); }
+  .h-gear .g.i { background: rgba(20,30,40,0.85); }
+  .h-gear .g.i b { color: #f7f4ef; }
   .h-gear .g.evo { border-color: #f2c33c; box-shadow: 0 0 6px #f2c33c; }
   .h-gear img { width: 22px; height: 22px; margin: 2px; image-rendering: pixelated; }
   .h-gear b { position: absolute; right: 0; bottom: -2px; font-size: 10px; text-shadow: 1px 1px 0 #000; color: #f2c33c; }
@@ -190,7 +192,7 @@
 <canvas id="c3d"></canvas>
 <div id="hud"></div>
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
-<script>window.PC_BUILD = '0.99.1';</script>
+<script>window.PC_BUILD = '0.99.2';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {
@@ -236,6 +238,7 @@
     'src3d/heromodel3d.js',
     'src3d/sound3d.js',
     'src3d/hud3d.js',
+    'src3d/items3d.js',
     'src3d/run3d.js',
     'src3d/front3d.js',
     'src3d/map3d.js',

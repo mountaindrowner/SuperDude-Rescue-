@@ -12,6 +12,31 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.99.2: ITEMS (21 stacking items from chests, Megabonk-style).**
+  Mark: "Go next". Megabonk's item rules (public guides): items mainly come
+  from chests, luck = better items, most STACK and buff one stat, a few are
+  capped; four rarities.
+  * `src3d/items3d.js` (new): 21 ORIGINAL food / city items. COMMON: Lucky
+    Penny (luck), Speedy Socks (speed), Hot Sauce (damage), Oatmeal Bowl
+    (+HP), Magnet Keychain (pickup), Energy Bar (regen), Piggy Bank (gold),
+    Coffee Mug (cooldown). RARE: Ice Cube (8% hit freezes), Cactus Cup
+    (thorns 20), Fortune Cookie (+6% CRIT), Gold Tooth (KO coins), Big Spoon
+    (area), Bandage Roll (KO heals). EPIC: Bouncy Ball (+1 projectile),
+    Ghost Pepper (12% KO explodes, chains 3 deep max), Skeleton Key (20%
+    free treasure chest), Super Cape (damage + speed). LEGENDARY: Golden
+    Spatula (+25% damage, +10% crit), Propeller Hat (one more air hop, max
+    2), Clockwork Heart (+1 revive). Chance items stack as 1 - (1 - p)^n.
+  * CRITS are new in 3D (`stats.critChance`): double damage and an orange
+    "N!" number.
+  * TREASURE chests (gold) and CHALLENGE chests now give an ITEM (kind
+    'item': roulette of item icons, the item with its rarity, a little
+    gold); golden and elite chests keep weapon ranks + evolutions.
+    Odds: `S.ITEMS3D` (common 60 / rare 28 / epic 10 / legendary 2, luck
+    lifts the rare side). HUD: items join the gear grid with a rarity frame
+    and a stack count.
+  * Icons: 21 PixelLab pixflux 48 px (`assets/art/item_<id>.png`, script
+    `tools/art/pl3d/items_gen.py`, 21 generations).
+
 - **2026-12-01 - v0.99.1: THE FULL ARSENAL IN 3D (all 23 weapons), styled after Megabonk.**
   Mark: "take a lot of notes from Megabonk when it comes to weapons... how
   they work... their stylistic choices, the way that they use their effects".

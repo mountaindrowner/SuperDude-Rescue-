@@ -280,6 +280,10 @@ PC.SNACK = PC.SNACK || {};
     // over CROWD_RAMP_SEC (vs Megabonk: the crowd grows 5 -> 205 over a stage)
     START_CROWD: 0.3, CROWD_RAMP_SEC: 150,
     MOVE_MULT: 0.85 };                // v0.98.1: Danny runs 15% slower in 3D (Mark: "my movement is too fast")
+  // MAIN STREET 3D ITEMS (v0.99.2): the rarity odds of an item from a
+  // treasure / challenge chest. Luck multiplies everything above common by
+  // (1 + luck x luckK)                         vs Megabonk: luck = better items
+  T.ITEMS3D = { common: 60, rare: 28, epic: 10, legendary: 2, luckK: 1.5 };
   // MAIN STREET 3D STAGE SCRIPT (v0.98.0, the Megabonk wiki Mark shared,
   // docs/BUILD_PLAN_3D.md 2c). A tier = how many stages you play (Tier 1 =
   // 1, Tier 2 = 2, Tier 3 = 3); each stage is shorter and tougher, on a new
