@@ -14,7 +14,8 @@
 1. `HANDOVER.md` - living state, newest entry first.
 2. `COMPENDIUM.md` - design law. `PIXELLAB.md` before generating ANY art.
 3. `itch/PAGE.md` - the itch.io launch kit.
-4. `docs/BUILD_PLAN_3D.md` - the phased plan for the full 3D game.
+4. `docs/BUILD_PLAN_3D.md` - the phased plan for the full 3D game. Its north
+   star (section 0): an HOMAGE to Megabonk (feel and systems, never its assets).
 
 ## Standing rules
 

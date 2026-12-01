@@ -18,6 +18,51 @@ Sizes are in working sessions (one session is roughly one of today's long
 build turns). Mark's open decisions are in section 2; nothing past Phase 1
 should start until they are answered.
 
+## 0. North star: a Megabonk homage (Mark, 2026-12-01)
+
+> "I wanted to really resonate with Megabonk. I wanted it to feel like an
+> homage to Megabonk."
+
+Every phase is judged against this: when someone who loves Megabonk plays
+Portion Control 3D, it should feel like a love letter to it. **Homage, not
+a copy**: we take the feel, the pacing and the kinds of systems; the world,
+characters, names, art, maps and music stay ours (Super Dude Danny, Adventure
+City, the snack flood). No Megabonk assets, names or levels, and no
+decompiled code.
+
+**The Megabonk signature scorecard** (what makes it feel like Megabonk, and
+where we stand):
+
+| Signature | Status | Where |
+| --- | --- | --- |
+| Wide, almost fisheye camera, ~45 deg behind, free rotation | done (v0.85.0) | Phase 1 |
+| Low-poly world + pixel art together, crisp vibrant colours | done (pixel Danny, low-poly snacks, pixel city) | Phase 1 |
+| Big pop-out numbers, glowing gems | done (v0.85.0) | Phase 1 |
+| Enemies rise out of the ground; crowned elites | done (v0.85.0) | Phase 1 |
+| Chest window: shake, roulette, reveal | done (v0.85.0) | Phase 1 |
+| 3-offer level-up panel taking most of the screen | done (v0.85.0) | Phase 1 |
+| Death cinematic; low-health music slows and distorts | done (v0.85.0) | Phase 1 |
+| Flashy abilities with trails, rings, explosions | done for 5 weapons (v0.86.0) | Phase 1-2 |
+| Boss with readable tells (golem-style timed mini-boss) | Big Frank done (v0.86.0); timed mini-boss per map | Phase 1, 3 |
+| Exploding enemies that LAUNCH you; red-circle ranged attackers | next | Phase 1d |
+| Lots of punchy sound on everything, driving rock/synth music | partly (voices exist) | Phase 1 (SFX), music later |
+| MOVEMENT that feels great: sprint, slide, bunny hop / jump pads, climbing slopes | not yet | Phase 4 (pull forward?) |
+| Big open maps with SECTIONS, slopes, draw distance, explore for loot | not yet (endless grid today) | Phase 3 |
+| Charge shrines (stand in the zone, pick 1 of 3 stat boosts) | not yet | Phase 4 |
+| Challenge shrines (summon a marked horde for loot) | not yet | Phase 4 |
+| Chests that cost gold (rising price), pots and breakables everywhere | not yet | Phase 4 |
+| Rarity tiers on upgrades (common to legendary), stat-heavy builds | not yet | Phase 4 |
+| Many weapons + "tome"-style stat books + stacking items | 5 weapons, 9 passives | Phase 2, 4 |
+| Boss portal you choose to enter; final swarm if you wait | not yet | Phase 4 |
+| Character select: rank, runs, one-line sheet, start kit, skins; quests unlock heroes | not yet | Phase 2, 5 |
+| Menu over a blurred live 3D scene; fade + load + teleport-in start | not yet | Phase 5 |
+| Difficulty tiers per map, overwhelming by design | 7:00 run, no tiers yet | Phase 4, 7 |
+
+**Recommendation:** the biggest Megabonk feelings still missing are
+MOVEMENT (sprint, slide, jumps, slopes) and OPEN MAPS WITH SECTIONS. Both are
+scheduled late (Phases 3-4); consider pulling a movement pass forward to
+right after Phase 1, because it changes how every other system feels.
+
 ---
 
 ## 1. Where we are (v0.84.2)
