@@ -12,6 +12,22 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.84.4: 3D PIXEL SKIN DANNY (option).** Mark: "What about
+  Danny? The new 3D-2D effect." `tools/art/skin3d.py` now also builds WALK
+  FRAMES (`key=zip@6` -> `danny_w0..w5`, one lofted body per frame, from the
+  PixelLab walk cycle) so his legs really step; `run3d.js` draws him from
+  `models.skin` when `PC3.dannyLook === '3d'` (start card button DANNY:
+  PIXEL SPRITE / 3D PIXEL SKIN, storage `pc3d.dannylook`, `?danny=3d`).
+  Result: front / side / back match his sprite with real volume; 3/4 views
+  DOUBLE (front + side pictures side by side) - projection skins only line
+  up from the angles they were drawn from. An 8-view variant (octagon faces
+  aligned to the 8 views, `PC_VIEWS=8`) was tried and was WORSE (smears), so
+  4-view stays. Default stays the sprite. The real fix is a texture painted
+  ON the model's UVs (Megabonk's way): Tripo3D or a hand UV pass.
+  Run the generator: `PC_ZIPS=<scratch>/pl/zips python tools/art/skin3d.py
+  danny=danny@6 frank=frank fry=fry popcorn=popcorn toast=toast
+  hotdog=hotdog2 pretzel=pretzel2` (PIL + numpy).
+
 - **2026-12-01 - v0.84.3: PIXEL-SKINNED snacks + Big Frank (test, now default).**
   Mark on Megabonk: "they created the polygonal body base... and then
   slapped on pixel art... not depth on the model, just a polygonal shape
