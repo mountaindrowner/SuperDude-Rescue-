@@ -1,0 +1,108 @@
+"""HD heroes, OPTION D (Mark approved it on Danny, 2026-12-01).
+The ORIGINAL art leads; text is only a plain list of what the sprite shows.
+NEVER put a hero's name in the prompt ("Super Dude" made a caped superhero).
+
+  python hero_hd.py fronts victoria      3 front candidates + a pick sheet (~18 gens)
+  python hero_hd.py turn victoria 1      Mark's pick -> 8 directions (~2 gens)
+  python hero_hd.py walk victoria        template walk, all 8 directions (~8 gens)
+  python hero_hd.py zip victoria         zips/pc3dhd_<hero>.zip for pack3d.py
+
+Steps: /create-image-pro-flash (style image = the original front frame at 2x,
+usage "This IS the character...") -> /create-character-pro-flash with the
+picked source_image_id -> /animate-character template 'walk'.
+State: state_hd2.json. Needs a Python with Pillow.
+"""
+import sys, os, io, json, base64, threading
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+os.environ['PL_STATE'] = os.path.join(HERE, 'state_hd2.json')
+import pl3d2 as P
+from PIL import Image, ImageDraw, ImageFont
+REPO = '/home/user/SuperDude-Rescue-/'
+OUT = os.environ.get('HD_OUT') or os.path.join(HERE, 'hd_out')
+os.makedirs(OUT, exist_ok=True); os.makedirs(os.path.join(HERE, 'zips'), exist_ok=True)
+DIRS8 = P.DIRS8
+# what each ORIGINAL sprite visibly shows (no names, no personality words)
+LOOK = {
+    'danny':    'the same boy as the style image: white lab coat, navy cap, dark goggles with cyan lenses, black shirt, blue jeans, brown shoes, a small cyan ray gun in his right hand',
+    'victoria': 'the same girl as the style image: auburn hair in a high ponytail, purple headband, light blue-grey short-sleeve shirt, dark navy vest, a bright green gadget at her waist, purple wristband, blue jeans, dark brown boots',
+}
+TAIL = '; full body, front view, standing'
+
+def b64(im):
+    buf = io.BytesIO(); im.save(buf, 'PNG')
+    return {'type': 'base64', 'base64': base64.b64encode(buf.getvalue()).decode()}
+def crop(im): return im.crop(im.getbbox())
+def pad(im, w, h, floor=2):
+    c = Image.new('RGBA', (w, h)); c.alpha_composite(im, ((w - im.width) // 2, h - im.height - floor)); return c
+def front(key):
+    m = json.load(open(REPO + 'assets/art3d/manifest3d.json'))[key]
+    return crop(Image.open(REPO + 'assets/art3d/%s.png' % key).convert('RGBA').crop((0, 0, m['cw'], m['ch'])))
+def first_image(o):
+    if isinstance(o, dict):
+        if isinstance(o.get('base64'), str) and len(o['base64']) > 200: return o['base64']
+        for v in o.values():
+            r = first_image(v)
+            if r: return r
+    elif isinstance(o, list):
+        for v in o:
+            r = first_image(v)
+            if r: return r
+    return None
+
+def fronts(key, n=3):
+    st = P.load(); s = st.setdefault(key, {}); s.setdefault('fronts', {})
+    f2 = front(key); f2 = f2.resize((f2.width * 2, f2.height * 2), Image.NEAREST)
+    ref = pad(f2, ((f2.width + 8) + 3) // 4 * 4, ((f2.height + 6) + 3) // 4 * 4)
+    def one(i):
+        if str(i) in s['fronts']: return
+        r = P.call('POST', '/create-image-pro-flash', {
+            'description': LOOK[key] + TAIL, 'image_size': {'width': 128, 'height': 128}, 'no_background': True, 'seed': 301 + i,
+            'style_image': {'image': b64(ref), 'size': {'width': ref.width, 'height': ref.height},
+                            'usage_description': 'This IS the character. Keep the exact design, face, hair, clothes and colours; only redraw bigger with more detail.'}})
+        j = P.wait_job(r['background_job_id'], key + ' front %d' % i)
+        lr = j.get('last_response') or {}
+        im = Image.open(io.BytesIO(base64.b64decode(first_image(lr)))).convert('RGBA')
+        p = os.path.join(OUT, '%s_front%d.png' % (key, i)); im.save(p)
+        s['fronts'][str(i)] = {'png': p, 'source_image_id': lr.get('source_image_id')}; P.save(st)
+        P.log(key, 'front', i, crop(im).size)
+    th = [threading.Thread(target=one, args=(i,)) for i in range(n)]
+    [t.start() for t in th]; [t.join() for t in th]
+    sheet(key, s)
+
+def sheet(key, s):
+    F = ImageFont.load_default(size=22)
+    ims = [('ORIGINAL', front(key))] + [('#%s' % i, crop(Image.open(v['png']))) for i, v in sorted(s['fronts'].items())]
+    k = 3; W = sum(max(i.width, 40) * k + 40 for _, i in ims) + 40; H = max(i.height for _, i in ims) * k + 70
+    sh = Image.new('RGBA', (W, H), (58, 62, 84, 255)); d = ImageDraw.Draw(sh); x = 30
+    for n, im in ims:
+        kk = k if n != 'ORIGINAL' else max(1, round(k * 90 / im.height))     # the original at the same on-screen height
+        r = im.resize((im.width * kk, im.height * kk), Image.NEAREST)
+        sh.alpha_composite(r, (x, H - r.height - 10)); d.text((x, 10), n, fill='white', font=F); x += r.width + 40
+    p = os.path.join(OUT, '%s_FRONTS.png' % key); sh.save(p); P.log('sheet', p)
+
+def turn(key, i):
+    st = P.load(); s = st[key]; fr = s['fronts'][str(i)]
+    body = {'description': LOOK[key], 'name': 'pc3dhd2_' + key, 'view': 'low top-down', 'template_id': 'mannequin'}
+    if fr.get('source_image_id'): body['source_image_id'] = fr['source_image_id']
+    else: body['first_frame'] = b64(Image.open(fr['png']))
+    r = P.call('POST', '/create-character-pro-flash', body)
+    s['char'] = r['character_id']; s['pick'] = i; P.save(st)
+    P.wait_job(r['background_job_id'], key + ' turn'); P.log(key, 'turned', s['char'])
+
+def walk(key):
+    st = P.load(); s = st[key]
+    s.pop('walk_done', None); s.pop('walk_jobs', None)
+    P.animate(key, s['char'], DIRS8, s, st)          # template walk + zip (pl3d2)
+    zp = os.path.join(HERE, 'zips', 'pc3d_%s.zip' % key)
+    if os.path.exists(zp): os.replace(zp, os.path.join(HERE, 'zips', 'pc3dhd_%s.zip' % key))
+
+if __name__ == '__main__':
+    cmd, key = sys.argv[1], sys.argv[2]
+    P.log('balance', P.call('GET', '/balance').get('subscription', {}).get('generations'))
+    if cmd == 'fronts': fronts(key)
+    elif cmd == 'turn': turn(key, int(sys.argv[3]))
+    elif cmd == 'walk': walk(key)
+    elif cmd == 'adopt':                       # reuse an existing character id (the Danny test)
+        st = P.load(); st.setdefault(key, {})['char'] = sys.argv[3]; P.save(st)
+    P.log('balance', P.call('GET', '/balance').get('subscription', {}).get('generations'))

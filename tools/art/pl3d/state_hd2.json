@@ -1,0 +1,21 @@
+{
+ "danny": {
+  "char": "e569c256-fd69-4d17-adb7-93b7ba8e2dcb"
+ },
+ "victoria": {
+  "fronts": {
+   "1": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/victoria_front1.png",
+    "source_image_id": "1c283f9f-8ee9-5c0e-b2e7-ed893d0a8e88"
+   },
+   "2": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/victoria_front2.png",
+    "source_image_id": "0682df10-f6d6-5b82-833c-b43b8fa2f97c"
+   },
+   "0": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/victoria_front0.png",
+    "source_image_id": "9c53b4e1-a67d-5222-8c09-b111e8addc87"
+   }
+  }
+ }
+}
