@@ -228,6 +228,11 @@ window.PC = window.PC || {};
   }
 
   PC.audio = {
+    // v0.99.0: Main Street 3D builds its own music + SFX on the same context
+    // and the same (persisted) music / sfx volumes. Unused by the 2D game.
+    context: function () { return ensure() ? ctx : null; },
+    musicBus: function () { ensure(); return musicGain; },
+    sfxBus: function () { ensure(); return sfxGain; },
     // fire a weapon's voice (throttled per-key; safe to call every frame)
     weaponVoice: function (key) { playVoice(key); },
     // debug earcon test: all 26 voices in sequence (dev mode)

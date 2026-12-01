@@ -45,7 +45,7 @@ where we stand):
 | Flashy abilities with trails, rings, explosions | done for 5 weapons (v0.86.0) | Phase 1-2 |
 | Boss with readable tells (golem-style timed mini-boss) | done v0.98.0: two timed minibosses a stage (Big Frank, Pretzel Crusher) | Phase 1, 3 |
 | Exploding enemies that LAUNCH you; red-circle ranged attackers | done (v0.87.0: Fizz Bomb, Sauce Slinger) | Phase 1d |
-| Lots of punchy sound on everything, driving rock/synth music | partly (voices exist) | Phase 1 (SFX), music later |
+| Lots of punchy sound on everything, driving rock/synth music | done v0.99.0 (live rock/synth score that follows the action; 13 new SFX, stereo panning, gem streak pitch) | Phase 1 (SFX), music later |
 | MOVEMENT that feels great: sprint, slide, bunny hop / jump pads, climbing slopes | done (v0.87.0: sprint, slide, double jump, jump pads, rooftops; v0.88.0: ramps) | movement pass |
 | Big open maps with SECTIONS, slopes, draw distance, explore for loot | done v0.88.0 (9x9 bounded district, 5 sections, ramps, scaffolds, entry toasts); v0.94.0 minimap + MAP; v0.95.0 terraced terrain in the park + plaza | Phase 3 |
 | Charge shrines (stand in the zone, pick 1 of 3 stat boosts) | done v0.88.0 (6 shrines, 20% golden = legendary) | Phase 4 |

@@ -407,6 +407,7 @@ window.PC3 = window.PC3 || {};
     if (e.dead) return;
     if (e.boss && e.st === 'dizzy') dmg *= 1.5;                // dizzy = damage window
     e.hp -= dmg; e.flash = 0.09;
+    if (PC3.sfx) PC3.sfx.hit(e.x, e.y);
     if (nx || ny) { var kb = 70 * (e.kb === undefined ? 1 : e.kb); e.kx += nx * kb; e.ky += ny * kb; }
     var big = dmg >= 40;
     this.hud.num(e.x, e.y, e.hU + 0.2, dmg, big ? '#f2c33c' : e.boss ? '#ff6b6b' : '#f7f4ef', big);
@@ -997,7 +998,7 @@ window.PC3 = window.PC3 || {};
 
   PC3.Run.prototype.collect = function (g) {
     var self = this;
-    if (g.kind === 'gem') { if (PC.audio) PC.audio.gem(); this.addXp(g.v); }
+    if (g.kind === 'gem') { if (PC3.sfx) PC3.sfx.gem(); else if (PC.audio) PC.audio.gem(); this.addXp(g.v); }
     else if (g.kind === 'coin') this.addGold(g.v);
     else if (g.kind === 'coinbag') this.addGold(10 + ((Math.random() * 11) | 0));
     else if (g.kind === 'medkit') { this.heal(PC.PLAYER.MEDKIT_HEAL); this.hud.toast('+' + PC.PLAYER.MEDKIT_HEAL + ' HEALTH', '#a8e04a'); }
@@ -1353,6 +1354,7 @@ window.PC3 = window.PC3 || {};
         this.swarmEv = { t: ST.SWARM_SEC, tier: Math.min(4, ev.tier + this.stageI) };
         this._swAcc = 0;
         this.hud.banner(ev.tier >= 2 ? 'BIG SNACK SWARM!' : 'SNACK SWARM!', 'HOLD ON FOR ' + ST.SWARM_SEC + ' SECONDS!');
+        if (PC3.sfx) PC3.sfx.horn();
         if (PC.audio && PC.audio.roar) PC.audio.roar();
       }
     }
@@ -1401,6 +1403,7 @@ window.PC3 = window.PC3 || {};
     var A = this.arena || { x: this.px, y: this.py };
     this.portal = { x: A.x, y: A.y, charge: 0, next: true };
     this.hud.banner('STAGE ' + (this.stageI + 1) + ' CLEAR!', 'STEP INTO THE PORTAL FOR STAGE ' + (this.stageI + 2));
+    if (PC3.sfx) PC3.sfx.stage();
     if (PC.audio && PC.audio.fanfare) PC.audio.fanfare();
   };
   PC3.Run.prototype.nextStage = function () {
@@ -1529,7 +1532,7 @@ window.PC3 = window.PC3 || {};
     else if (kind !== 'none') this.dropItem(p.x, p.y + 10, kind);
     this.crumbs(p.x, p.y, 0.5, 'pot', 8);
     this.spark(p.x, p.y, 0.4, 4);
-    if (PC.audio && PC.audio.clank) PC.audio.clank();
+    if (PC3.sfx) PC3.sfx.pot(p.x, p.y); else if (PC.audio && PC.audio.clank) PC.audio.clank();
   };
   PC3.Run.prototype.smashPots = function (x, y, R) {
     var C = PC.CHUNK, c0 = Math.floor((x - R) / C), c1 = Math.floor((x + R) / C), r0 = Math.floor((y - R) / C), r1 = Math.floor((y + R) / C);
@@ -1562,6 +1565,7 @@ window.PC3 = window.PC3 || {};
           this.chestPrice += L3.CHEST_PRICE_STEP || 8;
           this.spark(c.x, c.y, 0.8, 10, 'spark');
           this.hud.num(c.x, c.y, 1.4, '-' + price, '#f2c33c', true);
+          if (PC3.sfx) PC3.sfx.pay();
           this.chestWindow('paid', this.te() >= S.EVO_CHEST_FROM_SEC);
           status = '';
           break;
@@ -1588,6 +1592,7 @@ window.PC3 = window.PC3 || {};
     }
     this.portal = best;
     this.hud.banner('BOSS PORTAL!', 'FOLLOW THE ARROW. STEP IN TO FACE THE KING!');
+    if (PC3.sfx) PC3.sfx.portal();
     if (PC.audio && PC.audio.fanfare) PC.audio.fanfare();
   };
   PC3.Run.prototype.updatePortal = function (dt) {
@@ -1605,6 +1610,7 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.enterPortal = function () {
     this.state = 'warp'; this.warpT = 0;
     this.hud.fade(1, 0.45);
+    if (PC3.sfx) PC3.sfx.whoosh();
     if (PC.audio && PC.audio.pad) PC.audio.pad();
   };
   PC3.Run.prototype.warpStep = function (dt) {
@@ -1698,7 +1704,9 @@ window.PC3 = window.PC3 || {};
       if (sh.type === 'charge') {
         // CHARGE SHRINE: stand in the zone; stepping out resets it
         if (d2 < 72 * 72 && this.alt < 0.5) {
+          var c0 = Math.floor(sh.charge * 8);
           sh.charge += dt / 3;
+          if (PC3.sfx && Math.floor(sh.charge * 8) > c0) PC3.sfx.charge(sh.charge);
           status = (sh.gold ? 'GOLDEN SHRINE ' : 'CHARGING ') + Math.floor(sh.charge * 100) + '%';
           if (sh.charge >= 1) { sh.used = true; this.shrineBoost(sh); }
         } else if (sh.charge > 0) sh.charge = 0;
@@ -1718,6 +1726,7 @@ window.PC3 = window.PC3 || {};
       opts.push({ kind: 'stat', title: b.title, icon: b.icon, tag: sh.gold ? 'LEGENDARY' : '+', desc: b.desc(sh.gold ? 2 : 1), boost: b, m: sh.gold ? 2 : 1, col: sh.gold ? '#f2c33c' : null });
     }
     this.gfx.glow.burst(sh.x / U, 3, -sh.y / U, 1, 2, 0.8, PC3.GLOW.pillar, sh.gold ? PC3.COL.gold : PC3.COL.green, 8);
+    if (PC3.sfx) PC3.sfx.shrine();
     if (PC.audio && PC.audio.levelup) PC.audio.levelup();
     this.state = 'cards';
     this.hud.cards(sh.gold ? 'GOLDEN SHRINE!' : 'CHARGE SHRINE!', opts, function (c) {
@@ -1739,6 +1748,7 @@ window.PC3 = window.PC3 || {};
     sh.left = n;
     this.gfx.glow.burst(sh.x / U, 0.2, -sh.y / U, 1, 14, 0.8, PC3.GLOW.ring, PC3.COL.purple);
     this.hud.toast('CHALLENGE! DEFEAT ALL ' + n + '!', '#b45ce8');
+    if (PC3.sfx) PC3.sfx.challenge();
     if (PC.audio && PC.audio.roar) PC.audio.roar();
   };
 
@@ -1808,6 +1818,7 @@ window.PC3 = window.PC3 || {};
       // low health: the music slows and sags (Megabonk), back to normal when healed
       var mr = this.hp / this.maxHp < 0.3 ? 0.82 : 1;
       this.musRate = this.musRate === undefined ? 1 : this.musRate + (mr - this.musRate) * Math.min(1, dt * 1.5);
+      if (this.hp / this.maxHp < 0.3 && PC3.sfx) { this._beat = (this._beat || 0) - dt; if (this._beat <= 0) { this._beat = 0.85; PC3.sfx.heart(); } }
       if (Math.abs(this.musRate - (this._musSet || 1)) > 0.01 && PC.audio && PC.audio.setMusicRate) { this._musSet = this.musRate; PC.audio.setMusicRate(this.musRate); }
       // move, relative to the camera
       // ---- MOVEMENT (v0.87.0, the Megabonk pass): sprint, slide, double
@@ -1849,11 +1860,12 @@ window.PC3 = window.PC3 || {};
       this.floorY = this.floorAt(this.px, this.py);
       var grounded = this.alt <= this.floorY + 0.001 && this.vy <= 0;
       if (I.jump) {
-        if (grounded) { this.vy = JUMP_V; this.jumps = 1; if (PC.audio && PC.audio.ui) PC.audio.ui(); }
+        if (grounded) { this.vy = JUMP_V; this.jumps = 1; if (PC3.sfx) PC3.sfx.hop(); else if (PC.audio && PC.audio.ui) PC.audio.ui(); }
         else if (this.jumps < 2) {                                    // DOUBLE JUMP
           this.vy = JUMP_V * 0.9; this.jumps = 2;
+          if (PC3.sfx) PC3.sfx.hop2();
           this.gfx.glow.burst(this.px / U, this.alt, -this.py / U, 0.4, 2.2, 0.3, PC3.GLOW.ring, PC3.COL.white);
-          if (PC.audio && PC.audio.ui) PC.audio.ui();
+          if (!PC3.sfx && PC.audio && PC.audio.ui) PC.audio.ui();
         }
       }
       I.jump = false;

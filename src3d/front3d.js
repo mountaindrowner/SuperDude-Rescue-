@@ -203,6 +203,8 @@ window.PC3 = window.PC3 || {};
     toggle(function () { return 'CAMERA AUTO-TURN: ' + (PC3.camAuto() ? 'ON' : 'OFF'); }, function () { PC3.camAuto(!PC3.camAuto()); });
     toggle(function () { return 'CAMERA: ' + PC3.CAM_PRESETS[PC3.camState.user.preset || 0].name; }, function () { PC3.camPreset(); PC3.camSave(); });
     if (PC3.snackLabel) toggle(PC3.snackLabel, PC3.cycleSnacks);
+    toggle(function () { return 'MUSIC: ' + (PC3.musicStyle() === 'rock' ? 'ROCK SYNTH' : 'CLASSIC TRACKS'); },
+      function () { PC3.setMusicStyle(PC3.musicStyle() === 'rock' ? 'classic' : 'rock'); try { PC.audio.startMusic(PC3.music.want || 'city'); } catch (e) {} });
     toggle(function () { return 'DANNY LOOK: ' + (PC3._heroLook === '3d' ? '3D MODEL' : 'PIXEL'); },
       function () { PC3._heroLook = PC3._heroLook === '3d' ? 'pixel' : '3d'; PC3.setHeroLook(PC3._heroLook); });
     var b = el('div', 'f-btns', p);

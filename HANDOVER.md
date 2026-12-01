@@ -12,6 +12,32 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - v0.99.0: MUSIC + SOUND PASS (rock / synth score, more SFX).**
+  Mark: "Let's go to the next thing" (the last Megabonk feel item: "driving
+  rock / synth... Castlevania-like energy", "lots of sound on everything").
+  * `src3d/sound3d.js` (new). PC3.music: an ORIGINAL score synthesized live
+    on the shared WebAudio context + music volume (`PC.audio.context /
+    musicBus / sfxBus`, small accessors added to audio.js, unused by 2D):
+    drums (kick, snare, hats, crash), driving bass, distorted power chords
+    (palm-muted chugs + open hits), a lead with echo. CITY theme A minor
+    152 bpm (Am F G E), BOSS theme D minor 166 bpm, 8-bar original melodies.
+    INTENSITY follows the run (`music.follow`): 0 calm (kick, hats, bass),
+    1 drive (+ snare, chords), 2 battle (+ lead, busier drums) for swarms,
+    minibosses, bosses or 130+ snacks; the FINAL SWARM plays 8% faster with
+    the lead an octave up; LOW HEALTH slows the tempo and pitch and muffles
+    it (lowpass). Lookahead scheduler, pauses with the tab.
+  * Routing: `PC3.installMusic()` wraps PC.audio.startMusic / stopMusic /
+    setMusicRate on the 3D page only. SETTINGS > MUSIC: ROCK SYNTH (default)
+    or CLASSIC TRACKS (Mark's mp3 sets), saved as `pc3d.music`.
+  * PC3.sfx (new sounds, stereo-panned by screen position where it fits):
+    hop + double hop, gem pickups that RISE IN PITCH on a streak, pot smash,
+    chest pay (coin cascade), shrine charge ticks + shrine chime, challenge
+    rumble, portal open hum, portal whoosh, swarm-event horn, stage-clear
+    jingle, low-health heartbeat, a soft hit tick (rate-limited).
+  * Dev: `PC3.music.demo(sec, plan)` renders the score offline to a WAV.
+    The 50 s demo (calm -> drive -> battle -> boss -> final swarm) builds
+    from RMS 0.065 to 0.128 with no clipping.
+
 - **2026-12-01 - v0.98.1: PACING (Mark played: "enemy spawn too fast right off the beginning... too overpowered... gain abilities too fast... my movement is too fast").**
   All knobs in `S.ARCADE3D` / `S.STAGE3D` (tuning.js):
   * GENTLE START: each stage's crowd starts at 30% of the schedule and

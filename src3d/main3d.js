@@ -11,6 +11,7 @@ window.PC3 = window.PC3 || {};
     var city = PC3.city = new PC3.City(scene);
     var gfx = PC3.gfx = new PC3.Gfx(scene);
     PC3._heroLook = PC3.heroLook();
+    if (PC3.installMusic) PC3.installMusic();                // v0.99.0: the rock / synth score
     if (PC3.HeroModel) PC3.heroModel = new PC3.HeroModel(scene);   // v0.97.0: Mark's rigged Tripo Danny
     var hud = PC3.hud = new PC3.Hud(document.getElementById('hud'));
     var run = PC3.game = new PC3.Run(gfx, hud);
@@ -98,6 +99,7 @@ window.PC3 = window.PC3 || {};
       if (run.state === 'title') PC3.camState.yaw += dt * 0.12;   // the menu's slow orbit around Danny
       run.update(dt);
       map.frame(dt);
+      if (PC3.music) PC3.music.follow(run);
       city.update(run.px, run.py, false);
       scene.render();
     });
