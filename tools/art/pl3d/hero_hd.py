@@ -36,10 +36,24 @@ DIRS8 = P.DIRS8
 LOOK = {
     'danny':    'the same boy as the style image: white lab coat, navy cap, dark goggles with cyan lenses, black shirt, blue jeans, brown shoes, a small cyan ray gun in his right hand',
     'josh':     'the same young man as the style image: brown wide-brim hat with a dark band, brown hair, olive-khaki shirt with rolled sleeves, olive-khaki trousers, dark brown belt, brown boots, a coiled brown rope at his hip',
-    'kevin':    'the same young man as the style image: light tan skin, short dark brown hair swept back, calm face, dark navy uniform jacket with a red patch on the chest, dark belt, black trousers, black boots',
+    'kevin':    'the same young man as the style image: tan skin, wavy shoulder-length brown hair, big friendly smile, black t-shirt with a white winged star emblem, olive green harness straps with pouches on the chest, grey belt buckle, olive cargo pants with grey knee pads, black fingerless gloves, grey-brown combat boots, a small orange tag on his belt',
     'victoria': 'the same girl as the style image: auburn hair in a high ponytail, purple headband, light blue-grey short-sleeve shirt, dark navy vest, a bright green gadget at her waist, purple wristband, blue jeans, dark brown boots',
 }
 TAIL = '; full body, front view, standing'
+# Mark's CONCEPT art: when a hero has one, it leads instead of the old sprite
+CONCEPT = {'kevin': os.path.join(HERE, 'concepts', 'kevin_concept.png')}
+CONCEPT_TAIL = '; a pixel art game sprite with a dark outline, full body, front view, standing naturally with both arms relaxed down at his sides'
+
+def concept_ref(key):
+    im = Image.open(CONCEPT[key]).convert('RGBA'); bg = im.getpixel((10, 10)); px = im.load()
+    for y in range(im.height):                       # key out the flat backdrop + its soft shadow
+        for x in range(im.width):
+            p = px[x, y]
+            if abs(p[0] - bg[0]) + abs(p[1] - bg[1]) + abs(p[2] - bg[2]) < 48: px[x, y] = (0, 0, 0, 0)
+    im = crop(im)
+    k = min(128.0 / im.width, 128.0 / im.height)          # Pro Flash: the style image must fit the 128x128 canvas
+    im = im.resize((max(4, int(im.width * k) // 4 * 4), max(4, int(im.height * k) // 4 * 4)), Image.LANCZOS)
+    return im
 
 def b64(im):
     buf = io.BytesIO(); im.save(buf, 'PNG')
@@ -64,14 +78,20 @@ def first_image(o):
 
 def fronts(key, n=3):
     st = P.load(); s = st.setdefault(key, {}); s.setdefault('fronts', {})
-    f2 = front(key); f2 = f2.resize((f2.width * 2, f2.height * 2), Image.NEAREST)
-    ref = pad(f2, ((f2.width + 8) + 3) // 4 * 4, ((f2.height + 6) + 3) // 4 * 4)
+    if key in CONCEPT:
+        ref = concept_ref(key); ref.save(os.path.join(OUT, '%s_concept_ref.png' % key))
+        usage = 'This IS the character design: a 3D model shown in a T-pose. Keep his face, hair, skin tone, outfit, straps, pouches, knee pads, boots and colours exactly; redraw him as a pixel art sprite with arms relaxed at his sides.'
+        desc = LOOK[key] + CONCEPT_TAIL
+    else:
+        f2 = front(key); f2 = f2.resize((f2.width * 2, f2.height * 2), Image.NEAREST)
+        ref = pad(f2, ((f2.width + 8) + 3) // 4 * 4, ((f2.height + 6) + 3) // 4 * 4)
+        usage = 'This IS the character. Keep the exact design, face, hair, clothes and colours; only redraw bigger with more detail.'
+        desc = LOOK[key] + TAIL
     def one(i):
         if str(i) in s['fronts']: return
         r = P.call('POST', '/create-image-pro-flash', {
-            'description': LOOK[key] + TAIL, 'image_size': {'width': 128, 'height': 128}, 'no_background': True, 'seed': 301 + i,
-            'style_image': {'image': b64(ref), 'size': {'width': ref.width, 'height': ref.height},
-                            'usage_description': 'This IS the character. Keep the exact design, face, hair, clothes and colours; only redraw bigger with more detail.'}})
+            'description': desc, 'image_size': {'width': 128, 'height': 128}, 'no_background': True, 'seed': 301 + i,
+            'style_image': {'image': b64(ref), 'size': {'width': ref.width, 'height': ref.height}, 'usage_description': usage}})
         j = P.wait_job(r['background_job_id'], key + ' front %d' % i)
         lr = j.get('last_response') or {}
         im = Image.open(io.BytesIO(base64.b64decode(first_image(lr)))).convert('RGBA')
@@ -84,12 +104,15 @@ def fronts(key, n=3):
 
 def sheet(key, s):
     F = ImageFont.load_default(size=22)
-    ims = [('ORIGINAL', front(key))] + [('#%s' % i, crop(Image.open(v['png']))) for i, v in sorted(s['fronts'].items())]
-    k = 3; W = sum(max(i.width, 40) * k + 40 for _, i in ims) + 40; H = max(i.height for _, i in ims) * k + 70
+    first = ('CONCEPT', concept_ref(key)) if key in CONCEPT else ('ORIGINAL', front(key))
+    ims = [first] + [('#%s' % i, crop(Image.open(v['png']))) for i, v in sorted(s['fronts'].items())]
+    k = 3; W = sum(max(i.width, 40) * k + 40 for _, i in ims) + 40; H = max(i.height for n, i in ims if n != 'CONCEPT') * k + 70
     sh = Image.new('RGBA', (W, H), (58, 62, 84, 255)); d = ImageDraw.Draw(sh); x = 30
     for n, im in ims:
-        kk = k if n != 'ORIGINAL' else max(1, round(k * 90 / im.height))     # the original at the same on-screen height
-        r = im.resize((im.width * kk, im.height * kk), Image.NEAREST)
+        if n == 'CONCEPT': r = im.resize((int(im.width * (H - 80) / im.height), H - 80), Image.LANCZOS)
+        else:
+            kk = k if n != 'ORIGINAL' else max(1, round(k * 90 / im.height))     # the original at the same on-screen height
+            r = im.resize((im.width * kk, im.height * kk), Image.NEAREST)
         sh.alpha_composite(r, (x, H - r.height - 10)); d.text((x, 10), n, fill='white', font=F); x += r.width + 40
     p = os.path.join(OUT, '%s_FRONTS.png' % key); sh.save(p); P.log('sheet', p)
 
