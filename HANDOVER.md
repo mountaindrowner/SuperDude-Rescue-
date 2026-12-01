@@ -12,6 +12,17 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-01 - HD hero sprites: first attempt REJECTED, nothing shipped.**
+  Mark: "Go for the sprites", then "Kevin looks ridiculous and they're not at
+  all the same as the original". `tools/art/pl3d/pl3d_hd.py` used PixelLab
+  /resize on the tiny 3D front frames with descriptive prompts; the model
+  re-invented each hero (~35 generations, scratch only). Options laid out for
+  Mark (waiting on his pick): A keep originals, B v3 rotate (no gain in
+  size), C Pro create-from-concept (needs his concept art), D Pro Flash from
+  a front image HE APPROVES first (recommended, with a candidate sheet), E 3D
+  models like Danny. Lesson: never let a text prompt lead on an existing
+  character; the original art must lead, and Mark approves before batches.
+
 - **2026-12-01 - v0.99.9: HD PASS (1080p, HD textures + meshes, solid collision).**
   Mark: "I want the game to play at 1080... an asset pass... every asset,
   every house, every environmental thing... solid mesh, solid collision,
