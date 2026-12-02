@@ -63,7 +63,7 @@ def frames_raw(z, key=None):
     return out
 
 # ---- HD animation SETS (v0.99.19): walk / run / jump rows, groups picked by id
-BASE = {'walk': 'walking', 'walk2': 'walking', 'run': 'running', 'jump': 'jumping'}
+BASE = {'walk': 'walking', 'walk2': 'walking', 'run': 'running', 'jump': 'jumping', 'slide': 'running_slide'}
 JUMP_PICK = [2, 4, 5, 5, 6, 7]          # of the 9-frame template: crouch, rise, rise, apex, fall, land (skips the smeared take-off frame)
 def hd_sets(z, key):
     try: A = json.load(open(os.path.join(HERE, 'state_hd2.json'))).get(key, {}).get('anims', {})
@@ -78,8 +78,9 @@ def hd_sets(z, key):
         base, gid = BASE[purpose], g['group'] or ''
         k = base + '-' + gid[:8]
         if k in an: return an[k]
-        if base in an and len(an[base]) >= 8: return an[base]      # the unsuffixed group is ours when it is complete
-        return None
+        # PixelLab leaves ONE group of a name unsuffixed: it is ours when our
+        # suffix is absent (every other group of that name carries its own)
+        return an.get(base)
     def img(p): return Image.open(io.BytesIO(z.read(p))).convert('RGBA')
     out = {}
     walk = group('walk2') or group('walk')
@@ -101,6 +102,17 @@ def hd_sets(z, key):
                 if bb: c.alpha_composite(im, (0, base_y - bb[3]))
                 fr.append(c)
             out['jump'][d] = fr
+    slide = group('slide')
+    if slide and all(d in slide for d in DIRS8):
+        base_y = max(im.getbbox()[3] for d in DIRS8 for im in out['walk'][d] if im.getbbox())
+        out['slide'] = {}
+        for d in DIRS8:
+            fr = []
+            for p in slide[d][:NF]:
+                im = img(p); bb = im.getbbox(); c = Image.new('RGBA', im.size)
+                if bb: c.alpha_composite(im, (0, base_y - bb[3]))      # on the ground line
+                fr.append(c)
+            out['slide'][d] = fr
     for k in out:
         for d in DIRS8:
             while len(out[k][d]) < NF: out[k][d].append(out[k][d][len(out[k][d]) % len(out[k][d])])
@@ -117,7 +129,7 @@ def pack(key, src=None):
     z = zipfile.ZipFile(os.path.join(HERE, 'zips', ('pc3dhd_%s.zip' % key) if hd else ('pc3d_%s.zip' % (src or key))))
     sets = hd_sets(z, key) if hd else None
     if sets:
-        order = [k for k in ('walk', 'run', 'jump') if k in sets]
+        order = [k for k in ('walk', 'run', 'jump', 'slide') if k in sets]
         fr = {}
         for i, k in enumerate(order):
             for d in DIRS8: fr[(i, d)] = sets[k][d]

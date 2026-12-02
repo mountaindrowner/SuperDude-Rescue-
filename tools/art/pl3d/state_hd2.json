@@ -46,6 +46,21 @@
      "west",
      "south-west"
     ]
+   },
+   "slide": {
+    "template": "running-slide",
+    "group": "2f4f486e-db4c-4fa8-88d8-0f719120b567",
+    "sliders": null,
+    "dirs": [
+     "east",
+     "north",
+     "north-east",
+     "north-west",
+     "south",
+     "south-east",
+     "south-west",
+     "west"
+    ]
    }
   }
  },
@@ -178,20 +193,31 @@
    "walk2": {
     "template": "walk",
     "group": "89baca22-fa25-42b5-bc21-c8a762967bcb",
-    "sliders": {
-     "stride": 1.5,
-     "leg_extension": 0.8,
-     "posture": 0.6
-    },
+    "sliders": null,
     "dirs": [
+     "east",
+     "north",
+     "north-east",
+     "north-west",
      "south",
      "south-east",
+     "south-west",
+     "west"
+    ]
+   },
+   "slide": {
+    "template": "running-slide",
+    "group": "428228f0-37c1-42f8-8e61-4a074bbfa936",
+    "sliders": null,
+    "dirs": [
      "east",
-     "north-east",
      "north",
+     "north-east",
      "north-west",
-     "west",
-     "south-west"
+     "south",
+     "south-east",
+     "south-west",
+     "west"
     ]
    }
   }
@@ -232,6 +258,21 @@
    "jump": {
     "template": "jumping-1",
     "group": "ccc7b4e2-b59c-486a-8272-9b2be7e5ea8a",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "slide": {
+    "template": "running-slide",
+    "group": "9148c4e3-18a6-4847-ad4b-8c3f1a8cf40f",
     "sliders": null,
     "dirs": [
      "south",

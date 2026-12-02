@@ -121,7 +121,12 @@ window.PC3 = window.PC3 || {};
     var sp = b.sp, AN = b.anims, base = 0;
     if (ang !== null) b.row = PC3.dirRow(ang);
     var col = 0;
-    if (st && st.air && AN && AN.jump) {
+    if (st && st.slide >= 0 && AN && AN.slide) {
+      // SLIDE (v0.99.20): drop, the low slide, back up - over the slide's time
+      b.airT = 0; base = AN.slide.row;
+      var sp2 = st.slide;
+      col = sp2 < 0.12 ? 1 : sp2 < 0.55 ? 2 : sp2 < 0.82 ? 3 : 4;
+    } else if (st && st.air && AN && AN.jump) {
       b.airT += dt; base = AN.jump.row;
       var vy = st.vy || 0;
       col = b.airT < 0.07 ? 0 : vy > 4.5 ? 1 : vy > 1.5 ? 2 : vy > -1.5 ? 3 : vy > -5 ? 4 : 5;

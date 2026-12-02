@@ -12,6 +12,17 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-02 - v0.99.20: SLIDE animations + Kevin's wide walk really in.** Mark:
+  "What about slide animations?" PixelLab `running-slide` (skeleton-v3, 8
+  directions) for Danny, Kevin, Carlos (zip key `running_slide`; ~70 gens):
+  drop, low slide, get up. Atlas rows 24-31 (`anims.slide`); gfx3d place()
+  shows it while slideT > 0 by slide progress (drop, slide, slide, rise).
+  FIX: v0.99.19 shipped Kevin WITHOUT his max-stride walk (one direction had
+  failed, and the packer only took complete unsuffixed groups) - the missing
+  direction was regenerated and pack3d.py now takes the unsuffixed group by
+  elimination (ours when our id suffix is absent), falling back per direction.
+  ALWAYS check each group has 8 directions after a batch.
+
 - **2026-12-02 - v0.99.19: WALK / RUN / JUMP animations, CLOSE camera, heroes +10%.**
   Mark: "the close camera is probably the best default... characters another
   10% bigger... animations for when they jump... Kevin's walking is kind of

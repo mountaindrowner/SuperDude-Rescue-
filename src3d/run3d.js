@@ -2708,7 +2708,8 @@ window.PC3 = window.PC3 || {};
     this.hero.sp.isVisible = true;
     this.hero.sp.color.set(1, this.hurtFlash > 0 ? 0.5 : 1, this.hurtFlash > 0 ? 0.5 : 1, blink ? 0.55 : 1);
     this.gfx.place(this.hero, this.px, this.py, this.alt, this.moveAmt > 0.05 ? this.face : null, this.moveAmt, dt, 10,
-      { air: this.alt > this.floorY + 0.06 || this.vy > 0.01, vy: this.vy, run: !!this.sprinting });
+      { air: this.alt > this.floorY + 0.06 || this.vy > 0.01, vy: this.vy, run: !!this.sprinting,
+        slide: this.slideT > 0 ? 1 - this.slideT / 0.42 : -1 });
     // TELEPORT-IN pop (front3d.js): grow from nothing with a little overshoot
     if (this.popT !== undefined) {
       var hb = this.hero, pk = this.popT > 0 ? 1 - this.popT / 0.45 : 1;
