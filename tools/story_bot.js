@@ -89,7 +89,7 @@ async function clickLabel(p, label) {
     try { if (!sessionStorage.getItem('sim')) { localStorage.clear(); sessionStorage.setItem('sim', '1'); } } catch (e) {} });
   const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => { errs.push(e.message.slice(0, 300)); log('PAGE ERROR', e.message.slice(0, 300)); });
-  await p.goto('http://localhost:' + (9160 + (VW % 7)) + '/');
+  await p.goto('http://localhost:' + (9160 + (VW % 7)) + '/?classic=1');   // v0.99.17: / now opens Main Street 3D
   await p.waitForFunction(() => window.PC && PC.game && PC.game.scene.isActive('PC_Title'), null, { timeout: 30000 });
   T0 = Date.now();
   await p.evaluate(installPilot, SPEED);

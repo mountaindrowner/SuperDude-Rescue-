@@ -48,7 +48,11 @@
 - Story: `node tools/story_bot.js` plays the whole campaign from the title
   (~2.5 min); a clean run ends with all 8 stages cleared and ERRORS none.
 
-## Main Street 3D (the 2.5D preview, v0.82.0)
+## Main Street 3D (THE GAME since v0.99.17)
+
+- v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
+  `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
+  the old 2D title (Story + Snack Attack) - the regression suites use it.
 
 - `play3d.html` + `src3d/` (Babylon.js in `vendor/babylon.js`). It reuses the
   2D street painter, collision, ENEMY_DEFS and every Snack Attack knob in

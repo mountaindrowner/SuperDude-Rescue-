@@ -72,7 +72,7 @@ window.PC3 = window.PC3 || {};
           { label: autoLabel(), id: 'autoBtn', fn: function () { PC3.camAuto(!PC3.camAuto()); var b = document.getElementById('autoBtn'); if (b) b.textContent = autoLabel(); } },
           { label: 'RESET CAMERA', fn: function () { PC3.camPreset(0); PC3.camSave(); } },
           { label: 'START OVER', fn: function () { location.reload(); } },
-          { label: 'BACK TO TITLE', fn: function () { try { PC.SnackProfile.save(); } catch (e) {} location.href = 'index.html'; } },
+          { label: 'MAIN MENU', fn: function () { try { PC.SnackProfile.save(); } catch (e) {} try { sessionStorage.removeItem('pc3d.quick'); } catch (e) {} location.reload(); } },
         ]);
       } else if (run.state === 'paused') { hud.closeCards(); run.state = 'play'; }
     };

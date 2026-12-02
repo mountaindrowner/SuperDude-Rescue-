@@ -12,6 +12,16 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-02 - v0.99.17: THE GAME IS MAIN STREET 3D (story set aside).** Mark:
+  "let's get rid of the story for now. Let the game just be the Main Street
+  game." index.html (the itch entry) now goes straight to play3d.html; the old
+  2D title (Story + Snack Attack) opens only with `?classic=1`, which the two
+  regression suites now use (tests/snack_acceptance.js, tools/story_bot.js).
+  3D: no BACK TO TITLE anywhere (main menu, pause = MAIN MENU, results), and
+  the results card no longer points to the Snack Attack shop. Nothing 2D was
+  deleted. Open: run gold still banks to the Snack Attack wallet, whose shop
+  is now out of reach (a 3D shop would give it a use again).
+
 - **2026-12-02 - v0.99.16: the crew is DANNY, KEVIN and CARLOS for now.** Mark:
   "Let's only stick to Danny, Kevin, and Carlos right now." front3d.js
   ALL_HEROES keeps all six; Victoria, Josh and Nayah carry `hidden: true` and

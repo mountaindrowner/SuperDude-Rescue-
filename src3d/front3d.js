@@ -137,7 +137,6 @@ window.PC3 = window.PC3 || {};
     this.btn(b, 'PLAY', function () { self.heroes(); }, true);
     this.btn(b, 'SETTINGS', function () { self.settings(); });
     this.btn(b, 'HOW TO PLAY', function () { self.howto(); });
-    this.btn(b, 'BACK TO TITLE', function () { location.href = 'index.html'; });
     var d = Rec.get();
     el('div', 'f-foot', p, 'RANK ' + Rec.rank() + ' &nbsp; RUNS ' + d.runs + ' &nbsp; v' + (window.PC_BUILD || ''));
     this._back = null;

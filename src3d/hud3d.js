@@ -287,7 +287,6 @@ window.PC3 = window.PC3 || {};
       '<div>LEVEL <b>' + r.level + '</b></div>' +
       '<div>SNACKS STOPPED <b>' + r.kills + '</b></div>' +
       '<div>GOLD <b>' + r.gold + '</b></div>' +
-      '<div class="note">Your gold is in the SNACK ATTACK shop.</div>' +
       '<div class="note">BEST ' + clock(r.best) + '</div></div>';
     if (r.king) sub = sub.replace('<div class="res">', '<div class="res"><div style="color:#f2c33c">YOU BEAT <b>' + (r.kingName || 'KING FRANK') + '</b>!</div>');
     var TD = PC.SNACK.TIERS3D && PC.SNACK.TIERS3D[(r.tier || 1) - 1];
@@ -296,7 +295,6 @@ window.PC3 = window.PC3 || {};
     this.menu(r.king ? 'YOU WON!' : r.cleared ? 'YOU SURVIVED!' : 'LUNCH IS OVER!', sub, [
       { label: 'PLAY AGAIN', main: true, fn: function () { location.reload(); } },
       { label: 'MAIN MENU', fn: function () { try { sessionStorage.removeItem('pc3d.quick'); } catch (e) {} location.reload(); } },
-      { label: 'BACK TO TITLE', fn: function () { location.href = 'index.html'; } },
     ]);
   };
 })();

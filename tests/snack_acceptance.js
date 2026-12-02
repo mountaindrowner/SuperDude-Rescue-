@@ -21,7 +21,7 @@ async function boot(ctx) {
   const p = await ctx.newPage();
   p._errs = [];
   p.on('pageerror', e => p._errs.push(e.message.slice(0, 200)));
-  await p.goto('http://localhost:9140/');
+  await p.goto('http://localhost:9140/?classic=1');   // v0.99.17: / now opens Main Street 3D
   await p.waitForFunction(() => window.PC && PC.game && PC.game.scene.isActive('PC_Title'), null, { timeout: 30000 });
   return p;
 }
