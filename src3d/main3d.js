@@ -31,7 +31,9 @@ window.PC3 = window.PC3 || {};
       try { if (PC.audio) { PC.audio.unlock(); PC.audio.startMusic('city'); } } catch (e) {}
       hud.closeCards();
       PC3.camState.yaw = 0;
-      run.setHero(PC3.Rec.get().hero || 'danny');           // v0.93.0: the whole crew
+      var hid = PC3.Rec.get().hero || 'danny';
+      if (PC3.HERO_IDS && PC3.HERO_IDS.indexOf(hid) < 0) hid = PC3.Rec.get().hero = 'danny';   // a hidden hero falls back to Danny
+      run.setHero(hid);           // v0.93.0: the whole crew
       run.state = 'play';
       hud.banner(run.sdef().name, 'GROW STRONG, THEN BEAT THE KING!');
     }

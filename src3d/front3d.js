@@ -68,15 +68,19 @@ window.PC3 = window.PC3 || {};
     rank: function () { var d = Rec.get(), n = 1; for (var k in d.by) n += d.by[k].wins[0] + d.by[k].wins[1] * 2 + d.by[k].wins[2] * 3; return n; },
   };
 
-  // the heroes: Danny plays now; the rest of the crew join in Phase 2
-  var HEROES = [
+  // the heroes. v0.99.16 (Mark: "only stick to Danny, Kevin and Carlos right
+  // now"): the crew with his concept designs; the rest stay in the code,
+  // HIDDEN from the picker (drop `hidden` to bring one back)
+  var ALL_HEROES = [
     { id: 'danny', line: 'The hero of Adventure City. Big heart, bigger ray gun.', weapon: 'resizer', open: true },
-    { id: 'victoria', line: 'Time tech with a pocket full of sentry turrets.', weapon: 'sentry', open: true },
-    { id: 'josh', line: 'Zookeeper with a spinning rope and a soft spot for critters.', weapon: 'lasso', open: true },
+    { id: 'victoria', line: 'Time tech with a pocket full of sentry turrets.', weapon: 'sentry', open: true, hidden: true },
+    { id: 'josh', line: 'Zookeeper with a spinning rope and a soft spot for critters.', weapon: 'lasso', open: true, hidden: true },
     { id: 'kevin', line: 'Captain who calls a rescue jet down on the biggest crowd.', weapon: 'strike', open: true },
     { id: 'carlos', line: 'Galaxy guide who charges up one mighty comet beam.', weapon: 'beam', open: true },
-    { id: 'nayah', line: 'Nature expert whose thorn seeds sting and slow.', weapon: 'seeds', open: true },
+    { id: 'nayah', line: 'Nature expert whose thorn seeds sting and slow.', weapon: 'seeds', open: true, hidden: true },
   ];
+  var HEROES = ALL_HEROES.filter(function (h) { return !h.hidden; });
+  PC3.HERO_IDS = HEROES.map(function (h) { return h.id; });
   var STAGES = [
     { id: 'street', name: 'MAIN STREET', line: 'Downtown, the plaza, the construction yard and more. Find the portal and beat KING FRANK.', col: '#f2c33c', open: true },
     { id: 'park', name: 'ADVENTURE PARK', line: 'Woods, hills, a big pond and a playground. Fruit and veggie snacks, and KING BROCCOLISK.', col: '#a8e04a', open: true },

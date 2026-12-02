@@ -12,6 +12,14 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-02 - v0.99.16: the crew is DANNY, KEVIN and CARLOS for now.** Mark:
+  "Let's only stick to Danny, Kevin, and Carlos right now." front3d.js
+  ALL_HEROES keeps all six; Victoria, Josh and Nayah carry `hidden: true` and
+  leave the picker (their HD art / old art stays). A saved pick of a hidden
+  hero starts as Danny (main3d.js, PC3.HERO_IDS). Nayah's HD work is paused.
+  Open: the select-screen PORTRAITS (assets/art/portrait_*.png) still show the
+  old designs, not Mark's concepts.
+
 - **2026-12-02 - v0.99.15: heroes sized to Danny's 3D model + camera 10% closer.**
   Mark: "they're a little small... the size of the previous Danny, and zoom
   in... 10%". Sprites were drawn HERO_H tall INCLUDING empty cell space, so

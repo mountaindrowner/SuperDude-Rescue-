@@ -54,7 +54,7 @@
   2D street painter, collision, ENEMY_DEFS and every Snack Attack knob in
   `src/snack/tuning.js`; gold goes to the Snack Attack wallet.
 - Look (v0.84.1, Mark's call): the HEROES are pixel art (8-direction sprites,
-  `assets/art3d/<hero>.png`; all six playable since v0.93.0); the snacks, Big Frank, pickups, shots and street
+  `assets/art3d/<hero>.png`; since v0.99.16 only DANNY, KEVIN and CARLOS are in the picker, HD from Mark's concepts in `tools/art/pl3d/concepts/`; the other three are `hidden` in front3d.js); the snacks, Big Frank, pickups, shots and street
   props are low-poly models built in code (`src3d/models3d.js`, thin
   instances; props via the 2D painter's `PC.paintRecord`). The city is
   painted pixel textures on block shapes; buildings fade when they hide Danny.
