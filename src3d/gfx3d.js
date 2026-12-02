@@ -105,6 +105,10 @@ window.PC3 = window.PC3 || {};
     }
     var sp = new BABYLON.Sprite(id || 'danny', mgr);
     sp.isPickable = false;
+    // v0.99.15 (Mark: "a little small... the size of the previous Danny"): size
+    // the sprite by its BODY (A.fig = the share of the cell the body fills) so
+    // every hero stands as tall as Danny's 3D model (HERO_H * 1.02)
+    if (A.fig) hU = (PC3.HERO_H || hU) * 1.02 / A.fig;
     var b = { sp: sp, cols: A.cols, h: hU, w: hU * A.cw / A.ch, t: 0, row: 0 };
     sp.width = b.w; sp.height = b.h;
     return b;

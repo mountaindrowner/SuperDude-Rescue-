@@ -6,6 +6,7 @@ PC.ART3D = {
   "ch": 130,
   "cols": 6,
   "cw": 96,
+  "fig": 0.977,
   "file": "assets/art3d/carlos.png",
   "hd": 1,
   "rows": 8
@@ -14,6 +15,7 @@ PC.ART3D = {
   "ch": 121,
   "cols": 6,
   "cw": 80,
+  "fig": 0.967,
   "file": "assets/art3d/danny.png",
   "hd": 1,
   "rows": 8
@@ -22,6 +24,7 @@ PC.ART3D = {
   "ch": 106,
   "cols": 6,
   "cw": 72,
+  "fig": 0.868,
   "file": "assets/art3d/josh.png",
   "hd": 1,
   "rows": 8
@@ -30,6 +33,7 @@ PC.ART3D = {
   "ch": 127,
   "cols": 6,
   "cw": 98,
+  "fig": 0.898,
   "file": "assets/art3d/kevin.png",
   "hd": 1,
   "rows": 8
@@ -38,6 +42,7 @@ PC.ART3D = {
   "ch": 50,
   "cols": 6,
   "cw": 34,
+  "fig": 0.92,
   "file": "assets/art3d/nayah.png",
   "rows": 8
  },
@@ -45,6 +50,7 @@ PC.ART3D = {
   "ch": 98,
   "cols": 6,
   "cw": 52,
+  "fig": 0.929,
   "file": "assets/art3d/victoria.png",
   "hd": 1,
   "rows": 8

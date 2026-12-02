@@ -96,6 +96,13 @@ def pack(key, src=None):
     os.makedirs(OUT, exist_ok=True)
     sheet.save(OUT + key + '.png', optimize=True)
     out = {'file': 'assets/art3d/%s.png' % key, 'cw': ow, 'ch': oh, 'cols': NF, 'rows': 8}
+    # fig: the share of the cell the BODY fills (tallest south frame) - the game
+    # sizes every hero by this so they all stand as tall as Danny's 3D model
+    hs = []
+    for c in range(NF):
+        bb = sheet.crop((c * ow, 0, (c + 1) * ow, oh)).getbbox()
+        if bb: hs.append(bb[3] - bb[1])
+    out['fig'] = round(max(hs) / float(oh), 3) if hs else 1.0
     if key in STATIC and not src: out['hop'] = 1
     if hd: out['hd'] = 1
     return out

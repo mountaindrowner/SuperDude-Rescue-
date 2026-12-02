@@ -174,21 +174,26 @@ window.PC3 = window.PC3 || {};
   // never needs two thumbs. v0.82.2: ONE steady angle - buildings in the
   // way fade out instead (city3d.js PC3.City.fade), so the camera no
   // longer has to climb over them or push in.
-  var C = PC3.camState = { yaw: 0, dist: 8.6, max: 8.6, pitch: 0.66, base: 0.66, h: 0.85 };   // ~38 deg down
+  // v0.99.15 (Mark: "zoom in a little bit, 10%"): every camera distance x0.9
+  var C = PC3.camState = { yaw: 0, dist: 7.75, max: 7.75, pitch: 0.66, base: 0.66, h: 0.85 };   // ~38 deg down
   // v0.88.1 ADJUSTABLE CAMERA (Mark): the player's own zoom + tilt. Drag
   // up/down or R/F tilts, wheel / pinch / Z and X zoom, the CAM button
   // cycles presets. Saved between runs (storage may throw in the iframe).
   var DIST_MIN = 4.5, DIST_MAX = 14, TILT_MIN = 0.3, TILT_MAX = 1.15;
   PC3.CAM_PRESETS = [
-    { name: 'NORMAL', dist: 8.6, pitch: 0.66 },
-    { name: 'CLOSE', dist: 5.6, pitch: 0.45 },
-    { name: 'FAR', dist: 12, pitch: 0.78 },
-    { name: 'HIGH', dist: 11, pitch: 1.1 },
+    { name: 'NORMAL', dist: 7.75, pitch: 0.66 },
+    { name: 'CLOSE', dist: 5.05, pitch: 0.45 },
+    { name: 'FAR', dist: 10.8, pitch: 0.78 },
+    { name: 'HIGH', dist: 9.9, pitch: 1.1 },
   ];
-  C.user = { dist: 8.6, pitch: 0.66, auto: true, preset: 0 };
+  C.user = { dist: 7.75, pitch: 0.66, auto: true, preset: 0, v: 2 };
   try {
     var sv = JSON.parse(localStorage.getItem('pc3d.cam') || 'null');
-    if (sv && typeof sv.dist === 'number') { C.user.dist = sv.dist; C.user.pitch = sv.pitch; C.user.auto = sv.auto !== false; C.user.preset = sv.preset | 0; }
+    if (sv && typeof sv.dist === 'number') {
+      // a camera saved before v0.99.15 gets the same 10% zoom-in, once
+      C.user.dist = sv.v === 2 ? sv.dist : Math.max(DIST_MIN, sv.dist * 0.9);
+      C.user.pitch = sv.pitch; C.user.auto = sv.auto !== false; C.user.preset = sv.preset | 0;
+    }
   } catch (e) {}
   var _saveT = 0;
   PC3.camSave = function () {

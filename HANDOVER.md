@@ -12,6 +12,15 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-02 - v0.99.15: heroes sized to Danny's 3D model + camera 10% closer.**
+  Mark: "they're a little small... the size of the previous Danny, and zoom
+  in... 10%". Sprites were drawn HERO_H tall INCLUDING empty cell space, so
+  bodies showed 1.26-1.42 units vs the 3D Danny's 1.48. pack3d.py now writes
+  `fig` (the share of the cell the body fills, tallest south frame) into the
+  manifest; gfx3d heroBill sizes each sprite to HERO_H * 1.02 / fig. Camera
+  presets + default distance x0.9 (NORMAL 7.75, CLOSE 5.05, FAR 10.8, HIGH
+  9.9); a camera saved before (no `v: 2`) gets the same 10% once.
+
 - **2026-12-02 - v0.99.14: HD DANNY from MARK'S CONCEPT (pick #2) - CANON LOOK.**
   Mark: "Here's Super Dude Danny again to stick with the styles"
   (`concepts/danny_concept.png`). Canon Danny = RED BACKWARDS CAP, spiky brown
