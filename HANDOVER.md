@@ -12,6 +12,10 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-02 - v0.99.27: no shadow under the hero.** Mark: "Get rid of the
+  main character shadow". run3d draw(): the hero's addShadow call removed
+  (snacks, pickups, bosses keep theirs).
+
 - **2026-12-02 - v0.99.26: slower run animation.** Mark: "Let's slow running
   animations". `PC3.RUN_RATE = 0.7` (gfx3d.js): the run cycle plays at 70% of
   the stride-matched rate (~22 frames/s at sprint instead of ~32; the feet

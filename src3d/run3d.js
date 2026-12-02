@@ -2744,7 +2744,7 @@ window.PC3 = window.PC3 || {};
       if ((this.heroId || 'danny') === 'danny' && PC3._heroLook === '3d') { this.hero.sp.isVisible = false; HM.place(this, dt); }
       else HM.hide();
     }
-    G.addShadow(this.px, this.py, 0.42 * Math.max(0.5, 1 - (this.alt - this.floorY) * 0.25), this.floorY);
+    // v0.99.27 (Mark: "get rid of the main character shadow"): no blob shadow under the hero
     // SHRINES: a tall light pillar each (seen from afar), the zone ring, charge glow
     for (var shi = 0; shi < this.shrines.length; shi++) {
       var sh = this.shrines[shi], SX = sh.x / U, SZ = -sh.y / U;
