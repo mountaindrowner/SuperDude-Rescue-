@@ -2338,14 +2338,20 @@ window.PC3 = window.PC3 || {};
       }
       vx += this.kvx; vy2 += this.kvy;
       this.kvx *= Math.max(0, 1 - dt * 4); this.kvy *= Math.max(0, 1 - dt * 4);
-      var q = this.resolveAt(this.px + vx * dt, this.py + vy2 * dt, HERO_R, this.alt);
+      // v0.99.24 (Mark: "jumping and running sometimes stops the running
+      // movement mid air"): rising in a hop, anything lower than the hop's PEAK
+      // no longer blocks you (you used to hang in front of benches, bins and
+      // planters until you cleared their top). Walls, poles and anything taller
+      // than the hop still block; falling, the old rule (your height) applies.
+      var reachY = this.vy > 0 ? this.alt + this.vy * this.vy / (2 * GRAV) : this.alt;
+      var q = this.resolveAt(this.px + vx * dt, this.py + vy2 * dt, HERO_R, reachY);
       // v1.0 CLIFFS (Megabonk-style terraces): a step up more than ~0.4 units
       // blocks you unless you are high enough in the air (a double hop clears
       // one level) or you take a RAMP; stepping off a ledge drops you.
       var Dg = PC3.District;
       if (Dg && Dg.groundAt) {
         // a CLIFF is ground rising faster than 0.035 units per px (ramps: ~0.012)
-        var px0 = this.px, py0 = this.py, g0 = Dg.groundAt(px0, py0), abs0 = g0 + this.alt, nx = q.x, ny = q.y;
+        var px0 = this.px, py0 = this.py, g0 = Dg.groundAt(px0, py0), abs0 = g0 + reachY, nx = q.x, ny = q.y;   // a cliff the hop will clear does not stop you mid-air
         var steepUp = function (x, y) {
           var mdx = x - px0, mdy = y - py0, ml = Math.sqrt(mdx * mdx + mdy * mdy);
           if (ml < 0.01) return false;
@@ -2398,7 +2404,8 @@ window.PC3 = window.PC3 || {};
       }
       if (this.alt > this.floorY || this.vy > 0) {
         this.vy -= GRAV * dt; this.alt += this.vy * dt;
-        if (this.alt <= this.floorY) {
+        if (this.alt < this.floorY && this.vy > 0) this.alt = this.floorY;   // rising over a low thing: carried over its top, the hop goes on
+        else if (this.alt <= this.floorY) {
           if (this.vy < -9 && PC.audio && PC.audio.land) PC.audio.land();
           if (this.vy < -9) this.gfx.glow.burst(this.px / U, this.floorY + 0.1, -this.py / U, 0.4, 2.4, 0.3, PC3.GLOW.ring, [0.7, 0.65, 0.8]);
           this.alt = this.floorY; this.vy = 0; this.jumps = 0;

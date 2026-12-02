@@ -12,6 +12,17 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-02 - v0.99.24: hops no longer stall in front of low props.** Mark:
+  "jumping and running sometimes stops the running movement mid air". Since
+  v0.99.9 benches / bins / hydrants / planters / bushes / fences are solid with
+  a height; resolveAt only lets you pass once your CURRENT height clears the
+  top, so a hop started just in front of one froze your forward motion for a
+  few frames (test: x 183, 183, 183 at a bin). Now while RISING the blocking
+  height is the hop's PEAK (`reachY = alt + vy^2 / 2g`), the same for the cliff
+  check; rising into a low prop carries you over its top instead of landing
+  you on it mid-rise; you only land while falling. Walls + lamp posts (taller
+  than any hop) still block (tested).
+
 - **2026-12-02 - v0.99.23: the hero animation STUTTER (foot skating) fixed.** Mark:
   "No the animation is stuttering with the figure". Frame logs were clean (no
   facing flicker, no skipped frames); a recorded video showed the real fault:
