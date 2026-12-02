@@ -2308,11 +2308,19 @@ window.PC3 = window.PC3 || {};
       var spd = PC.PLAYER.SPEED * (A3.MOVE_MULT || 1) * st.spdMult;
       if (this.stickyT > 0) { this.stickyT -= dt; spd *= 0.7; }                // gummy STICKY
       this.moveAmt = Math.sqrt(mv.x * mv.x + mv.y * mv.y);
-      var sprinting = this.moveAmt > 0.3 && this.stam > 0.05 && this.slideT <= 0 &&
+      // v0.99.22 (Mark: "a stutter when walking and running sometimes"): with
+      // stamina at 0 the sprint used to flick on and off every few frames (speed
+      // 1.0 <-> 1.4x, walk <-> run frames). Now: once WINDED, no sprint until
+      // stamina is back to 40%, and the speed EASES between walk and sprint.
+      if (this.stam <= 0.001) this.winded = true;
+      else if (this.winded && this.stam >= this.stamMax * 0.4) this.winded = false;
+      var sprinting = this.moveAmt > 0.3 && !this.winded && this.slideT <= 0 &&
         (I.keys.ShiftLeft || I.keys.ShiftRight || (I.joy && this.moveAmt > 0.97));
       this.sprinting = sprinting;
-      if (sprinting) { spd *= 1.4; this.stam = Math.max(0, this.stam - dt); }
+      if (sprinting) this.stam = Math.max(0, this.stam - dt);
       else this.stam = Math.min(this.stamMax, this.stam + dt * 0.75);
+      this.sprintK = (this.sprintK || 1) + ((sprinting ? 1.4 : 1) - (this.sprintK || 1)) * Math.min(1, dt * 9);
+      spd *= this.sprintK;
       if (this.moveAmt > 0.05) this.face = Math.atan2(-wz, wx);
       var vx = this.moveAmt > 0.05 ? wx * spd : 0, vy2 = this.moveAmt > 0.05 ? -wz * spd : 0;
       // SLIDE: a fast low burst you can slip through snacks with

@@ -340,6 +340,7 @@ window.PC3 = window.PC3 || {};
 
   // a new stage (v0.98.0): forget every baked chunk so the new terrain bakes in
   PC3.City.prototype.reset = function () {
+    if (this._job) { this._job.slot.key = null; this._job.slot.ground.setEnabled(false); this._job = null; }
     for (var k in this.live) {
       var s = this.live[k];
       s.key = null; s.ground.setEnabled(false);
@@ -351,7 +352,7 @@ window.PC3 = window.PC3 || {};
     this.propsDirty = true;
   };
   PC3.City.prototype.update = function (px, py, all) {
-    var ccx = Math.floor(px / C), ccy = Math.floor(py / C), R = this.R, want = {}, k, i;
+    var ccx = Math.floor(px / C), ccy = Math.floor(py / C), R = this.R, want = {}, k, i, n9;
     for (var dy = -R; dy <= R; dy++) for (var dx = -R; dx <= R; dx++) want[(ccx + dx) + ',' + (ccy + dy)] = true;
     for (k in this.live) {
       if (want[k]) continue;
@@ -370,16 +371,35 @@ window.PC3 = window.PC3 || {};
       var pa = a.split(','), pb = b.split(',');
       return (Math.abs(pa[0] - ccx) + Math.abs(pa[1] - ccy)) - (Math.abs(pb[0] - ccx) + Math.abs(pb[1] - ccy));
     });
-    var budget = all ? 9 : 1;            // v0.99.21 PERF: one chunk a frame (an HD bake is ~10-20 ms); start with the near 3x3
-    for (i = 0; i < todo.length && budget > 0; i++, budget--) {
-      var free = null;
-      for (var j = 0; j < this.slots.length; j++) if (!this.slots[j].key) { free = this.slots[j]; break; }
-      if (!free) break;
-      var p = todo[i].split(',');
-      this._bake(free, parseInt(p[0], 10), parseInt(p[1], 10));
-      free.key = todo[i];
-      this.live[todo[i]] = free;
-      this.propsDirty = true;
+    var J = this._job, j, free, p;
+    if (J && !want[J.key]) { J.slot.key = null; this._job = J = null; }       // walked away mid-bake: drop it
+    if (all) {
+      // the first frame of a run: the nearest 3x3 at once (the rest follow, a step a frame)
+      for (i = 0, n9 = 0; i < todo.length && n9 < 9; i++) {
+        if (J && todo[i] === J.key) continue;
+        free = null;
+        for (j = 0; j < this.slots.length; j++) if (!this.slots[j].key) { free = this.slots[j]; break; }
+        if (!free) break;
+        p = todo[i].split(',');
+        free.key = todo[i];
+        this._bake(free, parseInt(p[0], 10), parseInt(p[1], 10));
+        this.live[todo[i]] = free; this.propsDirty = true; n9++;
+      }
+    } else {
+      // v0.99.22: ONE bake STEP a frame (a few ms each), one chunk in flight
+      if (!J) for (i = 0; i < todo.length; i++) {
+        free = null;
+        for (j = 0; j < this.slots.length; j++) if (!this.slots[j].key) { free = this.slots[j]; break; }
+        if (!free) break;
+        p = todo[i].split(',');
+        free.key = todo[i];
+        J = this._job = { key: todo[i], slot: free, steps: this._bakeSteps(free, parseInt(p[0], 10), parseInt(p[1], 10)), i: 0 };
+        break;
+      }
+      if (J) {
+        J.steps[J.i++]();
+        if (J.i >= J.steps.length) { this.live[J.key] = J.slot; this.propsDirty = true; this._job = null; }
+      }
     }
     if (this.propsDirty && PC3.gfx) { this.propsDirty = false; this.buildProps(); }
   };
@@ -633,26 +653,45 @@ window.PC3 = window.PC3 || {};
   };
 
   PC3.City.prototype._bake = function (s, cx, cy) {
-    var ts = this.ts || 1, TWp = C * ts;
-    // v0.99.21 PERF: paint on a CPU-side scratch canvas (willReadFrequently:
-    // the pixel passes read it back cheaply), then one blit to the texture
+    var steps = this._bakeSteps(s, cx, cy);
+    for (var i = 0; i < steps.length; i++) steps[i]();
+  };
+  // v0.99.22 PERF (Mark: "a stutter when walking and running sometimes"): a
+  // bake is a few small STEPS so the game can spread one over several frames
+  // (paint / daylight grade / surface texture / upload / terrain + buildings).
+  // v0.99.21: painting goes to a CPU-side scratch canvas (willReadFrequently,
+  // cheap read-backs), then one blit to the texture.
+  PC3.City.prototype._bakeSteps = function (s, cx, cy) {
+    var self = this, ts = this.ts || 1, TWp = C * ts, J = { id: null };
     if (!this._scr) {
       this._scr = document.createElement('canvas'); this._scr.width = this._scr.height = TWp;
       this._sg = this._scr.getContext('2d', { willReadFrequently: true });
     }
-    var g = this._sg;
-    if (PC3.District) PC3.District._painting = true;     // painters see no prop solids
-    try { this._paint(s, g, ts, cx, cy); } finally { if (PC3.District) PC3.District._painting = false; }
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    var tg = s.tex.getContext();
-    tg.setTransform(1, 0, 0, 1, 0, 0); tg.imageSmoothingEnabled = false;
-    tg.clearRect(0, 0, TWp, TWp); tg.drawImage(this._scr, 0, 0);
-    s.tex.update(true);
-    s.ground.position.set(cx * CU, 0, -cy * CU);
-    this._shapeGround(s, cx, cy);
-    s.ground.setEnabled(true);
-    s.ground.freezeWorldMatrix();
-    this._afterBake(s, cx, cy);
+    var g = this._sg, street = !(PC3.District && PC3.District.stage !== 'street');
+    var steps = [function () {
+      if (PC3.District) PC3.District._painting = true;     // painters see no prop solids
+      try { self._paint(s, g, ts, cx, cy); } finally { if (PC3.District) PC3.District._painting = false; }
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      if (street && PC3.DAY) J.id = g.getImageData(0, 0, TWp, TWp);   // ONE read for both pixel passes
+    }];
+    if (street && PC3.DAY) {
+      steps.push(function () { PC3.dayGrade(g, TWp, TWp, J.id); });
+      steps.push(function () { PC3.texturize(g, cx, cy, ts, J.id); g.putImageData(J.id, 0, 0); J.id = null; });
+    }
+    steps.push(function () {
+      var tg = s.tex.getContext();
+      tg.setTransform(1, 0, 0, 1, 0, 0); tg.imageSmoothingEnabled = false;
+      tg.clearRect(0, 0, TWp, TWp); tg.drawImage(self._scr, 0, 0);
+      s.tex.update(true);
+    });
+    steps.push(function () {
+      s.ground.position.set(cx * CU, 0, -cy * CU);
+      self._shapeGround(s, cx, cy);
+      s.ground.setEnabled(true);
+      s.ground.freezeWorldMatrix();
+      self._afterBake(s, cx, cy);
+    });
+    return steps;
   };
   PC3.City.prototype._paint = function (s, g, ts, cx, cy) {
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -669,11 +708,7 @@ window.PC3 = window.PC3 || {};
     } else {
       PC.paintRecord = [];
       try { PC.paintChunkD1(null, g, cx, cy); } finally { s.props = PC.paintRecord; PC.paintRecord = null; }
-      g.setTransform(1, 0, 0, 1, 0, 0);
-      var idg = PC3.DAY ? g.getImageData(0, 0, C * ts, C * ts) : null;   // ONE read for both passes
-      PC3.dayGrade(g, C * ts, C * ts, idg);
-      PC3.texturize(g, cx, cy, ts, idg);           // v0.96.0 surface textures
-      if (idg) g.putImageData(idg, 0, 0);
+      // daylight grade + v0.96.0 surface textures: separate bake steps (_bakeSteps)
     }
   };
   // the building blocks of a freshly painted chunk (walls + roofs)

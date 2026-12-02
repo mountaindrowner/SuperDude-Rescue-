@@ -81,6 +81,7 @@ window.PC3 = window.PC3 || {};
     var sf = R.stam === undefined ? 1 : R.stam / R.stamMax;
     this.stamBar.style.display = sf < 0.999 ? 'block' : 'none';
     this.stamFill.style.width = (sf * 100).toFixed(1) + '%';
+    this.stamFill.className = 'h-stamfill' + (R.winded ? ' winded' : '');      // v0.99.22: orange until sprint is back
     if (I.joy) {
       this.stick.style.display = 'block';
       var jz = PC3.uiZ || 1;

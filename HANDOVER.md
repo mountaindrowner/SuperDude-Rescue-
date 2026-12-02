@@ -12,6 +12,18 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-02 - v0.99.22: walking + running STUTTER fixes.** Mark: "a stutter
+  when walking and running sometimes".
+  * RUNNING: at 0 stamina the sprint flicked on/off every few frames (speed
+    1.0 <-> 1.4x, walk <-> run frames): 99 flips in a 12 s test. Now a WINDED
+    latch (no sprint until stamina is back to 40%; the stamina bar turns orange)
+    and the speed eases between walk and sprint (run3d `sprintK`). 6 flips.
+  * WALKING: a ground bake is now STEPS (city3d `_bakeSteps`: paint / daylight
+    grade / surface texture / upload / terrain + buildings), ONE step a frame,
+    one chunk in flight (dropped if you walk away); the first frame of a run
+    still bakes the near 3x3 at once. Frames over 16 ms of game work in the
+    test: 15 -> 1; worst 29.5 -> 16.1 ms.
+
 - **2026-12-02 - v0.99.21: LAG + LOADING FIXES.** Mark: "a pretty serious lag
   and loading issue". Profiled (tools in the session scratchpad; numbers from
   software rendering, real GPUs do better):
