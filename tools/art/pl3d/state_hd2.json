@@ -1,17 +1,19 @@
 {
  "danny": {
-  "char": "e569c256-fd69-4d17-adb7-93b7ba8e2dcb",
-  "walk_jobs": [
-   "915cff4a-7be1-491b-953a-a2d6f6c1f4d9",
-   "b32a5c7a-e9ca-46c2-af44-3fdab5958850",
-   "32a306a5-c868-45e0-99a5-053a34851dbe",
-   "1c5456cf-7167-451a-aa96-6a997021be2d",
-   "3ffa1ccb-0487-435d-ab2e-bf6ba958dda7",
-   "fb4fa0f1-0570-4116-9923-331d70f9b7ea",
-   "c3cd8e38-fb2c-45d5-89d8-824a79986f62",
-   "5a3038b9-a424-406b-908e-cdc186c84adc"
-  ],
-  "walk_done": true
+  "fronts": {
+   "0": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/danny_front0.png",
+    "source_image_id": "c961ce62-f26a-5652-8abb-8f818cb043a7"
+   },
+   "2": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/danny_front2.png",
+    "source_image_id": "2dfa0223-5684-5046-9d19-38441b272814"
+   },
+   "1": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/spr/hd_out/danny_front1.png",
+    "source_image_id": "27e26e9e-02ab-5e4f-960c-163147ff03ae"
+   }
+  }
  },
  "victoria": {
   "fronts": {
@@ -117,5 +119,19 @@
   },
   "char": "b3a1ab23-a5e5-44b1-8279-46545f27e654",
   "pick": 2
+ },
+ "danny_v1": {
+  "char": "e569c256-fd69-4d17-adb7-93b7ba8e2dcb",
+  "walk_jobs": [
+   "915cff4a-7be1-491b-953a-a2d6f6c1f4d9",
+   "b32a5c7a-e9ca-46c2-af44-3fdab5958850",
+   "32a306a5-c868-45e0-99a5-053a34851dbe",
+   "1c5456cf-7167-451a-aa96-6a997021be2d",
+   "3ffa1ccb-0487-435d-ab2e-bf6ba958dda7",
+   "fb4fa0f1-0570-4116-9923-331d70f9b7ea",
+   "c3cd8e38-fb2c-45d5-89d8-824a79986f62",
+   "5a3038b9-a424-406b-908e-cdc186c84adc"
+  ],
+  "walk_done": true
  }
 }

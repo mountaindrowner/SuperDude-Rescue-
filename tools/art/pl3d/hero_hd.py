@@ -34,7 +34,7 @@ os.makedirs(OUT, exist_ok=True); os.makedirs(os.path.join(HERE, 'zips'), exist_o
 DIRS8 = P.DIRS8
 # what each ORIGINAL sprite visibly shows (no names, no personality words)
 LOOK = {
-    'danny':    'the same boy as the style image: white lab coat, navy cap, dark goggles with cyan lenses, black shirt, blue jeans, brown shoes, a small cyan ray gun in his right hand',
+    'danny':    'the same young man as the style image: spiky brown hair under a red baseball cap worn backwards, black rectangular glasses, light stubble, big excited grin, a long white lab coat, black t-shirt with a white atom symbol with a yellow centre, red and blue pens in the chest pocket, cuffed blue jeans, black and white high-top sneakers',
     'josh':     'the same young man as the style image: brown wide-brim hat with a dark band, brown hair, olive-khaki shirt with rolled sleeves, olive-khaki trousers, dark brown belt, brown boots, a coiled brown rope at his hip',
     'kevin':    'the same young man as the style image: tan skin, wavy shoulder-length brown hair, big friendly smile, black t-shirt with a white winged star emblem, olive green harness straps with pouches on the chest, grey belt buckle, olive cargo pants with grey knee pads, black fingerless gloves, grey-brown combat boots, a small orange tag on his belt',
     'carlos':   'the same young man as the style image: tan skin, short dark brown hair, big friendly grin, a blue denim jacket with rolled sleeves over a mustard-yellow hoodie, a brown chest strap with green and yellow carabiners and a purple flashlight clipped on, a black camera hanging at his hip, a brown backpack with a rolled bedroll, a white telescope sticking up over his shoulder, black fingerless gloves, grey-mauve cargo pants, tan work boots',
@@ -42,7 +42,7 @@ LOOK = {
 }
 TAIL = '; full body, front view, standing'
 # Mark's CONCEPT art: when a hero has one, it leads instead of the old sprite
-CONCEPT = {'kevin': os.path.join(HERE, 'concepts', 'kevin_concept.png'), 'carlos': os.path.join(HERE, 'concepts', 'carlos_concept.png')}
+CONCEPT = {'danny': os.path.join(HERE, 'concepts', 'danny_concept.png'), 'kevin': os.path.join(HERE, 'concepts', 'kevin_concept.png'), 'carlos': os.path.join(HERE, 'concepts', 'carlos_concept.png')}
 CONCEPT_TAIL = '; a pixel art game sprite with a dark outline, full body, front view, standing naturally with both arms relaxed down at his sides'
 
 def concept_ref(key):
