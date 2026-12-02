@@ -126,6 +126,15 @@ def turn(key, i):
     s['char'] = r['character_id']; s['pick'] = i; P.save(st)
     P.wait_job(r['background_job_id'], key + ' turn'); P.log(key, 'turned', s['char'])
 
+def walk_sk3(key, dirs=None):
+    # skeleton-v3 walk (keeps colours + gear closer than template mode; ~3.5 gens a direction)
+    st = P.load(); s = st[key]; cid = s['char']
+    r = P.call('POST', '/animate-character', {'character_id': cid, 'mode': 'skeleton-v3', 'template_animation_id': 'walk', 'directions': dirs or DIRS8})
+    for j in (r.get('background_job_ids') or [r.get('background_job_id')]): P.wait_job(j, key + ' sk3 walk')
+    raw = P.call('GET', '/characters/%s/zip' % cid, timeout=300)
+    open(os.path.join(HERE, 'zips', 'pc3dhd_%s.zip' % key), 'wb').write(raw)
+    P.log(key, 'sk3 walk done + zip', len(raw))
+
 def walk(key):
     st = P.load(); s = st[key]
     s.pop('walk_done', None); s.pop('walk_jobs', None)
@@ -140,6 +149,7 @@ if __name__ == '__main__':
     if cmd == 'fronts': fronts(key)
     elif cmd == 'turn': turn(key, int(sys.argv[3]))
     elif cmd == 'walk': walk(key)
+    elif cmd == 'walk3': walk_sk3(key, sys.argv[3].split(',') if len(sys.argv) > 3 else None)
     elif cmd == 'adopt':                       # reuse an existing character id (the Danny test)
         st = P.load(); st.setdefault(key, {})['char'] = sys.argv[3]; P.save(st)
     P.log('balance', P.call('GET', '/balance').get('subscription', {}).get('generations'))

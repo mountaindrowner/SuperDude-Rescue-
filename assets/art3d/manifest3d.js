@@ -3,10 +3,11 @@
 window.PC = window.PC || {};
 PC.ART3D = {
  "carlos": {
-  "ch": 50,
+  "ch": 130,
   "cols": 6,
-  "cw": 38,
+  "cw": 96,
   "file": "assets/art3d/carlos.png",
+  "hd": 1,
   "rows": 8
  },
  "danny": {

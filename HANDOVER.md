@@ -12,6 +12,16 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-02 - v0.99.13: HD CARLOS from MARK'S NEW CONCEPT (pick #2).** Mark
+  replaced Carlos's look (`concepts/carlos_concept.png`: denim jacket over a
+  yellow hoodie, carabiners + purple flashlight, camera, bedroll pack,
+  telescope, grey-mauve cargo pants, tan boots). Gear-heavy heroes go straight
+  to `hero_hd.py walk3 <hero>` (skeleton-v3 walk, all 8 directions, ~22 gens):
+  every direction held on the first try (cheaper than template + fixes).
+  96x130 cells. NEXT: Nayah (ask Mark for a concept first). Account note: the
+  PixelLab balance fell ~420 gens between two of my checks with only ~18 of
+  mine logged - told Mark; may be other use of his account.
+
 - **2026-12-01 - v0.99.12: HD KEVIN from MARK'S CONCEPT (pick #2).** Mark sent a
   new look for Kevin (`tools/art/pl3d/concepts/kevin_concept.png`: wavy brown
   hair, black tee with a winged star, olive harness + pouches, cargo pants with
