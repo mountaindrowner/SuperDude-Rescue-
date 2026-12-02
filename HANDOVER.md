@@ -12,6 +12,11 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-02 - v0.99.26: slower run animation.** Mark: "Let's slow running
+  animations". `PC3.RUN_RATE = 0.7` (gfx3d.js): the run cycle plays at 70% of
+  the stride-matched rate (~22 frames/s at sprint instead of ~32; the feet
+  glide a little). Walk unchanged (1.0). One number to tune.
+
 - **2026-12-02 - v0.99.25: the joystick no longer drops mid-hop (touch).** Mark:
   "Its still happening. Running into jumping sometimes removes the joystick and
   it gets stuck mid air". When the browser CANCELS the stick's pointer (iPhone

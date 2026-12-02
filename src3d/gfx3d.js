@@ -117,6 +117,7 @@ window.PC3 = window.PC3 || {};
   // st (v0.99.19, the HD heroes' animation sets): { air, vy, run }. In the air
   // the JUMP row shows by vertical speed (crouch, rise, apex, fall); sprinting
   // on the ground plays the RUN cycle; else the WALK cycle.
+  PC3.RUN_RATE = 0.7;        // run cycle speed vs. stride-matched (Mark: slower)
   PC3.Gfx.prototype.place = function (b, x, y, alt, ang, moving, dt, fps, st) {
     var sp = b.sp, AN = b.anims, base = 0;
     if (ang !== null) b.row = PC3.dirRow(ang);
@@ -140,7 +141,9 @@ window.PC3 = window.PC3 || {};
         // ground ~2x faster, so the feet SKATED. Now one cycle per stride drawn
         // in the art (`cyc` = cycle length / cell height, from pack3d.py).
         var cyc = AN && (running ? AN.run : AN.walk) && (running ? AN.run : AN.walk).cyc;
-        if (cyc && st && st.spd > 0.05) b.t += dt * b.cols * st.spd / (cyc * b.h);
+        // v0.99.26 (Mark: "let's slow running animations"): the run plays at
+        // RUN_RATE of the stride-matched speed (1 = feet exactly planted)
+        if (cyc && st && st.spd > 0.05) b.t += dt * b.cols * st.spd / (cyc * b.h) * (running ? PC3.RUN_RATE : 1);
         else b.t += dt * (fps || 9) * (running ? 1.35 : 1) * Math.min(1.3, 0.5 + moving);
         col = Math.floor(b.t) % b.cols;
       }
