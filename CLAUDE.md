@@ -63,8 +63,9 @@
   instances; props via the 2D painter's `PC.paintRecord`). The city is
   painted pixel textures on block shapes; buildings fade when they hide Danny.
   (Pixel-skinned snack bodies exist as a start-card option, default OFF.)
-  DANNY can also be Mark's rigged Tripo 3D model (v0.97.0, default; SETTINGS
-  DANNY LOOK; `assets/models/danny.glb`, rig script `tools/art/rig3d/rig.py`).
+  DANNY is ALWAYS the HD pixel sprite from Mark's concept (v0.99.18); the rigged
+  Tripo 3D model (`assets/models/danny.glb`, `tools/art/rig3d/rig.py`) only
+  loads with `?hero3d=1`. His select portrait is `assets/art3d/portrait_danny.png`.
   DAYTIME since v0.91.0 (Mark): the 3D city grades the night painter's
   colours to daylight (`PC3.dayGrade`); `?night=1` shows the old look.
 - STAGES (v0.99.8): MAIN STREET, ADVENTURE PARK, SWEET SUBURBS, SUPER DUDE LABS and THE

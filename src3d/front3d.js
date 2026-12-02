@@ -8,6 +8,9 @@
 window.PC3 = window.PC3 || {};
 (function () {
   function art(k) { return 'assets/art/' + k + '.png?v=' + (window.PC_BUILD || 'dev'); }
+  // 3D-only art that replaces the 2D game's (v0.99.18: Danny's portrait from his HD sprite)
+  var ART3D_OVER = { portrait_danny: 1 };
+  function heroArt(k) { return ART3D_OVER[k] ? 'assets/art3d/' + k + '.png?v=' + (window.PC_BUILD || 'dev') : art(k); }
   function el(tag, cls, parent, html) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -147,7 +150,7 @@ window.PC3 = window.PC3 || {};
     var self = this, p = this.page('heroes', 'CHOOSE YOUR HERO'), d = Rec.get();
     var H = HEROES[this.heroI], R = PC.heroById ? PC.heroById(H.id) : { name: H.id.toUpperCase(), role: '' };
     var card = el('div', 'f-hero', p);
-    el('img', 'f-portrait' + (H.open ? '' : ' locked'), card).src = art('portrait_' + H.id);
+    el('img', 'f-portrait' + (H.open ? '' : ' locked'), card).src = heroArt('portrait_' + H.id);
     var info = el('div', 'f-info', card);
     el('div', 'f-name', info, R.name + (H.open ? '' : ' <span class="f-soon">COMING SOON</span>'));
     el('div', 'f-role', info, R.role);
@@ -161,7 +164,7 @@ window.PC3 = window.PC3 || {};
     } else el('div', 'f-stats', info, 'Joins the 3D crew in a future update!');
     var row = el('div', 'f-row', p);
     HEROES.forEach(function (h, i) {
-      var t = el('button', 'f-tile' + (i === self.heroI ? ' on' : '') + (h.open ? '' : ' locked'), row, '<img src="' + art('portrait_' + h.id) + '">');
+      var t = el('button', 'f-tile' + (i === self.heroI ? ' on' : '') + (h.open ? '' : ' locked'), row, '<img src="' + heroArt('portrait_' + h.id) + '">');
       t.addEventListener('click', function (e) { e.stopPropagation(); self.heroI = i; self.heroes(); });
     });
     var b = el('div', 'f-btns wide', p);
@@ -228,8 +231,6 @@ window.PC3 = window.PC3 || {};
     toggle(function () { return 'MUSIC: ' + (PC3.musicStyle() === 'rock' ? 'ROCK SYNTH' : 'CLASSIC TRACKS'); },
       function () { PC3.setMusicStyle(PC3.musicStyle() === 'rock' ? 'classic' : 'rock'); try { PC.audio.startMusic(PC3.music.want || 'city'); } catch (e) {} });
     toggle(function () { return 'GRAPHICS: ' + PC3.QUALITY_NAME[PC3.quality()]; }, PC3.cycleQuality);
-    toggle(function () { return 'DANNY LOOK: ' + (PC3._heroLook === '3d' ? '3D MODEL' : 'PIXEL'); },
-      function () { PC3._heroLook = PC3._heroLook === '3d' ? 'pixel' : '3d'; PC3.setHeroLook(PC3._heroLook); });
     var b = el('div', 'f-btns', p);
     this.btn(b, 'BACK', function () { self.main(); }, true);
     this._back = function () { self.main(); };

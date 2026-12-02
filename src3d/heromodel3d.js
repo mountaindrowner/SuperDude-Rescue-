@@ -8,12 +8,12 @@
 window.PC3 = window.PC3 || {};
 (function () {
   var U = 32;
+  // v0.99.18 (Mark: "use this new Super Dude Danny artwork... not the 3D
+  // model"): Danny is ALWAYS the HD pixel sprite from Mark's concept. The 3D
+  // model stays in the code for ?hero3d=1 only (and is not even loaded
+  // otherwise); the old saved DANNY LOOK choice is ignored.
   PC3.heroLook = function () {
-    var m = /[?&]hero3d=([01])/.exec(location.search);
-    if (m) return m[1] === '1' ? '3d' : 'pixel';
-    var v = null;
-    try { v = localStorage.getItem('pc3d.hero3d'); } catch (e) {}
-    return v === 'pixel' ? 'pixel' : '3d';
+    return /[?&]hero3d=1\b/.test(location.search) ? '3d' : 'pixel';
   };
   PC3.setHeroLook = function (v) { try { localStorage.setItem('pc3d.hero3d', v); } catch (e) {} };
 

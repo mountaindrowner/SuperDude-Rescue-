@@ -12,7 +12,7 @@ window.PC3 = window.PC3 || {};
     var gfx = PC3.gfx = new PC3.Gfx(scene);
     PC3._heroLook = PC3.heroLook();
     if (PC3.installMusic) PC3.installMusic();                // v0.99.0: the rock / synth score
-    if (PC3.HeroModel) PC3.heroModel = new PC3.HeroModel(scene);   // v0.97.0: Mark's rigged Tripo Danny
+    if (PC3.HeroModel && PC3._heroLook === '3d') PC3.heroModel = new PC3.HeroModel(scene);   // v0.97.0 Tripo Danny: ?hero3d=1 only since v0.99.18
     var hud = PC3.hud = new PC3.Hud(document.getElementById('hud'));
     var run = PC3.game = new PC3.Run(gfx, hud);
     var map = PC3.map = new PC3.Map(run, hud);              // v0.94.0 minimap + MAP window (M)

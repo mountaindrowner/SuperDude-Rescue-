@@ -12,6 +12,14 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-02 - v0.99.18: DANNY IS THE NEW HD SPRITE, everywhere.** Mark: "use
+  this new Super Dude Danny artwork, not the old stuff, not the 3D model."
+  heromodel3d.js heroLook() = 'pixel' unless `?hero3d=1` (testing only); the
+  Tripo model is no longer even loaded (main3d.js); SETTINGS lost DANNY LOOK;
+  an old saved '3d' choice is ignored. Hero select uses a NEW portrait cut from
+  the HD sprite (`assets/art3d/portrait_danny.png`, front3d.js heroArt();
+  the 2D `assets/art/portrait_danny.png` is untouched for the shelved 2D game).
+
 - **2026-12-02 - v0.99.17: THE GAME IS MAIN STREET 3D (story set aside).** Mark:
   "let's get rid of the story for now. Let the game just be the Main Street
   game." index.html (the itch entry) now goes straight to play3d.html; the old
