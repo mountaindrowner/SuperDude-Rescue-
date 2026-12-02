@@ -12,6 +12,16 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-02 - v0.99.14: HD DANNY from MARK'S CONCEPT (pick #2) - CANON LOOK.**
+  Mark: "Here's Super Dude Danny again to stick with the styles"
+  (`concepts/danny_concept.png`). Canon Danny = RED BACKWARDS CAP, spiky brown
+  hair, black rectangular glasses, stubble, WHITE lab coat, black tee with an
+  atom, red + blue pens in the pocket, cuffed blue jeans, black/white
+  high-tops, no ray gun. (The COMPENDIUM palette note about his white coat
+  stands; the navy-cap pixel Danny is retired - its PixelLab state is kept as
+  `danny_v1` in state_hd2.json.) skeleton-v3 walk, all 8 directions first
+  try. 80x121 cells. NEXT: Nayah (asked Mark for a concept).
+
 - **2026-12-02 - v0.99.13: HD CARLOS from MARK'S NEW CONCEPT (pick #2).** Mark
   replaced Carlos's look (`concepts/carlos_concept.png`: denim jacket over a
   yellow hoodie, carabiners + purple flashlight, camera, bedroll pack,

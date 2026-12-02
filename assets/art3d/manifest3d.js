@@ -11,9 +11,9 @@ PC.ART3D = {
   "rows": 8
  },
  "danny": {
-  "ch": 106,
+  "ch": 121,
   "cols": 6,
-  "cw": 102,
+  "cw": 80,
   "file": "assets/art3d/danny.png",
   "hd": 1,
   "rows": 8
