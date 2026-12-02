@@ -109,9 +109,21 @@ window.PC3 = window.PC3 || {};
     return (PC3._q = PC3.QUALITY_H[q] ? q : 'hd');
   };
   PC3.setQuality = function (q) {
-    PC3._q = PC3.QUALITY_H[q] ? q : 'hd';
+    PC3._q = PC3.QUALITY_H[q] ? q : 'hd'; PC3.resScale = 1;
     try { localStorage.setItem('pc3d.quality', PC3._q); } catch (e) {}
     if (PC3.refit) PC3.refit();
+  };
+  // v0.99.21 AUTO RESOLUTION: a device that cannot hold the frame rate at
+  // the chosen size renders a step smaller (100 > 85 > 70 > 55%), and only
+  // climbs back after a long, steady 58+ fps. RETRO never changes; ?autores=0 off.
+  PC3.resScale = 1;
+  var RES_STEPS = [1, 0.85, 0.7, 0.55], low = 0, high = 0;
+  PC3.autoRes = function (fps, playing) {
+    if (!playing || PC3.quality() === 'retro' || /[?&]autores=0\b/.test(location.search)) { low = high = 0; return; }
+    var i = RES_STEPS.indexOf(PC3.resScale);
+    if (fps < 40) { low++; high = 0; } else if (fps > 58) { high++; low = 0; } else { low = high = 0; }
+    if (low >= 3 && i < RES_STEPS.length - 1) { PC3.resScale = RES_STEPS[i + 1]; low = 0; if (PC3.refit) PC3.refit(); }
+    else if (high >= 20 && i > 0) { PC3.resScale = RES_STEPS[i - 1]; high = 0; if (PC3.refit) PC3.refit(); }
   };
   PC3.cycleQuality = function () { var o = ['hd', 'medium', 'retro']; PC3.setQuality(o[(o.indexOf(PC3.quality()) + 1) % 3]); };
 
@@ -131,7 +143,7 @@ window.PC3 = window.PC3 || {};
       PC3.uiZ = Math.max(1, Math.round(Math.min(W / 520, Hh / 600) * 20) / 20);
       document.documentElement.style.setProperty('--uiz', PC3.uiZ);
       PC3.RENDER_H = PC3.QUALITY_H[PC3.quality()] || 1080;
-      var rh = Math.min(PC3.RENDER_H, Math.round(h * dpr));
+      var rh = Math.min(PC3.RENDER_H, Math.round(h * dpr)) * (PC3.quality() === 'retro' ? 1 : PC3.resScale);
       engine.setHardwareScalingLevel(h / Math.max(1, rh));
       canvas.style.imageRendering = PC3.quality() === 'retro' ? 'pixelated' : 'auto';   // smooth scaling unless RETRO
       engine.resize();

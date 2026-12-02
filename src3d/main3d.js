@@ -94,11 +94,12 @@ window.PC3 = window.PC3 || {};
       if (document.hidden && run.state === 'play') PC3.togglePause();
     });
 
-    var last = performance.now();
+    var last = performance.now(), resT = last;
     PC3.engine.runRenderLoop(function () {
       var now = performance.now(), dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       PC3.now += dt;
+      if (now - resT >= 1000) { resT = now; if (PC3.autoRes) PC3.autoRes(PC3.engine.getFps(), run.state === 'play'); }   // wall clock: slow devices react in seconds
       if (run.state === 'title') PC3.camState.yaw += dt * 0.12;   // the menu's slow orbit around Danny
       run.update(dt);
       map.frame(dt);

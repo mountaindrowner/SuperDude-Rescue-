@@ -12,6 +12,25 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-02 - v0.99.21: LAG + LOADING FIXES.** Mark: "a pretty serious lag
+  and loading issue". Profiled (tools in the session scratchpad; numbers from
+  software rendering, real GPUs do better):
+  * The STUTTER was the HD ground bake: 45-62 ms a chunk (dayGrade 22 ms +
+    texturize 12 ms over 4x the pixels), up to TWO a frame = 100+ ms freezes
+    when walking into new blocks. Now: both passes work on whole pixels
+    (Uint32) with run reuse, share ONE getImageData/putImageData, and paint on a
+    CPU-side `willReadFrequently` scratch canvas blitted to the texture.
+    PIXEL-IDENTICAL (hash-checked). One bake a frame; the first call bakes only
+    the near 3x3. Bake ~27 ms median, worst frame ~45 ms (was 112); the menu
+    shows in ~2 s (was 4.3).
+  * Carlos's sheet was 864x4256 (> the 4096 texture limit of many GPUs). pack3d
+    lays big sheets out 12 cells wide (the sprite manager wraps cell indexes),
+    all heroes now <= 1728x2128.
+  * MEDIUM bakes 1x ground textures (53 MB, not 128 MB).
+  * AUTO RESOLUTION (engine3d PC3.autoRes, wall clock): < 40 fps for 3 s steps
+    the render size down 100/85/70/55%; 20 s of 58+ fps steps back up. Not in
+    RETRO; `?autores=0` turns it off (use it for 1080 screenshots in tests).
+
 - **2026-12-02 - v0.99.20: SLIDE animations + Kevin's wide walk really in.** Mark:
   "What about slide animations?" PixelLab `running-slide` (skeleton-v3, 8
   directions) for Danny, Kevin, Carlos (zip key `running_slide`; ~70 gens):

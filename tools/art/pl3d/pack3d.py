@@ -152,13 +152,19 @@ def pack(key, src=None):
     cap = 512 if hd else CAP.get(key, 96)
     sc = min(1.0, cap / float(max(cw, ch)))
     ow, oh = max(1, int(round(cw * sc))), max(1, int(round(ch * sc)))
-    sheet = Image.new('RGBA', (ow * NF, oh * 8 * len(order)))
+    # v0.99.21: a sheet over ~4000 px tall breaks on GPUs with a 4096 texture
+    # limit - lay the cells out WIDE (12 a row). The sprite manager numbers cells
+    # left-to-right, top-to-bottom, so logical index (row * 6 + col) still works.
+    total = 8 * len(order) * NF
+    PW = NF if oh * 8 * len(order) <= 2048 else NF * 2
+    sheet = Image.new('RGBA', (ow * PW, oh * ((total + PW - 1) // PW)))
     for i in range(len(order)):
         for r, d in enumerate(DIRS8):
             for c, im in enumerate(fr[(i, d)]):
                 cell = alpha_clean(im.crop((x0, y0, x1, y1)))
                 if sc < 1: cell = cell.resize((ow, oh), Image.NEAREST)
-                sheet.alpha_composite(cell, (c * ow, (i * 8 + r) * oh))
+                kk = (i * 8 + r) * NF + c
+                sheet.alpha_composite(cell, ((kk % PW) * ow, (kk // PW) * oh))
     os.makedirs(OUT, exist_ok=True)
     sheet.save(OUT + key + '.png', optimize=True)
     out = {'file': 'assets/art3d/%s.png' % key, 'cw': ow, 'ch': oh, 'cols': NF, 'rows': 8 * len(order)}

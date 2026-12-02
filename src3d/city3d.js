@@ -86,11 +86,14 @@ window.PC3 = window.PC3 || {};
   var PAVE = [hexRGB('#cdbb9c'), hexRGB('#bba68a'), hexRGB('#d6c7aa')], GROUT = hexRGB('#94816a');
   var GRASS = [hexRGB('#6cab47'), hexRGB('#67a544'), hexRGB('#71b04b'), hexRGB('#64a142')];   // v0.96.1: closer shades
   var ROCK = [hexRGB('#8f816e'), hexRGB('#867865'), hexRGB('#968873')], STONE = [hexRGB('#b7b0a4'), hexRGB('#a59e92'), hexRGB('#c4bdb1')];
-  PC3.texturize = function (g, cx, cy, ts) {
+  PC3.texturize = function (g, cx, cy, ts, idIn) {
     if (!PC3.DAY) return;
     ts = ts || 1;
     var D = PC3.District, sec = D ? D.section(cx, cy) : 'downtown', TW = C * ts;
-    var id = g.getImageData(0, 0, TW, TW), px = id.data, wx = cx * C, wy = cy * C;
+    var id = idIn || g.getImageData(0, 0, TW, TW), px = id.data, wx = cx * C, wy = cy * C;
+    // v0.99.21 PERF: whole pixels at a time (the HD bake is 4x the pixels);
+    // a Uint8ClampedArray keeps the exact same rounding as before
+    var d32 = new Uint32Array(px.buffer), cl = new Uint8ClampedArray(3), lastIn = -1, lastK = -1, lastOut = 0, BS = 2 * ts;
     // terrain heights at 8 px (for tops vs sides)
     var hasT = sec === 'park' || sec === 'plaza', HN = C / 8 + 1, HG = null;
     if (hasT && D.groundAt) {
@@ -139,14 +142,27 @@ window.PC3 = window.PC3 || {};
         k = 0.95 + n * 0.08;
         if ((X & 31) < 1 || (Y & 31) < 1) k = 0.84;
       } else k = 0.96 + n * 0.07;                                             // anything coloured: a light grain
-      for (var dy = 0; dy < 2 * ts; dy++) for (var dx = 0; dx < 2 * ts; dx++) {
-        var q = ((by * ts + dy) * TW + bx * ts + dx) * 4;
-        if (!px[q + 3]) continue;
-        if (out) { px[q] = Math.min(255, out[0] * k); px[q + 1] = Math.min(255, out[1] * k); px[q + 2] = Math.min(255, out[2] * k); }
-        else { px[q] = Math.min(255, px[q] * k); px[q + 1] = Math.min(255, px[q + 1] * k); px[q + 2] = Math.min(255, px[q + 2] * k); }
+      var q0 = by * ts * TW + bx * ts, dy, dx, q, v;
+      if (out) {
+        cl[0] = out[0] * k; cl[1] = out[1] * k; cl[2] = out[2] * k;
+        var rgb = cl[0] | (cl[1] << 8) | (cl[2] << 16);
+        for (dy = 0; dy < BS; dy++) for (dx = 0, q = q0 + dy * TW; dx < BS; dx++, q++) {
+          v = d32[q];
+          if (v >>> 24) d32[q] = ((v & 0xff000000) | rgb) >>> 0;
+        }
+      } else {
+        for (dy = 0; dy < BS; dy++) for (dx = 0, q = q0 + dy * TW; dx < BS; dx++, q++) {
+          v = d32[q];
+          if (!(v >>> 24)) continue;
+          if (v !== lastIn || k !== lastK) {
+            cl[0] = (v & 255) * k; cl[1] = ((v >>> 8) & 255) * k; cl[2] = ((v >>> 16) & 255) * k;
+            lastOut = ((v & 0xff000000) | cl[0] | (cl[1] << 8) | (cl[2] << 16)) >>> 0; lastIn = v; lastK = k;
+          }
+          d32[q] = lastOut;
+        }
       }
     }
-    g.putImageData(id, 0, 0);
+    if (!idIn) g.putImageData(id, 0, 0);
   };
 
   function wallCanvas() {
@@ -244,15 +260,21 @@ window.PC3 = window.PC3 || {};
     var c = grade((r * 255) | 0, (g * 255) | 0, (b * 255) | 0);
     return [c[0] / 255, c[1] / 255, c[2] / 255];
   };
-  PC3.dayGrade = function (g, w, h) {
+  PC3.dayGrade = function (g, w, h, idIn) {
     if (!PC3.DAY) return;
-    var id = g.getImageData(0, 0, w, h), px = id.data;
-    for (var i = 0; i < px.length; i += 4) {
-      if (!px[i + 3]) continue;
-      var c = grade(px[i], px[i + 1], px[i + 2]);
-      px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2];
+    var id = idIn || g.getImageData(0, 0, w, h), d32 = new Uint32Array(id.data.buffer), n = d32.length, lastIn = -1, lastOut = 0;
+    // v0.99.21 PERF: whole pixels + reuse along runs of one colour (painted
+    // ground is mostly flat runs) - the same output, ~5x faster
+    for (var i = 0; i < n; i++) {
+      var v = d32[i];
+      if (!(v >>> 24)) continue;
+      if (v !== lastIn) {
+        var c = grade(v & 255, (v >>> 8) & 255, (v >>> 16) & 255);
+        lastOut = ((v & 0xff000000) | c[0] | (c[1] << 8) | (c[2] << 16)) >>> 0; lastIn = v;
+      }
+      d32[i] = lastOut;
     }
-    g.putImageData(id, 0, 0);
+    if (!idIn) g.putImageData(id, 0, 0);
   };
 
   function unlitMat(name, scene) {
@@ -268,7 +290,7 @@ window.PC3 = window.PC3 || {};
   var SAMPLE = BABYLON.Texture.NEAREST_LINEAR_MIPLINEAR || BABYLON.Texture.NEAREST_SAMPLINGMODE;
   // v0.99.9 HD: ground textures bake at 2x (1024 px a chunk) and the wall
   // atlas at 4x, so 1080p shows real detail instead of stretched texels
-  function TS() { return PC3.quality && PC3.quality() === 'retro' ? 1 : 2; }
+  function TS() { return PC3.quality && PC3.quality() === 'hd' ? 2 : 1; }   // v0.99.21: 2x ground only on HD (MEDIUM keeps memory low)
   var WS = 4;
 
   PC3.City = function (scene) {
@@ -348,7 +370,7 @@ window.PC3 = window.PC3 || {};
       var pa = a.split(','), pb = b.split(',');
       return (Math.abs(pa[0] - ccx) + Math.abs(pa[1] - ccy)) - (Math.abs(pb[0] - ccx) + Math.abs(pb[1] - ccy));
     });
-    var budget = all ? 999 : 2;
+    var budget = all ? 9 : 1;            // v0.99.21 PERF: one chunk a frame (an HD bake is ~10-20 ms); start with the near 3x3
     for (i = 0; i < todo.length && budget > 0; i++, budget--) {
       var free = null;
       for (var j = 0; j < this.slots.length; j++) if (!this.slots[j].key) { free = this.slots[j]; break; }
@@ -611,10 +633,20 @@ window.PC3 = window.PC3 || {};
   };
 
   PC3.City.prototype._bake = function (s, cx, cy) {
-    var g = s.tex.getContext(), ts = this.ts || 1;
+    var ts = this.ts || 1, TWp = C * ts;
+    // v0.99.21 PERF: paint on a CPU-side scratch canvas (willReadFrequently:
+    // the pixel passes read it back cheaply), then one blit to the texture
+    if (!this._scr) {
+      this._scr = document.createElement('canvas'); this._scr.width = this._scr.height = TWp;
+      this._sg = this._scr.getContext('2d', { willReadFrequently: true });
+    }
+    var g = this._sg;
     if (PC3.District) PC3.District._painting = true;     // painters see no prop solids
     try { this._paint(s, g, ts, cx, cy); } finally { if (PC3.District) PC3.District._painting = false; }
     g.setTransform(1, 0, 0, 1, 0, 0);
+    var tg = s.tex.getContext();
+    tg.setTransform(1, 0, 0, 1, 0, 0); tg.imageSmoothingEnabled = false;
+    tg.clearRect(0, 0, TWp, TWp); tg.drawImage(this._scr, 0, 0);
     s.tex.update(true);
     s.ground.position.set(cx * CU, 0, -cy * CU);
     this._shapeGround(s, cx, cy);
@@ -638,8 +670,10 @@ window.PC3 = window.PC3 || {};
       PC.paintRecord = [];
       try { PC.paintChunkD1(null, g, cx, cy); } finally { s.props = PC.paintRecord; PC.paintRecord = null; }
       g.setTransform(1, 0, 0, 1, 0, 0);
-      PC3.dayGrade(g, C * ts, C * ts);
-      PC3.texturize(g, cx, cy, ts);                // v0.96.0 surface textures
+      var idg = PC3.DAY ? g.getImageData(0, 0, C * ts, C * ts) : null;   // ONE read for both passes
+      PC3.dayGrade(g, C * ts, C * ts, idg);
+      PC3.texturize(g, cx, cy, ts, idg);           // v0.96.0 surface textures
+      if (idg) g.putImageData(idg, 0, 0);
     }
   };
   // the building blocks of a freshly painted chunk (walls + roofs)
