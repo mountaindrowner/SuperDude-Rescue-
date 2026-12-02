@@ -2363,6 +2363,10 @@ window.PC3 = window.PC3 || {};
         var onGround = this.alt <= this.floorY + 0.01 && this.vy <= 0;
         if ((dg > 0 && dg / mv2 > 0.035) || !onGround) this.alt = Math.max(0, this.alt + dg);   // off a ledge: fall; mid-air: keep the true height
       }
+      // v0.99.23: the GROUND SPEED actually covered (units/s, smoothed) drives
+      // the walk / run frame rate so the feet stay planted (no skating)
+      var gsp = dt > 0 ? Math.sqrt((q.x - this.px) * (q.x - this.px) + (q.y - this.py) * (q.y - this.py)) / U / dt : 0;
+      this.gSpd = (this.gSpd || 0) + (gsp - (this.gSpd || 0)) * Math.min(1, dt * 12);
       this.px = q.x; this.py = q.y;
       // footsteps
       if (this.moveAmt > 0.05 && this.alt <= this.floorY + 0.01) {
@@ -2716,7 +2720,7 @@ window.PC3 = window.PC3 || {};
     this.hero.sp.isVisible = true;
     this.hero.sp.color.set(1, this.hurtFlash > 0 ? 0.5 : 1, this.hurtFlash > 0 ? 0.5 : 1, blink ? 0.55 : 1);
     this.gfx.place(this.hero, this.px, this.py, this.alt, this.moveAmt > 0.05 ? this.face : null, this.moveAmt, dt, 10,
-      { air: this.alt > this.floorY + 0.06 || this.vy > 0.01, vy: this.vy, run: !!this.sprinting,
+      { air: this.alt > this.floorY + 0.06 || this.vy > 0.01, vy: this.vy, run: !!this.sprinting, spd: this.gSpd || 0,
         slide: this.slideT > 0 ? 1 - this.slideT / 0.42 : -1 });
     // TELEPORT-IN pop (front3d.js): grow from nothing with a little overshoot
     if (this.popT !== undefined) {

@@ -134,7 +134,16 @@ window.PC3 = window.PC3 || {};
       b.airT = 0;
       var running = st && st.run && AN && AN.run && moving > 0.05;
       if (running) base = AN.run.row;
-      if (moving > 0.05) { b.t += dt * (fps || 9) * (running ? 1.35 : 1) * Math.min(1.3, 0.5 + moving); col = Math.floor(b.t) % b.cols; }
+      if (moving > 0.05) {
+        // v0.99.23 (Mark: "the animation is stuttering with the figure"): the
+        // cycle used to play at a fixed ~13 frames/s while the hero covered
+        // ground ~2x faster, so the feet SKATED. Now one cycle per stride drawn
+        // in the art (`cyc` = cycle length / cell height, from pack3d.py).
+        var cyc = AN && (running ? AN.run : AN.walk) && (running ? AN.run : AN.walk).cyc;
+        if (cyc && st && st.spd > 0.05) b.t += dt * b.cols * st.spd / (cyc * b.h);
+        else b.t += dt * (fps || 9) * (running ? 1.35 : 1) * Math.min(1.3, 0.5 + moving);
+        col = Math.floor(b.t) % b.cols;
+      }
     }
     var gy = PC3.groundU ? PC3.groundU(x / U, -y / U) : 0;           // v0.95.0 terrain
     sp.position.x = x / U; sp.position.z = -y / U; sp.position.y = gy + alt + b.h * 0.5;

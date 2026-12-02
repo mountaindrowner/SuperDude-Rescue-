@@ -12,6 +12,18 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-02 - v0.99.23: the hero animation STUTTER (foot skating) fixed.** Mark:
+  "No the animation is stuttering with the figure". Frame logs were clean (no
+  facing flicker, no skipped frames); a recorded video showed the real fault:
+  walk/run cycles played at a fixed ~13 frames/s while the hero covers 5.05
+  units/s (sprint 7.07) - the art's strides need 24-30 frames/s - so the feet
+  SKATED and the pose seemed to hitch. pack3d.py now writes `cyc` per walk/run
+  (cycle length / cell height, from the side-view feet spread); run3d tracks
+  the ground speed actually covered (`gSpd`, smoothed); gfx3d plays
+  frames/s = 6 * speed / (cyc * sprite height). Feet now stay planted.
+  Still open: Kevin's max-stride walk bobs 5-6 px a frame (head line); if it
+  reads jumpy, regenerate it with a lower leg_extension.
+
 - **2026-12-02 - v0.99.22: walking + running STUTTER fixes.** Mark: "a stutter
   when walking and running sometimes".
   * RUNNING: at 0 stamina the sprint flicked on/off every few frames (speed

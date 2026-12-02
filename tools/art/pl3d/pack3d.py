@@ -169,6 +169,23 @@ def pack(key, src=None):
     sheet.save(OUT + key + '.png', optimize=True)
     out = {'file': 'assets/art3d/%s.png' % key, 'cw': ow, 'ch': oh, 'cols': NF, 'rows': 8 * len(order)}
     if len(order) > 1: out['anims'] = {k: {'row': i * 8, 'n': NF} for i, k in enumerate(order)}
+    # cyc (v0.99.23): how far one walk / run cycle carries the hero, as a share of
+    # the cell height - from the side views: 2 x (widest feet gap - feet together)
+    for k in ('walk', 'run'):
+        if k not in order: continue
+        i = order.index(k); steps = []
+        for r in (2, 6):                       # E + W rows
+            spreads = []
+            for c in range(NF):
+                kk = (i * 8 + r) * NF + c
+                ce = sheet.crop(((kk % PW) * ow, (kk // PW) * oh, (kk % PW + 1) * ow, (kk // PW + 1) * oh))
+                bb = ce.getbbox()
+                if not bb: continue
+                fh = bb[3] - bb[1]
+                band = ce.crop((0, bb[3] - max(4, int(fh * 0.08)), ow, bb[3])).getbbox()
+                if band: spreads.append(band[2] - band[0])
+            if spreads: steps.append(max(spreads) - min(spreads))
+        if steps and 'anims' in out: out['anims'][k]['cyc'] = round(2 * sum(steps) / len(steps) / float(oh), 3)
     # fig: the share of the cell the BODY fills (tallest south frame) - the game
     # sizes every hero by this so they all stand as tall as Danny's 3D model
     hs = []
