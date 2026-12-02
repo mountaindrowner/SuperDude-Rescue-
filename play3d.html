@@ -13,6 +13,7 @@
     image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; }
   #hud { position: absolute; inset: 0; pointer-events: none; z-index: 5; zoom: var(--uiz, 1); }
   #hud button, #hud .h-over { pointer-events: auto; }
+  #hud, #hud button { touch-action: none; }   /* v0.99.25: no browser gestures (double-tap zoom) on the HUD */
   .h-top { position: absolute; left: 0; right: 0; top: 0; padding: env(safe-area-inset-top) 8px 0 8px; }
   .h-xp { height: 9px; background: #191627; border: 2px solid #000; margin-top: 4px; }
   .h-xpfill { height: 100%; width: 0; background: #35d0ff; }
@@ -195,7 +196,7 @@
 <canvas id="c3d"></canvas>
 <div id="hud"></div>
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
-<script>window.PC_BUILD = '0.99.24';</script>
+<script>window.PC_BUILD = '0.99.25';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {

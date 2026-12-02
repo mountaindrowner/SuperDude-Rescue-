@@ -72,8 +72,34 @@ window.PC3 = window.PC3 || {};
       PC3.camZoom(Math.exp(Math.max(-1, Math.min(1, e.deltaY / 300))));
       e.preventDefault();
     }, { passive: false });
+    // v0.99.25: no browser gestures on the play area either
+    ['touchstart', 'touchmove', 'touchend'].forEach(function (ev) { el.addEventListener(ev, function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false }); });
+    // SAFETY NET: if the browser still cancels the stick's pointer while the
+    // thumb stays down, the TOUCH events keep coming - re-attach the stick to
+    // that finger (same anchor, so the direction carries on) until it lifts
+    // every touch event lists ALL fingers on the screen (e.touches), so the HOP
+    // tap itself re-attaches a cancelled stick if the thumb is still down
+    function stickScan(e) {
+      var w = el.clientWidth || window.innerWidth, all = e.touches || [], i, t;
+      if (I.joy && I.joy.tid !== undefined && I.joy.tid !== null) {
+        var still = null;
+        for (i = 0; i < all.length; i++) if (all[i].identifier === I.joy.tid) still = all[i];
+        if (still) { I.joy.x = still.clientX; I.joy.y = still.clientY; } else I.joy = null;
+      } else if (!I.joy && I.lostJoy && PC3.now - I.lostJoy.t < 3) {
+        for (i = 0; i < all.length; i++) {
+          t = all[i];
+          if (t.clientX < w * 0.5) { I.joy = { id: null, tid: t.identifier, x0: I.lostJoy.x0, y0: I.lostJoy.y0, x: t.clientX, y: t.clientY }; I.lostJoy = null; break; }
+        }
+      }
+      if (!all.length) I.lostJoy = null;
+    }
+    ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(function (ev) { window.addEventListener(ev, stickScan, { passive: true }); });
     function up(e) {
-      if (I.joy && e.pointerId === I.joy.id) I.joy = null;
+      if (I.joy && e.pointerId === I.joy.id) {
+        // a CANCEL (not a lift): remember the stick so a still-held thumb can re-attach
+        if (e.type !== 'pointerup') I.lostJoy = { x0: I.joy.x0, y0: I.joy.y0, t: PC3.now };
+        I.joy = null;
+      }
       if (I.cam2 && e.pointerId === I.cam2.id) I.cam2 = null;
       else if (I.cam && e.pointerId === I.cam.id) { I.cam = I.cam2; I.cam2 = null; }
     }

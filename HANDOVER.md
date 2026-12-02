@@ -12,6 +12,19 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-02 - v0.99.25: the joystick no longer drops mid-hop (touch).** Mark:
+  "Its still happening. Running into jumping sometimes removes the joystick and
+  it gets stuck mid air". When the browser CANCELS the stick's pointer (iPhone
+  Safari reads a quick double-tap on HOP as double-tap zoom and cancels every
+  finger, ignoring user-scalable=no), the game took it as a lift: no stick, the
+  hero froze in the air. Not reproducible in Chromium with correct touch input;
+  forcing the cancel reproduced it exactly. Fixes: `touch-action: none` on the
+  HUD; touchstart/move/end preventDefault on HOP / SLIDE / CAM / pause and the
+  canvas (no browser gestures; these act on pointerdown); SAFETY NET in
+  engine3d: a cancelled stick is remembered and re-attaches to the thumb on the
+  very next touch event of any finger (every touch event lists all touches).
+  Test: touchtest.js (session scratchpad) with a forced pointercancel.
+
 - **2026-12-02 - v0.99.24: hops no longer stall in front of low props.** Mark:
   "jumping and running sometimes stops the running movement mid air". Since
   v0.99.9 benches / bins / hydrants / planters / bushes / fences are solid with

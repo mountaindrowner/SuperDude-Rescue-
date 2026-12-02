@@ -45,6 +45,14 @@ window.PC3 = window.PC3 || {};
     this.camBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); self.camCycle(); });
     this.jumpBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); PC3.input.jump = true; });
     this.slideBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); PC3.input.slide = true; });
+    // v0.99.25 (Mark: "running into jumping sometimes removes the joystick and
+    // it gets stuck mid air"): a quick double-tap on HOP was read by the browser
+    // as DOUBLE-TAP ZOOM, which cancels every finger on the screen - including
+    // the thumb on the stick. These buttons act on pointerdown, so the browser's
+    // own touch handling can be switched off for them.
+    [this.jumpBtn, this.slideBtn, this.camBtn, this.pauseBtn].forEach(function (bt) {
+      ['touchstart', 'touchend', 'touchmove'].forEach(function (ev) { bt.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
+    });
     this._v = new BABYLON.Vector3();
     this._lastGear = '';
   };
