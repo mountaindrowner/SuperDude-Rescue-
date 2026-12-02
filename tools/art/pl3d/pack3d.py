@@ -62,6 +62,50 @@ def frames_raw(z, key=None):
         while len(out[d]) < NF: out[d].append(out[d][len(out[d]) % len(out[d])])
     return out
 
+# ---- HD animation SETS (v0.99.19): walk / run / jump rows, groups picked by id
+BASE = {'walk': 'walking', 'walk2': 'walking', 'run': 'running', 'jump': 'jumping'}
+JUMP_PICK = [2, 4, 5, 5, 6, 7]          # of the 9-frame template: crouch, rise, rise, apex, fall, land (skips the smeared take-off frame)
+def hd_sets(z, key):
+    try: A = json.load(open(os.path.join(HERE, 'state_hd2.json'))).get(key, {}).get('anims', {})
+    except Exception: A = {}
+    if not A: return None
+    names = z.namelist()
+    meta = json.loads(z.read([n for n in names if n.endswith('metadata.json')][0]))
+    st = meta['states'][0]['frames']; an = st.get('animations', {}); rot = st['rotations']
+    def group(purpose):
+        g = A.get(purpose)
+        if not g: return None
+        base, gid = BASE[purpose], g['group'] or ''
+        k = base + '-' + gid[:8]
+        if k in an: return an[k]
+        if base in an and len(an[base]) >= 8: return an[base]      # the unsuffixed group is ours when it is complete
+        return None
+    def img(p): return Image.open(io.BytesIO(z.read(p))).convert('RGBA')
+    out = {}
+    walk = group('walk2') or group('walk')
+    legacy = frames_raw(z, key)
+    out['walk'] = {d: ([img(p) for p in walk[d][:NF]] if walk and d in walk else legacy[d]) for d in DIRS8}
+    run = group('run')
+    if run: out['run'] = {d: ([img(p) for p in run[d][:NF]] if d in run else out['walk'][d]) for d in DIRS8}
+    jump = group('jump')
+    if jump:
+        # feet on the walk's ground line: the game's hop physics sets the height
+        base_y = max(im.getbbox()[3] for d in DIRS8 for im in out['walk'][d] if im.getbbox())
+        out['jump'] = {}
+        for d in DIRS8:
+            lst = [img(p) for p in jump[d]] if d in jump else [img(rot[d])] * 9
+            pick = [lst[min(i, len(lst) - 1)] for i in JUMP_PICK]
+            fr = []
+            for im in pick:
+                bb = im.getbbox(); c = Image.new('RGBA', im.size)
+                if bb: c.alpha_composite(im, (0, base_y - bb[3]))
+                fr.append(c)
+            out['jump'][d] = fr
+    for k in out:
+        for d in DIRS8:
+            while len(out[k][d]) < NF: out[k][d].append(out[k][d][len(out[k][d]) % len(out[k][d])])
+    return out
+
 def alpha_clean(im):
     a = im.getchannel('A').point(lambda v: 255 if v >= 128 else 0)
     im.putalpha(a); return im
@@ -71,11 +115,20 @@ def pack(key, src=None):
     # true-south views (no crew remap), no size cap
     hd = src == 'hd'
     z = zipfile.ZipFile(os.path.join(HERE, 'zips', ('pc3dhd_%s.zip' % key) if hd else ('pc3d_%s.zip' % (src or key))))
-    fr = frames_for(z, key if not src else src)
-    W, H = fr['south'][0].size
+    sets = hd_sets(z, key) if hd else None
+    if sets:
+        order = [k for k in ('walk', 'run', 'jump') if k in sets]
+        fr = {}
+        for i, k in enumerate(order):
+            for d in DIRS8: fr[(i, d)] = sets[k][d]
+    else:
+        order = ['walk']
+        base_fr = frames_for(z, key if not src else src)
+        fr = {(0, d): base_fr[d] for d in DIRS8}
+    W, H = fr[(0, 'south')][0].size
     x0, y0, x1, y1 = W, H, 0, 0
-    for d in DIRS8:
-        for im in fr[d]:
+    for kd in fr:
+        for im in fr[kd]:
             bb = alpha_clean(im.copy()).getbbox()
             if not bb: continue
             x0 = min(x0, bb[0]); y0 = min(y0, bb[1]); x1 = max(x1, bb[2]); y1 = max(y1, bb[3])
@@ -87,15 +140,17 @@ def pack(key, src=None):
     cap = 512 if hd else CAP.get(key, 96)
     sc = min(1.0, cap / float(max(cw, ch)))
     ow, oh = max(1, int(round(cw * sc))), max(1, int(round(ch * sc)))
-    sheet = Image.new('RGBA', (ow * NF, oh * 8))
-    for r, d in enumerate(DIRS8):
-        for c, im in enumerate(fr[d]):
-            cell = alpha_clean(im.crop((x0, y0, x1, y1)))
-            if sc < 1: cell = cell.resize((ow, oh), Image.NEAREST)
-            sheet.alpha_composite(cell, (c * ow, r * oh))
+    sheet = Image.new('RGBA', (ow * NF, oh * 8 * len(order)))
+    for i in range(len(order)):
+        for r, d in enumerate(DIRS8):
+            for c, im in enumerate(fr[(i, d)]):
+                cell = alpha_clean(im.crop((x0, y0, x1, y1)))
+                if sc < 1: cell = cell.resize((ow, oh), Image.NEAREST)
+                sheet.alpha_composite(cell, (c * ow, (i * 8 + r) * oh))
     os.makedirs(OUT, exist_ok=True)
     sheet.save(OUT + key + '.png', optimize=True)
-    out = {'file': 'assets/art3d/%s.png' % key, 'cw': ow, 'ch': oh, 'cols': NF, 'rows': 8}
+    out = {'file': 'assets/art3d/%s.png' % key, 'cw': ow, 'ch': oh, 'cols': NF, 'rows': 8 * len(order)}
+    if len(order) > 1: out['anims'] = {k: {'row': i * 8, 'n': NF} for i, k in enumerate(order)}
     # fig: the share of the cell the BODY fills (tallest south frame) - the game
     # sizes every hero by this so they all stand as tall as Danny's 3D model
     hs = []

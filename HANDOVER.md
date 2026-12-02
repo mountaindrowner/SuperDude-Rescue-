@@ -12,6 +12,26 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-02 - v0.99.19: WALK / RUN / JUMP animations, CLOSE camera, heroes +10%.**
+  Mark: "the close camera is probably the best default... characters another
+  10% bigger... animations for when they jump... Kevin's walking is kind of
+  funky... a little more spread out... walking and then full running
+  animations for all of them."
+  * PixelLab (skeleton-v3, 8 directions each): `running-6-frames` + `jumping-1`
+    for Danny, Kevin, Carlos; Kevin's walk REDONE with the motion sliders
+    stride 1.5 / leg_extension 0.8 / posture 0.6 (`walk2`). hero_hd.py
+    `anim <hero> <purpose> <template> <dirs|all> [sliders]` saves each
+    animation's GROUP ID; never request a direction a group already has (409).
+    Some direction jobs fail quietly: check every group has 8 directions.
+    ~170 generations; 4,8xx left.
+  * pack3d.py `<hero>=hd` now packs 24 rows: walk 0-7, run 8-15, jump 16-23
+    (manifest `anims`), groups matched by id (zip key suffix = group id[:8]);
+    jump frames = template frames [2,4,5,5,6,7], feet on the walk's ground line.
+  * gfx3d place(..., st): in the air the JUMP row by vertical speed (crouch,
+    rise, apex, fall), sprinting = RUN cycle, else WALK. Sprites x1.1 over the
+    3D-model height. Camera default = CLOSE (5.05 / 0.45); a saved NORMAL
+    camera moves to CLOSE once (`v: 3`); RESET CAMERA = CLOSE.
+
 - **2026-12-02 - v0.99.18: DANNY IS THE NEW HD SPRITE, everywhere.** Mark: "use
   this new Super Dude Danny artwork, not the old stuff, not the 3D model."
   heromodel3d.js heroLook() = 'pixel' unless `?hero3d=1` (testing only); the

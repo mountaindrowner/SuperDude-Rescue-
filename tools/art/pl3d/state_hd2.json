@@ -15,7 +15,39 @@
    }
   },
   "char": "f064fdff-b8e9-44e5-ba8d-63309f5860f3",
-  "pick": 2
+  "pick": 2,
+  "anims": {
+   "run": {
+    "template": "running-6-frames",
+    "group": "4ad9e5b0-f490-47d4-81ef-8e72ad8acb61",
+    "sliders": null,
+    "dirs": [
+     "east",
+     "north",
+     "north-east",
+     "north-west",
+     "south",
+     "south-east",
+     "south-west",
+     "west"
+    ]
+   },
+   "jump": {
+    "template": "jumping-1",
+    "group": "278c8ee9-90ba-4947-a4cf-7547a994800d",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  }
  },
  "victoria": {
   "fronts": {
@@ -102,7 +134,67 @@
    "a7cfaa19-0b63-4180-ac55-4751cfba323c",
    "3475d799-4e4a-4c1c-a7ab-5511eb868ce2"
   ],
-  "walk_done": true
+  "walk_done": true,
+  "anims": {
+   "walk": {
+    "template": "walk",
+    "group": "a02e9819-84d1-4e56-8b5e-13b7e6994da5",
+    "sliders": null,
+    "dirs": [
+     "east",
+     "south"
+    ]
+   },
+   "run": {
+    "template": "running-6-frames",
+    "group": "e722a515-dfbe-495a-94fc-30c78fc0b789",
+    "sliders": null,
+    "dirs": [
+     "east",
+     "north",
+     "north-east",
+     "north-west",
+     "south",
+     "south-east",
+     "south-west",
+     "west"
+    ]
+   },
+   "jump": {
+    "template": "jumping-1",
+    "group": "ec4c0a17-fed1-477c-8d86-b52d3db30e67",
+    "sliders": null,
+    "dirs": [
+     "east",
+     "north",
+     "north-east",
+     "north-west",
+     "south",
+     "south-east",
+     "south-west",
+     "west"
+    ]
+   },
+   "walk2": {
+    "template": "walk",
+    "group": "89baca22-fa25-42b5-bc21-c8a762967bcb",
+    "sliders": {
+     "stride": 1.5,
+     "leg_extension": 0.8,
+     "posture": 0.6
+    },
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  }
  },
  "carlos": {
   "fronts": {
@@ -120,7 +212,39 @@
    }
   },
   "char": "b3a1ab23-a5e5-44b1-8279-46545f27e654",
-  "pick": 2
+  "pick": 2,
+  "anims": {
+   "run": {
+    "template": "running-6-frames",
+    "group": "ab75e167-4614-48d2-8772-abaca0ac75d5",
+    "sliders": null,
+    "dirs": [
+     "east",
+     "north",
+     "north-east",
+     "north-west",
+     "south",
+     "south-east",
+     "south-west",
+     "west"
+    ]
+   },
+   "jump": {
+    "template": "jumping-1",
+    "group": "ccc7b4e2-b59c-486a-8272-9b2be7e5ea8a",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
+  }
  },
  "danny_v1": {
   "char": "e569c256-fd69-4d17-adb7-93b7ba8e2dcb",

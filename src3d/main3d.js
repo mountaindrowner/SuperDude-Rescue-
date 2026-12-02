@@ -70,7 +70,7 @@ window.PC3 = window.PC3 || {};
           '<div class="note">Keys: Q E turn, R F tilt, Z X zoom, V presets</div></div>', [
           { label: 'KEEP GOING', main: true, fn: function () { hud.closeCards(); run.state = 'play'; } },
           { label: autoLabel(), id: 'autoBtn', fn: function () { PC3.camAuto(!PC3.camAuto()); var b = document.getElementById('autoBtn'); if (b) b.textContent = autoLabel(); } },
-          { label: 'RESET CAMERA', fn: function () { PC3.camPreset(0); PC3.camSave(); } },
+          { label: 'RESET CAMERA', fn: function () { PC3.camPreset(1); PC3.camSave(); } },   // v0.99.19: CLOSE is the default
           { label: 'START OVER', fn: function () { location.reload(); } },
           { label: 'MAIN MENU', fn: function () { try { PC.SnackProfile.save(); } catch (e) {} try { sessionStorage.removeItem('pc3d.quick'); } catch (e) {} location.reload(); } },
         ]);

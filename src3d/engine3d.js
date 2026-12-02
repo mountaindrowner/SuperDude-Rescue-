@@ -175,7 +175,8 @@ window.PC3 = window.PC3 || {};
   // way fade out instead (city3d.js PC3.City.fade), so the camera no
   // longer has to climb over them or push in.
   // v0.99.15 (Mark: "zoom in a little bit, 10%"): every camera distance x0.9
-  var C = PC3.camState = { yaw: 0, dist: 7.75, max: 7.75, pitch: 0.66, base: 0.66, h: 0.85 };   // ~38 deg down
+  // v0.99.19 (Mark: "the close camera is probably the best default"): CLOSE
+  var C = PC3.camState = { yaw: 0, dist: 5.05, max: 5.05, pitch: 0.45, base: 0.45, h: 0.85 };
   // v0.88.1 ADJUSTABLE CAMERA (Mark): the player's own zoom + tilt. Drag
   // up/down or R/F tilts, wheel / pinch / Z and X zoom, the CAM button
   // cycles presets. Saved between runs (storage may throw in the iframe).
@@ -186,13 +187,16 @@ window.PC3 = window.PC3 || {};
     { name: 'FAR', dist: 10.8, pitch: 0.78 },
     { name: 'HIGH', dist: 9.9, pitch: 1.1 },
   ];
-  C.user = { dist: 7.75, pitch: 0.66, auto: true, preset: 0, v: 2 };
+  C.user = { dist: 5.05, pitch: 0.45, auto: true, preset: 1, v: 3 };
   try {
     var sv = JSON.parse(localStorage.getItem('pc3d.cam') || 'null');
     if (sv && typeof sv.dist === 'number') {
       // a camera saved before v0.99.15 gets the same 10% zoom-in, once
-      C.user.dist = sv.v === 2 ? sv.dist : Math.max(DIST_MIN, sv.dist * 0.9);
+      C.user.dist = sv.v >= 2 ? sv.dist : Math.max(DIST_MIN, sv.dist * 0.9);
       C.user.pitch = sv.pitch; C.user.auto = sv.auto !== false; C.user.preset = sv.preset | 0;
+      // v0.99.19: CLOSE is the new default - a camera still on NORMAL moves to it, once
+      if (!(sv.v >= 3) && (sv.preset | 0) === 0) { C.user.preset = 1; C.user.dist = 5.05; C.user.pitch = 0.45; }
+      C.user.v = 3;
     }
   } catch (e) {}
   var _saveT = 0;

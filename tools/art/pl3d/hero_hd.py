@@ -135,6 +135,23 @@ def walk_sk3(key, dirs=None):
     open(os.path.join(HERE, 'zips', 'pc3dhd_%s.zip' % key), 'wb').write(raw)
     P.log(key, 'sk3 walk done + zip', len(raw))
 
+def anim(key, purpose, template, dirs, sliders=None):
+    # one skeleton-v3 template animation for <purpose> (walk / run / jump), all
+    # its directions in ONE animation group (later directions join the group),
+    # group id saved so pack3d.py can pick it by id
+    st = P.load(); s = st[key]; cid = s['char']; A = s.setdefault('anims', {})
+    body = {'character_id': cid, 'mode': 'skeleton-v3', 'template_animation_id': template, 'directions': dirs}
+    if A.get(purpose, {}).get('template') == template and A[purpose].get('group'): body['animation_group_id'] = A[purpose]['group']
+    elif sliders: body['motion_adjustments'] = sliders
+    r = P.call('POST', '/animate-character', body)
+    A[purpose] = {'template': template, 'group': r.get('animation_group_id') or A.get(purpose, {}).get('group'), 'sliders': sliders,
+                  'dirs': sorted(set(A.get(purpose, {}).get('dirs', []) + dirs)) if A.get(purpose, {}).get('template') == template else dirs}
+    P.save(st)
+    for j in (r.get('background_job_ids') or [r.get('background_job_id')]): P.wait_job(j, key + ' ' + purpose)
+    raw = P.call('GET', '/characters/%s/zip' % cid, timeout=300)
+    open(os.path.join(HERE, 'zips', 'pc3dhd_%s.zip' % key), 'wb').write(raw)
+    P.log(key, purpose, template, dirs, 'group', A[purpose]['group'])
+
 def walk(key):
     st = P.load(); s = st[key]
     s.pop('walk_done', None); s.pop('walk_jobs', None)
@@ -149,6 +166,9 @@ if __name__ == '__main__':
     if cmd == 'fronts': fronts(key)
     elif cmd == 'turn': turn(key, int(sys.argv[3]))
     elif cmd == 'walk': walk(key)
+    elif cmd == 'anim':      # anim <hero> <purpose> <template> <dir,dir|all> [sliders json]
+        dirs = DIRS8 if sys.argv[5] == 'all' else sys.argv[5].split(',')
+        anim(key, sys.argv[3], sys.argv[4], dirs, json.loads(sys.argv[6]) if len(sys.argv) > 6 else None)
     elif cmd == 'walk3': walk_sk3(key, sys.argv[3].split(',') if len(sys.argv) > 3 else None)
     elif cmd == 'adopt':                       # reuse an existing character id (the Danny test)
         st = P.load(); st.setdefault(key, {})['char'] = sys.argv[3]; P.save(st)

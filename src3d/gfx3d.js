@@ -108,19 +108,32 @@ window.PC3 = window.PC3 || {};
     // v0.99.15 (Mark: "a little small... the size of the previous Danny"): size
     // the sprite by its BODY (A.fig = the share of the cell the body fills) so
     // every hero stands as tall as Danny's 3D model (HERO_H * 1.02)
-    if (A.fig) hU = (PC3.HERO_H || hU) * 1.02 / A.fig;
-    var b = { sp: sp, cols: A.cols, h: hU, w: hU * A.cw / A.ch, t: 0, row: 0 };
+    // v0.99.19 (Mark: "another 10% bigger"): x1.1 over the 3D-model height
+    if (A.fig) hU = (PC3.HERO_H || hU) * 1.02 * 1.1 / A.fig;
+    var b = { sp: sp, cols: A.cols, h: hU, w: hU * A.cw / A.ch, t: 0, row: 0, anims: A.anims || null, airT: 0 };
     sp.width = b.w; sp.height = b.h;
     return b;
   };
-  PC3.Gfx.prototype.place = function (b, x, y, alt, ang, moving, dt, fps) {
-    var sp = b.sp;
+  // st (v0.99.19, the HD heroes' animation sets): { air, vy, run }. In the air
+  // the JUMP row shows by vertical speed (crouch, rise, apex, fall); sprinting
+  // on the ground plays the RUN cycle; else the WALK cycle.
+  PC3.Gfx.prototype.place = function (b, x, y, alt, ang, moving, dt, fps, st) {
+    var sp = b.sp, AN = b.anims, base = 0;
     if (ang !== null) b.row = PC3.dirRow(ang);
     var col = 0;
-    if (moving > 0.05) { b.t += dt * (fps || 9) * Math.min(1.3, 0.5 + moving); col = Math.floor(b.t) % b.cols; }
+    if (st && st.air && AN && AN.jump) {
+      b.airT += dt; base = AN.jump.row;
+      var vy = st.vy || 0;
+      col = b.airT < 0.07 ? 0 : vy > 4.5 ? 1 : vy > 1.5 ? 2 : vy > -1.5 ? 3 : vy > -5 ? 4 : 5;
+    } else {
+      b.airT = 0;
+      var running = st && st.run && AN && AN.run && moving > 0.05;
+      if (running) base = AN.run.row;
+      if (moving > 0.05) { b.t += dt * (fps || 9) * (running ? 1.35 : 1) * Math.min(1.3, 0.5 + moving); col = Math.floor(b.t) % b.cols; }
+    }
     var gy = PC3.groundU ? PC3.groundU(x / U, -y / U) : 0;           // v0.95.0 terrain
     sp.position.x = x / U; sp.position.z = -y / U; sp.position.y = gy + alt + b.h * 0.5;
-    sp.cellIndex = b.row * b.cols + col;
+    sp.cellIndex = (base + b.row) * b.cols + col;
   };
 
   // ---- shadows (reset each frame, then push) -------------------------
