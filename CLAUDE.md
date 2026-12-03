@@ -53,7 +53,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 74/74,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 75/75,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 5 stages + bosses, level-up cards, death
@@ -79,6 +79,12 @@
 - STAGES (v0.99.8): MAIN STREET, ADVENTURE PARK, SWEET SUBURBS, SUPER DUDE LABS and THE
   UNDERGROUND (`PC3.District.install(stage)`, `PC3.STAGE_DEF` in run3d.js; the last four are
   built for 3D in district3d.js; a stage can set its own `sky` colour).
+- SOUND EFFECTS (v0.99.33, Mark: "more cool, a little less basic"): `src3d/sfx3d.js`,
+  a bank of 64 layered sounds rendered once at load (OfflineAudioContext) and
+  played as samples with pitch jitter, pan, a room reverb and a limiter. It
+  re-routes PC.audio's SFX + PC3.sfx on the 3D page only (the 2D game keeps
+  its own). Tune a sound in its `def(...)` recipe; `PC3.SFX.board()` (dev)
+  renders the whole bank to one WAV to listen to.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage
   clock) and weapons EVOLVE from chests like Snack Attack (v0.84.2).
 - Test with WebGL ON (`--use-angle=swiftshader`); `?dev=1` gives

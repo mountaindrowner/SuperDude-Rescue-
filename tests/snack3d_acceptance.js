@@ -170,6 +170,20 @@ async function startRun(p, hero, stage, mortal) {
     });
   });
 
+  // ================= SOUND =================
+  await test('sound', 'the redone sound bank renders every sound and the game plays through it', async () => {
+    await page.evaluate(() => PC.audio.unlock && PC.audio.unlock());
+    await page.waitForFunction(() => PC3.SFX && PC3.SFX.ready, null, { timeout: 20000 });
+    return await page.evaluate(() => {
+      const r = { count: PC3.SFX.count, names: PC3.SFX.names().length, bad: PC3.SFX.bad, routed: !!PC.audio._sfx3, threw: [] };
+      ['pop', 'gem', 'coin', 'hurt', 'heal', 'levelup', 'cardSelect', 'ui', 'clank', 'hiss', 'step', 'land', 'slide', 'pad', 'boom', 'lob',
+        'chest', 'evolve', 'revive', 'telegraph', 'roar', 'splat', 'bossHit', 'bossDie', 'fanfare'].forEach(n => { try { PC.audio[n](); } catch (e) { r.threw.push(n); } });
+      ['hop', 'hop2', 'gem', 'pay', 'shrine', 'challenge', 'portal', 'whoosh', 'horn', 'stage', 'heart', 'hit', 'pot', 'charge'].forEach(n => { try { PC3.sfx[n](0, 0); } catch (e) { r.threw.push('sfx.' + n); } });
+      Object.keys(PC3.WEAPONS).concat(['jaw', 'cutter', 'zap', 'pineapple', 'freeze', 'vortex', 'sprinkle', 'skillet', 'espresso', 'fridge', 'drone']).forEach(k => { try { PC.audio.weaponVoice(k); } catch (e) { r.threw.push('w.' + k); } });
+      return (r.count === r.names && r.count >= 60 && !r.bad.length && r.routed && !r.threw.length) || r;
+    });
+  });
+
   // ================= WEAPONS =================
   await startRun(page, 'danny', 'street');
   const wkeys = await page.evaluate(() => Object.keys(PC3.WEAPONS));

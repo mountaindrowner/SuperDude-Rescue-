@@ -12,6 +12,24 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-03 - v0.99.33: ALL SOUND EFFECTS REDONE.** Mark: "I'm not a big fan
+  of the sound effects... make them a little more cool, a little less basic"
+  (weather events skipped for now). New `src3d/sfx3d.js`: 64 designed sounds
+  (snack pop + hit, pickups, level-up, chest, evolve, revive, fanfare, stage,
+  shrine, movement, pads, portal, pots, danger cues, boss roar / hit / death,
+  and a voice for every weapon), each LAYERED (transient click, body, sub
+  thump, FM bells / metal, drive, echo) and rendered ONCE at load, each in its
+  own short OfflineAudioContext (~1.2 s for the whole bank; one shared
+  timeline took ~7 s), busiest sounds first. Playback: buffer + small pitch
+  jitter, 2-4 variants for frequent sounds, stereo pan by position, a shared
+  convolver room on big sounds, a limiter before the sfx bus, music ducks on
+  big moments, voice cap (droppable sounds give way at 14). Installed by
+  main3d (`PC3.installSfx`) over PC.audio's SFX + PC3.sfx on the 3D page ONLY;
+  until a sound is rendered the old one plays. `PC3.SFX.board()` (dev) = the
+  whole bank as one WAV (Mark got it as soundboard_v0.99.33.mp3). New suite
+  test: 75/75. PixelLab balance after: 4740 of 10000 generations left
+  (Tier 3), $0.07 credit.
+
 - **2026-12-03 - v0.99.32: PIXEL GRAIN on every low-poly model (snacks, bosses,
   props, pickups).** Mark: "Next" (snack + boss texturing, Megabonk's mix:
   low-poly shapes with pixels you can see). models3d.js: every Soup face now
