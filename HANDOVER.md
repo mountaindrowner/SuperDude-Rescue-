@@ -12,6 +12,9 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-03 - v0.99.28: walk animation 25% slower.** Mark: "Slow the walking
+  animation more, 25%". `PC3.WALK_RATE = 0.75` (gfx3d.js) beside RUN_RATE 0.7.
+
 - **2026-12-02 - v0.99.27: no shadow under the hero.** Mark: "Get rid of the
   main character shadow". run3d draw(): the hero's addShadow call removed
   (snacks, pickups, bosses keep theirs).
