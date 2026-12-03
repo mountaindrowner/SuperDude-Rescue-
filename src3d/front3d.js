@@ -138,11 +138,53 @@ window.PC3 = window.PC3 || {};
     el('div', 'f-logo', p, '<div class="f-small">PORTION CONTROL</div><div class="f-big">MAIN STREET <span>3D</span></div>');
     var b = el('div', 'f-btns', p);
     this.btn(b, 'PLAY', function () { self.heroes(); }, true);
+    this.btn(b, 'SHOP', function () { self.shop(); });
     this.btn(b, 'SETTINGS', function () { self.settings(); });
     this.btn(b, 'HOW TO PLAY', function () { self.howto(); });
     var d = Rec.get();
-    el('div', 'f-foot', p, 'RANK ' + Rec.rank() + ' &nbsp; RUNS ' + d.runs + ' &nbsp; v' + (window.PC_BUILD || ''));
+    el('div', 'f-foot', p, 'GOLD ' + wallet() + ' &nbsp; RANK ' + Rec.rank() + ' &nbsp; RUNS ' + d.runs + ' &nbsp; v' + (window.PC_BUILD || ''));
     this._back = null;
+  };
+
+  // ---- SHOP (v0.99.30): the permanent PowerUps, bought with run gold ---------
+  // The same upgrades, prices and save as Snack Attack's shop (snack/data.js
+  // POWERUPS + SnackProfile.buyPowerup); every 3D run already applies them
+  // (run3d _setupStats). Rerolls / skips / banishes are left out: the 3D
+  // level-up has no reroll, skip or banish buttons yet.
+  var SHOP_SKIP = { reroll: 1, skip: 1, banish: 1 };
+  var SHOP_ICON = { curse: 'enemy_d1_fry_walk_1' };         // its 2D icon lives only in the sprite atlas
+  function wallet() { try { return PC.SnackProfile.get().wallet | 0; } catch (e) { return 0; } }
+  F.shop = function () {
+    var self = this, P = PC.SnackProfile, p = this.page('shop', 'SHOP');
+    var sub = el('div', 'f-shopsub', p);
+    var list = el('div', 'f-shoplist', p);
+    var keep = 0;
+    function build() {
+      keep = list.scrollTop;
+      sub.innerHTML = 'GOLD <b>' + wallet() + '</b> &nbsp; UPGRADES HELP EVERY HERO';
+      list.innerHTML = '';
+      PC.SNACK.POWERUPS.forEach(function (pu) {
+        if (SHOP_SKIP[pu.id]) return;
+        var rank = P.rank(pu.id), cost = P.powerupCost(pu.id), maxed = cost === null, afford = !maxed && wallet() >= cost;
+        var pips = '';
+        for (var r = 0; r < pu.max; r++) pips += '<i class="' + (r < rank ? 'on' : '') + '"></i>';
+        var row = el('button', 'f-shoprow' + (maxed ? ' maxed' : afford ? ' afford' : ''), list,
+          '<img src="' + art(SHOP_ICON[pu.id] || pu.icon) + '"><div class="t"><div class="n">' + pu.name + '</div><div class="d">' + pu.desc + '</div>' +
+          '<div class="pips">' + pips + '</div></div><div class="c">' + (maxed ? 'MAXED' : cost + ' GOLD') + '</div>');
+        row.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (P.buyPowerup(pu.id)) { try { if (PC.audio && PC.audio.levelup) PC.audio.levelup(); } catch (er) {} }
+          else { try { if (PC.audio && PC.audio.hurt) PC.audio.hurt(); } catch (er) {} }
+          build();
+        });
+      });
+      list.scrollTop = keep;
+    }
+    build();
+    var b = el('div', 'f-btns wide', p);
+    this.btn(b, 'BACK', function () { self.main(); }, true);
+    this.btn(b, 'REFUND ALL', function () { P.refundAll(); build(); });
+    this._back = function () { self.main(); };
   };
 
   // ---- HERO SELECT ----------------------------------------------------------

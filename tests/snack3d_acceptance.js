@@ -93,6 +93,39 @@ async function startRun(p, hero, stage, mortal) {
     return (r.look === 'pixel' && !r.model) || r;
   });
 
+  // ================= SHOP =================
+  await test('shop', 'the main menu has a SHOP and it lists the upgrades the 3D game uses', async () => {
+    const r = await page.evaluate(() => {
+      const b = [...document.querySelectorAll('.f-root button')].map(x => x.textContent);
+      PC3.front.shop();
+      const rows = [...document.querySelectorAll('.f-shoprow .n')].map(x => x.textContent);
+      return { hasShop: b.indexOf('SHOP') >= 0, rows };
+    });
+    const bad = r.rows.filter(n => /DO-OVER|NO THANKS|NEVER AGAIN/.test(n));
+    return (r.hasShop && r.rows.length === 16 && !bad.length) || r;
+  });
+  await test('shop', 'buying spends the right gold and ranks the upgrade up; REFUND ALL gives it back', async () => {
+    return await page.evaluate(() => {
+      const P = PC.SnackProfile; P.reset(); P.get().wallet = 5000; P.save && P.save();
+      PC3.front.shop();
+      const cost = P.powerupCost('maxhp');
+      const row = [...document.querySelectorAll('.f-shoprow')].find(x => x.querySelector('.n').textContent === 'BIG APPETITE');
+      row.click();
+      const after = { rank: P.rank('maxhp'), wallet: P.get().wallet };
+      [...document.querySelectorAll('.f-root button')].find(x => x.textContent === 'REFUND ALL').click();
+      const refunded = { rank: P.rank('maxhp'), wallet: P.get().wallet };
+      row && [...document.querySelectorAll('.f-shoprow')].find(x => x.querySelector('.n').textContent === 'BIG APPETITE').click();   // buy it again for the next test
+      return (after.rank === 1 && after.wallet === 5000 - cost && refunded.rank === 0 && refunded.wallet === 5000 && P.rank('maxhp') === 1) || { cost, after, refunded };
+    });
+  });
+  await test('shop', 'a bought upgrade applies in the next run (BIG APPETITE: +10 max health)', async () => {
+    await page.evaluate(() => PC3.front.main());
+    await page.evaluate(() => { const d = PC3.Rec.get(); d.hero = 'danny'; d.stage = 'street'; PC3.front.go(); });
+    await page.waitForFunction(() => PC3.game && PC3.game.state === 'play', null, { timeout: 30000 });
+    const r = await page.evaluate(() => ({ maxHp: PC3.game.maxHp, base: PC.PLAYER.HP }));
+    return r.maxHp === r.base + 10 || r;
+  });
+
   // ================= HEROES =================
   for (const h of ['danny', 'kevin', 'carlos']) {
     await test('heroes', h + ': sheet fits a 4096 GPU and has walk / run / jump / slide', async () => {

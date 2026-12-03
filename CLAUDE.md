@@ -53,7 +53,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 69/69,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 72/72,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 5 stages + bosses, level-up cards, death
@@ -62,7 +62,9 @@
 
 - `play3d.html` + `src3d/` (Babylon.js in `vendor/babylon.js`). It reuses the
   2D street painter, collision, ENEMY_DEFS and every Snack Attack knob in
-  `src/snack/tuning.js`; gold goes to the Snack Attack wallet.
+  `src/snack/tuning.js`; gold goes to the Snack Attack wallet and is spent in the
+  3D menu's SHOP (v0.99.30, front3d.js F.shop: the Snack PowerUps minus
+  reroll/skip/banish, which the 3D level-up does not have yet).
 - Look (v0.84.1, Mark's call): the HEROES are pixel art (8-direction sprites,
   `assets/art3d/<hero>.png`; since v0.99.16 only DANNY, KEVIN and CARLOS are in the picker, HD from Mark's concepts in `tools/art/pl3d/concepts/`; the other three are `hidden` in front3d.js); the snacks, Big Frank, pickups, shots and street
   props are low-poly models built in code (`src3d/models3d.js`, thin

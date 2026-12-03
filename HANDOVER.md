@@ -12,6 +12,16 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-03 - v0.99.30: a SHOP in the 3D menu.** Mark: "Go" (next on my list:
+  gold had no use between runs since the 2D game was shelved). front3d.js
+  `F.shop`: the Snack PowerUps (same prices, fee formula and save as the 2D
+  shop, SnackProfile.buyPowerup / refundAll), minus DO-OVER / NO THANKS /
+  NEVER AGAIN (the 3D level-up has no reroll / skip / banish yet); gold in the
+  menu footer; the results card points to the SHOP. BUG FOUND by the new shop
+  test: upgrades were read once at PAGE LOAD (Run constructor), so anything
+  bought in the shop did not count until a reload - main3d go() now re-reads
+  them (`_setupStats`) as each run starts. Suite: 72/72 (3 shop tests).
+
 - **2026-12-03 - v0.99.29: a test suite for THE game (Main Street 3D).** Mark:
   "Next" (my recommendation: the 2D suites only cover the shelved 2D game).
   `tests/snack3d_acceptance.js`, 69 checks in ~20 s, gameplay stepped directly

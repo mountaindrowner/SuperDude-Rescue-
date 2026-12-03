@@ -296,6 +296,7 @@ window.PC3 = window.PC3 || {};
       '<div>LEVEL <b>' + r.level + '</b></div>' +
       '<div>SNACKS STOPPED <b>' + r.kills + '</b></div>' +
       '<div>GOLD <b>' + r.gold + '</b></div>' +
+      '<div class="note">Spend your gold in the SHOP on the main menu.</div>' +
       '<div class="note">BEST ' + clock(r.best) + '</div></div>';
     if (r.king) sub = sub.replace('<div class="res">', '<div class="res"><div style="color:#f2c33c">YOU BEAT <b>' + (r.kingName || 'KING FRANK') + '</b>!</div>');
     var TD = PC.SNACK.TIERS3D && PC.SNACK.TIERS3D[(r.tier || 1) - 1];

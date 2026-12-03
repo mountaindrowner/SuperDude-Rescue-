@@ -31,6 +31,9 @@ window.PC3 = window.PC3 || {};
       try { if (PC.audio) { PC.audio.unlock(); PC.audio.startMusic('city'); } } catch (e) {}
       hud.closeCards();
       PC3.camState.yaw = 0;
+      // v0.99.30: re-read the shop upgrades as the run starts (the Run is made at
+      // page load, so anything bought in the SHOP since did not count until a reload)
+      if (run._setupStats) { run._setupStats(); run.hp = run.maxHp; }
       var hid = PC3.Rec.get().hero || 'danny';
       if (PC3.HERO_IDS && PC3.HERO_IDS.indexOf(hid) < 0) hid = PC3.Rec.get().hero = 'danny';   // a hidden hero falls back to Danny
       run.setHero(hid);           // v0.93.0: the whole crew

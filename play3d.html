@@ -13,7 +13,7 @@
     image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; }
   #hud { position: absolute; inset: 0; pointer-events: none; z-index: 5; zoom: var(--uiz, 1); }
   #hud button, #hud .h-over { pointer-events: auto; }
-  #hud, #hud button { touch-action: none; }   /* v0.99.29: no browser gestures (double-tap zoom) on the HUD */
+  #hud, #hud button { touch-action: none; }   /* v0.99.30: no browser gestures (double-tap zoom) on the HUD */
   .h-top { position: absolute; left: 0; right: 0; top: 0; padding: env(safe-area-inset-top) 8px 0 8px; }
   .h-xp { height: 9px; background: #191627; border: 2px solid #000; margin-top: 4px; }
   .h-xpfill { height: 100%; width: 0; background: #35d0ff; }
@@ -135,6 +135,24 @@
   .f-btn.main { background: #f2c33c; color: #191627; box-shadow: inset 0 0 0 2px #fff1a8, 0 0 16px rgba(242,195,60,0.6); font-size: 22px; }
   .f-btn.off { opacity: 0.5; }
   .f-foot { font-size: 12px; color: #e8fbff; text-shadow: 1px 1px 0 #000; margin-top: 10px; }
+  /* v0.99.30 SHOP */
+  .f-shopsub { font-size: 15px; font-weight: bold; color: #e8fbff; text-shadow: 2px 2px 0 #000; }
+  .f-shopsub b { color: #f2c33c; font-size: 18px; }
+  .f-shoplist { display: flex; flex-direction: column; gap: 6px; width: 100%; max-height: min(calc(56vh / var(--uiz, 1)), 520px); overflow-y: auto; padding-right: 4px; }
+  .f-shoprow { display: flex; align-items: center; gap: 10px; text-align: left; font-family: inherit; color: #f7f4ef; cursor: pointer;
+    background: rgba(25,22,39,0.9); border: 3px solid #000; box-shadow: inset 0 0 0 2px #45356e; padding: 8px; }
+  .f-shoprow img { width: 40px; height: 40px; image-rendering: pixelated; flex: none; }
+  .f-shoprow .t { flex: 1; min-width: 0; }
+  .f-shoprow .n { font-weight: 900; font-size: 15px; }
+  .f-shoprow .d { font-size: 12px; color: #a9a6c4; margin-top: 2px; }
+  .f-shoprow .pips { margin-top: 5px; display: flex; gap: 3px; }
+  .f-shoprow .pips i { width: 12px; height: 5px; background: #45356e; display: block; }
+  .f-shoprow .pips i.on { background: #a8e04a; }
+  .f-shoprow .c { font-weight: 900; font-size: 14px; color: #6d6a8e; white-space: nowrap; }
+  .f-shoprow.afford { box-shadow: inset 0 0 0 2px #f2c33c; }
+  .f-shoprow.afford .c { color: #f2c33c; }
+  .f-shoprow.maxed { background: rgba(28,51,32,0.9); box-shadow: inset 0 0 0 2px #7dd97b; }
+  .f-shoprow.maxed .c { color: #7dd97b; }
   .f-hero { display: flex; gap: 14px; background: rgba(25,22,39,0.88); border: 3px solid #000; box-shadow: inset 0 0 0 2px #5a5678; padding: 12px; width: 100%; box-sizing: border-box; }
   .f-portrait { width: 120px; height: 120px; image-rendering: pixelated; flex: none; background: #2c2840; border: 2px solid #000; object-fit: contain; }
   .f-portrait.locked, .f-tile.locked img { filter: grayscale(1) brightness(0.55); }
@@ -196,7 +214,7 @@
 <canvas id="c3d"></canvas>
 <div id="hud"></div>
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
-<script>window.PC_BUILD = '0.99.29';</script>
+<script>window.PC_BUILD = '0.99.30';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {
