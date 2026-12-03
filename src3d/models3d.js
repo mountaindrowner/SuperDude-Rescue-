@@ -27,8 +27,20 @@ window.PC3 = window.PC3 || {};
   PC3.mottle = mottle;
 
   // ---- a flat triangle soup: every face gets its own vertices + colour ----
-  function Soup() { this.P = []; this.C = []; }
+  // v0.99.32 PIXEL TEXTURE (Megabonk's mix: low-poly shapes with pixels you
+  // can see). Every face also gets UVs, box-projected along its main axis in
+  // model units x TEX.den texels per unit, into one small tiling grain
+  // texture (PC3.pixelGrain) that the lit material multiplies in. Tiny bits
+  // (eyes, teeth, rivets) and near-black faces map to one flat texel so faces
+  // stay clean. Vertex colours are lifted by 1 / TEX.base so a flat face keeps
+  // its exact colour and the grain only adds light and dark pixels.
+  var TEX = { size: 64, base: 0.9, den: 16, tiny: 0.13, on: !/[?&]grain=0/.test(location.search) };   // ?grain=0: the old flat colours
+  PC3.TEX = TEX;
+  var DEN = TEX.den;                       // texels per model unit for the soup being built (bosses: x their draw scale)
+  function Soup() { this.P = []; this.C = []; this.U = []; }
   var _v = new V3();
+  var FLAT_UV = 0.5 / 64;
+  function dark(hex) { var c = BABYLON.Color3.FromHexString(hex); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 < 0.16; }   // the ungraded colour: eyes, mouths, tyres
   // add a primitive: position / rotation / scaling it like a mesh, colour
   // it with a hex or a function(cx, cy, cz) -> hex per triangle
   Soup.prototype.add = function (mesh, col, o) {
@@ -38,17 +50,34 @@ window.PC3 = window.PC3 || {};
     if (o.s) mesh.scaling.set(o.s[0], o.s[1], o.s[2]);
     mesh.computeWorldMatrix(true);
     var wm = mesh.getWorldMatrix(), pos = mesh.getVerticesData(BABYLON.VertexBuffer.PositionKind), ind = mesh.getIndices();
-    var fixed = typeof col === 'string' ? hexRGB(col) : null;
+    var fixed = typeof col === 'string' ? hexRGB(col) : null, fixedDark = typeof col === 'string' && dark(col);
+    // the primitive's size: a tiny part gets no grain
+    var lo = [1e9, 1e9, 1e9], hiB = [-1e9, -1e9, -1e9], all = [];
+    for (var vi = 0; vi < pos.length; vi += 3) {
+      V3.TransformCoordinatesFromFloatsToRef(pos[vi], pos[vi + 1], pos[vi + 2], wm, _v);
+      all.push(_v.x, _v.y, _v.z);
+      if (_v.x < lo[0]) lo[0] = _v.x; if (_v.y < lo[1]) lo[1] = _v.y; if (_v.z < lo[2]) lo[2] = _v.z;
+      if (_v.x > hiB[0]) hiB[0] = _v.x; if (_v.y > hiB[1]) hiB[1] = _v.y; if (_v.z > hiB[2]) hiB[2] = _v.z;
+    }
+    var tiny = Math.max(hiB[0] - lo[0], hiB[1] - lo[1], hiB[2] - lo[2]) * DEN < TEX.tiny * TEX.den, sc = DEN / TEX.size;
     for (var t = 0; t < ind.length; t += 3) {
       var tri = [];
-      for (var k = 0; k < 3; k++) {
-        var i = ind[t + k] * 3;
-        V3.TransformCoordinatesFromFloatsToRef(pos[i], pos[i + 1], pos[i + 2], wm, _v);
-        tri.push(_v.x, _v.y, _v.z);
-      }
-      var rgb = fixed || hexRGB(col((tri[0] + tri[3] + tri[6]) / 3, (tri[1] + tri[4] + tri[7]) / 3, (tri[2] + tri[5] + tri[8]) / 3));
+      for (var k = 0; k < 3; k++) { var i = ind[t + k] * 3; tri.push(all[i], all[i + 1], all[i + 2]); }
+      var hx = fixed ? null : col((tri[0] + tri[3] + tri[6]) / 3, (tri[1] + tri[4] + tri[7]) / 3, (tri[2] + tri[5] + tri[8]) / 3);
+      var rgb = fixed || hexRGB(hx);
       for (k = 0; k < 9; k++) this.P.push(tri[k]);
       for (k = 0; k < 3; k++) this.C.push(rgb[0], rgb[1], rgb[2], 1);
+      // UVs: project along the face normal's main axis
+      var ax = tri[3] - tri[0], ay = tri[4] - tri[1], az = tri[5] - tri[2], bx = tri[6] - tri[0], by = tri[7] - tri[1], bz = tri[8] - tri[2];
+      var nx = Math.abs(ay * bz - az * by), ny = Math.abs(az * bx - ax * bz), nz = Math.abs(ax * by - ay * bx);
+      var flat = tiny || (fixed ? fixedDark : dark(hx));
+      for (k = 0; k < 3; k++) {
+        var X = tri[k * 3], Y = tri[k * 3 + 1], Z = tri[k * 3 + 2];
+        if (flat) this.U.push(FLAT_UV, FLAT_UV);
+        else if (nx >= ny && nx >= nz) this.U.push(Z * sc, Y * sc);
+        else if (ny >= nz) this.U.push(X * sc, Z * sc);
+        else this.U.push(X * sc, Y * sc);
+      }
     }
     mesh.dispose();
     return this;
@@ -66,7 +95,11 @@ window.PC3 = window.PC3 || {};
   Soup.prototype.mesh = function (name, mat) {
     var m = new BABYLON.Mesh(name, scene), vd = new BABYLON.VertexData(), n = this.P.length / 3, ind = [];
     for (var i = 0; i < n; i++) ind.push(i);
-    vd.positions = this.P; vd.colors = this.C; vd.indices = ind;
+    var C = this.C;
+    if (mat && mat.diffuseTexture && mat.diffuseTexture === PC3.pixelGrain) {    // lift so the flat texel gives the exact colour
+      C = C.slice(); for (var c = 0; c < C.length; c++) if (c % 4 !== 3) C[c] /= TEX.base;
+    }
+    vd.positions = this.P; vd.colors = C; vd.uvs = this.U; vd.indices = ind;
     vd.normals = []; BABYLON.VertexData.ComputeNormals(this.P, ind, vd.normals);
     vd.applyToMesh(m);
     m.material = mat;
@@ -122,10 +155,43 @@ window.PC3 = window.PC3 || {};
   PC3.Inst.endFrame = function () { PC3.Inst.all.forEach(function (s) { if (!s.static) s.end(); }); };
 
   // ---- materials ---------------------------------------------------------
+  // the pixel grain (v0.99.32): a 64 px tiling tile around TEX.base, hand-pixel
+  // style: soft 1 px noise, darker 2x2 dabs, single bright and dark specks.
+  // Texel (0, 0) is exactly TEX.base: the flat texel for tiny / dark parts.
+  // Mag NEAREST (sharp pixels up close), mipmapped far away (the mean is ~base,
+  // so distant models settle to their flat colour instead of shimmering).
+  function grainTexture(sc) {
+    var N = TEX.size, cv = document.createElement('canvas'); cv.width = cv.height = N;
+    var g = cv.getContext('2d'), im = g.createImageData(N, N), d = im.data, v = new Float32Array(N * N);
+    function h(x, y, s) { var q = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return q - Math.floor(q); }
+    var x, y;
+    for (y = 0; y < N; y++) for (x = 0; x < N; x++) v[y * N + x] = TEX.base + (h(x, y, 1) - 0.5) * 0.05;
+    for (y = 0; y < N; y += 2) for (x = 0; x < N; x += 2) {          // 2x2 dabs, a little lighter or darker
+      var r = h(x >> 1, y >> 1, 2);
+      if (r < 0.14) { v[y * N + x] -= 0.055; v[y * N + x + 1] -= 0.055; v[(y + 1) * N + x] -= 0.055; v[(y + 1) * N + x + 1] -= 0.055; }
+      else if (r > 0.9) { v[y * N + x] += 0.05; v[y * N + x + 1] += 0.05; v[(y + 1) * N + x] += 0.05; v[(y + 1) * N + x + 1] += 0.05; }
+    }
+    for (y = 0; y < N; y++) for (x = 0; x < N; x++) {                 // single specks
+      var r2 = h(x, y, 3);
+      if (r2 < 0.035) v[y * N + x] = TEX.base - 0.11; else if (r2 > 0.965) v[y * N + x] = 1;
+    }
+    var mean = 0; for (var i = 0; i < N * N; i++) mean += v[i]; mean /= N * N;
+    for (i = 0; i < N * N; i++) {
+      var k = i === 0 ? TEX.base : Math.max(0, Math.min(1, v[i] - mean + TEX.base));
+      d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = Math.round(k * 255); d[i * 4 + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+    var tx = new BABYLON.DynamicTexture('pixelGrain', cv, sc, true, BABYLON.Texture.NEAREST_LINEAR_MIPLINEAR);
+    tx.update(false);
+    tx.wrapU = tx.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
+    tx.anisotropicFilteringLevel = 1;
+    return tx;
+  }
   function mats(sc) {
     var lit = new BABYLON.StandardMaterial('lowpoly', sc);
     lit.specularColor = new BABYLON.Color3(0, 0, 0);
     lit.emissiveColor = /[?&]night=1/.test(location.search) ? new BABYLON.Color3(0.15, 0.15, 0.18) : new BABYLON.Color3(0.12, 0.12, 0.12);   // v0.91.0 daylight
+    if (TEX.on) lit.diffuseTexture = PC3.pixelGrain = grainTexture(sc);
     var glow = new BABYLON.StandardMaterial('glow', sc);
     glow.disableLighting = true; glow.emissiveColor = new BABYLON.Color3(1, 1, 1);
     var gem = new BABYLON.StandardMaterial('gemMat', sc);
@@ -904,13 +970,16 @@ window.PC3 = window.PC3 || {};
   var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pot: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1, houseBody: 1, houseRoof: 1, bakeryTop: 1, lollipop: 1, candycane: 1, fence: 1, crystal: 1, stalag: 1, shroom: 1, subcar: 1, sewerpipe: 1, lantern: 1, lanternGlow: 1, cavewall: 1, labBlock: 1, labRoof: 1, tank: 1, crates: 1, reactor: 1, coil: 1, pipes: 1, labwall: 1 };
 
 
+  var BOSS_SC = { frank: 3.3, broc: 3.0, cake: 2.9, vending: 2.7, gloop: 2.8 };   // run3d STAGE_DEF boss sc
   PC3.Models = function (sc) {
     scene = sc;
     var M = mats(sc);
     this.mats = M;
     this.snack = {};
     for (var k in BUILD) {
+      DEN = TEX.den * (BOSS_SC[k] || 1);     // bosses are drawn ~3x: finer grain so their pixels match the crowd's
       var d = BUILD[k]();
+      DEN = TEX.den;
       var m = { h: d.h, hips: d.hips, shoulders: d.shoulders || null,
         body: new PC3.Inst(d.body.mesh('m_' + k, M.lit), k === 'frank' || k === 'broc' || k === 'cake' || k === 'vending' || k === 'gloop' ? 4 : 128),
         leg: new PC3.Inst(d.leg.mesh('m_' + k + '_leg', M.lit), k === 'frank' || k === 'broc' || k === 'cake' || k === 'vending' || k === 'gloop' ? 8 : 256),

@@ -154,6 +154,22 @@ async function startRun(p, hero, stage, mortal) {
     });
   }
 
+  // ================= LOOK =================
+  await test('look', 'snacks, bosses and props carry the pixel grain (eyes and dark bits stay flat)', async () => {
+    return await page.evaluate(() => {
+      const M = PC3.gfx.models, tx = PC3.pixelGrain, lit = M.mats.lit;
+      const out = { tex: !!tx && lit.diffuseTexture === tx, meshes: {} };
+      for (const k of ['frank', 'fry', 'broc', 'vending']) {
+        const mesh = M.snack[k].body.mesh, uv = mesh.getVerticesData(BABYLON.VertexBuffer.UVKind) || [];
+        let flat = 0, grain = 0;
+        for (let i = 0; i < uv.length; i += 2) if (uv[i] === 0.5 / 64 && uv[i + 1] === 0.5 / 64) flat++; else grain++;
+        out.meshes[k] = { flat, grain };
+      }
+      const ok = out.tex && Object.values(out.meshes).every(m => m.flat > 0 && m.grain > m.flat);
+      return ok || out;
+    });
+  });
+
   // ================= WEAPONS =================
   await startRun(page, 'danny', 'street');
   const wkeys = await page.evaluate(() => Object.keys(PC3.WEAPONS));

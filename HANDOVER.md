@@ -12,6 +12,20 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-03 - v0.99.32: PIXEL GRAIN on every low-poly model (snacks, bosses,
+  props, pickups).** Mark: "Next" (snack + boss texturing, Megabonk's mix:
+  low-poly shapes with pixels you can see). models3d.js: every Soup face now
+  gets UVs, box-projected along its main axis at `PC3.TEX.den` = 16 texels per
+  unit (2 world px a texel); bosses build at 16 x their draw scale (`BOSS_SC`)
+  so their pixels match the crowd's. The shared lit material multiplies in
+  `PC3.pixelGrain`, a 64 px tiling grain made in code (soft noise, 2x2 dabs,
+  bright and dark specks, mean = `TEX.base` 0.9; vertex colours lifted by
+  1 / 0.9 so flat colours are unchanged). Tiny parts (< 0.13 world units) and
+  near-black parts (eyes, mouths, tyres) map to one flat texel and stay clean.
+  Mag nearest, mipmapped far away (settles to the flat colour, no shimmer).
+  Glow + gem materials are untouched. `?grain=0` shows the old flat look.
+  New suite test: 74/74.
+
 - **2026-12-03 - v0.99.31: HD hero-select portraits for Kevin and Carlos.** Mark:
   "Go" (next on my list). `tools/art/pl3d/portrait3d.py` cuts head + chest from
   each hero's HD front idle frame onto a night-sky panel with a stepped glow in
