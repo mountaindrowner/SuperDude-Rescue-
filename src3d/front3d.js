@@ -9,7 +9,7 @@ window.PC3 = window.PC3 || {};
 (function () {
   function art(k) { return 'assets/art/' + k + '.png?v=' + (window.PC_BUILD || 'dev'); }
   // 3D-only art that replaces the 2D game's (v0.99.18: Danny's portrait from his HD sprite)
-  var ART3D_OVER = { portrait_danny: 1 };
+  var ART3D_OVER = { portrait_danny: 1, portrait_kevin: 1, portrait_carlos: 1 };   // HD portraits, tools/art/pl3d/portrait3d.py
   function heroArt(k) { return ART3D_OVER[k] ? 'assets/art3d/' + k + '.png?v=' + (window.PC_BUILD || 'dev') : art(k); }
   function el(tag, cls, parent, html) {
     var e = document.createElement(tag);

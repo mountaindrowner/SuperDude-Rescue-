@@ -88,6 +88,18 @@ async function startRun(p, hero, stage, mortal) {
     const ids = await page.evaluate(() => PC3.HERO_IDS);
     return JSON.stringify(ids) === JSON.stringify(['danny', 'kevin', 'carlos']) || ids;
   });
+  await test('boot', 'the picker shows the HD portraits for all three heroes, and they load', async () => {
+    const r = await page.evaluate(() => new Promise(res => {
+      PC3.front.heroes();
+      const srcs = [...document.querySelectorAll('.f-tile img')].map(x => x.getAttribute('src'));
+      const ok = srcs.length === 3 && ['danny', 'kevin', 'carlos'].every((h, i) => srcs[i].indexOf('assets/art3d/portrait_' + h + '.png') === 0);
+      let left = srcs.length, bad = [];
+      srcs.forEach(s => { const im = new Image(); im.onload = () => { if (im.width !== 128) bad.push(s); if (!--left) done(); }; im.onerror = () => { bad.push(s); if (!--left) done(); }; im.src = s; });
+      function done() { PC3.front.main(); res((ok && !bad.length) || { srcs, bad }); }
+      if (!left) done();
+    }));
+    return r;
+  });
   await test('boot', 'Danny is the HD sprite (the 3D model is not loaded)', async () => {
     const r = await page.evaluate(() => ({ look: PC3._heroLook, model: !!PC3.heroModel }));
     return (r.look === 'pixel' && !r.model) || r;
