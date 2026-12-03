@@ -12,6 +12,14 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-03 - v0.99.29: a test suite for THE game (Main Street 3D).** Mark:
+  "Next" (my recommendation: the 2D suites only cover the shelved 2D game).
+  `tests/snack3d_acceptance.js`, 69 checks in ~20 s, gameplay stepped directly
+  (R.update) on a clean street (map chests / crates / pots / shrines switched
+  off in the test run). Proven useful: against v0.99.23 it fails exactly the
+  two bugs fixed since (hop stall, joystick drop). Stable over repeated runs.
+  CLAUDE.md now requires it before every ship (69/69).
+
 - **2026-12-03 - v0.99.28: walk animation 25% slower.** Mark: "Slow the walking
   animation more, 25%". `PC3.WALK_RATE = 0.75` (gfx3d.js) beside RUN_RATE 0.7.
 

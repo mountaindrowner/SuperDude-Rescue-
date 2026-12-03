@@ -1,0 +1,280 @@
+// tests/snack3d_acceptance.js - MAIN STREET 3D acceptance tests (v0.99.29).
+// Since v0.99.17 the game IS Main Street 3D; tests/snack_acceptance.js and
+// tools/story_bot.js only cover the shelved 2D game. This suite boots the
+// real 3D page in headless Chromium (WebGL via SwiftShader) and checks the
+// things that broke or mattered this year: boot + picker, heroes and their
+// animation sets, every weapon, every evolution, all five stages and their
+// bosses, walk / run / jump / slide frames, hopping over low props, the
+// touch stick surviving a browser cancel, level-up cards, death + results,
+// and no page errors. Gameplay is stepped directly (R.update) so it is fast
+// and does not depend on the software renderer's frame rate.
+//
+//   node tests/snack3d_acceptance.js          (~1-2 minutes)
+//
+// Exit code 1 if anything fails. Uses the preinstalled Playwright.
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..');
+const PORT = 9141;
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg',
+  '.glb': 'model/gltf-binary', '.wasm': 'application/wasm', '.css': 'text/css' };
+const srv = http.createServer((q, r) => { let rel = decodeURIComponent(q.url.split('?')[0]); if (rel === '/') rel = '/index.html';
+  fs.readFile(path.join(ROOT, rel), (e, d) => { if (e) { r.writeHead(404); r.end(); return; }
+    r.writeHead(200, { 'Content-Type': MIME[path.extname(rel)] || 'application/octet-stream' }); r.end(d); }); });
+const results = [];
+const ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'];
+const URL3 = 'http://localhost:' + PORT + '/play3d.html?dev=1&q=retro&autores=0';
+
+async function test(section, name, fn) {
+  try {
+    const out = await fn();
+    if (out === true || out === undefined) results.push({ ok: true, section, name });
+    else results.push({ ok: false, section, name, why: JSON.stringify(out).slice(0, 300) });
+  } catch (e) { results.push({ ok: false, section, name, why: e.message.split('\n')[0].slice(0, 200) }); }
+}
+async function boot(ctx) {
+  const p = await ctx.newPage();
+  p._errs = [];
+  p.on('pageerror', e => p._errs.push(e.message.slice(0, 200)));
+  await p.goto(URL3);
+  await p.waitForFunction(() => window.PC3 && PC3.front && PC3.front.screen, null, { timeout: 60000 });
+  return p;
+}
+// start a run (hero, stage) and make the hero unkillable unless asked
+async function startRun(p, hero, stage, mortal) {
+  await p.evaluate(([h, s]) => { const d = PC3.Rec.get(); d.hero = h; d.stage = s; PC3.front.go(); }, [hero || 'danny', stage || 'street']);
+  await p.waitForFunction(() => PC3.game && PC3.game.state === 'play', null, { timeout: 30000 });
+  // the menu fades out over the start of the run; touches before then land on it
+  await p.waitForFunction(() => !document.querySelector('.f-root') || getComputedStyle(document.querySelector('.f-root')).display === 'none', null, { timeout: 15000 }).catch(() => {});
+  await p.waitForTimeout(1500);
+  await p.evaluate((m) => {
+    const R = PC3.game;
+    if (!m) { R.maxHp = R.hp = 1e9; }
+    R.openLevelUp = function () { this.pending = 0; };      // cards are tested on their own
+    R.enemies.length = 0; R.__noSpawn = true; R.spawnAt = function () {};
+    // a clean street for the tests: no map chests / crates / pots / shrines to
+    // run into (each would pause the run with its own window)
+    R.updateChests = R.updateCrates = R.updateLoot = function () {};
+    R.shrineBoost = function () {}; R.startChallenge = function () {};
+    R.chests = []; R.shrines = [];
+  }, !!mortal);
+  // every test starts from normal play
+  p.calm = () => p.evaluate(() => { const R = PC3.game; if (R.state !== 'play') { R.state = 'play'; PC3.hud.closeCards(); } R.hitStop = 0; });
+}
+
+(async () => {
+  await new Promise(r => srv.listen(PORT, r));
+  const browser = await chromium.launch({ args: ARGS });
+  const ctx = await browser.newContext({ viewport: { width: 960, height: 540 } });
+  const page = await boot(ctx);
+
+  // ================= BOOT =================
+  await test('boot', 'the menu opens with PLAY / SETTINGS / HOW TO PLAY', async () => {
+    const b = await page.evaluate(() => [...document.querySelectorAll('.f-root button')].filter(x => x.offsetParent).map(x => x.textContent));
+    return ['PLAY', 'SETTINGS', 'HOW TO PLAY'].every(t => b.indexOf(t) >= 0) || b;
+  });
+  await test('boot', 'PC_BUILD matches version.json', async () => {
+    const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).build;
+    const b = await page.evaluate(() => window.PC_BUILD);
+    return b === v || { page: b, json: v };
+  });
+  await test('boot', 'index.html goes straight to Main Street 3D', async () => {
+    const p2 = await ctx.newPage();
+    await p2.goto('http://localhost:' + PORT + '/');
+    await p2.waitForURL(/play3d\.html/, { timeout: 15000 });
+    await p2.close();
+  });
+  await test('boot', 'the hero picker holds exactly Danny, Kevin and Carlos', async () => {
+    const ids = await page.evaluate(() => PC3.HERO_IDS);
+    return JSON.stringify(ids) === JSON.stringify(['danny', 'kevin', 'carlos']) || ids;
+  });
+  await test('boot', 'Danny is the HD sprite (the 3D model is not loaded)', async () => {
+    const r = await page.evaluate(() => ({ look: PC3._heroLook, model: !!PC3.heroModel }));
+    return (r.look === 'pixel' && !r.model) || r;
+  });
+
+  // ================= HEROES =================
+  for (const h of ['danny', 'kevin', 'carlos']) {
+    await test('heroes', h + ': sheet fits a 4096 GPU and has walk / run / jump / slide', async () => {
+      return await page.evaluate((h) => new Promise(res => {
+        const A = PC.ART3D[h], im = new Image();
+        im.onload = () => {
+          const sets = ['walk', 'run', 'jump', 'slide'].filter(k => A.anims && A.anims[k]);
+          const cyc = A.anims && A.anims.walk && A.anims.walk.cyc && A.anims.run && A.anims.run.cyc;
+          res((im.width <= 4096 && im.height <= 4096 && sets.length === 4 && cyc && A.fig > 0.5) || { w: im.width, h: im.height, sets, cyc, fig: A.fig });
+        };
+        im.onerror = () => res('sheet failed to load');
+        im.src = A.file + '?v=' + window.PC_BUILD;
+      }), h);
+    });
+  }
+
+  // ================= WEAPONS =================
+  await startRun(page, 'danny', 'street');
+  const wkeys = await page.evaluate(() => Object.keys(PC3.WEAPONS));
+  const wres = await page.evaluate(() => {
+    const R = PC3.game, out = {};
+    const oh = R.hit; let dmg = 0;
+    R.hit = function (e, d) { dmg += d || 0; return oh.apply(this, arguments); };
+    for (const k in PC3.WEAPONS) {
+      R.weapons = []; R.addWeapon(k); dmg = 0;
+      R.enemies.length = 0;
+      for (let i = 0; i < 14; i++) {
+        const a = i / 14 * Math.PI * 2, r = 30 + (i % 4) * 70;
+        const d = R.makeDef(0, false); d.hp = 1e7; d.spd = 30;     // a slow walk-in: barriers (FRIDGE WALL) need snacks to reach them
+        const e = R.addEnemy(d, R.px + Math.cos(a) * r, R.py + Math.sin(a) * r); e.spawnT = 0;
+      }
+      const cx = R.px, cy = R.py;
+      for (let s = 0; s < 90; s++) { R.px = cx + Math.cos(s * 0.2) * 30; R.py = cy + Math.sin(s * 0.2) * 30; R.update(0.05); }
+      R.px = cx; R.py = cy;
+      out[k] = Math.round(dmg);
+    }
+    R.hit = oh; R.weapons = []; R.addWeapon('resizer'); R.enemies.length = 0;
+    return out;
+  });
+  for (const k of wkeys) await test('weapons', k + ' deals damage', async () => wres[k] > 0 || { dmg: wres[k] });
+
+  // ================= EVOLUTIONS =================
+  const evo = await page.evaluate(() => {
+    const R = PC3.game, out = {}, S = PC.SNACK;
+    (PC.EVOLUTIONS || []).forEach(rec => {
+      if (!PC3.WEAPONS[rec.base]) return;
+      R.weapons = []; const w = R.addWeapon(rec.base); w.level = S.WEAPON_MAX;
+      R.passives = {}; R.passiveOrder = []; R.rankPassive(rec.requires);
+      try { R.openChest('boss', true); } catch (e) { out[rec.base] = 'threw ' + e.message; return; }
+      out[rec.base] = !!w.evolved;
+    });
+    R.weapons = []; R.addWeapon('resizer'); R.passives = {}; R.passiveOrder = [];
+    return out;
+  });
+  for (const k in evo) await test('evolutions', k + ' evolves from a boss chest with its partner', async () => evo[k] === true || evo[k]);
+
+  // ================= MOVES (walk / run / jump / slide frames) =================
+  await page.calm();
+  const moves = await page.evaluate(() => {
+    const R = PC3.game, I = PC3.input, AN = R.hero.anims, row = () => Math.floor(R.hero.sp.cellIndex / R.hero.cols);
+    const base = r => r >= AN.slide.row ? 'slide' : r >= AN.jump.row ? 'jump' : r >= AN.run.row ? 'run' : 'walk';
+    const out = {};
+    R.px = 256; R.py = 330; R.alt = 0; R.vy = 0; R.floorY = 0; PC3.camState.yaw = 0;
+    PC3.botStick = { x: 0, y: 1 };
+    for (let i = 0; i < 20; i++) R.update(0.05); out.walk = base(row());
+    I.keys.ShiftLeft = true; R.stam = R.stamMax = 99; for (let i = 0; i < 20; i++) R.update(0.05); out.run = base(row());
+    I.jump = true; for (let i = 0; i < 4; i++) R.update(0.05); out.jump = base(row());
+    for (let i = 0; i < 30 && (R.alt > R.floorY + 0.01 || R.vy > 0); i++) R.update(0.05);   // land first
+    I.keys.ShiftLeft = false; I.slide = true; R.update(0.05); R.update(0.05); out.slide = base(row());
+    for (let i = 0; i < 20; i++) R.update(0.05);
+    PC3.botStick = null; I.keys = {};
+    return out;
+  });
+  for (const k of ['walk', 'run', 'jump', 'slide']) await test('moves', k + ' shows its own frames', async () => moves[k] === k || moves);
+  await test('moves', 'empty stamina does not flicker the sprint (winded latch)', async () => {
+    await page.calm();
+    return await page.evaluate(() => {
+      // FLICKER = two sprint on/off flips within 0.3 s (the old bug: 99 in 12 s);
+      // sprint -> winded -> recovered -> sprint every few seconds is the design
+      const R = PC3.game, I = PC3.input; let fast = 0, last = null, lastFlip = -9;
+      PC3.botStick = { x: 0, y: 1 }; I.keys.ShiftLeft = true; R.stamMax = 3; R.stam = 0.2; R.winded = false;
+      for (let i = 0; i < 240; i++) {
+        R.update(0.05);
+        if (last !== null && last !== R.sprinting) { if (i * 0.05 - lastFlip < 0.3) fast++; lastFlip = i * 0.05; }
+        last = R.sprinting;
+      }
+      PC3.botStick = null; I.keys = {};
+      return fast === 0 || { fastFlips: fast };
+    });
+  });
+
+  // ================= COLLISION =================
+  await page.calm();
+  await test('collision', 'a running hop sails over a low prop (no mid-air stall)', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game;
+      // a test bench: a 'prop' solid 0.8 tall, right in front of the hero
+      // the start crossroads, running NORTH up the open street (camera yaw 0 = north)
+      R.px = 256; R.py = 330; R.alt = 0; R.vy = 0; R.floorY = 0; R.kvx = R.kvy = 0;
+      const C = 512, arr = PC.chunkSolids(Math.floor(R.px / C), Math.floor((R.py - 40) / C));
+      const pr = { x: R.px - 20, y: R.py - 52, w: 40, h: 30, _fl: 0.8 / PC3.FLOOR_H, kind: 'prop', what: 'test' };
+      arr.push(pr);
+      PC3.camState.yaw = 0;
+      const ys = [];
+      PC3.botStick = { x: 0, y: 1 }; PC3.input.jump = true;
+      for (let i = 0; i < 8; i++) { R.update(0.05); ys.push(R.py); }
+      PC3.botStick = null; arr.splice(arr.indexOf(pr), 1);
+      let stalls = 0; for (let i = 1; i < ys.length; i++) if (ys[i - 1] - ys[i] < 1) stalls++;
+      return (stalls === 0 && ys[ys.length - 1] < pr.y) || { ys: ys.map(Math.round), propY: pr.y, state: R.state };
+    });
+  });
+
+  // ================= STAGES + BOSSES =================
+  await page.calm();
+  for (const st of ['street', 'park', 'suburbs', 'labs', 'under']) {
+    await test('stages', st + ': loads, builds, and its boss spawns and goes down', async () => {
+      return await page.evaluate((st) => {
+        const R = PC3.game;
+        R.setStage(st);
+        R.px = 256; R.py = 330; R.alt = 0; R.vy = 0;
+        for (let i = 0; i < 400 && Object.keys(PC3.city.live).length < 25; i++) PC3.city.update(R.px, R.py, i === 0);   // a bake step a call
+        const live = Object.keys(PC3.city.live).length;
+        R.spawnBoss(false);
+        const B = R.boss;
+        if (!B) return { st, live, boss: 'none' };
+        const key = B.key; B.hp = 1; R.hit(B, 50, 0, 0);
+        const r = { st, live, boss: key, def: PC3.STAGE_DEF[st].boss.key, down: !R.boss, stage: R.stageId };
+        return (live === 25 && r.down && key === r.def && R.stageId === st) || r;
+      }, st);
+    });
+  }
+
+  // ================= FLOW =================
+  await test('flow', 'a level-up opens cards and picking one resumes play', async () => {
+    const r = await page.evaluate(() => {
+      const R = PC3.game; delete R.openLevelUp;               // the real one
+      R.setStage('street'); R.state = 'play'; R.pending = 0;
+      R.addXp(R.xpNext * 1.01); R.update(0.05);
+      const s1 = R.state, w0 = R.weapons.length + R.passiveOrder.length;
+      if (PC3.hud._pick) PC3.hud._pick(0);
+      return { s1, s2: R.state, gotSomething: R.weapons.length + R.passiveOrder.length >= w0 };
+    });
+    return (r.s1 === 'cards' && r.s2 === 'play') || r;
+  });
+  await test('flow', 'falling ends the run on the results card', async () => {
+    await page.evaluate(() => { const R = PC3.game; R.revives = 0; R.maxHp = 100; R.hp = 1; R.iframes = 0; R.hurt(50); });
+    await page.waitForFunction(() => PC3.game.state === 'over', null, { timeout: 20000 });
+    const b = await page.evaluate(() => [...document.querySelectorAll('#hud button')].filter(x => x.offsetParent).map(x => x.textContent));
+    return b.indexOf('PLAY AGAIN') >= 0 || b;
+  });
+
+  // ================= TOUCH =================
+  await test('touch', 'the stick re-attaches when the browser cancels it mid-hop', async () => {
+    const tctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const p = await boot(tctx);
+    await startRun(p, 'danny', 'street');
+    const cdp = await tctx.newCDPSession(p);
+    const T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+    const hop = await p.evaluate(() => { const r = PC3.hud.jumpBtn.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+    const f1 = dx => ({ x: 90 + dx, y: 690, id: 1 });
+    await T('touchStart', [f1(0)]); await p.waitForTimeout(60);
+    for (let i = 1; i <= 6; i++) { await T('touchMove', [f1(i * 8)]); await p.waitForTimeout(25); }
+    await T('touchStart', [f1(48), { x: hop.x, y: hop.y, id: 2 }]); await p.waitForTimeout(40);
+    await p.evaluate(() => { const cv = PC3.engine.getRenderingCanvas(); cv.dispatchEvent(new PointerEvent('pointercancel', { pointerId: PC3.input.joy && PC3.input.joy.id, pointerType: 'touch', bubbles: true })); });
+    const dropped = await p.evaluate(() => !PC3.input.joy);
+    await T('touchMove', [f1(49)]); await p.waitForTimeout(80);
+    const r = await p.evaluate(() => ({ joy: !!PC3.input.joy, move: +PC3.game.moveAmt.toFixed(2) }));
+    await T('touchEnd', []);
+    const errs = p._errs.slice(); await tctx.close();
+    return (dropped && r.joy && r.move > 0.5 && !errs.length) || { dropped, ...r, errs };
+  });
+
+  await test('errors', 'no page errors anywhere in this suite', async () => page._errs.length === 0 || page._errs.slice(0, 5));
+
+  // ================= REPORT =================
+  let pass = 0, sec = '';
+  for (const r of results) {
+    if (r.section !== sec) { sec = r.section; console.log('\n[' + sec + ']'); }
+    console.log((r.ok ? '  PASS  ' : '  FAIL  ') + r.name + (r.ok ? '' : '\n        -> ' + r.why));
+    if (r.ok) pass++;
+  }
+  console.log('\n' + pass + ' / ' + results.length + ' passed');
+  await browser.close(); srv.close();
+  process.exit(pass === results.length ? 0 : 1);
+})();

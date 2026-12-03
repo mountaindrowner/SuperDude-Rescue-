@@ -53,6 +53,12 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 69/69,
+  ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
+  all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
+  latch, hopping over low props, all 5 stages + bosses, level-up cards, death
+  + results, the touch stick surviving a browser cancel, no page errors. Add a
+  test with every fix.
 
 - `play3d.html` + `src3d/` (Babylon.js in `vendor/babylon.js`). It reuses the
   2D street painter, collision, ENEMY_DEFS and every Snack Attack knob in
