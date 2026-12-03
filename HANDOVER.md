@@ -12,6 +12,27 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-03 - v0.99.35: the drop-in, with more pizazz.** Mark: "Yes more like
+  a Megabonk intro, a little more pizazz." Now ~3.4 s (any key / tap skips):
+  * CINEMA BARS slide in (top + bottom 11vh) and out at GO.
+  * The camera starts 26 units out, near straight down, and SPINS 240 deg on
+    the way down (ease in-out) to behind the spawn.
+  * The stage card: a gold-edged band wipes in, a cyan STAGE chip, the name
+    SLAMS in from 3.2x with a shake and a glow, tier STARS, the sub + goal pop
+    in; a new `slam` sound (thump, drive, brass hit). The card leaves at 1.75 s
+    so the drop is clear.
+  * The beam flares (white flash) before the drop; the hero falls from 24
+    units as a METEOR (stretched, a long two-colour trail, a white streak, a
+    sonic-boom ring halfway), the camera FOV tightening as he comes in.
+  * IMPACT: 0.32 s of SLOW MOTION (Run.slowT scales dt), a white flash, a FOV
+    PUNCH that rings back, two ground SHOCKWAVE ring decals racing out, a dust
+    ring, stars, debris crumbs, a bigger shake, the landing squash.
+  * The HERO CARD slides in bottom left (portrait, name, role in the hero's
+    colour); GO! bursts out of spinning speed lines.
+  * Capture trick for videos: tools in the scratchpad drive the game clock by
+    hand and pin page timers + CSS animations to it (document.getAnimations).
+  * Suite: 80/80 (new: bars, hero card, slow motion, FOV restored).
+
 - **2026-12-03 - v0.99.34: the DROP-IN stage intro.** Mark: "when a round
   starts, just like in Megabonk the player teleports onto the map... a stage
   intro sequence, simple but cool start to the match." (Not a story cinematic.)

@@ -221,24 +221,49 @@ window.PC3 = window.PC3 || {};
     setTimeout(function () { t.className += ' out'; }, 1600);
     setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2100);
   };
-  // ---- the DROP-IN stage intro (v0.99.34, run3d startIntro) ------------------
-  // the title card slides in on a slanted band; the gameplay HUD waits for GO
-  PC3.Hud.prototype.intro = function (stage, name, sub, goal) {
+  // ---- the DROP-IN stage intro (v0.99.34; v0.99.35 more pizazz) --------------
+  // cinema bars, the stage card SLAMS in, a white flash, the hero's name card,
+  // GO! out of spinning speed lines; the gameplay HUD waits for GO
+  function gone(e, ms) { setTimeout(function () { if (e && e.parentNode) e.parentNode.removeChild(e); }, ms); }
+  PC3.Hud.prototype.intro = function (stage, name, sub, goal, tier) {
     var R = this.root;
-    if (this.introEl && this.introEl.parentNode) this.introEl.parentNode.removeChild(this.introEl);
+    ['introEl', 'lboxEl', 'heroCard'].forEach(function (k) { if (this[k]) { gone(this[k], 0); this[k] = null; } }, this);
     R.classList.remove('intro-out'); R.classList.add('intro');
+    this.lboxEl = el('div', 'h-lbox', R, '<i class="t"></i><i class="b"></i>');
+    var stars = '';
+    for (var i = 0; i < (tier || 0); i++) stars += '<b>&#9733;</b>';
     this.introEl = el('div', 'h-intro', R, '<div class="band"></div><div class="stg">' + stage + '</div><div class="nm">' + name + '</div>' +
-      (sub ? '<div class="sub">' + sub + '</div>' : '') + (goal ? '<div class="goal">' + goal + '</div>' : '') + '<div class="skip">TAP TO SKIP</div>');
+      (stars ? '<div class="stars">' + stars + '</div>' : '') + (sub ? '<div class="sub">' + sub + '</div>' : '') + (goal ? '<div class="goal">' + goal + '</div>' : ''));
+    this.skipEl = el('div', 'h-skip', R, 'TAP TO SKIP');
+  };
+  PC3.Hud.prototype.introCardOut = function () {
+    if (this.introEl && this.introEl.className.indexOf('out') < 0) { this.introEl.className += ' out'; gone(this.introEl, 450); this.introEl = null; }
+  };
+  PC3.Hud.prototype.introFlash = function (a) {
+    var f = el('div', 'h-flash', this.root);
+    f.style.setProperty('--fa', a || 0.8);
+    gone(f, 700);
+  };
+  PC3.Hud.prototype.introHero = function (id, col) {
+    var H = PC.heroById ? PC.heroById(id) : null, c = col || [0.2, 0.8, 1];
+    var rgb = 'rgb(' + Math.round(c[0] * 255) + ',' + Math.round(c[1] * 255) + ',' + Math.round(c[2] * 255) + ')';
+    var src = 'assets/art3d/portrait_' + id + '.png?v=' + (window.PC_BUILD || 'dev');
+    this.heroCard = el('div', 'h-herocard', this.root, '<img src="' + src + '"><div class="tx"><div class="hn">' + (H ? H.name : id.toUpperCase()) + '</div>' +
+      '<div class="hr">' + (H && H.role ? H.role : '') + '</div></div>');
+    this.heroCard.style.setProperty('--hc', rgb);
   };
   PC3.Hud.prototype.introGo = function () {
-    var g = el('div', 'h-go', this.root, 'GO!');
-    if (this.introEl) this.introEl.className += ' out';
+    var g = el('div', 'h-go', this.root, '<div class="lines"></div><div class="tx">GO!</div>');
+    this.introCardOut();
+    if (this.lboxEl) this.lboxEl.className += ' out';
+    if (this.heroCard) this.heroCard.className += ' out';
     if (PC3.sfx && PC3.sfx.go) PC3.sfx.go();
-    setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 900);
+    gone(g, 1000);
   };
   PC3.Hud.prototype.introDone = function () {
-    var R = this.root, ie = this.introEl;
-    if (ie) { ie.className = 'h-intro out'; setTimeout(function () { if (ie.parentNode) ie.parentNode.removeChild(ie); }, 400); this.introEl = null; }
+    var R = this.root;
+    this.introCardOut();
+    ['lboxEl', 'heroCard', 'skipEl'].forEach(function (k) { if (this[k]) { if (this[k].className.indexOf(' out') < 0) this[k].className += ' out'; gone(this[k], 500); this[k] = null; } }, this);
     if (R.classList.contains('intro')) { R.classList.remove('intro'); R.classList.add('intro-out'); setTimeout(function () { R.classList.remove('intro-out'); }, 600); }
   };
   PC3.Hud.prototype.banner = function (big, small) {

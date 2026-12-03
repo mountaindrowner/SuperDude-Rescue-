@@ -168,6 +168,23 @@ async function startRun(p, hero, stage, mortal) {
       return (sawIntro && R.state === 'play' && R.stageI === s0 + 1 && card === 'STAGE ' + (s0 + 2) && R.alt === 0) || { sawIntro, st: R.state, stageI: R.stageI, card };
     });
   });
+  await test('intro', 'the pizazz: cinema bars, the hero name card, a slow-motion landing, and the camera FOV put back', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, fov0 = PC3.cam.fov;
+      R.startIntro(false);
+      const seen = { lbox: false, card: '', slow: false, flash: false, ringDecals: 0 };
+      for (let i = 0; i < 300 && R.state === 'intro'; i++) {
+        R.update(0.02);
+        if (document.querySelector('.h-lbox')) seen.lbox = true;
+        if (document.querySelector('.h-flash')) seen.flash = true;
+        if (R.slowT > 0) seen.slow = true;
+        if (R.introRings) seen.ringDecals = R.introRings.length;
+        const hn = [...document.querySelectorAll('.h-herocard .hn')].pop(); if (hn) seen.card = hn.textContent;
+      }
+      const ok = R.state === 'play' && seen.lbox && seen.flash && seen.slow && seen.ringDecals === 2 && seen.card === PC.heroById(R.heroId || 'danny').name && Math.abs(PC3.cam.fov - fov0) < 1e-6 && !R.introRings;
+      return ok || { st: R.state, seen, fov: [fov0, PC3.cam.fov] };
+    });
+  });
   await test('intro', 'glows keep their shape: light pillars are tall, rings and stars use their own cells', async () => {
     return await page.evaluate(() => {
       const G = PC3.gfx.glow; G.begin();

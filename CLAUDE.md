@@ -53,7 +53,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 79/79,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 80/80,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 5 stages + bosses, level-up cards, death
@@ -81,8 +81,10 @@
   built for 3D in district3d.js; a stage can set its own `sky` colour).
 - STAGE INTRO (v0.99.34, Mark: "like in Megabonk the player teleports onto the
   map"): the DROP-IN, run3d.js `startIntro` / `introStep` / `PC3.INTRO`. Run
-  state 'intro' (~2.6 s, any key or tap skips): camera swoop, title card
-  (hud3d `intro`), a sky beam, the hero drops and lands, GO!, then 'play'. It
+  state 'intro' (~3.4 s, any key or tap skips; v0.99.35 "more pizazz"): cinema
+  bars, a spinning camera swoop, the stage name SLAMS in (hud3d `intro`), a
+  sky beam, a meteor drop, a slow-motion impact (flash, FOV punch, ground
+  shockwave rings, debris), the hero's name card, GO! from speed lines, 'play'. It
   plays at the start of a run and after every portal into the next stage; the
   clock, spawns and controls wait for GO; the music starts on the landing.
 - SOUND EFFECTS (v0.99.33, Mark: "more cool, a little less basic"): `src3d/sfx3d.js`,

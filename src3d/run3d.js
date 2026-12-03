@@ -1903,25 +1903,26 @@ window.PC3 = window.PC3 || {};
     PC3.camState.yaw = 0;
     if (PC.audio) PC.audio.startMusic('city');
   };
-  // ---- STAGE INTRO: the DROP-IN (v0.99.34) ---------------------------------
-  // Mark: "when a round starts, just like in Megabonk the player teleports onto
-  // the map... a stage intro sequence, simple but cool start to the match."
-  // ~2.6 s, any key / tap skips it: the camera swoops down from high above the
-  // stage while the title card slides in, a beam of light locks onto the
-  // spawn, the hero drops out of the sky along it, IMPACT (shockwave, dust,
-  // shake), the camera settles behind the hero, GO! The clock, the spawns and
-  // the controls only start at GO.
-  var IN = { swoop: 2.05, drop: 1.5, land: 2.05, go: 2.35, end: 2.6, fall: 13 };
+  // ---- STAGE INTRO: the DROP-IN (v0.99.34; v0.99.35 "more like a Megabonk
+  // intro, a little more pizazz") ---------------------------------------------
+  // ~3.4 s, any key / tap skips: cinema bars; the camera spins down from high
+  // above the stage; the stage name SLAMS in; a beam locks onto the spawn and
+  // flares; the hero falls from 24 units as a meteor (sonic-boom ring halfway);
+  // IMPACT in slow motion (white flash, FOV punch, shockwave rings across the
+  // ground, debris, shake); the hero's name card; GO! out of speed lines. The
+  // clock, the spawns and the controls only start at GO.
+  var IN = { swoop: 2.35, cardOut: 1.75, drop: 2.0, land: 2.42, card: 2.62, go: 3.0, end: 3.35, fall: 24, slow: 0.32 };
   PC3.INTRO = IN;
   PC3.Run.prototype.startIntro = function (next) {
-    this.state = 'intro'; this.introT = 0; this.introNext = !!next; this.introLanded = false;
+    this.state = 'intro'; this.introT = 0; this.introNext = !!next; this.introLanded = false; this.introBoom = false;
     this.alt = IN.fall; this.vy = 0; this.moveAmt = 0; this.face = Math.PI / 2;   // facing the camera for the landing
     var C = PC3.camState;
-    C.cine = true; C.yaw = -2.3; C.dist = C.max = 17; C.pitch = C.base = 0.95;
-    this.camY = 0;
+    C.cine = true; C.yaw = -4.2; C.dist = C.max = 26; C.pitch = C.base = 1.25;
+    this.camY = 0; this.slowT = 0;
+    this._fov0 = PC3.cam ? PC3.cam.fov : 1;
     var sd = this.sdef(), T = (PC.SNACK.TIERS3D || [])[(PC3.tier || 1) - 1];
     this.hud.intro(next ? 'STAGE ' + (this.stageI + 1) : 'STAGE 1', sd.name, next ? 'TOUGHER SNACKS. KEEP GOING!' : (T ? 'TIER ' + (PC3.tier || 1) + ': ' + T.label : ''),
-      next ? '' : 'GROW STRONG, THEN BEAT THE KING!');
+      next ? '' : 'GROW STRONG, THEN BEAT THE KING!', next ? 0 : (PC3.tier || 1));
     if (PC3.sfx && PC3.sfx.whoosh) PC3.sfx.whoosh();
     if (PC3.sfx && PC3.sfx.beam) PC3.sfx.beam();
     var self = this;
@@ -1930,41 +1931,73 @@ window.PC3 = window.PC3 || {};
   };
   PC3.Run.prototype.skipIntro = function () {
     if (this.state !== 'intro') return;
-    if (this.introT < IN.land) this.introT = IN.land - 0.01;     // straight to the landing
-    else this.introT = IN.end;
+    if (this.introT < IN.land) { this.introT = IN.land - 0.01; this.hud.introCardOut(); }     // straight to the landing
+    else { this.slowT = 0; this.introT = IN.end; }
   };
   PC3.Run.prototype.heroCol = function () {
     var id = this.heroId || 'danny';
     return id === 'kevin' ? [1, 0.62, 0.23] : id === 'carlos' ? PC3.COL.purple : PC3.COL.cyan;
   };
   PC3.Run.prototype.introStep = function (dt) {
-    var C = PC3.camState, t0 = this.introT, t = this.introT = t0 + dt;
-    // the swoop: high and wide over the stage, curling round behind the hero
-    var k = Math.min(1, t / IN.swoop), e = 1 - Math.pow(1 - k, 3);
+    var C = PC3.camState, t0 = this.introT, t = this.introT = t0 + dt, cam = PC3.cam;
+    // the swoop: spinning down from high over the stage, round behind the hero (ease in-out)
     if (!this.introLanded) {
-      C.yaw = -2.3 * (1 - e); C.dist = C.max = 17 + (8.5 - 17) * e; C.pitch = C.base = 0.95 + (0.62 - 0.95) * e;
+      var k = Math.min(1, t / IN.swoop), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      C.yaw = -4.2 * (1 - e); C.dist = C.max = 26 + (8 - 26) * e; C.pitch = C.base = 1.25 + (0.6 - 1.25) * e;
     }
-    // the drop: out of the sky along the beam, faster and faster
+    if (t0 < 0.3 && t >= 0.3 && PC3.sfx && PC3.sfx.slam) PC3.sfx.slam();          // the title SLAM
+    if (t0 < IN.cardOut && t >= IN.cardOut) this.hud.introCardOut();
+    if (t0 < IN.drop - 0.25 && t >= IN.drop - 0.25) this.hud.introFlash(0.35);   // the beam flares
+    // the drop: a meteor out of the sky, faster and faster
     if (t < IN.drop) { this.alt = IN.fall; this.vy = 0; }
-    else if (t < IN.land) { var f = (t - IN.drop) / (IN.land - IN.drop); this.alt = IN.fall * (1 - f * f); this.vy = -30; }
+    else if (t < IN.land) {
+      var f = (t - IN.drop) / (IN.land - IN.drop); this.alt = IN.fall * (1 - f * f); this.vy = -40;
+      if (!this.introBoom && f > 0.45) {                                         // the sonic boom on the way down
+        this.introBoom = true;
+        var G0 = this.gfx.glow, hc0 = this.heroCol();
+        G0.burst(this.px / U, this.alt + 1, -this.py / U, 0.5, 5, 0.4, PC3.GLOW.ring, hc0);
+        G0.burst(this.px / U, this.alt + 1, -this.py / U, 0.3, 3, 0.3, PC3.GLOW.ring, PC3.COL.white);
+      }
+      if (cam && this._fov0) cam.fov = this._fov0 * (1 - 0.1 * f);              // tighten as he comes in
+    }
     else if (!this.introLanded) this.introLand();
+    if (this.introLanded && cam && this._fov0) {                                // the FOV punch, settling back
+      var q = Math.max(0, t - IN.land);
+      cam.fov = this._fov0 * (1 + 0.2 * Math.exp(-q * 7) * Math.cos(q * 9));
+    }
+    // the ground shockwaves
+    if (this.introRings) {
+      for (var i = 0; i < this.introRings.length; i++) {
+        var R = this.introRings[i];
+        R.t += dt;
+        var rk = Math.min(1, R.t / R.T);
+        this.gfx.placeDecal(R.d, this.px, this.py, 10 + R.R * (1 - (1 - rk) * (1 - rk)), 0.9 * (1 - rk));
+      }
+    }
+    if (this.updateSparks) this.updateSparks(dt);
+    if (t0 < IN.card && t >= IN.card) this.hud.introHero(this.heroId || 'danny', this.heroCol());
     if (t0 < IN.go && t >= IN.go) this.hud.introGo();
     if (t >= IN.end) this.endIntro();
   };
   PC3.Run.prototype.introLand = function () {
     this.introLanded = true; this.introT = Math.max(this.introT, IN.land);
     this.alt = 0; this.vy = 0; this.landT = 0.32;
+    this.slowT = IN.slow;                                   // a beat of slow motion
     var X = this.px / U, Z = -this.py / U, G = this.gfx.glow, hc = this.heroCol();
-    G.burst(X, 0.15, Z, 0.6, 10, 0.65, PC3.GLOW.ring, hc);
-    G.burst(X, 0.15, Z, 0.4, 6, 0.9, PC3.GLOW.ring, PC3.COL.white);
-    G.burst(X, 1, Z, 0.5, 5, 0.35, PC3.GLOW.dot, PC3.COL.white);
-    G.burst(X, 5, Z, 1.6, 0.2, 0.5, PC3.GLOW.pillar, hc, 14);
-    for (var i = 0; i < 12; i++) {                        // dust kicked out in a ring
-      var a = i / 12 * Math.PI * 2, r = 0.8 + Math.random() * 0.8;
-      G.burst(X + Math.cos(a) * r, 0.3 + Math.random() * 0.3, Z + Math.sin(a) * r, 0.5, 1.6 + Math.random(), 0.7, PC3.GLOW.dot, [0.85, 0.8, 0.72]);
+    G.burst(X, 0.2, Z, 0.6, 12, 0.7, PC3.GLOW.ring, hc);
+    G.burst(X, 0.2, Z, 0.4, 7, 0.7, PC3.GLOW.ring, PC3.COL.white);
+    G.burst(X, 1, Z, 0.5, 3.6, 0.3, PC3.GLOW.dot, PC3.COL.white);
+    G.burst(X, 8, Z, 1.8, 0.2, 0.55, PC3.GLOW.pillar, hc, 20);
+    for (var i = 0; i < 16; i++) {                        // dust kicked out in a ring
+      var a = i / 16 * Math.PI * 2, r = 0.8 + Math.random() * 1.2;
+      G.burst(X + Math.cos(a) * r, 0.3 + Math.random() * 0.4, Z + Math.sin(a) * r, 0.5, 1.5 + Math.random(), 0.8, PC3.GLOW.dot, [0.6, 0.56, 0.5]);
     }
-    for (var j = 0; j < 8; j++) { var b = Math.random() * Math.PI * 2; G.burst(X + Math.cos(b) * 0.6, 0.6 + Math.random() * 1.5, Z + Math.sin(b) * 0.6, 0.35, 0.05, 0.6, PC3.GLOW.star, hc); }
-    this.shake = 0.45;
+    for (var j = 0; j < 14; j++) { var b = Math.random() * Math.PI * 2, rr = Math.random() * 1.2; G.burst(X + Math.cos(b) * rr, 0.6 + Math.random() * 2.5, Z + Math.sin(b) * rr, 0.45, 0.05, 0.8, PC3.GLOW.star, j % 2 ? hc : PC3.COL.white); }
+    if (this.crumbs) { this.crumbs(this.px, this.py, 0.3, 'pot', 10); this.crumbs(this.px, this.py, 0.3, 'toast', 8); }
+    // shockwave rings racing out across the ground
+    this.introRings = [{ d: this.gfx.decal('ring'), t: 0, T: 0.75, R: 300 }, { d: this.gfx.decal('ring'), t: -0.08, T: 0.6, R: 170 }];
+    this.shake = 0.6;
+    this.hud.introFlash(0.75);
     PC3.camState.cine = false;                            // settle into the player's own camera
     if (PC3.sfx && PC3.sfx.impact) PC3.sfx.impact(); else if (PC.audio && PC.audio.boom) PC.audio.boom();
     if (!this.introNext && PC.audio) PC.audio.startMusic('city');     // the music kicks in on the landing
@@ -1972,7 +2005,9 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.endIntro = function () {
     if (!this.introLanded) this.introLand();
     if (this._introSkip) { document.removeEventListener('pointerdown', this._introSkip); this._introSkip = null; }
-    this.introT = undefined; this.alt = 0; this.vy = 0;
+    if (this.introRings) { var gfx = this.gfx; this.introRings.forEach(function (R) { gfx.freeDecal(R.d); }); this.introRings = null; }
+    if (PC3.cam && this._fov0) PC3.cam.fov = this._fov0;
+    this.introT = undefined; this.alt = 0; this.vy = 0; this.slowT = 0;
     this.face = -Math.PI / 2;                             // he dropped in facing us; at GO he turns up the street
     PC3.camState.cine = false;
     this.hud.introDone();
@@ -1984,22 +2019,25 @@ window.PC3 = window.PC3 || {};
     var base = hb.sp.position.y - hb.h * 0.5;               // place() put the feet here (terrain included)
     hb.sp.width = hb.w; hb.sp.height = hb.h;
     if (t !== undefined && t < IN.land) {
-      // the beam locks on: a thin light that thickens, a target ring on the ground, sparks spiralling down
-      var bk = Math.min(1, t / IN.drop);
-      G.glow.add(X, 16, Z, 0.25 + bk * 0.9, PC3.GLOW.pillar, hc, 0.25 + bk * 0.55 + Math.sin(t * 30) * 0.08, 34);
-      G.glow.add(X, 0.12, Z, 1 + bk * 2.2, PC3.GLOW.ring, hc, 0.3 + bk * 0.5);
-      G.glow.add(X, 0.12, Z, 3.6 - bk * 1.6, PC3.GLOW.ring, PC3.COL.white, 0.25 * bk);
-      for (var s = 0; s < 4; s++) { var a = t * 5 + s * 1.57, y = (12 - ((t * 9 + s * 3) % 12)); G.glow.add(X + Math.cos(a) * 0.9, y, Z + Math.sin(a) * 0.9, 0.35, PC3.GLOW.star, PC3.COL.white, 0.8); }
+      // the beam locks on and pulses: a light that thickens, a target ring, sparks spiralling down
+      var bk = Math.min(1, t / IN.drop), fl = t > IN.drop - 0.25 ? 1.25 : 1;
+      G.glow.add(X, 20, Z, (0.2 + bk * 0.7) * fl, PC3.GLOW.pillar, hc, (0.25 + bk * 0.45 + Math.sin(t * 30) * 0.08) * fl, 42);
+      G.glow.add(X, 20, Z, (0.08 + bk * 0.22) * fl, PC3.GLOW.pillar, PC3.COL.white, 0.55 * bk, 42);
+      G.glow.add(X, 0.12, Z, 1 + bk * 2.4 + Math.sin(t * 9) * 0.15, PC3.GLOW.ring, hc, 0.3 + bk * 0.5);
+      G.glow.add(X, 0.12, Z, 4.2 - bk * 2.2, PC3.GLOW.ring, PC3.COL.white, 0.3 * bk);
+      for (var s = 0; s < 6; s++) { var a = t * 5 + s * 1.05, y = (16 - ((t * 11 + s * 2.7) % 16)); G.glow.add(X + Math.cos(a) * 1.1, y, Z + Math.sin(a) * 1.1, 0.4, PC3.GLOW.star, s % 2 ? hc : PC3.COL.white, 0.85); }
       if (t < IN.drop) hb.sp.isVisible = false;
       else {
-        // falling: stretched with speed, a light trail above
-        hb.sp.width = hb.w * 0.78; hb.sp.height = hb.h * 1.3; hb.sp.position.y = base + hb.h * 0.65;
-        for (var tr = 1; tr <= 4; tr++) G.glow.add(X, this.alt + hb.h + tr * 0.7, Z, 0.9 - tr * 0.15, PC3.GLOW.dot, hc, 0.5 - tr * 0.1);
+        // the meteor: stretched with speed, a long bright trail, sparks shed
+        hb.sp.width = hb.w * 0.72; hb.sp.height = hb.h * 1.45; hb.sp.position.y = base + hb.h * 0.72;
+        G.glow.add(X, this.alt + hb.h * 0.6, Z, 1.6, PC3.GLOW.dot, hc, 0.55);
+        for (var tr = 1; tr <= 8; tr++) G.glow.add(X, this.alt + hb.h + tr * 0.9, Z, 1.25 - tr * 0.12, PC3.GLOW.dot, tr % 3 ? hc : PC3.COL.white, 0.65 - tr * 0.07);
+        G.glow.add(X, this.alt + hb.h + 4, Z, 0.5, PC3.GLOW.pillar, PC3.COL.white, 0.7, 8);
       }
     }
     if (this.landT > 0) {                                  // the landing squash, springing back up
       var q = 1 - this.landT / 0.32, sq = q < 0.35 ? q / 0.35 : 1 - (q - 0.35) / 0.65;
-      hb.sp.width = hb.w * (1 + 0.32 * sq); hb.sp.height = hb.h * (1 - 0.3 * sq); hb.sp.position.y = base + hb.sp.height * 0.5;
+      hb.sp.width = hb.w * (1 + 0.36 * sq); hb.sp.height = hb.h * (1 - 0.34 * sq); hb.sp.position.y = base + hb.sp.height * 0.5;
       this.landT -= dt;
       if (this.landT <= 0) { hb.sp.width = hb.w; hb.sp.height = hb.h; hb.sp.position.y = base + hb.h * 0.5; }
     }
@@ -2387,6 +2425,7 @@ window.PC3 = window.PC3 || {};
 
   // ---- the frame -------------------------------------------------------
   PC3.Run.prototype.update = function (dt) {
+    if (this.slowT > 0) { this.slowT -= dt; dt *= 0.3; }          // v0.99.35: the drop-in's slow-motion impact beat
     var I = PC3.input, st = this.stats;
     var mv = PC3.readMove();
     var live = this.state === 'play';
