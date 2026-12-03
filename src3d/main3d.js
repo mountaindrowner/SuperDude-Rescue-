@@ -29,7 +29,7 @@ window.PC3 = window.PC3 || {};
       if (started) return;
       started = true;
       if ((PC3.Rec.get().stage || 'street') !== (run.stageId || 'street')) run.setStage(PC3.Rec.get().stage);   // v0.99.3 stages
-      try { if (PC.audio) { PC.audio.unlock(); PC.audio.startMusic('city'); } } catch (e) {}
+      try { if (PC.audio) PC.audio.unlock(); } catch (e) {}      // the music starts on the drop-in's landing (run3d introLand)
       hud.closeCards();
       PC3.camState.yaw = 0;
       // v0.99.30: re-read the shop upgrades as the run starts (the Run is made at
@@ -38,8 +38,7 @@ window.PC3 = window.PC3 || {};
       var hid = PC3.Rec.get().hero || 'danny';
       if (PC3.HERO_IDS && PC3.HERO_IDS.indexOf(hid) < 0) hid = PC3.Rec.get().hero = 'danny';   // a hidden hero falls back to Danny
       run.setHero(hid);           // v0.93.0: the whole crew
-      run.state = 'play';
-      hud.banner(run.sdef().name, 'GROW STRONG, THEN BEAT THE KING!');
+      run.startIntro();          // v0.99.34: the DROP-IN stage intro (run3d.js), then play
     }
     // SNACK LOOK (v0.84.3 test): pixel-skinned bodies or the low-poly models.
     // ?snacks=pixel|model wins, else the last pick (storage may throw).
@@ -87,6 +86,7 @@ window.PC3 = window.PC3 || {};
         PC3.input.jump = false;
         return;
       }
+      if (run.state === 'intro') { run.skipIntro(); PC3.input.jump = false; return; }   // any key skips the drop-in
       if (map.open) { if (code === 'Escape' || code === 'KeyM' || code === 'Tab') map.close(); return; }
       if (code === 'KeyM' || code === 'Tab') { map.toggle(); return; }
       if (code === 'Escape' || code === 'KeyP') PC3.togglePause();

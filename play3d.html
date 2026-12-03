@@ -56,6 +56,29 @@
     text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 2px 2px 0 #000; }
   .h-num.big { font-size: 26px; }
   .h-fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 9; }
+  /* v0.99.34 the DROP-IN stage intro: a slanted title band, then GO! */
+  #hud.intro > :not(.h-intro):not(.h-go):not(.h-fade) { opacity: 0; }
+  #hud.intro-out > :not(.h-intro):not(.h-go):not(.h-fade) { transition: opacity 0.5s; }
+  .h-intro { position: absolute; left: 0; right: 0; top: 30%; text-align: center; pointer-events: none; z-index: 8;
+    text-shadow: 3px 3px 0 #000; animation: hiIn 0.45s cubic-bezier(.2,1.4,.4,1) 0.25s both; }
+  .h-intro .band { position: absolute; left: -10%; right: -10%; top: -14px; bottom: -14px; background: linear-gradient(90deg, rgba(25,22,39,0) 0%, rgba(25,22,39,0.82) 18%, rgba(25,22,39,0.82) 82%, rgba(25,22,39,0) 100%);
+    transform: skewY(-4deg); border-top: 3px solid #f2c33c; border-bottom: 3px solid #f2c33c; z-index: -1; }
+  .h-intro .stg { font-size: 14px; font-weight: bold; letter-spacing: 6px; color: #35d0ff; }
+  .h-intro .nm { font-size: 42px; font-weight: 900; letter-spacing: 3px; color: #f2c33c; line-height: 1.05;
+    text-shadow: 3px 3px 0 #000, -2px 0 0 #000, 0 -2px 0 #000; animation: hiName 0.5s ease-out 0.35s both; }
+  .h-intro .sub { font-size: 14px; font-weight: bold; color: #f7f4ef; margin-top: 2px; }
+  .h-intro .goal { font-size: 13px; font-weight: bold; color: #a8e04a; margin-top: 4px; }
+  .h-intro .skip { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 22px); font-size: 11px; font-weight: bold;
+    letter-spacing: 2px; color: rgba(247,244,239,0.7); animation: hiBlink 1s steps(2) infinite; }
+  .h-intro.out { animation: hiOut 0.35s ease-in both; }
+  @keyframes hiIn { from { opacity: 0; transform: translateX(-60%) skewX(-12deg); } to { opacity: 1; transform: none; } }
+  @keyframes hiName { from { letter-spacing: 22px; opacity: 0; } to { letter-spacing: 3px; opacity: 1; } }
+  @keyframes hiOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(60%) skewX(-12deg); } }
+  @keyframes hiBlink { 0% { opacity: 1; } 100% { opacity: 0.2; } }
+  .h-go { position: absolute; left: 0; right: 0; top: 34%; text-align: center; font-size: 72px; font-weight: 900; color: #a8e04a;
+    pointer-events: none; z-index: 8; text-shadow: 4px 4px 0 #000, -3px 0 0 #000, 0 -3px 0 #000, 3px 0 0 #000;
+    animation: hiGo 0.9s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes hiGo { 0% { transform: scale(2.4); opacity: 0; } 25% { transform: scale(1); opacity: 1; } 75% { transform: scale(1.05); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
   .h-chestwin { display: flex; flex-direction: column; align-items: center; width: min(92vw, 560px); }
   .h-cheststage { position: relative; width: 200px; height: 170px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .h-chestimg { width: 150px; height: 150px; image-rendering: pixelated; }
@@ -214,7 +237,7 @@
 <canvas id="c3d"></canvas>
 <div id="hud"></div>
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
-<script>window.PC_BUILD = '0.99.33';</script>
+<script>window.PC_BUILD = '0.99.34';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {

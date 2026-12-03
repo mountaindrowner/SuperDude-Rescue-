@@ -322,13 +322,7 @@ window.PC3 = window.PC3 || {};
       'Rare cards carry a bonus boost.', 'Jump pads reach the rooftops, where most snacks cannot follow.'];
     return tips[(Math.random() * tips.length) | 0];
   };
-  // Danny pops out of a light pillar
-  F.teleportIn = function () {
-    var R = this.run, gl = R.gfx.glow, U = PC3.U;
-    gl.burst(R.px / U, 4, -R.py / U, 0.4, 2.2, 0.9, PC3.GLOW.pillar, PC3.COL.cyan, 12);
-    gl.burst(R.px / U, 0.15, -R.py / U, 0.5, 7, 0.6, PC3.GLOW.ring, PC3.COL.cyan);
-    gl.burst(R.px / U, 1, -R.py / U, 0.3, 3.5, 0.5, PC3.GLOW.dot, PC3.COL.white);
-    R.popT = 0.45;
-    try { if (PC.audio && PC.audio.pad) PC.audio.pad(); } catch (e) {}
-  };
+  // v0.99.34: the run's DROP-IN intro (run3d.js startIntro) does the teleport
+  // now: a camera swoop, the stage card, a beam, the hero landing, GO!
+  F.teleportIn = function () {};
 })();

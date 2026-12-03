@@ -12,6 +12,35 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-03 - v0.99.34: the DROP-IN stage intro.** Mark: "when a round
+  starts, just like in Megabonk the player teleports onto the map... a stage
+  intro sequence, simple but cool start to the match." (Not a story cinematic.)
+  * run3d.js: new run state 'intro' (`startIntro(next)`, `introStep`,
+    `introLand`, `endIntro`, `drawIntro`, timings in `PC3.INTRO`), ~2.6 s:
+    the camera starts 17 units out, high and turned 130 deg, and swoops round
+    behind the spawn (cubic ease); a beam of light in the hero's colour locks
+    onto the spawn with a target ring and sparks spiralling down; at 1.5 s the
+    hero drops from 13 units along it (stretched, light trail); IMPACT at 2.05 s
+    (shockwave rings, dust ring, sparks, shake, landing squash, the camera eases
+    into the player's own); GO! at 2.35 s; play at 2.6 s with 1.2 s of
+    iframes. He lands facing the camera and turns up the street at GO.
+  * Any key or tap skips (first to the landing, then to play). The clock,
+    spawns and controls wait for GO; the city music starts on the landing.
+  * Plays at the start of a run (main3d go(), replacing the old banner; front3d
+    `teleportIn` is now a no-op) AND after every portal into the next stage
+    (STAGE 2 / 3 card; the old 'STAGE n' banner is gone).
+  * hud3d `intro` / `introGo` / `introDone`: a slanted title band (STAGE n,
+    the stage name spacing in, tier, goal, TAP TO SKIP), a GO! pop, and the
+    gameplay HUD hidden until GO (`#hud.intro`, CSS in play3d.html).
+  * sfx3d: three new sounds, `beam` (lock-on hum + falling whistle), `impact`
+    and `go` (a brass stab).
+  * BUG FIX found on the way (fx3d.js `Glow.add`): since v0.95.0 the line that
+    sets a glow's HEIGHT and CELL sat inside a comment, so every glow drew as
+    a 1-unit dot. Light pillars (chest beacons, the portal, the beam), rings
+    and stars draw as designed again, everywhere in the game.
+  * Suite: 79/79 (4 intro tests: the sequence, skipping, the next-stage
+    drop-in, glow shapes).
+
 - **2026-12-03 - v0.99.33: ALL SOUND EFFECTS REDONE.** Mark: "I'm not a big fan
   of the sound effects... make them a little more cool, a little less basic"
   (weather events skipped for now). New `src3d/sfx3d.js`: 64 designed sounds

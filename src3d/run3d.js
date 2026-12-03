@@ -1901,9 +1901,108 @@ window.PC3 = window.PC3 || {};
     if (PC3.map) PC3.map.base = PC3.map.paintBase(D ? D.R : 2);
     this.px = 256; this.py = 330; this.alt = 0; this.vy = 0; this.floorY = 0;
     PC3.camState.yaw = 0;
-    this.popT = 0.45;
     if (PC.audio) PC.audio.startMusic('city');
-    this.hud.banner('STAGE ' + (this.stageI + 1), 'TOUGHER SNACKS. KEEP GOING!');
+  };
+  // ---- STAGE INTRO: the DROP-IN (v0.99.34) ---------------------------------
+  // Mark: "when a round starts, just like in Megabonk the player teleports onto
+  // the map... a stage intro sequence, simple but cool start to the match."
+  // ~2.6 s, any key / tap skips it: the camera swoops down from high above the
+  // stage while the title card slides in, a beam of light locks onto the
+  // spawn, the hero drops out of the sky along it, IMPACT (shockwave, dust,
+  // shake), the camera settles behind the hero, GO! The clock, the spawns and
+  // the controls only start at GO.
+  var IN = { swoop: 2.05, drop: 1.5, land: 2.05, go: 2.35, end: 2.6, fall: 13 };
+  PC3.INTRO = IN;
+  PC3.Run.prototype.startIntro = function (next) {
+    this.state = 'intro'; this.introT = 0; this.introNext = !!next; this.introLanded = false;
+    this.alt = IN.fall; this.vy = 0; this.moveAmt = 0; this.face = Math.PI / 2;   // facing the camera for the landing
+    var C = PC3.camState;
+    C.cine = true; C.yaw = -2.3; C.dist = C.max = 17; C.pitch = C.base = 0.95;
+    this.camY = 0;
+    var sd = this.sdef(), T = (PC.SNACK.TIERS3D || [])[(PC3.tier || 1) - 1];
+    this.hud.intro(next ? 'STAGE ' + (this.stageI + 1) : 'STAGE 1', sd.name, next ? 'TOUGHER SNACKS. KEEP GOING!' : (T ? 'TIER ' + (PC3.tier || 1) + ': ' + T.label : ''),
+      next ? '' : 'GROW STRONG, THEN BEAT THE KING!');
+    if (PC3.sfx && PC3.sfx.whoosh) PC3.sfx.whoosh();
+    if (PC3.sfx && PC3.sfx.beam) PC3.sfx.beam();
+    var self = this;
+    this._introSkip = function () { if (self.state === 'intro' && self.introT > 0.35) self.skipIntro(); };
+    document.addEventListener('pointerdown', this._introSkip);
+  };
+  PC3.Run.prototype.skipIntro = function () {
+    if (this.state !== 'intro') return;
+    if (this.introT < IN.land) this.introT = IN.land - 0.01;     // straight to the landing
+    else this.introT = IN.end;
+  };
+  PC3.Run.prototype.heroCol = function () {
+    var id = this.heroId || 'danny';
+    return id === 'kevin' ? [1, 0.62, 0.23] : id === 'carlos' ? PC3.COL.purple : PC3.COL.cyan;
+  };
+  PC3.Run.prototype.introStep = function (dt) {
+    var C = PC3.camState, t0 = this.introT, t = this.introT = t0 + dt;
+    // the swoop: high and wide over the stage, curling round behind the hero
+    var k = Math.min(1, t / IN.swoop), e = 1 - Math.pow(1 - k, 3);
+    if (!this.introLanded) {
+      C.yaw = -2.3 * (1 - e); C.dist = C.max = 17 + (8.5 - 17) * e; C.pitch = C.base = 0.95 + (0.62 - 0.95) * e;
+    }
+    // the drop: out of the sky along the beam, faster and faster
+    if (t < IN.drop) { this.alt = IN.fall; this.vy = 0; }
+    else if (t < IN.land) { var f = (t - IN.drop) / (IN.land - IN.drop); this.alt = IN.fall * (1 - f * f); this.vy = -30; }
+    else if (!this.introLanded) this.introLand();
+    if (t0 < IN.go && t >= IN.go) this.hud.introGo();
+    if (t >= IN.end) this.endIntro();
+  };
+  PC3.Run.prototype.introLand = function () {
+    this.introLanded = true; this.introT = Math.max(this.introT, IN.land);
+    this.alt = 0; this.vy = 0; this.landT = 0.32;
+    var X = this.px / U, Z = -this.py / U, G = this.gfx.glow, hc = this.heroCol();
+    G.burst(X, 0.15, Z, 0.6, 10, 0.65, PC3.GLOW.ring, hc);
+    G.burst(X, 0.15, Z, 0.4, 6, 0.9, PC3.GLOW.ring, PC3.COL.white);
+    G.burst(X, 1, Z, 0.5, 5, 0.35, PC3.GLOW.dot, PC3.COL.white);
+    G.burst(X, 5, Z, 1.6, 0.2, 0.5, PC3.GLOW.pillar, hc, 14);
+    for (var i = 0; i < 12; i++) {                        // dust kicked out in a ring
+      var a = i / 12 * Math.PI * 2, r = 0.8 + Math.random() * 0.8;
+      G.burst(X + Math.cos(a) * r, 0.3 + Math.random() * 0.3, Z + Math.sin(a) * r, 0.5, 1.6 + Math.random(), 0.7, PC3.GLOW.dot, [0.85, 0.8, 0.72]);
+    }
+    for (var j = 0; j < 8; j++) { var b = Math.random() * Math.PI * 2; G.burst(X + Math.cos(b) * 0.6, 0.6 + Math.random() * 1.5, Z + Math.sin(b) * 0.6, 0.35, 0.05, 0.6, PC3.GLOW.star, hc); }
+    this.shake = 0.45;
+    PC3.camState.cine = false;                            // settle into the player's own camera
+    if (PC3.sfx && PC3.sfx.impact) PC3.sfx.impact(); else if (PC.audio && PC.audio.boom) PC.audio.boom();
+    if (!this.introNext && PC.audio) PC.audio.startMusic('city');     // the music kicks in on the landing
+  };
+  PC3.Run.prototype.endIntro = function () {
+    if (!this.introLanded) this.introLand();
+    if (this._introSkip) { document.removeEventListener('pointerdown', this._introSkip); this._introSkip = null; }
+    this.introT = undefined; this.alt = 0; this.vy = 0;
+    this.face = -Math.PI / 2;                             // he dropped in facing us; at GO he turns up the street
+    PC3.camState.cine = false;
+    this.hud.introDone();
+    this.state = 'play';
+    this.iframes = Math.max(this.iframes || 0, 1.2);
+  };
+  PC3.Run.prototype.drawIntro = function (G, dt) {
+    var t = this.introT, X = this.px / U, Z = -this.py / U, hb = this.hero, hc = this.heroCol();
+    var base = hb.sp.position.y - hb.h * 0.5;               // place() put the feet here (terrain included)
+    hb.sp.width = hb.w; hb.sp.height = hb.h;
+    if (t !== undefined && t < IN.land) {
+      // the beam locks on: a thin light that thickens, a target ring on the ground, sparks spiralling down
+      var bk = Math.min(1, t / IN.drop);
+      G.glow.add(X, 16, Z, 0.25 + bk * 0.9, PC3.GLOW.pillar, hc, 0.25 + bk * 0.55 + Math.sin(t * 30) * 0.08, 34);
+      G.glow.add(X, 0.12, Z, 1 + bk * 2.2, PC3.GLOW.ring, hc, 0.3 + bk * 0.5);
+      G.glow.add(X, 0.12, Z, 3.6 - bk * 1.6, PC3.GLOW.ring, PC3.COL.white, 0.25 * bk);
+      for (var s = 0; s < 4; s++) { var a = t * 5 + s * 1.57, y = (12 - ((t * 9 + s * 3) % 12)); G.glow.add(X + Math.cos(a) * 0.9, y, Z + Math.sin(a) * 0.9, 0.35, PC3.GLOW.star, PC3.COL.white, 0.8); }
+      if (t < IN.drop) hb.sp.isVisible = false;
+      else {
+        // falling: stretched with speed, a light trail above
+        hb.sp.width = hb.w * 0.78; hb.sp.height = hb.h * 1.3; hb.sp.position.y = base + hb.h * 0.65;
+        for (var tr = 1; tr <= 4; tr++) G.glow.add(X, this.alt + hb.h + tr * 0.7, Z, 0.9 - tr * 0.15, PC3.GLOW.dot, hc, 0.5 - tr * 0.1);
+      }
+    }
+    if (this.landT > 0) {                                  // the landing squash, springing back up
+      var q = 1 - this.landT / 0.32, sq = q < 0.35 ? q / 0.35 : 1 - (q - 0.35) / 0.65;
+      hb.sp.width = hb.w * (1 + 0.32 * sq); hb.sp.height = hb.h * (1 - 0.3 * sq); hb.sp.position.y = base + hb.sp.height * 0.5;
+      this.landT -= dt;
+      if (this.landT <= 0) { hb.sp.width = hb.w; hb.sp.height = hb.h; hb.sp.position.y = base + hb.h * 0.5; }
+    }
   };
   PC3.Run.prototype.pickTier = function (w) {
     var tot = 0, i;
@@ -2096,7 +2195,8 @@ window.PC3 = window.PC3 || {};
     if (this.warpT >= 0.5 && this.portal && this.portal.next) {
       this.nextStage();
       this.hud.fade(0, 0.6);
-      this.warpT = 0.5; this.state = 'play'; this.iframes = Math.max(this.iframes, 1.5);
+      this.warpT = 0.5;
+      this.startIntro(true);           // v0.99.34: every stage starts with the drop-in
       return;
     }
     if (this.warpT >= 0.5 && !this.finalFight) {
@@ -2293,6 +2393,7 @@ window.PC3 = window.PC3 || {};
     if (live && this.hitStop > 0) { this.hitStop -= dt; live = false; }      // HIT STOP: a beat of freeze
     if (this.state === 'dying') this.dyingStep(dt);
     if (this.state === 'warp') this.warpStep(dt);
+    if (this.state === 'intro') this.introStep(dt);
     if (live) {
       this.t += dt;
       // low health: the music slows and sags (Megabonk), back to normal when healed
@@ -2441,7 +2542,7 @@ window.PC3 = window.PC3 || {};
     } else I.jump = false;
     if (this.hurtFlash > 0) this.hurtFlash -= dt;
     if (this.shake > 0) this.shake -= dt;
-    this.draw(live ? dt : 0);
+    this.draw(live || this.state === 'intro' ? dt : 0);
     var sh = this.shake > 0 ? this.shake * 0.5 : 0;
     var cyT = this.floorY + (this.alt - this.floorY) * 0.35 + (PC3.groundU ? PC3.groundU(this.px / U, -this.py / U) : 0);   // v0.95.0: + the terrain
     this.camY = this.camY === undefined ? cyT : this.camY + (cyT - this.camY) * Math.min(1, dt * 6);
@@ -2738,6 +2839,7 @@ window.PC3 = window.PC3 || {};
       if (this.popT > 0) this.popT -= dt; else this.popT = undefined;
     }
     if (this.moveAmt <= 0.05) { this.hero.row = PC3.dirRow(this.face); this.hero.sp.cellIndex = this.hero.row * this.hero.cols; }
+    if (this.introT !== undefined || this.landT > 0) this.drawIntro(G, dt);
     // v0.97.0: Danny as Mark's rigged 3D model (settings DANNY LOOK)
     var HM = PC3.heroModel;
     if (HM && HM.ready) {

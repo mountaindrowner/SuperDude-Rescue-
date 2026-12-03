@@ -221,6 +221,26 @@ window.PC3 = window.PC3 || {};
     setTimeout(function () { t.className += ' out'; }, 1600);
     setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2100);
   };
+  // ---- the DROP-IN stage intro (v0.99.34, run3d startIntro) ------------------
+  // the title card slides in on a slanted band; the gameplay HUD waits for GO
+  PC3.Hud.prototype.intro = function (stage, name, sub, goal) {
+    var R = this.root;
+    if (this.introEl && this.introEl.parentNode) this.introEl.parentNode.removeChild(this.introEl);
+    R.classList.remove('intro-out'); R.classList.add('intro');
+    this.introEl = el('div', 'h-intro', R, '<div class="band"></div><div class="stg">' + stage + '</div><div class="nm">' + name + '</div>' +
+      (sub ? '<div class="sub">' + sub + '</div>' : '') + (goal ? '<div class="goal">' + goal + '</div>' : '') + '<div class="skip">TAP TO SKIP</div>');
+  };
+  PC3.Hud.prototype.introGo = function () {
+    var g = el('div', 'h-go', this.root, 'GO!');
+    if (this.introEl) this.introEl.className += ' out';
+    if (PC3.sfx && PC3.sfx.go) PC3.sfx.go();
+    setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 900);
+  };
+  PC3.Hud.prototype.introDone = function () {
+    var R = this.root, ie = this.introEl;
+    if (ie) { ie.className = 'h-intro out'; setTimeout(function () { if (ie.parentNode) ie.parentNode.removeChild(ie); }, 400); this.introEl = null; }
+    if (R.classList.contains('intro')) { R.classList.remove('intro'); R.classList.add('intro-out'); setTimeout(function () { R.classList.remove('intro-out'); }, 600); }
+  };
   PC3.Hud.prototype.banner = function (big, small) {
     var b = el('div', 'h-banner', this.root, '<div class="big">' + big + '</div><div class="small">' + (small || '') + '</div>');
     setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 2600);

@@ -56,7 +56,10 @@ window.PC3 = window.PC3 || {};
     if (!sp) { sp = new BABYLON.Sprite('g', this.mgr); sp.isPickable = false; this.list.push(sp); }
     this.n++;
     sp.isVisible = true;
-    sp.position.set(X, Y + (PC3.groundU ? PC3.groundU(X, Z) : 0), Z); sp.width = size;   // v0.95.0 terrain sp.height = h || size; sp.cellIndex = cell || 0;
+    sp.position.set(X, Y + (PC3.groundU ? PC3.groundU(X, Z) : 0), Z);   // v0.95.0 terrain
+    // v0.99.34: these two sat INSIDE the comment above since v0.95.0, so every
+    // glow drew as a 1-unit-tall dot: no light pillars, rings or stars
+    sp.width = size; sp.height = h || size; sp.cellIndex = cell || 0;
     var a = alpha === undefined ? 1 : alpha;
     sp.color.set(col[0] * a, col[1] * a, col[2] * a, 1);
   };

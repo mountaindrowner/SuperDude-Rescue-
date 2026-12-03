@@ -274,6 +274,29 @@ window.PC3 = window.PC3 || {};
     K.hiss(0, 1.3, 0.25, 'bandpass', 300, 4000, 4, { a: 0.4 });
     K.arp([84, 91, 96], 0.9, 0.1, 0.5, 0.3, 3, e);
   });
+  // ---- the DROP-IN stage intro (v0.99.34) -------------------------------------
+  def('beam', 1, 2.1, 0.45, 0.35, function (K) {                      // the sky beam locking on, then the fall
+    K.tone('sawtooth', 70, 140, 0, 1.5, 0.35, { a: 0.6, lp: 900, vib: [6, 18], hold: 0.5 });
+    K.tone('sine', 280, 560, 0, 1.5, 0.3, { a: 0.6, vib: [11, 25], hold: 0.5 });
+    K.hiss(0, 1.5, 0.25, 'bandpass', 400, 3000, 4, { a: 0.9 });
+    K.tone('sine', 2200, 260, 1.45, 0.6, 0.35, { a: 0.05 });                              // the falling whistle
+    K.hiss(1.45, 0.6, 0.4, 'bandpass', 4000, 700, 2.5, { a: 0.2 });
+  });
+  def('impact', 1, 1.6, 0.9, 0.35, function (K, v, R) {              // the landing: a crunchy thud + a shockwave ring
+    var dz = K.drive(4, null, 5000);
+    K.thump(0, 1, 120, 30, 0.7);
+    K.hiss(0, 0.5, 0.8, 'lowpass', 3500, 180, 1, { to: dz, a: 0.001 });
+    K.click(0, 0.9, 2000);
+    for (var i = 0; i < 8; i++) K.hiss(0.02 + R() * 0.3, 0.03 + R() * 0.05, 0.25, 'bandpass', 1500 + R() * 3000, 0, 3, { off: R() });   // debris
+    K.tone('sine', 880, 0, 0.02, 0.9, 0.18, { fm: [2, 2, 0.5] });                         // the ring shimmer
+    K.tone('sine', 1320, 0, 0.04, 0.8, 0.1, { fm: [2, 2, 0.5] });
+  });
+  def('go', 1, 0.9, 0.65, 0.3, function (K) {                        // GO! a bright brass stab
+    var e = K.echo(0.11, 0.25, 0.3);
+    [72, 76, 79, 84].forEach(function (m) { K.brass(midi(m), 0, 0.55, 0.35, e); });
+    K.thump(0, 0.6, 140, 60, 0.2);
+    K.hiss(0, 0.5, 0.15, 'highpass', 6000, 0, 0.7);
+  });
   // ---- objects --------------------------------------------------------------
   def('pot', 3, 0.42, 0.55, 0.06, function (K, v, R) {                // ceramic SHATTER
     for (var i = 0; i < 6; i++) K.hiss(R() * 0.07, 0.04 + R() * 0.08, 0.5 + R() * 0.4, 'bandpass', 2500 + R() * 4500, 0, 4, { off: R() });
@@ -650,6 +673,9 @@ window.PC3 = window.PC3 || {};
       old[n] = S[n];
       S[n] = function () { if (!play(n, null) && old[n]) old[n].apply(S, arguments); };
     });
+    S.beam = function () { if (!play('beam', null) && S.portal) S.portal(); };
+    S.impact = function () { if (!play('impact', null) && PC.audio.boom) PC.audio.boom(); };
+    S.go = function () { if (!play('go', null) && S.stage) S.stage(); };
     old.pot = S.pot; S.pot = function (x, y) { if (!play('pot', { x: x, y: y }) && old.pot) old.pot.apply(S, arguments); };
     old.charge = S.charge; S.charge = function (p) { if (!play('charge', { rate: 1 + (p || 0) * 1.5, exact: true }) && old.charge) old.charge.apply(S, arguments); };
     old.hit = S.hit;

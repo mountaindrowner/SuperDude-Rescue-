@@ -138,6 +138,46 @@ async function startRun(p, hero, stage, mortal) {
     return r.maxHp === r.base + 10 || r;
   });
 
+  // ================= INTRO =================
+  await test('intro', 'the DROP-IN: title card, beam, the hero lands, GO, then play (the clock waits)', async () => {
+    await page.evaluate(() => { PC3.game.state = 'play'; PC3.hud.closeCards(); PC3.game.startIntro(false); });
+    const a = await page.evaluate(() => ({ want: PC3.game.sdef().name, card: !!document.querySelector('.h-intro .nm'), name: (document.querySelector('.h-intro .nm') || {}).textContent,
+      hidden: document.getElementById('hud').classList.contains('intro'), alt: PC3.game.alt, t: PC3.game.t }));
+    await page.waitForFunction(() => PC3.game.state === 'play', null, { timeout: 30000 });
+    const b = await page.evaluate(() => ({ alt: PC3.game.alt, t: PC3.game.t, hidden: document.getElementById('hud').classList.contains('intro'), cine: PC3.camState.cine }));
+    return (a.card && a.name === a.want && a.hidden && a.alt > 5 && b.alt === 0 && b.t === a.t && !b.hidden && !b.cine) || { a, b };
+  });
+  await test('intro', 'a key press skips the drop-in (to the landing, then to play)', async () => {
+    await page.evaluate(() => PC3.game.startIntro(true));
+    await page.waitForFunction(() => PC3.game.introT > 0.4, null, { timeout: 15000 });
+    await page.keyboard.press('Space');
+    const mid = await page.evaluate(() => ({ landed: PC3.game.introLanded, alt: PC3.game.alt, st: PC3.game.state }));
+    await page.keyboard.press('Space');
+    const end = await page.evaluate(() => PC3.game.state);
+    return (mid.landed && mid.alt === 0 && end === 'play') || { mid, end };
+  });
+  await test('intro', 'stepping through the portal into the next stage plays the drop-in with a STAGE 2 card', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, s0 = R.stageI || 0;
+      R.portal = { x: R.px, y: R.py, charge: 0, next: true }; R.enterPortal();
+      let sawIntro = false, card = '';
+      for (let i = 0; i < 200 && !(sawIntro && R.state === 'play'); i++) {
+        R.update(0.05);
+        if (R.state === 'intro') { sawIntro = true; const c = [...document.querySelectorAll('.h-intro .stg')].pop(); if (c) card = c.textContent; }
+      }
+      return (sawIntro && R.state === 'play' && R.stageI === s0 + 1 && card === 'STAGE ' + (s0 + 2) && R.alt === 0) || { sawIntro, st: R.state, stageI: R.stageI, card };
+    });
+  });
+  await test('intro', 'glows keep their shape: light pillars are tall, rings and stars use their own cells', async () => {
+    return await page.evaluate(() => {
+      const G = PC3.gfx.glow; G.begin();
+      G.add(0, 5, 0, 0.8, PC3.GLOW.pillar, PC3.COL.gold, 1, 12);
+      G.add(0, 1, 0, 2, PC3.GLOW.ring, PC3.COL.cyan, 1);
+      const p = G.list[0], r = G.list[1];
+      return (p.height === 12 && p.width === 0.8 && p.cellIndex === PC3.GLOW.pillar && r.cellIndex === PC3.GLOW.ring && r.height === 2) || { ph: p.height, pc: p.cellIndex, rc: r.cellIndex };
+    });
+  });
+
   // ================= HEROES =================
   for (const h of ['danny', 'kevin', 'carlos']) {
     await test('heroes', h + ': sheet fits a 4096 GPU and has walk / run / jump / slide', async () => {
