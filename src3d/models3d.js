@@ -801,6 +801,7 @@ window.PC3 = window.PC3 || {};
     coconut: function (S) { S.ball(0.42, mottle('#6e4a2e', 0.16), [0, 0, 0]); for (var k = 0; k < 3; k++) S.ball(0.06, '#3a2a1a', [(k - 1) * 0.12, 0.12, 0.38]); eyes(S, 0.12, -0.02, 0.38, 0.09, 0.6); },
     gumball: function (S) { S.ball(0.42, mottle('#35d0ff', 0.08), [0, 0, 0]); S.ball(0.1, '#ffffff', [-0.15, 0.2, 0.3]); eyes(S, 0.12, 0.05, 0.38, 0.1, 0.6); },
     helmet: function (S) { S.cyl(0.6, 0.7, 0.3, 8, mottle('#8b879f', 0.1), [0, 0.12, 0]); S.cyl(0.85, 0.85, 0.06, 8, '#6d6a8e', [0, 0, 0]); S.box(0.08, 0.2, 0.08, '#cfd4e8', [0, 0.32, 0]); },
+    bshot: function (S) { S.ball(0.2, '#d8d8d8', [0, 0, 0]); S.ball(0.11, '#ffffff', [0.05, 0.06, 0.09]); },   // v0.99.36 boss shots: white, tinted per boss
     eblob: function (S) { S.ball(0.18, '#ffd24a', [0, 0, 0]); S.ball(0.1, '#fff6c8', [0.05, 0.05, 0.08]); },
     // SWEET SUBURBS (v0.99.6): a house (body + roof, tinted per house), the
     // bakery's giant cupcake sign, lollipops, candy canes, a picket fence
@@ -965,7 +966,7 @@ window.PC3 = window.PC3 || {};
     },
     ac: function (S) { S.box(0.55, 0.36, 0.42, '#6d6a8e', [0, 0.18, 0]); S.cyl(0.3, 0.3, 0.04, 8, '#191627', [0, 0.37, 0]); S.box(0.57, 0.05, 0.44, '#8b879f', [0, 0.36, 0]); },
   };
-  var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1, beamcore: 1, eblob: 1, candy: 1, sprinkle: 1, icebolt: 1, spike: 1, flame: 1, lanternGlow: 1 };
+  var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1, beamcore: 1, eblob: 1, bshot: 1, candy: 1, sprinkle: 1, icebolt: 1, spike: 1, flame: 1, lanternGlow: 1 };
   var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1, shrineC: 1, shrineX: 1, portal: 1, arenaPost: 1, coffee: 1, crystal: 1 };
   var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pot: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1, houseBody: 1, houseRoof: 1, bakeryTop: 1, lollipop: 1, candycane: 1, fence: 1, crystal: 1, stalag: 1, shroom: 1, subcar: 1, sewerpipe: 1, lantern: 1, lanternGlow: 1, cavewall: 1, labBlock: 1, labRoof: 1, tank: 1, crates: 1, reactor: 1, coil: 1, pipes: 1, labwall: 1 };
 

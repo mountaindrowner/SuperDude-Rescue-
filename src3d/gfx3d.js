@@ -194,5 +194,5 @@ window.PC3 = window.PC3 || {};
     d.mesh.scaling.set(s, 1, s);
     d.mat.alpha = alpha;
   };
-  PC3.Gfx.prototype.freeDecal = function (d) { d.busy = false; d.mesh.setEnabled(false); };
+  PC3.Gfx.prototype.freeDecal = function (d) { d.busy = false; d.mesh.setEnabled(false); d.mat.emissiveColor.set(1, 1, 1); };   // v0.99.36: tints (goo) reset
 })();

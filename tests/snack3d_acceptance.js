@@ -357,6 +357,39 @@ async function startRun(p, hero, stage, mortal) {
     });
   }
 
+  // ================= BOSS MOVES =================
+  for (const st of ['street', 'park', 'suburbs', 'labs', 'under']) {
+    await test('boss moves', st + ': every move in the boss\'s own set plays out and hands back to the chase', async () => {
+      return await page.evaluate((st) => {
+        const R = PC3.game;
+        R.setStage(st); R.px = 256; R.py = 330; R.alt = 0; R.vy = 0;
+        for (let i = 0; i < 400 && Object.keys(PC3.city.live).length < 25; i++) PC3.city.update(R.px, R.py, i === 0);
+        R.enemies.length = 0; R.spawnBoss(false);
+        const B = R.boss, set = PC3.BOSS_MOVES[B.key], out = {};
+        let rings = 0; const add0 = R.addShock; R.addShock = function () { rings++; return add0.apply(this, arguments); };
+        B.hp = B.maxHp = 1e9;
+        for (const mv of set) {
+          B.x = R.px + 160; B.y = R.py; B.alt = 0; B.st = 'chase'; R.eshots = []; R.clearShocks();
+          const e0 = R.enemies.length, h0 = R.hazards.length; rings = 0;
+          R.bossDo(B, mv, -1, 0);
+          let shots = 0, shocks = 0, hz = 0, back = false;
+          for (let i = 0; i < 240; i++) {
+            R.update(0.05);
+            if (!R.boss) break;
+            shots = Math.max(shots, (R.eshots || []).length); shocks = rings; hz = Math.max(hz, R.hazards.length - h0);
+            if (B.st === 'chase' && i > 2) { back = true; break; }
+          }
+          const did = mv === 'spiral' || mv === 'fan' ? shots >= 5 : mv === 'triple' ? shocks >= 3 : mv === 'hop' ? shocks >= 1 : mv === 'flop' ? shocks >= 1 && hz >= 6
+            : mv === 'roots' || mv === 'goorain' || mv === 'spray' || mv === 'barrage' ? hz >= 3 : mv === 'summon' ? R.enemies.length > e0 : true;
+          out[mv] = back && did ? true : { back, shots, shocks, hz, st: B.st };
+        }
+        R.addShock = add0; R.boss = null; R.hud.boss(null); R.clearShocks(); R.clearMarks(); R.eshots = []; R.enemies.length = 0;
+        const bad = Object.keys(out).filter(k => out[k] !== true);
+        return (set.length === 4 && !bad.length) || { key: B.key, out };
+      }, st);
+    });
+  }
+
   // ================= FLOW =================
   await test('flow', 'a level-up opens cards and picking one resumes play', async () => {
     const r = await page.evaluate(() => {

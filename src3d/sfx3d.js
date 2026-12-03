@@ -274,6 +274,20 @@ window.PC3 = window.PC3 || {};
     K.hiss(0, 1.3, 0.25, 'bandpass', 300, 4000, 4, { a: 0.4 });
     K.arp([84, 91, 96], 0.9, 0.1, 0.5, 0.3, 3, e);
   });
+  // ---- boss shots (v0.99.36) ---------------------------------------------------
+  def('bshot', 3, 0.18, 0.2, 0.02, function (K, v) {                   // one shot of a boss spiral
+    var p = [1, 1.12, 0.9][v];
+    K.tone('square', 520 * p, 260 * p, 0, 0.09, 0.4, { lp: 2200 });
+    K.tone('sine', 260 * p, 130, 0, 0.08, 0.5);
+    K.hiss(0, 0.04, 0.2, 'bandpass', 1800, 0, 2);
+  });
+  def('cannon', 2, 0.45, 0.55, 0.12, function (K, v) {                 // CAN CANNON: a fat THOOMP
+    var dz = K.drive(4, null, 3500);
+    K.thump(0, 1, 140 - v * 15, 40, 0.25);
+    K.hiss(0, 0.18, 0.7, 'lowpass', 2500, 300, 1, { to: dz, a: 0.001 });
+    K.tone('square', 300, 90, 0, 0.12, 0.3, { to: dz });
+    K.hiss(0.05, 0.2, 0.2, 'bandpass', 3000, 1200, 2);
+  });
   // ---- the DROP-IN stage intro (v0.99.34) -------------------------------------
   def('beam', 1, 2.1, 0.45, 0.35, function (K) {                      // the sky beam locking on, then the fall
     K.tone('sawtooth', 70, 140, 0, 1.5, 0.35, { a: 0.6, lp: 900, vib: [6, 18], hold: 0.5 });
@@ -685,6 +699,9 @@ window.PC3 = window.PC3 || {};
     S.beam = function () { if (!play('beam', null) && S.portal) S.portal(); };
     S.impact = function () { if (!play('impact', null) && PC.audio.boom) PC.audio.boom(); };
     S.slam = function () { if (!play('slam', null) && PC.audio.boom) PC.audio.boom(); };
+    var bsT = 0;
+    S.bshot = function (x, y) { var n = PC3.now || 0; if (n - bsT < 0.07) return; bsT = n; play('bshot', { x: x, y: y, low: true }); };
+    S.cannon = function (x, y) { if (!play('cannon', { x: x, y: y }) && PC.audio.boom) PC.audio.boom(); };
     S.go = function () { if (!play('go', null) && S.stage) S.stage(); };
     old.pot = S.pot; S.pot = function (x, y) { if (!play('pot', { x: x, y: y }) && old.pot) old.pot.apply(S, arguments); };
     old.charge = S.charge; S.charge = function (p) { if (!play('charge', { rate: 1 + (p || 0) * 1.5, exact: true }) && old.charge) old.charge.apply(S, arguments); };

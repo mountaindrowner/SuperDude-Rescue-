@@ -12,6 +12,31 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-03 - v0.99.36: BOSS MOVE SETS.** Mark: "Next" (weather skipped for
+  now). All five bosses ran Big Frank's four moves; each now has its own set
+  (`PC3.BOSS_MOVES`, run by `bossDo`; same telegraph language: red lanes /
+  circles on the ground, a glow, a toast, a growl; FURIOUS at half health
+  makes every move bigger):
+  * BIG FRANK: stomp, charge, mustard spray, helpers (unchanged).
+  * THE BROCCOLISK: ROOT SPIKES (3 red lanes toward you, 5 when furious,
+    erupting outward one after another as green spikes: hop or step aside),
+    LEAF STORM (a turning spiral of green shots, 3 arms / 4), charge, helpers.
+  * LAYER CAKE COLOSSUS: TRIPLE STOMP (3 hops creeping toward you, a ring each,
+    about one player hop apart), CANDLE BARRAGE (3-4 waves of marked landing
+    spots around you), SPRINKLE STORM (pink spiral), helpers.
+  * VENDING BEHEMOTH: CAN CANNON (3-4 volleys of 5-7 fast cans in a fan aimed
+    at you, a `cannon` sound), PINBALL CHARGE (bounces off walls back at you
+    twice, then dizzy), SODA SPIRAL (cyan), helpers.
+  * THE GLOOP KING: BELLY FLOP (a big arc onto a red circle where you stood:
+    a ring, 20 damage inside, 6 green goo puddles), GOO RAIN (8-11 lasting goo
+    puddles), GOO SPIRAL (purple), helpers.
+  * Plumbing: boss shots ride `eshots` (`bossShot`, a new white `bshot` model
+    tinted per boss, a `bshot` sound); shock rings are a LIST (`addShock`,
+    `clearShocks`) so the triple stomp can chain; decal tints reset in
+    `freeDecal`. The arrival toast now reads WATCH THE GROUND: RED MEANS MOVE!
+  * Suite: 85/85 (5 new: every move of every boss plays out, does its thing
+    and hands back to the chase).
+
 - **2026-12-03 - v0.99.35: the drop-in, with more pizazz.** Mark: "Yes more like
   a Megabonk intro, a little more pizazz." Now ~3.4 s (any key / tap skips):
   * CINEMA BARS slide in (top + bottom 11vh) and out at GO.
