@@ -12,6 +12,23 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-04 - v0.99.51: PHASE 2 begins, the enemy design pass (Mark:
+  "let's go to the next phase").** models3d.js: every snack gets a cheeky face
+  (`eyes()` brows now slope to a V, flat mouths became `grin()`: turned-up
+  corners + one fang; the bosses keep their toothy mouths). REAL LIMBS:
+  `leg()` cuts every limb at the knee (`S.knee = {shin, L}`), the model build
+  makes `m.shin` / `m.fore`, and `_snackDraw` bends knees on the forward swing
+  and elbows forward (`_lower` hangs the lower half from the upper one's end);
+  bodies lean into the walk. NEW CREATURES (same keys, so the 2D game and
+  ENEMY_DEFS are untouched): `chipbit` = the GINGERBREAD MAN, `peeler` = the
+  SPUD BUDDY, `frosting` = the BIG GUMMY WORM (`m.worm`: 9 segments in 5
+  colours trailing in a travelling wave), `jelly` / `jellylet` = JELLY BEANS
+  in 5 colours with a J (`BEAN(i, big)`, keys jelly1..4 / jellylet1..4; run3d
+  `e.vr` / `e.mk`, the little beans keep their parent's colour), `slinger` =
+  the PIZZA MAGE (hat, cheese beard, a wand held up, floats on a purple
+  sparkle; no legs). A model may now have `leg: null` + `hips: []`. Suite
+  116/116 (new: the rig + worm + mage, jelly colours, every snack grins).
+
 - **2026-12-04 - v0.99.50: PHASE 1 from the playtest (Mark: "Hit phase 1").**
   Everything in build plan section 6, Phase 1, except boss face animation
   (needs face parts; moved to the Phase 2 enemy pass). See CLAUDE.md "PHASE 1

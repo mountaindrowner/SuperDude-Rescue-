@@ -265,13 +265,27 @@ window.PC3 = window.PC3 || {};
     for (var sd = -1; sd <= 1; sd += 2) {
       S.box(sz, sz * 1.15, 0.05, '#f7f4ef', [sd * x, y, z]);
       S.box(sz * 0.5, sz * 0.6, 0.05, '#191627', [sd * x + sd * sz * 0.08, y - sz * 0.1, z + 0.02]);
-      if (brow) S.box(sz * 1.25, sz * 0.28, 0.06, '#191627', [sd * x, y + sz * 0.72, z + 0.02], [0, 0, -sd * brow]);
+      // v0.99.51 (Phase 2, Mark: "more personality"): the brows slope DOWN
+      // to the middle, a mischievous V instead of the old worried frown
+      if (brow) S.box(sz * 1.25, sz * 0.28, 0.06, '#191627', [sd * x, y + sz * 0.72, z + 0.02], [0, 0, sd * brow]);
     }
   }
+  // v0.99.51 a cheeky GRIN (was a flat line): turned-up corners and one fang
+  function grin(S, w, x, y, z) {
+    var d = '#191627', h = Math.max(0.035, Math.min(0.07, w * 0.2));
+    S.box(w * 0.62, h, 0.04, d, [x, y, z]);
+    for (var sd = -1; sd <= 1; sd += 2) S.box(w * 0.3, h, 0.04, d, [x + sd * w * 0.4, y + h * 0.7, z], [0, 0, sd * 0.55]);
+    S.box(w * 0.15, h * 0.9, 0.045, '#f7f4ef', [x + w * 0.14, y - h * 0.75, z + 0.004]);
+  }
+  // a limb, hip (or shoulder) at the origin, hanging down. v0.99.51 REAL
+  // LIMBS: it is cut in two at the knee (S = thigh, S.knee.shin = shin +
+  // shoe, S.knee.L = the thigh length) so _snackDraw can bend knees + elbows
   function leg(col, shoe, w, h) {
-    var S = new Soup();
-    S.box(w, h, w, col, [0, -h / 2, 0]);
-    S.box(w * 1.3, w * 0.6, w * 1.8, shoe, [0, -h + w * 0.2, w * 0.3]);
+    var S = new Soup(), N = new Soup(), L = h / 2;
+    S.box(w, L + w * 0.25, w, col, [0, -(L + w * 0.25) / 2, 0]);
+    N.box(w * 0.94, L, w * 0.94, col, [0, -L / 2, 0]);
+    N.box(w * 1.3, w * 0.6, w * 1.8, shoe, [0, -L + w * 0.2, w * 0.3]);
+    S.knee = { shin: N, L: L };
     return S;
   }
   function hash(i, s) { return PC.hash01(i, s, 4242); }
@@ -288,7 +302,7 @@ window.PC3 = window.PC3 || {};
         S.box(0.09, 0.5 + hash(i, 3) * 0.16, 0.09, i % 3 ? '#f2c33c' : '#ffd866', [fx, 0.98, fz], [(hash(i, 4) - 0.5) * 0.5, 0, (hash(i, 5) - 0.5) * 0.6]);
       }
       eyes(S, 0.13, 0.62, 0.27, 0.13, 0.35);
-      S.box(0.22, 0.05, 0.04, '#191627', [0, 0.43, 0.27]);
+      grin(S, 0.22, 0, 0.43, 0.27);
       return { body: S, leg: leg('#7a1d1d', '#f2e6d8', 0.11, 0.24), hips: [[-0.14, 0.24, 0], [0.14, 0.24, 0]], h: 1.3 };
     },
     popcorn: function () {
@@ -302,7 +316,7 @@ window.PC3 = window.PC3 || {};
         S.ball(0.14 + hash(i, 7) * 0.05, ['#fff4cf', '#ffe9a8', '#f7d98b'][i % 3], [Math.cos(a) * rr, 0.98 + hash(i, 8) * 0.1 + (i === 8 ? 0.12 : 0), Math.sin(a) * rr]);
       }
       eyes(S, 0.12, 0.66, 0.37, 0.12, 0.25);
-      S.box(0.18, 0.06, 0.04, '#191627', [0.02, 0.48, 0.36], [0, 0, 0.2]);
+      grin(S, 0.18, 0.02, 0.48, 0.36);
       return { body: S, leg: leg('#5a1414', '#f2e6d8', 0.1, 0.24), hips: [[-0.13, 0.24, 0], [0.13, 0.24, 0]], h: 1.25 };
     },
     hotdog: function () {
@@ -312,6 +326,7 @@ window.PC3 = window.PC3 || {};
       S.ball(0.165, '#c4452f', [0, 1.15, 0.04]); S.ball(0.165, '#c4452f', [0, 0.29, 0.04]);
       for (var m = 0; m < 4; m++) S.box(0.16, 0.05, 0.03, '#f2c33c', [0, 0.52 + m * 0.11, 0.2], [0, 0, m % 2 ? 0.6 : -0.6]);
       eyes(S, 0.07, 0.98, 0.19, 0.09, 0.3);
+      grin(S, 0.14, 0, 0.82, 0.2);
       return { body: S, leg: leg('#8f2626', '#191627', 0.1, 0.24), hips: [[-0.12, 0.25, 0], [0.12, 0.25, 0]], h: 1.3 };
     },
     toast: function () {
@@ -325,7 +340,7 @@ window.PC3 = window.PC3 || {};
         S.box(0.42, 0.34, 0.08, '#e8b56a', [0, 1.0, sl * 0.12]);
       }
       eyes(S, 0.17, 0.62, 0.29, 0.13, 0.4);
-      S.box(0.3, 0.06, 0.03, '#191627', [0, 0.42, 0.29]);
+      grin(S, 0.3, 0, 0.42, 0.29);
       return { body: S, leg: leg('#3a3550', '#191627', 0.11, 0.24), hips: [[-0.22, 0.24, 0], [0.22, 0.24, 0]], h: 1.45 };
     },
     pretzel: function () {
@@ -335,7 +350,7 @@ window.PC3 = window.PC3 || {};
       S.torus(1.0, 0.28, 8, brown, [0, 0.95, 0], [Math.PI / 2, 0, 0], [1, 1, 0.8]);
       for (var i = 0; i < 10; i++) S.box(0.07, 0.07, 0.07, '#f7f4ef', [(hash(i, 11) - 0.5) * 1.1, 0.8 + hash(i, 12) * 0.9, 0.15]);
       eyes(S, 0.12, 1.28, 0.16, 0.12, 0.45);
-      S.box(0.26, 0.06, 0.04, '#191627', [0, 1.08, 0.16]);
+      grin(S, 0.26, 0, 1.08, 0.16);
       return { body: S, leg: leg('#8a4a14', '#191627', 0.2, 0.36), hips: [[-0.26, 0.42, 0], [0.26, 0.42, 0]], h: 2.0 };
     },
     fizz: function () {
@@ -346,18 +361,28 @@ window.PC3 = window.PC3 || {};
       S.box(0.14, 0.04, 0.06, '#8b879f', [0.06, 1.07, 0.02], [0, 0.4, 0]);              // tab
       for (var i = 0; i < 5; i++) S.ball(0.05 + hash(i, 21) * 0.04, '#f7f4ef', [(hash(i, 22) - 0.5) * 0.3, 1.12 + hash(i, 23) * 0.18, (hash(i, 24) - 0.5) * 0.3]);   // fizz
       eyes(S, 0.11, 0.55, 0.28, 0.12, 0.5);
-      S.box(0.16, 0.08, 0.04, '#191627', [0, 0.38, 0.28]);
+      grin(S, 0.16, 0, 0.38, 0.28);
       return { body: S, leg: leg('#2c2840', '#f7f4ef', 0.1, 0.22), hips: [[-0.12, 0.22, 0], [0.12, 0.22, 0]], h: 1.25 };
     },
     slinger: function () {
-      // SAUCE SLINGER (v0.87.0): a pizza slice that lobs sauce from range
+      // v0.99.51 THE PIZZA MAGE (Mark: "pizza slices floating like mages"):
+      // a slice in a wizard hat with a melted-cheese beard and a wand. It
+      // floats (no legs) and lobs sauce spells from range
       var S = new Soup();
       S.cyl(0.0, 0.95, 1.0, 3, function (x, y, z) { return y < 0.42 ? '#c9853a' : '#f2c33c'; }, [0, 0.82, 0], [0, Math.PI, 0], [1, 1, 0.32]);
-      for (var i = 0; i < 4; i++) S.cyl(0.14, 0.14, 0.04, 8, '#b02a2a', [(hash(i, 31) - 0.5) * 0.4, 0.55 + hash(i, 32) * 0.5, 0.11], [Math.PI / 2, 0, 0]);
+      for (var i = 0; i < 4; i++) S.cyl(0.13, 0.13, 0.04, 8, '#b02a2a', [(hash(i, 31) - 0.5) * 0.36, 0.44 + hash(i, 32) * 0.16 + (i & 1) * 0.06, 0.11], [Math.PI / 2, 0, 0]);
       S.box(0.84, 0.12, 0.2, '#9a5b25', [0, 0.36, 0]);                                  // crust
-      eyes(S, 0.1, 0.68, 0.12, 0.1, 0.4);
-      S.box(0.16, 0.05, 0.04, '#191627', [0, 0.52, 0.12]);
-      return { body: S, leg: leg('#7a3b2a', '#191627', 0.09, 0.26), hips: [[-0.14, 0.27, 0], [0.14, 0.27, 0]], h: 1.4 };
+      S.cyl(0.62, 0.62, 0.05, 10, '#4a2f8f', [0, 1.06, 0]);                              // the hat: brim
+      S.cyl(0.0, 0.42, 0.62, 8, '#5a3aa8', [0, 1.36, -0.04], [-0.25, 0, 0]);             // the cone, its tip flopped back
+      S.cyl(0.43, 0.43, 0.07, 8, '#f2c33c', [0, 1.1, 0]);                                // gold band
+      for (var st = 0; st < 3; st++) S.gem(0.04, '#ffe98a', [(st - 1) * 0.1, 1.24 + (st & 1) * 0.12, 0.17 - (st & 1) * 0.05]);
+      eyes(S, 0.1, 0.86, 0.12, 0.1, 0.5);
+      grin(S, 0.16, 0, 0.71, 0.12);
+      S.cyl(0.42, 0.0, 0.42, 4, '#ffe9a0', [0, 0.11, 0.03], [0, Math.PI / 4, 0], [1, 1, 0.35]);   // melted-cheese beard
+      S.box(0.06, 0.18, 0.06, '#ffe9a0', [-0.1, 0.02, 0.04]);
+      var W = new Soup();                                                                // the wand
+      W.box(0.05, 0.5, 0.05, '#6e4a2e', [0, -0.22, 0.04]); W.gem(0.08, '#ffe98a', [0, -0.5, 0.04]);
+      return { body: S, leg: null, hips: [], arm: W, shoulders: [[0.42, 0.62, 0.08]], h: 1.4 };
     },
     // ---- THE NEW ARCHETYPES (v0.99.5, after Megabonk's enemy roles) ----
     gummy: function () {                       // pack DARTER
@@ -365,13 +390,14 @@ window.PC3 = window.PC3 || {};
       S.ball(0.3, mottle('#ff4f6f', 0.08), [0, 0.42, 0], [1, 1.1, 0.9]); S.ball(0.22, mottle('#ff6f8a', 0.08), [0, 0.8, 0.02]);
       S.ball(0.08, '#ff4f6f', [-0.15, 0.98, 0]); S.ball(0.08, '#ff4f6f', [0.15, 0.98, 0]);
       eyes(S, 0.07, 0.83, 0.19, 0.07, 0.5);
+      grin(S, 0.1, 0, 0.71, 0.21);
       return { body: S, leg: leg('#d93a5a', '#d93a5a', 0.09, 0.16), hips: [[-0.12, 0.18, 0], [0.12, 0.18, 0]], h: 0.95 };
     },
     bubble: function () {                      // FLYER (street): a floating gum bubble
       var S = new Soup();
       S.ball(0.42, mottle('#ff9ecb', 0.06), [0, 0.5, 0]); S.ball(0.1, '#ffffff', [-0.16, 0.7, 0.3]);
       eyes(S, 0.12, 0.55, 0.39, 0.1, 0.4);
-      S.box(0.14, 0.04, 0.04, '#191627', [0, 0.38, 0.4]);
+      grin(S, 0.14, 0, 0.38, 0.4);
       return { body: S, leg: leg('#f7f4ef', '#f7f4ef', 0.02, 0.3), hips: [[0, 0.1, 0]], h: 1.0 };
     },
     berry: function () {                       // FLYER (park): a buzzing blueberry with wings
@@ -379,6 +405,7 @@ window.PC3 = window.PC3 || {};
       S.ball(0.36, mottle('#4a5fd0', 0.08), [0, 0.5, 0]); S.box(0.16, 0.05, 0.16, '#2f3a8a', [0, 0.85, 0]);
       for (var k = 0; k < 4; k++) S.box(0.05, 0.03, 0.12, '#5aa04f', [0, 0.89, 0], [0, k * 0.8, 0]);
       eyes(S, 0.1, 0.55, 0.33, 0.09, 0.5);
+      grin(S, 0.14, 0, 0.42, 0.34);
       var W = new Soup(); W.box(0.42, 0.03, 0.26, '#e8fbff', [0.2, 0, 0]);
       return { body: S, leg: W, hips: [[0.2, 0.65, 0], [-0.62, 0.65, 0]], h: 1.0 };
     },
@@ -387,7 +414,7 @@ window.PC3 = window.PC3 || {};
       S.cyl(0.42, 0.48, 0.8, 8, mottle('#f2c33c', 0.06), [0, 0.68, 0]); S.cyl(0.22, 0.36, 0.2, 8, '#d93a3a', [0, 1.18, 0]);
       S.cyl(0.04, 0.12, 0.26, 6, '#d93a3a', [0, 1.4, 0]);
       eyes(S, 0.1, 0.8, 0.23, 0.09, 0.55);
-      S.box(0.16, 0.04, 0.03, '#191627', [0, 0.6, 0.24]);
+      grin(S, 0.16, 0, 0.6, 0.24);
       return { body: S, leg: leg('#a67426', '#191627', 0.09, 0.26), hips: [[-0.11, 0.28, 0], [0.11, 0.28, 0]], h: 1.45 };
     },
     corn: function () {                        // SHOOTER (park): a corn cob
@@ -395,7 +422,7 @@ window.PC3 = window.PC3 || {};
       S.cyl(0.38, 0.44, 0.9, 8, function (x, y, z) { return (Math.floor(y * 14) + Math.floor(Math.atan2(x, z) * 2.5)) % 2 ? '#f2d24a' : '#e0b830'; }, [0, 0.74, 0]);
       for (var h2 = -1; h2 <= 1; h2 += 2) S.box(0.12, 0.7, 0.3, '#6fae48', [h2 * 0.22, 0.6, -0.05], [0, 0, h2 * 0.25]);
       eyes(S, 0.1, 0.9, 0.21, 0.09, 0.55);
-      S.box(0.16, 0.04, 0.03, '#191627', [0, 0.72, 0.22]);
+      grin(S, 0.16, 0, 0.72, 0.22);
       return { body: S, leg: leg('#5a8a3a', '#2f5a2f', 0.09, 0.26), hips: [[-0.11, 0.28, 0], [0.11, 0.28, 0]], h: 1.4 };
     },
     cheese: function () {                      // SPLITTER (street): a cheese wheel
@@ -403,13 +430,14 @@ window.PC3 = window.PC3 || {};
       S.cyl(1.0, 1.0, 0.5, 10, mottle('#f2d24a', 0.06), [0, 0.7, 0], [Math.PI / 2, 0, 0]);
       for (var hh = 0; hh < 5; hh++) S.ball(0.06, '#d9b030', [(hash(hh, 61) - 0.5) * 0.6, 0.5 + hash(hh, 62) * 0.5, 0.25]);
       eyes(S, 0.14, 0.85, 0.27, 0.1, 0.5);
-      S.box(0.22, 0.05, 0.04, '#191627', [0, 0.6, 0.27]);
+      grin(S, 0.22, 0, 0.6, 0.27);
       return { body: S, leg: leg('#a67426', '#191627', 0.1, 0.24), hips: [[-0.16, 0.24, 0], [0.16, 0.24, 0]], h: 1.3 };
     },
     wedge: function () {
       var S = new Soup();
       S.cyl(0.1, 0.6, 0.36, 3, mottle('#f2d24a', 0.06), [0, 0.38, 0], [0, 0, 0]);
       eyes(S, 0.07, 0.42, 0.14, 0.06, 0.5);
+      grin(S, 0.1, 0, 0.32, 0.15);
       return { body: S, leg: leg('#a67426', '#191627', 0.06, 0.18), hips: [[-0.08, 0.2, 0], [0.08, 0.2, 0]], h: 0.7 };
     },
     grape: function () {                       // SPLITTER (park): a bunch of grapes
@@ -418,12 +446,14 @@ window.PC3 = window.PC3 || {};
       pts.forEach(function (q, i) { S.ball(0.17, mottle(i % 2 ? '#8a4ac0' : '#a05ad8', 0.08), q); });
       S.box(0.04, 0.16, 0.04, '#6e4a2e', [0, 1.25, 0]); S.box(0.2, 0.03, 0.12, '#57a04f', [0.1, 1.22, 0], [0, 0, 0.4]);
       eyes(S, 0.08, 0.86, 0.23, 0.07, 0.5);
+      grin(S, 0.1, 0, 0.72, 0.23);
       return { body: S, leg: leg('#5a2a7a', '#191627', 0.08, 0.24), hips: [[-0.1, 0.26, 0], [0.1, 0.26, 0]], h: 1.35 };
     },
     grapelet: function () {
       var S = new Soup();
       S.ball(0.22, mottle('#a05ad8', 0.08), [0, 0.38, 0]);
       eyes(S, 0.07, 0.42, 0.2, 0.06, 0.5);
+      grin(S, 0.1, 0, 0.31, 0.2);
       return { body: S, leg: leg('#5a2a7a', '#191627', 0.06, 0.16), hips: [[-0.07, 0.17, 0], [0.07, 0.17, 0]], h: 0.65 };
     },
     // ---- THE UNDERGROUND snacks (v0.99.8): slimes and leftovers ----
@@ -431,7 +461,7 @@ window.PC3 = window.PC3 || {};
       var S = new Soup();
       S.ball(0.4, mottle('#7fd04a', 0.08), [0, 0.42, 0], [1.15, 0.85, 1.1]); S.ball(0.1, '#d8ffb0', [-0.16, 0.6, 0.26]);
       eyes(S, 0.12, 0.5, 0.42, 0.1, 0.45);
-      S.box(0.14, 0.04, 0.03, '#191627', [0, 0.36, 0.44]);
+      grin(S, 0.14, 0, 0.36, 0.44);
       return { body: S, leg: leg('#5fb03a', '#5fb03a', 0.1, 0.12), hips: [[-0.18, 0.12, 0], [0.18, 0.12, 0]], h: 1.0 };
     },
     drip: function () {
@@ -439,6 +469,7 @@ window.PC3 = window.PC3 || {};
       S.ball(0.3, mottle('#5ad0c8', 0.06), [0, 0.36, 0]); S.cyl(0.0, 0.5, 0.42, 8, '#5ad0c8', [0, 0.72, 0]);
       S.ball(0.07, '#e0fffc', [-0.1, 0.5, 0.22]);
       eyes(S, 0.09, 0.4, 0.27, 0.08, 0.5);
+      grin(S, 0.12, 0, 0.27, 0.27);
       return { body: S, leg: leg('#3aa8a0', '#3aa8a0', 0.06, 0.1), hips: [[-0.1, 0.1, 0], [0.1, 0.1, 0]], h: 0.85 };
     },
     eggy: function () {
@@ -447,6 +478,7 @@ window.PC3 = window.PC3 || {};
       for (var k = 0; k < 5; k++) S.box(0.14, 0.04, 0.03, '#b8a88a', [-0.28 + k * 0.14, 1.12 + (k & 1) * 0.06, 0.34], [0, 0, (k & 1) ? 0.5 : -0.5]);
       S.ball(0.1, '#f2c33c', [0.18, 1.24, 0.3]);
       eyes(S, 0.12, 0.86, 0.42, 0.1, 0.6);
+      grin(S, 0.2, 0, 0.66, 0.41);
       return { body: S, leg: leg('#f2c33c', '#c9803a', 0.08, 0.3), hips: [[-0.15, 0.32, 0], [0.15, 0.32, 0]], h: 1.35 };
     },
     moldy: function () {
@@ -455,6 +487,7 @@ window.PC3 = window.PC3 || {};
       S.box(0.72, 0.62, 0.02, '#f2e0b8', [0, 0.84, 0.15]);
       for (var k = 0; k < 6; k++) S.ball(0.08 + hash(k, 41) * 0.06, '#7fb05a', [(hash(k, 42) - 0.5) * 0.66, 0.62 + hash(k, 43) * 0.5, 0.16]);
       eyes(S, 0.13, 0.96, 0.17, 0.1, 0.6);
+      grin(S, 0.2, 0, 0.74, 0.17);
       return { body: S, leg: leg('#8a6a3a', '#191627', 0.09, 0.32), hips: [[-0.2, 0.34, 0], [0.2, 0.34, 0]], h: 1.4 };
     },
     heap: function () {
@@ -464,6 +497,7 @@ window.PC3 = window.PC3 || {};
       for (var k = 0; k < 9; k++) { var a = k * 0.7; S.box(0.22, 0.14, 0.18, bits[k % 5], [Math.cos(a) * 0.45, 0.9 + (k % 3) * 0.18, Math.sin(a) * 0.4], [hash(k, 51), a, hash(k, 52)]); }
       S.cyl(0.08, 0.1, 0.5, 6, '#cfd4e8', [0.25, 1.35, -0.1], [0, 0, 0.4]);
       eyes(S, 0.18, 0.95, 0.62, 0.13, 0.6);
+      grin(S, 0.3, 0, 0.7, 0.66);
       return { body: S, leg: leg('#6e5a3a', '#191627', 0.16, 0.36), hips: [[-0.3, 0.38, 0], [0.3, 0.38, 0]], h: 1.9 };
     },
     gloop: function () {
@@ -482,6 +516,7 @@ window.PC3 = window.PC3 || {};
       var S = new Soup();
       S.ball(0.3, mottle('#6a4a9a', 0.08), [0, 0.6, 0]); S.box(0.08, 0.14, 0.06, '#6a4a9a', [-0.14, 0.92, 0], [0, 0, 0.3]); S.box(0.08, 0.14, 0.06, '#6a4a9a', [0.14, 0.92, 0], [0, 0, -0.3]);
       eyes(S, 0.09, 0.64, 0.27, 0.08, 0.5);
+      grin(S, 0.14, 0, 0.5, 0.27);
       var W = new Soup(); W.box(0.5, 0.03, 0.3, '#4a3a7a', [0.24, 0, 0]);
       return { body: S, leg: W, hips: [[0.24, 0.68, 0], [-0.72, 0.68, 0]], h: 1.0 };
     },
@@ -490,18 +525,21 @@ window.PC3 = window.PC3 || {};
       S.cyl(0.36, 0.42, 0.6, 8, '#f2e8d8', [0, 0.6, 0]); S.ball(0.5, mottle('#4a8ad0', 0.06), [0, 1.0, 0], [1, 0.6, 1]);
       for (var k = 0; k < 4; k++) S.ball(0.08, '#e8fbff', [Math.cos(k * 1.6) * 0.3, 1.2, Math.sin(k * 1.6) * 0.3]);
       eyes(S, 0.1, 0.66, 0.2, 0.08, 0.55);
+      grin(S, 0.14, 0, 0.5, 0.2);
       return { body: S, leg: leg('#d8cbb8', '#191627', 0.09, 0.26), hips: [[-0.12, 0.28, 0], [0.12, 0.28, 0]], h: 1.4 };
     },
     slimeball: function () {                   // SPLITTER (under): a big wobbly slime
       var S = new Soup();
       S.ball(0.56, mottle('#3ab0a0', 0.06), [0, 0.56, 0], [1.1, 0.9, 1.05]); S.ball(0.14, '#c8fff4', [-0.22, 0.82, 0.34]);
       eyes(S, 0.15, 0.62, 0.55, 0.12, 0.5);
+      grin(S, 0.24, 0, 0.42, 0.55);
       return { body: S, leg: leg('#2a8a7e', '#2a8a7e', 0.12, 0.14), hips: [[-0.24, 0.14, 0], [0.24, 0.14, 0]], h: 1.2 };
     },
     slimelet: function () {
       var S = new Soup();
       S.ball(0.24, mottle('#3ab0a0', 0.08), [0, 0.28, 0], [1.1, 0.85, 1]);
       eyes(S, 0.07, 0.32, 0.22, 0.06, 0.5);
+      grin(S, 0.1, 0, 0.23, 0.22);
       return { body: S, leg: leg('#2a8a7e', '#2a8a7e', 0.06, 0.08), hips: [[-0.08, 0.08, 0], [0.08, 0.08, 0]], h: 0.6 };
     },
     // ---- SUPER DUDE LABS snacks (v0.99.7): mutated junk food ----
@@ -510,7 +548,7 @@ window.PC3 = window.PC3 || {};
       S.box(0.62, 0.7, 0.2, mottle('#8fd0f0', 0.08), [0, 0.6, 0]); S.box(0.64, 0.08, 0.22, '#cfd4e8', [0, 0.97, 0]);
       for (var k = 0; k < 8; k++) S.box(0.04, 0.06, 0.24, '#8b879f', [-0.28 + k * 0.08, 0.97, 0]);
       eyes(S, 0.1, 0.66, 0.11, 0.08, 0.6);
-      S.box(0.18, 0.04, 0.03, '#191627', [0, 0.48, 0.11]);
+      grin(S, 0.18, 0, 0.48, 0.11);
       return { body: S, leg: leg('#5a7a9a', '#191627', 0.07, 0.24), hips: [[-0.12, 0.26, 0], [0.12, 0.26, 0]], h: 1.0 };
     },
     sodacan: function () {
@@ -518,7 +556,7 @@ window.PC3 = window.PC3 || {};
       S.cyl(0.62, 0.62, 0.95, 10, mottle('#3fa858', 0.06), [0, 0.76, 0]); S.cyl(0.64, 0.64, 0.12, 10, '#ffffff', [0, 0.84, 0]);
       S.cyl(0.52, 0.62, 0.08, 10, '#cfd4e8', [0, 1.27, 0]); S.box(0.12, 0.03, 0.06, '#cfd4e8', [0.1, 1.32, 0]);
       eyes(S, 0.1, 1.0, 0.31, 0.09, 0.55);
-      S.box(0.18, 0.04, 0.03, '#191627', [0, 0.62, 0.32]);
+      grin(S, 0.18, 0, 0.62, 0.32);
       return { body: S, leg: leg('#2f7a40', '#191627', 0.09, 0.26), hips: [[-0.13, 0.28, 0], [0.13, 0.28, 0]], h: 1.35 };
     },
     chipbag: function () {
@@ -526,6 +564,7 @@ window.PC3 = window.PC3 || {};
       S.box(0.8, 0.9, 0.36, mottle('#e0452f', 0.08), [0, 0.75, 0]); S.box(0.82, 0.1, 0.3, '#c0352a', [0, 1.24, 0]);
       S.box(0.5, 0.3, 0.02, '#f2c33c', [0, 0.75, 0.19]); for (var k = 0; k < 3; k++) S.box(0.14, 0.12, 0.04, '#f2d24a', [(k - 1) * 0.18, 1.32, 0], [0, 0, (k - 1) * 0.4]);
       eyes(S, 0.12, 0.9, 0.19, 0.09, 0.55);
+      grin(S, 0.2, 0, 0.62, 0.21);
       return { body: S, leg: leg('#8f2626', '#191627', 0.1, 0.28), hips: [[-0.16, 0.3, 0], [0.16, 0.3, 0]], h: 1.4 };
     },
     menace: function () {
@@ -533,6 +572,7 @@ window.PC3 = window.PC3 || {};
       S.box(1.0, 0.7, 0.7, mottle('#cfd4e8', 0.05), [0, 0.75, 0]); S.box(0.62, 0.48, 0.02, '#a8e04a', [-0.12, 0.75, 0.36]);
       S.box(0.2, 0.5, 0.02, '#5a5678', [0.36, 0.75, 0.36]); for (var k = 0; k < 3; k++) S.box(0.08, 0.06, 0.02, '#35d0ff', [0.36, 0.9 - k * 0.12, 0.37]);
       eyes(S, 0.12, 0.82, 0.38, 0.09, 0.6);
+      grin(S, 0.2, 0, 0.62, 0.38);
       return { body: S, leg: leg('#6d6a8e', '#191627', 0.12, 0.38), hips: [[-0.28, 0.4, 0], [0.28, 0.4, 0]], h: 1.4 };
     },
     burger: function () {
@@ -542,6 +582,7 @@ window.PC3 = window.PC3 || {};
       S.ball(0.66, mottle('#d9a05a', 0.06), [0, 1.2, 0], [1, 0.55, 1]);
       for (var k = 0; k < 6; k++) S.box(0.05, 0.03, 0.08, '#fff6e0', [(hash(k, 91) - 0.5) * 0.7, 1.5, (hash(k, 92) - 0.5) * 0.7]);
       eyes(S, 0.18, 1.28, 0.58, 0.13, 0.6);
+      grin(S, 0.3, 0, 1.13, 0.62);
       return { body: S, leg: leg('#8a4a2e', '#191627', 0.16, 0.38), hips: [[-0.3, 0.4, 0], [0.3, 0.4, 0]], h: 1.75 };
     },
     vending: function () {
@@ -559,6 +600,7 @@ window.PC3 = window.PC3 || {};
       S.cyl(0.36, 0.42, 0.6, 8, mottle('#6e3f1e', 0.06), [0, 0.45, 0]); S.cyl(0.16, 0.36, 0.2, 8, '#6e3f1e', [0, 0.85, 0]);
       S.cyl(0.18, 0.18, 0.1, 8, '#d93a3a', [0, 1.0, 0]); S.box(0.44, 0.12, 0.02, '#ffffff', [0, 0.45, 0.21]);
       eyes(S, 0.08, 0.6, 0.2, 0.07, 0.55);
+      grin(S, 0.12, 0, 0.53, 0.21);
       var W = new Soup(); W.box(0.9, 0.03, 0.12, '#cfd4e8', [0, 0, 0]);
       return { body: S, leg: W, hips: [[0, 1.1, 0]], h: 1.1 };
     },
@@ -567,21 +609,30 @@ window.PC3 = window.PC3 || {};
       S.box(0.9, 0.7, 0.7, mottle('#d93a3a', 0.06), [0, 0.65, 0]); S.box(0.92, 0.06, 0.72, '#f2c33c', [0, 0.9, 0]);
       for (var k = 0; k < 4; k++) S.ball(0.14, '#d9a05a', [(k - 1.5) * 0.18, 1.05, 0]);
       eyes(S, 0.14, 0.7, 0.36, 0.1, 0.55);
+      grin(S, 0.22, 0, 0.5, 0.36);
       return { body: S, leg: leg('#8f2626', '#191627', 0.1, 0.26), hips: [[-0.18, 0.28, 0], [0.18, 0.28, 0]], h: 1.2 };
     },
     nugget: function () {
       var S = new Soup();
       S.ball(0.24, mottle('#d9a05a', 0.1), [0, 0.34, 0], [1.2, 0.8, 1]);
       eyes(S, 0.07, 0.38, 0.2, 0.06, 0.5);
+      grin(S, 0.1, 0, 0.3, 0.22);
       return { body: S, leg: leg('#a06a3a', '#191627', 0.06, 0.14), hips: [[-0.08, 0.15, 0], [0.08, 0.15, 0]], h: 0.6 };
     },
     // ---- SWEET SUBURBS snacks (v0.99.6) ----
     chipbit: function () {
-      var S = new Soup();
-      S.cyl(0.62, 0.62, 0.18, 8, mottle('#d9a05a', 0.1), [0, 0.5, 0], [Math.PI / 2, 0, 0]);
-      for (var k = 0; k < 5; k++) S.box(0.08, 0.08, 0.04, '#4a2a1a', [(hash(k, 71) - 0.5) * 0.4, 0.36 + hash(k, 72) * 0.3, 0.1]);
-      eyes(S, 0.09, 0.56, 0.11, 0.07, 0.6);
-      return { body: S, leg: leg('#8a5a2a', '#4a2a1a', 0.07, 0.18), hips: [[-0.09, 0.2, 0], [0.09, 0.2, 0]], h: 0.85 };
+      // v0.99.51 THE GINGERBREAD MAN (Mark: "full-limbed gingerbread men
+      // with skeleton animation"): a cookie with icing cuffs and gumdrop buttons
+      var S = new Soup(), gb = mottle('#b8682a', 0.08);
+      S.cyl(0.46, 0.46, 0.15, 10, gb, [0, 1.0, 0], [Math.PI / 2, 0, 0]);               // head
+      S.box(0.46, 0.5, 0.15, gb, [0, 0.6, 0]);                                           // body
+      S.box(0.36, 0.03, 0.03, '#f7f4ef', [0, 0.38, 0.075]);                              // icing hem
+      var gd = ['#e8384a', '#5ac85a', '#f2d23a'];
+      for (var k = 0; k < 3; k++) S.box(0.07, 0.07, 0.04, gd[k], [0, 0.74 - k * 0.13, 0.08]);   // gumdrop buttons
+      eyes(S, 0.1, 1.04, 0.08, 0.09, 0.5);
+      grin(S, 0.18, 0, 0.9, 0.08);
+      return { body: S, leg: leg('#b8682a', '#f7f4ef', 0.15, 0.34), hips: [[-0.13, 0.38, 0], [0.13, 0.38, 0]],
+        arm: leg('#b8682a', '#f7f4ef', 0.13, 0.32), shoulders: [[-0.29, 0.78, 0], [0.29, 0.78, 0]], h: 1.2 };
     },
     donut: function () {
       var S = new Soup();
@@ -589,6 +640,7 @@ window.PC3 = window.PC3 || {};
       S.torus(0.72, 0.18, 10, '#ff9ecb', [0, 0.64, 0.04], [Math.PI / 2, 0, 0]);
       for (var k = 0; k < 6; k++) { var a = k / 6 * Math.PI * 2; S.box(0.08, 0.03, 0.03, ['#35d0ff', '#f2c33c', '#a8e04a'][k % 3], [Math.cos(a) * 0.27, 0.64 + Math.sin(a) * 0.27, 0.16], [0, 0, a]); }
       eyes(S, 0.1, 0.9, 0.12, 0.08, 0.5);
+      grin(S, 0.14, 0, 0.8, 0.14);
       return { body: S, leg: leg('#a06a3a', '#4a2a1a', 0.08, 0.24), hips: [[-0.12, 0.26, 0], [0.12, 0.26, 0]], h: 1.2 };
     },
     cupcake: function () {
@@ -596,21 +648,32 @@ window.PC3 = window.PC3 || {};
       S.cyl(0.62, 0.48, 0.42, 8, function (x, y, z) { return Math.floor((Math.atan2(x, z) + Math.PI) / (Math.PI / 4)) % 2 ? '#ffb3d1' : '#ff8fbf'; }, [0, 0.5, 0]);
       S.ball(0.36, mottle('#fff2f6', 0.05), [0, 0.86, 0], [1, 0.75, 1]); S.ball(0.24, '#fff2f6', [0, 1.06, 0]); S.ball(0.1, '#d93a3a', [0, 1.24, 0]);
       eyes(S, 0.1, 0.52, 0.3, 0.09, 0.5);
+      grin(S, 0.16, 0, 0.38, 0.27);
       return { body: S, leg: leg('#c06a8a', '#4a2a1a', 0.09, 0.26), hips: [[-0.13, 0.28, 0], [0.13, 0.28, 0]], h: 1.35 };
     },
     frosting: function () {
+      // v0.99.51 THE BIG GUMMY WORM (Mark: "gummy worms, one big one"): a
+      // sugar-dusted head; the striped body is a chain of segments that
+      // slithers behind it (_snackDraw, m.worm)
       var S = new Soup();
-      S.ball(0.52, mottle('#b8f0d8', 0.06), [0, 0.42, 0], [1.2, 0.65, 1.1]); S.ball(0.32, '#d8fbea', [0.05, 0.78, 0], [1, 0.8, 1]); S.ball(0.16, '#fff2f6', [0.02, 1.0, 0]);
-      for (var k = 0; k < 5; k++) S.box(0.1, 0.03, 0.03, ['#ff6fb5', '#f2c33c', '#35d0ff'][k % 3], [(hash(k, 81) - 0.5) * 0.6, 0.7 + hash(k, 82) * 0.2, 0.3]);
-      eyes(S, 0.13, 0.6, 0.5, 0.1, 0.6);
-      return { body: S, leg: leg('#8fd0b0', '#8fd0b0', 0.12, 0.1), hips: [[-0.2, 0.1, 0], [0.2, 0.1, 0]], h: 1.2 };
+      S.ball(0.36, mottle('#ff5a8a', 0.06), [0, 0.42, 0], [1, 1, 1.05]);
+      for (var k = 0; k < 7; k++) S.box(0.03, 0.03, 0.03, '#ffffff', [(hash(k, 111) - 0.5) * 0.5, 0.6 + hash(k, 112) * 0.15, (hash(k, 113) - 0.5) * 0.4]);
+      eyes(S, 0.12, 0.5, 0.33, 0.1, 0.5);
+      grin(S, 0.22, 0, 0.32, 0.33);
+      var cols = ['#ff7a4a', '#ffb43a', '#f2e06a', '#5ad07a', '#4aa8f0'], segs = [];
+      for (var c = 0; c < cols.length; c++) {
+        var G = new Soup(); G.ball(0.34, mottle(cols[c], 0.06), [0, 0, 0]);
+        G.box(0.03, 0.03, 0.03, '#ffffff', [0.12, 0.27, 0.1]); G.box(0.03, 0.03, 0.03, '#ffffff', [-0.15, 0.24, -0.08]);
+        segs.push(G);
+      }
+      return { body: S, leg: null, hips: [], worm: { segs: segs, n: 9, gap: 0.36, r: 0.34 }, h: 0.9 };
     },
     golemite: function () {
       var S = new Soup();
       S.box(0.9, 0.8, 0.6, mottle('#b0703a', 0.1), [0, 0.95, 0]); S.box(0.62, 0.5, 0.5, mottle('#b0703a', 0.1), [0, 1.6, 0]);
       for (var k = 0; k < 6; k++) S.box(0.12, 0.05, 0.04, '#fff2f6', [-0.3 + (k % 3) * 0.3, 0.8 + Math.floor(k / 3) * 0.3, 0.31]);
       eyes(S, 0.14, 1.66, 0.26, 0.11, 0.6);
-      S.box(0.28, 0.06, 0.04, '#191627', [0, 1.46, 0.26]);
+      grin(S, 0.28, 0, 1.46, 0.26);
       return { body: S, leg: leg('#8a5a2a', '#4a2a1a', 0.2, 0.5), hips: [[-0.22, 0.52, 0], [0.22, 0.52, 0]],
         arm: leg('#a0683a', '#8a5a2a', 0.18, 0.6), shoulders: [[-0.58, 1.3, 0], [0.58, 1.3, 0]], h: 2.0 };
     },
@@ -632,21 +695,11 @@ window.PC3 = window.PC3 || {};
       S.cyl(0.4, 0.46, 0.8, 8, mottle('#ff9ecb', 0.06), [0, 0.7, 0]); S.cyl(0.42, 0.42, 0.16, 8, '#cfd4e8', [0, 1.18, 0]);
       for (var k = 0; k < 5; k++) S.ball(0.03, '#191627', [(k - 2) * 0.06, 1.27, 0]);
       eyes(S, 0.1, 0.82, 0.22, 0.09, 0.55);
+      grin(S, 0.16, 0, 0.62, 0.23);
       return { body: S, leg: leg('#c06a8a', '#191627', 0.09, 0.26), hips: [[-0.11, 0.28, 0], [0.11, 0.28, 0]], h: 1.4 };
     },
-    jelly: function () {                       // SPLITTER (suburbs): a wobbly jelly cube
-      var S = new Soup();
-      S.box(0.9, 0.8, 0.9, mottle('#5fd8a0', 0.08), [0, 0.7, 0]); S.box(0.5, 0.08, 0.5, '#9ff0c8', [0, 1.12, 0]);
-      eyes(S, 0.16, 0.82, 0.46, 0.11, 0.5);
-      S.box(0.24, 0.05, 0.04, '#191627', [0, 0.58, 0.46]);
-      return { body: S, leg: leg('#3fa878', '#2f7a58', 0.1, 0.26), hips: [[-0.18, 0.28, 0], [0.18, 0.28, 0]], h: 1.3 };
-    },
-    jellylet: function () {
-      var S = new Soup();
-      S.box(0.44, 0.4, 0.44, mottle('#5fd8a0', 0.08), [0, 0.38, 0]);
-      eyes(S, 0.08, 0.44, 0.23, 0.06, 0.5);
-      return { body: S, leg: leg('#3fa878', '#2f7a58', 0.06, 0.16), hips: [[-0.08, 0.17, 0], [0.08, 0.17, 0]], h: 0.65 };
-    },
+    jelly: function () { return BEAN(0, true); },      // SPLITTER (suburbs): v0.99.51 a JELLY BEAN
+    jellylet: function () { return BEAN(0, false); },
     // ---- ADVENTURE PARK snacks (v0.99.3) ----
     apple: function () {
       var S = new Soup();
@@ -654,17 +707,21 @@ window.PC3 = window.PC3 || {};
       S.ball(0.14, '#e85a4a', [-0.16, 0.86, 0.22]);
       S.box(0.05, 0.18, 0.05, '#6e4a2e', [0, 1.1, 0]); S.box(0.2, 0.04, 0.1, '#57a04f', [0.1, 1.12, 0], [0, 0, 0.4]);
       eyes(S, 0.13, 0.7, 0.38, 0.11, 0.4);
-      S.box(0.18, 0.04, 0.04, '#191627', [0, 0.52, 0.4]);
+      grin(S, 0.18, 0, 0.52, 0.4);
       return { body: S, leg: leg('#7a1d1d', '#f2e6d8', 0.1, 0.24), hips: [[-0.14, 0.26, 0], [0.14, 0.26, 0]], h: 1.2 };
     },
     peeler: function () {
-      var S = new Soup();
-      S.box(0.3, 0.62, 0.2, mottle('#8b879f', 0.08), [0, 0.56, 0]);
-      S.box(0.22, 0.5, 0.06, '#e8eef8', [0, 1.1, 0]); S.box(0.06, 0.42, 0.07, '#9fa8b8', [0, 1.1, 0.01]);
-      S.box(0.32, 0.06, 0.22, '#5a5678', [0, 0.86, 0]);
-      eyes(S, 0.07, 0.66, 0.11, 0.08, 0.6);
-      S.box(0.14, 0.03, 0.03, '#191627', [0, 0.47, 0.11]);
-      return { body: S, leg: leg('#3a3550', '#191627', 0.08, 0.26), hips: [[-0.08, 0.27, 0], [0.08, 0.27, 0]], h: 1.3 };
+      // v0.99.51 THE SPUD BUDDY (Mark: "potato men"): a lumpy potato with a sprout
+      var S = new Soup(), sp = mottle('#c08a4e', 0.12);
+      S.ball(0.42, sp, [0, 0.72, 0], [0.95, 1.25, 0.85]);
+      S.ball(0.18, sp, [0.26, 0.94, -0.06]); S.ball(0.16, sp, [-0.27, 0.56, -0.04]);       // lumps
+      for (var k = 0; k < 5; k++) S.box(0.05, 0.04, 0.03, '#7a5228', [(hash(k, 101) - 0.5) * 0.44, 0.48 + hash(k, 102) * 0.1 + (k & 1) * 0.45, 0.31]);
+      S.box(0.04, 0.14, 0.04, '#5aa04f', [0, 1.28, 0]);                                  // sprout
+      S.box(0.16, 0.04, 0.08, '#6fc05a', [0.07, 1.34, 0], [0, 0, 0.45]); S.box(0.14, 0.04, 0.08, '#6fc05a', [-0.07, 1.32, 0], [0, 0, -0.45]);
+      eyes(S, 0.12, 0.88, 0.33, 0.1, 0.5);
+      grin(S, 0.2, 0, 0.66, 0.34);
+      return { body: S, leg: leg('#8a5a2e', '#3a2a1a', 0.1, 0.3), hips: [[-0.15, 0.32, 0], [0.15, 0.32, 0]],
+        arm: leg('#a87440', '#f7f4ef', 0.08, 0.3), shoulders: [[-0.38, 0.8, 0], [0.38, 0.8, 0]], h: 1.4 };
     },
     banana: function () {
       var S = new Soup(), col = mottle('#f2e06a', 0.08);
@@ -674,7 +731,7 @@ window.PC3 = window.PC3 || {};
       }
       S.box(0.12, 0.14, 0.12, '#6e4a2e', [0.2, 1.5, 0]); S.box(0.1, 0.1, 0.1, '#3a2a1a', [-0.25, 0.32, 0]);
       eyes(S, 0.08, 0.98, 0.16, 0.09, 0.4);
-      S.box(0.14, 0.04, 0.03, '#191627', [-0.02, 0.8, 0.16]);
+      grin(S, 0.14, -0.02, 0.8, 0.16);
       return { body: S, leg: leg('#a08a3a', '#191627', 0.09, 0.26), hips: [[-0.1, 0.28, 0], [0.1, 0.28, 0]], h: 1.6 };
     },
     tomato: function () {
@@ -683,7 +740,7 @@ window.PC3 = window.PC3 || {};
       for (var k = 0; k < 5; k++) { var a = k / 5 * Math.PI * 2; S.box(0.06, 0.04, 0.26, '#4b9446', [Math.cos(a) * 0.12, 1.1, Math.sin(a) * 0.12], [0, -a, 0]); }
       S.box(0.05, 0.12, 0.05, '#3f7a35', [0, 1.18, 0]);
       eyes(S, 0.15, 0.78, 0.45, 0.12, 0.5);
-      S.box(0.26, 0.05, 0.04, '#191627', [0, 0.58, 0.47]);
+      grin(S, 0.26, 0, 0.58, 0.47);
       return { body: S, leg: leg('#8f2626', '#191627', 0.11, 0.24), hips: [[-0.17, 0.26, 0], [0.17, 0.26, 0]], h: 1.4 };
     },
     melon: function () {
@@ -720,6 +777,36 @@ window.PC3 = window.PC3 || {};
         arm: leg('#c4452f', '#c4452f', 0.1, 0.36), shoulders: [[-0.42, 0.95, 0.02], [0.42, 0.95, 0.02]], h: 1.33 };
     },
   };
+
+  // v0.99.51 JELLY BEANS (Mark: "jelly beans in colours with faces and a J"):
+  // five colours; a big bean (jelly, jelly1..4) bursts into little ones of
+  // its colour (jellylet, jellylet1..4). run3d picks one per bean (e.mk)
+  var BEANS = [['#e8384a', '#9a1f2c'], ['#ff8a2a', '#b0561a'], ['#f2d23a', '#a8901a'], ['#5ac85a', '#2f7a33'], ['#9a5ad8', '#5a2a8a']];
+  PC3.BEAN_N = BEANS.length;
+  function BEAN(i, big) {
+    var col = BEANS[i][0], dark = BEANS[i][1], S = new Soup();
+    if (big) {
+      S.ball(0.42, mottle(col, 0.06), [0, 0.72, 0], [0.85, 1.3, 0.75]);
+      S.ball(0.08, '#ffffff', [-0.17, 1.0, 0.22], [0.7, 1.4, 0.5]);                    // shine
+      S.box(0.14, 0.045, 0.03, '#ffffff', [-0.03, 0.69, 0.3]);                            // the J
+      S.box(0.05, 0.2, 0.03, '#ffffff', [-0.06, 0.6, 0.3]);
+      S.box(0.12, 0.05, 0.03, '#ffffff', [0.0, 0.5, 0.29]);
+      S.box(0.045, 0.08, 0.03, '#ffffff', [0.05, 0.54, 0.29]);
+      eyes(S, 0.11, 0.98, 0.26, 0.09, 0.5);
+      grin(S, 0.16, 0, 0.84, 0.29);
+      return { body: S, leg: leg(dark, '#191627', 0.09, 0.26), hips: [[-0.15, 0.28, 0], [0.15, 0.28, 0]], h: 1.3 };
+    }
+    S.ball(0.22, mottle(col, 0.06), [0, 0.38, 0], [0.85, 1.3, 0.75]);
+    S.ball(0.05, '#ffffff', [-0.09, 0.52, 0.11], [0.7, 1.4, 0.5]);
+    S.box(0.06, 0.1, 0.03, '#ffffff', [-0.02, 0.28, 0.16]);
+    eyes(S, 0.06, 0.46, 0.14, 0.055, 0.5);
+    grin(S, 0.09, 0, 0.37, 0.155);
+    return { body: S, leg: leg(dark, '#191627', 0.06, 0.16), hips: [[-0.08, 0.17, 0], [0.08, 0.17, 0]], h: 0.65 };
+  }
+  for (var bi = 1; bi < BEANS.length; bi++) (function (i) {
+    BUILD['jelly' + i] = function () { return BEAN(i, true); };
+    BUILD['jellylet' + i] = function () { return BEAN(i, false); };
+  })(bi);
 
   // ---- pickups, shots, props ------------------------------------------------
   var SIMPLE = {
@@ -1118,10 +1205,17 @@ window.PC3 = window.PC3 || {};
       DEN = TEX.den * (BOSS_SC[k] || 1);     // bosses are drawn ~3x: finer grain so their pixels match the crowd's
       var d = BUILD[k]();
       DEN = TEX.den;
+      var boss = k === 'frank' || k === 'broc' || k === 'cake' || k === 'vending' || k === 'gloop';
       var m = { h: d.h, hips: d.hips, shoulders: d.shoulders || null,
-        body: new PC3.Inst(d.body.mesh('m_' + k, M.lit), k === 'frank' || k === 'broc' || k === 'cake' || k === 'vending' || k === 'gloop' ? 4 : 128),
-        leg: new PC3.Inst(d.leg.mesh('m_' + k + '_leg', M.lit), k === 'frank' || k === 'broc' || k === 'cake' || k === 'vending' || k === 'gloop' ? 8 : 256),
+        body: new PC3.Inst(d.body.mesh('m_' + k, M.lit), boss ? 4 : 128),
+        leg: d.leg ? new PC3.Inst(d.leg.mesh('m_' + k + '_leg', M.lit), boss ? 8 : 256) : null,
         arm: d.arm ? new PC3.Inst(d.arm.mesh('m_' + k + '_arm', M.lit), 8) : null };
+      // v0.99.51 REAL LIMBS: a limb cut at the knee / elbow gets its lower half
+      if (d.leg && d.leg.knee) { m.shin = new PC3.Inst(d.leg.knee.shin.mesh('m_' + k + '_shin', M.lit), boss ? 8 : 256); m.kneeL = d.leg.knee.L; }
+      if (d.arm && d.arm.knee) { m.fore = new PC3.Inst(d.arm.knee.shin.mesh('m_' + k + '_fore', M.lit), 8); m.elbowL = d.arm.knee.L; }
+      if (d.worm) {                              // the gummy worm's trailing segments
+        m.worm = { n: d.worm.n, gap: d.worm.gap, r: d.worm.r, segs: d.worm.segs.map(function (G, si) { return new PC3.Inst(G.mesh('m_' + k + '_seg' + si, M.lit), 64); }) };
+      }
       this.snack[k] = m;
     }
     // PIXEL-SKINNED bodies (v0.84.3 test, Mark: "they created the polygonal
@@ -1253,19 +1347,46 @@ window.PC3 = window.PC3 || {};
     var X = x / U, Z = -y / U, sw = Math.sin(ph) * 0.65 * moving, bob = Math.abs(Math.sin(ph)) * 0.05 * m.h * moving;
     var roll = Math.sin(ph) * 0.1 * moving, sq = squash || 0;
     var sy = sc * (1 - sq * 0.75), sxz = sc * (1 + sq * 0.5);
-    m.body.add(X, alt + bob * sc, Z, yaw, 0, roll, [sxz, sy, sxz], col);
+    var lean = 0.09 * moving, cph = Math.cos(ph);              // v0.99.51 the body leans into the walk
+    m.body.add(X, alt + bob * sc, Z, yaw, m.worm ? 0 : lean, roll, [sxz, sy, sxz], col);
     if (sq > 0.3) return;
     var c = Math.cos(yaw), s = Math.sin(yaw);
+    if (m.worm) {
+      // THE GUMMY WORM: its segments trail behind the head, a travelling
+      // wave sways them side to side and humps them up as it slithers
+      var W = m.worm, nS = W.segs.length, wp = ph * 0.6;
+      for (var g = 1; g <= W.n; g++) {
+        var gs = sc * (1 - g * 0.055), wave = wp - g * 0.85;
+        var lat = Math.sin(wave) * 0.2 * sc * Math.min(1, g / 3) * (0.35 + 0.65 * moving);
+        var back = -(0.12 + g * W.gap) * sc, up = W.r * gs + Math.max(0, Math.sin(wave + 1.6)) * 0.14 * sc * moving;
+        W.segs[Math.min(nS - 1, Math.floor((g - 1) * nS / W.n))].add(X + lat * c + back * s, alt + up, Z - lat * s + back * c, yaw + Math.cos(wave) * 0.3, 0, 0, gs, col);
+      }
+      return;
+    }
     for (var i = 0; i < m.hips.length; i++) {
-      var hp = m.hips[i], hx = hp[0] * sc, hz = hp[2] * sc;
-      m.leg.add(X + hx * c + hz * s, alt + hp[1] * sc + bob * sc * 0.4, Z - hx * s + hz * c, yaw, i ? sw : -sw, 0, sc, col);
+      var hp = m.hips[i], hx = hp[0] * sc, hz = hp[2] * sc, hy = alt + hp[1] * sc + bob * sc * 0.4, hpitch = i ? sw : -sw;
+      var lx = X + hx * c + hz * s, lz = Z - hx * s + hz * c;
+      m.leg.add(lx, hy, lz, yaw, hpitch, 0, sc, col);
+      // REAL LIMBS (v0.99.51): the knee bends while that foot swings forward
+      if (m.shin) this._lower(m.shin, m.kneeL, lx, hy, lz, yaw, c, s, hpitch, 0, 0.12 + Math.max(0, i ? -cph : cph) * 0.95 * moving, sc, col);
     }
     if (m.arm) {
       for (var j = 0; j < m.shoulders.length; j++) {
-        var sp = m.shoulders[j], ax = sp[0] * sc, az = sp[2] * sc;
-        m.arm.add(X + ax * c + az * s, alt + sp[1] * sc + bob * sc, Z - ax * s + az * c, yaw, j ? -sw * 0.8 : sw * 0.8, (j ? -1 : 1) * 0.35, sc, col);
+        var sp = m.shoulders[j], ax = sp[0] * sc, az = sp[2] * sc, apitch = j ? -sw * 0.8 : sw * 0.8, aroll = (j ? -1 : 1) * 0.35;
+        var arx = X + ax * c + az * s, ary = alt + sp[1] * sc + bob * sc, arz = Z - ax * s + az * c;
+        if (!m.fore && m.shoulders.length === 1) { apitch = -2.1 + Math.sin(ph * 0.5) * 0.25; aroll = 0.2; }   // the mage holds his wand up
+        m.arm.add(arx, ary, arz, yaw, apitch, aroll, sc, col);
+        // elbows bend forward, most on the back swing
+        if (m.fore) this._lower(m.fore, m.elbowL, arx, ary, arz, yaw, c, s, apitch, aroll, -(0.35 + Math.max(0, j ? cph : -cph) * 0.5 * moving), sc, col);
       }
     }
+  };
+  // the lower half of a limb (shin / forearm), hung from the end of the upper
+  // half: rotate (0, -L, 0) by the upper half's roll, pitch, then yaw
+  PC3.Models.prototype._lower = function (I, L, x, y, z, yaw, c, s, pitch, roll, bend, sc, col) {
+    var x1 = L * Math.sin(roll), y1 = -L * Math.cos(roll);
+    var y2 = y1 * Math.cos(pitch), z2 = y1 * Math.sin(pitch);
+    I.add(x + (x1 * c + z2 * s) * sc, y + y2 * sc, z + (-x1 * s + z2 * c) * sc, yaw, pitch + bend, roll, sc, col);
   };
   PC3.Models.prototype.draw = function (key, X, Y, Z, yaw, pitch, roll, s, col) {
     this.set[key].add(X, Y, Z, yaw, pitch, roll, s, col);

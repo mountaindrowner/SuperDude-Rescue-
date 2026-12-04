@@ -754,6 +754,51 @@ async function startRun(p, hero, stage, mortal) {
       return kind === 'target' || kind;
     });
   });
+  await test('snacks', 'Phase 2 snacks: knees + elbows, the gummy worm slithers in segments, the pizza mage floats with a wand', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, M = PC3.gfx.models.snack; R.state = 'play'; R.enemies.length = 0;
+      const gb = M.chipbit, worm = M.frosting, mage = M.slinger, out = {};
+      out.rig = !!(gb.shin && gb.fore && gb.kneeL > 0 && M.peeler.shin && M.fry.shin && M.golemite.fore);
+      out.worm = !!(worm.worm && worm.worm.segs.length === 5 && !worm.leg);
+      out.mage = !!(mage.arm && !mage.leg && !mage.shin);
+      // draw a gingerbread man, a worm and a mage for one frame
+      ['chipbit', 'frosting', 'slinger'].forEach((k, i) => { const d = R.makeDef(0, false); d.hp = 1e9; d.spd = 0; const e = R.addEnemy(d, R.px - 60 + i * 60, R.py - 120); e.key = k; e.spawnT = 0; e.spd = 0; });
+      R.update(0.02);
+      const segs = worm.worm.segs.reduce((a, I) => a + I.n, 0);
+      out.drawn = gb.shin.n >= 2 && gb.fore.n >= 2 && segs === worm.worm.n && mage.arm.n >= 1;
+      // a shin hangs from its knee: lower than the hip it swings from
+      const yHip = gb.leg.M[13], yShin = gb.shin.M[13];
+      out.knee = yShin < yHip - 0.05;
+      R.enemies.length = 0;
+      return (out.rig && out.worm && out.mage && out.drawn && out.knee) || Object.assign(out, { segs, yHip, yShin });
+    });
+  });
+  await test('snacks', 'jelly beans come in colours with a J, and the little beans they burst into keep their colour', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game; R.state = 'play'; R.enemies.length = 0;
+      const seen = {};
+      for (let i = 0; i < 40; i++) { const e = R.addEnemy(R.makeExtra('jelly'), R.px + 300, R.py); seen[e.mk || e.key] = 1; }
+      R.enemies.length = 0;
+      const models = [1, 2, 3, 4].every(i => PC3.gfx.models.snack['jelly' + i] && PC3.gfx.models.snack['jellylet' + i]);
+      const d = R.makeExtra('jelly'); d.vr = 3; const big = R.addEnemy(d, R.px + 300, R.py); big.spawnT = 0;
+      R.kill(big);
+      const kids = R.enemies.filter(e => !e.dead && e.key === 'jellylet');
+      const keep = kids.length === 3 && kids.every(k => k.vr === 3 && k.mk === 'jellylet3');
+      R.enemies.length = 0; (R.gems || []).length = 0; R.pending = 0;
+      return (Object.keys(seen).length >= 3 && models && keep) || { seen, models, kids: kids.map(k => k.mk) };
+    });
+  });
+  await test('ui', 'every snack wears a grin (no flat-line mouths left in the snack models)', async () => {
+    const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src3d', 'models3d.js'), 'utf8');
+    const a = src.indexOf('  var BUILD = {'), b = src.indexOf('  // ---- pickups, shots, props');
+    const body = src.slice(a, b), keys = body.match(/\n    [a-z]+: function \(\) \{/g).map(s => s.trim().split(':')[0]);
+    const BOSS = { frank: 1, broc: 1, cake: 1, vending: 1, gloop: 1, melon: 1 }, noGrin = [];
+    keys.forEach(k => {
+      const i = body.indexOf('\n    ' + k + ': function () {'), j = body.indexOf('\n    },', i), blk = body.slice(i, j);
+      if (!BOSS[k] && blk.indexOf('grin(') < 0 && blk.indexOf('BEAN(') < 0) noGrin.push(k);
+    });
+    return noGrin.length === 0 || noGrin;
+  });
   await test('feel', 'the comet beam keeps aiming at its target while it charges', async () => {
     return await page.evaluate(() => {
       const R = PC3.game; R.state = 'play'; R.enemies.length = 0;

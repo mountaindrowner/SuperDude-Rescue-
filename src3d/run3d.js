@@ -15,13 +15,13 @@ window.PC3 = window.PC3 || {};
   var LOOK = { fry: { h: 1.3, r: 13 }, popcorn: { h: 1.25, r: 13 }, hotdog: { h: 1.3, r: 16 },
                toast: { h: 1.45, r: 16 }, pretzel: { h: 2.0, r: 24 },
                // ADVENTURE PARK (v0.99.3)
-               apple: { h: 1.2, r: 13 }, peeler: { h: 1.3, r: 12 }, banana: { h: 1.6, r: 16 }, tomato: { h: 1.4, r: 17 }, melon: { h: 1.9, r: 24 },
+               apple: { h: 1.2, r: 13 }, peeler: { h: 1.4, r: 13 }, banana: { h: 1.6, r: 16 }, tomato: { h: 1.4, r: 17 }, melon: { h: 1.9, r: 24 },
                // THE UNDERGROUND (v0.99.8)
                blob: { h: 1.0, r: 12 }, drip: { h: 0.85, r: 9 }, eggy: { h: 1.35, r: 15 }, moldy: { h: 1.4, r: 16 }, heap: { h: 1.9, r: 24 },
                // SUPER DUDE LABS (v0.99.7)
                zipper: { h: 1.0, r: 11 }, sodacan: { h: 1.35, r: 14 }, chipbag: { h: 1.4, r: 16 }, menace: { h: 1.4, r: 20 }, burger: { h: 1.75, r: 24 },
                // SWEET SUBURBS (v0.99.6)
-               chipbit: { h: 0.85, r: 10 }, donut: { h: 1.2, r: 13 }, cupcake: { h: 1.35, r: 16 }, frosting: { h: 1.2, r: 20 }, golemite: { h: 2.0, r: 24 } };
+               chipbit: { h: 1.2, r: 11 }, donut: { h: 1.2, r: 13 }, cupcake: { h: 1.35, r: 16 }, frosting: { h: 0.9, r: 20 }, golemite: { h: 2.0, r: 24 } };
   // v0.82.2 (Mark: "a little bit smaller... size appropriate for a door"):
   // 1.9 -> 1.45 units; the painted doors are ~1.5 (city3d.js wall atlas)
   var HERO_H = 1.45, HERO_R = 13;
@@ -528,6 +528,8 @@ window.PC3 = window.PC3 || {};
     }
     if (def.beh) { e.beh = def.beh; e.bt = Math.random(); }
     if (def.split) e.split = def.split;
+    // v0.99.51 JELLY BEANS come in colours (a model per colour); the little ones keep their bean's
+    if (def.key === 'jelly' || def.key === 'jellylet') { e.vr = def.vr !== undefined ? def.vr : Math.floor(Math.random() * (PC3.BEAN_N || 1)); if (e.vr) e.mk = def.key + e.vr; }
     if (def.armor) e.armor = true;
     if (def.beh === 'fly') { e.flyH = 1.3 + Math.random() * 0.4; e.wob = Math.random() * 6; }
     this.enemies.push(e);
@@ -567,6 +569,7 @@ window.PC3 = window.PC3 || {};
     // v0.99.5 SPLITTERS burst into three fast little ones
     if (e.split && !e.mini) {
       var sd2 = this.makeExtra(e.split);
+      sd2.vr = e.vr;
       for (var sp3 = 0; sp3 < 3; sp3++) { var sa3 = sp3 / 3 * Math.PI * 2 + Math.random(); var ne = this.addEnemy(sd2, e.x + Math.cos(sa3) * 24, e.y + Math.sin(sa3) * 24); ne.spawnT = 0; }
       this.gfx.glow.burst(e.x / U, e.hU * 0.5, -e.y / U, 0.4, 2.4, 0.25, PC3.GLOW.ring, PC3.COL.gold);
     }
@@ -597,7 +600,7 @@ window.PC3 = window.PC3 || {};
       if (Math.random() < (L3.KILL_COIN_ODDS || S.COIN_ODDS)) this.dropCoin(e.x + 8, e.y + 6, 1);
     }
     // a squashy POP: the model flattens out over a blink
-    this.corpses.push({ key: e.key, x: e.x, y: e.y, yaw: PC3.yawOf(e.ang), sc: e.sc, t: 0, elite: e.elite });
+    this.corpses.push({ key: e.mk || e.key, x: e.x, y: e.y, yaw: PC3.yawOf(e.ang), sc: e.sc, t: 0, elite: e.elite });
     this.spark(e.x, e.y, 0.6 * e.sc, 4);
     this.crumbs(e.x, e.y, e.hU, e.key, e.elite ? 14 : 6);
     this.gfx.glow.burst(e.x / U, e.hU * 0.5, -e.y / U, 0.4, e.hU * 1.4, 0.22, PC3.GLOW.dot, e.elite ? PC3.COL.gold : PC3.COL.cream);
@@ -2983,7 +2986,11 @@ window.PC3 = window.PC3 || {};
         continue;
       }
       var fly = e.beh === 'fly' ? e.flyH + Math.sin(t * 4 + e.id) * 0.15 : 0;
-      M.snackDraw(e.key, e.x, e.y, rise + fly, PC3.yawOf(e.ang), e.sc, e.beh === 'fly' ? t * 30 + e.id : e.ph, frozen || e.spawnT > 0 ? 0 : 1, e.armor && col === WHITE ? [0.85, 0.85, 0.9] : col, e.shrinkT > 0 ? e.shrinkT * 1.1 : 0);
+      if (e.key === 'slinger') {                              // v0.99.51 the PIZZA MAGE floats on a sparkle
+        fly = 0.4 + Math.sin(t * 3 + e.id) * 0.12;
+        if (e.spawnT <= 0) G.glow.add(e.x / U, rise + fly - 0.15, -e.y / U, 0.55 + Math.sin(t * 9 + e.id) * 0.15, PC3.GLOW.dot, PC3.COL.purple, 0.55);
+      }
+      M.snackDraw(e.mk || e.key, e.x, e.y, rise + fly, PC3.yawOf(e.ang), e.sc, e.beh === 'fly' ? t * 30 + e.id : e.ph, frozen || e.spawnT > 0 ? 0 : 1, e.armor && col === WHITE ? [0.85, 0.85, 0.9] : col, e.shrinkT > 0 ? e.shrinkT * 1.1 : 0);
       if (e.armor) M.draw('helmet', e.x / U, rise + e.hU * 0.92, -e.y / U, PC3.yawOf(e.ang), 0, 0, e.sc * 0.8, null);
       if (e.aim) G.glow.add(e.x / U, e.hU * 0.8, -e.y / U, 1.2 + Math.sin(t * 25) * 0.3, PC3.GLOW.dot, PC3.COL.gold, 0.7);
       if (e.elite || e.mini) M.draw('crown', e.x / U, rise + e.hU + 0.3 + Math.sin(t * 3 + e.id) * 0.05, -e.y / U, t * 1.2, 0, 0, 0.9, null);

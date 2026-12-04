@@ -556,11 +556,20 @@ design pass in Phase 2).
 - NEW **The enemy design-language pass.** "All the enemies are sentient
   shapes with legs that waddle." Keep what works (the gummy bears) and
   revisit each snack's niche:
-  - creatures that really walk and carry weapons;
-  - full-limbed gingerbread men with skeleton animation;
-  - Mr. Potato-style potato men; gummy worms (one big one);
-  - jelly beans in different colours with faces and a "J" on them;
-  - the pizza slices that throw pepperoni float, like little mages.
+  - creatures that really walk and carry weapons (walk: v0.99.51, every
+    snack's legs bend at the knee, arms at the elbow, the body leans in;
+    weapons in hand: still to do);
+  - DONE v0.99.51 full-limbed gingerbread men (SWEET SUBURBS, replaces the
+    chip cookie);
+  - DONE v0.99.51 potato men (the SPUD BUDDY, ADVENTURE PARK, replaces the
+    peeler); a big GUMMY WORM that slithers in striped segments (SWEET
+    SUBURBS, replaces the frosting blob);
+  - DONE v0.99.51 jelly beans in five colours with faces and a "J" (SWEET
+    SUBURBS' splitter; the little beans keep their colour);
+  - DONE v0.99.51 the pizza slices float like little mages (wizard hat,
+    cheese beard, a wand held up, a purple sparkle under them);
+  - DONE v0.99.51 every snack got a face with personality: brows in a V and
+    a grin with one fang (was worried brows and a flat line).
 - NEW **Enemy tiers over time**, the way Vampire Survivors and Megabonk do
   it: later minutes bring bigger, stronger kinds, not only the same small
   ones made tougher.

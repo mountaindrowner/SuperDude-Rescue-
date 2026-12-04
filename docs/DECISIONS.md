@@ -250,6 +250,11 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   concept.
 - **F12. A jungle island map is wanted** (same playtest): base camp, temple
   ruins, jungle, a volcano, verticality, the sea as the edge. Not built yet.
+- **F13. Snacks are characters, not shapes on legs** (playtest, built
+  v0.99.51): faces with personality (V brows, a grin), real knees and elbows,
+  and the new kinds Mark named: gingerbread men, potato men, a big gummy
+  worm, jelly beans in colours with a J, pizza slices that float like mages.
+  The gummy bears stay as they are.
 
 ## 11. Performance
 
