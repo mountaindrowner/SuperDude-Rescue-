@@ -87,7 +87,7 @@
   park), Main Street as a planted avenue ending on the town fountain, heights
   only from things (hill, skate bowl / funbox / spine, slabs), props placed by
   host rules, loot from checked spots, and a HOLOGRAPHIC QUARANTINE FIELD at
-  the edge with the city continuing behind it. Ramps only carry you from their
+  the edge with only fog beyond it (v0.99.38: nothing built out there). Ramps only carry you from their
   foot (run3d floorAt / resolveAt). The old one-tile street (world.js
   paintChunkD1) is now only the 2D game's.
 - BOSS MOVE SETS (v0.99.36): `PC3.BOSS_MOVES` in run3d.js, four telegraphed

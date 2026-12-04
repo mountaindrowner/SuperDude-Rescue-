@@ -149,8 +149,9 @@ Every prop has a HOST: a reason to be exactly there.
 
 - **X1. The edge is a HOLOGRAPHIC QUARANTINE BARRIER**: a glowing see-through
   wall with a kid-friendly message scrolling along it (QUARANTINE ZONE: PLEASE
-  STAY INSIDE). Behind it the city carries on, so the world feels bigger than
-  the play space. No skyscraper walls.
+  STAY INSIDE). Behind it there is nothing: the ground fades into the fog
+  (v0.99.38, Mark: "just nothing, like faded, fogged"), which costs nothing to
+  draw. No skyscraper walls.
 
 ---
 

@@ -12,6 +12,14 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-04 - v0.99.38: only fog beyond the quarantine field.** Mark: "The
+  space beyond the snack containment field could also be just nothing, like
+  faded, fogged, so we don't have to waste resources." Border chunks on Main
+  Street now hold no buildings (no walls, roofs or roof grading): just the
+  invisible `barrier` stop, painted the fog colour with a soft fade out from
+  the field's edge. The suite's field test now also checks nothing is built
+  there (88/88).
+
 - **2026-12-04 - v0.99.37: MAIN STREET REBUILT by a map design language.**
   Mark reviewed my audit of the old map ("constant reuse of the same
   structure ... water fountains everywhere ... no reason why it's raised ...

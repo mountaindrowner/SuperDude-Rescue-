@@ -505,9 +505,8 @@ window.PC3 = window.PC3 || {};
   MS.solids = function (cx, cy) {
     var out = [], x0 = cx * C, y0 = cy * C;
     if (MS.section(cx, cy) === 'border') {
-      // THE OUTER CITY behind the quarantine field: the old grid, seen but never reached
-      var base = PC.defaultChunkSolids(cx, cy);
-      for (var i = 0; i < base.length; i++) { var b = base[i]; out.push({ x: b.x, y: b.y, w: b.w, h: b.h, v: b.v, q: b.q, outer: true }); }
+      // beyond the quarantine field: NOTHING (Mark: "just nothing, like faded,
+      // fogged, so we don't have to waste resources") - only the invisible stop
       out.push({ x: x0, y: y0, w: C, h: C, _fl: 12, kind: 'barrier', border: true });
       return out;
     }
@@ -560,11 +559,25 @@ window.PC3 = window.PC3 || {};
   // two bake steps (one per frame): the ground, then the rooftops (part 'roofs')
   MS.paint = function (g, cx, cy, part) {
     var wx = cx * C, wy = cy * C, sec = MS.section(cx, cy), i, k, x, y;
-    if (part === 'roofs') return paintRoofs(g, cx, cy, sec);
+    if (part === 'roofs') return sec === 'border' ? [] : paintRoofs(g, cx, cy, sec);
     g.save(); g.translate(-wx, -wy);
     g.imageSmoothingEnabled = false;
     // ---- 1. the ground of each district under this chunk ----
-    if (sec === 'border' || CITY[sec]) {
+    if (sec === 'border') {
+      // beyond the field: the ground fades into the fog colour within a few units
+      var sky = PC3.scene ? PC3.scene.clearColor : { r: 0.6, g: 0.8, b: 0.95 }, fog = 'rgb(' + ((sky.r * 255) | 0) + ',' + ((sky.g * 255) | 0) + ',' + ((sky.b * 255) | 0) + ')';
+      g.fillStyle = fog; g.fillRect(wx, wy, C, C);
+      [[X0, 'x', -1], [X1, 'x', 1], [X0, 'y', -1], [X1, 'y', 1]].forEach(function (e) {
+        var edge = e[0], ax = e[1], dir = e[2], lo = ax === 'x' ? wx : wy, hi = lo + C;
+        if (dir < 0 ? !(edge > lo - 260 && edge <= hi + 1) : !(edge >= lo - 1 && edge < hi + 260)) return;
+        var gr = ax === 'x' ? g.createLinearGradient(edge, 0, edge + dir * 260, 0) : g.createLinearGradient(0, edge, 0, edge + dir * 260);
+        gr.addColorStop(0, 'rgba(176,182,196,0.85)'); gr.addColorStop(1, fog);
+        g.fillStyle = gr;
+        if (ax === 'x') g.fillRect(dir < 0 ? edge - 260 : edge, wy, 260, C); else g.fillRect(wx, dir < 0 ? edge - 260 : edge, C, 260);
+      });
+      g.restore();
+      return [];
+    } else if (CITY[sec]) {
       slabs(g, wx, wy, C, C, 64, [PAL.block, '#bbb7af', '#b2aea6'], PAL.blockSeam, 11);
     } else if (sec === 'square') {
       slabs(g, wx, wy, C, C, 32, PAL.pave, PAL.grout, 12);
@@ -585,12 +598,6 @@ window.PC3 = window.PC3 || {};
       g.fillStyle = PAL.bay;
       for (var bx = P.r.x + 14; bx < P.r.x + P.r.w - 20; bx += 34) { g.fillRect(bx, P.r.y + 10, 2, 46); g.fillRect(bx, P.r.y + P.r.h - 56, 2, 46); }
     });
-    // ---- 3. the outer city's streets (behind the field): the old grid ----
-    if (inBorder) {
-      g.fillStyle = PAL.walk; g.fillRect(wx + 192, wy, 128, C); g.fillRect(wx, wy + 192, C, 128);
-      g.fillStyle = PAL.asphalt; g.fillRect(wx + 216, wy, 80, C); g.fillRect(wx, wy + 216, C, 80);
-      g.fillStyle = PAL.dash; for (k = 0; k < C; k += 40) { if (k > 170 && k < 330) continue; g.fillRect(wx + 254, wy + k, 4, 18); g.fillRect(wx + k, wy + 254, 18, 4); }
-    }
     // ---- 4. the SQUARE's design: the fountain court, the ring, the two promenades ----
     if (sec === 'square' || nearDist(wx, wy, 'square')) {
       g.save(); g.beginPath(); g.rect(Math.max(wx, -512), Math.max(wy, -512), Math.min(wx + C, 1024) - Math.max(wx, -512), Math.min(wy + C, 1024) - Math.max(wy, -512)); g.clip();

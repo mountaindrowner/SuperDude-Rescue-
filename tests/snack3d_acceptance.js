@@ -387,7 +387,7 @@ async function startRun(p, hero, stage, mortal) {
       return !bad.length || bad.slice(0, 8);
     });
   });
-  await test('map', 'the edge is a holographic quarantine field (not a wall of skyscrapers); touching it says so', async () => {
+  await test('map', 'the edge is a holographic quarantine field with only fog beyond (nothing built there); touching it says so', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, sc = PC3.scene, holo = sc.meshes.filter(m => /^holo\d$/.test(m.name));
       const on = holo.length === 4 && holo.every(m => m.isEnabled());
@@ -401,7 +401,7 @@ async function startRun(p, hero, stage, mortal) {
       R.setStage('park');
       const off = holo.every(m => !m.isEnabled());
       R.setStage('street'); R.px = 256; R.py = 330;
-      return (on && !!barrier && stayed && toast && off) || { on, barrier: !!barrier, outerCity, stayed, toast, off, px: R.px };
+      return (on && !!barrier && outerCity === 0 && stayed && toast && off) || { on, barrier: !!barrier, outerCity, stayed, toast, off, px: R.px };
     });
   });
   await test('map', 'a ramp only carries you from its foot: from the side it is a wall (no sideways lift)', async () => {
