@@ -332,10 +332,14 @@ window.PC3 = window.PC3 || {};
     vd.positions = pos; vd.uvs = uv; vd.indices = ind; vd.colors = col;
     vd.normals = []; BABYLON.VertexData.ComputeNormals(pos, ind, vd.normals);
     vd.applyToMesh(ground, true);
+    // v0.99.40: a FLAT chunk draws as one quad (2 triangles), a hilly one as the full grid
+    var flatIdx = [];
+    for (var fi = 0; fi < 6; fi++) { var v = ind[fi], vr = Math.floor(v / (GN + 1)), vc = v % (GN + 1); flatIdx.push(vr * GN * (GN + 1) + vc * GN); }
     ground.material = mat;
     ground.isPickable = false;
     ground.setEnabled(false);
-    return { tex: tex, mat: mat, ground: ground, roof: null, walls: null, key: null, pos: new Float32Array(pos), col: new Float32Array(col), hilly: false };
+    ground.setIndices(flatIdx);
+    return { tex: tex, mat: mat, ground: ground, roof: null, walls: null, key: null, pos: new Float32Array(pos), col: new Float32Array(col), hilly: false, fullIdx: ind.slice(), flatIdx: flatIdx };
   };
 
   // a new stage (v0.98.0): forget every baked chunk so the new terrain bakes in
@@ -663,6 +667,7 @@ window.PC3 = window.PC3 || {};
     if (!any && !s.hilly) return;                     // flat chunk, already flat
     s.hilly = any;
     s.ground.unfreezeWorldMatrix();
+    s.ground.setIndices(any ? s.fullIdx : s.flatIdx);  // v0.99.40: the full grid only where the ground bends
     s.ground.updateVerticesData(BABYLON.VertexBuffer.PositionKind, P);
     s.ground.updateVerticesData(BABYLON.VertexBuffer.ColorKind, K);
     s.ground.refreshBoundingInfo();

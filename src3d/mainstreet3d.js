@@ -820,7 +820,7 @@ window.PC3 = window.PC3 || {};
       mat.diffuseTexture = tex; mat.emissiveTexture = tex; mat.opacityTexture = tex; mat.disableLighting = true;
       mat.backFaceCulling = false; mat.useAlphaFromDiffuseTexture = true; mat.alpha = 0.9; mat.disableDepthWrite = true;
       var HT = 7.2, U = 32, len = (X1 - X0) / U, mid = (X0 + X1) / 2 / U, meshes = [];
-      [[mid, -X0 / U, 0], [mid, -X1 / U, 0], [X0 / U, -(X0 + X1) / 2 / U, Math.PI / 2], [X1 / U, -(X0 + X1) / 2 / U, Math.PI / 2]].forEach(function (e, i) {
+      [[mid, -X0 / U, 0], [mid, -X1 / U, Math.PI], [X0 / U, -(X0 + X1) / 2 / U, -Math.PI / 2], [X1 / U, -(X0 + X1) / 2 / U, Math.PI / 2]].forEach(function (e, i) {   // each wall's readable side faces IN
         var m = BABYLON.MeshBuilder.CreatePlane('holo' + i, { width: len, height: HT, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, sc);
         m.position.set(e[0], HT / 2, e[1]); m.rotation.y = e[2]; m.material = mat; m.isPickable = false; m.alphaIndex = 1000;
         m.renderingGroupId = 1;

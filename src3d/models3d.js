@@ -1088,7 +1088,81 @@ window.PC3 = window.PC3 || {};
       var inst = new PC3.Inst(S.mesh('m_' + s, GLOWY[s] ? M.glow : GEMMY[s] ? M.gem : M.lit), STATIC[s] ? 256 : 64);
       if (STATIC[s]) inst.static = true;
       this.set[s] = inst;
+      // v0.99.40 FLAT (Mark: "flatten what we can flatten"): round props that never
+      // move are drawn as one upright picture of themselves (2 triangles, not
+      // hundreds); the real mesh stays for collision (city3d footprints)
+      if (FLAT[s] && !/[?&]flat=0/.test(location.search)) this.set[s] = new PC3.Imp(sc, s, SIMPLE[s], inst, M.lit);
     }
+  };
+
+  // ---- IMPOSTORS (v0.99.40): one picture per round, still prop ----------------
+  // At load the model is rendered once (side view, slightly from above like the
+  // play camera) into a small texture; each copy is then an upright quad that
+  // turns to face the camera (around Y only, so trees stay upright). Same
+  // begin / add / end as PC3.Inst, so city3d's prop code does not change.
+  var FLAT = { tree: 1, pine: 1, bush: 1, coil: 1, reactor: 1, tank: 1, crystal: 1, stalag: 1, shroom: 1 };
+  PC3.FLAT = FLAT;
+  var IMP_PITCH = 0.42;                                  // the angle the picture is taken from (the CLOSE camera's tilt)
+  PC3.Imp = function (sc, key, build, inst, lit) {
+    var S = new Soup(); build(S);
+    var src = S.mesh('imp_src_' + key, lit), bb = src.getBoundingInfo().boundingBox, mn = bb.minimum, mx = bb.maximum;
+    var w = Math.max(mx.x - mn.x, mx.z - mn.z) * 1.08, top = mx.y * 1.04, h = top / Math.cos(IMP_PITCH) + w * Math.sin(IMP_PITCH) * 0.5;
+    var RES = 256, ar = h / w, tw = ar > 1 ? Math.round(RES / ar / 4) * 4 || 32 : RES, th = ar > 1 ? RES : Math.round(RES * ar / 4) * 4 || 32;
+    var rtt = new BABYLON.RenderTargetTexture('impTex_' + key, { width: tw, height: th }, sc, true);
+    rtt.clearColor = new BABYLON.Color4(0, 0, 0, 0);
+    rtt.renderList = [src];
+    var cam = new BABYLON.FreeCamera('impCam_' + key, new BABYLON.Vector3(0, top * 0.5 + Math.sin(IMP_PITCH) * 15, -Math.cos(IMP_PITCH) * 15), sc);
+    cam.setTarget(new BABYLON.Vector3(0, top * 0.5, 0));
+    cam.mode = BABYLON.Camera.ORTHOGRAPHIC_CAMERA;
+    cam.orthoLeft = -w / 2; cam.orthoRight = w / 2; cam.orthoTop = h / 2; cam.orthoBottom = -h / 2; cam.minZ = 0.5; cam.maxZ = 40;   // inside the fog's start, so the picture is not fogged
+    sc.removeCamera(cam);
+    rtt.activeCamera = cam;
+    rtt.updateSamplingMode(BABYLON.Texture.NEAREST_SAMPLINGMODE);
+    sc.customRenderTargets.push(rtt);
+    // render it for a few frames (the shaders may still be compiling), then freeze it
+    var frames = 0, obs = sc.onAfterRenderObservable.add(function () {
+      if (++frames < 20) return;
+      rtt.refreshRate = 0;
+      var i = sc.customRenderTargets.indexOf(rtt); if (i >= 0) sc.customRenderTargets.splice(i, 1);
+      sc.onAfterRenderObservable.remove(obs);
+      src.dispose(); cam.dispose();
+    });
+    src.layerMask = 0x10000000; cam.layerMask = 0x10000000;   // only the snapshot camera sees the source model
+    var mat = new BABYLON.StandardMaterial('impMat_' + key, sc);
+    mat.disableLighting = true; mat.emissiveColor = new BABYLON.Color3(1, 1, 1); mat.specularColor = new BABYLON.Color3(0, 0, 0);
+    mat.diffuseTexture = rtt; rtt.hasAlpha = true; mat.useAlphaFromDiffuseTexture = true;
+    mat.transparencyMode = BABYLON.Material.MATERIAL_ALPHATEST; mat.alphaCutOff = 0.5; mat.backFaceCulling = false;
+    var quad = BABYLON.MeshBuilder.CreatePlane('imp_' + key, { width: 1, height: 1 }, sc);
+    quad.bakeTransformIntoVertices(BABYLON.Matrix.Translation(0, 0.5, 0));
+    quad.material = mat; quad.isPickable = false;
+    // the picture is taken looking down a little: drop its foot a touch so it stands on the ground
+    this.key = key; this.mesh = inst.mesh; this.static = true; this.w = w; this.h = h; this.foot = -Math.tan(IMP_PITCH) * w * 0.12;
+    this.q = new PC3.Inst(quad, 64); this.q.static = true;
+    this.list = []; this.n = 0; this.dirty = false; this.yaw = null;
+    var self = this;
+    sc.onBeforeRenderObservable.add(function () { self.face(); });
+    PC3.Imp.all.push(this);
+  };
+  PC3.Imp.all = [];
+  PC3.Imp.prototype.begin = function () { this.list.length = 0; this.n = 0; this.dirty = true; };
+  PC3.Imp.prototype.add = function (x, y, z, yaw, pitch, roll, s, col) {
+    var g = PC3._gLock !== null && PC3._gLock !== undefined ? PC3._gLock : (PC3.groundU ? PC3.groundU(x, z) : 0);
+    var sx = typeof s === 'number' ? s : s[0], sy = typeof s === 'number' ? s : s[1];
+    this.list.push(x, y + g, z, sx, sy, col ? col[0] : 1, col ? col[1] : 1, col ? col[2] : 1);
+    this.n++; this.dirty = true;
+  };
+  PC3.Imp.prototype.end = function () { this.dirty = true; this.face(); };
+  // turn every copy to face the camera (only when the camera has turned, or the set changed)
+  PC3.Imp.prototype.face = function () {
+    var yaw = PC3.camState ? PC3.camState.yaw : 0;
+    if (!this.dirty && this.yaw !== null && Math.abs(yaw - this.yaw) < 0.004) return;
+    this.yaw = yaw; this.dirty = false;
+    var Q = this.q, L = this.list, k = 0, gl = PC3._gLock;
+    PC3._gLock = 0;                                       // heights are already in the list
+    Q.begin();
+    for (var i = 0; i < this.n; i++, k += 8) Q.add(L[k], L[k + 1] + this.foot * L[k + 4], L[k + 2], yaw, 0, 0, [this.w * L[k + 3], this.h * L[k + 4], 1], [L[k + 5], L[k + 6], L[k + 7]]);
+    Q.end();
+    PC3._gLock = gl;
   };
 
   // draw a snack: world px (x, y), altitude (units), facing yaw, scale,

@@ -53,7 +53,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 89/89,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 91/91,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 5 stages + bosses, level-up cards, death
@@ -90,6 +90,14 @@
   the edge with only fog beyond it (v0.99.38: nothing built out there). Ramps only carry you from their
   foot (run3d floorAt / resolveAt). The old one-tile street (world.js
   paintChunkD1) is now only the 2D game's.
+- FLAT PROPS (v0.99.40, Mark: "flatten what we can flatten ... I don't want a
+  flat picture for the moving stuff"): round props that never move (`PC3.FLAT`:
+  tree, pine, bush, coil, reactor, tank, crystal, stalag, shroom) are drawn as
+  one upright picture each (`PC3.Imp` in models3d.js: rendered once at load
+  from the play camera's tilt, turned to face the camera around Y). The real
+  mesh stays for collision footprints. Flat ground chunks are one quad (2
+  triangles), hilly ones the full 32 x 32 grid. Snacks and anything that moves
+  stay real 3D. `?flat=0` shows the old models.
 - BOSS MOVE SETS (v0.99.36): `PC3.BOSS_MOVES` in run3d.js, four telegraphed
   moves per boss, run by `bossDo`. FRANK hop / charge / spray / summon; BROC
   roots / spiral / charge / summon; CAKE triple / barrage / spiral / summon;

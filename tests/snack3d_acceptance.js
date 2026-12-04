@@ -73,6 +73,10 @@ async function startRun(p, hero, stage, mortal) {
     const b = await page.evaluate(() => [...document.querySelectorAll('.f-root button')].filter(x => x.offsetParent).map(x => x.textContent));
     return ['PLAY', 'SETTINGS', 'HOW TO PLAY'].every(t => b.indexOf(t) >= 0) || b;
   });
+  await test('boot', 'every 3D script loaded (Main Street v2, sounds, models: no silent fallback)', async () => {
+    const r = await page.evaluate(() => ({ ms: !!(window.PC3 && PC3.MainStreet && PC3.MainStreet.build), sfx: !!PC3.SFX, imp: !!PC3.Imp, intro: !!PC3.INTRO }));
+    return (r.ms && r.sfx && r.imp && r.intro) || r;
+  });
   await test('boot', 'PC_BUILD matches version.json', async () => {
     const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).build;
     const b = await page.evaluate(() => window.PC_BUILD);
@@ -151,8 +155,10 @@ async function startRun(p, hero, stage, mortal) {
     await page.evaluate(() => PC3.game.startIntro(true));
     await page.waitForFunction(() => PC3.game.introT > 0.4, null, { timeout: 15000 });
     await page.keyboard.press('Space');
+    await page.waitForFunction(() => PC3.game.introLanded, null, { timeout: 5000 }).catch(() => {});
     const mid = await page.evaluate(() => ({ landed: PC3.game.introLanded, alt: PC3.game.alt, st: PC3.game.state }));
     await page.keyboard.press('Space');
+    await page.waitForFunction(() => PC3.game.state === 'play', null, { timeout: 5000 }).catch(() => {});
     const end = await page.evaluate(() => PC3.game.state);
     return (mid.landed && mid.alt === 0 && end === 'play') || { mid, end };
   });
@@ -415,6 +421,21 @@ async function startRun(p, hero, stage, mortal) {
       let near = 0; const C = 512, qx = Math.floor(R.px / C), qy = Math.floor(R.py / C);
       for (let j = qy - 2; j <= qy + 2; j++) for (let i = qx - 2; i <= qx + 2; i++) near += (R.pots[i + ',' + j] || []).length;
       return (n2 === n1 && n2 === near) || { n1, n2, near };
+    });
+  });
+  await test('map', 'round still props are flat pictures (2 triangles a copy) and flat ground is one quad; collision still uses the real shape', async () => {
+    return await page.evaluate(() => {
+      const M = PC3.gfx.models, out = { imps: [], bad: [] };
+      Object.keys(PC3.FLAT).forEach(k => { const s = M.set[k]; if (!(s instanceof PC3.Imp)) out.bad.push('not flat ' + k); else if (s.q.mesh.getTotalIndices() !== 6 || !s.mesh.getTotalIndices()) out.bad.push('quad/mesh ' + k); });
+      const R0 = PC3.game; R0.setStage('street'); R0.px = 256; R0.py = 330;
+      for (let i = 0; i < 400 && Object.keys(PC3.city.live).length < 25; i++) PC3.city.update(R0.px, R0.py, i === 0);
+      let flat = 0, grid = 0;
+      for (const k in PC3.city.live) { const s = PC3.city.live[k], n = s.ground.getTotalIndices() / 3; if (s.hilly) { if (n !== 2048) out.bad.push('hilly chunk ' + n); grid++; } else { if (n !== 2) out.bad.push('flat chunk ' + n); flat++; } }
+      // a park tree still blocks you at its trunk (the footprint comes from the real mesh)
+      const fp = PC3.footprint('tree', 0, 0, 0, 1, 0.9);
+      if (!fp || fp.w > 40 || fp.w < 6) out.bad.push('tree footprint ' + JSON.stringify(fp));
+      out.flat = flat; out.grid = grid;
+      return (!out.bad.length && flat > 15) || out;
     });
   });
   await test('map', 'a ramp only carries you from its foot: from the side it is a wall (no sideways lift)', async () => {

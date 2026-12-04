@@ -12,6 +12,33 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-04 - v0.99.40: FLAT PROPS + flat ground (half the triangles).**
+  Mark, on my top-10 cost list: "flatten what we can flatten ... I don't want a
+  flat picture for the moving stuff ... What about buildings?"
+  * `PC3.Imp` (models3d.js): the 9 round, still props (`PC3.FLAT`: tree, pine,
+    bush, coil, reactor, tank, crystal, stalag, shroom) are rendered ONCE at
+    load into a 256 px picture (an orthographic snapshot from the CLOSE camera's
+    tilt, 0.42 rad, the real lit + grained material, transparent background,
+    a RenderTargetTexture kept for 20 frames then frozen) and drawn as one
+    upright quad per copy, turned to face the camera around Y (re-aimed only
+    when the camera turns or the set changes). Same begin / add / end as
+    PC3.Inst, so city3d's prop code did not change; `.mesh` is still the real
+    model, so collision footprints (fitTo / propSolid) are exact. Tints work.
+    `?flat=0` = the old 3D models.
+  * GROUND: every chunk was a 32 x 32 grid (2,048 triangles) even when flat;
+    flat chunks are now one quad (2 triangles), hilly ones switch to the grid
+    (`setIndices`, city3d `_slot` / `_shapeGround`).
+  * Buildings were already cheap (one merged walls mesh + one roofs mesh per
+    chunk, about 10 triangles a building).
+  * Measured on screen (props + ground + buildings), before -> after: Main
+    Street 92k -> 51k, Adventure Park 103k -> 54k, Suburbs 108k -> 50k, Labs
+    91k -> 56k, Underground 77k -> 47k. Snacks stay real 3D (Mark).
+  * Also fixed: the quarantine field's text read mirrored on the south and west
+    walls (each wall's readable side now faces in).
+  * Suite: 91/91 (new: a boot check that every 3D script loaded, so a broken
+    Main Street can never silently fall back to the old map; flat props +
+    flat ground + footprints). The intro-skip test now waits for its frame.
+
 - **2026-12-04 - v0.99.39: FIX a pot pile-up (a slowdown that grew all run).**
   Found while measuring props for Mark's "what is our most complicated prop"
   question: 'pot' was in models3d's STATIC list (sets refilled only when the
