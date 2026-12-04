@@ -143,7 +143,8 @@
   legs that waddle" was the old problem): cheeky faces (`eyes()` V brows +
   `grin()`; the suite fails any snack without a grin), limbs with knees and
   elbows (`leg()` returns the thigh with `.knee.shin`, `_snackDraw` + `_lower`
-  bend them), bodies lean into the walk. The gingerbread man (`chipbit`), the
+  bend them), bodies lean into the walk; arms use `arm()` (a hand, not a shoe) and tilt OUT by
+  `armOut` (v0.99.52 fixed an old sign that tucked every arm into the body). The gingerbread man (`chipbit`), the
   spud buddy (`peeler`), the big gummy worm (`frosting`, `m.worm` segments),
   jelly beans in 5 colours (`jelly`, `e.mk` = jelly1..4) and the floating
   pizza mage (`slinger`) replaced older shapes under the SAME keys.

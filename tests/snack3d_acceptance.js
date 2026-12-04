@@ -754,7 +754,7 @@ async function startRun(p, hero, stage, mortal) {
       return kind === 'target' || kind;
     });
   });
-  await test('snacks', 'Phase 2 snacks: knees + elbows, the gummy worm slithers in segments, the pizza mage floats with a wand', async () => {
+  await test('snacks', 'Phase 2 snacks: knees + elbows, arms swing OUT from the body, the gummy worm slithers in segments, the pizza mage floats with a wand', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, M = PC3.gfx.models.snack; R.state = 'play'; R.enemies.length = 0;
       const gb = M.chipbit, worm = M.frosting, mage = M.slinger, out = {};
@@ -769,8 +769,11 @@ async function startRun(p, hero, stage, mortal) {
       // a shin hangs from its knee: lower than the hip it swings from
       const yHip = gb.leg.M[13], yShin = gb.shin.M[13];
       out.knee = yShin < yHip - 0.05;
+      // arms tilt OUT from the body: each elbow is farther from the body's middle than its shoulder
+      const bx = gb.body.M[12], bz = gb.body.M[14], far = (I, k) => Math.hypot(I.M[k * 16 + 12] - bx, I.M[k * 16 + 14] - bz);
+      out.armsOut = far(gb.fore, 0) > far(gb.arm, 0) + 0.02 && far(gb.fore, 1) > far(gb.arm, 1) + 0.02;
       R.enemies.length = 0;
-      return (out.rig && out.worm && out.mage && out.drawn && out.knee) || Object.assign(out, { segs, yHip, yShin });
+      return (out.rig && out.worm && out.mage && out.drawn && out.knee && out.armsOut) || Object.assign(out, { segs, yHip, yShin });
     });
   });
   await test('snacks', 'jelly beans come in colours with a J, and the little beans they burst into keep their colour', async () => {

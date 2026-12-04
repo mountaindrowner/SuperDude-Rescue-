@@ -12,6 +12,18 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-04 - v0.99.52: arms fixed (Mark: "Arms aren't working well").**
+  Three faults. (1) An OLD sign bug: `_snackDraw` tilted each arm by
+  `(j ? -1 : 1) * 0.35`, which turns it INTO the body, so every arm (bosses
+  too) hugged the torso and read as a stub; now `(sp[0] < 0 ? -1 : 1) *
+  m.armOut` tilts it out (a model may set `armOut`, default 0.16; gingerbread
+  0.55, spud 0.4). (2) Arms were built with `leg()`, so the hand was a SHOE
+  poking forward; new `arm(col, hand, w, h, cuff)` has a hand centred on the
+  wrist and an optional cuff. (3) Elbows tucked forward like a T-rex; now
+  `-(0.12 + max(0, -pitch) * 0.7)`: a soft bend that grows as the arm swings
+  forward. Arm swing x1.0 (was 0.8). The suite's rig test now checks every
+  elbow sits farther out than its shoulder.
+
 - **2026-12-04 - v0.99.51: PHASE 2 begins, the enemy design pass (Mark:
   "let's go to the next phase").** models3d.js: every snack gets a cheeky face
   (`eyes()` brows now slope to a V, flat mouths became `grin()`: turned-up

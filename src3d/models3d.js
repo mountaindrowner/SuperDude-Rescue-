@@ -288,6 +288,19 @@ window.PC3 = window.PC3 || {};
     S.knee = { shin: N, L: L };
     return S;
   }
+  // an ARM (v0.99.51 fix, Mark: "arms aren't working well"): the same two
+  // halves as a leg, but a HAND centred on the wrist (a leg's shoe pokes
+  // forward, which read as a block jutting out of the snack), and an optional
+  // cuff band at the wrist
+  function arm(col, hand, w, h, cuff) {
+    var S = new Soup(), N = new Soup(), L = h / 2;
+    S.box(w, L + w * 0.35, w, col, [0, -(L + w * 0.35) / 2 + w * 0.15, 0]);
+    N.box(w * 0.92, L, w * 0.92, col, [0, -L / 2, 0]);
+    if (cuff) N.box(w * 1.1, w * 0.4, w * 1.1, cuff, [0, -L + w * 0.1, 0]);
+    N.box(w * 1.2, w * 1.1, w * 1.2, hand, [0, -L - w * 0.5, 0]);
+    S.knee = { shin: N, L: L };
+    return S;
+  }
   function hash(i, s) { return PC.hash01(i, s, 4242); }
 
   // ---- the snacks --------------------------------------------------------
@@ -510,7 +523,7 @@ window.PC3 = window.PC3 || {};
       eyes(S, 0.24, 1.0, 0.78, 0.16, 0.6);
       S.box(0.4, 0.08, 0.04, '#191627', [0, 0.66, 0.8]);
       return { body: S, leg: leg('#6a3aa0', '#6a3aa0', 0.18, 0.2), hips: [[-0.4, 0.2, 0], [0.4, 0.2, 0]],
-        arm: leg('#8a4ac0', '#7fd04a', 0.16, 0.6), shoulders: [[-0.82, 1.0, 0], [0.82, 1.0, 0]], h: 1.6 };
+        arm: arm('#8a4ac0', '#7fd04a', 0.16, 0.6), shoulders: [[-0.82, 1.0, 0], [0.82, 1.0, 0]], h: 1.6 };
     },
     gloopbat: function () {                    // FLYER (under): a goo bat
       var S = new Soup();
@@ -593,7 +606,7 @@ window.PC3 = window.PC3 || {};
       S.box(0.22, 0.6, 0.04, '#5a5678', [0.36, 1.1, 0.36]); S.box(0.5, 0.12, 0.04, '#191627', [-0.1, 0.42, 0.37]);
       eyes(S, 0.14, 1.52, 0.37, 0.1, 0.6);
       return { body: S, leg: leg('#6d6a8e', '#191627', 0.14, 0.3), hips: [[-0.28, 0.32, 0], [0.28, 0.32, 0]],
-        arm: leg('#c0352a', '#8b879f', 0.12, 0.5), shoulders: [[-0.6, 1.3, 0], [0.6, 1.3, 0]], h: 1.75 };
+        arm: arm('#c0352a', '#8b879f', 0.12, 0.5), shoulders: [[-0.6, 1.3, 0], [0.6, 1.3, 0]], h: 1.75 };
     },
     cola: function () {                        // FLYER (labs): a cola bottle copter
       var S = new Soup();
@@ -632,7 +645,7 @@ window.PC3 = window.PC3 || {};
       eyes(S, 0.1, 1.04, 0.08, 0.09, 0.5);
       grin(S, 0.18, 0, 0.9, 0.08);
       return { body: S, leg: leg('#b8682a', '#f7f4ef', 0.15, 0.34), hips: [[-0.13, 0.38, 0], [0.13, 0.38, 0]],
-        arm: leg('#b8682a', '#f7f4ef', 0.13, 0.32), shoulders: [[-0.29, 0.78, 0], [0.29, 0.78, 0]], h: 1.2 };
+        arm: arm('#b8682a', '#b8682a', 0.12, 0.38, '#f7f4ef'), shoulders: [[-0.29, 0.8, 0], [0.29, 0.8, 0]], armOut: 0.55, h: 1.2 };
     },
     donut: function () {
       var S = new Soup();
@@ -675,7 +688,7 @@ window.PC3 = window.PC3 || {};
       eyes(S, 0.14, 1.66, 0.26, 0.11, 0.6);
       grin(S, 0.28, 0, 1.46, 0.26);
       return { body: S, leg: leg('#8a5a2a', '#4a2a1a', 0.2, 0.5), hips: [[-0.22, 0.52, 0], [0.22, 0.52, 0]],
-        arm: leg('#a0683a', '#8a5a2a', 0.18, 0.6), shoulders: [[-0.58, 1.3, 0], [0.58, 1.3, 0]], h: 2.0 };
+        arm: arm('#a0683a', '#8a5a2a', 0.18, 0.6), shoulders: [[-0.58, 1.3, 0], [0.58, 1.3, 0]], h: 2.0 };
     },
     cake: function () {
       // THE LAYER CAKE COLOSSUS (SWEET SUBURBS' boss), built small, drawn ~3x
@@ -688,7 +701,7 @@ window.PC3 = window.PC3 || {};
       S.box(0.26, 0.08, 0.03, '#191627', [0, 0.52, 0.44]);
       for (var t2 = 0; t2 < 4; t2++) S.box(0.04, 0.05, 0.03, '#fff2f6', [-0.075 + t2 * 0.05, 0.55, 0.455]);
       return { body: S, leg: leg('#c08a5a', '#8a4a2e', 0.13, 0.32), hips: [[-0.22, 0.34, 0], [0.22, 0.34, 0]],
-        arm: leg('#f2c8a0', '#ff9ecb', 0.1, 0.4), shoulders: [[-0.5, 0.8, 0.02], [0.5, 0.8, 0.02]], h: 1.6 };
+        arm: arm('#f2c8a0', '#ff9ecb', 0.1, 0.4), shoulders: [[-0.5, 0.8, 0.02], [0.5, 0.8, 0.02]], h: 1.6 };
     },
     shaker: function () {                      // SHOOTER (suburbs): a sprinkle shaker
       var S = new Soup();
@@ -721,7 +734,7 @@ window.PC3 = window.PC3 || {};
       eyes(S, 0.12, 0.88, 0.33, 0.1, 0.5);
       grin(S, 0.2, 0, 0.66, 0.34);
       return { body: S, leg: leg('#8a5a2e', '#3a2a1a', 0.1, 0.3), hips: [[-0.15, 0.32, 0], [0.15, 0.32, 0]],
-        arm: leg('#a87440', '#f7f4ef', 0.08, 0.3), shoulders: [[-0.38, 0.8, 0], [0.38, 0.8, 0]], h: 1.4 };
+        arm: arm('#a87440', '#f7f4ef', 0.08, 0.34), shoulders: [[-0.4, 0.82, 0], [0.4, 0.82, 0]], armOut: 0.4, h: 1.4 };
     },
     banana: function () {
       var S = new Soup(), col = mottle('#f2e06a', 0.08);
@@ -761,7 +774,7 @@ window.PC3 = window.PC3 || {};
       S.box(0.24, 0.09, 0.03, '#191627', [0, 0.62, 0.22]);
       for (var t2 = 0; t2 < 4; t2++) S.box(0.04, 0.05, 0.03, '#f7f4ef', [-0.075 + t2 * 0.05, 0.65, 0.235]);
       return { body: S, leg: leg('#6f9f4f', '#2f5a2f', 0.12, 0.28), hips: [[-0.14, 0.3, 0], [0.14, 0.3, 0]],
-        arm: leg('#7fb05a', '#3f8f3e', 0.09, 0.36), shoulders: [[-0.4, 0.85, 0.02], [0.4, 0.85, 0.02]], h: 1.45 };
+        arm: arm('#7fb05a', '#3f8f3e', 0.09, 0.36), shoulders: [[-0.4, 0.85, 0.02], [0.4, 0.85, 0.02]], h: 1.45 };
     },
     frank: function () {
       // BIG FRANK, built at hotdog scale and drawn ~3.3x
@@ -774,7 +787,7 @@ window.PC3 = window.PC3 || {};
       S.box(0.26, 0.11, 0.03, '#191627', [0, 0.8, 0.22]);
       for (var tt = 0; tt < 5; tt++) S.box(0.04, 0.05, 0.03, '#f7f4ef', [-0.1 + tt * 0.05, 0.83, 0.235]);
       return { body: S, leg: leg('#8f2626', '#191627', 0.12, 0.26), hips: [[-0.13, 0.27, 0], [0.13, 0.27, 0]],
-        arm: leg('#c4452f', '#c4452f', 0.1, 0.36), shoulders: [[-0.42, 0.95, 0.02], [0.42, 0.95, 0.02]], h: 1.33 };
+        arm: arm('#c4452f', '#c4452f', 0.1, 0.36), shoulders: [[-0.42, 0.95, 0.02], [0.42, 0.95, 0.02]], h: 1.33 };
     },
   };
 
@@ -1206,7 +1219,7 @@ window.PC3 = window.PC3 || {};
       var d = BUILD[k]();
       DEN = TEX.den;
       var boss = k === 'frank' || k === 'broc' || k === 'cake' || k === 'vending' || k === 'gloop';
-      var m = { h: d.h, hips: d.hips, shoulders: d.shoulders || null,
+      var m = { h: d.h, hips: d.hips, shoulders: d.shoulders || null, armOut: d.armOut || 0.16,
         body: new PC3.Inst(d.body.mesh('m_' + k, M.lit), boss ? 4 : 128),
         leg: d.leg ? new PC3.Inst(d.leg.mesh('m_' + k + '_leg', M.lit), boss ? 8 : 256) : null,
         arm: d.arm ? new PC3.Inst(d.arm.mesh('m_' + k + '_arm', M.lit), 8) : null };
@@ -1372,12 +1385,12 @@ window.PC3 = window.PC3 || {};
     }
     if (m.arm) {
       for (var j = 0; j < m.shoulders.length; j++) {
-        var sp = m.shoulders[j], ax = sp[0] * sc, az = sp[2] * sc, apitch = j ? -sw * 0.8 : sw * 0.8, aroll = (j ? -1 : 1) * 0.35;
+        var sp = m.shoulders[j], ax = sp[0] * sc, az = sp[2] * sc, apitch = j ? -sw : sw, aroll = (sp[0] < 0 ? -1 : 1) * m.armOut;   // v0.99.51 fix: tilt OUT from the body (the old sign tucked every arm into it)
         var arx = X + ax * c + az * s, ary = alt + sp[1] * sc + bob * sc, arz = Z - ax * s + az * c;
         if (!m.fore && m.shoulders.length === 1) { apitch = -2.1 + Math.sin(ph * 0.5) * 0.25; aroll = 0.2; }   // the mage holds his wand up
         m.arm.add(arx, ary, arz, yaw, apitch, aroll, sc, col);
-        // elbows bend forward, most on the back swing
-        if (m.fore) this._lower(m.fore, m.elbowL, arx, ary, arz, yaw, c, s, apitch, aroll, -(0.35 + Math.max(0, j ? cph : -cph) * 0.5 * moving), sc, col);
+        // elbows: a soft bend that grows as the arm swings forward (a real walk), never a T-rex tuck
+        if (m.fore) this._lower(m.fore, m.elbowL, arx, ary, arz, yaw, c, s, apitch, aroll, -(0.12 + Math.max(0, -apitch) * 0.7), sc, col);
       }
     }
   };
