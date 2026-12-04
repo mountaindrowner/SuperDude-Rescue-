@@ -217,6 +217,23 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
 - **F4. A SHOP in the 3D menu** (v0.99.30): the Snack PowerUps, same save and
   prices, minus reroll, skip and banish (not in 3D yet).
 
+- **F5. The menus are a MAD SCIENTIST CONSOLE in pixel art** (v0.99.47: "pixelify
+  and video game design, the menus and intro ... little borders and designs ...
+  like a mad scientist science console, since this is all about Super Dude
+  Danny"). Riveted metal panels, blinking LEDs, hazard stripes, glowing
+  scanline screens, console-key buttons, pixel lettering for every title.
+- **F6. The game is called PORTION CONTROL, prominently** (v0.99.47: "the game
+  should be more prominently called portion control"). The logo leads the
+  main menu, the boot screen and the loading card; the page title is
+  "Portion Control".
+- **F7. Menu sounds** (v0.99.47): hover, press, back, open, toggle, buy and
+  refuse each have their own console sound.
+- **F8. The chest opens like a slot machine** (v0.99.47: "the item roll floats
+  from inside the chest and then it starts rolling in midair and then finally
+  you see the item that's chosen. Big effects, big lights, super dopamine
+  rush"): charge, the lid flies off, a coin fountain, the item rises and rolls,
+  then lands with a flash, rays and confetti in its rarity colour.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

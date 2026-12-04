@@ -1508,7 +1508,7 @@ window.PC3 = window.PC3 || {};
       // v0.99.2: treasure + challenge chests hold an ITEM (Megabonk); luck = better ones
       var id = PC3.rollItem(this), I = PC3.giveItem(this, id), RR = PC3.ITEM_RAR[I.rar], cnt = this.items[id];
       var g0 = Math.round(rnd(0, 4)); this.addGold(g0);
-      return { got: [{ icon: PC3.itemIcon(id), title: I.name + (cnt > 1 ? ' x' + cnt : '') + ' <span style="color:' + RR.col + '">' + RR.name + '</span>', desc: I.desc, evo: I.rar === 'legendary' }], gold: g0 };
+      return { got: [{ icon: PC3.itemIcon(id), title: I.name + (cnt > 1 ? ' x' + cnt : '') + ' <span style="color:' + RR.col + '">' + RR.name + '</span>', desc: I.desc, evo: I.rar === 'legendary', name: I.name, rarName: RR.name, col: RR.col }], gold: g0 };
     }
     var T = S.CHEST[kind] || S.CHEST.normal, luck = 1 + (this.stats.luck || 0), r = Math.random();
     var n = r < T.five * luck ? 5 : r < (T.five + T.three) * luck ? 3 : 1;
@@ -1521,7 +1521,7 @@ window.PC3 = window.PC3 || {};
         ev.w.evolved = true; ev.w.title = ev.rec.name;
         ev.w.mastery = (ev.w.mastery || 1) * (S.EVO_MASTERY || 1);
         ev.w.cdT = 0; evolved = true;
-        got.push({ icon: W[ev.w.key].icon, title: 'EVOLVED! ' + ev.rec.name, desc: ev.rec.desc, evo: true });
+        got.push({ icon: W[ev.w.key].icon, title: 'EVOLVED! ' + ev.rec.name, desc: ev.rec.desc, evo: true, name: ev.rec.name, rarName: 'EVOLVED!', col: '#f2c33c' });
         this.hud.weapons(this, true);
         if (PC.audio && PC.audio.evolve) PC.audio.evolve();
         continue;
@@ -1531,8 +1531,8 @@ window.PC3 = window.PC3 || {};
       PASSIVE_KEYS.forEach(function (k) { var P = S.passive(k); if (self.passives[k] && self.passives[k] < P.max) opts.push({ p: k }); });
       if (!opts.length) break;
       var o = opts[(Math.random() * opts.length) | 0];
-      if (o.w) { this.rankWeapon(o.w); got.push({ icon: W[o.w.key].icon, title: (o.w.title || W[o.w.key].title) + ' LV ' + o.w.level, desc: o.w.level <= 5 ? W[o.w.key].lvDesc[o.w.level - 2] || '' : S.stepDesc(S.WEAPON_LEVELS[o.w.key][o.w.level - 6]) }); }
-      else { this.rankPassive(o.p); var PP = S.passive(o.p); got.push({ icon: PP.icon, title: PP.name + ' LV ' + this.passives[o.p], desc: PP.desc }); }
+      if (o.w) { this.rankWeapon(o.w); got.push({ name: (o.w.title || W[o.w.key].title) + ' LV ' + o.w.level, rarName: 'WEAPON UP!', col: '#35d0ff', icon: W[o.w.key].icon, title: (o.w.title || W[o.w.key].title) + ' LV ' + o.w.level, desc: o.w.level <= 5 ? W[o.w.key].lvDesc[o.w.level - 2] || '' : S.stepDesc(S.WEAPON_LEVELS[o.w.key][o.w.level - 6]) }); }
+      else { this.rankPassive(o.p); var PP = S.passive(o.p); got.push({ icon: PP.icon, title: PP.name + ' LV ' + this.passives[o.p], desc: PP.desc, name: PP.name + ' LV ' + this.passives[o.p], rarName: 'POWER UP!', col: '#a8e04a' }); }
     }
     var gold = Math.round(rnd(T.gold[0], T.gold[1]));
     this.addGold(gold);

@@ -109,6 +109,38 @@ async function startRun(p, hero, stage, mortal) {
     return (r.look === 'pixel' && !r.model) || r;
   });
 
+  // ================= CONSOLE UI (v0.99.47) =================
+  await test('ui', 'the main menu leads with the PORTION CONTROL pixel logo, and every page is a console panel with a pixel title', async () => {
+    return await page.evaluate(() => {
+      PC3.front.main();
+      const logo = document.querySelector('.f-root .ui-logo'), cv = logo ? logo.querySelectorAll('.ui-loglines canvas.ui-px, .ui-logosub canvas.ui-px') : [];
+      const r = { logo: !!logo, text: logo && logo.textContent.indexOf('PORTION CONTROL') >= 0, canvases: cv.length, drawn: cv.length && cv[0].width > 20 && cv[0].height >= 9, pages: {} };
+      ['heroes', 'stages', 'shop', 'settings', 'howto'].forEach(n => {
+        PC3.front[n]();
+        const t = document.querySelector('.f-root .f-title');
+        r.pages[n] = !!document.querySelector('.f-root .ui-panel .ui-head .ui-leds') && !!(t && t.querySelector('canvas.ui-px') && t.textContent.length > 2);
+      });
+      PC3.front.main();
+      // the font draws what it is asked (a known glyph's pixels) and a whole-number scale
+      const c = PC3.UI.text('A', { scale: 3, depth: 0, outline: false }), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let ink = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) ink++;
+      r.glyphA = ink; r.scale = c.style.width;
+      return (r.logo && r.text && r.canvases >= 3 && r.drawn && Object.values(r.pages).every(Boolean) && ink === 18 && r.scale === c.width * 3 + 'px') || r;
+    });
+  });
+  await test('ui', 'the console has its own sounds, and every menu press makes one', async () => {
+    return await page.evaluate(() => {
+      const need = ['uiHover', 'uiClick', 'uiBack', 'uiOpen', 'uiToggle', 'uiBuy', 'uiDeny', 'chestShake', 'chestCharge', 'chestOpen', 'rollTick', 'reveal', 'revealBig'];
+      const missing = need.filter(n => !PC3.SFX.bank[n]);
+      const heard = [], o = PC3.UI.sfx; PC3.UI.sfx = function (n) { heard.push(n); };
+      PC3.front.main();
+      [...document.querySelectorAll('.f-root button')].find(x => x.textContent === 'SETTINGS').click();
+      [...document.querySelectorAll('.f-root button')].find(x => x.textContent === 'BACK').click();
+      PC3.UI.sfx = o;
+      return (!missing.length && heard.indexOf('uiClick') >= 0 && heard.indexOf('uiOpen') >= 0 && heard.indexOf('uiBack') >= 0) || { missing, heard };
+    });
+  });
+
   // ================= SHOP =================
   await test('shop', 'the main menu has a SHOP and it lists the upgrades the 3D game uses', async () => {
     const r = await page.evaluate(() => {
@@ -584,6 +616,53 @@ async function startRun(p, hero, stage, mortal) {
       return { s1, s2: R.state, gotSomething: R.weapons.length + R.passiveOrder.length >= w0 };
     });
     return (r.s1 === 'cards' && r.s2 === 'play') || r;
+  });
+  await test('flow', 'a chest opens in stages (charge, burst, the item rolls in midair, the reveal) and TAKE IT resumes play with the item', async () => {
+    const r = await page.evaluate(() => new Promise(res => {
+      const R = PC3.game; R.state = 'play';
+      const n0 = (R.itemOrder || []).length, seen = [], H = PC3.hud, ov = H.overlay;
+      const look = () => { const c = ov.querySelector('.cw-chest'), it = ov.querySelector('.cw-item'); return (c ? c.className.replace('cw-chest ', '') : '-') + '/' + (it ? it.className.replace('cw-item', '').trim() || 'hidden' : '-'); };
+      R.chestWindow('item');
+      seen.push(look()); H._pick(0); seen.push(look());
+      // follow it through (the software renderer is slow, so wait on each stage, not a clock)
+      const t0 = Date.now();
+      (function poll() {
+        const now = look();
+        if (now !== seen[seen.length - 1]) seen.push(now);
+        const take = [...ov.querySelectorAll('button')].find(b => b.textContent === 'TAKE IT!');
+        if (take || Date.now() - t0 > 15000) {
+          const name = !!ov.querySelector('.cw-name canvas'), got = (R.itemOrder || []).length > n0 || (R.itemOrder || []).length > 0;
+          if (take) take.click();
+          res({ seen, name, take: !!take, state: R.state, got });
+          return;
+        }
+        setTimeout(poll, 40);
+      })();
+    }));
+    const path = r.seen.join(' > ');
+    const ok = /idle/.test(r.seen[0]) && /charge/.test(path) && /opened\/(rise|float)/.test(path) && /done/.test(path) && r.name && r.take && r.state === 'play' && r.got;
+    return ok || r;
+  });
+  await test('flow', 'tapping during the roll skips straight to the reveal', async () => {
+    const r = await page.evaluate(() => new Promise(res => {
+      const R = PC3.game; R.state = 'play';
+      R.chestWindow('item');
+      const H = PC3.hud, ov = H.overlay; H._pick(0);
+      const t0 = Date.now();
+      (function poll() {
+        const it = ov.querySelector('.cw-item');
+        if (it && /rise|float/.test(it.className)) {                 // rolling: tap
+          H._pick(0);
+          const cls = it.className;
+          const t1 = Date.now();
+          (function fin() { const take = [...ov.querySelectorAll('button')].find(b => b.textContent === 'TAKE IT!'); if (take || Date.now() - t1 > 6000) { if (take) take.click(); res({ cls, state: R.state }); } else setTimeout(fin, 40); })();
+          return;
+        }
+        if (Date.now() - t0 > 8000) { res({ timeout: true }); return; }
+        setTimeout(poll, 30);
+      })();
+    }));
+    return (/done/.test(r.cls) && r.state === 'play') || r;
   });
   await test('flow', 'falling ends the run on the results card', async () => {
     await page.evaluate(() => { const R = PC3.game; R.revives = 0; R.maxHp = 100; R.hp = 1; R.iframes = 0; R.hurt(50); });

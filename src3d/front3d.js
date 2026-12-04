@@ -95,6 +95,7 @@ window.PC3 = window.PC3 || {};
   PC3.Front = function (hud, run, onGo) {
     this.hud = hud; this.run = run; this.onGo = onGo;
     this.root = el('div', 'f-root', document.body);
+    if (PC3.UI) PC3.UI.wire(this.root);                        // v0.99.47: hover blips on every console key
     this.screen = null; this.heroI = 0;
     Rec.load();
     for (var hi = 0; hi < HEROES.length; hi++) if (HEROES[hi].id === Rec.get().hero) this.heroI = hi;
@@ -112,17 +113,25 @@ window.PC3 = window.PC3 || {};
     this.hud.root.style.visibility = '';
     this.screen = null;
   };
+  // v0.99.47 (Mark: "a mad scientist science console"): every page is a console
+  // panel (riveted frame, LEDs, a hazard-striped header) with a pixel title
+  var LABELS = { heroes: 'HERO SELECTOR', stages: 'TELEPORT TARGET', shop: 'UPGRADE LAB', settings: 'CONSOLE SETTINGS', howto: 'FIELD MANUAL', main: 'SNACK LAB CONSOLE MK.3' };
   F.page = function (name, title) {
+    var first = !this.screen;
     this.root.innerHTML = '';
     this.screen = name;
     var p = el('div', 'f-page f-' + name, this.root);
-    if (title) el('div', 'f-title', p, title);
+    if (name !== 'main' && PC3.UI) {
+      p = PC3.UI.panel(p, LABELS[name] || 'SDL CONSOLE');
+      if (title) PC3.UI.title(el('div', 'f-title', p), title, { scale: 4, max: Math.min(500, (window.innerWidth || 600) / (PC3.uiZ || 1) - 70) });
+    } else if (title) el('div', 'f-title', p, title);
+    if (!first && PC3.UI) PC3.UI.sfx('uiOpen');
     this._main = null;
     return p;
   };
   F.btn = function (parent, label, fn, main, cls) {
     var b = el('button', 'f-btn' + (main ? ' main' : '') + (cls ? ' ' + cls : ''), parent, label);
-    b.addEventListener('click', function (e) { e.stopPropagation(); try { if (PC.audio && PC.audio.cardSelect) PC.audio.cardSelect(); } catch (er) {} fn(); });
+    b.addEventListener('click', function (e) { e.stopPropagation(); if (PC3.UI) PC3.UI.sfx(label === 'BACK' ? 'uiBack' : 'uiClick'); fn(); });
     if (main) this._main = fn;
     return b;
   };
@@ -135,14 +144,16 @@ window.PC3 = window.PC3 || {};
   // ---- MAIN MENU ------------------------------------------------------------
   F.main = function () {
     var self = this, p = this.page('main');
-    el('div', 'f-logo', p, '<div class="f-small">PORTION CONTROL</div><div class="f-big">MAIN STREET <span>3D</span></div>');
-    var b = el('div', 'f-btns', p);
+    if (PC3.UI) PC3.UI.logo(p); else el('div', 'f-logo', p, '<div class="f-big">PORTION <span>CONTROL</span></div>');
+    var body = PC3.UI ? PC3.UI.panel(p, LABELS.main) : p;
+    body._panel && (body._panel.style.width = 'min(86vw, 340px)');
+    var b = el('div', 'f-btns', body);
     this.btn(b, 'PLAY', function () { self.heroes(); }, true);
     this.btn(b, 'SHOP', function () { self.shop(); });
     this.btn(b, 'SETTINGS', function () { self.settings(); });
     this.btn(b, 'HOW TO PLAY', function () { self.howto(); });
     var d = Rec.get();
-    el('div', 'f-foot', p, 'GOLD ' + wallet() + ' &nbsp; RANK ' + Rec.rank() + ' &nbsp; RUNS ' + d.runs + ' &nbsp; v' + (window.PC_BUILD || ''));
+    el('div', 'f-foot ui-screen ui-readout', body, '<span>GOLD <b>' + wallet() + '</b></span><span>RANK <b>' + Rec.rank() + '</b></span><span>RUNS <b>' + d.runs + '</b></span><span class="ui-blink">v' + (window.PC_BUILD || '') + '</span>');
     this._back = null;
   };
 
@@ -173,8 +184,8 @@ window.PC3 = window.PC3 || {};
           '<div class="pips">' + pips + '</div></div><div class="c">' + (maxed ? 'MAXED' : cost + ' GOLD') + '</div>');
         row.addEventListener('click', function (e) {
           e.stopPropagation();
-          if (P.buyPowerup(pu.id)) { try { if (PC.audio && PC.audio.levelup) PC.audio.levelup(); } catch (er) {} }
-          else { try { if (PC.audio && PC.audio.hurt) PC.audio.hurt(); } catch (er) {} }
+          if (P.buyPowerup(pu.id)) { if (PC3.UI) PC3.UI.sfx('uiBuy'); }
+          else if (PC3.UI) PC3.UI.sfx('uiDeny');
           build();
         });
       });
@@ -207,7 +218,7 @@ window.PC3 = window.PC3 || {};
     var row = el('div', 'f-row', p);
     HEROES.forEach(function (h, i) {
       var t = el('button', 'f-tile' + (i === self.heroI ? ' on' : '') + (h.open ? '' : ' locked'), row, '<img src="' + heroArt('portrait_' + h.id) + '">');
-      t.addEventListener('click', function (e) { e.stopPropagation(); self.heroI = i; self.heroes(); });
+      t.addEventListener('click', function (e) { e.stopPropagation(); if (PC3.UI) PC3.UI.sfx('uiToggle'); self.heroI = i; self.heroes(); });
     });
     var b = el('div', 'f-btns wide', p);
     if (H.open) this.btn(b, 'NEXT', function () { Rec.get().hero = H.id; self.stages(); }, true);
@@ -227,7 +238,7 @@ window.PC3 = window.PC3 || {};
       el('div', 'f-sname', c, s.name + (s.open ? (picked ? '' : ' <span class="f-soon" style="color:#cfd4e8">TAP TO PICK</span>') : ' <span class="f-soon">COMING SOON</span>')).style.color = s.col;
       if (!s.open) return;
       if (!picked) {
-        c.addEventListener('click', function (e) { e.stopPropagation(); d.stage = s.id; d.tier = Math.min(d.tier, Rec.cur(s.id).tierOpen); Rec.save(); self.stages(); });
+        c.addEventListener('click', function (e) { e.stopPropagation(); if (PC3.UI) PC3.UI.sfx('uiToggle'); d.stage = s.id; d.tier = Math.min(d.tier, Rec.cur(s.id).tierOpen); Rec.save(); self.stages(); });
         return;
       }
       var rc = Rec.cur(s.id);
@@ -239,7 +250,7 @@ window.PC3 = window.PC3 || {};
         var b = el('button', 'f-tier' + (d.tier === i + 1 ? ' on' : '') + (open ? '' : ' locked'), tiers,
           '<b>TIER ' + (i + 1) + '</b><br>' + t.label + (open ? '' : '<br><small>WIN TIER ' + i + '</small>'));
         b.style.setProperty('--tc', t.col);
-        b.addEventListener('click', function (e) { e.stopPropagation(); if (!open) return; d.tier = i + 1; Rec.save(); self.stages(); });
+        b.addEventListener('click', function (e) { e.stopPropagation(); if (PC3.UI) PC3.UI.sfx(open ? 'uiToggle' : 'uiDeny'); if (!open) return; d.tier = i + 1; Rec.save(); self.stages(); });
       });
       var td = T[d.tier - 1];
       if (td) el('div', 'f-tdesc', c, td.desc);
@@ -279,7 +290,7 @@ window.PC3 = window.PC3 || {};
   };
   F.howto = function () {
     var self = this, p = this.page('howto', 'HOW TO PLAY');
-    el('div', 'f-how', p,
+    el('div', 'f-how ui-screen', p,
       '<div>Run, hop and blast your way through the snack flood.</div>' +
       '<div><b>MOVE</b> WASD or left thumb</div>' +
       '<div><b>CAMERA</b> drag to turn and tilt, wheel or pinch to zoom, CAM for presets</div>' +
@@ -306,7 +317,15 @@ window.PC3 = window.PC3 || {};
     var fade = el('div', 'f-fade', this.root);
     var T = (PC.SNACK.TIERS3D || [])[d.tier - 1];
     var SD = PC3.STAGE_DEF && PC3.STAGE_DEF[d.stage];
-    el('div', 'f-load', fade, '<div class="f-big">' + (SD ? SD.name : 'MAIN STREET') + '</div><div class="f-small">' + (T ? 'TIER ' + d.tier + ': ' + T.label : '') + '</div><div class="f-tip">TIP: ' + PC3.Front.tip() + '</div>');
+    var ld = el('div', 'f-load', fade);
+    if (PC3.UI) {
+      PC3.UI.logo(ld, true);
+      PC3.UI.title(el('div', 'f-title', ld), SD ? SD.name : 'MAIN STREET', { col: 'white', scale: 6, max: Math.min(560, (window.innerWidth || 600) * 0.86) });
+      el('div', 'f-small', ld, (T ? 'TIER ' + d.tier + ': ' + T.label : '') + ' &nbsp; <span class="ui-blink">TELEPORTING...</span>');
+      el('div', 'ui-bar', ld, '<i></i>');
+      el('div', 'f-tip ui-screen', ld, 'TIP: ' + PC3.Front.tip());
+      PC3.UI.sfx('uiOpen');
+    } else el('div', '', ld, '<div class="f-big">' + (SD ? SD.name : 'MAIN STREET') + '</div><div class="f-small">' + (T ? 'TIER ' + d.tier + ': ' + T.label : '') + '</div><div class="f-tip">TIP: ' + PC3.Front.tip() + '</div>');
     this._main = null; this._back = null;
     setTimeout(function () { fade.className += ' in'; }, 20);
     setTimeout(function () {

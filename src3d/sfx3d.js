@@ -320,6 +320,92 @@ window.PC3 = window.PC3 || {};
     K.thump(0, 0.6, 140, 60, 0.2);
     K.hiss(0, 0.5, 0.15, 'highpass', 6000, 0, 0.7);
   });
+  // ---- the CONSOLE (v0.99.47, Mark: "sound effects for that, for menus and stuff") ----
+  def('uiHover', 2, 0.08, 0.22, 0, function (K, v) {                 // a soft relay blip under the cursor
+    K.click(0, 0.25, 6000);
+    K.tone('square', v ? 1568 : 1397, 0, 0, 0.04, 0.35, { a: 0.001, lp: 4200 });
+  });
+  def('uiClick', 1, 0.3, 0.5, 0.08, function (K) {                   // a chunky console key: clack + two-tone chirp
+    K.hiss(0, 0.02, 0.8, 'bandpass', 2200, 0, 2, { a: 0.001 });
+    K.thump(0, 0.5, 260, 90, 0.06);
+    K.tone('square', midi(84), 0, 0.02, 0.06, 0.4, { a: 0.002, lp: 5000 });
+    K.tone('square', midi(91), 0, 0.075, 0.1, 0.38, { a: 0.002, lp: 5000 });
+    K.tone('sine', midi(103), 0, 0.075, 0.12, 0.12);
+  });
+  def('uiBack', 1, 0.3, 0.45, 0.06, function (K) {                   // the same key, chirping down
+    K.hiss(0, 0.02, 0.7, 'bandpass', 1800, 0, 2, { a: 0.001 });
+    K.thump(0, 0.45, 220, 80, 0.06);
+    K.tone('square', midi(88), 0, 0.02, 0.06, 0.35, { a: 0.002, lp: 4000 });
+    K.tone('square', midi(79), 0, 0.075, 0.12, 0.35, { a: 0.002, lp: 4000 });
+  });
+  def('uiOpen', 1, 0.55, 0.42, 0.12, function (K, v, R) {            // a panel slides open: servo whir + computer chatter
+    K.tone('sawtooth', 180, 420, 0, 0.22, 0.12, { lp: 1400, a: 0.02 });
+    K.hiss(0, 0.2, 0.18, 'bandpass', 900, 3500, 2, { a: 0.04 });
+    for (var i = 0; i < 6; i++) K.tone('square', midi(84 + Math.floor(R() * 14)), 0, 0.16 + i * 0.045, 0.04, 0.22, { a: 0.001, lp: 5000 });
+    K.click(0.2, 0.4, 3000);
+  });
+  def('uiToggle', 1, 0.2, 0.42, 0.04, function (K) {                 // a toggle switch flips
+    K.click(0, 0.8, 2500); K.click(0.03, 0.5, 4500);
+    K.thump(0, 0.6, 180, 70, 0.05);
+    K.tone('triangle', midi(93), 0, 0.03, 0.07, 0.3);
+  });
+  def('uiBuy', 1, 1.1, 0.6, 0.2, function (K) {                      // KA-CHING: the register bell, coins, a happy chord
+    var e = K.echo(0.09, 0.25, 0.3);
+    K.hiss(0, 0.05, 0.6, 'bandpass', 3000, 0, 3, { a: 0.001 });
+    K.thump(0, 0.6, 200, 70, 0.08);
+    K.bell(midi(96), 0.04, 0.5, 0.7, 3.5, e); K.bell(midi(100), 0.12, 0.6, 0.6, 3.5, e);
+    for (var i = 0; i < 5; i++) K.bell(1800 + i * 260, 0.18 + i * 0.04, 0.2, 0.25, 3.2, e);
+    K.arp([72, 76, 79, 84], 0.3, 0.06, 0.5, 0.35, 2, e);
+  });
+  def('uiDeny', 1, 0.4, 0.45, 0, function (K) {                      // a grumpy buzzer (not enough gold, locked)
+    K.tone('square', 150, 130, 0, 0.32, 0.5, { lp: 1600, vib: [28, 60] });
+    K.tone('sawtooth', 75, 0, 0, 0.32, 0.25, { lp: 900 });
+  });
+  // ---- THE CHEST (v0.99.47): rattle, charge, burst, roll ticks, the big reveal ----
+  def('chestShake', 1, 0.5, 0.42, 0.06, function (K, v, R) {
+    for (var i = 0; i < 3; i++) { K.tone('sine', 230 + R() * 60, 0, i * 0.08, 0.16, 0.45, { fm: [2.41, 4, 0.08] }); K.hiss(i * 0.08, 0.03, 0.4, 'bandpass', 1400, 0, 2.5, { a: 0.001 }); }
+    K.thump(0, 0.5, 120, 60, 0.1); K.thump(0.16, 0.4, 110, 55, 0.1);
+  });
+  def('chestCharge', 1, 0.75, 0.6, 0.15, function (K) {              // magic building up behind the lid
+    K.tone('sawtooth', 160, 1400, 0, 0.62, 0.18, { lp: 3000, vib: [18, 50], a: 0.05 });
+    K.tone('square', 320, 2800, 0, 0.62, 0.06, { lp: 5000, a: 0.1 });
+    K.hiss(0, 0.62, 0.3, 'bandpass', 400, 9000, 2.5, { a: 0.5 });
+    for (var i = 0; i < 6; i++) K.tone('sine', 190, 0, i * 0.09, 0.08, 0.3, { fm: [2.41, 3, 0.05] });   // the lid rattles
+  });
+  def('chestOpen', 1, 1.5, 0.85, 0.35, function (K, v, R) {          // the lid BURSTS: a boom, a crash, a bright chord, coins
+    var dz = K.drive(3, null, 6000), e = K.echo(0.11, 0.3, 0.35);
+    K.thump(0, 1, 150, 35, 0.5);
+    K.hiss(0, 0.55, 0.7, 'lowpass', 6000, 400, 0.9, { to: dz, a: 0.001 });
+    K.hiss(0.02, 0.9, 0.25, 'highpass', 5000, 0, 0.7);
+    [72, 79, 84, 88].forEach(function (m) { K.brass(midi(m), 0.03, 0.5, 0.22, e); });
+    for (var i = 0; i < 10; i++) K.bell(1400 + R() * 2200, 0.08 + i * 0.05, 0.18, 0.22, 3.4, e);
+  });
+  def('rollTick', 2, 0.09, 0.4, 0.05, function (K, v) {              // the item flicks past (played faster as it spins)
+    K.click(0, 0.6, 4500);
+    K.bell(v ? midi(96) : midi(100), 0, 0.07, 0.5, 3);
+  });
+  def('reveal', 1, 2.6, 0.9, 0.45, function (K, v, R) {              // THE REVEAL: impact, crash, a brass fanfare, a choir pad, sparkles
+    var dz = K.drive(3, null, 6000), e = K.echo(0.13, 0.32, 0.38);
+    K.thump(0, 1, 140, 30, 0.6);
+    K.hiss(0, 0.4, 0.6, 'lowpass', 5000, 300, 0.9, { to: dz, a: 0.001 });
+    K.hiss(0, 1.6, 0.28, 'highpass', 4000, 0, 0.7);                                   // the crash
+    K.brass(midi(72), 0.02, 0.18, 0.4, e); K.brass(midi(76), 0.17, 0.18, 0.4, e);
+    [72, 76, 79, 84].forEach(function (m) { K.brass(midi(m), 0.32, 1.4, 0.3, e); });
+    [60, 67, 72, 76].forEach(function (m, i) { K.tone('sawtooth', midi(m), 0, 0.3, 1.9, 0.06, { a: 0.25, lp: 2200, det: (i % 2 ? 9 : -9), vib: [5, 12] }); });   // the choir pad
+    K.arp([84, 88, 91, 96, 100, 103], 0.36, 0.06, 0.7, 0.4, 2.2, e);
+    for (var i = 0; i < 12; i++) K.bell(2000 + R() * 3000, 0.5 + R() * 1.2, 0.3, 0.12, 3.5, e);
+  });
+  def('revealBig', 1, 3.2, 0.95, 0.5, function (K, v, R) {           // a LEGENDARY / evolution / golden chest: bigger still
+    var dz = K.drive(4, null, 6000), e = K.echo(0.15, 0.36, 0.4);
+    K.hiss(0, 0.3, 0.3, 'bandpass', 600, 9000, 2.5, { a: 0.25 });                     // a snap riser
+    K.thump(0.28, 1, 120, 26, 0.8);
+    K.hiss(0.28, 0.5, 0.7, 'lowpass', 5000, 250, 0.9, { to: dz, a: 0.001 });
+    K.hiss(0.28, 2.2, 0.3, 'highpass', 3500, 0, 0.7);
+    [67, 72, 76, 79, 84].forEach(function (m, i) { K.brass(midi(m), 0.3 + i * 0.05, 1.8, 0.28, e); });
+    [55, 62, 67, 71, 74].forEach(function (m, i) { K.tone('sawtooth', midi(m), 0, 0.3, 2.6, 0.06, { a: 0.3, lp: 2400, det: (i % 2 ? 11 : -11), vib: [5, 14] }); });
+    K.arp([79, 84, 88, 91, 96, 100, 103, 108], 0.4, 0.055, 0.8, 0.38, 2.2, e);
+    for (var i = 0; i < 18; i++) K.bell(2000 + R() * 3500, 0.6 + R() * 1.8, 0.3, 0.12, 3.5, e);
+  });
   // ---- objects --------------------------------------------------------------
   def('pot', 3, 0.42, 0.55, 0.06, function (K, v, R) {                // ceramic SHATTER
     for (var i = 0; i < 6; i++) K.hiss(R() * 0.07, 0.04 + R() * 0.08, 0.5 + R() * 0.4, 'bandpass', 2500 + R() * 4500, 0, 4, { off: R() });
@@ -647,7 +733,7 @@ window.PC3 = window.PC3 || {};
     } catch (e) {}
   }
 
-  PC3.SFX = { ready: false, count: 0, bank: BANK, play: play, build: build, names: function () { return Object.keys(BANK); } };
+  PC3.SFX = { ready: false, count: 0, bank: BANK, play: function (n, o) { var r = play(n, o); if (r && (n === 'reveal' || n === 'revealBig' || n === 'chestOpen')) duck(n === 'chestOpen' ? 300 : 900); return r; }, build: build, names: function () { return Object.keys(BANK); } };
 
   // ---- route the game's sound calls here (3D page only) ----------------------
   var popN = 0, popT = 0, hitT = 0, wLast = {};

@@ -12,6 +12,34 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-04 - v0.99.47: the MAD SCIENTIST CONSOLE (menus, logo, sounds, the chest).**
+  Mark: "pixelify ... the menus and intro ... a mad scientist science console
+  ... more prominently called PORTION CONTROL ... sound effects for menus ...
+  a pixel animation using that image of the chest ... opens and then the item
+  ... rolling in midair ... super dopamine rush".
+  * `src3d/ui3d.js` (PC3.UI): a 5 x 7 pixel font drawn into canvases (outline,
+    extrude, a gradient face, whole-number scale; `UI.text` / `UI.title`), the
+    PORTION CONTROL logo (glint masked by the lettering, bubbling beakers,
+    sized to fit width AND height), console panels (`UI.panel`), sounds
+    (`UI.sfx`, with fallbacks), hover blips (`UI.wire`, mouse only).
+  * Every front-end page and every overlay (level-up, shrine, pause, ready,
+    results) is a console panel with a pixel title; buttons are console keys
+    (bevel, LED, press-down); tall pages scroll instead of being cut off. The
+    boot screen, the loading card ("TELEPORTING..." + a fill bar) and the stage
+    intro (hazard-striped band, pixel stage name, pixel GO!) match.
+  * 13 new bank sounds (sfx3d.js): uiHover, uiClick, uiBack, uiOpen, uiToggle,
+    uiBuy, uiDeny, chestShake, chestCharge, chestOpen, rollTick, reveal,
+    revealBig (the big ones duck the music).
+  * THE CHEST: drop-in + rattle, CHARGE (hard shake, light leaking from the lid
+    seam), BURST (the lid, cut from pickup_chest_1, flies off; the open frames
+    3/4 glitter; flash; rays; a coin fountain), the item RISES and ROLLS (it
+    spins and flicks through what it could be, ~2 s of slowing ticks; tap to
+    skip), the REVEAL (a bang, rings, rays + sparks + confetti in the rarity
+    colour, the name slams in in pixel letters), then the cards + TAKE IT.
+    run3d's chest results now carry name / rarName / col.
+  * Suite 103/103 (new: the logo + panels + font, the console sounds, the chest
+    stages from tap to TAKE IT, skipping the roll).
+
 - **2026-12-04 - v0.99.46: THE UNDERGROUND rebuilt; every stage now follows MAP_DESIGN.**
   * Recipe in `src3d/stages3d.js` (MAP_DESIGN section 3b): brick walkways
     crossing in the junction chamber (the old well fountain); slime canals as

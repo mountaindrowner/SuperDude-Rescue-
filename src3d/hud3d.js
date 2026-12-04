@@ -131,53 +131,124 @@ window.PC3 = window.PC3 || {};
     setTimeout(function () { f.style.opacity = alpha; }, 20);
   };
 
-  // THE CHEST WINDOW: shake -> tap -> roulette -> reveal -> TAKE
+  // THE CHEST WINDOW (v0.99.47, Mark: "the chest ... actually opening and the
+  // item comes out ... floats from inside the chest and then it starts rolling
+  // in midair and then finally you see the item that's chosen. Big effects, big
+  // lights, super dopamine rush"):
+  //   1 the chest drops in and rattles (TAP!)
+  //   2 CHARGE: it shakes hard, light leaks from under the lid
+  //   3 BURST: the lid (cut from the chest art) flies off, the open chest pops,
+  //     a flash, light rays, a spray of coins
+  //   4 the item RISES out of the chest and ROLLS in midair, flicking through
+  //     what it could be, ticking slower and slower (tap to skip)
+  //   5 REVEAL: it lands on the prize: a bang, a ring, rays in the prize's
+  //     rarity colour, sparks + confetti, its name SLAMS in; then the cards
   PC3.Hud.prototype.chestWindow = function (kind, icons, open, done) {
-    var o = this.overlay, self = this;
+    var o = this.overlay, self = this, UI = PC3.UI || { sfx: function () {}, title: function (e, t) { e.textContent = t; } };
     o.innerHTML = ''; o.style.display = 'flex';
-    var box = el('div', 'h-chestwin', o);
-    el('div', 'h-ctitle', box, kind === 'boss' ? 'A GOLDEN CHEST!' : kind === 'paid' || kind === 'item' ? 'TREASURE CHEST!' : 'A CHEST!');
-    var stage = el('div', 'h-cheststage', box);
-    var chest = el('img', 'h-chestimg shake', stage); chest.src = art('pickup_chest_1');
-    if (kind === 'boss') chest.className += ' gold';
-    var hint = el('div', 'h-sub', box, 'TAP THE CHEST!');
-    var shakeSnd = setInterval(function () { if (PC.audio && PC.audio.clank) PC.audio.clank(); }, 420);
-    var opened = false;
+    var box = el('div', 'h-chestwin', o), gold = kind === 'boss' ? ' gold' : '';
+    var ttl = kind === 'boss' ? 'A GOLDEN CHEST!' : kind === 'paid' || kind === 'item' ? 'TREASURE CHEST!' : 'A CHEST!';
+    UI.title(el('div', 'h-ctitle', box), ttl, { col: 'gold', scale: 5, max: Math.min(520, (window.innerWidth || 600) / (PC3.uiZ || 1) - 30) });
+    var stage = el('div', 'cw-stage', box);
+    el('div', 'cw-rays', stage); el('div', 'cw-glow', stage);
+    var ring = el('div', 'cw-ring', stage);
+    var chest = el('div', 'cw-chest idle' + gold, stage), c1 = art('pickup_chest_1');
+    chest.innerHTML = '<img class="open" src="' + art('pickup_chest_3') + '"><img class="base" src="' + c1 + '"><img class="lid" src="' + c1 + '"><i class="seam"></i>';
+    var openImg = chest.querySelector('.open');
+    var item = el('div', 'cw-item', stage, '<div class="spin"><img></div>'), itemImg = item.querySelector('img'), spin = item.querySelector('.spin');
+    var nameEl = el('div', 'cw-name', box), rarEl = el('div', 'cw-rar', box);
+    var hint = el('div', 'h-sub ui-blink', box, 'TAP THE CHEST!');
+    var timers = [], phase = 0, res = null, col = gold ? '#f2c33c' : '#35d0ff', glitter = null;
+    function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+    var rattle = setInterval(function () { UI.sfx('chestShake'); }, 1100);
+    later(function () { UI.sfx('chestShake'); }, 450);
+    function flash(a) { var f = el('div', 'cw-flash', self.root); f.style.setProperty('--fa', a); setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 600); }
+    function shake() { o.classList.remove('h-shake'); void o.offsetWidth; o.classList.add('h-shake'); }
+    function sparks(n, cols, r0, r1, up) {
+      for (var i = 0; i < n; i++) {
+        var a = up ? -Math.PI / 2 + (Math.random() - 0.5) * 2.4 : Math.random() * 6.283, r = r0 + Math.random() * (r1 - r0), sz = 5 + Math.random() * 9;
+        var sp = el('i', 'cw-spark', stage);
+        sp.style.background = cols[i % cols.length]; sp.style.width = sp.style.height = sz + 'px';
+        sp.style.boxShadow = '0 0 8px ' + cols[i % cols.length];
+        sp.style.setProperty('--x', Math.cos(a) * r + 'px'); sp.style.setProperty('--y', (Math.sin(a) * r + (up ? 0 : Math.random() * 90)) + 'px');
+        sp.style.setProperty('--d', (0.7 + Math.random() * 0.7) + 's'); sp.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+        (function (e) { setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, 1500); })(sp);
+      }
+    }
     function tap(ev) {
       if (ev) ev.stopPropagation();
-      if (opened) return;
-      opened = true; clearInterval(shakeSnd);
-      chest.className = 'h-chestimg' + (kind === 'boss' ? ' gold' : '');
-      hint.textContent = '';
-      // the roulette: icons flicker in the chest, slowing down
-      var spin = el('img', 'h-roulette', stage), n = 0, delay = 45;
+      if (phase === 0) charge();
+      else if (phase === 2) reveal();                        // impatient? skip the roll
+    }
+    function charge() {
+      phase = 1; clearInterval(rattle);
+      res = open();
+      var g0 = res.got[0] || {};
+      col = g0.col || (g0.evo || gold ? '#f2c33c' : '#35d0ff');
+      stage.style.setProperty('--rc', col);
+      hint.className = 'h-sub'; hint.textContent = '';
+      chest.className = 'cw-chest charge' + gold;
+      UI.sfx('chestCharge');
+      later(burst, 620);
+    }
+    function burst() {
+      chest.className = 'cw-chest opened' + gold;
+      stage.classList.add('lit');
+      flash(0.6); shake();
+      UI.sfx('chestOpen');
+      sparks(22, ['#f2c33c', '#fff6c8', '#ffa83b', '#ffe27a'], 110, 230, true);       // a fountain of coins
+      var f = 0; glitter = setInterval(function () { openImg.src = art(++f % 2 ? 'pickup_chest_4' : 'pickup_chest_3'); }, 180);
+      later(roll, 280);
+    }
+    function roll() {
+      phase = 2;
+      item.className = 'cw-item rise';
+      later(function () { if (phase === 2) item.className = 'cw-item float'; }, 720);
+      var n = 0, delay = 50;                                  // ~2.2 s of ticks, slowing down
       (function tick() {
-        spin.src = art(icons[(Math.random() * icons.length) | 0]);
-        if (PC.audio && PC.audio.ui) PC.audio.ui();
-        n++; delay *= 1.12;
-        if (n < 16) setTimeout(tick, delay);
-        else reveal();
+        if (phase !== 2) return;
+        itemImg.src = art(icons[(Math.random() * icons.length) | 0] || (res.got[0] && res.got[0].icon));
+        UI.sfx('rollTick', { rate: 0.85 + n * 0.04, exact: true });
+        spin.style.animationDuration = (0.14 + n * 0.035).toFixed(2) + 's';
+        n++; delay *= 1.075;
+        if (n < 20) later(tick, delay); else later(reveal, 140);
       })();
     }
     function reveal() {
-      var res = open();
-      if (PC.audio) { if (res.got.some(function (g) { return g.evo; }) && PC.audio.evolve) PC.audio.evolve(); else if (PC.audio.chest) PC.audio.chest(); }
-      stage.innerHTML = '';
-      var burst = el('div', 'h-chestburst', stage);
-      var list = el('div', 'h-cards', box);
-      res.got.forEach(function (g) {
-        el('div', 'h-card' + (g.evo ? ' evo' : ''), list,
-          '<img src="' + art(g.icon) + '"><div class="ct"><div class="cn">' + g.title + '</div><div class="cd">' + (g.desc || '') + '</div></div>');
-      });
-      el('div', 'h-sub', box, '<b style="color:#f2c33c;font-size:22px">+' + res.gold + ' GOLD</b>');
-      var take = el('button', 'h-btn main', box, 'TAKE IT!');
-      self._pick = function () { finish(); };
-      take.addEventListener('click', function (e2) { e2.stopPropagation(); finish(); });
+      if (phase >= 3) return;
+      phase = 3;
+      var g0 = res.got[0] || {};
+      itemImg.src = art(g0.icon || icons[0]);
+      item.className = 'cw-item done';
+      stage.classList.add('reveal');
+      ring.className = 'cw-ring go';
+      flash(0.95); shake();
+      UI.sfx(g0.evo || gold ? 'revealBig' : 'reveal');
+      sparks(36, [col, '#ffffff', '#fff6c8', '#f2c33c'], 150, 340);
+      later(function () { sparks(26, ['#ff6fb5', '#35d0ff', '#a8e04a', '#f2c33c', '#b45ce8'], 120, 300); }, 220);   // confetti
+      later(function () { var r2 = el('div', 'cw-ring go', stage); r2.style.animationDuration = '1s'; }, 160);
+      UI.title(nameEl, g0.name || (g0.title || '').replace(/<[^>]*>/g, ''), { col: col, scale: 4, depth: 2, max: Math.min(520, (window.innerWidth || 600) / (PC3.uiZ || 1) - 30) });
+      rarEl.textContent = g0.rarName || ''; rarEl.style.color = col;
+      later(rest, 480);
     }
-    function finish() { self._pick = null; self.closeCards(); done(); }
-    chest.addEventListener('click', tap);
+    function rest() {
+      var after = el('div', 'cw-after', box);
+      var list = el('div', 'h-cards', after);
+      res.got.forEach(function (g) {
+        el('div', 'h-card' + (g.evo ? ' evo' : ''), list, '<img src="' + art(g.icon) + '"><div class="ct"><div class="cn">' + g.title + '</div><div class="cd">' + (g.desc || '') + '</div></div>');
+      });
+      el('div', 'h-sub', after, '<b style="color:#f2c33c;font-size:22px">+' + res.gold + ' GOLD</b>');
+      var take = el('button', 'h-btn main', after, 'TAKE IT!');
+      take.addEventListener('click', function (e2) { e2.stopPropagation(); UI.sfx('uiClick'); finish(); });
+      phase = 4;
+    }
+    function finish() {
+      timers.forEach(clearTimeout); clearInterval(rattle); if (glitter) clearInterval(glitter);
+      self._pick = null; self.closeCards(); done();
+    }
     stage.addEventListener('click', tap);
-    this._pick = function () { tap(); };            // keys 1-4 / space also open it
+    // keys 1-4 / space: open it, skip the roll, then take it
+    this._pick = function () { if (phase >= 4) finish(); else if (phase !== 1 && phase !== 3) tap(); };
   };
 
   PC3.Hud.prototype.weapons = function (R) {
@@ -235,6 +306,9 @@ window.PC3 = window.PC3 || {};
     this.introEl = el('div', 'h-intro', R, '<div class="band"></div><div class="stg">' + stage + '</div><div class="nm">' + name + '</div>' +
       (stars ? '<div class="stars">' + stars + '</div>' : '') + (sub ? '<div class="sub">' + sub + '</div>' : '') + (goal ? '<div class="goal">' + goal + '</div>' : ''));
     this.skipEl = el('div', 'h-skip', R, 'TAP TO SKIP');
+    // v0.99.47: the stage name in the console's pixel lettering
+    var nm = this.introEl.querySelector('.nm');
+    if (nm && PC3.UI) PC3.UI.title(nm, name, { col: 'gold', scale: 8, depth: 3, max: Math.min(820, (window.innerWidth || 600) / (PC3.uiZ || 1) - 24) });
   };
   PC3.Hud.prototype.introCardOut = function () {
     if (this.introEl && this.introEl.className.indexOf('out') < 0) { this.introEl.className += ' out'; gone(this.introEl, 450); this.introEl = null; }
@@ -254,6 +328,7 @@ window.PC3 = window.PC3 || {};
   };
   PC3.Hud.prototype.introGo = function () {
     var g = el('div', 'h-go', this.root, '<div class="lines"></div><div class="tx">GO!</div>');
+    if (PC3.UI) PC3.UI.title(g.querySelector('.tx'), 'GO!', { col: 'lime', scale: 14, depth: 3, max: Math.min(500, (window.innerWidth || 600) / (PC3.uiZ || 1) - 30) });
     this.introCardOut();
     if (this.lboxEl) this.lboxEl.className += ' out';
     if (this.heroCard) this.heroCard.className += ' out';
@@ -300,13 +375,29 @@ window.PC3 = window.PC3 || {};
   };
 
   // ---- overlays ------------------------------------------------------
+  // the overlays are console panels with pixel titles (v0.99.47)
+  function titleOf(parent, text, col, scale) {
+    var t = el('div', 'h-ctitle', parent);
+    if (PC3.UI) PC3.UI.title(t, text, { col: col || 'gold', scale: scale || 5, max: Math.min(560, (window.innerWidth || 600) / (PC3.uiZ || 1) - 50) });
+    else t.textContent = text;
+    return t;
+  }
+  function panelIn(o, label, w) {
+    if (!PC3.UI) return o;
+    PC3.UI.wire(o);
+    var b = PC3.UI.panel(o, label);
+    b._panel.style.width = w || 'min(94vw, 640px)';
+    return b;
+  }
   PC3.Hud.prototype.cards = function (title, opts, pick) {
     var o = this.overlay, self = this;
     o.innerHTML = '';
     o.style.display = 'flex';
-    el('div', 'h-ctitle', o, title);
-    var list = el('div', 'h-cards', o);
-    this._pick = function (i) { if (opts[i]) { self._pick = null; pick(opts[i]); } };
+    var body = panelIn(o, /SHRINE/.test(title) ? 'SHRINE CONSOLE: PICK A BOOST' : 'UPGRADE MATRIX: PICK ONE');
+    titleOf(body, title, /SHRINE/.test(title) ? 'lime' : 'cyan');
+    var list = el('div', 'h-cards', body);
+    if (PC3.UI) PC3.UI.sfx('uiOpen');
+    this._pick = function (i) { if (opts[i]) { self._pick = null; if (PC3.UI) PC3.UI.sfx('uiClick'); pick(opts[i]); } };
     opts.forEach(function (c, i) {
       var b = el('button', 'h-card', list,
         '<img src="' + art(c.icon) + '"><div class="ct"><div class="cn">' + c.title + ' <span class="tag">' + c.tag + '</span></div><div class="cd">' + c.desc + '</div></div><div class="ck">' + (i + 1) + '</div>');
@@ -320,17 +411,19 @@ window.PC3 = window.PC3 || {};
     if (m && this._pick) this._pick(parseInt(m[2], 10) - 1);
   };
 
-  PC3.Hud.prototype.menu = function (title, sub, buttons) {
+  var MENU_COL = { 'PAUSED': 'cyan', 'READY?': 'lime', 'YOU WON!': 'gold', 'YOU SURVIVED!': 'lime', 'LUNCH IS OVER!': 'red' };
+  PC3.Hud.prototype.menu = function (title, sub, buttons, label) {
     var o = this.overlay;
     o.innerHTML = '';
     o.style.display = 'flex';
-    el('div', 'h-ctitle', o, title);
-    if (sub) el('div', 'h-sub', o, sub);
-    var list = el('div', 'h-btns', o);
+    var body = panelIn(o, label || (title === 'PAUSED' ? 'SYSTEM PAUSED' : /WON|SURVIVED|OVER/.test(title) ? 'MISSION REPORT' : 'SNACK LAB CONSOLE'), 'min(92vw, 440px)');
+    titleOf(body, title, MENU_COL[title] || 'gold');
+    if (sub) el('div', 'h-sub', body, sub.replace('<div class="res">', '<div class="res ui-screen">'));
+    var list = el('div', 'h-btns', body);
     buttons.forEach(function (b) {
       var e = el('button', 'h-btn' + (b.main ? ' main' : ''), list, b.label);
       if (b.id) e.id = b.id;
-      e.addEventListener('click', function (ev) { ev.stopPropagation(); b.fn(); });
+      e.addEventListener('click', function (ev) { ev.stopPropagation(); if (PC3.UI) PC3.UI.sfx(/BACK|MENU|QUIT/.test(b.label) ? 'uiBack' : 'uiClick'); b.fn(); });
     });
   };
   PC3.Hud.prototype.results = function (r) {

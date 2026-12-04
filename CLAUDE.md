@@ -53,7 +53,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 99/99,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 103/103,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 5 stages + bosses, level-up cards, death
@@ -102,6 +102,18 @@
   noise terraces are deleted (district3d.js is now only the stage frame). The suite's
   'map' tests run the rules on every kit stage; `tools/collision_audit.js`
   checks models against their solids on all five.
+- THE CONSOLE UI (v0.99.47, Mark: "pixelify ... the menus and intro ... like a
+  mad scientist science console ... the game should be more prominently called
+  PORTION CONTROL"): `src3d/ui3d.js` (PC3.UI). A hand-made 5 x 7 pixel FONT
+  drawn into canvases (outline, extrude, gradient face, whole-number scale):
+  `UI.text` / `UI.title` (the words stay in the element for tests), the
+  PORTION CONTROL `UI.logo` (glint + bubbling beakers), `UI.panel` (riveted
+  console frame, LEDs, hazard header), console-key buttons, `UI.sfx` (13 new
+  bank sounds: uiHover / uiClick / uiBack / uiOpen / uiToggle / uiBuy / uiDeny,
+  chestShake / chestCharge / chestOpen / rollTick / reveal / revealBig),
+  `UI.wire` (hover blips). Styles: the ui- / cw- classes in play3d.html.
+  THE CHEST (hud3d chestWindow): charge, the lid (cut from the chest art) flies
+  off, the item rises and ROLLS in midair, the reveal in its rarity colour.
 - FLAT PROPS (v0.99.40, Mark: "flatten what we can flatten ... I don't want a
   flat picture for the moving stuff"): round props that never move (`PC3.FLAT`:
   tree, pine, bush, coil, reactor, tank, crystal, stalag, shroom) are drawn as
