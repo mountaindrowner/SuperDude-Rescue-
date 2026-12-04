@@ -74,8 +74,8 @@ async function startRun(p, hero, stage, mortal) {
     return ['PLAY', 'SETTINGS', 'HOW TO PLAY'].every(t => b.indexOf(t) >= 0) || b;
   });
   await test('boot', 'every 3D script loaded (Main Street v2, sounds, models: no silent fallback)', async () => {
-    const r = await page.evaluate(() => ({ ms: !!(window.PC3 && PC3.MainStreet && PC3.MainStreet.build), sfx: !!PC3.SFX, imp: !!PC3.Imp, intro: !!PC3.INTRO }));
-    return (r.ms && r.sfx && r.imp && r.intro) || r;
+    const r = await page.evaluate(() => ({ ms: !!(window.PC3 && PC3.MainStreet && PC3.MainStreet.build), kit: !!(PC3.Maps && PC3.Maps.park && PC3.Maps.park.build), sfx: !!PC3.SFX, imp: !!PC3.Imp, intro: !!PC3.INTRO }));
+    return (r.ms && r.kit && r.sfx && r.imp && r.intro) || r;
   });
   await test('boot', 'PC_BUILD matches version.json', async () => {
     const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).build;
@@ -393,6 +393,40 @@ async function startRun(p, hero, stage, mortal) {
       return !bad.length || bad.slice(0, 8);
     });
   });
+  // v0.99.43: every other stage is built by the same rules (mapkit3d.js + stages3d.js)
+  for (const st of ['park']) {
+    await test('map', st + ': follows the design rules (landmark fountain only, nothing floating, loot never inside things, hosted lamps, open specials + arena, open ground)', async () => {
+      return await page.evaluate((st) => {
+        const R = PC3.game, D = PC3.District;
+        R.setStage(st);
+        const M = D.map(), bad = [];
+        if (!M || !M.kit || M.id !== st) return { noKit: st };
+        const L = M.layout();
+        const RAD = { lamp: 10, bench: 22, bin: 10, hydrant: 9, planter: 16, bush: 16, bollard: 7, cone: 8, barrier: 24, flood: 12, fountain: 64, lantern: 10, pipes: 16 };
+        if (L.props.filter(o => o.k === 'fountain').length > 1) bad.push('fountains');
+        L.props.forEach(o => { if (o.k !== 'fence' && !M.flat(o.x, o.y, RAD[o.k] || 10)) bad.push('floating ' + o.k); });
+        L.objects.forEach(o => { if (o.kind !== 'post' && !M.flat(o.x + o.w / 2, o.y + o.h / 2, Math.min(Math.max(o.w, o.h) / 2, 60))) bad.push('floating ' + o.kind); });
+        function inside(x, y, rr) {
+          return L.objects.some(o => x > o.x - rr && x < o.x + o.w + rr && y > o.y - rr && y < o.y + o.h + rr) ||
+            L.props.some(q => q.k !== 'fence' && Math.hypot(q.x - x, q.y - y) < (RAD[q.k] || 10) + rr) ||
+            L.ponds.some(pd => pd.rect ? (x > pd.rect.x - rr && x < pd.rect.x + pd.rect.w + rr && y > pd.rect.y - rr && y < pd.rect.y + pd.rect.h + rr) : Math.hypot(x - pd.x, (y - pd.y) * pd.r / (pd.ry || pd.r)) < pd.r + rr);
+        }
+        let pots = 0; for (const k in R.pots) R.pots[k].forEach(pt => { pots++; if (inside(pt.x, pt.y, 10)) bad.push('pot inside'); });
+        R.paid.forEach(c => { if (inside(c.x, c.y, 18)) bad.push('chest inside'); });
+        L.props.forEach(o => { if ((o.k === 'lamp' || o.k === 'lantern') && !(M.distToPaths(o.x, o.y) < 50 || o.host)) bad.push('lamp without a path'); });
+        D.SHRINES.concat(D.PORTALS).forEach(s => { if (!M.flat(s.x, s.y, 80) || inside(s.x, s.y, 50)) bad.push('special blocked ' + s.x + ',' + s.y); });
+        if (inside(256, 330, 60) || !M.flat(256, 330, 60)) bad.push('start blocked');
+        if (L.objects.some(o => Math.hypot(o.x + o.w / 2 - D.ARENA.x, o.y + o.h / 2 - D.ARENA.y) < 440)) bad.push('arena not open');
+        let open = 0, tot = 0;
+        for (let y = -2000; y < 2540; y += 60) for (let x = -2000; x < 2540; x += 60) { tot++; if (!inside(x, y, 0)) open++; }
+        if (open / tot < 0.55) bad.push('open ' + (open / tot).toFixed(2));
+        if (pots < 30 || R.paid.length < 30) bad.push('loot ' + pots + '/' + R.paid.length);
+        const trees = L.objects.filter(o => o.kind === 'tree').length;
+        if (trees > 170) bad.push('trees ' + trees);
+        return !bad.length || bad.slice(0, 8);
+      }, st);
+    });
+  }
   await test('map', 'the edge is a holographic quarantine field with only fog beyond (nothing built there); touching it says so', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, sc = PC3.scene, holo = sc.meshes.filter(m => /^holo\d$/.test(m.name));
@@ -404,10 +438,10 @@ async function startRun(p, hero, stage, mortal) {
       PC3.botStick = null;
       const stayed = R.px >= -2048;
       const toast = [...document.querySelectorAll('.h-toast')].some(t => /QUARANTINE FIELD/.test(t.textContent));
-      R.setStage('park');
-      const off = holo.every(m => !m.isEnabled());
+      R.setStage('park');                                          // v0.99.43: every map-module stage has the field too
+      const park = holo.every(m => m.isEnabled()) && !!PC.chunkSolids(5, 0).find(b => b.kind === 'barrier');
       R.setStage('street'); R.px = 256; R.py = 330;
-      return (on && !!barrier && outerCity === 0 && stayed && toast && off) || { on, barrier: !!barrier, outerCity, stayed, toast, off, px: R.px };
+      return (on && !!barrier && outerCity === 0 && stayed && toast && park) || { on, barrier: !!barrier, outerCity, stayed, toast, park, px: R.px };
     });
   });
   await test('map', 'drawn-every-frame models never pile up (pots stay at the pots near you)', async () => {

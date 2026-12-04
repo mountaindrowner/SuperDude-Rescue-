@@ -86,7 +86,7 @@ window.PC3 = window.PC3 || {};
   PC3.HERO_IDS = HEROES.map(function (h) { return h.id; });
   var STAGES = [
     { id: 'street', name: 'MAIN STREET', line: 'Downtown, the plaza, the construction yard and more. Find the portal and beat KING FRANK.', col: '#f2c33c', open: true },
-    { id: 'park', name: 'ADVENTURE PARK', line: 'Woods, hills, a big pond and a playground. Fruit and veggie snacks, and KING BROCCOLISK.', col: '#a8e04a', open: true },
+    { id: 'park', name: 'ADVENTURE PARK', line: 'Woods, rolling hills, an orchard, a big pond, a playground and a rock garden. Fruit and veggie snacks, and KING BROCCOLISK.', col: '#a8e04a', open: true },
     { id: 'suburbs', name: 'SWEET SUBURBS', line: 'Cul-de-sacs, a bakery, candy lane and backyard pools. Desserts on the loose, and KING CAKE.', col: '#ff9ecb', open: true },
     { id: 'labs', name: 'SUPER DUDE LABS', line: 'Control rooms, a reactor, a tank yard and the goo works. Junk food gone wild, and KING BEHEMOTH.', col: '#35d0ff', open: true },
     { id: 'under', name: 'THE UNDERGROUND', line: 'Slime canals, crystal caves, a mushroom grove and the old subway. Slimes and leftovers, and the GLOOP KING.', col: '#b45ce8', open: true },

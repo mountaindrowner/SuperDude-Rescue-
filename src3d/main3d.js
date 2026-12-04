@@ -10,7 +10,7 @@ window.PC3 = window.PC3 || {};
     if (PC3.District) PC3.District.install();             // v0.88.0: the bounded district with sections
     var city = PC3.city = new PC3.City(scene);
     var gfx = PC3.gfx = new PC3.Gfx(scene);
-    if (PC3.MainStreet && PC3.District) PC3.MainStreet.barrier(PC3.District.stage === 'street');   // v0.99.37: the quarantine field's posts need the models
+    if (PC3.MainStreet && PC3.District) PC3.MainStreet.barrier(!!PC3.District.map());   // v0.99.37: the quarantine field's posts need the models
     PC3._heroLook = PC3.heroLook();
     if (PC3.installMusic) PC3.installMusic();                // v0.99.0: the rock / synth score
     if (PC3.installSfx) PC3.installSfx();                    // v0.99.33: the redone sound effects (sfx3d.js)

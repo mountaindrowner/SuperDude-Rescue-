@@ -2244,10 +2244,10 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.makeLoot = function () {
     var D = PC3.District, C = PC.CHUNK, R = D ? D.R : 2, self = this;
     this.pots = {}; this.paid = []; this.chestPrice = L3.CHEST_PRICE || 12;
-    if (D && D.stage === 'street' && PC3.MainStreet) {
+    if (D && D.map && D.map()) {
       // v0.99.37 (docs/MAP_DESIGN.md P9): pots where things are kept, chests in
       // open sight, from spots the generator checked against every prop
-      var dl = PC3.MainStreet.dealLoot(this, 80, 40);
+      var dl = D.map().dealLoot(this, 80, 40);
       this.pots = dl.pots; this.paid = dl.paid;
       return;
     }
@@ -2569,8 +2569,9 @@ window.PC3 = window.PC3 || {};
     var k = cx + ',' + cy;
     if (this.pads[k] !== undefined) return this.pads[k];
     var sol = PC.chunkSolids(cx, cy), pad = null;
-    if (this.stageId !== 'street') return (this.pads[k] = null);       // the park + suburbs have hills, not pads
-    if (PC3.MainStreet) return (this.pads[k] = PC3.MainStreet.padAt(cx, cy));   // v0.99.37: by the tallest building, on the sidewalk
+    var MM = PC3.District && PC3.District.map && PC3.District.map();
+    if (MM) return (this.pads[k] = MM.padAt(cx, cy));                  // v0.99.37 / v0.99.43: the map module places its pads
+    if (this.stageId !== 'street') return (this.pads[k] = null);       // the park + suburbs have hills, not pads   // v0.99.37: by the tallest building, on the sidewalk
     if (sol.length && PC.hash01(cx, cy, 77) < 0.45) {                  // v0.95.0: fewer pads (not one in every block)
       var b = sol[0], x = b.x + b.w + 34, y = b.y + b.h * 0.5;
       if (this.validSpot(x, y, 24)) pad = { x: x, y: y };
@@ -2684,7 +2685,7 @@ window.PC3 = window.PC3 || {};
       }
       // vertical: floors are the street (0) or the roof you stand on
       this.floorY = this.floorAt(this.px, this.py, this.alt);
-      if (PC3.MainStreet && PC3.District && PC3.District.stage === 'street') PC3.MainStreet.edgeTouch(this);
+      if (PC3.MainStreet && PC3.District && PC3.District.map()) PC3.MainStreet.edgeTouch(this);   // the quarantine field, every map-module stage
       var grounded = this.alt <= this.floorY + 0.001 && this.vy <= 0;
       if (I.jump) {
         if (grounded) { this.vy = JUMP_V; this.jumps = 1; if (PC3.sfx) PC3.sfx.hop(); else if (PC.audio && PC.audio.ui) PC.audio.ui(); }

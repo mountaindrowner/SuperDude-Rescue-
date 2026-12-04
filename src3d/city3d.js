@@ -552,8 +552,8 @@ window.PC3 = window.PC3 || {};
           continue;
         }
         if (sf.kind === 'cave') {
-          if (!sf._fit) sf._yaw = sf.what === 'sewerpipe' ? Math.floor(PC.hash01(sf.x | 0, sf.y | 0, 99) * 4) * Math.PI / 2 : PC.hash01(sf.x | 0, sf.y | 0, 99) * 6.3;
-          var csc = { crystal: 1.5, stalag: 1.6, shroom: 1.5, sewerpipe: 1.2 }[sf.what] || 1, cyaw = sf._yaw;
+          if (!sf._fit) sf._yaw = sf.yaw !== undefined ? sf.yaw : sf.what === 'sewerpipe' ? Math.floor(PC.hash01(sf.x | 0, sf.y | 0, 99) * 4) * Math.PI / 2 : PC.hash01(sf.x | 0, sf.y | 0, 99) * 6.3;
+          var csc = sf.s || { crystal: 1.5, stalag: 1.6, shroom: 1.5, sewerpipe: 1.2 }[sf.what] || 1, cyaw = sf._yaw;
           S[sf.what].add(SX, 0, SZ, cyaw, 0, 0, csc, sf.what === 'crystal' ? CRYSTAL_TINT[sf.tint || 0] : sf.what === 'shroom' ? SHROOM_TINT[sf.tint || 0] : null);
           fitTo(sf, sf.what, SX, SZ, cyaw, csc, sf.what === 'shroom' || sf.what === 'stalag' ? TRUNK_H : BODY_H);
           continue;
@@ -566,8 +566,8 @@ window.PC3 = window.PC3 || {};
           continue;
         }
         if (sf.kind === 'machine') {
-          if (!sf._fit) sf._yaw = PC.hash01(sf.x | 0, sf.y | 0, 99) * 6.3;
-          var msc = { tank: 1.8, crates: 1.35, reactor: 1.7, coil: 1.8 }[sf.what] || 1, myaw = sf._yaw;
+          if (!sf._fit) sf._yaw = sf.yaw !== undefined ? sf.yaw : PC.hash01(sf.x | 0, sf.y | 0, 99) * 6.3;
+          var msc = sf.s || { tank: 1.8, crates: 1.35, reactor: 1.7, coil: 1.8 }[sf.what] || 1, myaw = sf._yaw;
           S[sf.what].add(SX, 0, SZ, myaw, 0, 0, msc); fitTo(sf, sf.what, SX, SZ, myaw, msc);
           continue;
         }
@@ -597,10 +597,10 @@ window.PC3 = window.PC3 || {};
           if (hs.bakery) S.bakeryTop.add(HX, hgt * 1.2, HZ, 0, 0, 0, 2.4);
           continue;
         }
-        if (sf.kind === 'candy') { if (!sf._fit) sf._yaw = PC.hash01(sf.x | 0, sf.y | 0, 98) * 6.3; S[sf.what].add(SX, 0, SZ, sf._yaw, 0, 0, 1.5, CANDY_TINT[sf.tint || 0]); fitTo(sf, sf.what, SX, SZ, sf._yaw, 1.5); continue; }
-        if (sf.kind === 'pillar') { if (!sf._fit) sf._yaw = PC.hash01(sf.x | 0, sf.y | 0, 97) * 6.3; sk = sf.broken ? 'pillarB' : 'pillar'; S[sk].add(SX, 0, SZ, sf._yaw, 0, 0, 1.0); fitTo(sf, sk, SX, SZ, sf._yaw, 1.0); continue; }
+        if (sf.kind === 'candy') { if (!sf._fit) sf._yaw = PC.hash01(sf.x | 0, sf.y | 0, 98) * 6.3; S[sf.what].add(SX, 0, SZ, sf._yaw, 0, 0, sf.s || 1.5, CANDY_TINT[sf.tint || 0]); fitTo(sf, sf.what, SX, SZ, sf._yaw, sf.s || 1.5); continue; }
+        if (sf.kind === 'pillar') { if (!sf._fit) sf._yaw = PC.hash01(sf.x | 0, sf.y | 0, 97) * 6.3; sk = sf.broken ? 'pillarB' : 'pillar'; S[sk].add(SX, 0, SZ, sf._yaw, 0, 0, sf.s || 1.0); fitTo(sf, sk, SX, SZ, sf._yaw, sf.s || 1.0); continue; }
         if (sf.kind === 'ruinwall') { S.ruinwall.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, sf.horiz ? Math.PI / 2 : 0, 0, 0, [0.7, 1.9, Math.max(sf.w, sf.h) / U]); continue; }
-        if (sf.kind === 'play') { S[sf.what].add(SX, 0, SZ, 0, 0, 0, 1.3); fitTo(sf, sf.what, SX, SZ, 0, 1.3); continue; }
+        if (sf.kind === 'play') { S[sf.what].add(SX, 0, SZ, sf.yaw || 0, 0, 0, sf.s || 1.3); fitTo(sf, sf.what, SX, SZ, sf.yaw || 0, sf.s || 1.3); continue; }
         if (sf.kind !== 'scaffold') continue;
         var hh = PC3.bldgFloors(sf) * FH;
         S.scaffold.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, 0, 0, 0, [sf.w / U, hh, sf.h / U]);
@@ -619,7 +619,7 @@ window.PC3 = window.PC3 || {};
         if (p.k === 'lamp') {
           // arm reaches over the street (toward the crossroads)
           var C0 = Math.floor(p.x / C) * C + 256, C1 = Math.floor(p.y / C) * C + 256;
-          var yaw = p.rot !== undefined && PC3.MainStreet && PC3.District.stage === 'street' ? p.rot : Math.atan2(C1 - p.y, C0 - p.x);
+          var yaw = p.rot !== undefined && p.ms ? p.rot : Math.atan2(C1 - p.y, C0 - p.x);
           S.lamp.add(X, 0, Z, yaw, 0, 0, 1); S.lampBulb.add(X, 0, Z, yaw, 0, 0, 1); propSolid(p, 'lamp', X, Z, yaw, 1);
         } else if (p.k === 'bench') { S.bench.add(X, 0, Z, p.rot, 0, 0, 1); propSolid(p, 'bench', X, Z, p.rot, 1); }
         else if (p.k === 'lantern') { S.lantern.add(X, 0, Z, spin, 0, 0, 1.2); S.lanternGlow.add(X, 0, Z, spin, 0, 0, 1.2); propSolid(p, 'lantern', X, Z, spin, 1.2); }
@@ -648,7 +648,7 @@ window.PC3 = window.PC3 || {};
     var step = C / GN, gx = cx * C, gy = cy * C;
     // v0.99.37: on Main Street v2 flat ground shades to exactly 1 (a block with a
     // slab or a hill in it no longer reads 7% darker than its neighbours)
-    var flat0 = PC3.MainStreet && D && D.stage === 'street' ? 0.074 : 0;
+    var flat0 = D && D.map && D.map() ? 0.074 : 0;
     for (j = 0; j <= GN; j++) for (i = 0; i <= GN; i++) {
       var h = D && D.groundAt ? D.groundAt(gx + i * step, gy + j * step) : 0, o = (j * (GN + 1) + i);
       P[o * 3 + 1] = h;
@@ -689,7 +689,7 @@ window.PC3 = window.PC3 || {};
       this._sg = this._scr.getContext('2d', { willReadFrequently: true });
     }
     var g = this._sg, street = !(PC3.District && PC3.District.stage !== 'street') && !PC3.MainStreet;   // v0.99.37: Main Street v2 paints in daylight
-    var MS2 = PC3.MainStreet && PC3.District && PC3.District.stage === 'street';
+    var MS2 = PC3.District && PC3.District.map && PC3.District.map();      // v0.99.43: any map module (Main Street v2, the kit stages)
     var steps = [function () {
       if (PC3.District) PC3.District._painting = true;     // painters see no prop solids
       try { if (MS2) { s._roofs = true; self._paint(s, g, ts, cx, cy, 'ground'); } else self._paint(s, g, ts, cx, cy); } finally { if (PC3.District) PC3.District._painting = false; }
@@ -698,7 +698,7 @@ window.PC3 = window.PC3 || {};
     }];
     if (MS2) steps.push(function () {                       // v0.99.37: Main Street v2's rooftops, a step of their own
       PC3.District._painting = true;
-      try { g.setTransform(ts, 0, 0, ts, 0, 0); s.props = PC3.MainStreet.paint(g, cx, cy, 'roofs'); } finally { PC3.District._painting = false; g.setTransform(1, 0, 0, 1, 0, 0); }
+      try { g.setTransform(ts, 0, 0, ts, 0, 0); s.props = MS2.paint(g, cx, cy, 'roofs'); } finally { PC3.District._painting = false; g.setTransform(1, 0, 0, 1, 0, 0); }
     });
     if (street && PC3.DAY) {
       steps.push(function () { PC3.dayGrade(g, TWp, TWp, J.id); });
@@ -723,7 +723,10 @@ window.PC3 = window.PC3 || {};
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, C * ts, C * ts);
     g.setTransform(ts, 0, 0, ts, 0, 0);          // painters draw in world px; HD bakes at 2x
-    if (PC3.District && PC3.District.stage === 'under') {
+    var MM = PC3.District && PC3.District.map && PC3.District.map();
+    if (MM) {
+      s.props = MM.paint(g, cx, cy, part);                // v0.99.37 MAIN STREET v2, v0.99.43 every kit stage (docs/MAP_DESIGN.md)
+    } else if (PC3.District && PC3.District.stage === 'under') {
       s.props = PC3.District.paintUnder(g, cx, cy);     // v0.99.8 THE UNDERGROUND
     } else if (PC3.District && PC3.District.stage === 'labs') {
       s.props = PC3.District.paintLabs(g, cx, cy);      // v0.99.7 SUPER DUDE LABS

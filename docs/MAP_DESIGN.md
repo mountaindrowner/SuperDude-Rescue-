@@ -208,6 +208,44 @@ layouts (before -> after): fountains 67 -> 1; trees 320 -> about 80; lamps
 square; hydrants 79 -> 12 to 17; props over a cliff edge, dozens -> 0; pots
 or chests inside a prop, 10 to 20 a run -> 0; open walkable ground about 94%.
 
+## 3b. Every other stage, by the same rules (v0.99.43 on)
+
+Mark (2026-12-04), on rebuilding the other four stages to this language: "Do
+it". They are RECIPES (`src3d/stages3d.js`) built with the MAP KIT
+(`src3d/mapkit3d.js`): the same pieces Main Street v2 uses (ways with hosts,
+clearOf, clusters, lamps and benches along paths, loot after props, the
+quarantine field), so a new stage is a recipe, not a new engine.
+
+**ADVENTURE PARK (v0.99.43)**
+
+```
+        WEST                 CENTRE                 EAST
+NORTH   THE WILD WOODS       ROLLING HILLS          THE ORCHARD
+        trails, THE OLD      three grassy hills     fruit-tree rows, the
+        RUINS (a pillar ring)                       fruit yard (stands)
+MIDDLE  THE BIG POND         FOUNTAIN CIRCLE        THE PLAYGROUND
+        the lake + its loop  the hub, THE FOUNTAIN  sand pits, THE GIANT SLIDE
+SOUTH   PICNIC MEADOW        THE GREAT LAWN         THE ROCK GARDEN
+        the duck pond,       open lawn (the         the mound with its
+        picnic blankets      king's arena)          STANDING STONES
+```
+
+- **Spine.** THE GRAND PROMENADE (paved, north to south) and THE LAKE WALK
+  (paved, west to east) cross at the fountain circle. Every dirt or gravel
+  path ends at a feature (the ruins, a hill shrine, the fruit yard, a loop).
+- **Heights.** Three hills, two woodland knolls, a meadow rise and the rock
+  garden mound: all natural slopes (E2). No cliffs, no terraces.
+- **Edges.** The orchard has a picket fence with two gates (B1); the rock
+  garden's gravel has a wobbly natural edge (B2); the quarantine field all
+  round (X1).
+- **Hosts.** Lamps only along paths and round the fountain circle; benches
+  face a path, the pond, a sand pit or the fountain; pots at picnic benches,
+  fruit stands, crates, under orchard trees (fruit baskets), at the ruins and
+  between boulders; chests in open clearings.
+- **Measured** (three layouts): 1 fountain, 0 rule breaks, about 97% open
+  ground, about 140 trees (half of them the orchard rows and woods), 60
+  lamps (all on a path), 50 pot and 44 chest spots.
+
 ## 4. The ship checklist (the suite's 'map' tests check 1 to 5)
 
 1. Nothing straddles a level change; nothing sits on a slope or ramp (P8).

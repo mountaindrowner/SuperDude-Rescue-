@@ -42,7 +42,9 @@ const { chromium } = require('playwright');
           const I = M[k];
           if (!I.static || SKIP[k] || !I.n) continue;
           for (let i = 0; i < I.n; i++) {
-            m.copyFrom(BABYLON.Matrix.FromArray(I.M, i * 16));
+            // v0.99.40 flat pictures (PC3.Imp) keep a list, not matrices: round props, so yaw 0 is close enough
+            if (I instanceof PC3.Imp) { const L = I.list, o = i * 8; m.copyFrom(BABYLON.Matrix.Compose(new BABYLON.Vector3(L[o + 3], L[o + 4], L[o + 3]), BABYLON.Quaternion.Identity(), new BABYLON.Vector3(L[o], L[o + 1], L[o + 2]))); }
+            else m.copyFrom(BABYLON.Matrix.FromArray(I.M, i * 16));
             m.decompose(sc, q, tr);
             const cxW = tr.x * U, cyW = -tr.z * U;
             const id = k + '@' + Math.round(cxW) + ',' + Math.round(cyW);

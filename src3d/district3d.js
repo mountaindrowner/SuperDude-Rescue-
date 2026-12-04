@@ -54,9 +54,16 @@ window.PC3 = window.PC3 || {};
     subway:   { name: 'THE OLD SUBWAY', col: '#ff9d3b' },
   };
   function MSon() { return D.stage === 'street' && PC3.MainStreet; }       // v0.99.37: Main Street v2 (mainstreet3d.js)
+  // v0.99.43: the MAP MODULE of the stage in play, built by docs/MAP_DESIGN.md:
+  // Main Street v2 (mainstreet3d.js) or a kit recipe (mapkit3d.js + stages3d.js)
+  D.map = function () {
+    if (D.stage === 'street') return PC3.MainStreet || null;
+    return (PC3.Maps && PC3.Maps[D.stage]) || null;
+  };
   D.section = function (cx, cy) {
     if (Math.abs(cx) > R || Math.abs(cy) > R) return 'border';
-    if (MSon()) return PC3.MainStreet.section(cx, cy);
+    var MM = D.map();
+    if (MM) return MM.section(cx, cy);
     if (D.stage === 'under') {
       if (Math.abs(cx) <= 1 && Math.abs(cy) <= 1) return 'junction';
       if (cy <= -2) return 'canals';
@@ -104,6 +111,7 @@ window.PC3 = window.PC3 || {};
   function rawSolids(cx, cy) {
     var k = cx + ',' + cy;
     if (cache[k]) return cache[k];
+    if (D.map()) return (cache[k] = D.map().solids(cx, cy));
     if (D.stage === 'park') return (cache[k] = parkSolids(cx, cy));
     if (D.stage === 'suburbs') return (cache[k] = suburbSolids(cx, cy));
     if (D.stage === 'labs') return (cache[k] = labSolids(cx, cy));
@@ -134,7 +142,7 @@ window.PC3 = window.PC3 || {};
   // ramps: { x, y, w, h (px rect), h1 (top height, units), up: 'n' } - the
   // floor rises toward the north edge of the rect
   D.ramps = function (cx, cy) {
-    if (D.stage !== 'street' || MSon() || D.section(cx, cy) !== 'construction') return [];   // v0.99.37: no scaffold ramps on the new Main Street
+    if (D.stage !== 'street' || D.map() || D.section(cx, cy) !== 'construction') return [];   // v0.99.37: no scaffold ramps on the new Main Street
     var sf = D.solids(cx, cy)[0], fl = sf._fl, L = 60 + fl * 45;
     return [{ x: sf.x + Math.round((sf.w - 60) / 2), y: sf.y + sf.h, w: 60, h: L, h1: fl * PC3.FLOOR_H }];
   };
@@ -203,12 +211,13 @@ window.PC3 = window.PC3 || {};
   D.CELLPX = CELLPX;
   D.buildTerrain = function (seed) {
     var f1 = rnd2(seed), f2 = rnd2(seed + 9.3), n = gn + 1, N = cellN, i, j, k;
-    if (MSon()) {
-      // v0.99.37 MAIN STREET v2: no noise terraces; every height is a THING
-      // (the park hill, the skate bowl / funbox / spine, the concrete slabs)
+    var MM = D.map();
+    if (MM) {
+      // v0.99.37 MAIN STREET v2 (v0.99.43: every stage): no noise terraces;
+      // every height is a THING (a hill, a bowl, a deck, a slab)
       LV = null; RAMP = null;
       grid = new Float32Array(n * n);
-      for (j = 0; j < n; j++) for (i = 0; i < n; i++) grid[j * n + i] = PC3.MainStreet.h(gx0 + i * G.cell, gx0 + j * G.cell);
+      for (j = 0; j < n; j++) for (i = 0; i < n; i++) grid[j * n + i] = MM.h(gx0 + i * G.cell, gx0 + j * G.cell);
       return;
     }
     LV = new Int8Array(N * N); RAMP = new Int8Array(N * N);     // RAMP: 0 none, 1..4 = toward +x, -x, +y, -y
@@ -888,13 +897,14 @@ window.PC3 = window.PC3 || {};
     D.SECTIONS = D.stage === 'park' ? PARK_SECTIONS : D.stage === 'suburbs' ? SUB_SECTIONS : D.stage === 'labs' ? LAB_SECTIONS : D.stage === 'under' ? UNDER_SECTIONS : STREET_SECTIONS;
     D.seed = Math.floor(Math.random() * 1000);
     cache = {};
-    var ms = MSon();
-    D.SHRINES = ms ? PC3.MainStreet.SHRINES : D.SHRINES_DEF;
-    D.PORTALS = ms ? PC3.MainStreet.PORTALS : D.PORTALS_DEF;
-    D.ARENA = ms ? PC3.MainStreet.ARENA : D.ARENA_DEF;
-    if (ms) { D.SECTIONS = PC3.MainStreet.SECTIONS; PC3.MainStreet.build(); }
-    if (PC3.MainStreet) PC3.MainStreet.barrier(!!ms);
-    if (D.stage === 'park') buildPark();
+    var ms = D.map();
+    D.SHRINES = ms ? ms.SHRINES : D.SHRINES_DEF;
+    D.PORTALS = ms ? ms.PORTALS : D.PORTALS_DEF;
+    D.ARENA = ms ? ms.ARENA : D.ARENA_DEF;
+    if (ms) { D.SECTIONS = ms.SECTIONS; ms.build(); }
+    if (PC3.MainStreet) PC3.MainStreet.barrier(!!ms);                    // the quarantine field (X1) round every map-module stage
+    if (ms) { /* built above */ }
+    else if (D.stage === 'park') buildPark();
     if (D.stage === 'suburbs') buildSuburbs();
     if (D.stage === 'labs') buildLabs();
     if (D.stage === 'under') buildUnder();

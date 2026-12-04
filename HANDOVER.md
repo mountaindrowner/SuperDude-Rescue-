@@ -12,6 +12,30 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-04 - v0.99.43: ADVENTURE PARK rebuilt by the map design language.**
+  Mark: "Do it" (rebuild the other four stages to docs/MAP_DESIGN.md).
+  * THE MAP KIT (`src3d/mapkit3d.js`): Main Street v2's pieces made shareable.
+    `PC3.MapKit.make(id, recipe)` returns a map module with PC3.MainStreet's
+    interface (section, SHRINES/PORTALS/ARENA, h, flat, build, solids,
+    propsIn, padAt, paint ground+roofs, dealLoot, paintMap, layout). Ways are
+    polylines with styles (paved, dirt, gravel, sand, road, service, brick,
+    metal); heights are hills (round or oval slopes), decks (frustums) and
+    pads (slabs); props get hosts through lampsAlong / benchesAlong / ring /
+    cluster / spot / chestsIn; loot spots are re-checked after every prop.
+  * `PC3.District.map()` is the module in play; district3d (sections,
+    solids, terrain, install), city3d (paint steps, lamp yaw, flat shading),
+    run3d (loot, pads, the field touch), map3d and main3d dispatch through it.
+    The quarantine field and fog now go round every map-module stage.
+  * ADVENTURE PARK recipe (`src3d/stages3d.js`): see MAP_DESIGN section 3b.
+    Audit over 3 layouts: 0 rule breaks, ~97% open, 1 fountain, ~140 trees.
+  * Suite 95/95 (new: the rules test for every kit stage; the field test now
+    expects the field on the park too; boot checks the kit loaded).
+  * `tools/collision_audit.js` was broken since v0.99.40 (flat pictures keep
+    a list, not matrices): fixed; all five stages audit clean of new faults.
+  * NEXT: Sweet Suburbs, Super Dude Labs, The Underground (one ship each),
+    then delete the old builders (buildPark / buildSuburbs / buildLabs /
+    buildUnder, the noise terraces) from district3d.js.
+
 - **2026-12-04 - the decision record (no build change).** Mark: "review all
   our work thus far and record our successful decisions". New
   `docs/DECISIONS.md`: every confirmed 3D decision from v0.82.0 to v0.99.42
