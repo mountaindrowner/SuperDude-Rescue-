@@ -12,6 +12,31 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-04 - v0.99.42: the stuck stick + half-speed levelling.**
+  * STICK (Mark: "I go into a chest or level up, and all of a sudden the
+    joystick is stuck in a certain direction"). Could not reproduce the exact
+    phone quirk with CDP touch (4 scenarios incl. a browser pointercancel), so
+    the stick is made impossible to leave stuck: (1) main3d: the moment play
+    stops (cards, chest, pause, shrine, the MAP) `PC3.resetStick()` lets go of
+    the stick + camera drag; (2) a thumb still down when play resumes
+    RE-ANCHORS where it is (engine3d stickScan `I.reanchor`), so no old
+    direction carries over; (3) pointerup / pointercancel are also caught on
+    the WINDOW (a lift landing on a window over the canvas); (4) WATCHDOG: a
+    touch event with no fingers on the glass always clears the stick.
+  * LEVELLING (Mark: "I level up way too fast ... half as fast. Check how
+    Vampire Survivors and Megabonk scale"). VS: 5 XP to L2, +10 a level to 20,
+    +600 wall, +13 to 40, +2400 wall, +16 after (we already use it, walls x0.4
+    for the short run); Megabonk (community, bonk.wiki): a smooth
+    5 + 5.325 x L^1.065 (67 XP at L10), no walls. Our levels came fast because
+    the 15:00 schedule plays in 7:00 with VS-scale gems. A gem-chasing bot
+    (scratchpad lvl_sim.js) measured L9 / 27 / 48 / 81 at 1:00 / 3:00 / 5:00 /
+    7:00; `ARCADE3D.XP_MULT` 1.0 -> 0.4 gives 6 / 15 / 27 / 44 (~55% of the
+    pace all run; x0.5 only gave ~60-70% because fewer levels = fewer kills).
+  * Suite: 94/94 (2 new touch tests: a level-up mid-move lets go + re-anchors;
+    a lift anywhere / no fingers = no stick). Level-up tests feed XP / XP_MULT.
+  * The playable page (claude.ai artifact 6qeCV5Bjz9KDm5vU8kLSNp) is updated
+    with every ship now: publish the changed files from the built zip.
+
 - **2026-12-04 - v0.99.41: VIEW CULLING (draw only what the camera sees).**
   Mark: "I don't mind loading speeds ... but frame rate and frame drop isn't
   acceptable. I wonder if we're also practicing ... it only renders what's in

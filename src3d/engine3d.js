@@ -85,13 +85,20 @@ window.PC3 = window.PC3 || {};
         var still = null;
         for (i = 0; i < all.length; i++) if (all[i].identifier === I.joy.tid) still = all[i];
         if (still) { I.joy.x = still.clientX; I.joy.y = still.clientY; } else I.joy = null;
+      } else if (!I.joy && I.reanchor && PC3.game && PC3.game.state === 'play') {
+        // v0.99.42: a window (level-up, chest, pause, map) closed with the thumb
+        // still down: the stick restarts from where the thumb IS (no old direction)
+        for (i = 0; i < all.length; i++) {
+          t = all[i];
+          if (t.clientX < w * 0.5) { I.joy = { id: null, tid: t.identifier, x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY }; I.reanchor = false; break; }
+        }
       } else if (!I.joy && I.lostJoy && PC3.now - I.lostJoy.t < 3) {
         for (i = 0; i < all.length; i++) {
           t = all[i];
           if (t.clientX < w * 0.5) { I.joy = { id: null, tid: t.identifier, x0: I.lostJoy.x0, y0: I.lostJoy.y0, x: t.clientX, y: t.clientY }; I.lostJoy = null; break; }
         }
       }
-      if (!all.length) I.lostJoy = null;
+      if (!all.length) { I.lostJoy = null; I.reanchor = false; if (I.joy) I.joy = null; }   // v0.99.42 WATCHDOG: no finger on the glass = no stick
     }
     ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(function (ev) { window.addEventListener(ev, stickScan, { passive: true }); });
     function up(e) {
@@ -106,8 +113,19 @@ window.PC3 = window.PC3 || {};
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
     el.addEventListener('lostpointercapture', up);
+    // v0.99.42 (Mark: "I go into a chest or level up, and all of a sudden the
+    // joystick is stuck in a certain direction"): a lift that lands on a window
+    // over the canvas still lets go of the stick
+    window.addEventListener('pointerup', function (e) { if (I.joy && e.pointerId === I.joy.id) up(e); }, true);
+    window.addEventListener('pointercancel', function (e) { if (I.joy && e.pointerId === I.joy.id) up(e); }, true);
   };
 
+  // let go of the stick (and the camera drag) when a window opens; a thumb that
+  // is still down re-anchors where it is once play resumes (v0.99.42)
+  PC3.resetStick = function () {
+    I.joy = null; I.lostJoy = null; I.cam = null; I.cam2 = null; I.camDrag = 0; I.camTilt = 0;
+    I.reanchor = !!I.touch;
+  };
   // stick in camera space: x = right, y = forward, length <= 1
   PC3.readMove = function () {
     if (PC3.DEV && PC3.botStick) return PC3.botStick;      // dev balance bot

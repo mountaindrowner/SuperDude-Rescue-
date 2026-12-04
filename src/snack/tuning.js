@@ -274,7 +274,13 @@ PC.SNACK = PC.SNACK || {};
   // Snack Attack (2D) keeps its 15:00.
   // SPIKE_MULT: the level 20 / 40 XP walls (XP_SPIKES) are sized for long
   // runs; at full size the 3D run froze at LV 40 for its last 2.5 minutes.
-  T.ARCADE3D = { RUN_SEC: 420, CLOCK: 900 / 420, XP_MULT: 1.0, SPIKE_MULT: 0.4,   // v0.98.1: XP 2.2 -> 1.0 (Mark: "gaining abilities too fast")
+  // v0.99.42 (Mark: "I level up way too fast ... half as fast"): XP 1.0 -> 0.4.
+  // Measured with a gem-chasing bot over a 7:00 Main Street run, levels at
+  // 1:00 / 3:00 / 5:00 / 7:00 went 9 / 27 / 48 / 81 -> 6 / 15 / 27 / 44 (about
+  // 55% of the old pace all run; x0.5 only cut it to ~60-70%: fewer levels =
+  // fewer kills, it compounds). The curve itself stays VS's (5, +10 to 20, +13
+  // to 40, +16 after; Megabonk's community curve is a smooth 5 + 5.3 x L^1.065).
+  T.ARCADE3D = { RUN_SEC: 420, CLOCK: 900 / 420, XP_MULT: 0.4, SPIKE_MULT: 0.4,   // v0.98.1: XP 2.2 -> 1.0; v0.99.42: 1.0 -> 0.4
     // v0.98.1 (Mark: "enemy spawn too fast right off the beginning"): each
     // stage's crowd starts at START_CROWD of the schedule and ramps to full
     // over CROWD_RAMP_SEC (vs Megabonk: the crowd grows 5 -> 205 over a stage)

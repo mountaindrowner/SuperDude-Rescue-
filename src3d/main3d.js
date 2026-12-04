@@ -99,7 +99,7 @@ window.PC3 = window.PC3 || {};
       if (document.hidden && run.state === 'play') PC3.togglePause();
     });
 
-    var last = performance.now(), resT = last;
+    var last = performance.now(), resT = last, wasStopped = true;
     PC3.engine.runRenderLoop(function () {
       var now = performance.now(), dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -108,6 +108,11 @@ window.PC3 = window.PC3 || {};
       if (run.state === 'title') PC3.camState.yaw += dt * 0.12;   // the menu's slow orbit around Danny
       run.update(dt);
       map.frame(dt);
+      // v0.99.42: any window that stops play (level-up cards, a chest, pause, the
+      // MAP) lets go of the touch stick, so it can never come back stuck
+      var stopped = run.state !== 'play' || map.open;
+      if (stopped && !wasStopped && PC3.resetStick) PC3.resetStick();
+      wasStopped = stopped;
       if (PC3.music) PC3.music.follow(run);
       city.update(run.px, run.py, false);
       scene.render();

@@ -519,7 +519,7 @@ async function startRun(p, hero, stage, mortal) {
     const r = await page.evaluate(() => {
       const R = PC3.game; delete R.openLevelUp;               // the real one
       R.setStage('street'); R.state = 'play'; R.pending = 0;
-      R.addXp(R.xpNext * 1.01); R.update(0.05);
+      R.addXp(R.xpNext * 1.01 / PC.SNACK.ARCADE3D.XP_MULT); R.update(0.05);
       const s1 = R.state, w0 = R.weapons.length + R.passiveOrder.length;
       if (PC3.hud._pick) PC3.hud._pick(0);
       return { s1, s2: R.state, gotSomething: R.weapons.length + R.passiveOrder.length >= w0 };
@@ -552,6 +552,51 @@ async function startRun(p, hero, stage, mortal) {
     await T('touchEnd', []);
     const errs = p._errs.slice(); await tctx.close();
     return (dropped && r.joy && r.move > 0.5 && !errs.length) || { dropped, ...r, errs };
+  });
+
+  await test('touch', 'a level-up or chest mid-move never leaves the stick stuck (it lets go; a held thumb re-anchors)', async () => {
+    const tctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const p = await boot(tctx);
+    await startRun(p, 'danny', 'street');
+    const cdp = await tctx.newCDPSession(p);
+    const T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+    const f1 = dx => ({ x: 90 + dx, y: 690, id: 1 });
+    const st = () => p.evaluate(() => ({ state: PC3.game.state, joy: !!PC3.input.joy, move: +PC3.game.moveAmt.toFixed(2) }));
+    await T('touchStart', [f1(0)]); await p.waitForTimeout(60);
+    for (let i = 1; i <= 6; i++) { await T('touchMove', [f1(i * 8)]); await p.waitForTimeout(25); }
+    const moving = await st();
+    // a level-up opens while the thumb is still pushing
+    await p.evaluate(() => { const R = PC3.game; delete R.openLevelUp; R.pending = 0; R.addXp(R.xpNext * 1.01 / PC.SNACK.ARCADE3D.XP_MULT); });
+    await p.waitForFunction(() => PC3.game.state === 'cards', null, { timeout: 5000 });
+    await p.waitForTimeout(150);
+    const atCards = await st();
+    // a card is picked (the thumb never lifted), play resumes
+    await p.evaluate(() => { if (PC3.hud._pick) PC3.hud._pick(0); });
+    await p.waitForFunction(() => PC3.game.state === 'play', null, { timeout: 5000 });
+    await p.waitForTimeout(250);
+    const resumedStill = await st();
+    // the held thumb moves a little: the stick re-anchors there, then a real drag steers again
+    await T('touchMove', [f1(50)]); await p.waitForTimeout(80);
+    const afterNudge = await st();
+    for (let i = 1; i <= 6; i++) { await T('touchMove', [f1(50 + i * 8)]); await p.waitForTimeout(25); }
+    const steering = await st();
+    await T('touchEnd', []); await p.waitForTimeout(150);
+    const lifted = await st();
+    const errs = p._errs.slice(); await tctx.close();
+    const ok = moving.move > 0.5 && !atCards.joy && resumedStill.move === 0 && afterNudge.move < 0.2 && steering.move > 0.5 && !lifted.joy;
+    return (ok && !errs.length) || { moving, atCards, resumedStill, afterNudge, steering, lifted, errs };
+  });
+  await test('touch', 'a lift that lands anywhere (even on a window) lets go of the stick; no finger down = no stick', async () => {
+    return await page.evaluate(() => {
+      const I = PC3.input, out = {};
+      I.joy = { id: 77, x0: 10, y0: 10, x: 60, y: 10 };
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 77, pointerType: 'touch', bubbles: true }));
+      out.windowLift = !I.joy;
+      I.joy = { id: 78, x0: 10, y0: 10, x: 60, y: 10 };
+      window.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [], bubbles: true }));
+      out.watchdog = !I.joy;
+      return (out.windowLift && out.watchdog) || out;
+    });
   });
 
   await test('errors', 'no page errors anywhere in this suite', async () => page._errs.length === 0 || page._errs.slice(0, 5));
