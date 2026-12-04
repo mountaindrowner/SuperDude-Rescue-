@@ -1,0 +1,212 @@
+# Portion Control 3D: the map design language
+
+Mark (2026-12-04): "form a structural, architectural, and design language ...
+rules to help us create logical, consistent maps. Consider yourself an expert
+game map designer, especially games like Megabonk ... like a city planner."
+
+This file is LAW for every 3D map, the same way COMPENDIUM.md is for the game.
+Section 1 is what we know about how Megabonk builds its maps and why. Section 2
+is our language: the rules. Section 3 is MAIN STREET rebuilt by those rules.
+Section 4 is the checklist a map must pass before it ships.
+
+---
+
+## 1. How Megabonk builds its maps, and why
+
+What is documented (fan wikis, guides, reviews; the developer, vedinad, has
+not published a map-generation write-up we could find, and the data wikis are
+blocked from our build environment):
+
+- **Pseudo-procedural.** Every run makes a new layout, but "following a set
+  distribution": each map is a fixed RECIPE (biome, landmarks, counts) and the
+  generator only randomises WHERE things go, with rules such as "two trees can
+  never be generated in the same place".
+- **Terraced terrain, not streets.** Mark's map screenshot: big grid-aligned
+  plateaus, lighter = higher, sheer cliffs, ramps between levels. Forest is
+  "slopes and cliffs with tower-like ruins"; cliffs "often block straight
+  paths". The Desert is gentle dunes made for sliding.
+- **Fixed counts, spread out.** About 40 chests, 45 pots, 15 charge shrines a
+  map, scattered so you have to TRAVEL to collect them.
+- **Landmarks.** Ruins and towers stick up above the plateaus.
+- **Edges are part of the world.** Tree lines and ridges close the map, not
+  walls.
+- **Minimal low-poly.** Simple, bright shapes, so 300+ enemies stay readable
+  and smooth.
+- **Not perfect.** Players report chests spawning inside geometry. We will do
+  better (rule P9).
+
+Why it is built that way (the design reasons behind the look):
+
+1. **Readability from a 3D chase camera.** Flat plateaus with hard edges read
+   instantly; you always know what you can stand on. Busy, lumpy ground hides
+   enemies and pickups.
+2. **Kiting space.** A horde game is played by circling. Most of the ground is
+   OPEN; obstacles sit at the edges of spaces, not in the middle of them.
+3. **Movement as a skill.** Levels, ramps and slopes reward jumping, sliding
+   and routing. High ground is a refuge the horde has to funnel up to.
+4. **Exploration pays.** Loot is spread over every area and level, so the map
+   pulls you around instead of letting you stand still.
+5. **Orientation.** Tall landmarks tell you where you are when the camera
+   swings.
+6. **Cheap and fast.** A small kit of simple pieces, recombined by rules, gives
+   endless layouts at no art cost.
+
+What we take: the RECIPE idea (fixed districts and landmarks, randomised
+detail), open space first, elevation with a purpose, landmarks, loot that pulls
+you around, edges that belong to the world. What we leave: Megabonk's sheer
+unexplained cliffs (Mark: "no reason why it's raised") and its clipping.
+
+---
+
+## 2. The rules
+
+### Structure (macro to micro)
+
+- **S1. A map is a 3 x 3 grid of DISTRICTS** (each 3 x 3 blocks of 512 px, so
+  1536 px or 48 units across). Every district has ONE identity and one job
+  (shop, play, work, rest). Neighbours must be believable neighbours.
+- **S2. One SPINE.** Every map has a main route you can name (MAIN STREET is a
+  real avenue). It runs through the centre and links the landmarks.
+- **S3. A hierarchy of ways.** Avenue (wide, with a planted median), street
+  (two lanes and sidewalks), lane or path (on foot). Streets live only in city
+  districts. A street never just stops: it ends at a plaza entrance, a park
+  gate, a site gate, or the boundary.
+- **S4. Blocks have a street wall.** Buildings sit on the edge of their block
+  and FACE the street. Heights fall off from the centre (tallest downtown,
+  lowest at the edges).
+- **S5. One LANDMARK per district**, tall or unmistakable and visible from far
+  away (the plaza fountain, the tower crane, the skate bowl, the hill tree).
+- **S6. A fixed recipe, a new deal.** The district layout, the spine and the
+  landmarks are the same every run (players learn the map). Block contents,
+  tree clusters, pads, rubble and loot are re-dealt every run. Never stamp one
+  tile: every block type has variants, mirrored and rotated.
+
+### Open space (the horde rule)
+
+- **O1. At least 55% of walkable ground is open** and clear.
+- **O2. Every district has at least one big open space**, 12 x 12 units or more:
+  a square, a lawn, a cleared pad, a car park, the skate deck.
+- **O3. Clear lanes.** No prop within 40 px of the centre of a street or path.
+  Props line the EDGES of spaces.
+- **O4. Clutter budget.** Each block has a prop budget; it is a cap, not a
+  target. Fewer, meaningful props beat many random ones.
+
+### Elevation (every height has a reason)
+
+- **E1. Height must be explained by a THING**: a building or roof, a hill (a
+  natural, sloped mound), a skate ramp or bowl, a concrete slab or loading
+  deck, a girder frame. No height comes from noise.
+- **E2. Natural ground uses SLOPES**, never cliffs. Built ground uses a low
+  edge (a kerb, a slab lip) or a ramp. A sheer drop needs a structure to
+  justify it.
+- **E3. Every raised surface shows its way up** (a slope, a ramp, steps, a jump
+  pad) on the side you approach from.
+- **E4. A ramp is entered from its FOOT only.** From the side it is a wall
+  where it is about body height, and a roof you walk under where it is above
+  head height. You never get lifted onto it sideways.
+- **E5. One level height** (1.5 units per level; a slab lip is under 0.3, a step
+  you just walk onto).
+
+### Placement (place like a city planner)
+
+Every prop has a HOST: a reason to be exactly there.
+
+- **P1. Street lamps** only along streets and the avenue, evenly spaced, on
+  both sidewalks, staggered. The plaza gets decorative lamps round its edge;
+  park paths get park lamps; the construction yard gets floodlights at pad
+  corners. Never a street lamp on a lawn.
+- **P2. Fire hydrants** only on sidewalks, at most one per corner.
+- **P3. Benches face something** (a path, the fountain, a view): bus stops on
+  the avenue, a ring round the fountain, along park paths.
+- **P4. Bins** go next to benches and entrances.
+- **P5. Fountains are LANDMARKS.** One in the plaza. Never scattered.
+- **P6. Trees by setting.** Avenue: rows in the median at a steady rhythm.
+  Plaza: a formal frame. Park: natural clusters of 3 to 6 at the edges of
+  lawns, never in the middle of the main lawn. City: street trees on the
+  avenue only.
+- **P7. Rooftop gear only on real roofs** (never on scaffolds or slabs).
+- **P8. Nothing straddles a level change.** A prop sits wholly on one level,
+  at least 24 px from any edge or slope, never on a ramp.
+- **P9. Loot after props.** Pots and chests are placed knowing every prop, never
+  inside one. Pots gather where things are kept (market stalls, alleys, site
+  crates, park picnic spots); chests sit in open, visible spots.
+- **P10. Shrines and portals in open space** (a square, a clearing, a pad),
+  never in a road junction.
+
+### Blending (districts meet like a real city)
+
+- **B1. Borders are designed EDGES, not chunk lines.** City to plaza: the street
+  turns into a paved pedestrian street with bollards and shopfronts facing the
+  square. City or plaza to park: a hedge with gates where paths enter. Anything
+  to construction: a site fence with a gate on the road. Park to skate park: a
+  concrete apron and a low ledge.
+- **B2. Natural edges wobble** (grass, dirt, the park line follow noise);
+  built edges are straight (fences, kerbs, walls).
+- **B3. Density ramps.** Building height and count fall off toward the park and
+  the site.
+
+### The boundary
+
+- **X1. The edge is a HOLOGRAPHIC QUARANTINE BARRIER**: a glowing see-through
+  wall with a kid-friendly message scrolling along it (QUARANTINE ZONE: PLEASE
+  STAY INSIDE). Behind it the city carries on, so the world feels bigger than
+  the play space. No skyscraper walls.
+
+---
+
+## 3. MAIN STREET, rebuilt by the rules (v0.99.37)
+
+Mark's calls: construction down to 2 districts of 9; 3 city districts blending
+with the market plaza; the plaza toward the centre; half the park a skate park;
+no fountain spam; fewer trees, less clutter; no nonsense ramps; elevation with
+a reason; a holographic boundary.
+
+```
+        WEST                 CENTRE               EAST
+NORTH   OLD TOWN (city)      DOWNTOWN (city)      THE CONSTRUCTION SITE
+        low, cosy blocks     tallest blocks,      girder frames, open
+        pocket squares       MAIN STREET avenue   concrete pads, rubble,
+                                                  THE TOWER CRANE
+MIDDLE  MARKET QUARTER       MARKET SQUARE        THE CLEARED LOT
+        (city) shops facing  the TOWN FOUNTAIN    the biggest open pads
+        the square           market stalls        (the king's arena)
+SOUTH   GREEN BELT PARK      PARK LAWN + HILL     SKATE PARK
+        woods, pond, paths   the hill tree        bowl, funboxes, ledges
+```
+
+- **The spine.** MAIN STREET runs north to south down the centre: an avenue
+  through Downtown into the Market Square, then a park promenade down to the
+  south gate. MARKET STREET runs west to east: through the Market Quarter,
+  across the square, and in through the site gate.
+- **City districts.** The old street grid, now with a street wall: buildings
+  face the streets, Downtown tallest, Old Town lowest with pocket squares and
+  car parks for open space. Lamps line every street; hydrants at corners;
+  benches at bus stops on the avenue.
+- **Market Square.** Flat paving, the TOWN FOUNTAIN on Main Street's axis,
+  a ring of benches facing it, market stalls round the edge (where the pots
+  are), decorative lamps and a formal frame of trees. Every street that
+  reaches it becomes a paved pedestrian street.
+- **Construction (2 districts).** Inside a site fence: big clear concrete
+  pads (most of it), lying girders to hop, standing girder frames, a rubble
+  patch, cones and barriers, floodlights, and the tower crane. The Cleared Lot
+  is the king's arena.
+- **The park.** West: woods with natural tree clusters, a pond and winding
+  paths. Centre: a big lawn and a grassy HILL (a real slope, the one natural
+  height on the map). East: the SKATE PARK (a bowl, funboxes, a spine, ledges
+  and rails on a concrete deck), so half the park is skating.
+- **The edge.** The holographic quarantine barrier all round, with the city
+  continuing behind it.
+- **Gone.** Random fountains, 2 x 2 tree stamps, lamps on lawns, the 27
+  scaffold ramps, noise terraces, rooftop gear on scaffolds, skyscraper walls.
+
+---
+
+## 4. The ship checklist (tools/map_audit in the scratchpad, then a test)
+
+1. Nothing straddles a level change; nothing sits on a slope or ramp (P8).
+2. No pot or chest inside a prop or building (P9).
+3. No street lamp, hydrant or bin outside a street, square or site (P1, P2).
+4. Fountains: exactly the landmark ones (P5).
+5. Shrines, portals, the arena and the start sit on open, flat ground (P10).
+6. Open-space share at or above 55% (O1).
+7. A top-down overview and a few street-level shots, looked at by eye.
