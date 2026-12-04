@@ -12,6 +12,27 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-04 - v0.99.41: VIEW CULLING (draw only what the camera sees).**
+  Mark: "I don't mind loading speeds ... but frame rate and frame drop isn't
+  acceptable. I wonder if we're also practicing ... it only renders what's in
+  your field of view plus like 10%." We were only half doing it: the ground and
+  buildings (one mesh per chunk) were culled by Babylon, but every thin-instance
+  set (all props, snacks, pickups, shots) is one mesh flagged
+  `alwaysSelectAsActiveMesh`, so EVERYTHING in the 5 x 5 live chunks was drawn,
+  behind the camera too. Now `PC3.Cull` (models3d.js): the camera's frustum
+  planes each frame; a copy is drawn only if its bounding sphere (model reach x
+  its scale) grown by 12% of its distance touches the view. Per-frame sets
+  (snacks, pots, gems, shots, effects) test in Inst.add (one frame old planes,
+  the margin covers it); static sets (street props, the flat pictures) keep a
+  master buffer and re-filter into a visible buffer (VM / VK) whenever the
+  camera moves 0.35 units or turns. Blob shadows (Gfx.addShadow) and glow
+  sprites (Glow.add) are culled too. `?cull=0` = off.
+  Measured with 250 snacks on screen (cull off -> on): Main Street copies drawn
+  1,446 -> 655, triangles 180k -> 114k, glow sprites 58 -> 21, software
+  renderer 23 -> 33 fps; Park 1,257 -> 564 copies, 33 -> 40 fps; Labs 1,261 ->
+  542, 33 -> 36 fps. Suite: 92/92 (new: a lamp ahead is drawn, one behind is
+  not, turning round brings them back; a snack ahead drawn, one behind not).
+
 - **2026-12-04 - v0.99.40: FLAT PROPS + flat ground (half the triangles).**
   Mark, on my top-10 cost list: "flatten what we can flatten ... I don't want a
   flat picture for the moving stuff ... What about buildings?"

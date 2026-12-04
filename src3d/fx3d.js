@@ -52,6 +52,7 @@ window.PC3 = window.PC3 || {};
   // X, Y, Z units; size units; cell; col [r, g, b] 0..1; alpha 0..1
   PC3.Glow.prototype.add = function (X, Y, Z, size, cell, col, alpha, h) {
     if (this.n >= 1400) return;
+    if (PC3.Cull && PC3.Cull.planes && !PC3.Cull.sees(X, Y, Z, Math.max(size, h || 0) * 0.6)) return;   // v0.99.41: only in view
     var sp = this.list[this.n];
     if (!sp) { sp = new BABYLON.Sprite('g', this.mgr); sp.isPickable = false; this.list.push(sp); }
     this.n++;

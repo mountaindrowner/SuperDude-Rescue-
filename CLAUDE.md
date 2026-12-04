@@ -53,7 +53,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 91/91,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 92/92,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 5 stages + bosses, level-up cards, death
@@ -98,6 +98,14 @@
   mesh stays for collision footprints. Flat ground chunks are one quad (2
   triangles), hilly ones the full 32 x 32 grid. Snacks and anything that moves
   stay real 3D. `?flat=0` shows the old models.
+- VIEW CULLING (v0.99.41, Mark: "frame rate and frame drop isn't acceptable"):
+  `PC3.Cull` in models3d.js. Ground + buildings are per-chunk meshes Babylon
+  culls itself; every thin-instance set (props, snacks, pickups, shots), the
+  blob shadows and the glow sprites are culled by us: drawn only if the bounding
+  sphere, grown by 12% of its distance, touches the camera view. Per-frame sets
+  test at add(); static sets (street props, flat pictures) keep a master list
+  and re-filter into the GPU buffer when the camera moves or turns. `?cull=0`
+  turns it off. Anything new drawn with PC3.Inst gets this for free.
 - BOSS MOVE SETS (v0.99.36): `PC3.BOSS_MOVES` in run3d.js, four telegraphed
   moves per boss, run by `bossDo`. FRANK hop / charge / spray / summon; BROC
   roots / spiral / charge / summon; CAKE triple / barrage / spiral / summon;

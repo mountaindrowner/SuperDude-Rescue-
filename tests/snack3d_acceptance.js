@@ -420,7 +420,7 @@ async function startRun(p, hero, stage, mortal) {
       const n2 = P.n;
       let near = 0; const C = 512, qx = Math.floor(R.px / C), qy = Math.floor(R.py / C);
       for (let j = qy - 2; j <= qy + 2; j++) for (let i = qx - 2; i <= qx + 2; i++) near += (R.pots[i + ',' + j] || []).length;
-      return (n2 === n1 && n2 === near) || { n1, n2, near };
+      return (n2 === n1 && n2 > 0 && n2 <= near) || { n1, n2, near };   // v0.99.41: pots out of view are not drawn at all
     });
   });
   await test('map', 'round still props are flat pictures (2 triangles a copy) and flat ground is one quad; collision still uses the real shape', async () => {
@@ -436,6 +436,27 @@ async function startRun(p, hero, stage, mortal) {
       if (!fp || fp.w > 40 || fp.w < 6) out.bad.push('tree footprint ' + JSON.stringify(fp));
       out.flat = flat; out.grid = grid;
       return (!out.bad.length && flat > 15) || out;
+    });
+  });
+  await test('map', 'view culling: only things in the camera view (plus a margin) are drawn, and turning round brings them back', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, CU = PC3.Cull, sc = PC3.scene, C = PC3.camState;
+      R.setStage('street'); R.state = 'play'; R.px = 256; R.py = 330; R.alt = 0; R.floorY = 0; C.yaw = 0;
+      for (let i = 0; i < 400 && Object.keys(PC3.city.live).length < 25; i++) PC3.city.update(R.px, R.py, i === 0);
+      R.update(0.02); sc.render();                                  // camera placed, planes taken, static sets re-filtered
+      const lamp = PC3.gfx.models.set.lamp, ahead = CU.sees(256 / 32, 1, -(330 - 200) / 32, 1), behind = CU.sees(256 / 32, 1, -(330 + 900) / 32, 1);
+      const vis0 = lamp.vis, all = lamp.n;
+      C.yaw = Math.PI; R.update(0.02); sc.render(); R.update(0.02); sc.render();
+      const vis1 = lamp.vis;
+      // a snack right in front is drawn, one far behind is not
+      R.enemies.length = 0; C.yaw = 0; R.update(0.02); sc.render();
+      const d = R.makeDef(0, false); d.hp = 1e9;
+      const e1 = R.addEnemy(d, R.px, R.py - 150), e2 = R.addEnemy(d, R.px, R.py + 1100); e1.spawnT = e2.spawnT = 0;
+      const body = PC3.gfx.models.snack[e1.key].body;
+      R.update(0.02);
+      const drawn = body.n;
+      R.enemies.length = 0;
+      return (ahead && !behind && vis0 > 0 && vis0 < all && vis1 > 0 && drawn === 1) || { ahead, behind, vis0, all, vis1, drawn };
     });
   });
   await test('map', 'a ramp only carries you from its foot: from the side it is a wall (no sideways lift)', async () => {

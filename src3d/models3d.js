@@ -107,10 +107,41 @@ window.PC3 = window.PC3 || {};
     return m;
   };
 
+  // ---- VIEW CULLING (v0.99.41, Mark: "only renders what's in your field of view
+  // plus like 10%") ---------------------------------------------------------------
+  // The ground + buildings are separate meshes, so Babylon culls them already.
+  // Every thin-instance set (props, snacks, pickups, shots) is ONE mesh that
+  // must always draw, so we cull its copies ourselves: a copy is drawn only if
+  // its bounding sphere, grown by 12% of its distance (the margin), touches the
+  // camera's view. Per-frame sets test at add(); street props + flat pictures
+  // are re-filtered when the camera moves or turns. ?cull=0 turns it off.
+  var CULL = PC3.Cull = { on: !/[?&]cull=0/.test(location.search), planes: null, x: 0, y: 0, z: 0, moved: true, _p: null, _f: null };
+  CULL.update = function () {
+    var cam = PC3.cam;
+    if (!cam || !CULL.on) { CULL.planes = null; return; }
+    var tm = cam.getTransformationMatrix();
+    if (!CULL.planes) CULL.planes = BABYLON.Frustum.GetPlanes(tm); else BABYLON.Frustum.GetPlanesToRef(tm, CULL.planes);
+    var p = cam.globalPosition, f = cam.getDirection(BABYLON.Axis.Z);
+    CULL.x = p.x; CULL.y = p.y; CULL.z = p.z;
+    CULL.moved = !CULL._p || Math.abs(p.x - CULL._p[0]) + Math.abs(p.y - CULL._p[1]) + Math.abs(p.z - CULL._p[2]) > 0.35 ||
+      Math.abs(f.x - CULL._f[0]) + Math.abs(f.y - CULL._f[1]) + Math.abs(f.z - CULL._f[2]) > 0.012;
+    if (CULL.moved) { CULL._p = [p.x, p.y, p.z]; CULL._f = [f.x, f.y, f.z]; }
+  };
+  CULL.sees = function (x, y, z, r) {
+    var P = CULL.planes;
+    if (!P) return true;
+    var dx = x - CULL.x, dy = y - CULL.y, dz = z - CULL.z, rr = r + 0.5 + Math.sqrt(dx * dx + dy * dy + dz * dz) * 0.12;
+    for (var i = 0; i < 6; i++) { var q = P[i]; if (q.normal.x * x + q.normal.y * y + q.normal.z * z + q.d <= -rr) return false; }
+    return true;
+  };
+  CULL.stats = { drawn: 0, skipped: 0 };
+
   // ---- thin-instance sets: immediate mode, refilled every frame ----------
   var _q = new BABYLON.Quaternion(), _m = new BABYLON.Matrix(), _s = new V3(), _t = new V3();
   PC3.Inst = function (mesh, cap) {
     this.mesh = mesh; this.cap = cap || 64; this.n = 0;
+    var bs = mesh.getBoundingInfo().boundingSphere;
+    this.rad = bs.radius + bs.center.length();          // a model's reach from its feet (for culling)
     this.M = new Float32Array(this.cap * 16); this.K = new Float32Array(this.cap * 4);
     mesh.thinInstanceSetBuffer('matrix', this.M, 16, false);
     mesh.thinInstanceSetBuffer('color', this.K, 4, false);
@@ -129,6 +160,10 @@ window.PC3 = window.PC3 || {};
     // snack while its parts are drawn, so they never split on a slope)
     if (PC3._gLock !== null && PC3._gLock !== undefined) y += PC3._gLock;
     else if (PC3.groundU) y += PC3.groundU(x, z);
+    if (!this.static && CULL.planes && this.cull !== false) {
+      var ms = typeof s === 'number' ? s : Math.max(s[0], s[1], s[2]);
+      if (!CULL.sees(x, y, z, this.rad * ms)) { CULL.stats.skipped++; return; }
+    }
     BABYLON.Quaternion.RotationYawPitchRollToRef(yaw || 0, pitch || 0, roll || 0, _q);
     if (typeof s === 'number') _s.set(s, s, s); else _s.set(s[0], s[1], s[2]);
     _t.set(x, y, z);
@@ -142,10 +177,35 @@ window.PC3 = window.PC3 || {};
     var cap = this.cap * 2, M = new Float32Array(cap * 16), K = new Float32Array(cap * 4);
     M.set(this.M); K.set(this.K);
     this.M = M; this.K = K; this.cap = cap;
+    if (this.static) return;                              // static sets draw from their culled copy (VM / VK)
     this.mesh.thinInstanceSetBuffer('matrix', this.M, 16, false);
     this.mesh.thinInstanceSetBuffer('color', this.K, 4, false);
   };
+  // a static set: copy only the copies in view into the buffers the GPU draws
+  PC3.Inst.prototype.cullStatic = function () {
+    if (!this.VM || this.VM.length < this.cap * 16) {
+      this.VM = new Float32Array(this.cap * 16); this.VK = new Float32Array(this.cap * 4);
+      this.mesh.thinInstanceSetBuffer('matrix', this.VM, 16, false);
+      this.mesh.thinInstanceSetBuffer('color', this.VK, 4, false);
+    }
+    var M = this.M, K = this.K, VM = this.VM, VK = this.VK, v = 0, all = !CULL.planes;
+    for (var i = 0; i < this.n; i++) {
+      var o = i * 16;
+      if (!all) {
+        var sc = Math.max(Math.abs(M[o]) + Math.abs(M[o + 1]) + Math.abs(M[o + 2]), Math.abs(M[o + 4]) + Math.abs(M[o + 5]) + Math.abs(M[o + 6]), Math.abs(M[o + 8]) + Math.abs(M[o + 9]) + Math.abs(M[o + 10]));
+        if (!CULL.sees(M[o + 12], M[o + 13], M[o + 14], this.rad * sc)) continue;
+      }
+      if (v !== i) { VM.set(M.subarray(o, o + 16), v * 16); VK.set(K.subarray(i * 4, i * 4 + 4), v * 4); }
+      else if (VM !== M) { VM.set(M.subarray(o, o + 16), v * 16); VK.set(K.subarray(i * 4, i * 4 + 4), v * 4); }
+      v++;
+    }
+    this.vis = v; this._cdirty = false;
+    this.mesh.thinInstanceCount = v;
+    this.mesh.isVisible = v > 0;
+    if (v) { this.mesh.thinInstanceBufferUpdated('matrix'); this.mesh.thinInstanceBufferUpdated('color'); }
+  };
   PC3.Inst.prototype.end = function () {
+    if (this.static) { this.cullStatic(); return; }
     this.mesh.thinInstanceCount = this.n;
     this.mesh.isVisible = this.n > 0;
     if (this.n) { this.mesh.thinInstanceBufferUpdated('matrix'); this.mesh.thinInstanceBufferUpdated('color'); }
@@ -1046,6 +1106,11 @@ window.PC3 = window.PC3 || {};
   var BOSS_SC = { frank: 3.3, broc: 3.0, cake: 2.9, vending: 2.7, gloop: 2.8 };   // run3d STAGE_DEF boss sc
   PC3.Models = function (sc) {
     scene = sc;
+    sc.onBeforeRenderObservable.add(function () {
+      CULL.update();
+      if (!CULL.moved) return;
+      for (var i = 0; i < PC3.Inst.all.length; i++) { var I = PC3.Inst.all[i]; if (I.static && (I.n || I.vis)) I.cullStatic(); }
+    });
     var M = mats(sc);
     this.mats = M;
     this.snack = {};
