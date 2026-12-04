@@ -62,7 +62,7 @@ window.PC3 = window.PC3 || {};
     gravel:  { layers: [[8, '#8a8070'], [0, '#b4aa96']], grit: '#958a76' },
     sand:    { layers: [[8, '#c9b078'], [0, '#e2cf9a']] },
     road:    { road: true, layers: [[0, '#d9d4c8'], [-1, '#e8e4dc'], [-2, '#6e6f7a']], dash: '#f2e6a0' },       // [-1]/[-2]: kerb / asphalt (see side)
-    service: { road: true, layers: [[0, '#191627'], [-1, '#f2c33c'], [-2, '#4a4e5c']], seam: '#35d0ff' },
+    service: { layers: [[6, '#191627'], [0, '#4a4e5c']], seam: '#35d0ff' },    // hazard stripes along both edges (paintWay)
     brick:   { layers: [[10, '#5a4a5a'], [0, '#9a7a6c']], ticks: { every: 18, col: 'rgba(70,50,60,0.4)' }, worn: 'rgba(255,230,200,0.10)' },
     metal:   { layers: [[8, '#3a3550'], [0, '#8e96a6']], ticks: { every: 32, col: 'rgba(40,46,60,0.5)' } },
     frost:   { layers: [[10, '#f0b8d4'], [0, '#fff2f6']], grit: '#ff6fb5' },
@@ -365,6 +365,8 @@ window.PC3 = window.PC3 || {};
             g.fillStyle = (Math.floor(s2 / 32) & 1) ? '#f2c33c' : '#191627';
             if (hz) { g.fillRect(s2, A.y - hw, 32, 8); g.fillRect(s2, A.y + hw - 8, 32, 8); } else { g.fillRect(A.x - hw, s2, 8, 32); g.fillRect(A.x + hw - 8, s2, 8, 32); }
           }
+          g.fillStyle = 'rgba(255,255,255,0.5)';                                // lane dashes either side of the seam
+          if (Wy.w >= 96) for (var d2 = Math.floor(lo / 48) * 48; d2 < hi; d2 += 48) { if (hz) { g.fillRect(d2, A.y - Wy.w / 4 - 1, 20, 3); g.fillRect(d2, A.y + Wy.w / 4 - 1, 20, 3); } else { g.fillRect(A.x - Wy.w / 4 - 1, d2, 3, 20); g.fillRect(A.x + Wy.w / 4 - 1, d2, 3, 20); } }
         }
       }
     }

@@ -394,7 +394,7 @@ async function startRun(p, hero, stage, mortal) {
     });
   });
   // v0.99.43: every other stage is built by the same rules (mapkit3d.js + stages3d.js)
-  for (const st of ['park', 'suburbs']) {
+  for (const st of ['park', 'suburbs', 'labs']) {
     await test('map', st + ': follows the design rules (landmark fountain only, nothing floating, loot never inside things, hosted lamps, open specials + arena, open ground)', async () => {
       return await page.evaluate((st) => {
         const R = PC3.game, D = PC3.District;

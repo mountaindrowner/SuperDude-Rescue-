@@ -120,7 +120,10 @@ Danny (H4).
   arena) and a rock garden with standing stones. SWEET SUBURBS next
   (v0.99.44): Sugar Street's bakeries and the giant cupcake, Candy Lane and
   its plaza, the town green's ring road, backyards, cul-de-sacs, Sprinkle
-  Park, the school field (the arena) and the frosting flood.
+  Park, the school field (the arena) and the frosting flood. SUPER DUDE LABS
+  (v0.99.45): a campus on service roads, the reactor on a ramped deck, the
+  goo works, the tank farm, the warehouses, the grow labs, the loading yard
+  (the arena) and the cooling towers.
 
 ## 5. Camera and controls
 
@@ -292,8 +295,8 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
 ## 14. Still open (ask Mark)
 
 1. ~~Other stages vs. MAP_DESIGN.~~ Mark: "Do it" (W9). In progress:
-   Adventure Park (v0.99.43) and Sweet Suburbs (v0.99.44) done; Super Dude
-   Labs and The Underground next.
+   Adventure Park (v0.99.43), Sweet Suburbs (v0.99.44) and Super Dude Labs
+   (v0.99.45) done; The Underground next.
 2. **Big Frank's "round shapes".** Mark asked for rounder shapes (v0.86.0).
    His moves were done; the body is still six-sided cylinders.
 3. **Plan questions with no answer yet**: difficulty target, platforms and

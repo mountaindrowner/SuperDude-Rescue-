@@ -279,6 +279,35 @@ SOUTH   SPRINKLE PARK        THE SCHOOL FIELD       THE FROSTING FLOOD
   ground, about 50 trees, about 160 houses, 94 lamps, 160 pot and 44 chest
   spots.
 
+**SUPER DUDE LABS (v0.99.45)**
+
+```
+        WEST                 CENTRE                 EAST
+NORTH   THE GOO WORKS        THE REACTOR            THE TEST RANGE
+        goo channels with    the core on its deck,  test pads + targets,
+        crossings, THE BIG   ramped on every side,  THE TEST TOWER (a jump
+        GOO VAT ringed by    tesla coils round it   pad to its roof)
+        tanks
+MIDDLE  THE TANK FARM        CENTRAL CONTROL        THE WAREHOUSES
+        tanks on slab pads   the quad, THE FOUNTAIN, four blocks, loading
+                             the HQ blocks          docks, containers
+SOUTH   THE GROW LABS        THE LOADING YARD       THE COOLING TOWERS
+        greenhouses, planter open asphalt (the      three giant towers
+        beds, THE MUTANT TREE king's arena)         on a walkway
+```
+
+- **Spine.** Service roads frame the districts (a # on their borders); the
+  spines run from the quad to the reactor deck's foot, the loading yard, the
+  tank farm and the warehouses (and on to two portals).
+- **Heights.** The reactor deck (built ground with a slope on every side, so
+  its way up shows from every approach: E3) and the slab pads (a step: E5).
+  Nothing else is raised.
+- **Hosts.** Lamps beside the service roads and round the quad; floodlights
+  at the test pads and the yard; pots by machines, docks, containers, the
+  greenhouses and the HQ doors; jump pads beside tall blocks.
+- **Measured:** 1 fountain, 0 rule breaks, about 92% open ground, 97 lamps,
+  85 pot and 37 chest spots.
+
 ## 4. The ship checklist (the suite's 'map' tests check 1 to 5)
 
 1. Nothing straddles a level change; nothing sits on a slope or ramp (P8).

@@ -12,6 +12,17 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-04 - v0.99.45: SUPER DUDE LABS rebuilt by the map design language.**
+  * Recipe in `src3d/stages3d.js` (MAP_DESIGN section 3b): service roads in a
+    # on the district borders, spines from the quad; the reactor on a DECK
+    (`K.deck`: a frustum, sloped on every side), the goo works (rect goo
+    channels with crossings, the vat, pipe bridges), the test tower with a
+    jump pad, tank pads, warehouses with loading docks, greenhouses and the
+    mutant tree, the loading yard (arena), the cooling towers. Machines get a
+    rect as big as their model's footprint (no loot inside a tank).
+  * Kit: service roads restyled (hazard edges, a seam, lane dashes).
+  * Audit: 0 rule breaks, ~92% open; collision audit clean. Suite 98/98.
+
 - **2026-12-04 - v0.99.44: SWEET SUBURBS rebuilt by the map design language.**
   * Recipe in `src3d/stages3d.js` (MAP_DESIGN section 3b): Sugar Street +
     Maple Avenue meet at the town green's ring road; house rows face every
