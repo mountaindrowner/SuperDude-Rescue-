@@ -12,6 +12,18 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-04 - the decision record (no build change).** Mark: "review all
+  our work thus far and record our successful decisions". New
+  `docs/DECISIONS.md`: every confirmed 3D decision from v0.82.0 to v0.99.42
+  by area (vision, look, heroes, maps, camera, movement, balance, bosses,
+  sound, menus, performance, shipping) with Mark's words and the version,
+  then what was tried and dropped, then the open questions. CLAUDE.md points
+  to it. The 2D LOCKED DECISIONS below still hold for the classic game; L3
+  and L5 are superseded for 3D. OPEN for Mark: rebuild the other four stages
+  to MAP_DESIGN (they still have noise terraces and cliffs); Big Frank's
+  round shapes; difficulty / platforms / price; the hidden heroes; reroll /
+  skip / banish in 3D; weather.
+
 - **2026-12-04 - v0.99.42: the stuck stick + half-speed levelling.**
   * STICK (Mark: "I go into a chest or level up, and all of a sudden the
     joystick is stuck in a certain direction"). Could not reproduce the exact

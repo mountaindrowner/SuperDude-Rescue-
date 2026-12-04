@@ -1,0 +1,294 @@
+# Portion Control 3D: the decision record
+
+Everything Mark has confirmed for Main Street 3D (v0.82.0 to v0.99.42), what
+it replaced, and what we tried and dropped. Reviewed 2026-12-04 against
+HANDOVER.md, docs/BUILD_PLAN_3D.md, docs/MAP_DESIGN.md and the code.
+
+**How to use it.** Read this before changing anything listed here. A CURRENT
+decision changes only when Mark says so; when he confirms something new, add
+it to the right section (newest version last) and mark what it replaces.
+Section 13 is what we learned the hard way; section 14 is what is still open.
+
+The 2D era's "LOCKED DECISIONS" (HANDOVER.md, 2026-07-21) still govern the
+classic 2D game. For 3D, two of them are superseded: L3 (the 270 px render)
+by the HD pass, and L5 (Danny's navy cap and energy pistol) by the canon HD
+Danny (H4).
+
+---
+
+## 1. Vision and scope
+
+- **V1. A homage to Megabonk, not a copy.** Its feel, pacing and kinds of
+  systems; our own world, heroes, names, art, maps and music. No Megabonk
+  assets, names, levels or decompiled code. ("I wanted it to feel like an
+  homage to Megabonk.") Every phase is judged against this.
+- **V2. The game IS Main Street 3D; the story is set aside** (v0.99.17: "Let the
+  game just be the Main Street game."). `index.html` redirects to
+  `play3d.html`; `?classic=1` keeps the old 2D title. Nothing 2D was deleted.
+- **V3. One rules layer, two renderers.** 3D shares `src/snack/` (tuning,
+  enemy numbers, collision) with the 2D game. Main Street has its own map
+  builder (W2).
+- **V4. Five stages, all built for 3D**: Main Street, Adventure Park, Sweet
+  Suburbs, Super Dude Labs, The Underground, each with its own snacks, boss
+  and music (v0.99.3 to v0.99.8).
+- **V5. The plan** is `docs/BUILD_PLAN_3D.md`. The movement pass was pulled
+  forward (it changes how everything else feels).
+- **Deferred:** per-stage weather events (v0.99.33, "skip weather events for
+  now").
+
+## 2. Look
+
+- **A1. The Megabonk mix** (v0.82.1, restated v0.84.1): the HEROES are 2D pixel
+  art; snacks, bosses, pickups, shots and props are low-poly models built in
+  code; ground, walls and roofs are pixel textures. ("the only 2D thing would
+  be the main character")
+- **A2. Pixel grain on every model** (v0.99.32): box-projected UVs at 16
+  texels a unit, tiny and dark parts stay flat. `?grain=0` to compare.
+- **A3. Daytime** (v0.91.0: "I want it to be daylight"). Sky `#9fdcff`; a stage
+  may set its own sky. Main Street v2 paints in daylight directly.
+- **A4. Textures: a little, not a lot** (v0.96.0, softened in v0.96.1: closer
+  colours, finer grain, fewer paving slabs, mottled trees).
+- **A5. See-through buildings**: a building between camera and hero fades to
+  fully transparent (v0.82.2: "make it completely transparent").
+- **A6. HD 1080 by default** (v0.99.9); MEDIUM 720 and RETRO 540 in SETTINGS.
+- **A7. Weapon style** (v0.99.1, BUILD_PLAN 2d): chunky shots with a glowing
+  core and trail, every impact pops, area weapons show their area, evolutions
+  are bigger and recoloured.
+- **A8. Flat props** (v0.99.40: "flatten what we can flatten ... I don't want a
+  flat picture for the moving stuff"): props that are round and never move
+  (tree, pine, bush, coil, reactor, tank, crystal, stalag, shroom) are one
+  upright picture facing the camera. Snacks and anything that moves stay
+  real 3D. Buildings stay as they are (already cheap). `?flat=0` to compare.
+
+## 3. Heroes
+
+- **H1. Three heroes in the picker: DANNY, KEVIN, CARLOS** (v0.99.16: "Let's
+  only stick to Danny, Kevin, and Carlos right now."). Victoria, Josh and
+  Nayah are `hidden: true`; their kits stay in the code.
+- **H2. Heroes are 8-direction HD pixel sprites** from Mark's concepts. The
+  method (v0.99.10 to v0.99.13): Mark picks a front view from candidates, then
+  a Pro Flash turn, then the walk. He approves before any batch.
+- **H3. Danny is ALWAYS the HD sprite** (v0.99.18: "use this new Super Dude
+  Danny artwork, not the old stuff, not the 3D model"), select portrait
+  included. The rigged 3D model loads only with `?hero3d=1`.
+- **H4. Canon Danny** (v0.99.14): red backwards cap, spiky brown hair, black
+  rectangular glasses, stubble, white lab coat, black atom tee, red and blue
+  pens, cuffed blue jeans, black and white high-tops, NO ray gun.
+- **H5. Kevin and Carlos follow Mark's concepts** (v0.99.12, v0.99.13). Kevin:
+  wavy hair, winged-star tee, olive harness, cargo pants. Carlos: denim jacket
+  over a yellow hoodie, camera, telescope, bedroll. HD portraits on a glowing
+  panel in each hero's colour (v0.99.31).
+- **H6. Size**: fitted to the old 3D Danny's body height (v0.99.15), then 10%
+  bigger (v0.99.19).
+- **H7. Animation sets**: walk, run, jump and slide for all three (v0.99.19,
+  v0.99.20). Cycles follow ground speed so feet do not skate (v0.99.23); run at
+  70% of that rate (v0.99.26), walk at 75% (v0.99.28).
+- **H8. No shadow under the hero**; everything else keeps its shadow (v0.99.27).
+- **H9. A hero's signature weapon never shows in another hero's cards** (v0.93.0).
+
+## 4. World and maps
+
+- **W1. `docs/MAP_DESIGN.md` is law for every 3D map** (v0.99.37: "form a
+  structural, architectural, and design language ... rules to help us create
+  logical, consistent maps"). Rules S, O, E, P, B, X and the ship checklist.
+  The short version: districts with one identity each, one spine, open space
+  first, every height explained by a thing, every prop has a host, loot after
+  props, designed edges.
+- **W2. Main Street v2** (`src3d/mainstreet3d.js`, v0.99.37), Mark's calls:
+  construction down to 2 of 9 districts; three city districts that blend into
+  a central Market Square; ONE town fountain; half the park a skate park; half
+  the trees; less clutter; a real hill as the one natural height. Same layout
+  every run, detail re-dealt every run.
+- **W3. Ramps carry you only from their foot** (v0.99.37: "the construction
+  ramps work weird"). From the side a ramp is a wall or a roof.
+- **W4. The edge is a holographic QUARANTINE FIELD** with kid-friendly text
+  (v0.99.37), not skyscraper walls. **Beyond it: nothing, only fog** (v0.99.38:
+  "just nothing, like faded, fogged, so we don't have to waste resources").
+- **W5. Shrines**: charge shrines (stand in the zone, pick 1 of 3 boosts) and
+  challenge shrines (summon a marked horde, clear it for a chest), v0.88.0.
+  On Main Street they sit at fixed open spots.
+- **W6. Solid collision fitted to every prop** (v0.99.9: "solid mesh, solid
+  collision"); trees collide at the trunk. `tools/collision_audit.js` checks it.
+- **W7. Minimap and full MAP** (v0.94.0) with Megabonk-style icon colours.
+- **W8. Rooftops are floors**; jump pads reach them; snacks cannot (v0.87.0).
+
+## 5. Camera and controls
+
+- **C1. Adjustable camera** (v0.88.1: "I'd prefer if the camera was adjustable
+  and not just at one fixed position"): drag, pinch or wheel, presets, AUTO-TURN
+  and RESET CAMERA. Saved as `pc3d.cam`.
+- **C2. CLOSE is the default** (v0.99.19: "the close camera is probably the best
+  default"): distance 5.05, pitch 0.45. Presets are 10% closer than at first
+  (v0.99.15).
+- **C3. Wide FOV**: 1.45 in portrait, 1.15 in landscape (v0.85.0).
+- **C4. Touch**: left-thumb stick plus HOP, SLIDE and CAM buttons (v0.99.25).
+- **C5. The stick can never stay stuck** (v0.99.42: "I go into a chest or level
+  up, and all of a sudden the joystick is stuck"): it lets go when play stops,
+  a thumb still down re-anchors where it is, lifts are caught on the window,
+  and a watchdog clears it when no finger is on the glass.
+
+## 6. Movement
+
+- **M1. Sprint, slide, double jump, knockback, rooftops, jump pads** (v0.87.0).
+- **M2. A hop clears snacks and stomp rings**; flyers are the exception.
+- **M3. 15% slower in 3D**: `MOVE_MULT` 0.85 (v0.98.1: "my movement is too fast").
+- **M4. The winded latch**: at 0 stamina, no sprint until 40% is back (v0.99.22,
+  fixed the walk/run stutter).
+- **M5. Hops carry you over low props** (v0.99.24: "jumping and running
+  sometimes stops the running movement mid air").
+
+## 7. Runs, progression and balance
+
+All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
+`PORTAL3D`, `TIERS3D`, `ITEMS3D`) with their reference values beside them.
+
+- **B1. 7-minute stages** (v0.84.2: "more like 7 minutes"): `RUN_SEC` 420, the
+  15:00 schedule on a 2.1x clock. Snack Attack 2D keeps 15:00.
+- **B2. Level up at Megabonk's pace**: `XP_MULT` 0.4 (v0.99.42: "I level up
+  way too fast ... half as fast"). Levels 6 / 15 / 27 / 44 at 1 / 3 / 5 / 7
+  minutes. The curve itself is Vampire Survivors'.
+- **B3. A gentle start** (v0.98.1: "enemy spawn too fast right off the
+  beginning"): the crowd starts at 30% and ramps over 150 s.
+- **B4. Evolutions from chests**: a max weapon plus its partner passive
+  (v0.84.2).
+- **B5. All 23 weapons and 23 evolutions** in 3D (v0.99.1), 21 stacking ITEMS
+  from chests with rarities and luck (v0.99.2), crits.
+- **B6. Loot**: chests cost gold (12, +8 each), pots smash for coins and
+  pickups, kills drop coins 10% of the time, level-up cards have rarity
+  (v0.89.0).
+- **B7. Difficulty tiers**: a tier is 1, 2 or 3 stages in a row; win one to
+  open the next (v0.92.0, v0.98.0).
+- **B8. The stage script** (v0.98.0): two minibosses, two swarm events, the
+  boss PORTAL you choose to enter, or the exponential FINAL SWARM if you wait.
+  Later stages are tougher.
+- **B9. Enemy roles** (v0.99.5): darters, flyers, shooters, splitters,
+  rollers, armoured, added over each stage.
+
+## 8. Bosses
+
+- **E1. Every boss has four telegraphed moves of its own** (v0.99.36,
+  `PC3.BOSS_MOVES`): red lanes and circles, glow, a toast, a growl.
+  FRANK hop / charge / spray / summon; BROC roots / spiral / charge / summon;
+  CAKE triple / barrage / spiral / summon; VENDING fan / bounce / spiral /
+  summon; GLOOP flop / goorain / spiral / summon.
+- **E2. Big Frank is strong on purpose, but every hit has a tell** (v0.86.0:
+  "way too strong, but I guess that's the point"). Charging into a wall
+  leaves him dizzy and open.
+- **E3. Snacks rise out of the ground; elites and bosses wear a gold crown**
+  (v0.85.0).
+
+## 9. Sound and music
+
+- **U1. A live rock/synth score** with per-stage and boss themes, intensity
+  that follows the fight, and slower, muffled music under 30% health (v0.99.0).
+  CLASSIC TRACKS remain in SETTINGS.
+- **U2. All new sound effects** (v0.99.33: "a little more cool, a little less
+  basic"): 64 layered sounds with pitch jitter, pan, reverb and a limiter
+  (`src3d/sfx3d.js`). 3D only.
+
+## 10. Menus and flow
+
+- **F1. The front end**: main menu over the live city, hero select, stage
+  select with tiers, per-stage records, PLAY AGAIN (v0.92.0, v0.99.3).
+- **F2. The DROP-IN intro** (v0.99.34: "when a round starts, just like in
+  Megabonk the player teleports onto the map"; v0.99.35: "a little more
+  pizazz"): cinema bars, camera spin, the stage name slams in, a meteor drop,
+  slow-motion impact, the hero card, GO! About 3.4 s, any key or tap skips.
+  It is a stage intro, not a story cutscene.
+- **F3. Megabonk-style rewards**: the game pauses for the chest roulette; a
+  big level-up panel; damage numbers; a death cinematic (v0.85.0).
+- **F4. A SHOP in the 3D menu** (v0.99.30): the Snack PowerUps, same save and
+  prices, minus reroll, skip and banish (not in 3D yet).
+
+## 11. Performance
+
+- **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds
+  ... but frame rate and frame drop isn't acceptable").
+- **P2. Draw only what the camera sees, plus a margin** (v0.99.41,
+  `PC3.Cull`, 12% of distance). Mark after it shipped: "That game runs
+  INSANELY smoother."
+- **P3. Flat props and flat ground** (A8): about half the triangles.
+- **P4. Nothing built beyond the boundary** (W4).
+- **P5. Cheap ground bakes**: one bake step a frame; auto resolution drops
+  the render size under 40 fps and restores it at 58+ (v0.99.21, v0.99.22).
+
+## 12. How we ship
+
+- **R1. `tests/snack3d_acceptance.js` is THE suite**: 94/94 before every ship,
+  and a new test with every fix.
+- **R2. The ship ritual**: bump `PC_BUILD` in three places, HANDOVER entry,
+  the three suites, `tools/build_itch.sh`, commit and push, send the zip,
+  and republish the claude.ai play page from the built zip.
+- **R3. ES5, plain scripts, `window.PC` / `PC3`**; Babylon.js 7.54.3 vendored.
+- **R4. Dev hooks stay behind `?dev=1`**; compare switches `?grain=0`,
+  `?flat=0`, `?cull=0`, `?night=1`, `?hero3d=1`, `?autores=0`.
+- **R5. PixelLab rules** (PIXELLAB.md): never a character's name in a prompt;
+  describe only what the reference shows; Mark approves before batches;
+  measure colours from the real pixels; check every animation group has all
+  8 directions.
+
+---
+
+## 13. Tried and dropped (and why)
+
+**Art**
+- Code-built and Blender-built low-poly Danny (CHUNKY, FACETED, CHIBI, HERO),
+  v0.83: Mark wants Danny as pixel art. Removed v0.84.1.
+- Everything in pixel art, v0.84.0: Mark's pixel-art note was about Danny
+  only. Reverted.
+- Pixel-skinned snack bodies (sprite pixels projected onto a lofted body),
+  v0.84.3: the 3/4 views double up. Models are back by default (v0.85.1);
+  the skin is a SETTINGS option. The 3D pixel-skin Danny: "Nope, it doesn't
+  look good." Procedural pixel grain (A2) gave the look without the doubling.
+- Mark's rigged Tripo 3D Danny, v0.97.0: the movement was "not great".
+  Behind `?hero3d=1` since v0.99.18.
+- PixelLab /resize for HD heroes: the model re-invented each hero ("Kevin
+  looks ridiculous"). Nothing shipped.
+- A hero's name in a prompt turned Danny into a caped superhero; a wrong
+  colour note gave Kevin the wrong skin. Hence rule R5.
+- Template walks drifted (lost caps and props, wrong boots); gear-heavy
+  heroes go straight to the skeleton walk.
+
+**Maps**
+- The regular grid district (identical scaffold blocks, a pad in every
+  block, about 270 pots), v0.88.0.
+- Height drawn but not real (v0.95.0), then noise terraces with sheer cliffs
+  (v0.99.4) on Main Street: "no reason why it's raised".
+- Fountain spam (67), lamps on lawns, 2 x 2 tree stamps, 27 scaffold ramps
+  you could climb from the side, rooftop gear on scaffolds, skyscraper walls.
+  All gone in v0.99.37.
+- A city drawn behind the boundary (v0.99.37): replaced by fog a day later.
+
+**Camera and feel**
+- The rise-over chase camera (v0.82.0): see-through buildings did the job
+  better.
+- XP_MULT 2.2, then 1.0: both too fast. 0.5 only slowed levelling to 60 to
+  70%, because fewer levels means fewer kills; 0.4 hit half.
+- The Supersized Frank chaser as the final swarm (v0.90.0): replaced by the
+  exponential swarm.
+- All five bosses sharing Big Frank's moves (until v0.99.36).
+
+**Bugs worth remembering**
+- Pots sat in the STATIC list but were redrawn each frame, so copies piled up
+  all run (v0.99.39). Anything drawn every frame must not be STATIC.
+- A line of code inside a comment broke every glow from v0.95.0 to v0.99.34; another
+  silently loaded the old map. A boot test now checks every script loaded.
+- Frame logs looked clean while the feet skated: only a recorded video showed
+  it. Watch the game, not only the numbers.
+- Phone touch bugs do not reproduce in desktop Chromium. Make the bad state
+  impossible instead of chasing the exact cause.
+- Textures over 4096 px fail on phones (Carlos's sheet, v0.99.21).
+
+## 14. Still open (ask Mark)
+
+1. **Other stages vs. MAP_DESIGN.** Only Main Street follows it. Adventure
+   Park, Sweet Suburbs, Super Dude Labs and The Underground still use the
+   v0.99.4 noise terraces with sheer cliffs and solid border walls, which
+   break rules E1, E2 and X1. Rebuild them to the language?
+2. **Big Frank's "round shapes".** Mark asked for rounder shapes (v0.86.0).
+   His moves were done; the body is still six-sided cylinders.
+3. **Plan questions with no answer yet**: difficulty target, platforms and
+   gamepad, price and release (BUILD_PLAN_3D section 2).
+4. **Hidden heroes**: when (or whether) Victoria, Josh and Nayah come back.
+5. **Reroll, skip and banish** for the 3D level-up (the shop leaves them out).
+6. **Weather events** (deferred).
