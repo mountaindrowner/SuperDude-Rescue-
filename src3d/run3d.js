@@ -554,7 +554,7 @@ window.PC3 = window.PC3 || {};
     if (PC3.sfx) PC3.sfx.hit(e.x, e.y);
     if (nx || ny) { var kb = 70 * (e.kb === undefined ? 1 : e.kb); e.kx += nx * kb; e.ky += ny * kb; }
     var big = dmg >= 40 || crit;
-    this.hud.num(e.x, e.y, e.hU + 0.2, crit ? Math.round(dmg) + '!' : dmg, crit ? '#ff9d3b' : big ? '#f2c33c' : e.boss ? '#ff6b6b' : '#f7f4ef', big);
+    this.hud.num(e.x, e.y, e.hU + 0.2, dmg, crit ? '#ff9d3b' : big ? '#f2c33c' : e.boss ? '#ff6b6b' : '#f7f4ef', big);   // v0.99.49: a number (the HUD adds the '!'); '40!' rounded to NaN
     if (Math.random() < 0.5) this.gfx.glow.burst(e.x / U, e.hU * 0.55, -e.y / U, 0.3, big ? 1.3 : 0.8, 0.12, PC3.GLOW.dot, big ? PC3.COL.gold : PC3.COL.white);
     if (e.hp <= 0) this.kill(e);
   };

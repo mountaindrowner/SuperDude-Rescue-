@@ -12,6 +12,14 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-04 - v0.99.49: the "NaN!" damage numbers fixed.** Mark: "what is
+  NaN". A DOUBLE HIT (crit, from the Fortune Cookie / Golden Spatula items,
+  since v0.99.2) passed hud.num the text '42!', which hud.num rounds as a
+  number: NaN, shown as "NaN!". run3d `hit` now passes the number (the HUD adds
+  the '!'). Found with a sweep (scratchpad nan_hunt.js / nan_fight.js: every
+  menu, card, chest and a fight with every weapon, passive and item, scanning
+  for NaN / undefined / Infinity). New test: a crit shows "42!". Suite 107/107.
+
 - **2026-12-04 - v0.99.48: light pillars stand in the world; every power simply worded.**
   * Mark: "beams of light on chests are at weird angles", then "get rid of
     the beams of light over chests all together honestly": the gold-cost

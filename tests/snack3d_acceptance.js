@@ -646,6 +646,19 @@ async function startRun(p, hero, stage, mortal) {
     });
   }
 
+  await test('flow', 'a double hit (crit) shows its number, not NaN (Mark: "what is NaN")', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, keep = R.stats.critChance;
+      R.stats.critChance = 1; R.enemies.length = 0;
+      const d = R.makeDef(0, false); d.hp = 1e7;
+      const e = R.addEnemy(d, R.px + 60, R.py); e.spawnT = 0;
+      R.hit(e, 21, 1, 0);
+      R.stats.critChance = keep; R.enemies.length = 0;
+      const shown = PC3.hud.nums.filter(n => n.t > 0).map(n => n.el.textContent);
+      return (shown.length && shown.every(t => /^\d+!?$/.test(t)) && shown.indexOf('42!') >= 0) || shown;
+    });
+  });
+
   // ================= FLOW =================
   await test('flow', 'a level-up opens cards and picking one resumes play', async () => {
     const r = await page.evaluate(() => {
