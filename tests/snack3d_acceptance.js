@@ -394,7 +394,7 @@ async function startRun(p, hero, stage, mortal) {
     });
   });
   // v0.99.43: every other stage is built by the same rules (mapkit3d.js + stages3d.js)
-  for (const st of ['park']) {
+  for (const st of ['park', 'suburbs']) {
     await test('map', st + ': follows the design rules (landmark fountain only, nothing floating, loot never inside things, hosted lamps, open specials + arena, open ground)', async () => {
       return await page.evaluate((st) => {
         const R = PC3.game, D = PC3.District;
@@ -427,6 +427,31 @@ async function startRun(p, hero, stage, mortal) {
       }, st);
     });
   }
+  await test('map', 'every house is drawn the way its solid lies (no house turned sideways against its collision)', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, U = 32; R.setStage('suburbs');
+      const houses = PC3.District.map().layout().objects.filter(o => o.kind === 'house'), bad = [];
+      let seen = 0;
+      for (const h of houses.slice(0, 60)) {
+        R.px = h.x + h.w / 2; R.py = h.y + h.h / 2 + 200;
+        for (let i = 0; i < 60 && (PC3.city._job || Object.keys(PC3.city.live).length < 25); i++) PC3.city.update(R.px, R.py, i === 0);
+        PC3.city.buildProps();
+        const I = PC3.gfx.models.set.houseBody, m = new BABYLON.Matrix(), sc = new BABYLON.Vector3(), q = new BABYLON.Quaternion(), tr = new BABYLON.Vector3();
+        for (let i = 0; i < I.n; i++) {
+          m.copyFrom(BABYLON.Matrix.FromArray(I.M, i * 16)); m.decompose(sc, q, tr);
+          const cx = tr.x * U, cy = -tr.z * U;
+          if (Math.abs(cx - (h.x + h.w / 2)) > 2 || Math.abs(cy - (h.y + h.h / 2)) > 2) continue;
+          const yaw = q.toEulerAngles().y, c = Math.abs(Math.cos(yaw)), sn = Math.abs(Math.sin(yaw));
+          const fw = (c * sc.x + sn * sc.z) * U, fh = (sn * sc.x + c * sc.z) * U;
+          seen++;
+          if (Math.abs(fw - h.w) > 6 || Math.abs(fh - h.h) > 6) bad.push(Math.round(fw) + 'x' + Math.round(fh) + ' vs ' + Math.round(h.w) + 'x' + Math.round(h.h));
+          break;
+        }
+      }
+      R.setStage('street'); R.px = 256; R.py = 330;
+      return (!bad.length && seen > 20) || { seen, bad: bad.slice(0, 6) };
+    });
+  });
   await test('map', 'the edge is a holographic quarantine field with only fog beyond (nothing built there); touching it says so', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, sc = PC3.scene, holo = sc.meshes.filter(m => /^holo\d$/.test(m.name));

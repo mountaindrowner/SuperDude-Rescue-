@@ -246,6 +246,39 @@ SOUTH   PICNIC MEADOW        THE GREAT LAWN         THE ROCK GARDEN
   ground, about 140 trees (half of them the orchard rows and woods), 60
   lamps (all on a path), 50 pot and 44 chest spots.
 
+**SWEET SUBURBS (v0.99.44)**
+
+```
+        WEST                 CENTRE                 EAST
+NORTH   MAPLE LANES          THE BAKERY DISTRICT    CANDY LANE
+        house-lined lanes,   SUGAR STREET's shops,  giant sweets on the verge,
+        a pocket park        the bakery square,     THE CANDY PLAZA and its
+                             THE GIANT CUPCAKE      giant lollipop
+MIDDLE  THE BACKYARDS        THE TOWN GREEN         THE CUL-DE-SACS
+        fenced yards, pools  the ring road round    dead ends with turning
+                             the green, THE FOUNTAIN circles, houses round them
+SOUTH   SPRINKLE PARK        THE SCHOOL FIELD       THE FROSTING FLOOD
+        FROSTING HILL, play  the school, the field  frosting drifts, FROSTING
+        corner, a pond       (the king's arena)     MOUNTAIN + its giant cane
+```
+
+- **Spine.** SUGAR STREET (north to south) and MAPLE AVENUE (west to east)
+  end on the ring road round the town green. Every road ends somewhere real:
+  the ring, a turning circle, the school's forecourt, the park gate, the candy
+  plaza, or a frosting drift that buried it (FROSTING ROW).
+- **Street wall (S4).** Houses line every road, facing it, with a front path
+  to the sidewalk; bakeries line Sugar Street. Two places are kept open on
+  purpose (O2): the Maple pocket park and the bakery square.
+- **Heights.** Frosting Hill (the park) and the frosting drifts of the flood:
+  natural slopes with a reason (the dessert flood).
+- **Edges.** Backyards have picket fences; Sprinkle Park a hedge with gates.
+- **Hosts.** Street lamps on sidewalks, never at a crossing; hydrants at
+  junction corners; benches at bus stops, round the fountain, by the field;
+  pots on porches, in backyards, at the bake-sale stalls; chests on lawns.
+- **Measured** (three layouts): 1 fountain, 0 rule breaks, about 90% open
+  ground, about 50 trees, about 160 houses, 94 lamps, 160 pot and 44 chest
+  spots.
+
 ## 4. The ship checklist (the suite's 'map' tests check 1 to 5)
 
 1. Nothing straddles a level change; nothing sits on a slope or ramp (P8).

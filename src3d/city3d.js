@@ -591,12 +591,14 @@ window.PC3 = window.PC3 || {};
         if (sf.kind === 'house') {
           // SWEET SUBURBS houses: pastel walls, a contrasting roof, door to the road
           var hs = sf.house, HX = (sf.x + sf.w / 2) / U, HZ = -(sf.y + sf.h / 2) / U, yawH = PC3.yawOf(hs.face || 0);
-          var side = (hs.face || 0) % Math.PI === 0, dW = (side ? sf.h : sf.w) / U, dD = (side ? sf.w : sf.h) / U, hgt = hs.bakery ? 3.4 : 2.4;
+          var side = Math.abs(Math.sin(hs.face || 0)) < 0.5,       /* v0.99.44: facing east or west (no exact-float test) */ dW = (side ? sf.h : sf.w) / U, dD = (side ? sf.w : sf.h) / U, hgt = hs.bakery || hs.tall ? 3.4 : 2.4;
           S.houseBody.add(HX, 0, HZ, yawH, 0, 0, [dW, hgt, dD], HOUSE_TINT[hs.bakery ? 5 : hs.tint]);
           S.houseRoof.add(HX, 0, HZ, yawH, 0, 0, [dW, hgt, dD], ROOF_TINT[hs.bakery ? 0 : hs.roof]);
-          if (hs.bakery) S.bakeryTop.add(HX, hgt * 1.2, HZ, 0, 0, 0, 2.4);
+          if (hs.bakery) S.bakeryTop.add(HX, hgt * 1.2, HZ, 0, 0, 0, hs.top || 2.4);
           continue;
         }
+        // v0.99.43 the map kit: any model by key (a landmark at any size), refit to its mesh
+        if (sf.kind === 'model') { if (!sf._fit) sf._yaw = sf.yaw !== undefined ? sf.yaw : PC.hash01(sf.x | 0, sf.y | 0, 98) * 6.3; S[sf.what].add(SX, sf.y0 || 0, SZ, sf._yaw, 0, 0, sf.s || 1, sf.tint || null); if (!sf.noFit) fitTo(sf, sf.what, SX, SZ, sf._yaw, sf.s || 1); continue; }
         if (sf.kind === 'candy') { if (!sf._fit) sf._yaw = PC.hash01(sf.x | 0, sf.y | 0, 98) * 6.3; S[sf.what].add(SX, 0, SZ, sf._yaw, 0, 0, sf.s || 1.5, CANDY_TINT[sf.tint || 0]); fitTo(sf, sf.what, SX, SZ, sf._yaw, sf.s || 1.5); continue; }
         if (sf.kind === 'pillar') { if (!sf._fit) sf._yaw = PC.hash01(sf.x | 0, sf.y | 0, 97) * 6.3; sk = sf.broken ? 'pillarB' : 'pillar'; S[sk].add(SX, 0, SZ, sf._yaw, 0, 0, sf.s || 1.0); fitTo(sf, sk, SX, SZ, sf._yaw, sf.s || 1.0); continue; }
         if (sf.kind === 'ruinwall') { S.ruinwall.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, sf.horiz ? Math.PI / 2 : 0, 0, 0, [0.7, 1.9, Math.max(sf.w, sf.h) / U]); continue; }

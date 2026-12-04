@@ -65,6 +65,7 @@ window.PC3 = window.PC3 || {};
     service: { road: true, layers: [[0, '#191627'], [-1, '#f2c33c'], [-2, '#4a4e5c']], seam: '#35d0ff' },
     brick:   { layers: [[10, '#5a4a5a'], [0, '#9a7a6c']], ticks: { every: 18, col: 'rgba(70,50,60,0.4)' }, worn: 'rgba(255,230,200,0.10)' },
     metal:   { layers: [[8, '#3a3550'], [0, '#8e96a6']], ticks: { every: 32, col: 'rgba(40,46,60,0.5)' } },
+    frost:   { layers: [[10, '#f0b8d4'], [0, '#fff2f6']], grit: '#ff6fb5' },
   };
   K.STY = STY;
 
@@ -80,7 +81,7 @@ window.PC3 = window.PC3 || {};
     M.section = function (cx, cy) { return M.district(cx * C + 256, cy * C + 256); };
 
     // ---- the layout ----------------------------------------------------------------
-    var S = { ways: [], objs: [], props: [], ponds: [], pads: [], hills: [], boxes: [], loot: { pots: [], chests: [] }, jump: {}, marks: [] };
+    var S = { ways: [], objs: [], props: [], ponds: [], pads: [], hills: [], boxes: [], loot: { pots: [], chests: [] }, jump: {}, marks: [], reserves: [] };
     M.S = S;
     M.layout = function () { return { streets: [], paths: S.ways, buildings: [], objects: S.objs, props: S.props, pads: S.pads, loot: S.loot, ponds: S.ponds }; };
 
@@ -277,16 +278,32 @@ window.PC3 = window.PC3 || {};
         if (clearOf(x, y, 40, opt || { objPad: 16 })) { S.loot.chests.push({ x: x, y: y, why: 'clearing' }); put++; }
       }
     }
-    var api = { way: way, line: line, wobble: wobble, loop: loop, distToWays: distToWays, inLane: inLane, prop: prop, obj: obj, tree: tree, cluster: cluster,
+    // a rectangle (a house lot) clear of objects, props, ponds, lanes and the specials, and flat
+    function rectClear(r, pad) {
+      var i;
+      pad = pad === undefined ? 12 : pad;
+      if (r.x < X0 + 50 || r.y < X0 + 50 || r.x + r.w > X1 - 50 || r.y + r.h > X1 - 50) return false;
+      for (i = 0; i < S.objs.length; i++) { var o = S.objs[i]; if (r.x < o.x + o.w + pad && r.x + r.w + pad > o.x && r.y < o.y + o.h + pad && r.y + r.h + pad > o.y) return false; }
+      for (i = 0; i < S.reserves.length; i++) { var q = S.reserves[i]; if (r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y) return false; }   // kept open (a square, a pocket park)
+      for (i = 0; i < S.props.length; i++) { var p = S.props[i]; if (inRect(p.x, p.y, r, (PROP_R[p.k] || 10) + 4)) return false; }
+      for (i = 0; i < S.ponds.length; i++) { var pd = S.ponds[i]; if (pd.rect ? (r.x < pd.rect.x + pd.rect.w + pad && r.x + r.w + pad > pd.rect.x && r.y < pd.rect.y + pd.rect.h + pad && r.y + r.h + pad > pd.rect.y) : inRect(pd.x, pd.y, r, pd.r + pad)) return false; }
+      var cx = r.x + r.w / 2, cy = r.y + r.h / 2, rad = Math.hypot(r.w, r.h) / 2;
+      if (nearSpecial(cx, cy, rad - 30)) return false;
+      if (Math.hypot(M.ARENA.x - cx, M.ARENA.y - cy) < 470 + rad - 20) return false;
+      for (var a = 0; a <= 2; a++) for (var b = 0; b <= 2; b++) if (inLane(r.x + r.w * a / 2, r.y + r.h * b / 2, 6)) return false;
+      if (!M.flat(cx, cy, rad + 20)) return false;
+      return true;
+    }
+    var api = { way: way, rectClear: rectClear, line: line, wobble: wobble, loop: loop, distToWays: distToWays, inLane: inLane, prop: prop, obj: obj, tree: tree, cluster: cluster,
       lampsAlong: lampsAlong, benchesAlong: benchesAlong, ring: ring, spot: spot, dbox: dbox, chestsIn: chestsIn, clearOf: clearOf, nearSpecial: nearSpecial,
       S: S, M: M, FH: 1.5, pot: function (x, y, why) { S.loot.pots.push({ x: x, y: y, why: why || 'spot' }); }, chest: function (x, y, why) { S.loot.chests.push({ x: x, y: y, why: why || 'spot' }); },
-      hill: function (o) { S.hills.push(o); return o; }, deck: function (o) { S.boxes.push(o); return o; }, pad: function (o) { S.pads.push(o); return o; },
+      hill: function (o) { S.hills.push(o); return o; }, reserve: function (r) { S.reserves.push(r); return r; }, deck: function (o) { S.boxes.push(o); return o; }, pad: function (o) { S.pads.push(o); return o; },
       pond: function (o) { S.ponds.push(o); return o; }, jump: function (x, y) { S.jump[Math.floor(x / C) + ',' + Math.floor(y / C)] = { x: x, y: y }; } };
 
     // ======================= BUILD ===================================================
     M.build = function () {
       var D = PC3.District, R = rng((D.seed || 1) * 7919 + 29 + id.length * 101);
-      S.ways.length = 0; S.objs.length = 0; S.props.length = 0; S.ponds.length = 0; S.pads.length = 0; S.hills.length = 0; S.boxes.length = 0; S.marks.length = 0;
+      S.ways.length = 0; S.objs.length = 0; S.props.length = 0; S.ponds.length = 0; S.pads.length = 0; S.hills.length = 0; S.boxes.length = 0; S.marks.length = 0; S.reserves.length = 0;
       S.loot = { pots: [], chests: [] }; S.jump = {};
       api.R = R;
       RC.build(api, R);
@@ -445,7 +462,7 @@ window.PC3 = window.PC3 || {};
 
     // ======================= THE MAP (minimap + MAP window) =================================
     var OBJ_COL = { tree: '#1c3f20', rock: '#8a877d', play: '#e0c070', pillar: '#c9c2b0', ruinwall: '#c9c2b0', house: '#e8d8c8', candy: '#ff6fb5', lab: '#dfe6ee',
-      machine: '#b0b6c8', subcar: '#cfd4e8', cave: '#8a80a2', hedgerow: '#2a5a2a', stall: '#d96b4a', container: '#c9cdd6', girder: '#d9622b', rubble: '#8a877d', crane: '#f2c33c', ledge: '#dfe2e8', rail: '#dfe2e8', sitefence: '#5a5678' };
+      machine: '#b0b6c8', model: '#e0e0f0', subcar: '#cfd4e8', cave: '#8a80a2', hedgerow: '#2a5a2a', stall: '#d96b4a', container: '#c9cdd6', girder: '#d9622b', rubble: '#8a877d', crane: '#f2c33c', ledge: '#dfe2e8', rail: '#dfe2e8', sitefence: '#5a5678' };
     M.paintMap = function (g, k, x0, y0) {
       var GR = RC.MAPCOL;
       for (var cy = -4; cy <= 4; cy++) for (var cx = -4; cx <= 4; cx++) { g.fillStyle = GR[M.section(cx, cy)] || '#0b0d18'; g.fillRect((cx * C - x0) * k, (cy * C - y0) * k, C * k + 1, C * k + 1); }

@@ -12,6 +12,22 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-04 - v0.99.44: SWEET SUBURBS rebuilt by the map design language.**
+  * Recipe in `src3d/stages3d.js` (MAP_DESIGN section 3b): Sugar Street +
+    Maple Avenue meet at the town green's ring road; house rows face every
+    road (`houseRow` / `house` / `road` / `junctions` in PC3.StageKit, shared
+    with the next stages); backyards with fences + pools; turning circles;
+    the candy plaza; the school + field (arena); the frosting flood (drifts
+    as hills, Frosting Mountain, the buried Frosting Row). Kit: `reserve()`
+    keeps a square or pocket park open from houses; `rectClear()` for lots;
+    'model' kind (any model, any size); 'frost' path style.
+  * FIX: a house facing west could be drawn turned sideways against its
+    solid (an exact float test, `face % PI === 0`, after an angle wrap).
+    city3d now tests |sin(face)| < 0.5. New suite test compares every drawn
+    house with its solid (fails with the old code: 6 bad).
+  * Audit (3 layouts): 0 rule breaks, ~90% open, 1 fountain, ~50 trees.
+    Collision audit clean. Suite 97/97, 2D 78/78, story bot clean.
+
 - **2026-12-04 - v0.99.43: ADVENTURE PARK rebuilt by the map design language.**
   Mark: "Do it" (rebuild the other four stages to docs/MAP_DESIGN.md).
   * THE MAP KIT (`src3d/mapkit3d.js`): Main Street v2's pieces made shareable.

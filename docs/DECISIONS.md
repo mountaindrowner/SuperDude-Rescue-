@@ -117,7 +117,10 @@ Danny (H4).
   quarantine field and fog come in. ADVENTURE PARK first (v0.99.43): woods
   with ruins, rolling hills, an orchard, the big pond, the fountain circle,
   a playground with a giant slide, a picnic meadow, the great lawn (the
-  arena) and a rock garden with standing stones.
+  arena) and a rock garden with standing stones. SWEET SUBURBS next
+  (v0.99.44): Sugar Street's bakeries and the giant cupcake, Candy Lane and
+  its plaza, the town green's ring road, backyards, cul-de-sacs, Sprinkle
+  Park, the school field (the arena) and the frosting flood.
 
 ## 5. Camera and controls
 
@@ -289,8 +292,8 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
 ## 14. Still open (ask Mark)
 
 1. ~~Other stages vs. MAP_DESIGN.~~ Mark: "Do it" (W9). In progress:
-   Adventure Park done (v0.99.43); Sweet Suburbs, Super Dude Labs and The
-   Underground next.
+   Adventure Park (v0.99.43) and Sweet Suburbs (v0.99.44) done; Super Dude
+   Labs and The Underground next.
 2. **Big Frank's "round shapes".** Mark asked for rounder shapes (v0.86.0).
    His moves were done; the body is still six-sided cylinders.
 3. **Plan questions with no answer yet**: difficulty target, platforms and
