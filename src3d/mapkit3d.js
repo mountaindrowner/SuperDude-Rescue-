@@ -291,7 +291,9 @@ window.PC3 = window.PC3 || {};
       if (nearSpecial(cx, cy, rad - 30)) return false;
       if (Math.hypot(M.ARENA.x - cx, M.ARENA.y - cy) < 470 + rad - 20) return false;
       for (var a = 0; a <= 2; a++) for (var b = 0; b <= 2; b++) if (inLane(r.x + r.w * a / 2, r.y + r.h * b / 2, 6)) return false;
-      if (!M.flat(cx, cy, rad + 20)) return false;
+      // flat (P8): the lot and a 20 px margin all at one height (sampled on a grid, so a long thin lot is not tested as a big circle)
+      var h0 = M.h(cx, cy);
+      for (a = 0; a <= 4; a++) for (b = 0; b <= 4; b++) if (Math.abs(M.h(r.x - 20 + (r.w + 40) * a / 4, r.y - 20 + (r.h + 40) * b / 4) - h0) > 0.04) return false;
       return true;
     }
     var api = { way: way, rectClear: rectClear, line: line, wobble: wobble, loop: loop, distToWays: distToWays, inLane: inLane, prop: prop, obj: obj, tree: tree, cluster: cluster,

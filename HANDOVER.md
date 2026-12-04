@@ -12,6 +12,27 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-04 - v0.99.46: THE UNDERGROUND rebuilt; every stage now follows MAP_DESIGN.**
+  * Recipe in `src3d/stages3d.js` (MAP_DESIGN section 3b): brick walkways
+    crossing in the junction chamber (the old well fountain); slime canals as
+    rect ponds with gaps where the spine crosses, towpaths with lanterns,
+    barge cargo, THE GREAT OUTFLOW pipe; the old subway (rails painted, trains
+    as subcars, a platform pad with gantries); crystal caves (THE GIANT
+    CRYSTAL); the mushroom grove (THE GIANT TOADSTOOL on a mossy mound); the
+    pipe works (THE BIG VALVE); the drip grotto; the great cavern (arena);
+    the lost depot (THE JUNK HEAP, a siding).
+  * Kit: `rectClear` tests flatness on a grid over the lot (a long thin lot,
+    like a train beside the platform step, was tested as a big circle).
+  * CLEANUP: district3d.js went from 916 to ~150 lines: the v0.99.3-8
+    builders (buildPark / buildSuburbs / buildLabs / buildUnder, their solids
+    and painters), the noise terraces and cliffs, and their dead fallbacks in
+    city3d (paint, the forest ridge / steel wall / cave wall borders) and
+    map3d (park paths) are deleted. district3d is the stage frame + dispatch.
+  * Suite 99/99 (the rules test runs on all four kit stages). Collision audit:
+    nothing new (the stalagmite overhang flags dropped from 31 to 7).
+  * ALL FOUR STAGES DONE (Mark: "Do it"). NEXT ideas: Big Frank's round
+    shapes; reroll / skip / banish in 3D; weather (deferred).
+
 - **2026-12-04 - v0.99.45: SUPER DUDE LABS rebuilt by the map design language.**
   * Recipe in `src3d/stages3d.js` (MAP_DESIGN section 3b): service roads in a
     # on the district borders, spines from the quad; the reactor on a DECK

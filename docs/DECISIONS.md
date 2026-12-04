@@ -123,7 +123,11 @@ Danny (H4).
   Park, the school field (the arena) and the frosting flood. SUPER DUDE LABS
   (v0.99.45): a campus on service roads, the reactor on a ramped deck, the
   goo works, the tank farm, the warehouses, the grow labs, the loading yard
-  (the arena) and the cooling towers.
+  (the arena) and the cooling towers. THE UNDERGROUND (v0.99.46): the
+  junction chamber, slime canals with crossings and the great outflow, the
+  old subway station, crystal caves, the mushroom grove, the pipe works, the
+  drip grotto, the great cavern (the arena) and the lost depot. All five
+  stages now follow MAP_DESIGN; the old builders are deleted.
 
 ## 5. Camera and controls
 
@@ -294,9 +298,8 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
 
 ## 14. Still open (ask Mark)
 
-1. ~~Other stages vs. MAP_DESIGN.~~ Mark: "Do it" (W9). In progress:
-   Adventure Park (v0.99.43), Sweet Suburbs (v0.99.44) and Super Dude Labs
-   (v0.99.45) done; The Underground next.
+1. ~~Other stages vs. MAP_DESIGN.~~ Done (W9): Mark said "Do it"; all four
+   rebuilt, v0.99.43 to v0.99.46.
 2. **Big Frank's "round shapes".** Mark asked for rounder shapes (v0.86.0).
    His moves were done; the body is still six-sided cylinders.
 3. **Plan questions with no answer yet**: difficulty target, platforms and

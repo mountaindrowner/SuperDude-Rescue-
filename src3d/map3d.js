@@ -17,15 +17,9 @@ window.PC3 = window.PC3 || {};
     return e;
   }
   // section ground tints (dark = low street level)
-  var GROUND = { downtown: '#3d4560', oldtown: '#414a64', construction: '#4d4656', park: '#355a48', plaza: '#465a76', border: '#0b0d18',
-    // ADVENTURE PARK (v0.99.3)
-    gates: '#4f7f42', woods: '#2f5a33', hills: '#5a8a44', pond: '#3f6f52', playground: '#5f7f42',
-    // SWEET SUBURBS (v0.99.6)
-    culdesac: '#5a8a48', bakery: '#7a6a62', yards: '#4f8a44', candy: '#7a5a72', lanes: '#5f8048',
-    // SUPER DUDE LABS (v0.99.7)
-    control: '#6a7890', reactor: '#5f7a62', yard: '#7a7462', goo: '#5f5a78', warehouse: '#6e6a62',
-    // THE UNDERGROUND (v0.99.8)
-    junction: '#6a6488', canals: '#5a6a72', caves: '#62608e', mold: '#6a5a78', subway: '#6e6662' };
+  // the fallback minimap colours (the old one-tile Main Street); every stage now
+  // paints its own map (D.map().paintMap, v0.99.37 / v0.99.43 on)
+  var GROUND = { downtown: '#3d4560', oldtown: '#414a64', construction: '#4d4656', park: '#355a48', plaza: '#465a76', border: '#0b0d18' };
 
   PC3.Map = function (run, hud) {
     var D = PC3.District, R = D ? D.R : 2, self = this;
@@ -87,19 +81,9 @@ window.PC3 = window.PC3 || {};
         g.fillStyle = gr; g.fillRect((q.x - this.x0) * k, (q.y - this.y0) * k, q.w * k, q.h * k);
       }
     }
-    if (D && D.stage !== 'street') this.paintParkPaths(g, k);   // paths / roads + ponds / pools (never under a tree or house)
     return cv;
   };
 
-  // the park's dirt paths and ponds, once, after the ground (no tree stands on either)
-  M.paintParkPaths = function (g, k) {
-    var P = PC3.District.PARK, x0 = this.x0, y0 = this.y0;
-    var roads = PC3.District.stage === 'suburbs' || PC3.District.stage === 'labs';
-    g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = roads ? '#8a8a94' : PC3.District.stage === 'under' ? '#9a7a6c' : '#a07a4a'; g.lineWidth = Math.max(2, (roads ? 62 : 46) * k);
-    P.paths.forEach(function (L) { g.beginPath(); g.moveTo((L[0].x - x0) * k, (L[0].y - y0) * k); for (var j = 1; j < L.length; j++) g.lineTo((L[j].x - x0) * k, (L[j].y - y0) * k); g.stroke(); });
-    P.ponds.forEach(function (pd) { g.fillStyle = pd.goo ? '#9a4fd0' : pd.slime ? '#7fd04a' : '#3a86c0'; g.beginPath(); g.arc((pd.x - x0) * k, (pd.y - y0) * k, pd.r * k, 0, Math.PI * 2); g.fill(); });
-    g.restore();
-  };
   // ---- icons -------------------------------------------------------------
   function diamond(g, x, y, s, fill, line) {
     g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s, y); g.lineTo(x, y + s); g.lineTo(x - s, y); g.closePath();

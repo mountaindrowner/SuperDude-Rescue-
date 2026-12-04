@@ -89,7 +89,7 @@ window.PC3 = window.PC3 || {};
     { id: 'park', name: 'ADVENTURE PARK', line: 'Woods, rolling hills, an orchard, a big pond, a playground and a rock garden. Fruit and veggie snacks, and KING BROCCOLISK.', col: '#a8e04a', open: true },
     { id: 'suburbs', name: 'SWEET SUBURBS', line: 'Sugar Street, the town green, candy lane, cul-de-sacs, the school field and the frosting flood. Desserts on the loose, and KING CAKE.', col: '#ff9ecb', open: true },
     { id: 'labs', name: 'SUPER DUDE LABS', line: 'Central control, the reactor deck, the goo works, the tank farm, warehouses and the cooling towers. Junk food gone wild, and KING BEHEMOTH.', col: '#35d0ff', open: true },
-    { id: 'under', name: 'THE UNDERGROUND', line: 'Slime canals, crystal caves, a mushroom grove and the old subway. Slimes and leftovers, and the GLOOP KING.', col: '#b45ce8', open: true },
+    { id: 'under', name: 'THE UNDERGROUND', line: 'The junction, slime canals, the old subway station, crystal caves, the mushroom grove and the great cavern. Slimes and leftovers, and the GLOOP KING.', col: '#b45ce8', open: true },
   ];
 
   PC3.Front = function (hud, run, onGo) {

@@ -737,4 +737,181 @@ window.PC3 = window.PC3 || {};
   };
   LB.OBJCOL = function (o) { return o.kind === 'lab' ? (o.house.tint === 3 ? '#a8e0b0' : '#dfe6ee') : o.kind === 'machine' ? (o.what === 'reactor' ? '#a8e04a' : o.what === 'tank' ? '#cfd4e8' : o.what === 'coil' ? '#35d0ff' : '#9a6b3d') : null; };
   PC3.MapKit.make('labs', LB);
+  // =====================================================================================
+  // THE UNDERGROUND (v0.99.46). The tunnels under the city, laid out on purpose:
+  //          WEST                 CENTRE                 EAST
+  //  NORTH   CRYSTAL CAVES        SLIME CANALS           THE OLD SUBWAY
+  //          crystal clusters,    two canals with        two rail lines, parked
+  //          THE GIANT CRYSTAL    crossings, THE GREAT   cars, THE OLD STATION's
+  //                               OUTFLOW pipe           platform
+  //  MIDDLE  MUSHROOM GROVE       THE JUNCTION           THE PIPE WORKS
+  //          toadstool clusters,  the brick chamber,     sewer pipes, valve tanks,
+  //          THE GIANT TOADSTOOL  THE OLD WELL fountain  THE BIG VALVE
+  //  SOUTH   THE DRIP GROTTO      THE GREAT CAVERN       THE LOST DEPOT
+  //          stalagmites, THE     open rock (the king's  crates, a siding,
+  //          DRIP POOL            arena)                 THE JUNK HEAP
+  // The spine: brick walkways north to south and west to east, crossing in the
+  // junction chamber and the canals at their crossings. Heights are THINGS: the
+  // toadstool's mossy mound, the junk heap, cave knolls, the station platform.
+  // =====================================================================================
+  var UG = {
+    GRID: [['caves', 'canals', 'subway'], ['grove', 'junction', 'pipes'], ['grotto', 'cavern', 'depot']],
+    SECTIONS: {
+      caves:    { name: 'CRYSTAL CAVES',   col: '#35d0ff' },
+      canals:   { name: 'SLIME CANALS',    col: '#a8e04a' },
+      subway:   { name: 'THE OLD SUBWAY',  col: '#ff9d3b' },
+      grove:    { name: 'MUSHROOM GROVE',  col: '#ff6fb5' },
+      junction: { name: 'THE JUNCTION',    col: '#f2c33c' },
+      pipes:    { name: 'THE PIPE WORKS',  col: '#b0b6c8' },
+      grotto:   { name: 'THE DRIP GROTTO', col: '#9ae8ff' },
+      cavern:   { name: 'THE GREAT CAVERN', col: '#c9c2b0' },
+      depot:    { name: 'THE LOST DEPOT',  col: '#e0b870' },
+    },
+    SHRINES: [
+      { type: 'charge', x: -1700, y: -700 }, { type: 'charge', x: -150, y: -1350 }, { type: 'charge', x: 2200, y: -650 },
+      { type: 'charge', x: -1700, y: -100 }, { type: 'charge', x: 1800, y: 700 }, { type: 'charge', x: -700, y: 2250 },
+      { type: 'challenge', x: 1800, y: 1800 }, { type: 'challenge', x: -1700, y: 1400 }, { type: 'challenge', x: -900, y: -1700 },
+      { type: 'challenge', x: 2150, y: -1800 },
+    ],
+    PORTALS: [{ x: 256, y: -1920 }, { x: -1920, y: 256 }, { x: 2400, y: 256 }, { x: 256, y: 2420 }],
+    ARENA: { x: 256, y: 1792 },
+    MAPCOL: { caves: '#3a3a58', canals: '#3a4a3e', subway: '#4a4440', grove: '#4a3a4e', junction: '#4e4858', pipes: '#454a56', grotto: '#3a4658', cavern: '#4a4650', depot: '#4e4a42', border: '#0b0d18' },
+    EDGE: 'rgba(120,110,160,0.85)', PADCOL: '#9a9088',
+  };
+  var CHAMBER = { x: 256, y: 256, r: 340 }, RAILS = [-1500, -1000], PLATFORM = { x: 1380, y: -1400, w: 760, h: 300 };
+  var MOUND = { x: -1300, y: 650, r0: 110, r1: 320, h: 1.2 }, HEAP = { x: 1800, y: 1800, r0: 120, r1: 330, h: 1.3 }, DRIP = { x: -1200, y: 1900, r: 150 };
+  var CANALS = [{ y: -1650, gaps: [256, 720] }, { y: -1050, gaps: [256, -160] }], GIANT = { x: -1300, y: -1300 }, VALVE = { x: 1650, y: -100 }, SIDING = 2300;
+  UG.build = function (K, R) {
+    var i, k, x, y, M = K.M;
+    // ---- heights (E1): the toadstool's mossy mound, the junk heap, two cave knolls ----
+    K.hill({ x: MOUND.x, y: MOUND.y, r0: MOUND.r0, r1: MOUND.r1, h: MOUND.h, moss: true });
+    K.hill({ x: HEAP.x, y: HEAP.y, r0: HEAP.r0, r1: HEAP.r1, h: HEAP.h, junk: true });
+    K.hill({ x: -1750, y: -1650, r0: 40, r1: 220, h: 0.6 }); K.hill({ x: -800, y: -900, r0: 40, r1: 200, h: 0.5 });
+    K.pad({ x: PLATFORM.x, y: PLATFORM.y, w: PLATFORM.w, h: PLATFORM.h, ph: 0.2, look: 'platform' });
+    // ---- the slime canals (with crossings where the walkways go over), the drip pool ----
+    CANALS.forEach(function (cn) {
+      var xs = [-470].concat(cn.gaps.slice().sort(function (a, b) { return a - b; })).concat([990]), segs = [];
+      for (var g2 = 0; g2 < xs.length - 1; g2++) { var a = g2 ? xs[g2] + 60 : xs[g2], b = g2 < xs.length - 2 ? xs[g2 + 1] - 60 : xs[g2 + 1]; if (b - a > 80) segs.push([a, b]); }
+      segs.forEach(function (sg) { K.pond({ x: (sg[0] + sg[1]) / 2, y: cn.y, rect: { x: sg[0], y: cn.y - 35, w: sg[1] - sg[0], h: 70 }, look: 'slime' }); });
+    });
+    K.pond({ x: DRIP.x, y: DRIP.y, r: DRIP.r, look: 'slime' });
+    K.pond({ x: -1750, y: 2250, r: 90, look: 'slime' }); K.pond({ x: -650, y: 1500, r: 70, look: 'slime' });
+    // ---- the walkways (S2, S3): the brick spine through the junction, towpaths, cave + grotto paths ----
+    var spineN = K.line('brick', 256, -2048, 256, CHAMBER.y - CHAMBER.r, 96), spineS = K.line('brick', 256, CHAMBER.y + CHAMBER.r, 256, 2560, 96);
+    var spineW = K.line('brick', -2048, 256, CHAMBER.x - CHAMBER.r, 256, 96), spineE = K.line('brick', CHAMBER.x + CHAMBER.r, 256, 2560, 256, 96);
+    var tow1 = K.line('brick', -480, -1740, 990, -1740, 56), tow2 = K.line('brick', -480, -1140, 990, -1140, 56);
+    var caveN = K.wobble('brick', { x: -1280, y: 210 }, { x: GIANT.x + 40, y: GIANT.y + 230 }, 64, 12, 40, 0.8);
+    var caveE = K.wobble('brick', { x: -1240, y: -1000 }, { x: -480, y: -1140 }, 56, 8, 40, 1.9);
+    var grottoP = K.wobble('brick', { x: 210, y: 1200 }, { x: DRIP.x + DRIP.r + 120, y: DRIP.y - 60 }, 56, 12, 50, 2.6);
+    var depotP = K.wobble('metal', { x: 302, y: 1150 }, { x: HEAP.x - HEAP.r1 - 30, y: HEAP.y - 80 }, 48, 12, 40, 0.5);
+    var pipeW = K.line('metal', 1200, -300, 1200, 800, 48), pipeW2 = K.line('metal', 1200, 800, 2400, 800, 48);
+    // ---- THE JUNCTION: the brick chamber, the old well (the fountain), lanterns round it ----
+    var FT = { x: 256, y: 140 };
+    K.prop('fountain', FT.x, FT.y, 0, { s: 1.7 });
+    for (k = 0; k < 6; k++) { var ang = (-90 + k * 60) * Math.PI / 180, bx = FT.x + Math.cos(ang) * 125, by = FT.y + Math.sin(ang) * 125; if (K.clearOf(bx, by, 22)) K.prop('bench', bx, by, Math.atan2(FT.x - bx, -(FT.y - by))); }
+    for (k = 0; k < 8; k++) { var la = (22.5 + k * 45) * Math.PI / 180; K.prop('lantern', CHAMBER.x + Math.cos(la) * 320, CHAMBER.y + Math.sin(la) * 320, la + Math.PI, { host: 'chamber' }); }
+    for (k = 0; k < 8; k++) { var sa = (22.5 + k * 45) * Math.PI / 180; x = CHAMBER.x + Math.cos(sa) * 420; y = CHAMBER.y + Math.sin(sa) * 420; if (K.clearOf(x, y, 30)) { K.obj('cave', x - 22, y - 22, 44, 44, 3, { what: 'stalag', s: 1.7 }); K.pot(x + Math.cos(sa) * 50, y + Math.sin(sa) * 50, 'chamber'); } }
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) { K.chest(CHAMBER.x + c[0] * 230, CHAMBER.y + c[1] * 230, 'chamber'); });
+    function cave(what, x0, y0, s, tint, opt) { var rr = { crystal: 19, stalag: 20, shroom: 26, sewerpipe: 48 }[what] * s / 1.5; if (!K.clearOf(x0, y0, rr, opt || { objPad: 8 })) return false; K.obj('cave', x0 - rr, y0 - rr, rr * 2, rr * 2, what === 'stalag' ? 3 : 2, { what: what, s: s, tint: tint || 0, yaw: opt && opt.yaw }); return true; }
+    function caveCluster(what, cx0, cy0, n, spread, sMin, sMax, tint) { var put = 0; for (var t = 0; t < n * 6 && put < n; t++) { var a = R() * 6.28, rr = Math.sqrt(R()) * spread; var px = cx0 + Math.cos(a) * rr, py = cy0 + Math.sin(a) * rr; if (K.distToWays(px, py) < 30) continue; if (cave(what, px, py, sMin + R() * (sMax - sMin), tint === undefined ? Math.floor(R() * 3) : tint)) put++; } return put; }
+    // ---- CRYSTAL CAVES: THE GIANT CRYSTAL, crystal clusters + stalagmites off the paths ----
+    K.obj('cave', GIANT.x - 50, GIANT.y - 50, 100, 100, 6, { what: 'crystal', s: 5.2, tint: 0 });
+    K.pot(GIANT.x + 90, GIANT.y + 90, 'crystal'); K.pot(GIANT.x - 100, GIANT.y + 80, 'crystal');
+    var CB = K.dbox('caves');
+    for (i = 0, k = 0; i < 40 && k < 9; i++) { x = CB.x + 80 + R() * (CB.w - 160); y = CB.y + 80 + R() * (CB.h - 160); if (K.distToWays(x, y) < 70 || K.nearSpecial(x, y, 60) || Math.hypot(x - GIANT.x, y - GIANT.y) < 220) continue; if (caveCluster(R() < 0.6 ? 'crystal' : 'stalag', x, y, 3 + Math.floor(R() * 3), 80, 1.3, 2.0)) { k++; K.pot(x + 70, y + 60, 'cave'); } }
+    // ---- SLIME CANALS: THE GREAT OUTFLOW at the head of the north canal, lanterns on the towpaths ----
+    K.obj('cave', -470 - 100, -1650 - 60, 120, 120, 3, { what: 'sewerpipe', s: 2.6, yaw: PC3.yawOf(0) });
+    [tow1, tow2].forEach(function (Wy) { K.lampsAlong(Wy, 260, 'lantern'); K.benchesAlong(Wy, 340, R, 0.5); });
+    [[-300, -1820], [600, -1820], [-300, -1210], [800, -1210]].forEach(function (c) { if (K.clearOf(c[0], c[1], 24, { objPad: 8 })) { K.obj('machine', c[0] - 20, c[1] - 20, 40, 40, 1, { what: 'crates', s: 1.35 }); K.pot(c[0] + 46, c[1], 'cargo'); K.pot(c[0] - 46, c[1], 'cargo'); } });   // barge cargo by the towpaths
+    // ---- THE OLD SUBWAY: rails, parked trains, the station platform, gantries over it ----
+    RAILS.forEach(function (ry, n) {
+      var x0 = 1100 + R() * 120;
+      for (var c2 = 0; c2 < 3; c2++) {
+        var len = 220 + R() * 50, box = { x: x0, y: ry - 30, w: len, h: 60 };
+        if (box.x + box.w > 2500) break;
+        if (K.rectClear(box, 10)) { K.obj('subcar', box.x, box.y, box.w, box.h, 1, { house: { tint: Math.floor(R() * 3) } }); K.pot(box.x - 26, ry + (n ? 50 : -50), 'luggage'); K.pot(box.x + box.w + 26, ry + (n ? 50 : -50), 'luggage'); }
+        x0 += len + 90 + R() * 160;
+      }
+    });
+    for (k = 0; k < 3; k++) K.prop('pipes', PLATFORM.x + 130 + k * 250, PLATFORM.y + PLATFORM.h / 2, Math.PI / 2);
+    for (k = 0; k < 4; k++) { var px2 = PLATFORM.x + 100 + k * 180; if (K.clearOf(px2, PLATFORM.y + 40, 22, { flatOk: true })) K.prop('bench', px2, PLATFORM.y + 40, Math.PI); if (K.clearOf(px2 + 90, PLATFORM.y + PLATFORM.h - 40, 22, { flatOk: true })) K.prop('bench', px2 + 90, PLATFORM.y + PLATFORM.h - 40, 0); K.pot(px2 + 45, PLATFORM.y + 80, 'platform'); }
+    [[PLATFORM.x + 20, PLATFORM.y + 20], [PLATFORM.x + PLATFORM.w - 20, PLATFORM.y + 20], [PLATFORM.x + 20, PLATFORM.y + PLATFORM.h - 20], [PLATFORM.x + PLATFORM.w - 20, PLATFORM.y + PLATFORM.h - 20]].forEach(function (c) { K.prop('lantern', c[0], c[1], 0, { host: 'platform' }); });
+    // ---- MUSHROOM GROVE: THE GIANT TOADSTOOL on its mossy mound, toadstool clusters ----
+    K.obj('cave', MOUND.x - 30, MOUND.y - 30, 60, 60, 5, { what: 'shroom', s: 4.2, tint: 0 });
+    var GB = K.dbox('grove');
+    for (i = 0, k = 0; i < 40 && k < 8; i++) { x = GB.x + 80 + R() * (GB.w - 160); y = GB.y + 80 + R() * (GB.h - 160); if (K.distToWays(x, y) < 70 || K.nearSpecial(x, y, 60) || Math.hypot(x - MOUND.x, y - MOUND.y) < MOUND.r1 + 60) continue; if (caveCluster('shroom', x, y, 3 + Math.floor(R() * 3), 80, 1.2, 1.8)) { k++; K.pot(x + 60, y + 70, 'grove'); } }
+    // ---- THE PIPE WORKS: THE BIG VALVE, sewer pipes lying about, valve tanks, crates ----
+    K.obj('machine', VALVE.x - 115, VALVE.y - 115, 230, 230, 4, { what: 'tank', s: 3.6 }); K.pot(VALVE.x + 150, VALVE.y + 60, 'valve');
+    var PB = K.dbox('pipes');
+    for (i = 0, k = 0; i < 60 && k < 6; i++) { var sp = K.spot(PB, 50, R, { wayPad: 30 }); if (sp && cave('sewerpipe', sp.x, sp.y, 1.4, 0, { objPad: 10, yaw: Math.floor(R() * 4) * Math.PI / 2 })) { k++; K.pot(sp.x + 70, sp.y + 30, 'pipe'); } }
+    for (i = 0, k = 0; i < 60 && k < 5; i++) { var tp = K.spot(PB, 60, R, { wayPad: 30 }); if (tp) { K.obj('machine', tp.x - 58, tp.y - 58, 116, 116, 2, { what: 'tank', s: 1.8 }); K.pot(tp.x + 80, tp.y, 'tank'); k++; } }
+    // ---- THE DRIP GROTTO: giant stalagmites round THE DRIP POOL, a stalagmite field ----
+    for (k = 0; k < 7; k++) { var da = k / 7 * 6.2832 + 0.2; cave('stalag', DRIP.x + Math.cos(da) * (DRIP.r + 90), DRIP.y + Math.sin(da) * (DRIP.r + 90), 3.0, 0, { objPad: 6 }); }
+    var DB = K.dbox('grotto');
+    for (i = 0, k = 0; i < 40 && k < 8; i++) { x = DB.x + 80 + R() * (DB.w - 160); y = DB.y + 80 + R() * (DB.h - 160); if (K.distToWays(x, y) < 70 || K.nearSpecial(x, y, 60) || Math.hypot(x - DRIP.x, y - DRIP.y) < 330) continue; if (caveCluster(R() < 0.75 ? 'stalag' : 'crystal', x, y, 2 + Math.floor(R() * 3), 70, 1.3, 2.2)) { k++; K.pot(x + 60, y + 60, 'grotto'); } }
+    // ---- THE GREAT CAVERN: open (the arena); stalagmites and lanterns only round its edge ----
+    for (k = 0; k < 12; k++) { var ca2 = k / 12 * 6.2832; x = 256 + Math.cos(ca2) * 600; y = 1792 + Math.sin(ca2) * 560; if (M.district(x, y) === 'cavern') cave('stalag', x, y, 2.2, 0, { objPad: 6 }); }
+    // ---- THE LOST DEPOT: THE JUNK HEAP, crates, containers, a car on the old siding ----
+    var DP = K.dbox('depot');
+    for (i = 0, k = 0; i < 60 && k < 6; i++) { var cp = K.spot(DP, 30, R, { wayPad: 30 }); if (cp && Math.hypot(cp.x - HEAP.x, cp.y - HEAP.y) > HEAP.r1 + 40) { K.obj('machine', cp.x - 20, cp.y - 20, 40, 40, 1, { what: 'crates', s: 1.35 }); K.pot(cp.x + 44, cp.y + 10, 'depot'); k++; } }
+    [[1250, 1300], [1250, 2300], [2350, 1300]].forEach(function (c, n) { if (K.clearOf(c[0], c[1], 60, { objPad: 8 })) { K.obj('container', c[0] - 58, c[1] - 21, 116, 42, 1.4 / 1.5, { horiz: true, tint: n % 4 }); K.pot(c[0], c[1] + 40, 'container'); } });
+    var sid = { x: 1300, y: SIDING - 30, w: 240, h: 60 };
+    if (K.rectClear(sid, 10)) K.obj('subcar', sid.x, sid.y, sid.w, sid.h, 1, { house: { tint: 1 } });
+    // ---- lanterns along the walkways (P1), benches facing them (P3) ----
+    [spineN, spineS, spineW, spineE].forEach(function (Wy) { K.lampsAlong(Wy, 280, 'lantern', { skip: function (lx, ly) { return Math.hypot(lx - CHAMBER.x, ly - CHAMBER.y) < CHAMBER.r + 60; } }); K.benchesAlong(Wy, 400, R, 0.4); });
+    [caveN, caveE, grottoP, depotP, pipeW, pipeW2].forEach(function (Wy) { K.lampsAlong(Wy, 320, 'lantern'); K.benchesAlong(Wy, 360, R, 0.45); });
+    // ---- chests in the open (P9) ----
+    [['caves', 5], ['canals', 4], ['subway', 4], ['grove', 5], ['junction', 2], ['pipes', 5], ['grotto', 5], ['cavern', 3], ['depot', 5]].forEach(function (w) { K.chestsIn(w[0], w[1], R); });
+  };
+  UG.ground = function (g, wx, wy, sec, cx, cy, K) {
+    var base = { caves: '#8a84b0', canals: '#7f8a98', subway: '#948a86', grove: '#8a7f98', junction: '#8f88a8', pipes: '#8a8c9c', grotto: '#8290a8', cavern: '#958d9c', depot: '#958c80' }[sec] || '#8f88a8';
+    g.fillStyle = base; g.fillRect(wx, wy, C, C);
+    // a cobbled cave floor: big soft stones, then grit
+    for (var ty = wy; ty < wy + C; ty += 48) for (var tx = wx + ((ty / 48) & 1) * 24 - 24; tx < wx + C; tx += 48) {
+      var hv = H(Math.floor(tx / 48), Math.floor(ty / 48), 21);
+      if (hv < 0.3 || hv > 0.75) { g.fillStyle = hv < 0.3 ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.07)'; g.fillRect(tx + 2, ty + 2, 44, 44); }
+      g.fillStyle = 'rgba(40,30,60,0.2)'; g.fillRect(tx, ty, 48, 2); g.fillRect(tx, ty, 2, 48);
+    }
+    PC3.StageKit.specks(g, wx, wy, cx, cy, 140, 4000, ['rgba(40,30,60,0.25)', 'rgba(40,30,60,0.25)', 'rgba(255,255,255,0.18)'], 2, 2);
+    if (sec === 'grove') { PC3.StageKit.blobsAround(g, cx, cy, 700, 10, 20, 60, ['rgba(120,200,90,0.12)']); PC3.StageKit.specks(g, wx, wy, cx, cy, 40, 4500, ['rgba(255,160,220,0.7)'], 3, 3); }
+    if (sec === 'caves' || sec === 'grotto') PC3.StageKit.specks(g, wx, wy, cx, cy, 40, 4800, ['rgba(120,240,255,0.7)', 'rgba(200,140,255,0.7)'], 3, 3);
+    if (sec === 'canals') PC3.StageKit.blobsAround(g, cx, cy, 800, 5, 12, 30, ['rgba(120,220,90,0.18)']);
+  };
+  UG.under = function (g, wx, wy, sec, cx, cy, K) {
+    var fx = PC3.MapKit.fx;
+    // the junction chamber: brick rings, the well's court
+    if (Math.hypot(CHAMBER.x - (wx + 256), CHAMBER.y - (wy + 256)) < 900) {
+      g.save(); g.beginPath(); g.arc(CHAMBER.x, CHAMBER.y, CHAMBER.r, 0, 6.29); g.clip();
+      fx.slabs(g, CHAMBER.x - CHAMBER.r, CHAMBER.y - CHAMBER.r, CHAMBER.r * 2, CHAMBER.r * 2, 24, ['#9a7a6c', '#a3837a', '#8f7064'], '#6a5058', 41); g.restore();
+      g.strokeStyle = '#5a4a5a'; g.lineWidth = 12; g.beginPath(); g.arc(CHAMBER.x, CHAMBER.y, CHAMBER.r, 0, 6.29); g.stroke();
+      g.strokeStyle = '#6a5a6a'; g.lineWidth = 6; g.beginPath(); g.arc(256, 140, 165, 0, 6.29); g.stroke();
+    }
+    // rails: a gravel bed, sleepers, two steel rails (the subway + the depot's siding)
+    RAILS.concat([SIDING]).forEach(function (ry) {
+      if (ry + 40 < wy || ry - 40 > wy + C) return;
+      var x0 = Math.max(wx, 1040), x1 = Math.min(wx + C, 2560);
+      if (x1 <= x0) return;
+      g.fillStyle = '#6e6660'; g.fillRect(x0, ry - 36, x1 - x0, 72);
+      g.fillStyle = '#7a5a3e'; for (var sx = Math.ceil(x0 / 24) * 24; sx < x1; sx += 24) g.fillRect(sx, ry - 30, 10, 60);
+      g.fillStyle = '#cfd4e8'; g.fillRect(x0, ry - 20, x1 - x0, 5); g.fillRect(x0, ry + 15, x1 - x0, 5);
+    });
+    // the giant crystal's glow on the floor, the drip pool's wet ring
+    if (Math.hypot(GIANT.x - (wx + 256), GIANT.y - (wy + 256)) < 700) { g.fillStyle = 'rgba(120,240,255,0.18)'; g.beginPath(); g.arc(GIANT.x, GIANT.y, 220, 0, 6.29); g.fill(); }
+    if (Math.hypot(DRIP.x - (wx + 256), DRIP.y - (wy + 256)) < 800) { g.fillStyle = 'rgba(90,140,110,0.25)'; g.beginPath(); g.arc(DRIP.x, DRIP.y, DRIP.r + 150, 0, 6.29); g.fill(); }
+  };
+  UG.over = function (g, wx, wy, sec, cx, cy, K) {
+    K.S.hills.forEach(function (q, n) {
+      if (q.x + q.r1 < wx || q.x - q.r1 > wx + C || q.y + q.r1 < wy || q.y - q.r1 > wy + C) return;
+      if (q.moss) { g.fillStyle = 'rgba(110,180,80,0.45)'; g.beginPath(); g.arc(q.x, q.y, q.r0 + 120, 0, 6.29); g.fill(); g.fillStyle = 'rgba(255,160,220,0.8)'; for (var k = 0; k < 40; k++) g.fillRect(q.x + (H(k, 2, 79) - 0.5) * q.r0 * 3, q.y + (H(2, k, 79) - 0.5) * q.r0 * 3, 3, 3); }
+      else if (q.junk) { for (var j = 0; j < 160; j++) { var a = H(j, 3, 83) * 6.29, r = Math.sqrt(H(3, j, 83)) * (q.r0 + 140); g.fillStyle = ['#7a6a5a', '#9a8a70', '#5fb03a', '#b0564a', '#8a80a2'][j % 5]; g.fillRect(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r, 6 + (j % 4) * 2, 4 + (j % 3) * 2); } }
+      else { g.fillStyle = 'rgba(255,255,255,0.08)'; g.beginPath(); g.arc(q.x, q.y, q.r0 + 60, 0, 6.29); g.fill(); }
+    });
+  };
+  UG.mapExtra = function (g, k, x0, y0) {
+    g.fillStyle = '#9a7a6c'; g.beginPath(); g.arc((CHAMBER.x - x0) * k, (CHAMBER.y - y0) * k, CHAMBER.r * k, 0, 6.29); g.fill();
+    g.fillStyle = '#6e6660'; RAILS.concat([SIDING]).forEach(function (ry) { g.fillRect((1040 - x0) * k, (ry - 36 - y0) * k, 1520 * k, 72 * k); });
+  };
+  UG.OBJCOL = function (o) { return o.kind === 'cave' ? (o.what === 'crystal' ? '#9ae8ff' : o.what === 'shroom' ? '#e04a6a' : o.what === 'sewerpipe' ? '#8b879f' : '#7a7296') : null; };
+  UG.WAYCOL = { brick: '#9a7a6c', metal: '#8e96a6' };
+  PC3.MapKit.make('under', UG);
 })();

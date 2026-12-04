@@ -515,37 +515,6 @@ window.PC3 = window.PC3 || {};
           if (!sf._fit) { sf._yaw = PC.hash01(sf.x | 0, sf.y | 0, 94) * 6.3; sf._sc = [sf.w / U, 0.9, sf.h / U]; }
           S.rock.add(SX, 0, SZ, sf._yaw, 0, 0, sf._sc); fitTo(sf, 'rock', SX, SZ, sf._yaw, sf._sc); continue;
         }
-        if (sf.kind === 'hedge' && PC3.District.stage === 'labs') {
-          // SUPER DUDE LABS: a steel perimeter wall, tanks + crates lining the inside
-          S.labwall.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, 0, 0, 0, [sf.w / U, 3.2, sf.h / U]);
-          var DL = PC3.District, sidesL = [[0, -1], [0, 1], [-1, 0], [1, 0]];
-          for (var sl = 0; sl < 4; sl++) {
-            if (DL.section(cxi + sidesL[sl][0], cyi + sidesL[sl][1]) === 'border') continue;
-            for (var tl = 0; tl < 4; tl++) {
-              var alg = 64 + tl * 128, ins = 34;
-              var lx = sidesL[sl][0] === 0 ? sf.x + alg : (sidesL[sl][0] > 0 ? sf.x + sf.w - ins : sf.x + ins);
-              var ly = sidesL[sl][1] === 0 ? sf.y + alg : (sidesL[sl][1] > 0 ? sf.y + sf.h - ins : sf.y + ins);
-              S[tl & 1 ? 'crates' : 'tank'].add(lx / U, 0, -ly / U, PC.hash01(lx | 0, ly | 0, 95) * 6.3, 0, 0, tl & 1 ? 1.35 : 1.6);
-            }
-          }
-          continue;
-        }
-        if (sf.kind === 'hedge' && PC3.District.stage === 'under') {
-          // THE UNDERGROUND: a lumpy cave wall with stalagmites + crystals along the inside
-          S.cavewall.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, 0, 0, 0, [sf.w / U, 3.4, sf.h / U]);
-          var DU = PC3.District, sidesU = [[0, -1], [0, 1], [-1, 0], [1, 0]];
-          for (var su = 0; su < 4; su++) {
-            if (DU.section(cxi + sidesU[su][0], cyi + sidesU[su][1]) === 'border') continue;
-            for (var tu = 0; tu < 5; tu++) {
-              var alu = 50 + tu * 103, inu = 30;
-              var ux = sidesU[su][0] === 0 ? sf.x + alu : (sidesU[su][0] > 0 ? sf.x + sf.w - inu : sf.x + inu);
-              var uy = sidesU[su][1] === 0 ? sf.y + alu : (sidesU[su][1] > 0 ? sf.y + sf.h - inu : sf.y + inu);
-              if (tu === 2) S.crystal.add(ux / U, 0, -uy / U, PC.hash01(ux | 0, uy | 0, 95) * 6.3, 0, 0, 1.3, CRYSTAL_TINT[(ux + uy) & 1 ? 1 : 2]);
-              else S.stalag.add(ux / U, 0, -uy / U, PC.hash01(ux | 0, uy | 0, 95) * 6.3, 0, 0, 1.1 + PC.hash01(ux | 0, uy | 0, 96) * 0.6);
-            }
-          }
-          continue;
-        }
         if (sf.kind === 'subcar') {
           var sh2 = sf.house;
           S.subcar.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, 0, 0, 0, [sf.w / U, 2.2, sf.h / U], SUBCAR_TINT[sh2.tint || 0]);
@@ -569,23 +538,6 @@ window.PC3 = window.PC3 || {};
           if (!sf._fit) sf._yaw = sf.yaw !== undefined ? sf.yaw : PC.hash01(sf.x | 0, sf.y | 0, 99) * 6.3;
           var msc = sf.s || { tank: 1.8, crates: 1.35, reactor: 1.7, coil: 1.8 }[sf.what] || 1, myaw = sf._yaw;
           S[sf.what].add(SX, 0, SZ, myaw, 0, 0, msc); fitTo(sf, sf.what, SX, SZ, myaw, msc);
-          continue;
-        }
-        if (sf.kind === 'hedge') {
-          // v1.0: the park's edge is a FOREST RIDGE - undergrowth + rows of pines
-          // along the inside (Megabonk dresses its map edges as tree lines)
-          S.hedge.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, 0, 0, 0, [sf.w / U, 1.3, sf.h / U]);
-          var D2 = PC3.District, sides = [[0, -1], [0, 1], [-1, 0], [1, 0]];
-          for (var sd = 0; sd < 4; sd++) {
-            if (D2.section(cxi + sides[sd][0], cyi + sides[sd][1]) === 'border') continue;
-            for (var tq = 0; tq < 8; tq++) for (var row = 0; row < 2; row++) {
-              var along = 32 + tq * 64 + row * 32, inset = 24 + row * 52;
-              var tx = sides[sd][0] === 0 ? sf.x + along : (sides[sd][0] > 0 ? sf.x + sf.w - inset : sf.x + inset);
-              var ty = sides[sd][1] === 0 ? sf.y + along : (sides[sd][1] > 0 ? sf.y + sf.h - inset : sf.y + inset);
-              if (D2.stage === 'suburbs') S.tree.add(tx / U, 0, -ty / U, PC.hash01(tx | 0, ty | 0, 95) * 6.3, 0, 0, 1.4 + PC.hash01(tx | 0, ty | 0, 96) * 0.5);
-              else S.pine.add(tx / U, 0, -ty / U, PC.hash01(tx | 0, ty | 0, 95) * 6.3, 0, 0, 1.3 + PC.hash01(tx | 0, ty | 0, 96) * 0.6);
-            }
-          }
           continue;
         }
         if (sf.kind === 'house') {
@@ -728,16 +680,6 @@ window.PC3 = window.PC3 || {};
     var MM = PC3.District && PC3.District.map && PC3.District.map();
     if (MM) {
       s.props = MM.paint(g, cx, cy, part);                // v0.99.37 MAIN STREET v2, v0.99.43 every kit stage (docs/MAP_DESIGN.md)
-    } else if (PC3.District && PC3.District.stage === 'under') {
-      s.props = PC3.District.paintUnder(g, cx, cy);     // v0.99.8 THE UNDERGROUND
-    } else if (PC3.District && PC3.District.stage === 'labs') {
-      s.props = PC3.District.paintLabs(g, cx, cy);      // v0.99.7 SUPER DUDE LABS
-    } else if (PC3.District && PC3.District.stage === 'suburbs') {
-      s.props = PC3.District.paintSuburbs(g, cx, cy);   // v0.99.6 SWEET SUBURBS
-    } else if (PC3.District && PC3.District.stage === 'park') {
-      s.props = PC3.District.paintPark(g, cx, cy);   // v0.99.3 ADVENTURE PARK: painted in daylight already
-    } else if (PC3.MainStreet) {
-      s.props = PC3.MainStreet.paint(g, cx, cy, part);     // v0.99.37 MAIN STREET v2 (docs/MAP_DESIGN.md)
     } else {
       PC.paintRecord = [];
       try { PC.paintChunkD1(null, g, cx, cy); } finally { s.props = PC.paintRecord; PC.paintRecord = null; }

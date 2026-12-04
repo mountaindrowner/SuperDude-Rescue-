@@ -308,6 +308,32 @@ SOUTH   THE GROW LABS        THE LOADING YARD       THE COOLING TOWERS
 - **Measured:** 1 fountain, 0 rule breaks, about 92% open ground, 97 lamps,
   85 pot and 37 chest spots.
 
+**THE UNDERGROUND (v0.99.46)**
+
+```
+        WEST                 CENTRE                 EAST
+NORTH   CRYSTAL CAVES        SLIME CANALS           THE OLD SUBWAY
+        crystal clusters,    two canals with        two rail lines, parked
+        THE GIANT CRYSTAL    crossings, towpaths,   trains, THE OLD STATION's
+                             THE GREAT OUTFLOW      platform + gantries
+MIDDLE  MUSHROOM GROVE       THE JUNCTION           THE PIPE WORKS
+        toadstool clusters,  the brick chamber,     sewer pipes, valve tanks,
+        THE GIANT TOADSTOOL  THE OLD WELL fountain  THE BIG VALVE
+SOUTH   THE DRIP GROTTO      THE GREAT CAVERN       THE LOST DEPOT
+        stalagmites round    open rock (the king's  crates, a siding,
+        THE DRIP POOL        arena)                 THE JUNK HEAP
+```
+
+- **Spine.** Brick walkways north to south and west to east cross in the
+  junction chamber, and cross the canals where the canals have gaps.
+- **Heights.** The toadstool's mossy mound, the junk heap, two cave knolls,
+  the station platform (a step). Lanterns are the Underground's lamps.
+- **Measured:** 1 fountain, 0 rule breaks, about 95% open ground, 60
+  lanterns, 78 pot and 42 chest spots.
+
+**All five stages now follow this file** (v0.99.46). The old noise
+terraces, sheer cliffs and solid border walls are gone from the code.
+
 ## 4. The ship checklist (the suite's 'map' tests check 1 to 5)
 
 1. Nothing straddles a level change; nothing sits on a slope or ramp (P8).

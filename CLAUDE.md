@@ -53,7 +53,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 98/98,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 99/99,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 5 stages + bosses, level-up cards, death
@@ -81,7 +81,7 @@
   (only the shared rooftops go through `PC3.dayGrade`); `?night=1` is legacy.
 - STAGES (v0.99.8): MAIN STREET, ADVENTURE PARK, SWEET SUBURBS, SUPER DUDE LABS and THE
   UNDERGROUND (`PC3.District.install(stage)`, `PC3.STAGE_DEF` in run3d.js; the last four are
-  built for 3D in district3d.js; a stage can set its own `sky` colour).
+  map-kit recipes in stages3d.js since v0.99.43-46; a stage can set its own `sky` colour).
 - MAPS FOLLOW docs/MAP_DESIGN.md (v0.99.37, Mark: "form a structural,
   architectural, and design language ... rules to help us create logical,
   consistent maps"). MAIN STREET v2 is `src3d/mainstreet3d.js` (PC3.MainStreet):
@@ -97,7 +97,9 @@
   (`src3d/mapkit3d.js`, PC3.MapKit.make) turns a stage RECIPE
   (`src3d/stages3d.js`) into a map module with Main Street's interface;
   `PC3.District.map()` is the module in play (district / city / run / map all
-  dispatch through it). Rebuilt so far: ADVENTURE PARK (v0.99.43), SWEET SUBURBS (v0.99.44), SUPER DUDE LABS (v0.99.45). The suite's
+  dispatch through it). All four are rebuilt: ADVENTURE PARK (v0.99.43), SWEET SUBURBS (v0.99.44),
+  SUPER DUDE LABS (v0.99.45), THE UNDERGROUND (v0.99.46); the old builders and
+  noise terraces are deleted (district3d.js is now only the stage frame). The suite's
   'map' tests run the rules on every kit stage; `tools/collision_audit.js`
   checks models against their solids on all five.
 - FLAT PROPS (v0.99.40, Mark: "flatten what we can flatten ... I don't want a
