@@ -30,6 +30,9 @@
 - All storage access goes through try/catch: itch.io embeds the game in a
   cross-site iframe where blocked storage THROWS.
 - Player-facing text: kid-safe, and no em dashes.
+- **End every reply to Mark with what's next** (Mark, 2026-12-04: "after every
+  response, could you also tell me what phase we're going into next, or what's
+  next?"): one short line naming the next phase or step.
 - Test harness: Playwright (`require('playwright')`, preinstalled Chromium),
   canvas renderer forced by denying WebGL, viewport 402x874 or 480x854.
 
