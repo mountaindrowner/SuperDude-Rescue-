@@ -520,25 +520,30 @@ What they praised: no lag at all with huge crowds ("I'm amazed it's not
 lagging"), the treasure chest animation, the gummy bears, the menus.
 
 ### Phase 1. Game feel (effects + sound)
-- NEW **Firing needs oomph.** "The firing doesn't feel chunky enough." Player
+
+**v0.99.50: Phase 1 DONE** (Mark: "Hit phase 1"), except boss FACE animation,
+which needs the bosses rebuilt with separate face parts (moved to the enemy
+design pass in Phase 2).
+
+- DONE **Firing needs oomph.** "The firing doesn't feel chunky enough." Player
   shots bigger, louder and flashier than the enemy's. TOASTER ZAP "more zappy".
-- NEW **Enemy attacks need sound.** "Enemies are far too quiet", especially
+- DONE **Enemy attacks need sound.** "Enemies are far too quiet", especially
   when they launch things. A cue on every enemy wind-up and shot (the red
   circle telegraph is fine as it is).
-- NEW **Mix pass.** "The volume's too loud." Notifications should have
+- DONE **Mix pass.** "The volume's too loud." Notifications should have
   deliberate sounds; there are "a lot of passive sound effects".
-- NEW **Chests: even more dopamine.** More tension and noise as you get it
+- DONE **Chests: even more dopamine.** More tension and noise as you get it
   (builds on the v0.99.47 chest sequence, which they liked).
-- NEW **Evolutions must be unmissable.** A big moment ("a big hoop"), and
+- DONE **Evolutions must be unmissable.** A big moment ("a big hoop"), and
   the evolved weapon must look clearly new and cool.
-- NEW **Bosses and minibosses arrive cinematically**: a spawn moment you
+- DONE **Bosses and minibosses arrive cinematically**: a spawn moment you
   cannot miss; entering the boss portal is a whole animation; the king's
   defeat gets a scene ("no big defeat scene, just straight to the win").
   Boss HP numbers on the bar; a little face animation on bosses.
-- NEW **Kevin's strike markers look like the ketchup's red circles.** Give
+- DONE **Kevin's strike markers look like the ketchup's red circles.** Give
   them their own look (Mark: maybe red, white and blue).
-- NEW **Crates smash when touched** (a visible break).
-- BUG **The microwave beam stays on the ground when you jump** (should follow
+- DONE **Crates smash when touched** (a visible break).
+- DONE **The microwave beam stays on the ground when you jump** (should follow
   you). A beam "shoots in a random direction" (check COMET BEAM aim).
 - DONE NaN damage numbers (v0.99.49). DONE no light beams over chests (v0.99.48).
 
@@ -579,7 +584,7 @@ lagging"), the treasure chest animation, the gummy bears, the menus.
 - BUG **Labs:** one building is not 3D; the purple lights (coils) cannot be
   jumped over; the "pillars" (tanks, reactor, coils drawn as flat pictures)
   should be solid 3D objects, kept cheap.
-- NEW **The king's arena wall must be obvious** (a hologram wall like the
+- DONE **The king's arena wall must be obvious** (a hologram wall like the
   quarantine field); they did not know they were locked in.
 - NEW **The boss portal is hard to find**: point to it more clearly.
 

@@ -203,6 +203,10 @@ window.PC3 = window.PC3 || {};
     function roll() {
       phase = 2;
       item.className = 'cw-item rise';
+      // v0.99.50 (playtest: "getting chests needs to be even more dopamine hitting ... the tension"):
+      // the chest creeps closer, the room darkens, a riser builds under the ticks
+      stage.classList.add('tense'); o.classList.add('cw-dark');
+      UI.sfx('chestRiser');
       later(function () { if (phase === 2) item.className = 'cw-item float'; }, 720);
       var n = 0, delay = 50;                                  // ~2.2 s of ticks, slowing down
       (function tick() {
@@ -222,8 +226,12 @@ window.PC3 = window.PC3 || {};
       item.className = 'cw-item done';
       stage.classList.add('reveal');
       ring.className = 'cw-ring go';
-      flash(0.95); shake();
+      flash(0.95); shake(); later(function () { flash(0.5); shake(); }, 140);
+      stage.classList.remove('tense'); o.classList.remove('cw-dark');
+      if (g0.rarName === 'EVOLVED!') stage.classList.add('evo');                 // an evolution: rainbow rays
       UI.sfx(g0.evo || gold ? 'revealBig' : 'reveal');
+      later(function () { if (PC3.sfx && PC3.sfx.pay) PC3.sfx.pay(); }, 260);             // a shower of coins
+      sparks(18, ['#f2c33c', '#fff6c8', '#ffa83b'], 120, 260, true);
       sparks(36, [col, '#ffffff', '#fff6c8', '#f2c33c'], 150, 340);
       later(function () { sparks(26, ['#ff6fb5', '#35d0ff', '#a8e04a', '#f2c33c', '#b45ce8'], 120, 300); }, 220);   // confetti
       later(function () { var r2 = el('div', 'cw-ring go', stage); r2.style.animationDuration = '1s'; }, 160);
@@ -242,7 +250,19 @@ window.PC3 = window.PC3 || {};
       take.addEventListener('click', function (e2) { e2.stopPropagation(); UI.sfx('uiClick'); finish(); });
       phase = 4;
     }
+    // v0.99.50: the prize flies up into your gear bar (after the window closes: play resumes at once)
+    function flyHome() {
+      var g0 = res && res.got[0];
+      if (!g0) return;
+      var from = itemImg.getBoundingClientRect(), to = self.gear.getBoundingClientRect(), z = PC3.uiZ || 1;
+      var f = el('img', 'cw-fly', self.root); f.src = itemImg.src;
+      f.style.left = from.left / z + 'px'; f.style.top = from.top / z + 'px'; f.style.width = from.width / z + 'px'; f.style.height = from.height / z + 'px';
+      void f.offsetWidth;
+      f.style.left = (to.left + 6) / z + 'px'; f.style.top = (to.top + 4) / z + 'px'; f.style.width = '26px'; f.style.height = '26px'; f.style.opacity = '0.2';
+      setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); self.gear.classList.remove('got'); void self.gear.offsetWidth; self.gear.classList.add('got'); UI.sfx('uiBuy'); }, 520);
+    }
     function finish() {
+      if (phase >= 4) flyHome();
       timers.forEach(clearTimeout); clearInterval(rattle); if (glitter) clearInterval(glitter);
       self._pick = null; self.closeCards(); done();
     }
@@ -278,14 +298,34 @@ window.PC3 = window.PC3 || {};
     this.statusEl.textContent = text;
     this.statusEl.style.display = text ? 'block' : 'none';
   };
-  PC3.Hud.prototype.boss = function (name, frac) {
+  // v0.99.50 (playtest: "we're also missing HP numbers on the boss"): the number on the bar
+  function short(n) { n = Math.max(0, Math.ceil(n)); return n >= 100000 ? Math.round(n / 1000) + 'K' : n >= 10000 ? (n / 1000).toFixed(1).replace('.0', '') + 'K' : String(n); }
+  PC3.Hud.prototype.boss = function (name, frac, hp, max) {
     if (!name) { this.bossEl.style.display = 'none'; return; }
     this.bossEl.style.display = 'block';
     this.bossName.textContent = name;
     this.bossFill.style.width = Math.max(0, frac * 100).toFixed(1) + '%';
+    if (!this.bossHp) this.bossHp = el('div', 'h-bosshp', this.bossBar);
+    this.bossHp.textContent = hp !== undefined ? short(hp) + ' / ' + short(max) : '';
+  };
+  // a boss ARRIVES: hazard bands slide in, WARNING scrolls, the name slams in red pixel letters
+  PC3.Hud.prototype.bossIntro = function (tag, name, sub) {
+    if (this.bossCard && this.bossCard.parentNode) this.bossCard.parentNode.removeChild(this.bossCard);
+    var c = el('div', 'h-bosscard', this.root, '<div class="haz t"><span>WARNING &nbsp; WARNING &nbsp; WARNING &nbsp; WARNING &nbsp; WARNING &nbsp; WARNING &nbsp; WARNING</span></div>' +
+      '<div class="mid"><div class="tag">' + tag + '</div><div class="nm"></div><div class="sub">' + (sub || '') + '</div></div><div class="haz b"><span>WARNING &nbsp; WARNING &nbsp; WARNING &nbsp; WARNING &nbsp; WARNING &nbsp; WARNING &nbsp; WARNING</span></div>');
+    var nm = c.querySelector('.nm');
+    if (PC3.UI) PC3.UI.title(nm, name, { col: 'red', scale: 7, depth: 3, max: Math.min(820, (window.innerWidth || 600) / (PC3.uiZ || 1) - 24) }); else nm.textContent = name;
+    this.bossCard = c;
+    setTimeout(function () { c.className += ' out'; }, 2300);
+    setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 2800);
   };
 
+  var toastSndT = 0;
   PC3.Hud.prototype.toast = function (text, col) {
+    // v0.99.50 (playtest: "notifications should be a little more sound effect intentional"):
+    // a chime with every notice, a warning tone for the red / orange ones (never two in 0.6 s)
+    var now = Date.now();
+    if (now - toastSndT > 600 && PC3.UI && !(PC3.game && PC3.game.state === 'intro')) { toastSndT = now; PC3.UI.sfx(/^#(ff6b6b|ff9d3b|d93a3a)/i.test(col || '') ? 'alert' : 'notify'); }
     var t = el('div', 'h-toast', this.toasts, text);
     t.style.color = col || '#f7f4ef';
     while (this.toasts.children.length > 3) this.toasts.removeChild(this.toasts.firstChild);
@@ -341,8 +381,9 @@ window.PC3 = window.PC3 || {};
     ['lboxEl', 'heroCard', 'skipEl'].forEach(function (k) { if (this[k]) { if (this[k].className.indexOf(' out') < 0) this[k].className += ' out'; gone(this[k], 500); this[k] = null; } }, this);
     if (R.classList.contains('intro')) { R.classList.remove('intro'); R.classList.add('intro-out'); setTimeout(function () { R.classList.remove('intro-out'); }, 600); }
   };
-  PC3.Hud.prototype.banner = function (big, small) {
+  PC3.Hud.prototype.banner = function (big, small, col) {
     var b = el('div', 'h-banner', this.root, '<div class="big">' + big + '</div><div class="small">' + (small || '') + '</div>');
+    if (PC3.UI) PC3.UI.title(b.querySelector('.big'), big, { col: col || 'gold', scale: 8, depth: 3, max: Math.min(760, (window.innerWidth || 600) / (PC3.uiZ || 1) - 30) });   // v0.99.50 pixel lettering
     setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 2600);
   };
   PC3.Hud.prototype.chest = function (got, gold) {

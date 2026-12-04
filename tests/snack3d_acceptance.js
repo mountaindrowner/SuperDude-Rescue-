@@ -718,9 +718,87 @@ async function startRun(p, hero, stage, mortal) {
     }));
     return (/done/.test(r.cls) && r.state === 'play') || r;
   });
+  // ================= PHASE 1 FEEL (v0.99.50, the playtest) =================
+  await test('feel', 'every shot leaves a muzzle flash; a zap makes its target flicker', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, G = PC3.gfx.glow; R.state = 'play'; R.enemies.length = 0;
+      const n0 = G.live.length; R._mz = {};
+      R.shoot('bolt', R.px, R.py, 0, 400, 0.5, 5, 0, false);
+      const flash = G.live.length - n0;
+      const d = R.makeDef(0, false); d.hp = 1e7; d.spd = 0; const e = R.addEnemy(d, R.px + 80, R.py); e.spawnT = 0;
+      R.weapons = []; const w = R.addWeapon('zap'); w.cdT = 0;
+      let shock = false; for (let i = 0; i < 4 && !shock; i++) { R.update(0.02); shock = e.shockT > 0; }
+      R.shots.length = 0; R.enemies.length = 0; R.weapons = []; R.addWeapon('resizer');
+      return (flash >= 3 && shock) || { flash, shock };
+    });
+  });
+  await test('feel', 'snack attacks are heard: a shot and a red circle each play their own sound', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, heard = [], o = PC3.SFX.play;
+      PC3.SFX.play = function (n) { heard.push(n); return true; };
+      const d = R.makeDef(0, false); const e = R.addEnemy(d, R.px + 200, R.py); e.spawnT = 0;
+      R.enemyShot(e, Math.PI); R.lobSauce(e);
+      PC3.SFX.play = o;
+      R.sauces.forEach(s2 => PC3.gfx.freeDecal(s2.d)); R.sauces.length = 0; (R.eshots || []).length = 0; R.enemies.length = 0;
+      return (heard.indexOf('eshot') >= 0 && heard.indexOf('ewarn') >= 0) || heard;
+    });
+  });
+  await test('feel', 'Kevin\'s strike marks its own red-white-blue target (not the ketchup\'s red circle)', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game; R.state = 'play'; R.enemies.length = 0;
+      for (let i = 0; i < 5; i++) { const d = R.makeDef(0, false); d.hp = 1e7; const e = R.addEnemy(d, R.px + 150 + i * 8, R.py); e.spawnT = 0; }
+      R.weapons = []; const w = R.addWeapon('strike'); w.cdT = 0; R.strike(w, 0.016, 1);
+      const kind = w.pend && w.pend.marks[0] && w.pend.marks[0].kind;
+      if (w.pend) w.pend.marks.forEach(m => PC3.gfx.freeDecal(m));
+      R.weapons = []; R.addWeapon('resizer'); R.enemies.length = 0;
+      return kind === 'target' || kind;
+    });
+  });
+  await test('feel', 'the comet beam keeps aiming at its target while it charges', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game; R.state = 'play'; R.enemies.length = 0;
+      const d = R.makeDef(0, false); d.hp = 1e7; d.spd = 0; const e = R.addEnemy(d, R.px + 200, R.py); e.spawnT = 0;
+      R.weapons = []; const w = R.addWeapon('beam'); w.cdT = 0;
+      for (let i = 0; i < 6 && w.st !== 'charge'; i++) R.update(0.02);
+      e.x = R.px; e.y = R.py - 200;                                  // it moves to the north while the beam charges
+      for (let i = 0; i < 20; i++) R.update(0.02);
+      const want = Math.atan2(e.y - R.py, e.x - R.px), off = Math.abs(Math.atan2(Math.sin(want - w.dir), Math.cos(want - w.dir)));
+      R.weapons = []; R.addWeapon('resizer'); R.enemies.length = 0;
+      return off < 0.1 || { off };
+    });
+  });
+  await test('feel', 'a boss arrives with a WARNING card, and its bar shows its health number', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game; R.state = 'play'; R.enemies.length = 0;
+      R.spawnBoss(false);
+      const card = document.querySelector('.h-bosscard'), name = card && card.querySelector('.nm canvas');
+      R.update(0.02);
+      const hp = document.querySelector('.h-bosshp'), txt = hp ? hp.textContent : '';
+      R.boss = null; PC3.hud.boss(null); R.clearShocks && R.clearShocks();
+      return (!!card && !!name && /\d.* \/ \d/.test(txt)) || { card: !!card, name: !!name, txt };
+    });
+  });
+  await test('feel', 'the king goes down in a scene (slow motion, bursts) before the win, inside a sealed hologram arena', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game; R.state = 'play'; R.enemies.length = 0;
+      R.arena = { x: R.px, y: R.py, R: 430 }; R.finalFight = true;
+      R.spawnBoss(false, true); R.update(0.02);
+      const wall = !!(R._awall && R._awall.mesh.isEnabled());
+      R.results = function () {};                                    // (an own stub; deleted after, so the real one returns)
+      R.boss.hp = 1; R.hit(R.boss, 10, 0, 0);
+      const wonAtOnce = !!R.won, slow = R.slowT > 0;
+      for (let i = 0; i < 160 && !R.won; i++) R.update(0.05);
+      const wonLater = !!R.won;
+      R.won = false; R.winT = undefined; R.arena = null; R.finalFight = false; delete R.results; R.gems.length = 0; R.chests.length = 0; R.pending = 0; R.update(0.02); PC3.hud.closeCards(); R.state = 'play';
+      const wallOff = !R._awall.mesh.isEnabled();
+      return (wall && !wonAtOnce && slow && wonLater && wallOff) || { wall, wonAtOnce, slow, wonLater, wallOff };
+    });
+  });
+
   await test('flow', 'falling ends the run on the results card', async () => {
-    await page.evaluate(() => { const R = PC3.game; R.revives = 0; R.maxHp = 100; R.hp = 1; R.iframes = 0; R.hurt(50); });
-    await page.waitForFunction(() => PC3.game.state === 'over', null, { timeout: 20000 });
+    const pre = await page.evaluate(() => { const R = PC3.game; const s0 = { state: R.state, won: R.won, iframes: R.iframes, revives: R.revives, slowT: R.slowT, fxq: (R.fxq || []).length }; R.revives = 0; R.maxHp = 100; R.hp = 1; R.iframes = 0; R.hurt(50); s0.after = R.state; s0.hp = R.hp; return s0; });
+    const ok = await page.waitForFunction(() => PC3.game.state === 'over', null, { timeout: 20000 }).then(() => true, () => false);
+    if (!ok) return { pre, now: await page.evaluate(() => ({ state: PC3.game.state, hp: PC3.game.hp })) };
     const b = await page.evaluate(() => [...document.querySelectorAll('#hud button')].filter(x => x.offsetParent).map(x => x.textContent));
     return b.indexOf('PLAY AGAIN') >= 0 || b;
   });

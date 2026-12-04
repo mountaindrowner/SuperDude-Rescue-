@@ -123,7 +123,7 @@ window.PC3 = window.PC3 || {};
   PC3.CRUMB = { fry: [hx('#d7352f'), hx('#f2c33c')], popcorn: [hx('#f2e6d8'), hx('#d7352f')],
     hotdog: [hx('#c4452f'), hx('#e0a458')], toast: [hx('#c9ccd8'), hx('#e8b56a')],
     pretzel: [hx('#b5651d'), hx('#f7f4ef')], frank: [hx('#c4452f'), hx('#f2c33c')],
-    pot: [hx('#c96b3a'), hx('#8a4424')],
+    pot: [hx('#c96b3a'), hx('#8a4424')], crate: [hx('#b07a46'), hx('#6e4a28')],
     apple: [hx('#d93a3a'), hx('#7fd07a')], peeler: [hx('#cfd4e8'), hx('#8b879f')], banana: [hx('#f2e66a'), hx('#8a6a3a')],
     tomato: [hx('#e0452f'), hx('#57a04f')], melon: [hx('#3f8a3e'), hx('#ff6b6b')], broc: [hx('#3f8a3e'), hx('#a8e04a')],
     chipbit: [hx('#d9a05a'), hx('#4a2a1a')], donut: [hx('#ff9ecb'), hx('#d9a05a')], cupcake: [hx('#ffb3d1'), hx('#fff2f6')],

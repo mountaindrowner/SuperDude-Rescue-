@@ -320,6 +320,28 @@ window.PC3 = window.PC3 || {};
     K.thump(0, 0.6, 140, 60, 0.2);
     K.hiss(0, 0.5, 0.15, 'highpass', 6000, 0, 0.7);
   });
+  // ---- SNACK ATTACKS (v0.99.50, playtest: "the enemies are far too quiet ... when they launch
+  // things there should be more sound"): every wind-up and shot has a cue, softer than yours ----
+  def('eaim', 2, 0.5, 0.42, 0.06, function (K, v) {                  // a shooter takes aim: a rising, wobbly whine
+    K.tone('square', v ? 320 : 280, v ? 900 : 820, 0, 0.45, 0.16, { lp: 2400, vib: [16, 40], a: 0.1 });
+    K.tone('sine', 640, 1700, 0, 0.45, 0.12, { a: 0.15 });
+  });
+  def('eshot', 3, 0.32, 0.5, 0.08, function (K, v, R) {              // it fires: a wet "pew" + a pop
+    K.tone('square', 900 + R() * 200, 220, 0, 0.16, 0.3, { lp: 3000, sweep: 0.14 });
+    K.thump(0, 0.5, 220, 90, 0.08);
+    K.hiss(0, 0.08, 0.35, 'bandpass', 1800, 600, 2, { a: 0.002 });
+  });
+  def('ewarn', 1, 0.45, 0.45, 0.1, function (K) {                    // a red circle appears: two quick warning pings
+    K.tone('square', 1175, 0, 0, 0.09, 0.3, { lp: 4000 }); K.tone('square', 1175, 0, 0.14, 0.09, 0.3, { lp: 4000 });
+    K.tone('sine', 2350, 0, 0, 0.2, 0.08);
+  });
+  def('notify', 1, 0.35, 0.32, 0.08, function (K) {                  // a notification: a friendly two-note chime
+    K.bell(midi(88), 0, 0.22, 0.5, 2); K.bell(midi(93), 0.08, 0.3, 0.5, 2);
+  });
+  def('alert', 1, 0.55, 0.45, 0.1, function (K) {                    // a warning notification (a boss, a swarm, low health)
+    K.tone('square', midi(76), 0, 0, 0.1, 0.32, { lp: 3000 }); K.tone('square', midi(81), 0, 0.12, 0.1, 0.32, { lp: 3000 }); K.tone('square', midi(76), 0, 0.24, 0.16, 0.32, { lp: 3000 });
+    K.thump(0, 0.4, 160, 70, 0.1);
+  });
   // ---- the CONSOLE (v0.99.47, Mark: "sound effects for that, for menus and stuff") ----
   def('uiHover', 2, 0.08, 0.22, 0, function (K, v) {                 // a soft relay blip under the cursor
     K.click(0, 0.25, 6000);
@@ -379,6 +401,12 @@ window.PC3 = window.PC3 || {};
     K.hiss(0.02, 0.9, 0.25, 'highpass', 5000, 0, 0.7);
     [72, 79, 84, 88].forEach(function (m) { K.brass(midi(m), 0.03, 0.5, 0.22, e); });
     for (var i = 0; i < 10; i++) K.bell(1400 + R() * 2200, 0.08 + i * 0.05, 0.18, 0.22, 3.4, e);
+  });
+  def('chestRiser', 1, 2.4, 0.42, 0.25, function (K) {               // the roll's tension: a riser that climbs under the ticks
+    K.hiss(0, 2.3, 0.3, 'bandpass', 300, 6000, 2.5, { a: 2.0 });
+    K.tone('sawtooth', 110, 660, 0, 2.3, 0.08, { a: 2.0, lp: 2600, vib: [7, 18] });
+    K.tone('sawtooth', 165, 990, 0, 2.3, 0.05, { a: 2.0, lp: 2600, det: 9 });
+    for (var i = 0; i < 12; i++) K.thump(i * 0.19 * (1 - i * 0.03), 0.25 + i * 0.03, 90, 50, 0.08);   // a heartbeat that speeds up
   });
   def('rollTick', 2, 0.09, 0.4, 0.05, function (K, v) {              // the item flicks past (played faster as it spins)
     K.click(0, 0.6, 4500);
@@ -705,6 +733,8 @@ window.PC3 = window.PC3 || {};
     var R = PC3.game, dx = (x - R.px) / 32, dz = -(y - R.py) / 32;
     return Math.max(-0.75, Math.min(0.75, (dx * PC3.camRight.x + dz * PC3.camRight.z) / 10));
   }
+  // v0.99.50 the mix: the constant, passive sounds sit back so the important ones read
+  var MIX = { step: 0.45, gem: 0.7, pop: 0.75, coin: 0.8, hit: 0.75 };
   // play a bank sound: o = { rate, gain, x, y, low (droppable when busy) }
   function play(name, o) {
     var set = buf[name];
@@ -716,7 +746,7 @@ window.PC3 = window.PC3 || {};
     var s = ctx.createBufferSource(), g = ctx.createGain(), dest = inBus;
     s.buffer = ab;
     s.playbackRate.value = (o.rate || 1) * (o.exact ? 1 : 1 + (Math.random() - 0.5) * 0.06);
-    g.gain.value = b.level * (o.gain === undefined ? 1 : o.gain);
+    g.gain.value = b.level * (o.gain === undefined ? 1 : o.gain) * (MIX[name] || 1) * 0.8;   // v0.99.50: the whole bank 20% down
     var p = pan(o.x, o.y);
     if (p && ctx.createStereoPanner) { var sp = ctx.createStereoPanner(); sp.pan.value = p; sp.connect(inBus); dest = sp; }
     s.connect(g); g.connect(dest);
@@ -758,7 +788,7 @@ window.PC3 = window.PC3 || {};
     A0.pop = function () {
       var now = (performance && performance.now ? performance.now() : Date.now()) / 1000;
       if (now - popT > 1) { popN = 0; popT = now; }
-      if (popN++ > 12) return;
+      if (popN++ > 7) return;                                     // v0.99.50: at most 8 kill pops a second
       if (!play('pop', { low: true })) orig.pop.apply(A0, arguments);
     };
     orig.gem = A0.gem;
@@ -771,7 +801,7 @@ window.PC3 = window.PC3 || {};
       var t = ctx.currentTime, gap = WGAP[key] !== undefined ? WGAP[key] : 0.12;
       if (wLast[key] && t - wLast[key] < gap) return;
       wLast[key] = t;
-      play(name, { low: true, rate: 1 + (Math.random() - 0.5) * 0.05 });
+      play(name, { low: true, rate: 1 + (Math.random() - 0.5) * 0.05, gain: 1.45 });   // v0.99.50: YOUR weapons louder than the snacks' attacks
     };
     // unlocking the audio (the first tap) starts the render
     var un = A0.unlock;

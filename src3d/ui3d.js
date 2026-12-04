@@ -199,7 +199,7 @@ window.PC3 = window.PC3 || {};
 
   // ---- sounds ------------------------------------------------------------------------
   var FALL = { uiHover: 'ui', uiClick: 'cardSelect', uiBack: 'ui', uiOpen: 'ui', uiBuy: 'levelup', uiDeny: 'hurt', uiToggle: 'ui',
-    chestShake: 'clank', chestCharge: 'ui', chestOpen: 'chest', rollTick: 'ui', reveal: 'fanfare', revealBig: 'evolve' };
+    chestShake: 'clank', chestCharge: 'ui', chestOpen: 'chest', rollTick: 'ui', reveal: 'fanfare', revealBig: 'evolve', notify: 'ui', alert: 'ui', chestRiser: 'ui' };
   UI.sfx = function (name, o) {
     try {
       if (PC3.SFX && PC3.SFX.play(name, o || null)) return;

@@ -12,6 +12,18 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-04 - v0.99.50: PHASE 1 from the playtest (Mark: "Hit phase 1").**
+  Everything in build plan section 6, Phase 1, except boss face animation
+  (needs face parts; moved to the Phase 2 enemy pass). See CLAUDE.md "PHASE 1
+  FEEL" for where each piece lives. Fixes on the way: the comet beam now
+  tracks its target through its 0.9 s charge (it fired where the snack WAS);
+  the microwave beam rides with your hop; crates smash (splinters + a pop).
+  Suite 113/113 (new 'feel' tests: muzzle flash + zap flicker, snack attack
+  sounds, Kevin's target, comet tracking, the boss WARNING card + HP number,
+  the king's defeat scene before the win + the arena wall). Test gotcha: new
+  snacks join the lookup grid only on a full `R.update`, so weapon tests must
+  step the game, not call a weapon alone.
+
 - **2026-12-04 - playtest notes filed (no build change).** Mark + his brother
   played several runs. Everything relevant is sorted into the build plan,
   `docs/BUILD_PLAN_3D.md` section 6 (by phase, with DONE / BUG / NEW / CALL /

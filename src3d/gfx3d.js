@@ -91,6 +91,16 @@ window.PC3 = window.PC3 || {};
       g.strokeStyle = 'rgba(255,107,107,0.95)'; g.lineWidth = 4;
       g.beginPath(); g.arc(32, 32, 29, 0, Math.PI * 2); g.stroke();
     });
+    // v0.99.50 KEVIN's RESCUE STRIKE marker (playtest: "the missiles have the red circle ... very
+    // similar to the ketchup"): a red, white and blue target with a crosshair
+    this.targetTex = discTex(scene, 'targetTex', function (g) {
+      g.fillStyle = 'rgba(40,90,210,0.38)'; g.beginPath(); g.arc(32, 32, 30, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(230,50,60,0.95)'; g.lineWidth = 4; g.beginPath(); g.arc(32, 32, 29, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 3; g.beginPath(); g.arc(32, 32, 20, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = 'rgba(60,120,255,0.95)'; g.lineWidth = 3; g.beginPath(); g.arc(32, 32, 11, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.95)'; g.fillRect(31, 6, 2, 16); g.fillRect(31, 42, 2, 16); g.fillRect(6, 31, 16, 2); g.fillRect(42, 31, 16, 2);
+      g.fillStyle = 'rgba(230,50,60,0.95)'; g.fillRect(30, 30, 4, 4);
+    });
     this.decals = [];
   };
 
@@ -177,7 +187,7 @@ window.PC3 = window.PC3 || {};
     }
     var mesh = BABYLON.MeshBuilder.CreateGround('decal', { width: 1, height: 1 }, this.scene);
     var mat = PC3.unlitMat('decalMat', this.scene);
-    mat.diffuseTexture = kind === 'ring' ? this.ringTex : kind === 'puddle' ? this.puddleTex : kind === 'mustard' ? this.mustardTex : this.warnTex;
+    mat.diffuseTexture = kind === 'ring' ? this.ringTex : kind === 'puddle' ? this.puddleTex : kind === 'mustard' ? this.mustardTex : kind === 'target' ? this.targetTex : this.warnTex;
     mat.useAlphaFromDiffuseTexture = true;
     mat.disableDepthWrite = true;
     mesh.material = mat;
