@@ -12,6 +12,13 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-04 - playtest notes filed (no build change).** Mark + his brother
+  played several runs. Everything relevant is sorted into the build plan,
+  `docs/BUILD_PLAN_3D.md` section 6 (by phase, with DONE / BUG / NEW / CALL /
+  ASK). Headline: far too easy (unkillable standing still at 12 min, level
+  85). Calls recorded in DECISIONS (F11 the Underground paused, F12 a jungle
+  island map wanted). Open ask: 5 + 5 slots instead of 6 + 6.
+
 - **2026-12-04 - v0.99.49: the "NaN!" damage numbers fixed.** Mark: "what is
   NaN". A DOUBLE HIT (crit, from the Fortune Cookie / Golden Spatula items,
   since v0.99.2) passed hud.num the text '42!', which hud.num rounds as a

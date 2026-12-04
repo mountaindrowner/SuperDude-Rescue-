@@ -510,3 +510,98 @@ snack behaviours (fizz bomb, red-circle shooter).
 7. Chest roulette window and the big level-up panel.
 8. Death cinematic and the low-health music effect.
 9. Ship, measure (fps + bot), refresh the play page.
+
+## 6. Playtest notes: Mark + his brother (2026-12-04, v0.99.47-48)
+
+Mark's brother played several full runs (Danny, Carlos; 12+ minutes,
+level 85). Sorted into the phases above. Status: DONE (already shipped),
+BUG, NEW (to build), CALL (Mark decided), ASK (needs Mark's answer).
+What they praised: no lag at all with huge crowds ("I'm amazed it's not
+lagging"), the treasure chest animation, the gummy bears, the menus.
+
+### Phase 1. Game feel (effects + sound)
+- NEW **Firing needs oomph.** "The firing doesn't feel chunky enough." Player
+  shots bigger, louder and flashier than the enemy's. TOASTER ZAP "more zappy".
+- NEW **Enemy attacks need sound.** "Enemies are far too quiet", especially
+  when they launch things. A cue on every enemy wind-up and shot (the red
+  circle telegraph is fine as it is).
+- NEW **Mix pass.** "The volume's too loud." Notifications should have
+  deliberate sounds; there are "a lot of passive sound effects".
+- NEW **Chests: even more dopamine.** More tension and noise as you get it
+  (builds on the v0.99.47 chest sequence, which they liked).
+- NEW **Evolutions must be unmissable.** A big moment ("a big hoop"), and
+  the evolved weapon must look clearly new and cool.
+- NEW **Bosses and minibosses arrive cinematically**: a spawn moment you
+  cannot miss; entering the boss portal is a whole animation; the king's
+  defeat gets a scene ("no big defeat scene, just straight to the win").
+  Boss HP numbers on the bar; a little face animation on bosses.
+- NEW **Kevin's strike markers look like the ketchup's red circles.** Give
+  them their own look (Mark: maybe red, white and blue).
+- NEW **Crates smash when touched** (a visible break).
+- BUG **The microwave beam stays on the ground when you jump** (should follow
+  you). A beam "shoots in a random direction" (check COMET BEAM aim).
+- DONE NaN damage numbers (v0.99.49). DONE no light beams over chests (v0.99.48).
+
+### Phase 2. Content: heroes, abilities, enemies
+- NEW **A full ability pass.** Mark is not sure about some abilities
+  (the microwave beam) and says Kevin's and Carlos's kits "are not very well
+  finished". Revisit every weapon's role and feel.
+- ASK **Slots: 5 weapons + 5 passives** ("strict 5 and 5 ... at 6 it ends
+  up being too many"). Today: 6 + 6 (tuning.js WEAPON_SLOTS / PASSIVE_SLOTS).
+- NEW **The enemy design-language pass.** "All the enemies are sentient
+  shapes with legs that waddle." Keep what works (the gummy bears) and
+  revisit each snack's niche:
+  - creatures that really walk and carry weapons;
+  - full-limbed gingerbread men with skeleton animation;
+  - Mr. Potato-style potato men; gummy worms (one big one);
+  - jelly beans in different colours with faces and a "J" on them;
+  - the pizza slices that throw pepperoni float, like little mages.
+- NEW **Enemy tiers over time**, the way Vampire Survivors and Megabonk do
+  it: later minutes bring bigger, stronger kinds, not only the same small
+  ones made tougher.
+- NEW **Bosses are unique**: their own shapes, moves and animations, never
+  "the base model, bigger". Each stage's enemies fit its theme (some shared).
+- NEW (research) **Ready-made low-poly assets** we are allowed to use and
+  adjust (CC0 or licensed packs), for what we cannot make ourselves.
+
+### Phase 3. Worlds
+- CALL **The Underground is on pause** ("the map concept is unclear ... put
+  on pause for now"). It leaves the stage picker until it has a concept.
+- NEW **A JUNGLE ISLAND map** (part of the story's lore): a base camp,
+  Aztec-style temple ruins, thick jungle, a volcano (erupting, in a corner or
+  the centre), lots of Easter eggs, Megabonk-like verticality. The sea is the
+  edge, so no barrier is needed. "Built super intentionally."
+- NEW **More verticality on every map**: double and triple heights, going up
+  and down, well thought out (MAP_DESIGN rules E1 to E5 still apply).
+- NEW **Rooftops are too safe.** "You can just sit on a building and there's
+  nothing they can do about it." Give snacks ways up (jumpers, climbers,
+  flyers, shooters) or a reason to come down.
+- BUG **Labs:** one building is not 3D; the purple lights (coils) cannot be
+  jumped over; the "pillars" (tanks, reactor, coils drawn as flat pictures)
+  should be solid 3D objects, kept cheap.
+- NEW **The king's arena wall must be obvious** (a hologram wall like the
+  quarantine field); they did not know they were locked in.
+- NEW **The boss portal is hard to find**: point to it more clearly.
+
+### Phase 4 + 7. Systems and balance (the biggest finding)
+- NEW **The game is far too easy.** Carlos at 6:00 was level 31 "in no
+  danger"; at 12:12, level 85, the hero stood still in the swarm and could not
+  be killed, even with the boss on top of him. Suspects: passive healing and
+  life steal too strong, armour cancelling small hits, enemies too slow, too
+  weak and not tanky, enemy shots too light and too short. "Attacking might
+  still be a little too fast." The boss barely took damage but never
+  threatened him either: the boss should be able to kill you.
+- NEW **Late runs**: once every slot is full, chests stop giving anything new.
+- Balance targets come from Mark's difficulty answer (plan section 2,
+  question 4, still open) and the playtest reports below.
+
+### Phase 5. Front end
+- NEW **Everything fits one screen, no scrolling** (the chest result, cards,
+  menus), on phones too.
+- NEW **The pause menu shows your build**: inventory, what is boosted, and
+  your stats on the side.
+- NEW **A playtest report**: at the end of a run the game writes a short
+  Markdown summary (hero, stage, tier, time, level, build, damage per weapon,
+  deaths, what hurt you, level-up times) that playtesters can copy and send.
+  Mark gives them to Claude to tune by.
+

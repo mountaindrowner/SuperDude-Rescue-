@@ -244,6 +244,13 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   go from afar), now upright beams rooted on their spot that lean with the
   perspective like everything else.
 
+- **F11. The Underground is on pause** (playtest 2026-12-04: "the
+  underground needs to be put on pause for now, 'cause I don't know what the
+  map concept is"). It stays in the code; it leaves the picker until it has a
+  concept.
+- **F12. A jungle island map is wanted** (same playtest): base camp, temple
+  ruins, jungle, a volcano, verticality, the sea as the edge. Not built yet.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds
