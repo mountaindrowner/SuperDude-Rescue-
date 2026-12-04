@@ -404,6 +404,19 @@ async function startRun(p, hero, stage, mortal) {
       return (on && !!barrier && outerCity === 0 && stayed && toast && off) || { on, barrier: !!barrier, outerCity, stayed, toast, off, px: R.px };
     });
   });
+  await test('map', 'drawn-every-frame models never pile up (pots stay at the pots near you)', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, P = PC3.gfx.models.set.pot;
+      R.state = 'play'; R.px = 256; R.py = 330;
+      for (let i = 0; i < 5; i++) R.update(0.02);
+      const n1 = P.n;
+      for (let i = 0; i < 40; i++) R.update(0.02);
+      const n2 = P.n;
+      let near = 0; const C = 512, qx = Math.floor(R.px / C), qy = Math.floor(R.py / C);
+      for (let j = qy - 2; j <= qy + 2; j++) for (let i = qx - 2; i <= qx + 2; i++) near += (R.pots[i + ',' + j] || []).length;
+      return (n2 === n1 && n2 === near) || { n1, n2, near };
+    });
+  });
   await test('map', 'a ramp only carries you from its foot: from the side it is a wall (no sideways lift)', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, D = PC3.District, r0 = D.ramps;

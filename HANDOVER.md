@@ -12,6 +12,17 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-04 - v0.99.39: FIX a pot pile-up (a slowdown that grew all run).**
+  Found while measuring props for Mark's "what is our most complicated prop"
+  question: 'pot' was in models3d's STATIC list (sets refilled only when the
+  street changes), but run3d draws the pots EVERY frame, so every frame ADDED
+  another copy of every nearby pot: 5,049 copies after a few seconds on Main
+  Street, 9,558 three seconds later, 12,000+ on Adventure Park (it was there
+  since the pots arrived in v0.89.0, every stage). Over a 7:00 run that is
+  hundreds of thousands of invisible pots for the GPU. Pot removed from STATIC
+  (it is the only per-frame model there); a suite test now checks the pot
+  count stays at the pots near you (89/89).
+
 - **2026-12-04 - v0.99.38: only fog beyond the quarantine field.** Mark: "The
   space beyond the snack containment field could also be just nothing, like
   faded, fogged, so we don't have to waste resources." Border chunks on Main
