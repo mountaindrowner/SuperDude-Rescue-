@@ -61,21 +61,24 @@
   test with every fix.
 
 - `play3d.html` + `src3d/` (Babylon.js in `vendor/babylon.js`). It reuses the
-  2D street painter, collision, ENEMY_DEFS and every Snack Attack knob in
+  2D collision (`PC.resolveCircle`), the 2D rooftop painter (`PC.paintBuildingD1`),
+  ENEMY_DEFS and every Snack Attack knob in
   `src/snack/tuning.js`; gold goes to the Snack Attack wallet and is spent in the
   3D menu's SHOP (v0.99.30, front3d.js F.shop: the Snack PowerUps minus
   reroll/skip/banish, which the 3D level-up does not have yet).
 - Look (v0.84.1, Mark's call): the HEROES are pixel art (8-direction sprites,
   `assets/art3d/<hero>.png`; since v0.99.16 only DANNY, KEVIN and CARLOS are in the picker, HD from Mark's concepts in `tools/art/pl3d/concepts/`; the other three are `hidden` in front3d.js); the snacks, Big Frank, pickups, shots and street
   props are low-poly models built in code (`src3d/models3d.js`, thin
-  instances; props via the 2D painter's `PC.paintRecord`). The city is
-  painted pixel textures on block shapes; buildings fade when they hide Danny.
-  (Pixel-skinned snack bodies exist as a start-card option, default OFF.)
+  instances, every face with a 16-texels-a-unit pixel grain since v0.99.32;
+  each stage's generator places the props). The ground is painted pixel
+  textures, buildings are blocks with painted walls + rooftops; buildings fade
+  when they hide the hero. (Pixel-skinned snack bodies: SETTINGS toggle,
+  default OFF.)
   DANNY is ALWAYS the HD pixel sprite from Mark's concept (v0.99.18); the rigged
   Tripo 3D model (`assets/models/danny.glb`, `tools/art/rig3d/rig.py`) only
   loads with `?hero3d=1`. His select portrait is `assets/art3d/portrait_danny.png`.
-  DAYTIME since v0.91.0 (Mark): the 3D city grades the night painter's
-  colours to daylight (`PC3.dayGrade`); `?night=1` shows the old look.
+  DAYTIME since v0.91.0 (Mark). Main Street v2 paints in daylight directly
+  (only the shared rooftops go through `PC3.dayGrade`); `?night=1` is legacy.
 - STAGES (v0.99.8): MAIN STREET, ADVENTURE PARK, SWEET SUBURBS, SUPER DUDE LABS and THE
   UNDERGROUND (`PC3.District.install(stage)`, `PC3.STAGE_DEF` in run3d.js; the last four are
   built for 3D in district3d.js; a stage can set its own `sky` colour).
@@ -131,6 +134,16 @@
 - Test with WebGL ON (`--use-angle=swiftshader`); `?dev=1` gives
   `PC3.devWarp(sec)` and the `PC3.botStick` hook.
 
+## Decisions
+
+`docs/DECISIONS.md` is the record of every decision Mark has confirmed (and
+what was tried and dropped). Read it before changing anything he has signed
+off; add to it when he confirms something new.
+
 ## Build the itch upload
 
-`tools/build_itch.sh` -> `dist/portion-control-<version>-itch.zip`.
+`tools/build_itch.sh` -> `dist/portion-control-<version>-itch.zip`. Mark also
+plays the claude.ai page https://claude.ai/artifact/6qeCV5Bjz9KDm5vU8kLSNp:
+after every ship, unzip the build and republish the files that changed (git
+diff since the last published version) to that same URL, with `index.html`
+as the page.
