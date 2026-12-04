@@ -412,6 +412,7 @@ window.PC3 = window.PC3 || {};
   var CANDY_TINT = [null, [0.7, 0.85, 1.1], [1.1, 1, 0.6], [0.8, 1.1, 0.8]];
   var CRYSTAL_TINT = [null, [1.0, 0.75, 1.1], [0.75, 1.05, 0.8]], SHROOM_TINT = [null, [0.5, 0.8, 1.6], [1.2, 0.9, 0.4]], SUBCAR_TINT = [null, [1.05, 0.95, 0.8], [0.85, 1, 0.9]];
   var LAB_TINT = [null, [0.8, 0.95, 1.05], [1.05, 1, 0.8], [0.85, 1.05, 0.92]];
+  var CONT_TINT = [[0.85, 0.32, 0.22], [0.25, 0.52, 0.85], [0.95, 0.78, 0.25], [0.35, 0.7, 0.45]];   // containers: rust red, blue, yellow, green
   // ---- SOLID COLLISION FROM THE MESH (v0.99.9 HD pass, Mark: "every asset
   // ... solid mesh, solid collision") --------------------------------------
   // A model's footprint = its triangles clipped to the slab from the ground
@@ -457,7 +458,7 @@ window.PC3 = window.PC3 || {};
     sf.x = f.x; sf.y = f.y; sf.w = f.w; sf.h = f.h; sf._fl = Math.max(0.12, f.top / FH);
   }
   // standing props that get collision (pots are breakable, rooftop gear is up high)
-  var SOLID_PROP = { lamp: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: TRUNK_H, fountain: 1, bush: 1, lantern: 1, fence: 1 };
+  var SOLID_PROP = { lamp: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: TRUNK_H, fountain: 1, bush: 1, lantern: 1, fence: 1, bollard: 1, barrier: 1, flood: 1, cone: 1 };
   function propSolid(p, key, X, Z, yaw, s) {
     if (p._sol) return;
     p._sol = true;
@@ -479,7 +480,8 @@ window.PC3 = window.PC3 || {};
   PC3.City.prototype.buildProps = function () {
     var M = PC3.gfx.models, S = M.set, k, i;
     var KEYS = ['lamp', 'lampBulb', 'hydrant', 'bin', 'bench', 'planter', 'tree', 'fountain', 'water', 'tower', 'ac', 'scaffold', 'ramp',
-      'pine', 'rock', 'bush', 'hedge', 'slide', 'swings', 'pillar', 'pillarB', 'ruinwall', 'houseBody', 'houseRoof', 'bakeryTop', 'lollipop', 'candycane', 'fence', 'labBlock', 'labRoof', 'tank', 'crates', 'reactor', 'coil', 'pipes', 'labwall', 'crystal', 'stalag', 'shroom', 'subcar', 'sewerpipe', 'lantern', 'lanternGlow', 'cavewall'];
+      'pine', 'rock', 'bush', 'hedge', 'slide', 'swings', 'pillar', 'pillarB', 'ruinwall', 'houseBody', 'houseRoof', 'bakeryTop', 'lollipop', 'candycane', 'fence', 'labBlock', 'labRoof', 'tank', 'crates', 'reactor', 'coil', 'pipes', 'labwall', 'crystal', 'stalag', 'shroom', 'subcar', 'sewerpipe', 'lantern', 'lanternGlow', 'cavewall',
+      'girder', 'frame', 'crane', 'rubble', 'cone', 'barrier', 'flood', 'floodGlow', 'stall', 'container', 'ledge', 'rail', 'bollard', 'sitefence'];
     KEYS.forEach(function (n) { S[n].begin(); });
     // the Construction Yard: scaffold platforms + their ramps (district3d)
     if (PC3.District) for (k in this.live) {
@@ -495,6 +497,16 @@ window.PC3 = window.PC3 || {};
           if (!sf._fit) { sf._yaw = syaw; sf._sc = ss; }
           S[sk].add(SX, 0, SZ, sf._yaw, 0, 0, sf._sc); fitTo(sf, sk, SX, SZ, sf._yaw, sf._sc, TRUNK_H); continue;
         }
+        // MAIN STREET v2 (v0.99.37): the site, the market, the skate park, the hedges
+        if (sf.kind === 'crane') { S.crane.add(SX, 0, SZ, sf.yaw || 0, 0, 0, 1); continue; }
+        if (sf.kind === 'container') { S.container.add(SX, 0, SZ, sf.horiz ? 0 : Math.PI / 2, 0, 0, [3.6, 1.4, 1.3], CONT_TINT[sf.tint || 0]); continue; }
+        if (sf.kind === 'stall') { S.stall.add(SX, 0, SZ, sf.yaw || 0, 0, 0, 1); continue; }
+        if (sf.kind === 'girder') { S.girder.add(SX, 0, SZ, sf.horiz ? 0 : Math.PI / 2, 0, 0, [(sf.horiz ? sf.w : sf.h) / U, 1, 1]); continue; }
+        if (sf.kind === 'rubble') { S.rubble.add(SX, 0, SZ, sf.yaw || 0, 0, 0, sf.s || 1); continue; }
+        if (sf.kind === 'ledge') { S.ledge.add(SX, 0, SZ, 0, 0, 0, [sf.w / U, 1, sf.h / U]); continue; }
+        if (sf.kind === 'rail') { S.rail.add(SX, 0, SZ, sf.horiz ? 0 : Math.PI / 2, 0, 0, [(sf.horiz ? sf.w : sf.h) / U, 1, 1]); continue; }
+        if (sf.kind === 'sitefence') { S.sitefence.add(SX, 0, SZ, sf.v ? Math.PI / 2 : 0, 0, 0, [(sf.v ? sf.h : sf.w) / U, 1, 1]); continue; }
+        if (sf.kind === 'hedgerow') { S.hedge.add(SX, 0, SZ, 0, 0, 0, [sf.w / U, 1.0, sf.h / U]); continue; }
         if (sf.kind === 'rock') {
           if (!sf._fit) { sf._yaw = PC.hash01(sf.x | 0, sf.y | 0, 94) * 6.3; sf._sc = [sf.w / U, 0.9, sf.h / U]; }
           S.rock.add(SX, 0, SZ, sf._yaw, 0, 0, sf._sc); fitTo(sf, 'rock', SX, SZ, sf._yaw, sf._sc); continue;
@@ -603,7 +615,7 @@ window.PC3 = window.PC3 || {};
         if (p.k === 'lamp') {
           // arm reaches over the street (toward the crossroads)
           var C0 = Math.floor(p.x / C) * C + 256, C1 = Math.floor(p.y / C) * C + 256;
-          var yaw = Math.atan2(C1 - p.y, C0 - p.x);
+          var yaw = p.rot !== undefined && PC3.MainStreet && PC3.District.stage === 'street' ? p.rot : Math.atan2(C1 - p.y, C0 - p.x);
           S.lamp.add(X, 0, Z, yaw, 0, 0, 1); S.lampBulb.add(X, 0, Z, yaw, 0, 0, 1); propSolid(p, 'lamp', X, Z, yaw, 1);
         } else if (p.k === 'bench') { S.bench.add(X, 0, Z, p.rot, 0, 0, 1); propSolid(p, 'bench', X, Z, p.rot, 1); }
         else if (p.k === 'lantern') { S.lantern.add(X, 0, Z, spin, 0, 0, 1.2); S.lanternGlow.add(X, 0, Z, spin, 0, 0, 1.2); propSolid(p, 'lantern', X, Z, spin, 1.2); }
@@ -611,12 +623,13 @@ window.PC3 = window.PC3 || {};
         else if (p.k === 'fence') { S.fence.add(X, 0, Z, p.rot || 0, 0, 0, [p.len / U, 1.2, 1]); propSolid(p, 'fence', X, Z, p.rot || 0, [p.len / U, 1.2, 1]); }
         else if ((p.k === 'tower' || p.k === 'ac') && p.b._gone) continue;
         else if (p.k === 'tower' || p.k === 'ac') S[p.k].add(X, PC3.bldgFloors(p.b) * FH, Z, spin, 0, 0, 1);
-        else if (p.k === 'fountain') { S.fountain.add(X, 0, Z, 0, 0, 0, 1); S.water.add(X, 0, Z, 0, 0, 0, 1); propSolid(p, 'fountain', X, Z, 0, 1); }
+        else if (p.k === 'fountain') { var fsc = p.s || 1; S.fountain.add(X, 0, Z, 0, 0, 0, fsc); S.water.add(X, 0, Z, 0, 0, 0, fsc); propSolid(p, 'fountain', X, Z, 0, fsc); }
+        else if (p.k === 'flood') { S.flood.add(X, 0, Z, p.rot || 0, 0, 0, 1); S.floodGlow.add(X, 0, Z, p.rot || 0, 0, 0, 1); propSolid(p, 'flood', X, Z, p.rot || 0, 1); }
         else if (p._gone) continue;
         else if (S[p.k]) {
-          var psc = p.k === 'tree' ? 0.9 + PC.hash01(p.x | 0, p.y | 0, 92) * 0.35 : 1;
-          S[p.k].add(X, 0, Z, spin, 0, 0, psc);
-          if (SOLID_PROP[p.k]) propSolid(p, p.k, X, Z, spin, psc);
+          var psc = p.s || (p.k === 'tree' ? 0.9 + PC.hash01(p.x | 0, p.y | 0, 92) * 0.35 : 1), pyaw = p.rot !== undefined && p.ms ? p.rot : spin;
+          S[p.k].add(X, 0, Z, pyaw, 0, 0, psc);
+          if (SOLID_PROP[p.k]) propSolid(p, p.k, X, Z, pyaw, psc);
         }
       }
     }
@@ -667,13 +680,18 @@ window.PC3 = window.PC3 || {};
       this._scr = document.createElement('canvas'); this._scr.width = this._scr.height = TWp;
       this._sg = this._scr.getContext('2d', { willReadFrequently: true });
     }
-    var g = this._sg, street = !(PC3.District && PC3.District.stage !== 'street');
+    var g = this._sg, street = !(PC3.District && PC3.District.stage !== 'street') && !PC3.MainStreet;   // v0.99.37: Main Street v2 paints in daylight
+    var MS2 = PC3.MainStreet && PC3.District && PC3.District.stage === 'street';
     var steps = [function () {
       if (PC3.District) PC3.District._painting = true;     // painters see no prop solids
-      try { self._paint(s, g, ts, cx, cy); } finally { if (PC3.District) PC3.District._painting = false; }
+      try { if (MS2) { s._roofs = true; self._paint(s, g, ts, cx, cy, 'ground'); } else self._paint(s, g, ts, cx, cy); } finally { if (PC3.District) PC3.District._painting = false; }
       g.setTransform(1, 0, 0, 1, 0, 0);
       if (street && PC3.DAY) J.id = g.getImageData(0, 0, TWp, TWp);   // ONE read for both pixel passes
     }];
+    if (MS2) steps.push(function () {                       // v0.99.37: Main Street v2's rooftops, a step of their own
+      PC3.District._painting = true;
+      try { g.setTransform(ts, 0, 0, ts, 0, 0); s.props = PC3.MainStreet.paint(g, cx, cy, 'roofs'); } finally { PC3.District._painting = false; g.setTransform(1, 0, 0, 1, 0, 0); }
+    });
     if (street && PC3.DAY) {
       steps.push(function () { PC3.dayGrade(g, TWp, TWp, J.id); });
       steps.push(function () { PC3.texturize(g, cx, cy, ts, J.id); g.putImageData(J.id, 0, 0); J.id = null; });
@@ -693,7 +711,7 @@ window.PC3 = window.PC3 || {};
     });
     return steps;
   };
-  PC3.City.prototype._paint = function (s, g, ts, cx, cy) {
+  PC3.City.prototype._paint = function (s, g, ts, cx, cy, part) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, C * ts, C * ts);
     g.setTransform(ts, 0, 0, ts, 0, 0);          // painters draw in world px; HD bakes at 2x
@@ -705,6 +723,8 @@ window.PC3 = window.PC3 || {};
       s.props = PC3.District.paintSuburbs(g, cx, cy);   // v0.99.6 SWEET SUBURBS
     } else if (PC3.District && PC3.District.stage === 'park') {
       s.props = PC3.District.paintPark(g, cx, cy);   // v0.99.3 ADVENTURE PARK: painted in daylight already
+    } else if (PC3.MainStreet) {
+      s.props = PC3.MainStreet.paint(g, cx, cy, part);     // v0.99.37 MAIN STREET v2 (docs/MAP_DESIGN.md)
     } else {
       PC.paintRecord = [];
       try { PC.paintChunkD1(null, g, cx, cy); } finally { s.props = PC.paintRecord; PC.paintRecord = null; }

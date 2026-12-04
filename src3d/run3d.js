@@ -473,14 +473,14 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.nextDef = function (row) {
     var te = this.te(), r = Math.random(), sec = this.section, X = this.sdef().ex || {};
     // each SECTION leans its own way (Megabonk: different areas, different threats)
-    var fz = sec === 'plaza' ? 0.2 : 0.1, sl = sec === 'oldtown' ? 0.16 : 0.07;
+    var fz = sec === 'plaza' || sec === 'square' ? 0.2 : 0.1, sl = sec === 'oldtown' || sec === 'market' ? 0.16 : 0.07;   // v0.99.37: + Main Street v2's sections
     // v0.99.5: a NEW ROLE joins about every minute of the stage clock (wiki:
     // "a new enemy type joins the pool every 60 seconds")
     var odds = [
-      [60,  X.dasher,   sec === 'playground' || sec === 'downtown' || sec === 'culdesac' || sec === 'yard' || sec === 'subway' ? 0.09 : 0.05],
+      [60,  X.dasher,   sec === 'playground' || sec === 'downtown' || sec === 'skate' || sec === 'culdesac' || sec === 'yard' || sec === 'subway' ? 0.09 : 0.05],
       [120, 'fizz',     fz],
-      [150, X.flyer,    sec === 'woods' || sec === 'park' || sec === 'candy' || sec === 'reactor' || sec === 'caves' ? 0.12 : 0.06],
-      [200, X.shooter,  sec === 'hills' || sec === 'plaza' || sec === 'lanes' || sec === 'control' || sec === 'mold' ? 0.08 : 0.04],
+      [150, X.flyer,    sec === 'woods' || sec === 'park' || sec === 'lawn' || sec === 'candy' || sec === 'reactor' || sec === 'caves' ? 0.12 : 0.06],
+      [200, X.shooter,  sec === 'hills' || sec === 'plaza' || sec === 'square' || sec === 'lanes' || sec === 'control' || sec === 'mold' ? 0.08 : 0.04],
       [240, 'slinger',  sl],
       [270, X.splitter, sec === 'pond' || sec === 'oldtown' || sec === 'bakery' || sec === 'goo' || sec === 'canals' ? 0.09 : 0.05],
     ], acc = 0;
@@ -490,8 +490,8 @@ window.PC3 = window.PC3 || {};
       if (r < acc) return this.makeExtra(odds[oi][1]);
     }
     var w = row.w;
-    if (sec === 'park') w = [w[0] + 2, w[1] + 2, w[2], w[3], w[4]];                 // light, fast crowds
-    else if (sec === 'construction' || sec === 'warehouse') w = [w[0], w[1], w[2] + 2, w[3] + 2, w[4] + 1]; // sturdy ones
+    if (sec === 'park' || sec === 'woods' || sec === 'lawn') w = [w[0] + 2, w[1] + 2, w[2], w[3], w[4]];                 // light, fast crowds
+    else if (sec === 'construction' || sec === 'warehouse' || sec === 'site' || sec === 'lot') w = [w[0], w[1], w[2] + 2, w[3] + 2, w[4] + 1]; // sturdy ones
     return this.makeDef(this.pickTier(w), false);
   };
   PC3.Run.prototype.validSpot = function (x, y, r) {
@@ -2244,6 +2244,13 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.makeLoot = function () {
     var D = PC3.District, C = PC.CHUNK, R = D ? D.R : 2, self = this;
     this.pots = {}; this.paid = []; this.chestPrice = L3.CHEST_PRICE || 12;
+    if (D && D.stage === 'street' && PC3.MainStreet) {
+      // v0.99.37 (docs/MAP_DESIGN.md P9): pots where things are kept, chests in
+      // open sight, from spots the generator checked against every prop
+      var dl = PC3.MainStreet.dealLoot(this, 80, 40);
+      this.pots = dl.pots; this.paid = dl.paid;
+      return;
+    }
     function farFromThings(x, y) {
       if (Math.abs(x - 256) + Math.abs(y - 300) < 220) return false;          // the start spot
       for (var i = 0; i < self.shrines.length; i++) {
@@ -2337,7 +2344,7 @@ window.PC3 = window.PC3 || {};
     var D = PC3.District, C = PC.CHUNK, best = null, bd = -1;
     var spots = D ? D.PORTALS : [{ cx: 2, cy: 0 }];
     for (var i = 0; i < spots.length; i++) {
-      var x = spots[i].cx * C + 256, y = spots[i].cy * C + 256;
+      var x = spots[i].x !== undefined ? spots[i].x : spots[i].cx * C + 256, y = spots[i].y !== undefined ? spots[i].y : spots[i].cy * C + 256;
       var p = PC.resolveCircle(x, y, 40), dx = p.x - this.px, dy = p.y - this.py, d = dx * dx + dy * dy;
       // the farthest spot from Danny, with a little luck so it moves around
       d *= 0.6 + Math.random() * 0.8;
@@ -2508,14 +2515,20 @@ window.PC3 = window.PC3 || {};
 
   // ---- rooftops + jump pads ---------------------------------------------
   // the roof height under a world-px point (0 = the street)
-  PC3.Run.prototype.floorAt = function (x, y) {
+  PC3.Run.prototype.floorAt = function (x, y, fromAlt) {
     var C = PC.CHUNK, sol = PC.chunkSolids(Math.floor(x / C), Math.floor(y / C)), h = 0;
     for (var i = 0; i < sol.length; i++) {
       var b = sol[i];
       if (b.kind === 'water') continue;                       // ponds: no standing on them
       if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) h = Math.max(h, PC3.bldgFloors(b) * PC3.FLOOR_H);
     }
-    if (PC3.District) h = Math.max(h, PC3.District.rampHeightAt(x, y));     // SLOPES: walk up the ramps
+    if (PC3.District) {
+      // SLOPES: walk up the ramps. v0.99.37 (Mark: "if I'm walking towards it
+      // from a side ... it immediately causes me to climb it"): a ramp only
+      // carries you if you are already on it or stepped on at its foot
+      var rh = PC3.District.rampHeightAt(x, y);
+      if (rh > 0 && (fromAlt === undefined || rh <= fromAlt + 0.45)) h = Math.max(h, rh);
+    }
     return h;
   };
   // circle vs only the buildings TALLER than you (so you can walk on roofs)
@@ -2536,6 +2549,17 @@ window.PC3 = window.PC3 || {};
             if (m === l) x = s.x - r; else if (m === rr) x = s.x + s.w + r; else if (m === t) y = s.y - r; else y = s.y + s.h + r;
           }
         }
+        // v0.99.37 RAMPS from the side (docs/MAP_DESIGN.md E4): where the ramp is
+        // above a step and below head height it is a wall; higher, you walk under it
+        var rps = PC3.District ? PC3.District.ramps(cx, cy) : [];
+        for (var ri = 0; ri < rps.length; ri++) {
+          var rp = rps[ri];
+          if (x < rp.x - r || x > rp.x + rp.w + r || y < rp.y || y > rp.y + rp.h) continue;
+          var rh = rp.h1 * (rp.y + rp.h - y) / rp.h;
+          if (rh <= Y + 0.45 || rh > Y + 1.9) continue;
+          if (x > rp.x + 4 && x < rp.x + rp.w - 4 && this.floorY >= rh - 0.5) continue;      // already on it
+          x = x < rp.x + rp.w / 2 ? Math.min(x, rp.x - r) : Math.max(x, rp.x + rp.w + r);
+        }
       }
     }
     return { x: x, y: y };
@@ -2546,6 +2570,7 @@ window.PC3 = window.PC3 || {};
     if (this.pads[k] !== undefined) return this.pads[k];
     var sol = PC.chunkSolids(cx, cy), pad = null;
     if (this.stageId !== 'street') return (this.pads[k] = null);       // the park + suburbs have hills, not pads
+    if (PC3.MainStreet) return (this.pads[k] = PC3.MainStreet.padAt(cx, cy));   // v0.99.37: by the tallest building, on the sidewalk
     if (sol.length && PC.hash01(cx, cy, 77) < 0.45) {                  // v0.95.0: fewer pads (not one in every block)
       var b = sol[0], x = b.x + b.w + 34, y = b.y + b.h * 0.5;
       if (this.validSpot(x, y, 24)) pad = { x: x, y: y };
@@ -2658,7 +2683,8 @@ window.PC3 = window.PC3 || {};
         if (this._stepT <= 0) { this._stepT = 0.3; if (PC.audio && PC.audio.step) PC.audio.step(); }
       }
       // vertical: floors are the street (0) or the roof you stand on
-      this.floorY = this.floorAt(this.px, this.py);
+      this.floorY = this.floorAt(this.px, this.py, this.alt);
+      if (PC3.MainStreet && PC3.District && PC3.District.stage === 'street') PC3.MainStreet.edgeTouch(this);
       var grounded = this.alt <= this.floorY + 0.001 && this.vy <= 0;
       if (I.jump) {
         if (grounded) { this.vy = JUMP_V; this.jumps = 1; if (PC3.sfx) PC3.sfx.hop(); else if (PC.audio && PC.audio.ui) PC.audio.ui(); }

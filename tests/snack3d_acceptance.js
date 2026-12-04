@@ -357,6 +357,75 @@ async function startRun(p, hero, stage, mortal) {
     });
   }
 
+  // ================= MAP (docs/MAP_DESIGN.md) =================
+  await test('map', 'Main Street follows the design rules (one fountain, nothing floating, loot never inside things, hosted lamps, open specials)', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, D = PC3.District, MS = PC3.MainStreet;
+      R.setStage('street');
+      const L = MS.layout(), bad = [];
+      const RAD = { lamp: 10, bench: 22, bin: 10, hydrant: 9, planter: 16, bush: 16, bollard: 7, cone: 8, barrier: 24, flood: 12, fountain: 64, frame: 56 };
+      const fountains = L.props.filter(o => o.k === 'fountain').length;
+      if (fountains !== 1) bad.push('fountains ' + fountains);
+      L.props.forEach(o => { if (!MS.flat(o.x, o.y, RAD[o.k] || 10)) bad.push('floating ' + o.k); });
+      L.objects.forEach(o => { if (o.kind !== 'barrier' && o.kind !== 'post' && !MS.flat(o.x + o.w / 2, o.y + o.h / 2, Math.min(Math.max(o.w, o.h) / 2, 60))) bad.push('floating ' + o.kind); });
+      function inside(x, y, rr) {
+        return L.buildings.some(b => x > b.x - rr && x < b.x + b.w + rr && y > b.y - rr && y < b.y + b.h + rr) ||
+          L.objects.some(o => o.kind !== 'barrier' && x > o.x - rr && x < o.x + o.w + rr && y > o.y - rr && y < o.y + o.h + rr) ||
+          L.props.some(q => Math.hypot(q.x - x, q.y - y) < (RAD[q.k] || 10) + rr);
+      }
+      for (const k in R.pots) R.pots[k].forEach(pt => { if (inside(pt.x, pt.y, 10)) bad.push('pot inside'); });
+      R.paid.forEach(c => { if (inside(c.x, c.y, 18)) bad.push('chest inside'); });
+      L.props.forEach(o => {
+        if (o.k !== 'lamp') return;
+        const host = L.streets.some(s => s.v ? Math.abs(o.x - s.x0) < s.w / 2 + 30 && o.y > s.y0 - 30 && o.y < s.y1 + 30 : Math.abs(o.y - s.y0) < s.w / 2 + 30 && o.x > s.x0 - 30 && o.x < s.x1 + 30) || MS.distToPaths(o.x, o.y) < 50 || MS.district(o.x, o.y) === 'square';
+        if (!host) bad.push('lamp without a street');
+      });
+      D.SHRINES.concat(D.PORTALS).forEach(s => { if (!MS.flat(s.x, s.y, 80) || inside(s.x, s.y, 50)) bad.push('special blocked ' + s.x + ',' + s.y); });
+      if (inside(256, 330, 60)) bad.push('start blocked');
+      const trees = L.objects.filter(o => o.kind === 'tree').length;
+      if (trees > 160) bad.push('trees ' + trees);
+      return !bad.length || bad.slice(0, 8);
+    });
+  });
+  await test('map', 'the edge is a holographic quarantine field (not a wall of skyscrapers); touching it says so', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, sc = PC3.scene, holo = sc.meshes.filter(m => /^holo\d$/.test(m.name));
+      const on = holo.length === 4 && holo.every(m => m.isEnabled());
+      const border = PC.chunkSolids(-5, 0), barrier = border.find(b => b.kind === 'barrier'), outerCity = border.filter(b => !b.kind).length;
+      R.px = -2048 + 22; R.py = 300; R.alt = 0; R.vy = 0; R.floorY = 0; R.state = 'play';
+      PC3.camState.yaw = -Math.PI / 2; PC3.botStick = { x: 0, y: 1 };
+      for (let i = 0; i < 10; i++) R.update(0.05);
+      PC3.botStick = null;
+      const stayed = R.px >= -2048;
+      const toast = [...document.querySelectorAll('.h-toast')].some(t => /QUARANTINE FIELD/.test(t.textContent));
+      R.setStage('park');
+      const off = holo.every(m => !m.isEnabled());
+      R.setStage('street'); R.px = 256; R.py = 330;
+      return (on && !!barrier && stayed && toast && off) || { on, barrier: !!barrier, outerCity, stayed, toast, off, px: R.px };
+    });
+  });
+  await test('map', 'a ramp only carries you from its foot: from the side it is a wall (no sideways lift)', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, D = PC3.District, r0 = D.ramps;
+      const rp = { x: 400, y: 600, w: 60, h: 200, h1: 2.0 };            // rises toward the north edge (y = 600)
+      D.ramps = function (cx, cy) { return cx === 0 && cy === 1 ? [rp] : []; };
+      const dz = D.rampHeightAt; D.rampHeightAt = function (x, y) { return x >= rp.x && x < rp.x + rp.w && y >= rp.y && y < rp.y + rp.h ? rp.h1 * (rp.y + rp.h - y) / rp.h : 0; };
+      R.state = 'play'; PC3.camState.yaw = Math.PI / 2;                 // camera east: stick up = run east
+      // from the WEST side, beside the high end: blocked, not lifted
+      R.px = 360; R.py = 640; R.alt = 0; R.vy = 0; R.floorY = 0;
+      PC3.botStick = { x: 0, y: 1 };
+      for (let i = 0; i < 12; i++) R.update(0.05);
+      const side = { px: Math.round(R.px), alt: +R.alt.toFixed(2), floor: +R.floorY.toFixed(2) };
+      // from the FOOT (south end), walking north up it: carried up
+      PC3.camState.yaw = 0; R.px = 430; R.py = 830; R.alt = 0; R.vy = 0; R.floorY = 0;
+      for (let i = 0; i < 14; i++) R.update(0.05);
+      const foot = { py: Math.round(R.py), floor: +R.floorY.toFixed(2) };
+      PC3.botStick = null; D.ramps = r0; D.rampHeightAt = dz;
+      R.px = 256; R.py = 330; R.alt = 0; R.floorY = 0;
+      return (side.px <= rp.x - 10 && side.floor < 0.1 && foot.floor > 0.5) || { side, foot };
+    });
+  });
+
   // ================= BOSS MOVES =================
   for (const st of ['street', 'park', 'suburbs', 'labs', 'under']) {
     await test('boss moves', st + ': every move in the boss\'s own set plays out and hands back to the chase', async () => {

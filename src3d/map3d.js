@@ -47,6 +47,7 @@ window.PC3 = window.PC3 || {};
     cv.width = cv.height = N;
     var g = cv.getContext('2d'), D = PC3.District;
     g.fillStyle = GROUND.border; g.fillRect(0, 0, N, N);
+    if (D && D.stage === 'street' && PC3.MainStreet) { PC3.MainStreet.paintMap(g, k, this.x0, this.y0); return cv; }   // v0.99.37 Main Street v2
     for (var cy = -R; cy <= R; cy++) for (var cx = -R; cx <= R; cx++) {
       var sec = D ? D.section(cx, cy) : 'downtown';
       g.fillStyle = GROUND[sec] || GROUND.downtown;

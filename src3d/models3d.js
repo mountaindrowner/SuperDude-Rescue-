@@ -748,6 +748,75 @@ window.PC3 = window.PC3 || {};
       for (var k = 0; k < 5; k++) S.box(1.02, 0.03, 0.04, '#6e4a28', [0, 0.07, -0.4 + k * 0.2]);
       for (var sd = -1; sd <= 1; sd += 2) S.box(0.06, 0.1, 1, '#f2c33c', [sd * 0.5, 0.08, 0]);
     },
+    // MAIN STREET v2 (v0.99.37, docs/MAP_DESIGN.md): the construction kit,
+    // the market, the skate park, the pedestrian street, the quarantine field
+    girder: function (S) {                       // an I-beam lying on the ground, 1 unit long (scaled along X)
+      S.box(1, 0.06, 0.42, mottle('#d9622b', 0.06), [0, 0.03, 0]); S.box(1, 0.06, 0.42, mottle('#d9622b', 0.06), [0, 0.39, 0]);
+      S.box(1, 0.32, 0.07, '#b84f22', [0, 0.21, 0]);
+    },
+    frame: function (S) {                        // a two-storey steel skeleton, 3 x 3 units, walk-through
+      var P = [-1.4, 0, 1.4], i, j;
+      for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) if (i !== 1 || j !== 1) S.box(0.16, 4.8, 0.16, mottle('#d9622b', 0.05), [P[i], 2.4, P[j]]);
+      [2.4, 4.8].forEach(function (y) {
+        for (i = 0; i < 3; i++) { S.box(2.96, 0.14, 0.12, '#c4552a', [0, y, P[i]]); S.box(0.12, 0.14, 2.96, '#c4552a', [P[i], y, 0]); }
+      });
+      S.box(1.4, 0.06, 1.4, '#9a948a', [-0.7, 2.5, -0.7]);                            // a laid deck panel
+      for (i = 0; i < 4; i++) S.box(0.05, 1.9, 0.05, '#8b879f', [-1.4 + i * 0.93, 3.5, 1.4], [0, 0, 0.5]);   // bracing
+    },
+    crane: function (S) {                        // THE TOWER CRANE (the site's landmark)
+      S.box(2.6, 0.6, 2.6, '#9a948a', [0, 0.3, 0]);
+      for (var c = 0; c < 4; c++) S.box(0.12, 15, 0.12, '#f2c33c', [(c % 2 ? 0.45 : -0.45), 8.1, (c < 2 ? 0.45 : -0.45)]);
+      for (var k = 0; k < 12; k++) { S.box(1.0, 0.08, 0.08, '#e0b02c', [0, 1.2 + k * 1.2, 0.45], [0, 0, k % 2 ? 0.6 : -0.6]); S.box(0.08, 0.08, 1.0, '#e0b02c', [0.45, 1.8 + k * 1.2, 0], [k % 2 ? 0.6 : -0.6, 0, 0]); }
+      S.box(1.3, 1.0, 1.1, '#f2c33c', [0, 16.0, 0.9]); S.box(0.9, 0.5, 0.05, '#7fd4f4', [0, 16.1, 1.47]);
+      S.box(17, 0.5, 0.7, '#f2c33c', [6.5, 16.9, 0]); S.box(5, 0.5, 0.7, '#f2c33c', [-3.2, 16.9, 0]);
+      S.box(1.6, 1.4, 1.0, '#8b879f', [-5.0, 16.2, 0]);
+      S.cyl(0.06, 0.06, 6, 4, '#2c2840', [11, 13.6, 0]); S.box(0.5, 0.5, 0.5, '#d93a3a', [11, 10.4, 0]);
+      S.cyl(0.0, 0.6, 2.2, 4, '#f2c33c', [0, 18.2, 0]);
+    },
+    rubble: function (S) {                       // a heap of broken concrete, brick and rebar
+      for (var k = 0; k < 9; k++) {
+        var a = hash(k, 61) * 6.3, r = hash(k, 62) * 0.55, sz = 0.22 + hash(k, 63) * 0.32;
+        S.box(sz * 1.4, sz * 0.7, sz, k % 3 ? mottle('#a39d92', 0.1) : mottle('#b5674a', 0.1), [Math.cos(a) * r, sz * 0.3 + (0.55 - r) * 0.35, Math.sin(a) * r], [hash(k, 64) * 0.6, a, hash(k, 65) * 0.5]);
+      }
+      S.ball(0.5, mottle('#8f897e', 0.12), [0, 0.1, 0], [1.3, 0.5, 1.1]);
+      for (var q = 0; q < 3; q++) S.box(0.04, 0.7, 0.04, '#7a4a32', [-0.2 + q * 0.18, 0.45, 0.1], [0.4 - q * 0.3, 0, 0.5 - q * 0.4]);
+    },
+    cone: function (S) { S.box(0.42, 0.05, 0.42, '#191627', [0, 0.025, 0]); S.cyl(0.06, 0.32, 0.7, 8, '#ff7a2a', [0, 0.38, 0]); S.cyl(0.18, 0.24, 0.12, 8, '#ffffff', [0, 0.42, 0]); },
+    barrier: function (S) {                      // a jersey barrier, 1.4 units long
+      S.cyl(0.24, 0.6, 0.6, 4, '#e8e4dc', [0, 0.3, 0], [0, Math.PI / 4, 0], [2.0, 1, 0.55]);
+      for (var k = 0; k < 4; k++) S.box(0.2, 0.12, 0.2, k % 2 ? '#d93a3a' : '#f7f4ef', [-0.45 + k * 0.3, 0.5, 0], [0, 0, 0.5]);
+    },
+    flood: function (S) {                        // a site / skate park floodlight on a tall pole
+      S.box(0.4, 0.12, 0.4, '#3a3550', [0, 0.06, 0]); S.cyl(0.1, 0.14, 5.0, 6, '#5a5678', [0, 2.5, 0]);
+      S.box(1.3, 0.1, 0.1, '#3a3550', [0, 5.0, 0]); S.box(1.3, 0.55, 0.22, '#2c2840', [0, 5.3, 0.08], [0.35, 0, 0]);
+    },
+    floodGlow: function (S) { S.box(1.16, 0.42, 0.05, '#fff6c8', [0, 5.3, 0.21], [0.35, 0, 0]); },
+    stall: function (S) {                        // a market stall: a table of produce under a striped canopy
+      for (var c = 0; c < 4; c++) S.box(0.08, 1.9, 0.08, '#7a5a3a', [(c % 2 ? 0.92 : -0.92), 0.95, (c < 2 ? 0.5 : -0.5)]);
+      S.box(1.9, 0.1, 1.0, '#9a6b3d', [0, 0.78, 0]); S.box(1.86, 0.7, 0.06, '#7a5a3a', [0, 0.4, 0.48]);
+      for (var k = 0; k < 6; k++) S.box(0.34, 0.08, 1.24, k % 2 ? '#ffffff' : '#d93a3a', [-0.85 + k * 0.34, 2.0 + (k % 2) * 0.02, 0], [0.18, 0, 0]);
+      var FR = ['#ff6b3a', '#a8e04a', '#f2c33c', '#d93a3a', '#ff9ecb'];
+      for (var f = 0; f < 5; f++) { S.box(0.3, 0.12, 0.34, '#b07a46', [-0.7 + f * 0.35, 0.89, 0.05]); S.ball(0.12, FR[f], [-0.7 + f * 0.35, 1.0, 0.05], [1.2, 0.6, 1.2]); }
+    },
+    container: function (S) {                    // a shipping container / site office, 1 x 1 x 1 scaled
+      S.box(1, 1, 1, '#ffffff', [0, 0.5, 0]);
+      for (var k = 0; k < 9; k++) { S.box(0.03, 0.9, 1.01, '#e2e2e2', [-0.44 + k * 0.11, 0.5, 0]); }
+      S.box(1.01, 0.06, 1.01, '#cfcfcf', [0, 0.98, 0]); S.box(1.01, 0.06, 1.01, '#cfcfcf', [0, 0.03, 0]);
+    },
+    ledge: function (S) { S.box(1, 0.45, 1, mottle('#b9bcc2', 0.05), [0, 0.225, 0]); S.box(1.02, 0.04, 1.02, '#8b8f9a', [0, 0.45, 0]); },
+    rail: function (S) {                         // a grind rail, 1 unit long (scaled along X)
+      for (var sd = -1; sd <= 1; sd += 2) S.box(0.06, 0.45, 0.06, '#5a5678', [sd * 0.42, 0.225, 0]);
+      S.cyl(0.08, 0.08, 1.0, 6, '#cfd4e8', [0, 0.48, 0], [0, 0, Math.PI / 2]);
+    },
+    bollard: function (S) { S.cyl(0.18, 0.2, 0.8, 8, '#3a3550', [0, 0.4, 0]); S.cyl(0.2, 0.2, 0.08, 8, '#f2c33c', [0, 0.62, 0]); S.ball(0.1, '#3a3550', [0, 0.82, 0]); },
+    sitefence: function (S) {                    // a chain-link site fence panel, 1 unit long (scaled along X)
+      for (var sd = -1; sd <= 1; sd += 2) { S.box(0.07, 1.6, 0.07, '#8b879f', [sd * 0.48, 0.8, 0]); S.box(0.3, 0.1, 0.3, '#5a5678', [sd * 0.48, 0.05, 0]); }
+      S.box(1, 0.05, 0.05, '#8b879f', [0, 1.55, 0]); S.box(1, 0.05, 0.05, '#8b879f', [0, 0.25, 0]);
+      for (var k = 0; k < 7; k++) { S.box(0.02, 1.3, 0.02, '#b8bcc8', [-0.42 + k * 0.14, 0.9, 0], [0, 0, 0.5]); S.box(0.02, 1.3, 0.02, '#b8bcc8', [-0.42 + k * 0.14, 0.9, 0], [0, 0, -0.5]); }
+      S.box(0.5, 0.26, 0.02, '#f2c33c', [0, 1.05, 0.04]);
+    },
+    holoPost: function (S) { S.box(0.36, 0.5, 0.36, '#3a3550', [0, 0.25, 0]); S.cyl(0.12, 0.16, 7.2, 6, '#5a5678', [0, 3.6, 0]); S.box(0.3, 0.3, 0.3, '#2c2840', [0, 7.3, 0]); },
+    holoGlow: function (S) { S.box(0.2, 0.2, 0.2, '#35d0ff', [0, 7.3, 0]); S.box(0.24, 0.12, 0.24, '#35d0ff', [0, 0.55, 0]); },
     // SHRINES: charge (a crystal on a stone plinth), challenge (a purple star altar)
     shrineC: function (S) {
       S.cyl(1.3, 1.5, 0.3, 8, '#5a5678', [0, 0.15, 0]); S.cyl(0.6, 0.8, 0.9, 6, '#6d6a8e', [0, 0.75, 0]);
@@ -966,9 +1035,10 @@ window.PC3 = window.PC3 || {};
     },
     ac: function (S) { S.box(0.55, 0.36, 0.42, '#6d6a8e', [0, 0.18, 0]); S.cyl(0.3, 0.3, 0.04, 8, '#191627', [0, 0.37, 0]); S.box(0.57, 0.05, 0.44, '#8b879f', [0, 0.36, 0]); },
   };
-  var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1, beamcore: 1, eblob: 1, bshot: 1, candy: 1, sprinkle: 1, icebolt: 1, spike: 1, flame: 1, lanternGlow: 1 };
+  var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1, beamcore: 1, eblob: 1, bshot: 1, candy: 1, sprinkle: 1, icebolt: 1, spike: 1, flame: 1, lanternGlow: 1, floodGlow: 1, holoGlow: 1 };
   var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1, shrineC: 1, shrineX: 1, portal: 1, arenaPost: 1, coffee: 1, crystal: 1 };
-  var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pot: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1, houseBody: 1, houseRoof: 1, bakeryTop: 1, lollipop: 1, candycane: 1, fence: 1, crystal: 1, stalag: 1, shroom: 1, subcar: 1, sewerpipe: 1, lantern: 1, lanternGlow: 1, cavewall: 1, labBlock: 1, labRoof: 1, tank: 1, crates: 1, reactor: 1, coil: 1, pipes: 1, labwall: 1 };
+  var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pot: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1, houseBody: 1, houseRoof: 1, bakeryTop: 1, lollipop: 1, candycane: 1, fence: 1, crystal: 1, stalag: 1, shroom: 1, subcar: 1, sewerpipe: 1, lantern: 1, lanternGlow: 1, cavewall: 1, labBlock: 1, labRoof: 1, tank: 1, crates: 1, reactor: 1, coil: 1, pipes: 1, labwall: 1,
+    girder: 1, frame: 1, crane: 1, rubble: 1, cone: 1, barrier: 1, flood: 1, floodGlow: 1, stall: 1, container: 1, ledge: 1, rail: 1, bollard: 1, sitefence: 1, holoPost: 1, holoGlow: 1 };
 
 
   var BOSS_SC = { frank: 3.3, broc: 3.0, cake: 2.9, vending: 2.7, gloop: 2.8 };   // run3d STAGE_DEF boss sc
