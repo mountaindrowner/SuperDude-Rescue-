@@ -12,6 +12,57 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-04 - v0.99.37: MAIN STREET REBUILT by a map design language.**
+  Mark reviewed my audit of the old map ("constant reuse of the same
+  structure ... water fountains everywhere ... no reason why it's raised ...
+  everything is very cluttered ... the construction ramps work weird") and
+  asked for a structural, architectural and design LANGUAGE, Megabonk
+  research, and a rebuilt map.
+  * `docs/MAP_DESIGN.md` (LAW for every 3D map): what is known of Megabonk's
+    method and WHY (recipe + re-dealt detail, open kiting space, readable
+    plateaus, landmarks, loot that pulls you round, natural edges); our rules:
+    structure S1-S6, open space O1-O4, elevation E1-E5 (every height is a
+    thing, slopes not cliffs, ramps only from the foot), placement P1-P10
+    (every prop has a host), blending B1-B3, the boundary X1; the ship
+    checklist.
+  * `src3d/mainstreet3d.js` (PC3.MainStreet): 3 x 3 districts. NORTH: Old
+    Town (low, pocket squares, car parks), Downtown (tallest, MAIN STREET as a
+    planted avenue), the Construction Site. MIDDLE: the Market Quarter (shops,
+    MARKET STREET), MARKET SQUARE (the town fountain on Main Street's axis,
+    benches facing it, market stalls, a tree ring, a compass rose; streets
+    turn into brick pedestrian streets with bollards where they reach it), the
+    Cleared Lot (one huge pad = the king's arena). SOUTH: the park woods (paths
+    from the hedge gates to a pond loop, natural tree clusters), the lawn with
+    a real HILL (slopes, a challenge shrine on top) and the promenade, the
+    SKATE PARK (bowl, funbox, spine, ledges, rails, floodlights). The site:
+    fence with gates, the TOWER CRANE, clear concrete pads, girders, two
+    girder frames, containers, a rubble patch, cones, floodlights. Construction
+    is 2 of 9 districts (was 3 of 9 rows); 3 city districts blend into the
+    square. Fixed recipe (districts, spine, landmarks, shrines, portals),
+    re-dealt detail every run.
+  * THE QUARANTINE FIELD: the skyscraper border is gone. A see-through cyan
+    hologram wall (hex grid, scrolling QUARANTINE ZONE / PLEASE STAY INSIDE /
+    SNACK CONTAINMENT FIELD / STAY SAFE, STAY INSIDE, warning signs, posts),
+    with the old city grid continuing behind it (border chunks = buildings +
+    an invisible `barrier` solid). Touching it ripples and reminds you.
+  * Ramps (Mark: walking into one from the side lifted you onto it): a ramp
+    only carries you from its foot; from the side it is a wall up to head
+    height and a roof above (run3d floorAt + resolveAt). The scaffold ramps
+    are gone from Main Street anyway.
+  * Plumbing: world.js's building painter is now `PC.paintBuildingD1`
+    (the 2D city is pixel-identical, hash-checked); Main Street paints in
+    daylight (no grade / texturize pass) with rooftops graded per building in
+    a second bake step (max step ~4.4 ms at HD); new models (girder, frame,
+    crane, rubble, cone, barrier, flood, stall, container, ledge, rail,
+    bollard, sitefence, holoPost); D.SHRINES / PORTALS / ARENA per stage
+    (exact x, y on Main Street); minimap via `MainStreet.paintMap`; flat ground
+    shades to exactly 1 on Main Street.
+  * Measured (3 layouts, before -> after): fountains 67 -> 1, trees 320 ->
+    ~80, lamps 221 -> ~140 (all hosted), hydrants 79 -> ~15, floating props
+    dozens -> 0, loot inside props 10-20 a run -> 0, open ground ~94%.
+  * Suite: 88/88 (3 new 'map' tests: the rules, the quarantine field, the
+    ramp rule).
+
 - **2026-12-03 - v0.99.36: BOSS MOVE SETS.** Mark: "Next" (weather skipped for
   now). All five bosses ran Big Frank's four moves; each now has its own set
   (`PC3.BOSS_MOVES`, run by `bossDo`; same telegraph language: red lanes /

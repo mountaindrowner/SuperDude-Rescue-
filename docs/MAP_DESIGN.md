@@ -201,7 +201,13 @@ SOUTH   GREEN BELT PARK      PARK LAWN + HILL     SKATE PARK
 
 ---
 
-## 4. The ship checklist (tools/map_audit in the scratchpad, then a test)
+**Built (v0.99.37):** `src3d/mainstreet3d.js`. Measured over three random
+layouts (before -> after): fountains 67 -> 1; trees 320 -> about 80; lamps
+221 (79% with no street) -> about 140, every one on a street, path or the
+square; hydrants 79 -> 12 to 17; props over a cliff edge, dozens -> 0; pots
+or chests inside a prop, 10 to 20 a run -> 0; open walkable ground about 94%.
+
+## 4. The ship checklist (the suite's 'map' tests check 1 to 5)
 
 1. Nothing straddles a level change; nothing sits on a slope or ramp (P8).
 2. No pot or chest inside a prop or building (P9).

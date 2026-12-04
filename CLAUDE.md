@@ -53,7 +53,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 85/85,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 88/88,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 5 stages + bosses, level-up cards, death
@@ -79,6 +79,17 @@
 - STAGES (v0.99.8): MAIN STREET, ADVENTURE PARK, SWEET SUBURBS, SUPER DUDE LABS and THE
   UNDERGROUND (`PC3.District.install(stage)`, `PC3.STAGE_DEF` in run3d.js; the last four are
   built for 3D in district3d.js; a stage can set its own `sky` colour).
+- MAPS FOLLOW docs/MAP_DESIGN.md (v0.99.37, Mark: "form a structural,
+  architectural, and design language ... rules to help us create logical,
+  consistent maps"). MAIN STREET v2 is `src3d/mainstreet3d.js` (PC3.MainStreet):
+  3 x 3 districts (Old Town, Downtown, the Construction Site / Market Quarter,
+  Market Square, the Cleared Lot / the park woods, the lawn + hill, the skate
+  park), Main Street as a planted avenue ending on the town fountain, heights
+  only from things (hill, skate bowl / funbox / spine, slabs), props placed by
+  host rules, loot from checked spots, and a HOLOGRAPHIC QUARANTINE FIELD at
+  the edge with the city continuing behind it. Ramps only carry you from their
+  foot (run3d floorAt / resolveAt). The old one-tile street (world.js
+  paintChunkD1) is now only the 2D game's.
 - BOSS MOVE SETS (v0.99.36): `PC3.BOSS_MOVES` in run3d.js, four telegraphed
   moves per boss, run by `bossDo`. FRANK hop / charge / spray / summon; BROC
   roots / spiral / charge / summon; CAKE triple / barrage / spiral / summon;

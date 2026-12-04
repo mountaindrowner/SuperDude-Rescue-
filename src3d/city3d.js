@@ -642,6 +642,9 @@ window.PC3 = window.PC3 || {};
   PC3.City.prototype._shapeGround = function (s, cx, cy) {
     var D = PC3.District, GN = GRID_N, P = s.pos, K = s.col, any = false, j, i;
     var step = C / GN, gx = cx * C, gy = cy * C;
+    // v0.99.37: on Main Street v2 flat ground shades to exactly 1 (a block with a
+    // slab or a hill in it no longer reads 7% darker than its neighbours)
+    var flat0 = PC3.MainStreet && D && D.stage === 'street' ? 0.074 : 0;
     for (j = 0; j <= GN; j++) for (i = 0; i <= GN; i++) {
       var h = D && D.groundAt ? D.groundAt(gx + i * step, gy + j * step) : 0, o = (j * (GN + 1) + i);
       P[o * 3 + 1] = h;
@@ -653,7 +656,7 @@ window.PC3 = window.PC3 || {};
         // gradient per unit (16 px = 0.5 units): slopes facing the SE sun stay bright
         var gxU = hx / 0.5, gyU = hy / 0.5, nl = 1 / Math.sqrt(1 + gxU * gxU + gyU * gyU);
         var lam = (0.45 * -gxU + 1.2 + 0.55 * gyU) * nl / 1.36;
-        sh = Math.max(0.42, Math.min(1.12, 0.22 + 0.8 * lam + h * 0.045));
+        sh = Math.max(0.42, Math.min(1.12, 0.22 + 0.8 * lam + h * 0.045 + flat0));
       }
       K[o * 4] = K[o * 4 + 1] = K[o * 4 + 2] = sh;
     }
