@@ -168,27 +168,32 @@ PC.SNACK = PC.SNACK || {};
   // PC.SNACK.passive(key), never PC.PASSIVES directly, in Snack code.
   var MAG = [1, 1.4, 1.9, 2.5, 3.2, 4.0];            // compounding magnet steps
   T.PASSIVE_TUNE = {
-    battery:    { max: 5, desc: 'ALL weapons hit 10% harder per rank',                                // vs Spinach +10% x5 (was 8%)
+    battery:    { max: 5, desc: 'Hits 10% harder each level',                                // vs Spinach +10% x5 (was 8%)
                   apply: function (st, lv) { st.dmgMult = (st.heroDmg || 1) * (1 + 0.10 * lv); } },
-    fan:        { max: 5, desc: 'ALL weapons fire 8% sooner per rank',                                // vs Empty Tome -8% x5 (was 6%)
+    fan:        { max: 5, desc: 'Fires 8% faster each level',                                // vs Empty Tome -8% x5 (was 6%)
                   apply: function (st, lv) { st.cdMult = (st.heroCd || 1) * (1 - 0.08 * lv); } },
-    shoes:      { max: 5, desc: 'You run 10% faster per rank',                                        // vs Wings +10% x5 (was 6%)
+    shoes:      { max: 5, desc: 'Run 10% faster each level',                                        // vs Wings +10% x5 (was 6%)
                   apply: function (st, lv) { st.spdMult = (st.heroSpd || 1) * (1 + 0.10 * lv); } },
-    servo:      { max: 5, desc: 'Blasts, rings and swings reach 10% wider per rank',                  // vs Candelabrador +10% x5 (was 12% x3)
+    servo:      { max: 5, desc: 'Blasts and swings 10% bigger each level',                  // vs Candelabrador +10% x5 (was 12% x3)
                   apply: function (st, lv) { st.areaMult = (st.metaArea || 1) * (1 + 0.10 * lv); } },
-    lens:       { max: 5, desc: 'Anything you SHOOT flies 10% faster per rank',                       // vs Bracer +10% x5 (was 15% x3)
+    lens:       { max: 5, desc: 'Shots fly 10% faster each level',                       // vs Bracer +10% x5 (was 15% x3)
                   apply: function (st, lv) { st.projMult = (st.metaProj || 1) * (1 + 0.10 * lv); } },
-    slowcooker: { max: 5, desc: 'Slows, freezes and burns last 10% longer per rank',                  // vs Spellbinder +10% x5 (was 25% x3)
+    slowcooker: { max: 5, desc: 'Slows and burns last 10% longer each level',                  // vs Spellbinder +10% x5 (was 25% x3)
                   apply: function (st, lv) { st.durMult = (st.metaDur || 1) * (1 + 0.10 * lv); } },
-    coat:       { max: 5, desc: 'Every hit hurts you 1 less per rank',                                // vs Armor +1 x5 (was x3)
+    coat:       { max: 5, desc: 'Get hurt 1 less each level',                                // vs Armor +1 x5 (was x3)
                   apply: function (st, lv) { st.armor = lv + (st.metaArmor || 0); } },
-    magnet:     { max: 5, desc: 'Gems and coins fly to you from much farther away',                   // vs Attractorb compounding, ~4x at 5 (was +20% x3)
+    magnet:     { max: 5, desc: 'Grab gems and coins from farther',                   // vs Attractorb compounding, ~4x at 5 (was +20% x3)
                   apply: function (st, lv) { st.pickupMult = (st.metaPickup || 1) * MAG[Math.min(5, lv)]; } },
-    leftovers:  { max: 5, desc: '+20% max health per rank',                                          // vs Hollow Heart x1.2 per level (was +15 HP and healing x3)
+    leftovers:  { max: 5, desc: '20% more health each level',                                          // vs Hollow Heart x1.2 per level (was +15 HP and healing x3)
                   apply: function (st, lv) { var base = PC.PLAYER.HP + (st.metaHp || 0);
                     st.bonusHp = (st.metaHp || 0) + Math.round(base * (Math.pow(1.2, lv) - 1)); } },
     // soup (WARM SOUP, vs Pummarola +0.2 HP/s x5), duplicator, luck (Clover),
-    // growth (Crown), greed (Stone Mask) already match VS: no override
+    // growth (Crown), greed (Stone Mask) already match VS: only plain words (v0.99.48)
+    soup:       { desc: 'Heal a little every second' },
+    duplicator: { desc: 'Every weapon shoots 1 more' },
+    luck:       { desc: 'Better chests and cards' },
+    growth:     { desc: 'Level up 8% faster each level' },
+    greed:      { desc: 'Coins worth 10% more each level' },
   };
   var _pd = {};
   T.passive = function (k) {
@@ -242,21 +247,21 @@ PC.SNACK = PC.SNACK || {};
   };
   // what a step says on its level-up card
   var NOUN = { pellets: 'pellets', bolts: 'bolts', shells: 'shells', cutters: 'cutters', count: 'more',
-               amount: 'more shots', comets: 'comets', pierce: 'pierce' };
+               amount: 'more shots', comets: 'comets', pierce: 'more snacks it goes through' };
   T.stepDesc = function (st) {
     var out = [], f;
     if (st.add) for (f in st.add) {
-      if (f === 'dmg' || f === 'baseDmg') out.push('+' + st.add[f] + ' damage');
+      if (f === 'dmg' || f === 'baseDmg') out.push('Hits harder');
       else if (f === 'maxBonus') out.push('Bigger charge');
       else if (f === 'puddleDmg') out.push('Hotter puddles');
-      else if (f === 'lifesteal') out.push('Heals more per hit');
+      else if (f === 'lifesteal') out.push('Heals more');
       else out.push('+' + st.add[f] + ' ' + (NOUN[f] || f));
     }
     if (st.mul) for (f in st.mul) {
       var pct = Math.round(Math.abs(st.mul[f] - 1) * 100);
-      if (/cd|Cd|chargeTime/.test(f)) out.push('Fires ' + pct + '% sooner');
+      if (/cd|Cd|chargeTime/.test(f)) out.push('Fires ' + pct + '% faster');
       else if (f === 'life' || f === 'dur') out.push('Lasts ' + pct + '% longer');
-      else out.push(pct + '% bigger reach');
+      else out.push(pct + '% bigger');
     }
     return out.join(', ');
   };
@@ -371,18 +376,18 @@ PC.SNACK = PC.SNACK || {};
   // live one, so items that recompute from the base keep the growth.
   var ratio = function (per, n, sign) { return (1 + sign * per * n) / (1 + sign * per * (n - 1)); };
   T.HERO_GROWTH = {
-    danny:    { every: 10, max: 5, label: '+10% DMG / 10 LV',
-                call: '+10% DAMAGE', grow: function (st, n) { var f = ratio(0.10, n, 1); st.heroDmg *= f; st.dmgMult *= f; } },
-    victoria: { every: 10, max: 4, label: 'FIRES FASTER / 10 LV',
-                call: 'FIRES SOONER', grow: function (st, n) { var f = ratio(0.04, n, -1); st.heroCd *= f; st.cdMult *= f; } },
-    josh:     { every: 10, max: 4, label: '+1 ARMOR / 10 LV',
-                call: '+1 ARMOR', grow: function (st) { st.metaArmor = (st.metaArmor || 0) + 1; st.armor = (st.armor || 0) + 1; } },
-    kevin:    { every: 10, max: 4, label: '+10% AREA / 10 LV',
-                call: 'BIGGER STRIKES', grow: function (st, n) { var f = ratio(0.10, n, 1); st.metaArea = (st.metaArea || 1) * f; st.areaMult *= f; } },
-    carlos:   { every: 10, max: 4, label: '+3% CRIT / 10 LV',
-                call: '+3% CRITS', grow: function (st) { st.critChance = (st.critChance || 0) + 0.03; } },
-    nayah:    { every: 10, max: 4, label: '+HEALING / 10 LV',
-                call: 'HEALS FASTER', grow: function (st) { st.metaRegen = (st.metaRegen || 0) + 0.3; st.regen = (st.regen || 0) + 0.3; } },
+    danny:    { every: 10, max: 5, label: 'Hits 10% harder every 10 levels',
+                call: 'HITS HARDER!', grow: function (st, n) { var f = ratio(0.10, n, 1); st.heroDmg *= f; st.dmgMult *= f; } },
+    victoria: { every: 10, max: 4, label: 'Fires faster every 10 levels',
+                call: 'FIRES FASTER!', grow: function (st, n) { var f = ratio(0.04, n, -1); st.heroCd *= f; st.cdMult *= f; } },
+    josh:     { every: 10, max: 4, label: 'Get hurt less every 10 levels',
+                call: 'TOUGHER!', grow: function (st) { st.metaArmor = (st.metaArmor || 0) + 1; st.armor = (st.armor || 0) + 1; } },
+    kevin:    { every: 10, max: 4, label: 'Bigger blasts every 10 levels',
+                call: 'BIGGER BLASTS!', grow: function (st, n) { var f = ratio(0.10, n, 1); st.metaArea = (st.metaArea || 1) * f; st.areaMult *= f; } },
+    carlos:   { every: 10, max: 4, label: 'More double hits every 10 levels',
+                call: 'MORE DOUBLE HITS!', grow: function (st) { st.critChance = (st.critChance || 0) + 0.03; } },
+    nayah:    { every: 10, max: 4, label: 'Heals more every 10 levels',
+                call: 'HEALS MORE!', grow: function (st) { st.metaRegen = (st.metaRegen || 0) + 0.3; st.regen = (st.regen || 0) + 0.3; } },
   };
   // a hero's starting weapon begins above level 1 (Snack only). Victoria's
   // Sentry Bot was the weakest opener (careers: deaths at 1-4 min)

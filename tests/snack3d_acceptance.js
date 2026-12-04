@@ -141,6 +141,46 @@ async function startRun(p, hero, stage, mortal) {
     });
   });
 
+  await test('ui', 'every power is simply worded: short, plain words, no jargon (v0.99.48, Mark: "powers should be simply worded")', async () => {
+    return await page.evaluate(() => {
+      const S = PC.SNACK, lines = [], bad = [];
+      for (const k in PC3.WEAPONS) { const W = PC3.WEAPONS[k]; lines.push(W.desc); (W.lvDesc || []).forEach(x => lines.push(x)); }
+      ['battery', 'fan', 'shoes', 'servo', 'lens', 'slowcooker', 'coat', 'magnet', 'leftovers', 'soup', 'duplicator', 'luck', 'growth', 'greed'].forEach(k => { const P = S.passive(k); if (P) lines.push(P.desc); });
+      (PC.EVOLUTIONS || []).forEach(e => lines.push(e.desc));
+      for (const k in PC3.ITEMS) lines.push(PC3.ITEMS[k].desc);
+      (S.POWERUPS || []).forEach(p => lines.push(p.desc));
+      for (const k in S.HERO_GROWTH) lines.push(S.HERO_GROWTH[k].label);
+      for (const k in (S.WEAPON_LEVELS || {})) S.WEAPON_LEVELS[k].forEach(st => lines.push(S.stepDesc(st)));
+      const JARGON = /per rank|\bDMG\b|\bLV\b|\bfoes?\b|\bcrit|pierce|carom|colossal|batter|\bKO\b|projectile|cooldown|\bAOE\b|\barea\b|sooner/i;
+      lines.forEach(t => { if (!t || t.length > 46 || JARGON.test(t)) bad.push(t); });
+      return (lines.length > 150 && !bad.length) || { n: lines.length, bad: bad.slice(0, 10) };
+    });
+  });
+  await test('ui', 'no light beam over the chests (Mark: "get rid of the beams of light over chests all together")', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, keep = { paid: R.paid, sh: R.shrines, po: R.portal, st: R.state };
+      R.paid = [{ x: R.px, y: R.py - 150, yaw: 0, used: false }, { x: R.px + 200, y: R.py - 300, yaw: 0, used: false }];
+      R.shrines = []; R.portal = null; R.state = 'play';
+      R.update(0.02);
+      const beams = PC3.gfx.glow.beams.n;
+      R.paid = keep.paid; R.shrines = keep.sh; R.portal = keep.po; R.state = keep.st;
+      return beams === 0 || { beams };
+    });
+  });
+  await test('ui', 'light pillars (shrines, the portal) are upright beams standing on their spot, not screen sprites', async () => {
+    return await page.evaluate(() => {
+      const G = PC3.gfx.glow, B = G.beams;
+      if (!B) return 'no beam set';
+      const n0 = G.n; B.begin();
+      G.add(10, 3, -10, 0.7, PC3.GLOW.pillar, PC3.COL.gold, 1, 6);
+      const m = BABYLON.Matrix.FromArray(B.M, 0), sc = new BABYLON.Vector3(), q = new BABYLON.Quaternion(), tr = new BABYLON.Vector3();
+      m.decompose(sc, q, tr);
+      const e = q.toEulerAngles(), mat = B.mesh.material;
+      return (G.n === n0 && B.n === 1 && Math.abs(tr.x - 10) < 1e-3 && Math.abs(tr.z + 10) < 1e-3 && Math.abs(sc.y - 6) < 1e-3 && Math.abs(e.x) < 1e-3 && Math.abs(e.z) < 1e-3 &&
+        mat.emissiveColor.r === 1 && mat.alphaMode === BABYLON.Engine.ALPHA_ADD) || { sprites: G.n - n0, beams: B.n, tr: [tr.x, tr.y, tr.z], sy: sc.y, e: [e.x, e.y, e.z] };
+    });
+  });
+
   // ================= SHOP =================
   await test('shop', 'the main menu has a SHOP and it lists the upgrades the 3D game uses', async () => {
     const r = await page.evaluate(() => {
@@ -225,11 +265,12 @@ async function startRun(p, hero, stage, mortal) {
   });
   await test('intro', 'glows keep their shape: light pillars are tall, rings and stars use their own cells', async () => {
     return await page.evaluate(() => {
-      const G = PC3.gfx.glow; G.begin();
+      // v0.99.48: pillars are upright beams in the world (G.beams); rings and stars stay sprites
+      const G = PC3.gfx.glow; G.begin(); G.beams.begin();
       G.add(0, 5, 0, 0.8, PC3.GLOW.pillar, PC3.COL.gold, 1, 12);
       G.add(0, 1, 0, 2, PC3.GLOW.ring, PC3.COL.cyan, 1);
-      const p = G.list[0], r = G.list[1];
-      return (p.height === 12 && p.width === 0.8 && p.cellIndex === PC3.GLOW.pillar && r.cellIndex === PC3.GLOW.ring && r.height === 2) || { ph: p.height, pc: p.cellIndex, rc: r.cellIndex };
+      const r = G.list[0], m = BABYLON.Matrix.FromArray(G.beams.M, 0), sc = new BABYLON.Vector3(); m.decompose(sc, new BABYLON.Quaternion(), new BABYLON.Vector3());
+      return (G.beams.n === 1 && Math.abs(sc.y - 12) < 1e-3 && Math.abs(sc.x - 0.8) < 1e-3 && r.cellIndex === PC3.GLOW.ring && r.height === 2) || { beams: G.beams.n, sy: sc.y, sx: sc.x, rc: r.cellIndex };
     });
   });
 

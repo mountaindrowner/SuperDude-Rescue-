@@ -27,30 +27,30 @@ window.PC3 = window.PC3 || {};
 
   PC3.ITEMS = {
     // COMMON: one stat each
-    penny:     { name: 'LUCKY PENNY',     rar: 'common', desc: 'Luck +10% (better cards and loot)', apply: function (R, st) { st.luck = (st.luck || 0) + 0.1; } },
-    socks:     { name: 'SPEEDY SOCKS',    rar: 'common', desc: 'Move 7% faster',                    apply: function (R, st) { spd(st, 1.07); } },
-    hotsauce:  { name: 'HOT SAUCE',       rar: 'common', desc: 'Everything hits 7% harder',          apply: function (R, st) { dmg(st, 1.07); } },
-    oatmeal:   { name: 'OATMEAL BOWL',    rar: 'common', desc: '+15 max health',                     apply: function (R) { hp(R, 15); } },
-    keychain:  { name: 'MAGNET KEYCHAIN', rar: 'common', desc: 'Pick up from 15% farther',           apply: function (R, st) { pick(st, 1.15); } },
-    energybar: { name: 'ENERGY BAR',      rar: 'common', desc: 'Heal 0.25 health a second',          apply: function (R, st) { st.metaRegen = (st.metaRegen || 0) + 0.25; st.regen = (st.regen || 0) + 0.25; } },
+    penny:     { name: 'LUCKY PENNY',     rar: 'common', desc: 'Better chests and cards', apply: function (R, st) { st.luck = (st.luck || 0) + 0.1; } },
+    socks:     { name: 'SPEEDY SOCKS',    rar: 'common', desc: 'Run 7% faster',                    apply: function (R, st) { spd(st, 1.07); } },
+    hotsauce:  { name: 'HOT SAUCE',       rar: 'common', desc: 'Hits 7% harder',          apply: function (R, st) { dmg(st, 1.07); } },
+    oatmeal:   { name: 'OATMEAL BOWL',    rar: 'common', desc: '+15 health',                     apply: function (R) { hp(R, 15); } },
+    keychain:  { name: 'MAGNET KEYCHAIN', rar: 'common', desc: 'Grab from 15% farther',           apply: function (R, st) { pick(st, 1.15); } },
+    energybar: { name: 'ENERGY BAR',      rar: 'common', desc: 'Heal a little every second',          apply: function (R, st) { st.metaRegen = (st.metaRegen || 0) + 0.25; st.regen = (st.regen || 0) + 0.25; } },
     piggy:     { name: 'PIGGY BANK',      rar: 'common', desc: '+10% gold',                          apply: function (R, st) { st.greedMult = (st.greedMult || 1) * 1.1; } },
-    mug:       { name: 'COFFEE MUG',      rar: 'common', desc: 'Weapons fire 5% sooner',             apply: function (R, st) { cd(st, 0.95); } },
+    mug:       { name: 'COFFEE MUG',      rar: 'common', desc: 'Fires 5% faster',             apply: function (R, st) { cd(st, 0.95); } },
     // RARE: a stat with a twist, or a proc
-    icecube:   { name: 'ICE CUBE',        rar: 'rare', desc: '8% chance a hit FREEZES the snack',      apply: function () {} },
-    cactus:    { name: 'CACTUS CUP',      rar: 'rare', desc: 'Snacks that bump you take 20 damage',  apply: function () {} },
-    cookie:    { name: 'FORTUNE COOKIE',  rar: 'rare', desc: '+6% chance to CRIT (double damage)',    apply: function (R, st) { st.critChance = (st.critChance || 0) + 0.06; } },
-    goldtooth: { name: 'GOLD TOOTH',      rar: 'rare', desc: '8% chance a KO drops a coin',           apply: function () {} },
-    spoon:     { name: 'BIG SPOON',       rar: 'rare', desc: 'Blasts, rings and swings 12% bigger',   apply: function (R, st) { area(st, 1.12); } },
-    bandage:   { name: 'BANDAGE ROLL',    rar: 'rare', desc: '15% chance a KO heals 2 health',        apply: function () {} },
+    icecube:   { name: 'ICE CUBE',        rar: 'rare', desc: '8% chance to freeze a snack',      apply: function () {} },
+    cactus:    { name: 'CACTUS CUP',      rar: 'rare', desc: 'Snacks that bump you get hurt',  apply: function () {} },
+    cookie:    { name: 'FORTUNE COOKIE',  rar: 'rare', desc: '6% chance to hit twice as hard',    apply: function (R, st) { st.critChance = (st.critChance || 0) + 0.06; } },
+    goldtooth: { name: 'GOLD TOOTH',      rar: 'rare', desc: '8% chance a snack drops a coin',           apply: function () {} },
+    spoon:     { name: 'BIG SPOON',       rar: 'rare', desc: 'Blasts and swings 12% bigger',   apply: function (R, st) { area(st, 1.12); } },
+    bandage:   { name: 'BANDAGE ROLL',    rar: 'rare', desc: '15% chance to heal when you stop a snack',        apply: function () {} },
     // EPIC: run-shaping
-    ball:      { name: 'BOUNCY BALL',     rar: 'epic', desc: 'Every weapon fires +1 more',            apply: function (R, st) { st.extraProj = (st.extraProj || 0) + 1; } },
-    pepper:    { name: 'GHOST PEPPER',    rar: 'epic', desc: '12% chance a KO EXPLODES',              apply: function () {} },
-    key:       { name: 'SKELETON KEY',    rar: 'epic', desc: '20% chance a treasure chest is FREE',   apply: function () {} },
-    cape:      { name: 'SUPER CAPE',      rar: 'epic', desc: '+12% damage and +8% speed',             apply: function (R, st) { dmg(st, 1.12); spd(st, 1.08); } },
+    ball:      { name: 'BOUNCY BALL',     rar: 'epic', desc: 'Every weapon shoots 1 more',            apply: function (R, st) { st.extraProj = (st.extraProj || 0) + 1; } },
+    pepper:    { name: 'GHOST PEPPER',    rar: 'epic', desc: '12% chance a stopped snack explodes',              apply: function () {} },
+    key:       { name: 'SKELETON KEY',    rar: 'epic', desc: '20% chance a chest is free',   apply: function () {} },
+    cape:      { name: 'SUPER CAPE',      rar: 'epic', desc: 'Hits 12% harder, run 8% faster',             apply: function (R, st) { dmg(st, 1.12); spd(st, 1.08); } },
     // LEGENDARY
-    spatula:   { name: 'GOLDEN SPATULA',  rar: 'legendary', desc: '+25% damage and +10% crit chance', apply: function (R, st) { dmg(st, 1.25); st.critChance = (st.critChance || 0) + 0.1; } },
-    propeller: { name: 'PROPELLER HAT',   rar: 'legendary', desc: 'One more hop in the air',          apply: function () {}, max: 2 },
-    heart:     { name: 'CLOCKWORK HEART', rar: 'legendary', desc: 'Get back up once when you fall',    apply: function (R) { R.revives = (R.revives || 0) + 1; } },
+    spatula:   { name: 'GOLDEN SPATULA',  rar: 'legendary', desc: 'Hits 25% harder, more double hits', apply: function (R, st) { dmg(st, 1.25); st.critChance = (st.critChance || 0) + 0.1; } },
+    propeller: { name: 'PROPELLER HAT',   rar: 'legendary', desc: 'Hop one more time in the air',          apply: function () {}, max: 2 },
+    heart:     { name: 'CLOCKWORK HEART', rar: 'legendary', desc: 'Get back up once if you fall',    apply: function (R) { R.revives = (R.revives || 0) + 1; } },
   };
   PC3.itemIcon = function (id) { return 'item_' + id; };
 

@@ -47,10 +47,44 @@ window.PC3 = window.PC3 || {};
     m.isPickable = false;
     this.mgr = m; this.list = []; this.n = 0;
     this.live = [];          // timed glows: { X, Y, Z, s0, s1, t, T, cell, col }
+    this.beams = beamSet(scene);
   };
+  // v0.99.48 LIGHT PILLARS (Mark: "beams of light on chests are at weird
+  // angles"): a sprite always stands upright ON THE SCREEN, so under the wide,
+  // tilted camera a pillar leaned away from the chest it marked (real upright
+  // things lean with the perspective; the sprite did not). Pillars are now
+  // real upright quads in the world, each turned to face the camera around
+  // its own vertical axis (like the flat trees): the foot stays on its chest.
+  function beamSet(scene) {
+    if (!PC3.Inst) return null;
+    var cv = document.createElement('canvas'); cv.width = 32; cv.height = 128;
+    var g = cv.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, 32, 128);
+    for (var y = 0; y < 128; y++) {
+      var v = y / 127, fade = v < 0.55 ? Math.pow(v / 0.55, 1.4) : 1;      // top (y = 0) fades out, the foot stays bright
+      if (v > 0.94) fade *= 1 - (v - 0.94) / 0.06 * 0.35;
+      for (var x = 0; x < 32; x++) {
+        var d = Math.abs(x - 15.5) / 15.5, k = (0.9 * (1 - d * d) + (d < 0.22 ? 0.25 : 0)) * fade;
+        var c = Math.round(Math.min(1, k) * 255);
+        g.fillStyle = 'rgb(' + c + ',' + c + ',' + c + ')'; g.fillRect(x, y, 1, 1);
+      }
+    }
+    var tex = new BABYLON.Texture(cv.toDataURL(), scene, true, true, BABYLON.Texture.BILINEAR_SAMPLINGMODE);
+    var mat = new BABYLON.StandardMaterial('beamMat', scene);
+    mat.diffuseTexture = tex; mat.disableLighting = true; mat.emissiveColor = new BABYLON.Color3(1, 1, 1);   // unlit: the colour comes from texture x instance tint
+    mat.alphaMode = BABYLON.Engine.ALPHA_ADD; mat.alpha = 0.999; mat.disableDepthWrite = true; mat.backFaceCulling = false; mat.fogEnabled = false;
+    var mesh = BABYLON.MeshBuilder.CreatePlane('beamQuad', { width: 1, height: 1 }, scene);
+    mesh.material = mat; mesh.isPickable = false;
+    return new PC3.Inst(mesh, 64);
+  }
   PC3.Glow.prototype.begin = function () { this.n = 0; };
   // X, Y, Z units; size units; cell; col [r, g, b] 0..1; alpha 0..1
   PC3.Glow.prototype.add = function (X, Y, Z, size, cell, col, alpha, h) {
+    if (cell === 3 && this.beams && PC3.cam) {                // a light pillar: an upright beam in the world
+      var cp = PC3.cam.position, a0 = alpha === undefined ? 1 : alpha;
+      this.beams.add(X, Y, Z, Math.atan2(cp.x - X, cp.z - Z), 0, 0, [size, h || size, 1], [col[0] * a0, col[1] * a0, col[2] * a0]);
+      return;
+    }
     if (this.n >= 1400) return;
     if (PC3.Cull && PC3.Cull.planes && !PC3.Cull.sees(X, Y, Z, Math.max(size, h || 0) * 0.6)) return;   // v0.99.41: only in view
     var sp = this.list[this.n];

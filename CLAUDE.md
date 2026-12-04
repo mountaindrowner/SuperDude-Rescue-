@@ -53,7 +53,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 103/103,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 106/106,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 5 stages + bosses, level-up cards, death
@@ -114,6 +114,15 @@
   `UI.wire` (hover blips). Styles: the ui- / cw- classes in play3d.html.
   THE CHEST (hud3d chestWindow): charge, the lid (cut from the chest art) flies
   off, the item rises and ROLLS in midair, the reveal in its rarity colour.
+- POWERS ARE SIMPLY WORDED (v0.99.48, Mark): one short line that says what it
+  does, everyday words ("snacks", "hits harder", "fires faster", "bigger",
+  "grab from farther", "get hurt less", "level up faster", "each level"), the
+  number last. No jargon (rank, DMG, LV, crit, pierce, foes, sooner, area).
+  The suite's 'ui' test checks every power line (46 characters max).
+- LIGHT PILLARS (v0.99.48): none over chests (Mark: "get rid of the beams of
+  light over chests"); shrines + the portal keep theirs. fx3d Glow.add sends the pillar cell to `G.beams`,
+  upright quads in the world turned to face the camera around Y (a sprite
+  stands upright on the SCREEN, so it leaned off its chest).
 - FLAT PROPS (v0.99.40, Mark: "flatten what we can flatten ... I don't want a
   flat picture for the moving stuff"): round props that never move (`PC3.FLAT`:
   tree, pine, bush, coil, reactor, tank, crystal, stalag, shroom) are drawn as

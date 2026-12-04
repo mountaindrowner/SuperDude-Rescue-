@@ -234,6 +234,16 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   rush"): charge, the lid flies off, a coin fountain, the item rises and rolls,
   then lands with a flash, rays and confetti in its rarity colour.
 
+- **F9. Powers are simply worded** (v0.99.48: "powers should be simply
+  worded"). One short line saying what it does, in everyday words, the
+  number last ("Hits 10% harder each level", "Throws a cutter that comes
+  back", "2 whisks!"). No jargon: rank, DMG, LV, crit, pierce, foes, area.
+- **F10. No light beams over chests** (v0.99.48: "beams of light on chests are
+  at weird angles", then "get rid of the beams of light over chests all
+  together honestly"). Shrines and the portal keep theirs (they show where to
+  go from afar), now upright beams rooted on their spot that lean with the
+  perspective like everything else.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

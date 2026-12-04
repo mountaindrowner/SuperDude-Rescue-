@@ -12,6 +12,25 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-04 - v0.99.48: light pillars stand in the world; every power simply worded.**
+  * Mark: "beams of light on chests are at weird angles", then "get rid of
+    the beams of light over chests all together honestly": the gold-cost
+    chests have NO light pillar now (run3d draw). The pillars over
+    chests, shrines and the portal were Babylon SPRITES: upright on the screen,
+    so under the wide tilted camera they leaned away from what they marked.
+    fx3d `Glow.add` now sends the pillar cell to `G.beams` (a PC3.Inst of a
+    1 x 1 quad, additive, unlit with emissive white, a pillar texture that
+    fades to the top), each turned to face the camera around Y. Gotcha: an
+    unlit StandardMaterial needs emissiveColor white or it draws black.
+  * Mark: "powers should be simply worded". Rewrote every power line: 23
+    weapons + their 4 level lines, the level 6-8 steps (tuning stepDesc), 26
+    evolutions (shared evolutions.js), passives (snack overrides incl. soup /
+    duplicator / luck / growth / greed), 21 items, 19 shop upgrades (shared
+    data.js), shrine + card bonus boosts ("BONUS: Run 8% faster"), and the
+    hero bonuses ("Hits 10% harder every 10 levels").
+  * Suite 106/106 (new: no beam over chests; every power line is short and jargon-free; pillars are
+    upright world beams; the old glow-shape test now checks the beam).
+
 - **2026-12-04 - v0.99.47: the MAD SCIENTIST CONSOLE (menus, logo, sounds, the chest).**
   Mark: "pixelify ... the menus and intro ... a mad scientist science console
   ... more prominently called PORTION CONTROL ... sound effects for menus ...

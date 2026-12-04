@@ -86,91 +86,91 @@ window.PC3 = window.PC3 || {};
   // ---- the five 3D weapons (2D numbers: systems/weapons.js, arsenal2.js)
   // L2-L5 mirror each 2D applyLevel; L6-L8 are tuning.js WEAPON_LEVELS.
   var W = PC3.WEAPONS = {
-    resizer: { title: 'RESIZER RAY', icon: 'icon_weapon_resizer', desc: "Danny's trusty shrink ray",
+    resizer: { title: 'RESIZER RAY', icon: 'icon_weapon_resizer', desc: 'Shoots a shrink ray at snacks',
       base: { cd: 0.69, dmg: 12, amount: 1, speed: 520, pierce: 0, range: 420 },
       lv: [function (w) { w.dmg = 18; }, function (w) { w.amount = 2; }, function (w) { w.cd = 0.56; }, function (w) { w.dmg = 24; w.pierce = 1; }],
-      lvDesc: ['Damage up!', 'Fires 2 bolts!', 'Faster firing!', 'Bolts pierce through!'] },
-    blaster: { title: 'PORTION BLASTER', icon: 'icon_weapon_blaster', desc: 'Short-range snack scatter',
+      lvDesc: ['Hits harder!', 'Shoots 2 at once!', 'Shoots faster!', 'Goes through snacks!'] },
+    blaster: { title: 'PORTION BLASTER', icon: 'icon_weapon_blaster', desc: 'Blasts snacks up close',
       base: { cd: 1.4, pellets: 3, dmg: 8 },
       lv: [function (w) { w.pellets = 5; }, function (w) { w.dmg = 12; }, function (w) { w.cd = 1.1; }, function (w) { w.pellets = 7; }],
-      lvDesc: ['More pellets!', 'Damage up!', 'Faster firing!', 'Even more pellets!'] },
-    whisk: { title: 'WHISK CYCLONE', icon: 'icon_weapon_whisk', desc: 'Whisks orbit and batter foes',
+      lvDesc: ['More pellets!', 'Hits harder!', 'Shoots faster!', 'Even more pellets!'] },
+    whisk: { title: 'WHISK CYCLONE', icon: 'icon_weapon_whisk', desc: 'Whisks spin around you',
       base: { radius: 70, dmg: 10, count: 1, degS: 180 },
       lv: [function (w) { w.count = 2; }, function (w) { w.dmg = 16; w.radius = 80; }, function (w) { w.count = 3; }, function (w) { w.dmg = 22; w.degS = 220; }],
-      lvDesc: ['Second whisk!', 'Bigger + harder!', 'Third whisk!', 'Faster + harder!'] },
-    salt: { title: 'SALT SHAKER', icon: 'icon_weapon_salt', desc: 'A stinging ring of seasoning',
+      lvDesc: ['2 whisks!', 'Bigger and harder!', '3 whisks!', 'Spins faster and harder!'] },
+    salt: { title: 'SALT SHAKER', icon: 'icon_weapon_salt', desc: 'A salt ring hurts snacks near you',
       base: { cd: 2.4, dmg: 8, radius: 55 },
       lv: [function (w) { w.dmg = 12; }, function (w) { w.radius = 70; }, function (w) { w.cd = 1.8; }, function (w) { w.dmg = 17; }],
-      lvDesc: ['Damage up!', 'Wider ring!', 'Faster shakes!', 'Extra spicy!'] },
-    ketchup: { title: 'KETCHUP ARTILLERY', icon: 'icon_weapon_ketchup', desc: 'Shells burst into slowing puddles',
+      lvDesc: ['Hits harder!', 'Bigger ring!', 'Shakes faster!', 'Hits even harder!'] },
+    ketchup: { title: 'KETCHUP ARTILLERY', icon: 'icon_weapon_ketchup', desc: 'Lobs ketchup that slows snacks',
       base: { cd: 3.2, dmg: 16, burstR: 38, shells: 1, puddleLife: 2.5, puddleDmg: 3 },
       lv: [function (w) { w.dmg = 24; }, function (w) { w.burstR = 48; w.puddleLife = 3.2; }, function (w) { w.shells = 2; }, function (w) { w.dmg = 34; w.puddleDmg = 6; }],
-      lvDesc: ['Damage up!', 'Bigger splats!', 'Twin shells!', 'Extra sticky!'] },
+      lvDesc: ['Hits harder!', 'Bigger splats!', '2 shots!', 'Slows even more!'] },
     // ---- THE CREW'S SIGNATURE WEAPONS (v0.93.0; numbers = systems/kits.js) ----
-    sentry: { title: 'POCKET SENTRY', icon: 'icon_weapon_sentry', desc: "Vic's pellet turrets", hero: 'victoria',
+    sentry: { title: 'POCKET SENTRY', icon: 'icon_weapon_sentry', desc: 'Drops little turrets that shoot', hero: 'victoria',
       base: { cd: 7, maxTurrets: 2, fireCd: 0.55, dmg: 8, range: 200, life: 14 },
       lv: [function (w) { w.fireCd = 0.38; }, function (w) { w.dmg = 12; }, function (w) { w.maxTurrets = 3; }, function (w) { w.range = 260; w.dmg = 16; }],
-      lvDesc: ['Faster firing!', 'Damage up!', 'Third turret!', 'Range + damage up!'] },
-    lasso: { title: 'ROPE CYCLONE', icon: 'icon_weapon_lasso', desc: "Josh's spinning rope ring", hero: 'josh',
+      lvDesc: ['Shoots faster!', 'Hits harder!', '3 turrets!', 'Shoots farther and harder!'] },
+    lasso: { title: 'ROPE CYCLONE', icon: 'icon_weapon_lasso', desc: 'A rope spins around you', hero: 'josh',
       base: { rMin: 36, rMax: 64, dmg: 10, tickCd: 0.5 },
       lv: [function (w) { w.dmg = 12; }, function (w) { w.rMin = 44; w.rMax = 78; }, function (w) { w.tickCd = 0.35; }, function (w) { w.dmg = 18; }],
-      lvDesc: ['Damage up!', 'Wider swing!', 'Faster whipping!', 'Rope of legend!'] },
-    strike: { title: 'RESCUE STRIKE', icon: 'icon_weapon_strike', desc: "Kevin's marked air strafe", hero: 'kevin',
+      lvDesc: ['Hits harder!', 'Bigger swing!', 'Spins faster!', 'Bigger and harder!'] },
+    strike: { title: 'RESCUE STRIKE', icon: 'icon_weapon_strike', desc: 'Calls a jet to blast the crowd', hero: 'kevin',
       base: { cd: 6, dmg: 20, count: 4, radius: 34 },
       lv: [function (w) { w.dmg = 28; }, function (w) { w.count = 6; }, function (w) { w.cd = 4.5; }, function (w) { w.dmg = 40; w.radius = 42; }],
-      lvDesc: ['Bigger booms!', 'Longer strafe!', 'Faster support!', 'Full barrage!'] },
-    beam: { title: 'COMET BEAM', icon: 'icon_weapon_beam', desc: "Carlos' far-piercing comet", hero: 'carlos',
+      lvDesc: ['Bigger booms!', 'Longer blast!', 'Comes more often!', 'Full blast!'] },
+    beam: { title: 'COMET BEAM', icon: 'icon_weapon_beam', desc: 'A long beam that goes through snacks', hero: 'carlos',
       base: { cd: 10, dmg: 50, width: 26, beams: 1, range: 430 },
       lv: [function (w) { w.dmg = 70; }, function (w) { w.width = 34; w.cd = 8.5; }, function (w) { w.beams = 2; }, function (w) { w.dmg = 95; w.cd = 7.5; w.width = 40; }],
-      lvDesc: ['Heavier beam!', 'Wider + faster!', 'Twin beams!', 'Cosmic lance!'] },
-    seeds: { title: 'THORN SEEDS', icon: 'icon_weapon_seeds', desc: "Nayah's blooming thorn patches", hero: 'nayah',
+      lvDesc: ['Hits harder!', 'Wider and faster!', '2 beams!', 'Super beam!'] },
+    seeds: { title: 'THORN SEEDS', icon: 'icon_weapon_seeds', desc: 'Plants thorns that hurt and slow', hero: 'nayah',
       base: { cd: 2.2, dmg: 6, radius: 34, life: 4, maxPatches: 6 },
       lv: [function (w) { w.dmg = 9; }, function (w) { w.radius = 44; w.life = 5; }, function (w) { w.cd = 1.6; }, function (w) { w.dmg = 13; w.maxPatches = 8; }],
-      lvDesc: ['Damage up!', 'Bigger + longer!', 'Faster seeding!', 'Sharper thorns!'] },
+      lvDesc: ['Hits harder!', 'Bigger and longer!', 'Plants faster!', 'Sharper thorns!'] },
   };
   // ---- THE ARSENAL (v0.99.1): the other 13 Snack weapons, numbers from the 2D
   // game (systems/arsenal2.js, arsenal3.js, weapons.js), 3D looks after
   // Megabonk's archetypes (build plan 2d) ----
   function wdef(title, icon, desc, base, lv, lvDesc) { return { title: title, icon: 'icon_weapon_' + icon, desc: desc, base: base, lv: lv, lvDesc: lvDesc }; }
-  W.jaw = wdef('JAWBREAKER', 'jaw', 'A candy that caroms off foes', { cd: 2.6, dmg: 14, bounces: 4, count: 1, scale: 2 },
+  W.jaw = wdef('JAWBREAKER', 'jaw', 'A candy that bounces between snacks', { cd: 2.6, dmg: 14, bounces: 4, count: 1, scale: 2 },
     [function (w) { w.dmg = 20; }, function (w) { w.bounces = 6; }, function (w) { w.count = 2; }, function (w) { w.dmg = 27; w.scale = 2.6; }],
-    ['Damage up!', 'More bounces!', 'Two candies!', 'Bigger + harder!']);
-  W.cutter = wdef('PIZZA CUTTER', 'cutter', 'A spinning cutter that returns', { cd: 1.9, dmg: 11, out: 0.5, cutters: 1 },
+    ['Hits harder!', 'More bounces!', '2 candies!', 'Bigger and harder!']);
+  W.cutter = wdef('PIZZA CUTTER', 'cutter', 'Throws a cutter that comes back', { cd: 1.9, dmg: 11, out: 0.5, cutters: 1 },
     [function (w) { w.dmg = 16; }, function (w) { w.out = 0.72; }, function (w) { w.dmg = 21; }, function (w) { w.cutters = 2; }],
-    ['Damage up!', 'Flies farther!', 'Sharper!', 'Two cutters!']);
-  W.zap = wdef('TOASTER ZAP', 'zap', 'Zaps arc between close foes', { cd: 1.4, dmg: 12, jumps: 2 },
+    ['Hits harder!', 'Flies farther!', 'Hits even harder!', '2 cutters!']);
+  W.zap = wdef('TOASTER ZAP', 'zap', 'Zaps jump from snack to snack', { cd: 1.4, dmg: 12, jumps: 2 },
     [function (w) { w.dmg = 17; }, function (w) { w.jumps = 3; }, function (w) { w.cd = 1.0; }, function (w) { w.dmg = 23; w.jumps = 4; }],
-    ['Damage up!', 'One more jump!', 'Faster zaps!', 'Bigger chains!']);
-  W.grease = wdef('GREASE TRAIL', 'grease', 'A burning slick trails behind you', { dmg: 4, segR: 20, life: 1.6, slow: false },
+    ['Hits harder!', 'Jumps 1 more time!', 'Zaps faster!', 'Bigger zaps!']);
+  W.grease = wdef('GREASE TRAIL', 'grease', 'Leaves a hot trail behind you', { dmg: 4, segR: 20, life: 1.6, slow: false },
     [function (w) { w.dmg = 6; }, function (w) { w.segR = 27; }, function (w) { w.life = 2.4; }, function (w) { w.dmg = 9; w.slow = true; }],
-    ['Hotter!', 'Wider trail!', 'Burns longer!', 'Sticky + hotter!']);
-  W.pineapple = wdef('PINEAPPLE GUARD', 'pineapple', 'Spiky aura that bites back', { spikes: 8, dmg: 14 },
+    ['Hotter!', 'Wider trail!', 'Burns longer!', 'Hotter and slows!']);
+  W.pineapple = wdef('PINEAPPLE GUARD', 'pineapple', 'Spikes hurt snacks that touch you', { spikes: 8, dmg: 14 },
     [function (w) { w.dmg = 20; }, function (w) { w.spikes = 10; }, function (w) { w.dmg = 26; }, function (w) { w.spikes = 12; w.dmg = 34; }],
-    ['Sharper spikes!', 'More spikes!', 'Sharper still!', 'Full crown of spikes!']);
-  W.freeze = wdef('FREEZE RAY', 'freeze', 'Chills foes to a crawl', { cd: 1.6, dmg: 5, slowMs: 2000, bolts: 1 },
+    ['Sharper spikes!', 'More spikes!', 'Even sharper!', 'Full spike crown!']);
+  W.freeze = wdef('FREEZE RAY', 'freeze', 'Freezes snacks so they slow down', { cd: 1.6, dmg: 5, slowMs: 2000, bolts: 1 },
     [function (w) { w.slowMs = 2600; }, function (w) { w.dmg = 9; w.cd = 1.3; }, function (w) { w.bolts = 2; }, function (w) { w.dmg = 13; w.slowMs = 3200; }],
-    ['Longer chill!', 'Harder + faster!', 'Two bolts!', 'Deep freeze!']);
-  W.vortex = wdef('VORTEX MIXER', 'vortex', 'Pulls foes into a tight pile', { cd: 5.5, dmg: 4, radius: 90, pull: 180, dur: 1.3, grind: false },
+    ['Freezes longer!', 'Harder and faster!', '2 shots!', 'Deep freeze!']);
+  W.vortex = wdef('VORTEX MIXER', 'vortex', 'Pulls snacks into a pile', { cd: 5.5, dmg: 4, radius: 90, pull: 180, dur: 1.3, grind: false },
     [function (w) { w.radius = 115; }, function (w) { w.pull = 260; w.dur = 1.7; }, function (w) { w.cd = 4.2; }, function (w) { w.grind = true; w.dmg = 9; }],
-    ['Wider pull!', 'Stronger + longer!', 'Spins up sooner!', 'Grinds them up!']);
-  W.sprinkle = wdef('SPRINKLE SWARM', 'sprinkle', 'Homing sprinkles seek foes', { cd: 2.2, dmg: 7, count: 4, seek: 3 },
+    ['Pulls from farther!', 'Stronger and longer!', 'Starts faster!', 'Hurts the pile!']);
+  W.sprinkle = wdef('SPRINKLE SWARM', 'sprinkle', 'Sprinkles chase snacks', { cd: 2.2, dmg: 7, count: 4, seek: 3 },
     [function (w) { w.dmg = 10; }, function (w) { w.count = 6; }, function (w) { w.seek = 5; }, function (w) { w.dmg = 13; w.count = 8; }],
-    ['Damage up!', 'More sprinkles!', 'Sharper homing!', 'Sprinkle storm!']);
-  W.skillet = wdef('SKILLET SWING', 'skillet', 'A mighty pan swing forward', { cd: 1.1, dmg: 15, reach: 55, halfArc: 1.05, both: false },
+    ['Hits harder!', 'More sprinkles!', 'Better aim!', 'Sprinkle storm!']);
+  W.skillet = wdef('SKILLET SWING', 'skillet', 'Swings a big pan in front of you', { cd: 1.1, dmg: 15, reach: 55, halfArc: 1.05, both: false },
     [function (w) { w.dmg = 22; }, function (w) { w.halfArc = 1.45; }, function (w) { w.cd = 0.8; }, function (w) { w.dmg = 30; w.both = true; }],
-    ['Damage up!', 'Wider swing!', 'Faster swings!', 'Swings both ways!']);
-  W.espresso = wdef('ESPRESSO CANNON', 'espresso', 'Charges while you stand still', { chargeTime: 1.4, baseDmg: 14, maxBonus: 40, splash: false, instant: false },
+    ['Hits harder!', 'Wider swing!', 'Swings faster!', 'Swings both ways!']);
+  W.espresso = wdef('ESPRESSO CANNON', 'espresso', 'Stand still to charge a big shot', { chargeTime: 1.4, baseDmg: 14, maxBonus: 40, splash: false, instant: false },
     [function (w) { w.maxBonus = 60; }, function (w) { w.chargeTime = 1.0; }, function (w) { w.baseDmg = 22; }, function (w) { w.splash = true; w.maxBonus = 85; }],
-    ['Bigger full charge!', 'Charges faster!', 'Damage up!', 'Splashing shots!']);
-  W.microwave = wdef('MICROWAVE BEAM', 'microwave', 'A beam sweeps around you', { dmg: 7, length: 110, degS: 70, halfArc: 0.16, beams: 1, tickCd: 0.4 },
+    ['Bigger shot!', 'Charges faster!', 'Hits harder!', 'Shots splash!']);
+  W.microwave = wdef('MICROWAVE BEAM', 'microwave', 'A beam spins around you', { dmg: 7, length: 110, degS: 70, halfArc: 0.16, beams: 1, tickCd: 0.4 },
     [function (w) { w.dmg = 11; }, function (w) { w.length = 150; }, function (w) { w.degS = 110; }, function (w) { w.halfArc = 0.24; w.dmg = 15; }],
-    ['Damage up!', 'Longer beam!', 'Faster sweep!', 'Wider + hotter!']);
-  W.fridge = wdef('FRIDGE WALL', 'fridge', 'Drops a chilling barrier wall', { cd: 6, dmg: 8, length: 60, life: 5, kb: 1.6, orbit: false },
+    ['Hits harder!', 'Longer beam!', 'Spins faster!', 'Wider and hotter!']);
+  W.fridge = wdef('FRIDGE WALL', 'fridge', 'Drops an icy wall that blocks snacks', { cd: 6, dmg: 8, length: 60, life: 5, kb: 1.6, orbit: false },
     [function (w) { w.dmg = 12; }, function (w) { w.life = 7; }, function (w) { w.length = 84; }, function (w) { w.kb = 2.6; w.dmg = 16; }],
-    ['Colder!', 'Lasts longer!', 'Longer wall!', 'Big shove + colder!']);
-  W.drone = wdef('THE GIZMOTRON', 'drone', 'A loyal whirring gizmo pal', { count: 1, fireCd: 0.85, dmg: 8, range: 240 },
+    ['Colder!', 'Lasts longer!', 'Longer wall!', 'Pushes snacks back!']);
+  W.drone = wdef('THE GIZMOTRON', 'drone', 'A flying helper that shoots', { count: 1, fireCd: 0.85, dmg: 8, range: 240 },
     [function (w) { w.fireCd = 0.62; }, function (w) { w.dmg = 12; }, function (w) { w.count = 2; }, function (w) { w.fireCd = 0.48; w.dmg = 15; }],
-    ['Faster firing!', 'Damage up!', 'A second gizmo!', 'Overclocked!']);
+    ['Shoots faster!', 'Hits harder!', '2 helpers!', 'Super fast!']);
   W.resizer.hero = 'danny';
   // each hero: their signature weapon (the 3D roster, v0.93.0)
   PC3.HERO_KIT = { danny: 'resizer', victoria: 'sentry', josh: 'lasso', kevin: 'strike', carlos: 'beam', nayah: 'seeds' };
@@ -326,7 +326,7 @@ window.PC3 = window.PC3 || {};
         var bb = BOOSTS[(Math.random() * BOOSTS.length) | 0];
         c.boost = bb; c.m = rar.bonus;
         c.tag += ' <span class="rar" style="color:' + rar.col + '">' + rar.name + '</span>';
-        c.desc += '<div class="bonus" style="color:' + rar.col + '">+ BONUS ' + bb.title + ': ' + bb.desc(rar.bonus) + '</div>';
+        c.desc += '<div class="bonus" style="color:' + rar.col + '">BONUS: ' + bb.desc(rar.bonus) + '</div>';
       }
     }
     if (!opts.length) {
@@ -2426,21 +2426,21 @@ window.PC3 = window.PC3 || {};
   // v0.89.0: m = strength (1 normal, 2 golden shrine; card rarity bonuses 0.5 to 2)
   function pc(n, m) { return Math.round(n * m); }
   var BOOSTS = [
-    { id: 'dmg',  title: 'POWER',      icon: 'icon_passive_battery',  desc: function (m) { return 'Everything hits ' + pc(8, m) + '% harder'; },
+    { id: 'dmg',  title: 'POWER',      icon: 'icon_passive_battery',  desc: function (m) { return 'Hits ' + pc(8, m) + '% harder'; },
       apply: function (st, m) { var f = 1 + 0.08 * m; st.heroDmg *= f; st.dmgMult *= f; } },
     { id: 'spd',  title: 'SPEED',      icon: 'icon_passive_shoes',    desc: function (m) { return 'Run ' + pc(8, m) + '% faster'; },
       apply: function (st, m) { var f = 1 + 0.08 * m; st.heroSpd *= f; st.spdMult *= f; } },
-    { id: 'cd',   title: 'QUICKNESS',  icon: 'icon_passive_fan',      desc: function (m) { return 'Weapons fire ' + pc(6, m) + '% sooner'; },
+    { id: 'cd',   title: 'QUICKNESS',  icon: 'icon_passive_fan',      desc: function (m) { return 'Fires ' + pc(6, m) + '% faster'; },
       apply: function (st, m) { var f = 1 - 0.06 * m; st.heroCd *= f; st.cdMult *= f; } },
-    { id: 'area', title: 'SIZE',       icon: 'icon_passive_servo',    desc: function (m) { return 'Blasts and rings ' + pc(10, m) + '% bigger'; },
+    { id: 'area', title: 'SIZE',       icon: 'icon_passive_servo',    desc: function (m) { return 'Blasts and swings ' + pc(10, m) + '% bigger'; },
       apply: function (st, m) { var f = 1 + 0.1 * m; st.metaArea = (st.metaArea || 1) * f; st.areaMult *= f; } },
     { id: 'hp',   title: 'HEALTH',     icon: 'icon_passive_leftovers', desc: function (m) { return '+' + pc(20, m) + ' max health'; },
       apply: function (st, m, R) { var n = pc(20, m); st.metaHp = (st.metaHp || 0) + n; st.bonusHp += n; R.maxHp += n; R.hp += n; } },
-    { id: 'mag',  title: 'MAGNET',     icon: 'icon_passive_magnet',   desc: function (m) { return 'Pick up from ' + pc(25, m) + '% farther'; },
+    { id: 'mag',  title: 'MAGNET',     icon: 'icon_passive_magnet',   desc: function (m) { return 'Grab from ' + pc(25, m) + '% farther'; },
       apply: function (st, m) { var f = 1 + 0.25 * m; st.metaPickup = (st.metaPickup || 1) * f; st.pickupMult *= f; } },
-    { id: 'arm',  title: 'ARMOR',      icon: 'icon_passive_coat',     desc: function (m) { return 'Every hit hurts ' + Math.max(1, pc(1, m)) + ' less'; },
+    { id: 'arm',  title: 'ARMOR',      icon: 'icon_passive_coat',     desc: function (m) { return 'Get hurt ' + Math.max(1, pc(1, m)) + ' less'; },
       apply: function (st, m) { var n = Math.max(1, pc(1, m)); st.metaArmor = (st.metaArmor || 0) + n; st.armor = (st.armor || 0) + n; } },
-    { id: 'xp',   title: 'WISDOM',     icon: 'gem_gold',              desc: function (m) { return 'Gems give ' + pc(10, m) + '% more XP'; },
+    { id: 'xp',   title: 'WISDOM',     icon: 'gem_gold',              desc: function (m) { return 'Level up ' + pc(10, m) + '% faster'; },
       apply: function (st, m) { st.growthMult = (st.growthMult || 1) * (1 + 0.1 * m); } },
   ];
   PC3.Run.prototype.updateWorld = function (dt) {
@@ -2994,7 +2994,8 @@ window.PC3 = window.PC3 || {};
       M.draw('crate', this.crates[i].x / U, 0, -this.crates[i].y / U, this.crates[i].yaw, 0, 0, 1, null);
       G.addShadow(this.crates[i].x, this.crates[i].y, 0.55);
     }
-    // pots near Danny; gold-cost chests (with a short gold light pillar each)
+    // pots near Danny; gold-cost chests (v0.99.48, Mark: "get rid of the beams of
+    // light over chests all together": no light pillar over them any more)
     var PCk = PC.CHUNK, qcx = Math.floor(this.px / PCk), qcy = Math.floor(this.py / PCk);
     for (var qj = qcy - 2; qj <= qcy + 2; qj++) for (var qi = qcx - 2; qi <= qcx + 2; qi++) {
       var pl = this.pots[qi + ',' + qj];
@@ -3006,7 +3007,6 @@ window.PC3 = window.PC3 || {};
       if (pc2.used) continue;
       var pdx = pc2.x - this.px, pdy = pc2.y - this.py;
       if (pdx * pdx + pdy * pdy < 1400 * 1400) { M.draw('chest', pc2.x / U, 0, -pc2.y / U, pc2.yaw, 0, 0, 1.15, null); G.addShadow(pc2.x, pc2.y, 0.6); }
-      G.glow.add(pc2.x / U, 3, -pc2.y / U, 0.7, PC3.GLOW.pillar, PC3.COL.gold, 0.35 + Math.sin(t * 2 + i) * 0.1, 6);
     }
     // the BOSS PORTAL (a spinning ring + a tall red-purple light) and the arena posts
     var PO = this.portal;
