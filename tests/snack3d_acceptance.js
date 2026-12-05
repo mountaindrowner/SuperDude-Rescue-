@@ -776,6 +776,39 @@ async function startRun(p, hero, stage, mortal) {
       return (out.rig && out.worm && out.mage && out.drawn && out.knee && out.armsOut) || Object.assign(out, { segs, yHip, yShin });
     });
   });
+  await test('snacks', 'RANKS: later in a stage snacks come ARMED (grown arms + a kitchen weapon) or SPICY (red hot, flame), tougher and worth more', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, M = PC3.gfx.models, out = {}; R.state = 'play'; R.enemies.length = 0;
+      const t0 = R.t, L = R.stageLen, I0 = R.stageI;
+      R.stageI = 0; R.t = 0;
+      let early = 0; for (let i = 0; i < 200; i++) early += R.rollRank() ? 1 : 0;
+      R.t = L * 0.95;
+      const late = [0, 0, 0]; for (let i = 0; i < 400; i++) late[R.rollRank()]++;
+      out.schedule = early === 0 && late[1] > 40 && late[2] > 80;
+      // a ranked def is tougher, bigger and worth more than the plain one
+      R.t = 0; const plain = R.makeDef(0, false);
+      R.t = L * 0.95; let armed = null, spicy = null;
+      for (let i = 0; i < 300 && !(armed && spicy); i++) { const d = R.makeDef(0, false); if (d.rank === 1 && !d.armor) armed = armed || d; if (d.rank === 2 && !d.armor) spicy = spicy || d; }
+      out.stats = !!(armed && spicy && armed.hp > plain.hp * 1.3 && spicy.hp > armed.hp && spicy.scaleK > armed.scaleK && armed.xp > plain.xp && spicy.spd > plain.spd);
+      out.noRankCrusher = !R.makeDef(4, false, true).rank;
+      // they draw: an armless fry grows arms and holds its weapon; a spicy one wears a flame
+      const ea = R.addEnemy(armed, R.px + 60, R.py - 100), es = R.addEnemy(spicy, R.px - 60, R.py - 100);
+      ea.spawnT = es.spawnT = 0; ea.key = es.key = 'fry'; ea.wpn = 'fork'; es.wpn = 'spatula';
+      R.update(0.02);
+      out.arms = !!M.snack.fry.gArm && M.snack.fry.gArm.I.n >= 4 && M.snack.fry.gArm.F.n >= 4;
+      out.weapons = M.set.fork.n >= 1 && M.set.spatula.n >= 1;
+      out.flame = M.set.flame.n >= 1;
+      // the banners announce each rank as it arrives
+      R.enemies.length = 0; R._rk = 0; R.t = L * 0.31; R.director(0.016);
+      const b1 = [...document.querySelectorAll('.h-banner')].map(b => b.textContent).join('|');
+      R.t = L * 0.63; R.director(0.016);
+      const b2 = [...document.querySelectorAll('.h-banner')].map(b => b.textContent).join('|');
+      out.banners = /FORKS/.test(b1) && /SPICY/.test(b2) && R._rk === 2;
+      document.querySelectorAll('.h-banner').forEach(b => b.remove());
+      R.enemies.length = 0; R.t = t0; R.stageI = I0; (R.gems || []).length = 0; R.pending = 0;
+      return Object.values(out).every(Boolean) || Object.assign(out, { early, late, b1, b2 });
+    });
+  });
   await test('snacks', 'jelly beans come in colours with a J, and the little beans they burst into keep their colour', async () => {
     return await page.evaluate(() => {
       const R = PC3.game; R.state = 'play'; R.enemies.length = 0;

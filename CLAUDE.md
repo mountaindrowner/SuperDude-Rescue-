@@ -56,7 +56,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 116/116,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 117/117,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 5 stages + bosses, level-up cards, death
@@ -148,6 +148,11 @@
   spud buddy (`peeler`), the big gummy worm (`frosting`, `m.worm` segments),
   jelly beans in 5 colours (`jelly`, `e.mk` = jelly1..4) and the floating
   pizza mage (`slinger`) replaced older shapes under the SAME keys.
+- SNACK RANKS (v0.99.53, `tuning.js` RANKS3D): later in a stage snacks spawn
+  ARMED (they grow arms, `m.gArm`, and swing a fork / wooden spoon / spatula /
+  rolling pin) or SPICY (red hot + a flame, armed, bigger, faster), tougher
+  and worth more XP; a banner announces each. run3d `rollRank` / `rankF`,
+  drawn through `snackDraw(..., o)`.
 - FLAT PROPS (v0.99.40, Mark: "flatten what we can flatten ... I don't want a
   flat picture for the moving stuff"): round props that never move (`PC3.FLAT`:
   tree, pine, bush, coil, reactor, tank, crystal, stalag, shroom) are drawn as

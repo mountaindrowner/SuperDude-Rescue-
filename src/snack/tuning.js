@@ -320,6 +320,21 @@ PC.SNACK = PC.SNACK || {};
     // gets HP x 4^minutes and damage x 2^minutes, x1.3 HP, x1.2 speed
     FINAL: { hpBase: 4, dmgBase: 2, hpX: 1.3, spdX: 1.2, perSec: 2.5, cap1: 400, cap2: 300 },
   };
+  // MAIN STREET 3D snack RANKS (v0.99.53, Phase 2, the playtest: "later
+  // minutes bring bigger, stronger kinds, not only the same small ones made
+  // tougher"). From `at` (a part of the stage) a share of the walking snacks
+  // spawn ranked up; the share grows to `share` over `ramp`. A SPICY snack is
+  // armed too. Each later stage brings the ranks in SHIFT sooner.
+  //                                     vs Megabonk: stronger enemy variants over a stage; VS: new types at 5 / 12 / 17
+  T.RANKS3D = {
+    SHIFT: 0.08,
+    LIST: [
+      { id: 'armed', at: 0.30, ramp: 0.20, share: 0.55, hp: 1.8, dmg: 1.2, spd: 1.0, size: 1.12, xp: 2,
+        banner: 'THE SNACKS GRABBED FORKS!', sub: 'ARMED SNACKS ARE TOUGHER AND WORTH MORE', col: '#cfd4e8' },
+      { id: 'spicy', at: 0.62, ramp: 0.20, share: 0.45, hp: 3.2, dmg: 1.4, spd: 1.15, size: 1.25, xp: 3,
+        banner: 'SPICY SNACKS!', sub: 'RED HOT, FAST AND EXTRA TOUGH', col: '#ff6b3a' },
+    ],
+  };
   // MAIN STREET 3D difficulty TIERS (v0.92.0, Megabonk): win a tier to open
   // the next. hp/dmg scale every snack (and the bosses' HP), spawn scales
   // the crowd, gold scales coins (harder = richer).

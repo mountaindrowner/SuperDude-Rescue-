@@ -177,7 +177,8 @@ window.PC3 = window.PC3 || {};
   var PASSIVE_KEYS = ['battery', 'fan', 'shoes', 'servo', 'lens', 'magnet', 'coat', 'leftovers', 'slowcooker', 'duplicator'];
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
-  var L3 = S.LOOT3D || {}, P3 = S.PORTAL3D || {}, ST = S.STAGE3D || null;
+  var L3 = S.LOOT3D || {}, P3 = S.PORTAL3D || {}, ST = S.STAGE3D || null, RK = S.RANKS3D || null;
+  var WPNS = ['fork', 'wspoon', 'spatula', 'rollpin'];   // v0.99.53 what an ARMED snack grabs
   function TIER() { var T = S.TIERS3D; return (T && T[(PC3.tier || 1) - 1]) || { hp: 1, dmg: 1, spawn: 1, gold: 1 }; }
 
   PC3.Run = function (gfx, hud) {
@@ -197,7 +198,7 @@ window.PC3 = window.PC3 || {};
     this.portal = null; this.finalFight = false; this.won = false;   // v0.90.0
     this.items = {}; this.itemOrder = [];                    // v0.99.2 items
     this.stageI = 0; this.runT = 0; this.stageLen = ST ? ST.LENGTHS[0] : A3.RUN_SEC;   // v0.98.0 stages
-    this._sc = 0; this.swarmEv = null; this.miniBag = []; this.miniE = null; this._swAcc = 0;
+    this._sc = 0; this._rk = 0; this.swarmEv = null; this.miniBag = []; this.miniE = null; this._swAcc = 0;
     this.weapons = []; this.passives = {}; this.passiveOrder = [];
     this._id = 1; this._acc = 0; this._ev = 0; this._crateT = 0; this._regen = 0;
     this.boss = null; this.cleared = false; this.overtime = false; this.otT = 0; this._otGold = 0; this.freezeT = 0;
@@ -415,7 +416,7 @@ window.PC3 = window.PC3 || {};
   };
 
   // ---- enemies --------------------------------------------------------
-  PC3.Run.prototype.makeDef = function (tier, elite) {
+  PC3.Run.prototype.makeDef = function (tier, elite, noRank) {
     var key = (this.sdef().roster)[tier] || 'fry', d = PC.ENEMY_DEFS[key], L = LOOK[key];
     var min = this.te() / 60, curse = this.stats.curse || 0;
     var step = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(min))];
@@ -428,6 +429,14 @@ window.PC3 = window.PC3 || {};
     // snacks come ARMORED - a helmet, x4 HP, bigger, slower, hard to shove
     if (!elite && this.te() >= 360 && Math.random() < 0.06) {
       def.armor = true; def.hp *= 4; def.scaleK *= 1.45; def.spd *= 0.72; def.kb = 0.12; def.xp *= 3; def.dmg = Math.round(def.dmg * 1.4);
+    }
+    // v0.99.53 RANKS: later in a stage more snacks come ARMED (they grow arms
+    // and grab a kitchen weapon) or SPICY (red hot, armed, bigger, faster)
+    var rk = !elite && !noRank ? this.rollRank() : 0;
+    if (rk) {
+      var RR = RK.LIST[rk - 1];
+      def.rank = rk; def.hp = Math.round(def.hp * RR.hp); def.dmg = Math.round(def.dmg * RR.dmg);
+      def.spd *= RR.spd; def.scaleK *= RR.size; def.xp *= RR.xp;
     }
     if (elite) {
       var lvE = Math.max(S.ELITE_HP_MIN_LEVEL, this.level);
@@ -531,6 +540,7 @@ window.PC3 = window.PC3 || {};
     // v0.99.51 JELLY BEANS come in colours (a model per colour); the little ones keep their bean's
     if (def.key === 'jelly' || def.key === 'jellylet') { e.vr = def.vr !== undefined ? def.vr : Math.floor(Math.random() * (PC3.BEAN_N || 1)); if (e.vr) e.mk = def.key + e.vr; }
     if (def.armor) e.armor = true;
+    if (def.rank) { e.rank = def.rank; e.wpn = WPNS[Math.floor(Math.random() * WPNS.length)]; }
     if (def.beh === 'fly') { e.flyH = 1.3 + Math.random() * 0.4; e.wob = Math.random() * 6; }
     this.enemies.push(e);
     if (def.pack && !def.packed) {                     // DARTERS come as a pack
@@ -1974,6 +1984,15 @@ window.PC3 = window.PC3 || {};
     if (!this.portal && t >= (ST ? this.stageLen * ST.PORTAL_AT : P3.OPEN_AT || 240)) this.openPortal();
     if (!this.cleared && !this.finalFight && t >= this.stageLen) { this.clear(); return; }
     if (ST && !this.finalFight && !this.overtime) this.stageScript(dt);
+    // v0.99.53 a new RANK arrives: say so (up here, so a swarm event can't swallow it)
+    if (RK && !this.overtime && !this.finalFight) {
+      var rf = this.rankF();
+      while (this._rk < RK.LIST.length && rf >= RK.LIST[this._rk].at) {
+        var RA = RK.LIST[this._rk++];
+        this.hud.banner(RA.banner, RA.sub, RA.col);
+        if (PC3.sfx && PC3.sfx.horn) PC3.sfx.horn();
+      }
+    }
     if (this.cleared && !this.overtime && !this.finalFight) {
       this._celebrate -= dt;
       if (this._celebrate <= 0) {
@@ -2050,7 +2069,7 @@ window.PC3 = window.PC3 || {};
     if (which === 'frank') { this.spawnBoss(false); return; }
     // the PRETZEL CRUSHER: a giant crowned pretzel; every few seconds it rears
     // up (a red circle shows where) and SLAMS - be out of the circle or in the air
-    var def = this.makeDef(4, false);
+    var def = this.makeDef(4, false, true);
     var lv = Math.max(S.BOSS_HP_MIN_LEVEL, this.level);
     def.hp = Math.round(this.sdef().boss.hp * S.BOSS_HP_PER_LEVEL * lv * ST.CRUSHER_HP);
     def.scaleK = 2.8; def.spd = 62; def.dmg = 18; def.kb = 0.05; def.xp = 60; def.noSwarm = true;
@@ -2102,7 +2121,7 @@ window.PC3 = window.PC3 || {};
     this.runT += this.t;
     this.stageI++;
     this.t = 0; this.stageLen = ST.LENGTHS[Math.min(this.stageI, ST.LENGTHS.length - 1)];
-    this._ev = 0; this._sc = 0; this.swarmEv = null; this.miniE = null;
+    this._ev = 0; this._sc = 0; this._rk = 0; this.swarmEv = null; this.miniE = null;
     this.cleared = false; this.overtime = false; this.otT = 0; this.finalFight = false; this.arena = null; this.won = false;
     this.portal = null; this.boss = null; this.hud.boss(null);
     this.enemies.length = 0; this.lobs.length = 0; this.gems.length = 0; this.chests.length = 0; this.crates.length = 0; this.sauces.length = 0;
@@ -2256,6 +2275,18 @@ window.PC3 = window.PC3 || {};
       this.landT -= dt;
       if (this.landT <= 0) { hb.sp.width = hb.w; hb.sp.height = hb.h; hb.sp.position.y = base + hb.h * 0.5; }
     }
+  };
+  // how far into its rank schedule this stage is (a later stage runs ahead)
+  PC3.Run.prototype.rankF = function () { return (this.t / (this.stageLen || 420)) + (RK ? RK.SHIFT : 0) * (this.stageI || 0); };
+  // 0 = a plain snack, 1 = ARMED, 2 = SPICY: the highest rank that wins its roll
+  PC3.Run.prototype.rollRank = function () {
+    if (!RK) return 0;
+    var f = this.rankF();
+    for (var i = RK.LIST.length - 1; i >= 0; i--) {
+      var R = RK.LIST[i], share = Math.max(0, Math.min(1, (f - R.at) / R.ramp)) * R.share;
+      if (share > 0 && Math.random() < share) return i + 1;
+    }
+    return 0;
   };
   PC3.Run.prototype.pickTier = function (w) {
     var tot = 0, i;
@@ -2883,6 +2914,7 @@ window.PC3 = window.PC3 || {};
   // ---- drawing: every model, every frame (immediate mode) ---------------
   var WHITE = null, FLASH = [2.2, 2.2, 2.2], GOLD = [1.3, 1.05, 0.45], ICE = [0.6, 0.9, 1.5], HURT = [1.8, 0.7, 0.7], ZAPT = [0.8, 1.9, 2.4];
   var SUPER = [0.85, 0.65, 1.2], GOLDCHEST = [1.4, 1.15, 0.5];
+  var SPICYC = [1.2, 0.62, 0.5], FLAME = [1, 0.5, 0.12], RO = { rank: 0, wpn: null, swing: 0, wcol: null };   // v0.99.53 ranks
   var ITEM_MODEL = { medkit: 'medkit', vacuum: 'vacuum', bomb: 'bomb', freeze: 'freeze', coinbag: 'coinbag' };
   // the arsenal's effects (v0.99.1; style rules in the build plan 2d)
   PC3.Run.prototype.drawArsenal = function (t) {
@@ -2985,12 +3017,27 @@ window.PC3 = window.PC3 || {};
         G.glow.add((e.x - e.rvx * 0.05) / U, 0.2, -(e.y - e.rvy * 0.05) / U, 0.9, PC3.GLOW.dot, [0.7, 0.6, 0.5], 0.35);
         continue;
       }
-      var fly = e.beh === 'fly' ? e.flyH + Math.sin(t * 4 + e.id) * 0.15 : 0;
+      var fly = e.beh === 'fly' ? e.flyH + Math.sin(t * 4 + e.id) * 0.15 : 0, ro = null;
+      if (e.rank) {
+        // v0.99.53 RANKED: hold the kitchen weapon, raise it and strike when close
+        var rdx = this.px - e.x, rdy = this.py - e.y, near = rdx * rdx + rdy * rdy < 110 * 110 ? 1 : 0;
+        e.swk = (e.swk || 0) + (near - (e.swk || 0)) * Math.min(1, dt * 6);
+        RO.rank = e.rank; RO.wpn = e.wpn; RO.wcol = col; RO.swing = e.swk * (0.55 + 0.45 * Math.sin(t * 9 + e.id));
+        ro = RO;
+        if (e.rank === 2) {                                   // SPICY: red hot, with a flame on top
+          if (col === WHITE) col = SPICYC;
+          if (e.spawnT <= 0) {
+            var fw = 0.55 * e.sc, fh = (0.85 + Math.sin(t * 13 + e.id) * 0.22) * e.sc;
+            M.draw('flame', e.x / U, rise + e.hU * 0.93, -e.y / U, t * 2 + e.id, 0, 0, [fw, fh, fw], null);
+            G.glow.add(e.x / U, rise + e.hU * 1.05, -e.y / U, 0.9 + Math.sin(t * 17 + e.id * 3) * 0.2, PC3.GLOW.dot, FLAME, 0.6);
+          }
+        }
+      }
       if (e.key === 'slinger') {                              // v0.99.51 the PIZZA MAGE floats on a sparkle
         fly = 0.4 + Math.sin(t * 3 + e.id) * 0.12;
         if (e.spawnT <= 0) G.glow.add(e.x / U, rise + fly - 0.15, -e.y / U, 0.55 + Math.sin(t * 9 + e.id) * 0.15, PC3.GLOW.dot, PC3.COL.purple, 0.55);
       }
-      M.snackDraw(e.mk || e.key, e.x, e.y, rise + fly, PC3.yawOf(e.ang), e.sc, e.beh === 'fly' ? t * 30 + e.id : e.ph, frozen || e.spawnT > 0 ? 0 : 1, e.armor && col === WHITE ? [0.85, 0.85, 0.9] : col, e.shrinkT > 0 ? e.shrinkT * 1.1 : 0);
+      M.snackDraw(e.mk || e.key, e.x, e.y, rise + fly, PC3.yawOf(e.ang), e.sc, e.beh === 'fly' ? t * 30 + e.id : e.ph, frozen || e.spawnT > 0 ? 0 : 1, e.armor && col === WHITE ? [0.85, 0.85, 0.9] : col, e.shrinkT > 0 ? e.shrinkT * 1.1 : 0, ro);
       if (e.armor) M.draw('helmet', e.x / U, rise + e.hU * 0.92, -e.y / U, PC3.yawOf(e.ang), 0, 0, e.sc * 0.8, null);
       if (e.aim) G.glow.add(e.x / U, e.hU * 0.8, -e.y / U, 1.2 + Math.sin(t * 25) * 0.3, PC3.GLOW.dot, PC3.COL.gold, 0.7);
       if (e.elite || e.mini) M.draw('crown', e.x / U, rise + e.hU + 0.3 + Math.sin(t * 3 + e.id) * 0.05, -e.y / U, t * 1.2, 0, 0, 0.9, null);

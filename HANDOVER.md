@@ -12,6 +12,23 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-05 - v0.99.53: SNACK RANKS over a stage (Phase 2, Mark: "Go").**
+  The playtest asked for "later minutes bring bigger, stronger kinds, not only
+  the same small ones made tougher". Knobs: `tuning.js` RANKS3D. From 30% of
+  a stage a growing share (to 55%) of the walking snacks spawn ARMED: they
+  GROW ARMS (models3d `m.gArm`: built for every armless walker from its leg
+  colour, set at the body's sides) and hold a KITCHEN WEAPON (`fork`, `wspoon`,
+  `spatula`, `rollpin` SIMPLE models, gripped at the wrist via `_off`), and
+  raise it to strike when close (`o.swing`); x1.8 HP, x1.2 damage, x2 XP,
+  12% bigger. From 62% a share (to 45%) come SPICY: red-hot tint (`SPICYC`),
+  a flame on top (the `flame` model + a glow), armed too, x3.2 HP, x1.4
+  damage, x1.15 speed, x3 XP, 25% bigger. Later stages bring both in 8%
+  sooner. A banner says each one ("THE SNACKS GRABBED FORKS!", "SPICY
+  SNACKS!"), checked at the TOP of the director (a swarm event returns early
+  and swallowed it; the new test caught that). `_snackDraw` takes an 11th
+  arg `o` = {rank, wpn, swing, wcol}; the miniboss crusher never ranks
+  (`makeDef(4, false, true)`). Suite 117/117.
+
 - **2026-12-04 - v0.99.52: arms fixed (Mark: "Arms aren't working well").**
   Three faults. (1) An OLD sign bug: `_snackDraw` tilted each arm by
   `(j ? -1 : 1) * 0.35`, which turns it INTO the body, so every arm (bosses

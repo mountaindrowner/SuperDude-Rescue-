@@ -255,6 +255,10 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   and the new kinds Mark named: gingerbread men, potato men, a big gummy
   worm, jelly beans in colours with a J, pizza slices that float like mages.
   The gummy bears stay as they are.
+- **F14. Snacks rank up over a stage** (playtest ask, Mark said "Go",
+  v0.99.53): ARMED snacks grow arms and carry kitchen weapons (fork, wooden
+  spoon, spatula, rolling pin: kid-safe), SPICY snacks are red hot with a
+  flame. Each rank is announced with a banner.
 
 ## 11. Performance
 

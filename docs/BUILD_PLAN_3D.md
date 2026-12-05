@@ -558,7 +558,7 @@ design pass in Phase 2).
   revisit each snack's niche:
   - creatures that really walk and carry weapons (walk: v0.99.51, every
     snack's legs bend at the knee, arms at the elbow, the body leans in;
-    weapons in hand: still to do);
+    weapons in hand: DONE v0.99.53, the ARMED rank);
   - DONE v0.99.51 full-limbed gingerbread men (SWEET SUBURBS, replaces the
     chip cookie);
   - DONE v0.99.51 potato men (the SPUD BUDDY, ADVENTURE PARK, replaces the
@@ -573,6 +573,10 @@ design pass in Phase 2).
 - NEW **Enemy tiers over time**, the way Vampire Survivors and Megabonk do
   it: later minutes bring bigger, stronger kinds, not only the same small
   ones made tougher.
+  DONE v0.99.53: snack RANKS. From 30% of a stage snacks come ARMED (they grow
+  arms and carry kitchen weapons: that also covers "creatures that carry
+  weapons"), from 62% SPICY (red hot, a flame, bigger, faster); banners say
+  so. Tune in tuning.js RANKS3D.
 - NEW **Bosses are unique**: their own shapes, moves and animations, never
   "the base model, bigger". Each stage's enemies fit its theme (some shared).
 - NEW (research) **Ready-made low-poly assets** we are allowed to use and

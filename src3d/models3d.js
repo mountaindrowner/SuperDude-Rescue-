@@ -285,7 +285,7 @@ window.PC3 = window.PC3 || {};
     S.box(w, L + w * 0.25, w, col, [0, -(L + w * 0.25) / 2, 0]);
     N.box(w * 0.94, L, w * 0.94, col, [0, -L / 2, 0]);
     N.box(w * 1.3, w * 0.6, w * 1.8, shoe, [0, -L + w * 0.2, w * 0.3]);
-    S.knee = { shin: N, L: L };
+    S.knee = { shin: N, L: L }; S.col = col; S.w = w;
     return S;
   }
   // an ARM (v0.99.51 fix, Mark: "arms aren't working well"): the same two
@@ -298,7 +298,7 @@ window.PC3 = window.PC3 || {};
     N.box(w * 0.92, L, w * 0.92, col, [0, -L / 2, 0]);
     if (cuff) N.box(w * 1.1, w * 0.4, w * 1.1, cuff, [0, -L + w * 0.1, 0]);
     N.box(w * 1.2, w * 1.1, w * 1.2, hand, [0, -L - w * 0.5, 0]);
-    S.knee = { shin: N, L: L };
+    S.knee = { shin: N, L: L }; S.w = w;
     return S;
   }
   function hash(i, s) { return PC.hash01(i, s, 4242); }
@@ -1029,6 +1029,14 @@ window.PC3 = window.PC3 || {};
     meatball: function (S) { S.ball(0.42, mottle('#8a4a2e', 0.16), [0, 0, 0]); S.box(0.2, 0.05, 0.2, '#d93a3a', [0, 0.38, 0]); eyes(S, 0.12, 0.08, 0.36, 0.1, 0.6); },
     coconut: function (S) { S.ball(0.42, mottle('#6e4a2e', 0.16), [0, 0, 0]); for (var k = 0; k < 3; k++) S.ball(0.06, '#3a2a1a', [(k - 1) * 0.12, 0.12, 0.38]); eyes(S, 0.12, -0.02, 0.38, 0.09, 0.6); },
     gumball: function (S) { S.ball(0.42, mottle('#35d0ff', 0.08), [0, 0, 0]); S.ball(0.1, '#ffffff', [-0.15, 0.2, 0.3]); eyes(S, 0.12, 0.05, 0.38, 0.1, 0.6); },
+    // v0.99.53 the ARMED snacks' KITCHEN WEAPONS (grip at the origin, pointing +Y)
+    fork: function (S) {
+      S.box(0.05, 0.46, 0.035, '#cfd4e8', [0, 0.2, 0]); S.box(0.17, 0.06, 0.035, '#e8eef8', [0, 0.45, 0]);
+      for (var t = 0; t < 4; t++) S.box(0.026, 0.16, 0.035, '#e8eef8', [-0.064 + t * 0.043, 0.55, 0]);
+    },
+    wspoon: function (S) { S.box(0.05, 0.44, 0.045, '#b07a46', [0, 0.2, 0]); S.ball(0.11, '#c9884e', [0, 0.5, 0.02], [1, 1.3, 0.45]); },
+    spatula: function (S) { S.box(0.05, 0.34, 0.045, '#2c2840', [0, 0.15, 0]); S.box(0.2, 0.22, 0.03, '#cfd4e8', [0, 0.42, 0]); S.box(0.03, 0.14, 0.035, '#8b879f', [-0.04, 0.42, 0]); S.box(0.03, 0.14, 0.035, '#8b879f', [0.04, 0.42, 0]); },
+    rollpin: function (S) { S.cyl(0.06, 0.06, 0.14, 6, '#b07a46', [0, 0.05, 0]); S.cyl(0.15, 0.15, 0.44, 8, mottle('#e0b070', 0.06), [0, 0.34, 0]); S.cyl(0.06, 0.06, 0.12, 6, '#b07a46', [0, 0.62, 0]); },
     helmet: function (S) { S.cyl(0.6, 0.7, 0.3, 8, mottle('#8b879f', 0.1), [0, 0.12, 0]); S.cyl(0.85, 0.85, 0.06, 8, '#6d6a8e', [0, 0, 0]); S.box(0.08, 0.2, 0.08, '#cfd4e8', [0, 0.32, 0]); },
     bshot: function (S) { S.ball(0.2, '#d8d8d8', [0, 0, 0]); S.ball(0.11, '#ffffff', [0.05, 0.06, 0.09]); },   // v0.99.36 boss shots: white, tinted per boss
     eblob: function (S) { S.ball(0.18, '#ffd24a', [0, 0, 0]); S.ball(0.1, '#fff6c8', [0.05, 0.05, 0.08]); },
@@ -1226,6 +1234,17 @@ window.PC3 = window.PC3 || {};
       // v0.99.51 REAL LIMBS: a limb cut at the knee / elbow gets its lower half
       if (d.leg && d.leg.knee) { m.shin = new PC3.Inst(d.leg.knee.shin.mesh('m_' + k + '_shin', M.lit), boss ? 8 : 256); m.kneeL = d.leg.knee.L; }
       if (d.arm && d.arm.knee) { m.fore = new PC3.Inst(d.arm.knee.shin.mesh('m_' + k + '_fore', M.lit), 8); m.elbowL = d.arm.knee.L; }
+      if (m.arm) m.armSet = { I: m.arm, F: m.fore || null, L: m.elbowL || 0, hw: d.arm.w ? d.arm.w * 0.6 : 0.05, sh: m.shoulders, out: m.armOut };
+      // v0.99.53 RANKS: a snack with legs but no arms GROWS a pair when it
+      // ranks up (ARMED / SPICY), set at its sides at mid-body, to hold a weapon
+      if (!d.arm && d.leg && d.leg.col && !boss) {
+        var aw = Math.max(0.07, d.leg.w * 0.8), ah = Math.min(0.5, Math.max(0.28, d.h * 0.28)), A2 = arm(d.leg.col, '#f7f4ef', aw, ah);
+        var sy0 = d.h * 0.5, hw0 = 0, P = d.body.P;
+        for (var pi = 0; pi < P.length; pi += 3) if (P[pi + 1] > sy0 - d.h * 0.15 && P[pi + 1] < sy0 + d.h * 0.15 && Math.abs(P[pi + 2]) < 0.3) hw0 = Math.max(hw0, Math.abs(P[pi]));
+        hw0 = Math.min(hw0 || 0.3, 0.7);
+        m.gArm = { I: new PC3.Inst(A2.mesh('m_' + k + '_garm', M.lit), 64), F: new PC3.Inst(A2.knee.shin.mesh('m_' + k + '_gfore', M.lit), 64),
+          L: A2.knee.L, hw: aw * 0.6, sh: [[-(hw0 + aw * 0.3), sy0, 0], [hw0 + aw * 0.3, sy0, 0]], out: 0.3, wsc: Math.max(0.8, Math.min(1.3, d.h / 1.3)) };
+      }
       if (d.worm) {                              // the gummy worm's trailing segments
         m.worm = { n: d.worm.n, gap: d.worm.gap, r: d.worm.r, segs: d.worm.segs.map(function (G, si) { return new PC3.Inst(G.mesh('m_' + k + '_seg' + si, M.lit), 64); }) };
       }
@@ -1340,12 +1359,12 @@ window.PC3 = window.PC3 || {};
   // draw a snack: world px (x, y), altitude (units), facing yaw, scale,
   // walk phase, tint, squash (0..1 for the pop when it goes down)
   var U = 32;
-  PC3.Models.prototype.snackDraw = function (key, x, y, alt, yaw, sc, ph, moving, col, squash) {
+  PC3.Models.prototype.snackDraw = function (key, x, y, alt, yaw, sc, ph, moving, col, squash, o) {
     PC3._gLock = PC3.groundU ? PC3.groundU(x / 32, -y / 32) : 0;
-    this._snackDraw(key, x, y, alt, yaw, sc, ph, moving, col, squash);
+    this._snackDraw(key, x, y, alt, yaw, sc, ph, moving, col, squash, o);
     PC3._gLock = null;
   };
-  PC3.Models.prototype._snackDraw = function (key, x, y, alt, yaw, sc, ph, moving, col, squash) {
+  PC3.Models.prototype._snackDraw = function (key, x, y, alt, yaw, sc, ph, moving, col, squash, o) {
     var m = this.snack[key];
     if (!m) return;
     var skn = PC3.snackSkin !== 'model' && this.skin[key];
@@ -1383,16 +1402,38 @@ window.PC3 = window.PC3 || {};
       // REAL LIMBS (v0.99.51): the knee bends while that foot swings forward
       if (m.shin) this._lower(m.shin, m.kneeL, lx, hy, lz, yaw, c, s, hpitch, 0, 0.12 + Math.max(0, i ? -cph : cph) * 0.95 * moving, sc, col);
     }
-    if (m.arm) {
-      for (var j = 0; j < m.shoulders.length; j++) {
-        var sp = m.shoulders[j], ax = sp[0] * sc, az = sp[2] * sc, apitch = j ? -sw : sw, aroll = (sp[0] < 0 ? -1 : 1) * m.armOut;   // v0.99.51 fix: tilt OUT from the body (the old sign tucked every arm into it)
+    // ARMS: the snack's own, or (v0.99.53) the grown pair a RANKED snack gets
+    var A = m.arm ? m.armSet : (o && o.rank && m.gArm) || null;
+    if (A) {
+      var wsh = -1;
+      if (o && o.wpn && A.F) for (var q = 0; q < A.sh.length; q++) if (A.sh[q][0] > 0) wsh = q;
+      for (var j = 0; j < A.sh.length; j++) {
+        var sp = A.sh[j], ax = sp[0] * sc, az = sp[2] * sc, apitch = j ? -sw : sw, aroll = (sp[0] < 0 ? -1 : 1) * A.out;   // v0.99.51 fix: tilt OUT from the body (the old sign tucked every arm into it)
         var arx = X + ax * c + az * s, ary = alt + sp[1] * sc + bob * sc, arz = Z - ax * s + az * c;
-        if (!m.fore && m.shoulders.length === 1) { apitch = -2.1 + Math.sin(ph * 0.5) * 0.25; aroll = 0.2; }   // the mage holds his wand up
-        m.arm.add(arx, ary, arz, yaw, apitch, aroll, sc, col);
+        if (!A.F && A.sh.length === 1) { apitch = -2.1 + Math.sin(ph * 0.5) * 0.25; aroll = 0.2; }   // the mage holds his wand up
+        if (j === wsh && o.swing > 0) apitch = apitch * (1 - o.swing) - 2.6 * o.swing;                  // the weapon arm rises to strike
+        A.I.add(arx, ary, arz, yaw, apitch, aroll, sc, col);
+        if (!A.F) continue;
         // elbows: a soft bend that grows as the arm swings forward (a real walk), never a T-rex tuck
-        if (m.fore) this._lower(m.fore, m.elbowL, arx, ary, arz, yaw, c, s, apitch, aroll, -(0.12 + Math.max(0, -apitch) * 0.7), sc, col);
+        var bend = -(0.12 + Math.min(0.6, Math.max(0, -apitch)) * 0.7);
+        var el = this._off(A.L, aroll, apitch, c, s, sc), ex = arx + el[0], ey = ary + el[1], ez = arz + el[2];
+        A.F.add(ex, ey, ez, yaw, apitch + bend, aroll, sc, col);
+        if (j === wsh) {
+          // the KITCHEN WEAPON, gripped at the wrist: it points forward from the
+          // fist (a quarter turn from the forearm) and turns with it
+          var wr = this._off(A.L + A.hw, aroll, apitch + bend, c, s, sc);
+          this.set[o.wpn].add(ex + wr[0], ey + wr[1], ez + wr[2], yaw, apitch + bend + Math.PI / 2, aroll, sc * (A.wsc || 1), o.wcol || col);
+        }
       }
     }
+  };
+  // a limb segment's end, from its top: rotate (0, -L, 0) by roll, pitch, then
+  // yaw, times the scale (one shared array: use it before the next call)
+  var _O = [0, 0, 0];
+  PC3.Models.prototype._off = function (L, roll, pitch, c, s, sc) {
+    var x1 = L * Math.sin(roll), y1 = -L * Math.cos(roll), y2 = y1 * Math.cos(pitch), z2 = y1 * Math.sin(pitch);
+    _O[0] = (x1 * c + z2 * s) * sc; _O[1] = y2 * sc; _O[2] = (-x1 * s + z2 * c) * sc;
+    return _O;
   };
   // the lower half of a limb (shin / forearm), hung from the end of the upper
   // half: rotate (0, -L, 0) by the upper half's roll, pitch, then yaw
