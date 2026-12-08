@@ -172,11 +172,13 @@ async function startRun(p, hero, stage, mortal) {
       const G = PC3.gfx.glow, B = G.beams;
       if (!B) return 'no beam set';
       const n0 = G.n; B.begin();
-      G.add(10, 3, -10, 0.7, PC3.GLOW.pillar, PC3.COL.gold, 1, 6);
+      // in front of wherever the camera looks (at the menu that is DANNY'S LAB, v0.99.54)
+      const cp = PC3.cam.position, cf = PC3.cam.getDirection(BABYLON.Axis.Z), px = cp.x + cf.x * 10, pz = cp.z + cf.z * 10;
+      G.add(px, 3, pz, 0.7, PC3.GLOW.pillar, PC3.COL.gold, 1, 6);
       const m = BABYLON.Matrix.FromArray(B.M, 0), sc = new BABYLON.Vector3(), q = new BABYLON.Quaternion(), tr = new BABYLON.Vector3();
       m.decompose(sc, q, tr);
       const e = q.toEulerAngles(), mat = B.mesh.material;
-      return (G.n === n0 && B.n === 1 && Math.abs(tr.x - 10) < 1e-3 && Math.abs(tr.z + 10) < 1e-3 && Math.abs(sc.y - 6) < 1e-3 && Math.abs(e.x) < 1e-3 && Math.abs(e.z) < 1e-3 &&
+      return (G.n === n0 && B.n === 1 && Math.abs(tr.x - px) < 1e-3 && Math.abs(tr.z - pz) < 1e-3 && Math.abs(sc.y - 6) < 1e-3 && Math.abs(e.x) < 1e-3 && Math.abs(e.z) < 1e-3 &&
         mat.emissiveColor.r === 1 && mat.alphaMode === BABYLON.Engine.ALPHA_ADD) || { sprites: G.n - n0, beams: B.n, tr: [tr.x, tr.y, tr.z], sy: sc.y, e: [e.x, e.y, e.z] };
     });
   });
@@ -206,12 +208,46 @@ async function startRun(p, hero, stage, mortal) {
       return (after.rank === 1 && after.wallet === 5000 - cost && refunded.rank === 0 && refunded.wallet === 5000 && P.rank('maxhp') === 1) || { cost, after, refunded };
     });
   });
+  await test('lab', "DANNY'S LAB: the menus show the lab; each SHOP upgrade is a station (a blueprint until bought), buying builds it with a BUILD MOMENT, a refund takes it down", async () => {
+    return await page.evaluate(() => {
+      const L = PC3.lab, P = PC.SnackProfile, O = PC3.Lab.O, out = {};
+      PC3.front.main();
+      out.on = !!L && L.on && Math.abs(PC3.cam.position.x - O.x) < 30 && Math.abs(PC3.cam.position.z - O.z) < 30;
+      const ids = PC3.Lab.IDS, pus = PC.SNACK.POWERUPS.map(p => p.id);
+      out.stations = ids.length === 15 && ids.every(id => pus.indexOf(id) >= 0);
+      out.built = L.st.maxhp.rank === 1 && L.st.maxhp.meshes[0].material !== L.ghostMat;
+      out.blueprint = L.st.luck.rank === 0 && L.st.luck.meshes[0].material === L.ghostMat;
+      // buy LUCKY SPOON in the shop: the station builds and gets its moment
+      P.get().wallet = 5000;
+      PC3.front.shop();
+      [...document.querySelectorAll('.f-shoprow')].find(x => x.querySelector('.n').textContent === 'LUCKY SPOON').click();
+      out.made = L.st.luck.rank === 1 && L.st.luck.meshes[0].material !== L.ghostMat && L.playing();
+      let pop = false;
+      for (let i = 0; i < 120 && (L.playing() || i < 10); i++) { L.frame(0.1); pop = pop || !!document.querySelector('.lab-pop'); }
+      out.moment = pop && !L.playing() && L.seen.luck === 1;
+      const lv = L.level(); out.level = lv.n === 2 && lv.max === 47;
+      // REFUND ALL: back to blueprints, quietly; then BIG APPETITE again for the next test
+      [...document.querySelectorAll('.f-root button')].find(x => x.textContent === 'REFUND ALL').click();
+      out.down = L.st.luck.rank === 0 && L.st.luck.meshes[0].material === L.ghostMat && L.seen.luck === 0 && !L.playing();
+      [...document.querySelectorAll('.f-shoprow')].find(x => x.querySelector('.n').textContent === 'BIG APPETITE').click();
+      for (let i = 0; i < 120 && L.playing(); i++) L.frame(0.1);
+      document.querySelectorAll('.lab-pop').forEach(b => b.remove());
+      return Object.values(out).every(Boolean) || Object.assign(out, { lv: L.level(), luck: L.st.luck.rank });
+    });
+  });
   await test('shop', 'a bought upgrade applies in the next run (BIG APPETITE: +10 max health)', async () => {
     await page.evaluate(() => PC3.front.main());
     await page.evaluate(() => { const d = PC3.Rec.get(); d.hero = 'danny'; d.stage = 'street'; PC3.front.go(); });
     await page.waitForFunction(() => PC3.game && PC3.game.state === 'play', null, { timeout: 30000 });
     const r = await page.evaluate(() => ({ maxHp: PC3.game.maxHp, base: PC.PLAYER.HP }));
     return r.maxHp === r.base + 10 || r;
+  });
+  await test('lab', 'PLAY beams the hero out of the lab; in the run the lab is off and the camera is the run\'s again', async () => {
+    return await page.evaluate(() => {
+      const L = PC3.lab, cam = PC3.cam, O = PC3.Lab.O;
+      return (!L.on && !L.root.isEnabled() && cam.fovMode === BABYLON.Camera.FOVMODE_VERTICAL_FIXED && Math.abs(cam.position.x - O.x) > 60) ||
+        { on: L.on, mode: cam.fovMode, x: cam.position.x };
+    });
   });
 
   // ================= INTRO =================

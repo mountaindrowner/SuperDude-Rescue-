@@ -54,6 +54,8 @@ window.PC3 = window.PC3 || {};
     // v0.92.0 FRONT END (front3d.js): menu over the blurred live city, hero +
     // stage select, then the teleport-in. PLAY AGAIN skips straight to the go.
     var front = PC3.front = new PC3.Front(hud, run, go);
+    // v0.99.54 DANNY'S LAB: the menus' backdrop, built up by the SHOP upgrades (lab3d.js)
+    try { if (PC3.Lab) PC3.lab = new PC3.Lab(gfx); } catch (e) { PC3.lab = null; if (window.console) console.warn('lab', e); }
     var quick = false;
     try { quick = sessionStorage.getItem('pc3d.quick') === '1'; } catch (e) {}
     if (quick) {
@@ -105,8 +107,10 @@ window.PC3 = window.PC3 || {};
       last = now;
       PC3.now += dt;
       if (now - resT >= 1000) { resT = now; if (PC3.autoRes) PC3.autoRes(PC3.engine.getFps(), run.state === 'play'); }   // wall clock: slow devices react in seconds
-      if (run.state === 'title') PC3.camState.yaw += dt * 0.12;   // the menu's slow orbit around Danny
+      var inLab = run.state === 'title' && PC3.lab && PC3.lab.on;
+      if (run.state === 'title' && !inLab) PC3.camState.yaw += dt * 0.12;   // the menu's slow orbit around Danny
       run.update(dt);
+      if (inLab) PC3.lab.frame(dt);                              // v0.99.54: the lab camera wins while the menus are up
       map.frame(dt);
       // v0.99.42: any window that stops play (level-up cards, a chest, pause, the
       // MAP) lets go of the touch stick, so it can never come back stuck

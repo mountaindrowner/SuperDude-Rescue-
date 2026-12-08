@@ -259,6 +259,9 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   v0.99.53): ARMED snacks grow arms and carry kitchen weapons (fork, wooden
   spoon, spatula, rolling pin: kid-safe), SPICY snacks are red hot with a
   flame. Each rank is announced with a banner.
+- **F15. The entry screen is DANNY'S LAB, built up by your upgrades** (Mark,
+  v0.99.54): every SHOP upgrade is a machine in the lab (a blueprint until you
+  buy it, bigger with every level), with a build moment when it appears.
 
 ## 11. Performance
 

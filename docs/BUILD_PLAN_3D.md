@@ -614,6 +614,11 @@ design pass in Phase 2).
   question 4, still open) and the playtest reports below.
 
 ### Phase 5. Front end
+- DONE v0.99.54 (Mark: "building up the lab ... as you upgrade ... in the entry
+  screen") **DANNY'S LAB is the entry screen**: every SHOP upgrade is a lab
+  machine, a blueprint until bought, bigger each level, with a build moment.
+  Ideas for later: unlockable decorations from achievements, a trophy shelf
+  for beaten bosses, the hero select happening in the lab.
 - NEW **Everything fits one screen, no scrolling** (the chest result, cards,
   menus), on phones too.
 - NEW **The pause menu shows your build**: inventory, what is boosted, and

@@ -105,9 +105,12 @@ window.PC3 = window.PC3 || {};
   F.open = function () {
     this.root.style.display = 'flex';
     this.hud.root.style.visibility = 'hidden';
+    if (PC3.lab) { PC3.lab.show(true); this.root.classList.add('f-lab'); }
     this.main();
   };
   F.close = function () {
+    if (PC3.lab) PC3.lab.show(false);
+    this.root.classList.remove('f-lab', 'f-dock'); this.docked = false;
     this.root.style.display = 'none';
     this.root.innerHTML = '';
     this.hud.root.style.visibility = '';
@@ -121,6 +124,9 @@ window.PC3 = window.PC3 || {};
     this.root.innerHTML = '';
     this.screen = name;
     var p = el('div', 'f-page f-' + name, this.root);
+    // v0.99.54 the main menu + shop dock aside so DANNY'S LAB shows (landscape: left, portrait: bottom)
+    this.docked = !!PC3.lab && (name === 'main' || name === 'shop');
+    this.root.classList.toggle('f-dock', this.docked);
     if (name !== 'main' && PC3.UI) {
       p = PC3.UI.panel(p, LABELS[name] || 'SDL CONSOLE');
       if (title) PC3.UI.title(el('div', 'f-title', p), title, { scale: 4, max: Math.min(500, (window.innerWidth || 600) / (PC3.uiZ || 1) - 70) });
@@ -153,7 +159,9 @@ window.PC3 = window.PC3 || {};
     this.btn(b, 'SETTINGS', function () { self.settings(); });
     this.btn(b, 'HOW TO PLAY', function () { self.howto(); });
     var d = Rec.get();
-    el('div', 'f-foot ui-screen ui-readout', body, '<span>GOLD <b>' + wallet() + '</b></span><span>RANK <b>' + Rec.rank() + '</b></span><span>RUNS <b>' + d.runs + '</b></span><span class="ui-blink">v' + (window.PC_BUILD || '') + '</span>');
+    if (PC3.lab) PC3.lab.refresh();                         // anything bought since you last looked gets its BUILD MOMENT
+    var LV = PC3.lab ? PC3.lab.level() : null;
+    el('div', 'f-foot ui-screen ui-readout', body, '<span>GOLD <b>' + wallet() + '</b></span>' + (LV ? '<span>LAB <b>' + LV.n + '/' + LV.max + '</b></span>' : '') + '<span>RANK <b>' + Rec.rank() + '</b></span><span>RUNS <b>' + d.runs + '</b></span><span class="ui-blink">v' + (window.PC_BUILD || '') + '</span>');
     this._back = null;
   };
 
@@ -184,7 +192,7 @@ window.PC3 = window.PC3 || {};
           '<div class="pips">' + pips + '</div></div><div class="c">' + (maxed ? 'MAXED' : cost + ' GOLD') + '</div>');
         row.addEventListener('click', function (e) {
           e.stopPropagation();
-          if (P.buyPowerup(pu.id)) { if (PC3.UI) PC3.UI.sfx('uiBuy'); }
+          if (P.buyPowerup(pu.id)) { if (PC3.UI) PC3.UI.sfx('uiBuy'); if (PC3.lab) PC3.lab.refresh(); }   // v0.99.54: the lab builds it
           else if (PC3.UI) PC3.UI.sfx('uiDeny');
           build();
         });
@@ -194,7 +202,7 @@ window.PC3 = window.PC3 || {};
     build();
     var b = el('div', 'f-btns wide', p);
     this.btn(b, 'BACK', function () { self.main(); }, true);
-    this.btn(b, 'REFUND ALL', function () { P.refundAll(); build(); });
+    this.btn(b, 'REFUND ALL', function () { P.refundAll(); build(); if (PC3.lab) PC3.lab.refresh(); });
     this._back = function () { self.main(); };
   };
 
@@ -218,7 +226,7 @@ window.PC3 = window.PC3 || {};
     var row = el('div', 'f-row', p);
     HEROES.forEach(function (h, i) {
       var t = el('button', 'f-tile' + (i === self.heroI ? ' on' : '') + (h.open ? '' : ' locked'), row, '<img src="' + heroArt('portrait_' + h.id) + '">');
-      t.addEventListener('click', function (e) { e.stopPropagation(); if (PC3.UI) PC3.UI.sfx('uiToggle'); self.heroI = i; self.heroes(); });
+      t.addEventListener('click', function (e) { e.stopPropagation(); if (PC3.UI) PC3.UI.sfx('uiToggle'); self.heroI = i; if (PC3.lab && h.open) PC3.lab.setHero(h.id); self.heroes(); });
     });
     var b = el('div', 'f-btns wide', p);
     if (H.open) this.btn(b, 'NEXT', function () { Rec.get().hero = H.id; self.stages(); }, true);
@@ -314,6 +322,7 @@ window.PC3 = window.PC3 || {};
     try { if (PC.audio) PC.audio.unlock(); } catch (e) {}      // inside the tap: browsers need the gesture
     try { sessionStorage.setItem('pc3d.quick', '1'); } catch (e) {}
     this.root.innerHTML = '';
+    if (PC3.lab) { PC3.lab.setHero(d.hero); PC3.lab.teleport(); }       // v0.99.54: beamed out from the lab's pad
     var fade = el('div', 'f-fade', this.root);
     var T = (PC.SNACK.TIERS3D || [])[d.tier - 1];
     var SD = PC3.STAGE_DEF && PC3.STAGE_DEF[d.stage];

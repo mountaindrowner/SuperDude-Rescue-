@@ -56,7 +56,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 117/117,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 119/119,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 5 stages + bosses, level-up cards, death
@@ -153,6 +153,11 @@
   rolling pin) or SPICY (red hot + a flame, armed, bigger, faster), tougher
   and worth more XP; a banner announces each. run3d `rollRank` / `rankF`,
   drawn through `snackDraw(..., o)`.
+- DANNY'S LAB (v0.99.54, Mark): the menus' backdrop is the lab (`src3d/lab3d.js`,
+  PC3.Lab), off the map in the same scene; each SHOP upgrade is a station that is
+  a hologram blueprint until bought and grows with each level, with a BUILD
+  MOMENT when you buy (or come back with) a new level. `pc3d.labSeen` remembers
+  what was shown. The main menu + shop dock aside so the lab shows.
 - FLAT PROPS (v0.99.40, Mark: "flatten what we can flatten ... I don't want a
   flat picture for the moving stuff"): round props that never move (`PC3.FLAT`:
   tree, pine, bush, coil, reactor, tank, crystal, stalag, shroom) are drawn as

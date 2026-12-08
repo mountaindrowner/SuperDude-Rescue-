@@ -12,6 +12,29 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-08 - v0.99.54: DANNY'S LAB, the entry screen (Mark: "whenever
+  you're done ... you're building up the lab ... as you upgrade ... in the
+  entry screen").** New `src3d/lab3d.js` (PC3.Lab, made in main3d after the
+  front end). The lab is a room built in code in the SAME scene, far off the
+  map (`PC3.Lab.O` = 300, 300 units); while the menus are up main3d calls
+  `lab.frame(dt)` after `run.update`, so its camera wins (cull planes follow).
+  Each of the 15 SHOP upgrades is a STATION (`SLOTS`: muscle gym, bread oven,
+  snack fridge, containment tubes, star board, lucky spoon, piggy bank,
+  treadmill, turbo fan, snack cannon, radar, robot arm, slow cooker, armor
+  stand, duplicator) with a builder per level (`BUILD[id](S, rank, X)`, spinning
+  parts + glowing parts); level 0 = a blue wireframe HOLOGRAM blueprint
+  (`ghostMat`, no vertex colours). Buying (shop row) or coming back with new
+  levels calls `lab.refresh()`, which queues a BUILD MOMENT: the camera flies
+  to the station, it springs up in sparks, a pixel banner ("TREADMILL BUILT!" /
+  "UPGRADED TO LEVEL 2!"). What you have seen is saved in `pc3d.labSeen` (a
+  first visit shows what you own without fanfare; a refund drops the build).
+  Danny (or the picked hero) stands on the teleporter pad; GO beams him out.
+  Layout: main menu + shop DOCK (landscape: left, the lab on the right; a
+  phone: logo top, console bottom, the lab between, the camera's WIDTH fixed
+  via FOVMODE_HORIZONTAL_FIXED, restored on close); no blur over the lab. The
+  footer shows LAB n/47. Suite 119/119 (2 new 'lab' tests; the pillar test now
+  aims in front of the camera, which looks at the lab at the menu).
+
 - **2026-12-05 - v0.99.53: SNACK RANKS over a stage (Phase 2, Mark: "Go").**
   The playtest asked for "later minutes bring bigger, stronger kinds, not only
   the same small ones made tougher". Knobs: `tuning.js` RANKS3D. From 30% of

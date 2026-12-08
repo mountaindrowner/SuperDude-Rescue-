@@ -1212,6 +1212,8 @@ window.PC3 = window.PC3 || {};
 
 
   var BOSS_SC = { frank: 3.3, broc: 3.0, cake: 2.9, vending: 2.7, gloop: 2.8 };   // run3d STAGE_DEF boss sc
+  // v0.99.54 the LAB (lab3d.js) builds its stations with the same soup + face bits
+  PC3.Soup = Soup; PC3.mottle = mottle; PC3.faceBits = { eyes: eyes, grin: grin, leg: leg, arm: arm };
   PC3.Models = function (sc) {
     scene = sc;
     sc.onBeforeRenderObservable.add(function () {

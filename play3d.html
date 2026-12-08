@@ -315,6 +315,29 @@
   .f-root, .h-over { justify-content: flex-start; overflow-y: auto; }
   .f-root > :first-child, .h-over > :first-child { margin-top: auto; }
   .f-root > :last-child, .h-over > :last-child { margin-bottom: auto; }
+  /* v0.99.54 DANNY'S LAB behind the menus: no blur (the lab is the show), the
+     main menu + shop dock to the left (landscape) or the bottom (portrait) */
+  .f-root.f-lab { -webkit-backdrop-filter: none; backdrop-filter: none;
+    background: radial-gradient(ellipse at 50% 40%, rgba(8,10,22,0) 40%, rgba(8,10,22,0.45)); }
+  .f-root.f-lab::after { opacity: 0.5; }
+  .f-root.f-lab:not(.f-dock) { background: radial-gradient(ellipse at center, rgba(8,10,22,0.45), rgba(8,10,22,0.75)); }
+  @media (min-aspect-ratio: 6/5) {
+    .f-root.f-lab.f-dock { align-items: flex-start; padding-left: max(16px, 2.5vw);
+      background: linear-gradient(90deg, rgba(8,10,22,0.7), rgba(8,10,22,0.35) 36%, rgba(8,10,22,0) 52%); }
+    .f-root.f-lab.f-dock > .f-page { width: min(44vw, 520px); }
+    .f-root .lab-pop { left: 70%; }
+  }
+  @media (max-aspect-ratio: 6/5) {
+    .f-root.f-lab.f-dock > .f-page { min-height: 100%; justify-content: space-between; margin: 0; }
+    .f-root.f-lab.f-dock > .f-page.f-shop { justify-content: flex-end; }
+    .f-root .lab-pop { top: 27%; }
+    .f-root.f-lab.f-dock { background: linear-gradient(0deg, rgba(8,10,22,0.7), rgba(8,10,22,0) 45%, rgba(8,10,22,0) 72%, rgba(8,10,22,0.6)); }
+  }
+  .lab-pop { position: fixed; left: 50%; top: 13%; transform: translateX(-50%); z-index: 30; pointer-events: none; text-align: center;
+    animation: labPop 1.5s ease-out forwards; }
+  .lab-pop .small { margin-top: 6px; font-size: 14px; font-weight: 900; letter-spacing: 3px; color: #a8f0ff; text-shadow: 2px 2px 0 #000; }
+  @keyframes labPop { 0% { transform: translateX(-50%) scale(0.3); opacity: 0; } 12% { transform: translateX(-50%) scale(1.15); opacity: 1; }
+    22% { transform: translateX(-50%) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-14px); } }
   @media (max-height: 620px) { .cw-stage { height: 240px; } .cw-chest, .cw-chest img { width: 140px; height: 140px; } .cw-item { width: 84px; height: 84px; margin-left: -42px; } }
   .h-over { background: radial-gradient(ellipse at center, rgba(15,20,44,0.6), rgba(5,6,14,0.9)); }
   .f-title, .h-ctitle { display: flex; justify-content: center; margin-bottom: 4px; }
@@ -467,7 +490,7 @@
 <canvas id="c3d"></canvas>
 <div id="hud"></div>
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
-<script>window.PC_BUILD = '0.99.53';</script>
+<script>window.PC_BUILD = '0.99.54';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {
@@ -521,6 +544,7 @@
     'src3d/items3d.js',
     'src3d/run3d.js',
     'src3d/front3d.js',
+    'src3d/lab3d.js',
     'src3d/map3d.js',
     'src3d/main3d.js',
   ];
