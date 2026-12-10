@@ -12,6 +12,28 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-11 - v0.99.58: THE WEAPON + ABILITY PASS (Phase 2, Mark: "Do it").**
+  HERO ABILITIES (`PC3.HERO_ABILITY`, shown on the hero picker): DANNY's SHRINK
+  RAY (`shrinkSnack`: each ray hit shrinks a snack, 3 times at most: smaller,
+  slower, softer; fully shrunk = +20% damage taken, in `hit`); KEVIN's
+  CAPTAIN'S RALLY (`rally` after the jet's last bomb: 3 s of +25% run speed and
+  weapons firing 25% faster; his first jet 1.2 s after GO); CARLOS's ORBITING
+  MOON (`moons`: 1 moon, 2 from level 10, 3 from 20, knocking snacks away;
+  the `moon` model). COMET BEAM: every 4.5 s (was 10) with a 0.6 s charge,
+  36 dmg (DPS ~5 -> ~8 per snack in its line); RESCUE STRIKE cd 6 -> 5.
+  THE MICROWAVE BLAST replaces the spinning beam: pulses of heat waves (a fan
+  toward the nearest snack) heat snacks (`heatUp`: they glow hotter, HEATC),
+  the 3rd pulse POPS them, splashing + heating neighbours, capped per pulse
+  (`_popBudget` 2 / 3 / evolved 5: an uncapped chain ran away to 16,000 DPS in
+  the audit). 3D-only evolutions `PC3.EVO3D` (the shared 2D recipe untouched;
+  `partnerOf` returns the 3D names): COMET BARRAGE (3 beams every 2.4 s) and
+  POPCORN OVEN (cooks all round you, pops after 2). DPS AUDIT (scratch
+  dpsaudit.js: each weapon alone vs 40 dummies + 1 target, level 1 + max):
+  down: ROPE CYCLONE (1573 -> 1041), ESPRESSO (1446 -> 1023, it rewards
+  standing still), SKILLET (999 -> 849); up: SENTRY, GIZMOTRON, SPRINKLE, FREEZE
+  (x1.3-1.5). Hero weapons sit at 410-665 (max, crowd). The 5 + 5 slot question
+  is still Mark's to answer. Suite 124/124 (+ abilities, + microwave).
+
 - **2026-12-11 - v0.99.57: UNIQUE BOSSES, part 2: every boss its own fight
   (Mark: "make each unique boss feel different ... attacks obvious, to punish,
   to feel powerful, but also avoidable").** DANGER ZONES (run3d `zone` /

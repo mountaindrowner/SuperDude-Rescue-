@@ -290,6 +290,8 @@ window.PC3 = window.PC3 || {};
       var WD = PC3.WEAPONS && PC3.WEAPONS[H.weapon], G = PC.SNACK.HERO_GROWTH && PC.SNACK.HERO_GROWTH[H.id];
       el('div', 'f-stats', info, 'RANK <b>' + Rec.rank() + '</b> &nbsp; RUNS <b>' + d.runs + '</b> &nbsp; WINS <b>' + Rec.wins() + '</b>');
       if (WD) el('div', 'f-kit', info, '<img src="' + art(WD.icon) + '"><div><b>START: ' + WD.title + '</b><br>' + WD.desc + '</div>');
+      var AB = PC3.HERO_ABILITY && PC3.HERO_ABILITY[H.id];
+      if (AB) el('div', 'f-kit f-ability', info, '<div class="f-pass">*</div><div><b>ABILITY: ' + AB.name + '</b><br>' + AB.line + '</div>');   // v0.99.58
       if (G) el('div', 'f-kit', info, '<div class="f-pass">+</div><div><b>PASSIVE</b><br>' + G.label + '</div>');
       el('div', 'f-skins', info, 'SKINS <span class="f-skin on">CLASSIC</span>');
     } else el('div', 'f-stats', info, 'Joins the 3D crew in a future update!');

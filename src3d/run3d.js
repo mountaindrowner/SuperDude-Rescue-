@@ -108,20 +108,22 @@ window.PC3 = window.PC3 || {};
       lvDesc: ['Hits harder!', 'Bigger splats!', '2 shots!', 'Slows even more!'] },
     // ---- THE CREW'S SIGNATURE WEAPONS (v0.93.0; numbers = systems/kits.js) ----
     sentry: { title: 'POCKET SENTRY', icon: 'icon_weapon_sentry', desc: 'Drops little turrets that shoot', hero: 'victoria',
-      base: { cd: 7, maxTurrets: 2, fireCd: 0.55, dmg: 8, range: 200, life: 14 },
-      lv: [function (w) { w.fireCd = 0.38; }, function (w) { w.dmg = 12; }, function (w) { w.maxTurrets = 3; }, function (w) { w.range = 260; w.dmg = 16; }],
+      base: { cd: 7, maxTurrets: 2, fireCd: 0.55, dmg: 12, range: 200, life: 14 },     // v0.99.58 audit: dmg x1.5 (it sat at the bottom)
+      lv: [function (w) { w.fireCd = 0.38; }, function (w) { w.dmg = 18; }, function (w) { w.maxTurrets = 3; }, function (w) { w.range = 260; w.dmg = 24; }],
       lvDesc: ['Shoots faster!', 'Hits harder!', '3 turrets!', 'Shoots farther and harder!'] },
     lasso: { title: 'ROPE CYCLONE', icon: 'icon_weapon_lasso', desc: 'A rope spins around you', hero: 'josh',
-      base: { rMin: 36, rMax: 64, dmg: 10, tickCd: 0.5 },
-      lv: [function (w) { w.dmg = 12; }, function (w) { w.rMin = 44; w.rMax = 78; }, function (w) { w.tickCd = 0.35; }, function (w) { w.dmg = 18; }],
+      base: { rMin: 36, rMax: 64, dmg: 10, tickCd: 0.5 },                                // v0.99.58 audit: top of the table, max level halved
+      lv: [function (w) { w.dmg = 11; }, function (w) { w.rMin = 44; w.rMax = 78; }, function (w) { w.tickCd = 0.45; }, function (w) { w.dmg = 12; }],
       lvDesc: ['Hits harder!', 'Bigger swing!', 'Spins faster!', 'Bigger and harder!'] },
     strike: { title: 'RESCUE STRIKE', icon: 'icon_weapon_strike', desc: 'Calls a jet to blast the crowd', hero: 'kevin',
-      base: { cd: 6, dmg: 20, count: 4, radius: 34 },
-      lv: [function (w) { w.dmg = 28; }, function (w) { w.count = 6; }, function (w) { w.cd = 4.5; }, function (w) { w.dmg = 40; w.radius = 42; }],
+      base: { cd: 5, dmg: 22, count: 4, radius: 36 },
+      lv: [function (w) { w.dmg = 30; }, function (w) { w.count = 6; }, function (w) { w.cd = 4; }, function (w) { w.dmg = 42; w.radius = 44; }],
       lvDesc: ['Bigger booms!', 'Longer blast!', 'Comes more often!', 'Full blast!'] },
     beam: { title: 'COMET BEAM', icon: 'icon_weapon_beam', desc: 'A long beam that goes through snacks', hero: 'carlos',
-      base: { cd: 10, dmg: 50, width: 26, beams: 1, range: 430 },
-      lv: [function (w) { w.dmg = 70; }, function (w) { w.width = 34; w.cd = 8.5; }, function (w) { w.beams = 2; }, function (w) { w.dmg = 95; w.cd = 7.5; w.width = 40; }],
+      // v0.99.58 (the playtest: Carlos's kit "not very well finished"): one beam every 10 s left him
+      // with ~5 damage a second; now every 4.5 s with a quicker charge (DPS ~8 per snack in a 430 px line)
+      base: { cd: 4.5, dmg: 36, width: 26, beams: 1, range: 430, charge: 0.6 },
+      lv: [function (w) { w.dmg = 50; }, function (w) { w.width = 34; w.cd = 3.8; }, function (w) { w.beams = 2; }, function (w) { w.dmg = 70; w.cd = 3.2; w.width = 40; }],
       lvDesc: ['Hits harder!', 'Wider and faster!', '2 beams!', 'Super beam!'] },
     seeds: { title: 'THORN SEEDS', icon: 'icon_weapon_seeds', desc: 'Plants thorns that hurt and slow', hero: 'nayah',
       base: { cd: 2.2, dmg: 6, radius: 34, life: 4, maxPatches: 6 },
@@ -147,31 +149,48 @@ window.PC3 = window.PC3 || {};
   W.pineapple = wdef('PINEAPPLE GUARD', 'pineapple', 'Spikes hurt snacks that touch you', { spikes: 8, dmg: 14 },
     [function (w) { w.dmg = 20; }, function (w) { w.spikes = 10; }, function (w) { w.dmg = 26; }, function (w) { w.spikes = 12; w.dmg = 34; }],
     ['Sharper spikes!', 'More spikes!', 'Even sharper!', 'Full spike crown!']);
-  W.freeze = wdef('FREEZE RAY', 'freeze', 'Freezes snacks so they slow down', { cd: 1.6, dmg: 5, slowMs: 2000, bolts: 1 },
-    [function (w) { w.slowMs = 2600; }, function (w) { w.dmg = 9; w.cd = 1.3; }, function (w) { w.bolts = 2; }, function (w) { w.dmg = 13; w.slowMs = 3200; }],
+  W.freeze = wdef('FREEZE RAY', 'freeze', 'Freezes snacks so they slow down', { cd: 1.6, dmg: 8, slowMs: 2000, bolts: 1 },   // v0.99.58 audit: up
+    [function (w) { w.slowMs = 2600; }, function (w) { w.dmg = 13; w.cd = 1.3; }, function (w) { w.bolts = 2; }, function (w) { w.dmg = 19; w.slowMs = 3200; }],
     ['Freezes longer!', 'Harder and faster!', '2 shots!', 'Deep freeze!']);
   W.vortex = wdef('VORTEX MIXER', 'vortex', 'Pulls snacks into a pile', { cd: 5.5, dmg: 4, radius: 90, pull: 180, dur: 1.3, grind: false },
     [function (w) { w.radius = 115; }, function (w) { w.pull = 260; w.dur = 1.7; }, function (w) { w.cd = 4.2; }, function (w) { w.grind = true; w.dmg = 9; }],
     ['Pulls from farther!', 'Stronger and longer!', 'Starts faster!', 'Hurts the pile!']);
-  W.sprinkle = wdef('SPRINKLE SWARM', 'sprinkle', 'Sprinkles chase snacks', { cd: 2.2, dmg: 7, count: 4, seek: 3 },
-    [function (w) { w.dmg = 10; }, function (w) { w.count = 6; }, function (w) { w.seek = 5; }, function (w) { w.dmg = 13; w.count = 8; }],
+  W.sprinkle = wdef('SPRINKLE SWARM', 'sprinkle', 'Sprinkles chase snacks', { cd: 2.0, dmg: 9, count: 4, seek: 3 },   // v0.99.58 audit: up
+    [function (w) { w.dmg = 13; }, function (w) { w.count = 6; }, function (w) { w.seek = 5; }, function (w) { w.dmg = 17; w.count = 8; }],
     ['Hits harder!', 'More sprinkles!', 'Better aim!', 'Sprinkle storm!']);
-  W.skillet = wdef('SKILLET SWING', 'skillet', 'Swings a big pan in front of you', { cd: 1.1, dmg: 15, reach: 55, halfArc: 1.05, both: false },
-    [function (w) { w.dmg = 22; }, function (w) { w.halfArc = 1.45; }, function (w) { w.cd = 0.8; }, function (w) { w.dmg = 30; w.both = true; }],
+  W.skillet = wdef('SKILLET SWING', 'skillet', 'Swings a big pan in front of you', { cd: 1.1, dmg: 15, reach: 55, halfArc: 1.05, both: false },   // v0.99.58 audit: max down 20%
+    [function (w) { w.dmg = 20; }, function (w) { w.halfArc = 1.45; }, function (w) { w.cd = 0.8; }, function (w) { w.dmg = 24; w.both = true; }],
     ['Hits harder!', 'Wider swing!', 'Swings faster!', 'Swings both ways!']);
-  W.espresso = wdef('ESPRESSO CANNON', 'espresso', 'Stand still to charge a big shot', { chargeTime: 1.4, baseDmg: 14, maxBonus: 40, splash: false, instant: false },
-    [function (w) { w.maxBonus = 60; }, function (w) { w.chargeTime = 1.0; }, function (w) { w.baseDmg = 22; }, function (w) { w.splash = true; w.maxBonus = 85; }],
+  W.espresso = wdef('ESPRESSO CANNON', 'espresso', 'Stand still to charge a big shot', { chargeTime: 1.4, baseDmg: 14, maxBonus: 40, splash: false, instant: false },   // v0.99.58 audit: max down (it rewarded standing still most)
+    [function (w) { w.maxBonus = 52; }, function (w) { w.chargeTime = 1.15; }, function (w) { w.baseDmg = 18; }, function (w) { w.splash = true; w.maxBonus = 60; }],
     ['Bigger shot!', 'Charges faster!', 'Hits harder!', 'Shots splash!']);
-  W.microwave = wdef('MICROWAVE BEAM', 'microwave', 'A beam spins around you', { dmg: 7, length: 110, degS: 70, halfArc: 0.16, beams: 1, tickCd: 0.4 },
-    [function (w) { w.dmg = 11; }, function (w) { w.length = 150; }, function (w) { w.degS = 110; }, function (w) { w.halfArc = 0.24; w.dmg = 15; }],
-    ['Hits harder!', 'Longer beam!', 'Spins faster!', 'Wider and hotter!']);
+  // v0.99.58 the MICROWAVE BLAST (the playtest: Mark was unsure about the old spinning
+  // beam, which did what the whisk + rope already do). Now its own thing: heat
+  // waves cook the snacks in front of you, each pulse makes them hotter, and
+  // at full heat they POP, splashing (and heating) the snacks around them.
+  W.microwave = wdef('MICROWAVE BLAST', 'microwave', 'Cooks snacks until they pop', { cd: 1.0, dmg: 6, range: 140, halfArc: 0.6, popAt: 3, popDmg: 12, popR: 55 },
+    [function (w) { w.dmg = 9; }, function (w) { w.range = 180; w.halfArc = 0.75; }, function (w) { w.cd = 0.75; }, function (w) { w.popDmg = 18; w.popR = 68; }],
+    ['Hits harder!', 'Bigger blast!', 'Pulses faster!', 'Bigger pops!']);
   W.fridge = wdef('FRIDGE WALL', 'fridge', 'Drops an icy wall that blocks snacks', { cd: 6, dmg: 8, length: 60, life: 5, kb: 1.6, orbit: false },
     [function (w) { w.dmg = 12; }, function (w) { w.life = 7; }, function (w) { w.length = 84; }, function (w) { w.kb = 2.6; w.dmg = 16; }],
     ['Colder!', 'Lasts longer!', 'Longer wall!', 'Pushes snacks back!']);
-  W.drone = wdef('THE GIZMOTRON', 'drone', 'A flying helper that shoots', { count: 1, fireCd: 0.85, dmg: 8, range: 240 },
-    [function (w) { w.fireCd = 0.62; }, function (w) { w.dmg = 12; }, function (w) { w.count = 2; }, function (w) { w.fireCd = 0.48; w.dmg = 15; }],
+  W.drone = wdef('THE GIZMOTRON', 'drone', 'A flying helper that shoots', { count: 1, fireCd: 0.85, dmg: 12, range: 240 },   // v0.99.58 audit: dmg x1.5
+    [function (w) { w.fireCd = 0.62; }, function (w) { w.dmg = 18; }, function (w) { w.count = 2; }, function (w) { w.fireCd = 0.48; w.dmg = 22; }],
     ['Shoots faster!', 'Hits harder!', '2 helpers!', 'Super fast!']);
   W.resizer.hero = 'danny';
+  // v0.99.58 3D-only evolutions for weapons the 3D game reworked (the shared
+  // src/data/evolutions.js recipe stays the 2D game's): same partner, new effect
+  PC3.EVO3D = {
+    beam: { name: 'COMET BARRAGE', desc: '3 beams that fire super fast!', apply: function (w) { w.beams = 3; w.cd = 2.4; w.dmg = 80; w.width = 44; } },
+    microwave: { name: 'POPCORN OVEN', desc: 'Cooks all around you!', apply: function (w) { w.full = true; w.dmg = 11; w.range = 190; w.cd = 0.6; w.popAt = 2; w.popDmg = 26; w.popR = 80; } },
+  };
+  // v0.99.58 THE HEROES' ABILITIES (the playtest: Kevin's + Carlos's kits "not very
+  // well finished"; Megabonk: every character a weapon AND a trait of their own)
+  PC3.HERO_ABILITY = {
+    danny: { name: 'SHRINK RAY', line: 'Ray hits shrink snacks. Tiny snacks get hurt more.' },
+    kevin: { name: "CAPTAIN'S RALLY", line: 'Each jet pass: run and fire faster for 3 seconds.' },
+    carlos: { name: 'ORBITING MOON', line: 'A moon circles you, knocking snacks away. More at level 10 and 20.' },
+  };
   // each hero: their signature weapon (the 3D roster, v0.93.0)
   PC3.HERO_KIT = { danny: 'resizer', victoria: 'sentry', josh: 'lasso', kevin: 'strike', carlos: 'beam', nayah: 'seeds' };
   var PASSIVE_KEYS = ['battery', 'fan', 'shoes', 'servo', 'lens', 'magnet', 'coat', 'leftovers', 'slowcooker', 'duplicator'];
@@ -218,6 +237,9 @@ window.PC3 = window.PC3 || {};
     }
     this.weapons = [];
     var w = this.addWeapon(PC3.HERO_KIT[id] || 'resizer');
+    if (id === 'kevin') w.cdT = 1.2;                              // v0.99.58 the first jet comes right after GO
+    if (id === 'carlos') w.cdT = 0.8;
+    this.rallyT = 0; this.moonA = 0;
     var extra = (S.HERO_START_RANKS || {})[id] || 0;
     for (var i = 0; i < extra; i++) this.rankWeapon(w);
     this.hud.weapons(this);
@@ -558,6 +580,7 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.hit = function (e, dmg, nx, ny) {
     if (e.dead) return;
     if (e.boss && e.st === 'dizzy') dmg *= 1.5;                // dizzy = damage window
+    if (e.shr >= 3) dmg *= 1.2;                                  // v0.99.58 fully SHRUNK by Danny's ray
     // v0.99.2 items: CRITS (double, a big orange number) and the ICE CUBE freeze
     var crit = this.stats.critChance && Math.random() < this.stats.critChance;
     if (crit) dmg *= 2;
@@ -804,6 +827,7 @@ window.PC3 = window.PC3 || {};
           self.hit(e, s.dmg, s.vx / sl, s.vy / sl);
           if (s.kind === 'bolt') {                                   // the RESIZER: a shrink ring, the target squashes
             e.shrinkT = 0.22;
+            if (!e.dead) self.shrinkSnack(e, s.evo);                 // v0.99.58 DANNY's SHRINK RAY
             self.gfx.glow.burst(e.x / U, e.hU * 0.55, -e.y / U, 0.3, s.evo ? 2.4 : 1.4, 0.2, PC3.GLOW.ring, s.evo ? PC3.COL.purple : PC3.COL.cyan);
           }
           if (s.slow) { e.slowT = Math.max(e.slowT || 0, s.slow); e.iceT = s.slow; }
@@ -829,6 +853,7 @@ window.PC3 = window.PC3 || {};
   // ---- weapon behaviours --------------------------------------------
   PC3.Run.prototype.updateWeapons = function (dt) {
     var st = this.stats, self = this;
+    if (this.rallyT > 0) dt *= 1.25;                              // v0.99.58 KEVIN's RALLY: everything fires 25% faster
     for (var i = 0; i < this.weapons.length; i++) {
       var w = this.weapons[i], dmgK = st.dmgMult * (w.mastery || 1);
       if (w.key === 'whisk') { this.whisk(w, dt, dmgK); continue; }
@@ -1112,24 +1137,24 @@ window.PC3 = window.PC3 || {};
       w.charge = 0;
       if (PC.audio) PC.audio.weaponVoice('espresso');
     },
-    microwave: function (w, dt, k, st) {               // THE SWEEPING BEAM
-      var self = this, n = w.beams + (w.evolved ? 0 : 0), L = w.length * st.areaMult * 1.2;
-      w.ang = (w.ang || 0) + w.degS * Math.PI / 180 * dt;
-      for (var b = 0; b < n; b++) {
-        var a = w.ang + b * Math.PI * 2 / n;
-        this.near(this.px + Math.cos(a) * L * 0.5, this.py + Math.sin(a) * L * 0.5, L * 0.6, function (e) {
-          var dx = e.x - self.px, dy = e.y - self.py, d = Math.sqrt(dx * dx + dy * dy) || 1;
-          if (d > L + e.r) return;
-          var da = Math.atan2(dy, dx) - a;
-          while (da > Math.PI) da -= Math.PI * 2;
-          while (da < -Math.PI) da += Math.PI * 2;
-          if (Math.abs(da) > w.halfArc + e.r / d) return;
-          if (!ready(self, w, e, w.tickCd)) return;
-          self.hit(e, w.dmg * k, dx / d, dy / d);
-        });
-      }
-      if (this.t - (w._gc || 0) > 5) { w._gc = this.t; w.hitCd = {}; }
+    microwave: function (w, dt, k, st) {               // v0.99.58 THE MICROWAVE BLAST: heat waves, heat builds, snacks POP
+      w.cdT -= dt;
+      if (w.cdT > 0) return;
+      w.cdT = w.cd * st.cdMult;
+      var self = this, R = w.range * st.areaMult, tg = this.nearest(R + 80), dir = tg ? Math.atan2(tg.y - this.py, tg.x - this.px) : this.face;
+      var ha = w.full ? Math.PI : w.halfArc, px = this.px, py = this.py;
+      (w.waves = w.waves || []).push({ b: this.t, dir: dir, ha: ha, R: R });
+      this._popBudget = w.full ? 5 : w.level >= 4 ? 3 : 2;                            // a pulse can set off this many pops, no more (no runaway chains)
+      this.near(px, py, R, function (e) {
+        var dx = e.x - px, dy = e.y - py, d = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (d > R + e.r) return;
+        if (!w.full) { var da = Math.atan2(dy, dx) - dir; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > ha + e.r / d) return; }
+        self.hit(e, w.dmg * k, dx / d, dy / d);
+        if (!e.dead) self.heatUp(e, w, k, 0);
+      });
+      if (PC3.SFX && PC3.SFX.play) PC3.SFX.play('hiss', { x: px, y: py, gain: 0.35, rate: 1.6 });
     },
+
     fridge: function (w, dt, k, st) {                  // THE BARRIER
       var self = this, i;
       w.walls = w.walls || [];
@@ -1296,7 +1321,7 @@ window.PC3 = window.PC3 || {};
     if (PC.audio && PC.audio.boom) PC.audio.boom();
     if (p.marks[p.fired]) this.gfx.freeDecal(p.marks[p.fired]);
     p.fired++;
-    if (p.fired >= p.total) { w.pend = null; }
+    if (p.fired >= p.total) { w.pend = null; this.rally(); }      // v0.99.58 KEVIN's RALLY
   };
   // CARLOS: charge (0.9 s, motes gather), then a thick comet beam (0.55 s)
   PC3.Run.prototype.beam = function (w, dt, dmgK) {
@@ -1308,7 +1333,7 @@ window.PC3 = window.PC3 || {};
       var tg = this.nearest(w.range);
       if (!tg) { w.cdT = 0.3; return; }
       w.dir = Math.atan2(tg.y - this.py, tg.x - this.px); w.tg = tg;
-      w.st = 'charge'; w.chT = 0.9;
+      w.st = 'charge'; w.chT = w.charge || 0.9;
       if (PC.audio) PC.audio.weaponVoice('beam');
       return;
     }
@@ -1538,8 +1563,69 @@ window.PC3 = window.PC3 || {};
     }
     return null;
   };
+  // ---- v0.99.58 the MICROWAVE's heat: each pulse heats a snack; at full heat it POPS,
+  // splashing the snacks round it (and heating them: a chain, 3 deep at most)
+  PC3.Run.prototype.heatUp = function (e, w, k, depth) {
+    if (e.boss) return;
+    if (this.t - (e.heatAt || -9) > 3) e.heat = 0;                 // it cools off after 3 s
+    e.heat = (e.heat || 0) + 1; e.heatAt = this.t; e.heatMax = w.popAt;
+    if (e.heat < w.popAt || depth > 2 || !(this._popBudget > 0) || this.t - (e.popAt || -9) < 0.6) return;
+    this._popBudget--; e.heat = 0; e.popAt = this.t;
+    var self = this, R = w.popR * this.stats.areaMult, dmg = w.popDmg * k, x = e.x, y = e.y;
+    this.gfx.glow.burst(x / U, e.hU * 0.6, -y / U, 0.8, R / U * 2.4, 0.3, PC3.GLOW.ring, [1, 0.55, 0.25]);
+    this.gfx.glow.burst(x / U, e.hU * 0.6, -y / U, 0.7, 2.6, 0.25, PC3.GLOW.star, [1, 0.85, 0.4]);
+    this.crumbs(x, y, e.hU * 0.6, e.key, 5);
+    if (PC3.SFX && PC3.SFX.play && this.t - (this._popSfx || -9) > 0.06) { this._popSfx = this.t; PC3.SFX.play('pop', { x: x, y: y, gain: 0.8, rate: 1.25 }); }
+    this.near(x, y, R, function (o) {
+      if (o.dead) return;
+      var dx = o.x - x, dy = o.y - y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+      if (d > R + o.r) return;
+      self.hit(o, dmg, dx / d, dy / d);
+      if (!o.dead && o !== e) self.heatUp(o, w, k, depth + 1);
+    });
+  };
+  // ---- v0.99.58 THE HEROES' ABILITIES (PC3.HERO_ABILITY) ----
+  // DANNY, SHRINK RAY: each ray hit shrinks a snack (3 times at most): smaller,
+  // slower, softer; a fully shrunk snack takes +20% from everything (in hit)
+  PC3.Run.prototype.shrinkSnack = function (e, evo) {
+    if (this.heroId !== 'danny' || e.boss || e.mini || (e.shr || 0) >= 3) return;
+    e.shr = (e.shr || 0) + 1;
+    e.sc *= 0.88; e.hU *= 0.88; e.r *= 0.92; e.spd *= 0.92; e.dmg *= 0.85;
+    if (e.shr === 3) this.gfx.glow.burst(e.x / U, e.hU * 0.5, -e.y / U, 0.4, 1.8, 0.3, PC3.GLOW.star, evo ? PC3.COL.purple : PC3.COL.cyan);
+  };
+  // KEVIN, CAPTAIN'S RALLY: every jet pass, 3 s of running + firing faster (update / updateWeapons)
+  PC3.Run.prototype.rally = function () {
+    if (this.heroId !== 'kevin') return;
+    if (!(this.rallyT > 0)) { this.hud.toast("CAPTAIN'S RALLY!", '#35d0ff'); }
+    this.rallyT = 3;
+    this.gfx.glow.burst(this.px / U, 0.4, -this.py / U, 0.8, 3.2, 0.4, PC3.GLOW.ring, PC3.COL.cyan);
+  };
+  // CARLOS, ORBITING MOON: 1 moon, 2 from level 10, 3 from level 20; each knocks snacks away
+  PC3.Run.prototype.moons = function (dt) {
+    var n = this.heroId === 'carlos' ? 1 + (this.level >= 10 ? 1 : 0) + (this.level >= 20 ? 1 : 0) : 0;
+    this.moonN = n;
+    if (!n) return;
+    this.moonA = (this.moonA || 0) + dt * 3.4;
+    this.moonHit = this.moonHit || {};
+    var self = this, R = 62 * Math.sqrt(this.stats.areaMult), dmg = (8 + this.level * 0.35) * this.stats.dmgMult;
+    for (var m = 0; m < n; m++) {
+      var a = this.moonA + m * Math.PI * 2 / n, mx = this.px + Math.cos(a) * R, my = this.py + Math.sin(a) * R;
+      this.near(mx, my, 24, function (e) {
+        var dx = e.x - mx, dy = e.y - my;
+        if (dx * dx + dy * dy > (e.r + 14) * (e.r + 14)) return;
+        if (self.t - (self.moonHit[e.id] || -9) < 0.5) return;
+        self.moonHit[e.id] = self.t;
+        var ox = e.x - self.px, oy = e.y - self.py, ol = Math.sqrt(ox * ox + oy * oy) || 1;
+        self.hit(e, e.boss ? dmg * 0.5 : dmg, ox / ol * 2.2, oy / ol * 2.2);
+      });
+    }
+    if (this.t - (this._mgc || 0) > 6) { this._mgc = this.t; this.moonHit = {}; }
+  };
   PC3.Run.prototype.partnerOf = function (key) {
-    for (var j = 0; PC.EVOLUTIONS && j < PC.EVOLUTIONS.length; j++) if (PC.EVOLUTIONS[j].base === key) return PC.EVOLUTIONS[j];
+    for (var j = 0; PC.EVOLUTIONS && j < PC.EVOLUTIONS.length; j++) if (PC.EVOLUTIONS[j].base === key) {
+      var rec = PC.EVOLUTIONS[j], E3 = PC3.EVO3D[key];
+      return E3 ? { base: key, requires: rec.requires, name: E3.name, desc: E3.desc, apply: E3.apply } : rec;   // v0.99.58 the 3D names
+    }
     return null;
   };
   PC3.Run.prototype.openChest = function (kind, evo) {
@@ -1556,7 +1642,9 @@ window.PC3 = window.PC3 || {};
     for (var i = 0; i < n; i++) {
       var ev = (evo && !evolved) ? this.evolvable() : null;
       if (ev) {
-        ev.rec.apply(ev.w);
+        var E3 = PC3.EVO3D[ev.w.key];
+        if (E3) { ev.rec = { name: E3.name, desc: E3.desc, requires: ev.rec.requires }; E3.apply(ev.w); ev.w.name = E3.name; }   // v0.99.58
+        else ev.rec.apply(ev.w);
         ev.w.evolved = true; ev.w.title = ev.rec.name;
         ev.w.mastery = (ev.w.mastery || 1) * (S.EVO_MASTERY || 1);
         ev.w.cdT = 0; evolved = true;
@@ -2154,6 +2242,14 @@ window.PC3 = window.PC3 || {};
   var LOBCOL = [1, 0.85, 0.2], GOOCOL = [0.5, 1, 0.4];
   PC3.Run.prototype.drawBossFx = function (dt, t) {
     var M = this.models, G = this.gfx, Zs = this.zones || [], i, B = this.boss;
+    // v0.99.58 the heroes' abilities you can see: CARLOS's moons, KEVIN's rally
+    if (this.moonN) for (i = 0; i < this.moonN; i++) {
+      var ma = this.moonA + i * Math.PI * 2 / this.moonN, mR = 62 * Math.sqrt(this.stats.areaMult), mx = this.px + Math.cos(ma) * mR, my = this.py + Math.sin(ma) * mR;
+      M.draw('moon', mx / U, this.alt + 1.0, -my / U, t * 1.5, 0.3, 0, 1, null);
+      G.glow.add(mx / U, this.alt + 1.0, -my / U, 0.9, PC3.GLOW.dot, [0.75, 0.85, 1], 0.45);
+      G.glow.add((this.px + Math.cos(ma - 0.35) * mR) / U, this.alt + 1.0, -(this.py + Math.sin(ma - 0.35) * mR) / U, 0.45, PC3.GLOW.dot, [0.75, 0.85, 1], 0.3);
+    }
+    if (this.rallyT > 0 && this.moveAmt > 0.1) G.glow.add((this.px - Math.cos(this.face) * 16) / U, 0.4, -(this.py - Math.sin(this.face) * 16) / U, 1.1, PC3.GLOW.dot, PC3.COL.cyan, 0.5);
     for (i = 0; i < Zs.length; i++) {
       var z = Zs[i], left = z.T - z.t;
       if (z.lob && left < 0.65) {                                 // a blob arcing in from the boss
@@ -3053,6 +3149,7 @@ window.PC3 = window.PC3 || {};
       var F = PC3.camFwd, Rt = PC3.camRight;
       var wx = Rt.x * mv.x + F.x * mv.y, wz = Rt.z * mv.x + F.z * mv.y;
       var spd = PC.PLAYER.SPEED * (A3.MOVE_MULT || 1) * st.spdMult;
+      if (this.rallyT > 0) { this.rallyT -= dt; spd *= 1.25; }                 // v0.99.58 KEVIN's RALLY
       if (this.stickyT > 0) { this.stickyT -= dt; spd *= 0.7; }                // gummy STICKY
       this.moveAmt = Math.sqrt(mv.x * mv.x + mv.y * mv.y);
       // v0.99.22 (Mark: "a stutter when walking and running sometimes"): with
@@ -3173,6 +3270,7 @@ window.PC3 = window.PC3 || {};
       this.fence();
       if (this.won && (this.winT -= dt) <= 0) { this.won = false; this.finishEnd(true); return; }
       this.updateWeapons(dt);
+      this.moons(dt);                                             // v0.99.58 CARLOS's ORBITING MOON
       this.updateShots(dt);
       this.updateLobs(dt);
       this.updateSauces(dt);
@@ -3204,6 +3302,7 @@ window.PC3 = window.PC3 || {};
   // ---- drawing: every model, every frame (immediate mode) ---------------
   var WHITE = null, FLASH = [2.2, 2.2, 2.2], GOLD = [1.3, 1.05, 0.45], ICE = [0.6, 0.9, 1.5], HURT = [1.8, 0.7, 0.7], ZAPT = [0.8, 1.9, 2.4];
   var SUPER = [0.85, 0.65, 1.2], GOLDCHEST = [1.4, 1.15, 0.5];
+  var HEATC = [1, 1, 1];
   var SPICYC = [1.2, 0.62, 0.5], FLAME = [1, 0.5, 0.12], RO = { rank: 0, wpn: null, swing: 0, wcol: null };   // v0.99.53 ranks
   var ITEM_MODEL = { medkit: 'medkit', vacuum: 'vacuum', bomb: 'bomb', freeze: 'freeze', coinbag: 'coinbag' };
   // the arsenal's effects (v0.99.1; style rules in the build plan 2d)
@@ -3258,13 +3357,20 @@ window.PC3 = window.PC3 || {};
         G.glow.add(this.px / U, 0.15, -this.py / U, 2.6 - w.charge * 1.4, PC3.GLOW.ring, PC3.COL.gold, 0.25 + w.charge * 0.6);
         for (k = 0; k < 4; k++) { var ma = t * 4 + k * 1.57, md = 1.1 * (1 - w.charge) + 0.3; G.glow.add(this.px / U + Math.cos(ma) * md, 1, -this.py / U + Math.sin(ma) * md, 0.3 + w.charge * 0.3, PC3.GLOW.dot, PC3.COL.gold, 0.9); }
       }
-      if (w.key === 'microwave') {
-        // the sweeping beam: a hot core bar + wave rings along it
-        var L = w.length * st.areaMult * 1.2 / U;
-        for (k = 0; k < w.beams; k++) {
-          var ba = (w.ang || 0) + k * Math.PI * 2 / w.beams;
-          M.draw('beamcore', this.px / U, this.alt + 0.9, -this.py / U, PC3.yawOf(ba), 0, 0, [0.12 + w.halfArc * 0.6, 0.1, L], ev ? [1.3, 0.7, 1.5] : [1.4, 1.1, 0.6]);   // v0.99.50: rides with your hop
-          for (var bs = 0.6; bs < L; bs += 0.55) G.glow.add(this.px / U + Math.cos(ba) * bs, this.alt + 0.9, -this.py / U - Math.sin(ba) * bs, 0.35 + bs * w.halfArc * 1.6, PC3.GLOW.ring, ev ? PC3.COL.purple : PC3.COL.gold, 0.35);
+      if (w.key === 'microwave' && w.waves) {
+        // v0.99.58 the MICROWAVE BLAST: three wavy heat arcs roll out across its fan
+        for (k = w.waves.length - 1; k >= 0; k--) {
+          var wv = w.waves[k], wk = (this.t - wv.b) / 0.38;
+          if (wk > 1) { w.waves.splice(k, 1); continue; }
+          for (var arc3 = 0; arc3 < 3; arc3++) {
+            var rk = wk - arc3 * 0.16;
+            if (rk <= 0 || rk > 1) continue;
+            var ar = wv.R * rk, steps = Math.max(5, Math.round(wv.ha * ar / 14));
+            for (var as2 = 0; as2 <= steps; as2++) {
+              var aa2 = wv.dir - wv.ha + 2 * wv.ha * as2 / steps, wob = Math.sin(as2 * 1.7 + t * 30) * 4;
+              G.glow.add((this.px + Math.cos(aa2) * (ar + wob)) / U, this.alt + 0.7, -(this.py + Math.sin(aa2) * (ar + wob)) / U, 0.55 + rk * 0.3, PC3.GLOW.dot, arc3 === 1 ? [1, 0.45, 0.6] : ev ? [1, 0.6, 1] : [1, 0.6, 0.25], (1 - rk) * 0.9);
+            }
+          }
         }
       }
       if (w.key === 'fridge' && w.walls) for (k = 0; k < w.walls.length; k++) {
@@ -3293,6 +3399,9 @@ window.PC3 = window.PC3 || {};
       if (e.dead) continue;
       if (e.iceT > 0) e.iceT -= dt;
       var col = e.flash > 0 ? FLASH : frozen || e.iceT > 0 ? ICE : e.elite || e.mini ? GOLD : e.swarm ? SUPER : WHITE;
+      if (col === WHITE && e.heat > 0 && t - e.heatAt < 3) {          // v0.99.58 COOKING in the microwave: hotter each pulse
+        var hf = Math.min(1, e.heat / (e.heatMax || 3)); HEATC[0] = 1 + 0.45 * hf; HEATC[1] = 1 - 0.35 * hf; HEATC[2] = 1 - 0.5 * hf; col = HEATC;
+      }
       var rise = e.spawnT > 0 ? -e.hU * (e.spawnT / RISE_T) : 0;
       if (e.shockT > 0) {                                     // v0.99.50 ZAPPED: an electric flicker and a jitter
         e.shockT -= dt;
@@ -3428,7 +3537,7 @@ window.PC3 = window.PC3 || {};
       }
       if (kw.key === 'beam') {
         if (kw.st === 'charge') {
-          var ck = 1 - Math.max(0, kw.chT) / 0.9;
+          var ck = 1 - Math.max(0, kw.chT) / (kw.charge || 0.9);
           for (kk = 0; kk < 6; kk++) { var ma = t * 3.1 + kk * 1.05, md = (1 - ck) * 1.4 + 0.2; G.glow.add(this.px / U + Math.cos(ma) * md, this.alt + 1 + Math.sin(ma * 1.3) * 0.3, -this.py / U + Math.sin(ma) * md, 0.35, PC3.GLOW.dot, PC3.COL.gold, 0.9); }
           G.glow.add(this.px / U + Math.cos(kw.dir) * 0.5, this.alt + 1, -this.py / U - Math.sin(kw.dir) * 0.5, 0.3 + ck * 1.2, PC3.GLOW.dot, PC3.COL.white, 0.9);
         } else if (kw.st === 'fire' && kw.dirs) {

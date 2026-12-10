@@ -760,6 +760,66 @@ async function startRun(p, hero, stage, mortal) {
       return Object.values(out).every(Boolean) || out;
     });
   });
+  await test('heroes', 'ABILITIES: Danny shrinks snacks, Kevin rallies after his jet, Carlos has orbiting moons; Carlos fires twice as often', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, out = {}; R.state = 'play'; R.enemies.length = 0; R.px = 256; R.py = 330; R.hp = R.maxHp = 1e6;
+      const dummy = (x, y) => { const d = R.makeDef(0, false, true); d.hp = 1e6; d.spd = 0; const e = R.addEnemy(d, x, y); e.spawnT = 0; return e; };
+      // DANNY: ray hits shrink (3 times), then the snack takes +20%
+      R.heroId = 'danny'; const e = dummy(R.px + 100, R.py), sc0 = e.sc;
+      for (let i = 0; i < 4; i++) R.shrinkSnack(e);
+      const h0 = e.hp; R.hit(e, 10, 0, 0);
+      out.danny = e.shr === 3 && e.sc < sc0 * 0.7 && Math.abs((h0 - e.hp) - 12) < 0.01;
+      R.heroId = 'kevin'; const e2 = dummy(R.px + 120, R.py); R.shrinkSnack(e2); out.dannyOnly = !e2.shr;
+      // KEVIN: the jet's last bomb starts a RALLY (faster running + weapons)
+      R.enemies.length = 0; R.rallyT = 0; R.weapons = [];
+      for (let i = 0; i < 6; i++) dummy(R.px + 150 + i * 6, R.py);
+      for (let i = 0; i < 4; i++) R.update(0.02);
+      const ws = R.addWeapon('strike'); ws.cdT = 0;
+      for (let i = 0; i < 120 && !(R.rallyT > 0); i++) R.update(0.03);
+      out.kevin = R.rallyT > 2;
+      // CARLOS: a moon at level 1, two at level 10, and it hits a snack in its path
+      R.heroId = 'carlos'; R.enemies.length = 0; R.weapons = []; R.rallyT = 0; R.level = 1;
+      const e3 = dummy(R.px + 62, R.py), hp3 = e3.hp;
+      for (let i = 0; i < 60; i++) R.update(0.03);                     // the moon comes round and smacks it
+      out.carlos = R.moonN === 1 && e3.hp < hp3;
+      R.level = 10; R.moons(0.01); out.carlos10 = R.moonN === 2;
+      R.level = 1; out.beam = PC3.WEAPONS.beam.base.cd <= 5 && PC3.WEAPONS.beam.base.charge < 0.9;
+      // the picker names each hero's ability
+      out.picker = ['danny', 'kevin', 'carlos'].every(h => PC3.HERO_ABILITY[h] && PC3.HERO_ABILITY[h].name);
+      R.heroId = 'danny'; R.moonN = 0; R.enemies.length = 0; R.weapons = []; R.addWeapon('resizer'); R.maxHp = R.hp = 100;
+      R.gems.length = 0; R.pending = 0; R.xp = 0; if (R.hud.closeCards) R.hud.closeCards(); R.state = 'play';
+      PC3.hud.nums.forEach(n => { n.t = 0; });                          // free the damage-number pool
+      return Object.values(out).every(Boolean) || out;
+    });
+  });
+  await test('heroes', 'MICROWAVE BLAST: heat waves cook snacks; a third pulse POPS one (splashing its neighbours), pops are capped per pulse; it evolves into POPCORN OVEN', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, out = {}; R.state = 'play'; R.enemies.length = 0; R.px = 256; R.py = 330; R.hp = R.maxHp = 1e6; R.heroId = 'none';
+      const dummy = (x, y) => { const d = R.makeDef(0, false, true); d.hp = 1e6; d.spd = 0; const e = R.addEnemy(d, x, y); e.spawnT = 0; return e; };
+      const a = dummy(R.px + 80, R.py), b2 = dummy(R.px + 110, R.py + 20);
+      for (let i = 0; i < 3; i++) R.update(0.02);
+      R.weapons = []; const w = R.addWeapon('microwave'); w.cdT = 0;
+      const bh0 = b2.hp;
+      const pulse = () => { w.cdT = 0; R.updateWeapons(0.01); };
+      pulse(); out.heat1 = a.heat === 1;
+      pulse(); pulse(); out.popped = a.popAt !== undefined && b2.hp < bh0;   // (its neighbour's pop may heat it again)
+      // a crowd: the pops in one pulse stop at the cap
+      R.enemies.length = 0; for (let i = 0; i < 30; i++) dummy(R.px + 60 + (i % 6) * 14, R.py - 40 + Math.floor(i / 6) * 14);
+      for (let i = 0; i < 3; i++) R.update(0.02);
+      R.enemies.forEach(e => { e.heat = 2; e.heatAt = R.t; e.popAt = -9; });
+      pulse();
+      out.capped = R.enemies.filter(e => e.popAt === R.t).length <= 3;
+      // its evolution is the 3D one
+      while (w.level < PC.SNACK.WEAPON_MAX) R.rankWeapon(w);
+      R.passives = R.passives || {}; const rec = R.partnerOf('microwave');
+      out.evoName = rec && rec.name === 'POPCORN OVEN';
+      PC3.EVO3D.microwave.apply(w); out.evoFull = w.full === true;
+      R.enemies.length = 0; R.weapons = []; R.addWeapon('resizer'); R.heroId = 'danny'; R.maxHp = R.hp = 100;
+      R.gems.length = 0; R.pending = 0; R.xp = 0; if (R.hud.closeCards) R.hud.closeCards(); R.state = 'play';
+      PC3.hud.nums.forEach(n => { n.t = 0; });                          // free the damage-number pool
+      return Object.values(out).every(Boolean) || out;
+    });
+  });
   await test('flow', 'a double hit (crit) shows its number, not NaN (Mark: "what is NaN")', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, keep = R.stats.critChance;

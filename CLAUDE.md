@@ -56,7 +56,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 122/122,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 124/124,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 5 stages + bosses, level-up cards, death
@@ -181,6 +181,11 @@
   opens) and act out each move (run3d `bossPose`). BIG FRANK is a hot dog
   wrestler, KING FRANK has a cape. Anything drawn after `PC3.Inst.endFrame`
   needs another endFrame (main3d does it after the lab).
+- HERO ABILITIES (v0.99.58, `PC3.HERO_ABILITY`): Danny SHRINK RAY (`shrinkSnack`),
+  Kevin CAPTAIN'S RALLY (`rally`, `rallyT`), Carlos ORBITING MOON (`moons`). The
+  MICROWAVE is the MICROWAVE BLAST (heat + POP, `heatUp`, capped per pulse);
+  `PC3.EVO3D` holds 3D-only evolutions (COMET BARRAGE, POPCORN OVEN). Weapon
+  numbers were balanced with a DPS audit (each weapon alone vs a crowd).
 - BOSS MOVE SETS (v0.99.57, Mark: "each unique boss feel different ... obvious,
   punish, powerful, avoidable"): `PC3.BOSS_MOVES`, five per boss, run by
   `bossDo`. FRANK elbow / charge / spray / hop / summon; BROC roots / whip /

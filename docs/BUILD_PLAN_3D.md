@@ -551,6 +551,10 @@ design pass in Phase 2).
 - NEW **A full ability pass.** Mark is not sure about some abilities
   (the microwave beam) and says Kevin's and Carlos's kits "are not very well
   finished". Revisit every weapon's role and feel.
+  DONE v0.99.58: every hero has an ABILITY (Danny SHRINK RAY, Kevin CAPTAIN'S
+  RALLY, Carlos ORBITING MOON); the comet beam fires twice as often; the
+  microwave is now the MICROWAVE BLAST (heat builds, snacks POP); a DPS audit
+  of all 23 weapons evened out the strongest and weakest.
 - ASK **Slots: 5 weapons + 5 passives** ("strict 5 and 5 ... at 6 it ends
   up being too many"). Today: 6 + 6 (tuning.js WEAPON_SLOTS / PASSIVE_SLOTS).
 - NEW **The enemy design-language pass.** "All the enemies are sentient
