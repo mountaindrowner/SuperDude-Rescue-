@@ -12,6 +12,39 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-11 - v0.99.57: UNIQUE BOSSES, part 2: every boss its own fight
+  (Mark: "make each unique boss feel different ... attacks obvious, to punish,
+  to feel powerful, but also avoidable").** DANGER ZONES (run3d `zone` /
+  `stepZones` / `placeZone` / `inZone`, stepped in the main update so the
+  crusher uses them too): circle / rect (lane) / cone shapes with an outline
+  that pulses and a FILL that grows in (new decals in gfx3d: zring, zfill,
+  lane, lfill, cone:<arc>, conef:<arc>; `placeRect` / `placeCone` turn them),
+  flashing white the instant before landing. RED = get out, GOLD (ZGOLD) =
+  hop it (`jump: true`). Landing: `punish` (damage + knockback away / out of
+  the lane + hit-stop + shake + 'impact') or `dodged` ("NICE HOP!"), then
+  `zoneFx` (slam: dust rings + debris + 'crash'; mustard / goo / fire / pollen
+  hazards; spike: root spikes burst up; whip: a vine sweep; confetti; gulp).
+  Moves (PC3.BOSS_MOVES, 5 each): FRANK elbow (flying ELBOW DROP: up out of
+  sight, a target hunts you then LOCKS 0.8 s before he lands) / charge
+  (CLOTHESLINE, throws you) / spray (blobs you see fly in) / hop (suplex
+  stomps) / summon (tag team + bell). BROC roots (rippling lanes, spikes) /
+  whip (gold cone, hop it) / pollen (blooms -> drifting clouds) / spiral /
+  summon. CAKE barrage (candles fall from the sky and explode) / triple /
+  popper (confetti cone) / spiral / summon. VENDING laser (screen charges, a
+  beam sweeps a 150-degree fan, hop it) / fan (the cans' paths shown first) /
+  bounce / spiral / summon. GLOOP flop / slurp (inhales: drags you ~95 px/s,
+  the circle round him CHOMPS) / goorain / spiral / summon; furious, he
+  leaves a slime trail. Shock rings are gold and heavier; charges punish.
+  Seen on the way in: `drawBossFx` (lobbed blobs, falling candles + goo, the
+  elbow's growing shadow, spikes, the vine sweep, the laser beam, the slurp's
+  inward swirl, pollen puffs, fire flicker). New sounds: bell, whoosh2, crash,
+  whip, creak, poof, partyhorn, whistle, lasercharge, laser, slurp, gulp.
+  Fairness: a dodging bot (scratch dodgebot.js) avoids 28/32 attack runs
+  (furious + candle barrage still catch it sometimes); tuned the elbow lock,
+  the slurp pull, the popper cone, barrage spacing + fire patches. The
+  PRETZEL CRUSHER's slam is a gold zone now. Suite 122/122 (danger-zone test;
+  the move-set test knows 5 moves + checks zones resolve).
+
 - **2026-12-10 - v0.99.56: UNIQUE BOSSES, part 1 (Phase 2, Mark: "continue
   building whatever the next phase is").** The playtest: bosses must never be
   "the base model, bigger", and want a face animation. (1) THE BOSS FACE RIG

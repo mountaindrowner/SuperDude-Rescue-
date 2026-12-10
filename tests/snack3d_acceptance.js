@@ -702,29 +702,64 @@ async function startRun(p, hero, stage, mortal) {
         R.enemies.length = 0; R.spawnBoss(false);
         const B = R.boss, set = PC3.BOSS_MOVES[B.key], out = {};
         let rings = 0; const add0 = R.addShock; R.addShock = function () { rings++; return add0.apply(this, arguments); };
-        B.hp = B.maxHp = 1e9;
+        B.hp = B.maxHp = 1e9; R.maxHp = R.hp = 1e9;
         for (const mv of set) {
           B.x = R.px + 160; B.y = R.py; B.alt = 0; B.st = 'chase'; R.eshots = []; R.clearShocks();
           const e0 = R.enemies.length, h0 = R.hazards.length; rings = 0;
           R.bossDo(B, mv, -1, 0);
-          let shots = 0, shocks = 0, hz = 0, back = false;
+          let shots = 0, shocks = 0, hz = 0, back = false, spk = 0; R.spikes = [];
           for (let i = 0; i < 240; i++) {
             R.update(0.05);
             if (!R.boss) break;
-            shots = Math.max(shots, (R.eshots || []).length); shocks = rings; hz = Math.max(hz, R.hazards.length - h0);
+            shots = Math.max(shots, (R.eshots || []).length); shocks = rings; hz = Math.max(hz, R.hazards.length - h0); spk = Math.max(spk, (R.spikes || []).length);
             if (B.st === 'chase' && i > 2) { back = true; break; }
           }
-          const did = mv === 'spiral' || mv === 'fan' ? shots >= 5 : mv === 'triple' ? shocks >= 3 : mv === 'hop' ? shocks >= 1 : mv === 'flop' ? shocks >= 1 && hz >= 6
-            : mv === 'roots' || mv === 'goorain' || mv === 'spray' || mv === 'barrage' ? hz >= 3 : mv === 'summon' ? R.enemies.length > e0 : true;
-          out[mv] = back && did ? true : { back, shots, shocks, hz, st: B.st };
+          const did = mv === 'spiral' || mv === 'fan' ? shots >= 5 : mv === 'triple' ? shocks >= 3 : mv === 'hop' || mv === 'elbow' ? shocks >= 1 : mv === 'flop' ? shocks >= 1 && hz >= 6
+            : mv === 'roots' ? spk >= 3 : mv === 'goorain' || mv === 'spray' || mv === 'barrage' || mv === 'pollen' ? hz >= 3 : mv === 'summon' ? R.enemies.length > e0 : true;
+          out[mv] = back && did && !(R.zones || []).length ? true : { back, shots, shocks, hz, spk, zones: (R.zones || []).length, st: B.st };
         }
         R.addShock = add0; R.boss = null; R.hud.boss(null); R.clearShocks(); R.clearMarks(); R.eshots = []; R.enemies.length = 0;
         const bad = Object.keys(out).filter(k => out[k] !== true);
-        return (set.length === 4 && !bad.length) || { key: B.key, out };
+        R.maxHp = R.hp = 100;
+        return (set.length === 5 && !bad.length) || { key: B.key, out };
       }, st);
     });
   }
 
+  await test('boss moves', 'DANGER ZONES: they fill, then land; a hit punishes (damage + knockback), a GOLD zone is dodged in the air, lanes + cones hit only inside', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, out = {}; R.state = 'play'; R.enemies.length = 0; R.clearMarks();
+      R.px = 256; R.py = 330; R.alt = 0; R.vy = 0; R.floorY = 0; R.maxHp = R.hp = 100; R.iframes = 0; R.kvx = R.kvy = 0; R.stats.armor = 0;
+      // a red circle on the hero: it fills, then lands HARD
+      const z = R.zone({ shape: 'circle', x: R.px + 20, y: R.py, r: 80, T: 0.5, dmg: 30, kb: 700 });
+      R.stepZones(0.25); const half = R.zones.length === 1 && Math.abs(z.dFill.mesh.scaling.x / z.dEdge.mesh.scaling.x - 0.5) < 0.05;
+      R.stepZones(0.3);
+      out.lands = half && R.zones.length === 0 && R.hp <= 70 && R.kvx < -300;
+      // a GOLD zone: hop it and nothing happens
+      R.hp = 100; R.iframes = 0; R.kvx = R.kvy = 0; R.alt = 1.0;
+      R.zone({ shape: 'circle', x: R.px, y: R.py, r: 80, T: 0.2, dmg: 30, jump: true }); R.stepZones(0.3);
+      out.hopped = R.hp === 100;
+      R.alt = 0;
+      // shapes: a lane and a cone only hit inside
+      const lane = { shape: 'rect', x: 0, y: 0, ang: 0, len: 300, wid: 60 }, cone = { shape: 'cone', x: 0, y: 0, ang: Math.PI / 2, r: 200, arc: 1.2 };
+      out.shapes = R.inZone(lane, 150, 20) && !R.inZone(lane, 150, 60) && !R.inZone(lane, -40, 0) && R.inZone(cone, 0, 150) && !R.inZone(cone, 150, 0) && !R.inZone(cone, 0, 260);
+      // the VENDING laser sweeps across and burns you on the ground
+      R.setStage('labs'); R.px = 256; R.py = 330; R.alt = 0; R.hp = 100; R.iframes = 0;
+      R.spawnBoss(false); const B = R.boss; B.hp = B.maxHp = 1e9; B.x = R.px + 200; B.y = R.py; B.alt = 0;
+      R.bossDo(B, 'laser', -1, 0);
+      let burnt = false; for (let i = 0; i < 80 && B.st === 'laser'; i++) { R.updateBoss(0.03); if (R.hp < 100) burnt = true; }
+      out.laser = burnt;
+      // the GLOOP slurp drags you in
+      R.setStage('under'); R.px = 256; R.py = 330; R.hp = 1e9; R.maxHp = 1e9; R.kvx = R.kvy = 0;
+      R.spawnBoss(false); const G2 = R.boss; G2.hp = G2.maxHp = 1e9; G2.x = R.px + 300; G2.y = R.py; G2.alt = 0;
+      R.bossDo(G2, 'slurp', -1, 0); R.updateBoss(0.1);
+      out.slurp = R.kvx > 20;
+      R.boss = null; R.hud.boss(null); R.clearMarks(); R.clearShocks(); R.hazards.forEach(H => PC3.gfx.freeDecal(H.d)); R.hazards = []; R.eshots = [];
+      R.kvx = R.kvy = 0; R.maxHp = R.hp = 100; R.setStage('street'); R.px = 256; R.py = 330;
+      document.querySelectorAll('.h-bosscard').forEach(c => c.remove());
+      return Object.values(out).every(Boolean) || out;
+    });
+  });
   await test('flow', 'a double hit (crit) shows its number, not NaN (Mark: "what is NaN")', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, keep = R.stats.critChance;
@@ -926,8 +961,8 @@ async function startRun(p, hero, stage, mortal) {
       B.x = R.px + 200; B.y = R.py; B.ang = Math.PI / 2; B.st = 'chase';
       out.look = Math.abs(R.bossPose(B, 1).look) > 0.5;                       // the hero is off to its side: the eyes go there
       // drawn: a real boss in the run gets its face parts every frame
-      R.spawnBoss(false);
-      for (let i = 0; i < 3; i++) R.update(0.016);
+      R.spawnBoss(false); PC3.camState.yaw = 0; R.boss.x = R.px; R.boss.y = R.py - 300;   // in front of the camera (it spawns at a random angle)
+      for (let i = 0; i < 3; i++) { R.boss.x = R.px; R.boss.y = R.py - 300; R.update(0.016); }
       const F = M.facep;
       out.drawn = !!R.boss && F.white.n >= 2 && F.pupil.n >= 2 && F.brow.n >= 2 && F.mouth.n >= 1 && F.tooth.n >= 4;
       if (R.boss) { R.boss = null; R.hud.boss(null); }

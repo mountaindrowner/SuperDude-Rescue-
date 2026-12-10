@@ -499,6 +499,64 @@ window.PC3 = window.PC3 || {};
     K.thump(0, 0.7, 70, 35, 0.5);
   });
   def('boom', 2, 1.2, 0.8, 0.25, function (K, v, R) { K.boom(0, 1 + v * 0.15, R); });
+  // ---- v0.99.57 THE BOSSES' OWN SOUNDS -------------------------------------
+  def('bell', 1, 1.6, 0.6, 0.35, function (K) {                       // BIG FRANK: the wrestling ring bell, DING DING
+    [0, 0.22].forEach(function (t) { K.bell(midi(88), t, 1.2, 0.8, 3.5); K.bell(midi(76), t, 0.9, 0.35, 2.7); K.click(t, 0.5, 6000); });
+  });
+  def('whoosh2', 2, 0.6, 0.55, 0.1, function (K, v) {                 // a huge body flying past / up
+    K.hiss(0, 0.5, 0.8, 'bandpass', 300 + v * 80, 2400, 1.4, { a: 0.12 });
+    K.hiss(0, 0.45, 0.4, 'lowpass', 900, 200, 1, { a: 0.08 });
+  });
+  def('crash', 2, 1.4, 0.9, 0.3, function (K, v, R) {                 // a boss slamming down: boom + debris
+    K.boom(0, 1.25 + v * 0.1, R);
+    var dz = K.drive(4, null, 3000);
+    K.thump(0, 1, 90, 28, 0.8);
+    for (var i = 0; i < 6; i++) K.hiss(0.05 + i * 0.05 + R() * 0.03, 0.08, 0.35 - i * 0.04, 'bandpass', 1200 + R() * 1800, 600, 3, { to: dz });
+  });
+  def('whip', 2, 0.5, 0.65, 0.12, function (K, v) {                   // BROCCOLISK: the vine whip CRACK
+    K.hiss(0, 0.22, 0.6, 'bandpass', 500, 3800, 1.6, { a: 0.15 });
+    K.hiss(0.2, 0.05, 1, 'highpass', 3000 + v * 400, 0, 0.8, { a: 0.001 });
+    K.click(0.2, 1, 5000); K.thump(0.2, 0.5, 180, 60, 0.12);
+  });
+  def('creak', 2, 0.8, 0.6, 0.2, function (K, v) {                    // roots tearing up through the ground
+    var dz = K.drive(3, null, 1800);
+    K.tone('sawtooth', 70 + v * 6, 40, 0, 0.6, 0.6, { to: dz, vib: [31, 60], a: 0.02 });
+    K.hiss(0, 0.5, 0.6, 'lowpass', 900, 150, 1.2, { to: dz, a: 0.01 });
+    K.thump(0, 0.8, 100, 35, 0.4);
+  });
+  def('poof', 3, 0.7, 0.45, 0.25, function (K, v) {                   // POLLEN bursting out of a flower
+    K.hiss(0, 0.55, 0.6, 'bandpass', 1400 + v * 300, 500, 0.9, { a: 0.01 });
+    K.tone('sine', 900 + v * 120, 300, 0, 0.18, 0.25);
+  });
+  def('partyhorn', 2, 0.9, 0.55, 0.15, function (K, v) {              // CAKE: the PARTY POPPER honk + pop
+    K.tone('square', 330 + v * 30, 360, 0, 0.6, 0.35, { lp: 1600, vib: [12, 30], a: 0.02 });
+    K.tone('sawtooth', 495 + v * 45, 540, 0, 0.6, 0.18, { lp: 2200, a: 0.02 });
+    K.hiss(0.55, 0.12, 1, 'highpass', 2500, 0, 0.8, { a: 0.001 }); K.thump(0.55, 0.7, 200, 60, 0.15);
+  });
+  def('whistle', 2, 0.6, 0.4, 0.1, function (K, v) {                  // a candle falling from the sky
+    K.tone('sine', 1800 - v * 120, 520, 0, 0.55, 0.3, { a: 0.03 });
+    K.hiss(0, 0.55, 0.12, 'bandpass', 3000, 900, 3, { a: 0.05 });
+  });
+  def('lasercharge', 1, 1.1, 0.5, 0.2, function (K) {                 // VENDING: the screen powering up its laser
+    K.tone('sawtooth', 110, 880, 0, 1.0, 0.35, { lp: 2400, a: 0.05, vib: [14, 20] });
+    K.tone('square', 220, 1760, 0, 1.0, 0.12, { lp: 3200, a: 0.05 });
+    K.hiss(0, 1.0, 0.15, 'bandpass', 2000, 6000, 4, { a: 0.3 });
+  });
+  def('laser', 1, 1.4, 0.55, 0.2, function (K) {                      // ...and the sweep: a buzzing beam
+    var dz = K.drive(3, null, 5000);
+    K.tone('sawtooth', 220, 196, 0, 1.3, 0.5, { to: dz, vib: [40, 35], a: 0.01, hold: 1.0 });
+    K.tone('square', 442, 392, 0, 1.3, 0.2, { to: dz, a: 0.01, hold: 1.0 });
+    K.hiss(0, 1.3, 0.2, 'highpass', 4000, 0, 0.8, { a: 0.01, hold: 1.0 });
+  });
+  def('slurp', 1, 2.4, 0.6, 0.25, function (K) {                      // GLOOP: the long inhale
+    var o = K.o, T = K.t0, f = o.createBiquadFilter();
+    f.type = 'bandpass'; f.Q.value = 2.2; f.frequency.setValueAtTime(300, T); f.frequency.exponentialRampToValueAtTime(1600, T + 2.2); f.connect(K.out);
+    K.hiss(0, 2.3, 0.9, 'lowpass', 3000, 3000, 0.7, { to: f, a: 0.3, hold: 1.6 });
+    K.tone('sine', 60, 120, 0, 2.3, 0.4, { a: 0.4, vib: [7, 40], hold: 1.5 });
+  });
+  def('gulp', 1, 0.6, 0.75, 0.15, function (K) {                      // ...and the CHOMP
+    K.thump(0, 1, 160, 40, 0.3); K.tone('sine', 500, 120, 0, 0.2, 0.5); K.hiss(0, 0.15, 0.6, 'lowpass', 1200, 200, 2, { a: 0.002 });
+  });
   def('lob', 2, 0.3, 0.35, 0, function (K, v) {
     K.hiss(0, 0.18, 0.5, 'bandpass', 700, 3200, 2, { a: 0.03 });
     K.tone('sine', 640 - v * 60, 300, 0, 0.14, 0.5);

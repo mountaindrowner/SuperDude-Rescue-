@@ -1035,6 +1035,15 @@ window.PC3 = window.PC3 || {};
     meatball: function (S) { S.ball(0.42, mottle('#8a4a2e', 0.16), [0, 0, 0]); S.box(0.2, 0.05, 0.2, '#d93a3a', [0, 0.38, 0]); eyes(S, 0.12, 0.08, 0.36, 0.1, 0.6); },
     coconut: function (S) { S.ball(0.42, mottle('#6e4a2e', 0.16), [0, 0, 0]); for (var k = 0; k < 3; k++) S.ball(0.06, '#3a2a1a', [(k - 1) * 0.12, 0.12, 0.38]); eyes(S, 0.12, -0.02, 0.38, 0.09, 0.6); },
     gumball: function (S) { S.ball(0.42, mottle('#35d0ff', 0.08), [0, 0, 0]); S.ball(0.1, '#ffffff', [-0.15, 0.2, 0.3]); eyes(S, 0.12, 0.05, 0.38, 0.1, 0.6); },
+    // v0.99.57 boss attack props: the Broccolisk's ROOT SPIKE, the Cake's falling CANDLE
+    rootspike: function (S) {
+      S.cyl(0, 0.55, 1.7, 6, mottle('#6e4a2e', 0.1), [0, 0.85, 0]); S.cyl(0, 0.3, 0.9, 5, '#5a3a22', [0.22, 0.4, 0.1], [0, 0, -0.5]);
+      S.box(0.3, 0.05, 0.16, '#4b9446', [0.12, 1.1, 0.05], [0, 0, 0.6]); S.box(0.26, 0.05, 0.14, '#6fc05a', [-0.12, 0.8, -0.05], [0, 0, -0.6]);
+    },
+    candlebomb: function (S) {
+      S.box(0.26, 1.0, 0.26, '#ff9ecb', [0, 0.5, 0]); for (var i = 0; i < 3; i++) S.box(0.28, 0.08, 0.28, '#fff2f6', [0, 0.2 + i * 0.3, 0], [0, 0.5, 0]);
+      S.box(0.04, 0.14, 0.04, '#191627', [0, 1.06, 0]); S.cyl(0, 0.22, 0.4, 6, '#ff9d3b', [0, 1.3, 0]); S.cyl(0, 0.12, 0.26, 6, '#ffe28a', [0, 1.24, 0.02]);
+    },
     // v0.99.53 the ARMED snacks' KITCHEN WEAPONS (grip at the origin, pointing +Y)
     fork: function (S) {
       S.box(0.05, 0.46, 0.035, '#cfd4e8', [0, 0.2, 0]); S.box(0.17, 0.06, 0.035, '#e8eef8', [0, 0.45, 0]);

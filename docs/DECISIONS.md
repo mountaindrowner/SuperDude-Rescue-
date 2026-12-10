@@ -269,6 +269,11 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
 - **F17. Bosses have live faces and act out their moves; Big Frank is a hot
   dog wrestler** (the playtest, built v0.99.56 when Mark said "continue
   building whatever the next phase is").
+- **F18. Boss attacks: obvious, punishing, powerful, avoidable** (Mark,
+  v0.99.57). One danger language: zones whose fill grows in and flash before
+  landing; RED = get out, GOLD = hop it. Big hits (about a third of a fresh
+  hero's health) throw you with a hit-stop. Each boss has its own signature
+  moves, colours and sounds.
 
 ## 11. Performance
 

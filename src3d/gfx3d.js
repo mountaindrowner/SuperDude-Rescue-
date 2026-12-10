@@ -86,6 +86,26 @@ window.PC3 = window.PC3 || {};
       g.fillStyle = 'rgba(201,140,20,0.9)'; g.beginPath(); g.arc(36, 36, 9, 0, Math.PI * 2); g.fill();
       g.fillStyle = 'rgba(255,241,168,0.8)'; g.fillRect(24, 22, 6, 3);
     });
+    // v0.99.57 DANGER ZONES (the boss pass): white shapes, tinted per zone (red =
+    // get out, gold = hop it). An outline that pulses + a fill that grows in.
+    this.zringTex = discTex(scene, 'zringTex', function (g) {
+      g.fillStyle = 'rgba(255,255,255,0.16)'; g.beginPath(); g.arc(32, 32, 30, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,1)'; g.lineWidth = 3.5; g.beginPath(); g.arc(32, 32, 29.5, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 1.2; g.beginPath(); g.arc(32, 32, 25, 0, Math.PI * 2); g.stroke();
+    });
+    this.zfillTex = discTex(scene, 'zfillTex', function (g) {
+      var gr = g.createRadialGradient(32, 32, 0, 32, 32, 30);
+      gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(0.85, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,0.95)');
+      g.fillStyle = gr; g.beginPath(); g.arc(32, 32, 30, 0, Math.PI * 2); g.fill();
+    });
+    this.laneTex = discTex(scene, 'laneTex', function (g) {
+      g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(1, 1, 62, 62);
+      g.strokeStyle = 'rgba(255,255,255,1)'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 61, 61);
+      g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 3;
+      for (var c = 0; c < 4; c++) { var x0 = 8 + c * 14; g.beginPath(); g.moveTo(x0, 14); g.lineTo(x0 + 9, 32); g.lineTo(x0, 50); g.stroke(); }   // chevrons: this way
+    });
+    this.lfillTex = discTex(scene, 'lfillTex', function (g) { g.fillStyle = 'rgba(255,255,255,0.7)'; g.fillRect(0, 0, 64, 64); g.fillStyle = 'rgba(255,255,255,0.95)'; g.fillRect(58, 0, 6, 64); });
+    this.coneTex = {};
     this.warnTex = discTex(scene, 'warnTex', function (g) {
       g.fillStyle = 'rgba(255,80,80,0.28)'; g.beginPath(); g.arc(32, 32, 30, 0, Math.PI * 2); g.fill();
       g.strokeStyle = 'rgba(255,107,107,0.95)'; g.lineWidth = 4;
@@ -187,7 +207,8 @@ window.PC3 = window.PC3 || {};
     }
     var mesh = BABYLON.MeshBuilder.CreateGround('decal', { width: 1, height: 1 }, this.scene);
     var mat = PC3.unlitMat('decalMat', this.scene);
-    mat.diffuseTexture = kind === 'ring' ? this.ringTex : kind === 'puddle' ? this.puddleTex : kind === 'mustard' ? this.mustardTex : kind === 'target' ? this.targetTex : this.warnTex;
+    var Z = { zring: this.zringTex, zfill: this.zfillTex, lane: this.laneTex, lfill: this.lfillTex };
+    mat.diffuseTexture = Z[kind] || (kind.indexOf('cone') === 0 ? this.cone(kind) : kind === 'ring' ? this.ringTex : kind === 'puddle' ? this.puddleTex : kind === 'mustard' ? this.mustardTex : kind === 'target' ? this.targetTex : this.warnTex);
     mat.useAlphaFromDiffuseTexture = true;
     mat.disableDepthWrite = true;
     mesh.material = mat;
@@ -204,6 +225,25 @@ window.PC3 = window.PC3 || {};
     var s = rPx * 2 / U;
     d.mesh.scaling.set(s, 1, s);
     d.mat.alpha = alpha;
+  };
+  // a CONE (sector) texture, apex at the centre, opening toward +X: 'cone:<arc>' or 'conef:<arc>' (filled)
+  PC3.Gfx.prototype.cone = function (kind) {
+    if (this.coneTex[kind]) return this.coneTex[kind];
+    var arc = parseFloat(kind.split(':')[1]) || 1.2, fill = kind.indexOf('conef') === 0;
+    return (this.coneTex[kind] = discTex(this.scene, kind, function (g) {
+      g.beginPath(); g.moveTo(32, 32); g.arc(32, 32, 30, -arc / 2, arc / 2); g.closePath();
+      if (fill) { g.fillStyle = 'rgba(255,255,255,0.72)'; g.fill(); return; }
+      g.fillStyle = 'rgba(255,255,255,0.16)'; g.fill();
+      g.strokeStyle = 'rgba(255,255,255,1)'; g.lineWidth = 3; g.lineJoin = 'round'; g.stroke();
+    }));
+  };
+  // a decal turned to `ang` (world px angle): a lane (rect, x/y its centre) or a cone (x/y its apex)
+  PC3.Gfx.prototype.placeRect = function (d, x, y, len, wid, ang, alpha) {
+    this.placeDecal(d, x, y, Math.max(len, wid) / 2, alpha);
+    d.mesh.scaling.set(Math.max(0.01, len / U), 1, Math.max(0.01, wid / U)); d.mesh.rotation.y = ang;
+  };
+  PC3.Gfx.prototype.placeCone = function (d, x, y, r, ang, alpha) {
+    this.placeDecal(d, x, y, r, alpha); d.mesh.rotation.y = ang;
   };
   PC3.Gfx.prototype.freeDecal = function (d) { d.busy = false; d.mesh.setEnabled(false); d.mat.emissiveColor.set(1, 1, 1); };   // v0.99.36: tints (goo) reset
 })();

@@ -584,6 +584,11 @@ design pass in Phase 2).
   dog wrestler (no longer a big hot dog), KING FRANK has a cape. Left: the
   PRETZEL CRUSHER miniboss (still the stage's heavy snack, scaled) and a
   themed miniboss per stage.
+  PART 2 DONE v0.99.57: every boss its own fight. Five moves each with its own
+  telegraph, impact and sound (the elbow drop, vine whip, pollen, candle
+  barrage, party popper, laser sweep, slurp ...), one danger language (a fill
+  that grows in; red = move, gold = hop), big hits that throw you, and a
+  dodging bot shows they can all be avoided.
 - NEW (research) **Ready-made low-poly assets** we are allowed to use and
   adjust (CC0 or licensed packs), for what we cannot make ourselves.
 

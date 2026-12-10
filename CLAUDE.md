@@ -56,7 +56,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 121/121,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 122/122,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 5 stages + bosses, level-up cards, death
@@ -181,11 +181,15 @@
   opens) and act out each move (run3d `bossPose`). BIG FRANK is a hot dog
   wrestler, KING FRANK has a cape. Anything drawn after `PC3.Inst.endFrame`
   needs another endFrame (main3d does it after the lab).
-- BOSS MOVE SETS (v0.99.36): `PC3.BOSS_MOVES` in run3d.js, four telegraphed
-  moves per boss, run by `bossDo`. FRANK hop / charge / spray / summon; BROC
-  roots / spiral / charge / summon; CAKE triple / barrage / spiral / summon;
-  VENDING fan / bounce / spiral / summon; GLOOP flop / goorain / spiral /
-  summon. Shots: `bossShot` (white `bshot` model tinted per boss, `SPIRAL`);
+- BOSS MOVE SETS (v0.99.57, Mark: "each unique boss feel different ... obvious,
+  punish, powerful, avoidable"): `PC3.BOSS_MOVES`, five per boss, run by
+  `bossDo`. FRANK elbow / charge / spray / hop / summon; BROC roots / whip /
+  pollen / spiral / summon; CAKE barrage / triple / popper / spiral / summon;
+  VENDING laser / fan / bounce / spiral / summon; GLOOP flop / slurp / goorain
+  / spiral / summon. Every attack telegraphs as a DANGER ZONE (`run.zone`:
+  circle / lane / cone, a fill that grows in, white flash, RED = get out, GOLD =
+  hop it) and lands through `punish` (damage + knockback + hit-stop) and
+  `zoneFx`; `drawBossFx` shows what is coming in. Shots: `bossShot` (white `bshot` model tinted per boss, `SPIRAL`);
   rings: `addShock` / `clearShocks` (a list now).
 - STAGE INTRO (v0.99.34, Mark: "like in Megabonk the player teleports onto the
   map"): the DROP-IN, run3d.js `startIntro` / `introStep` / `PC3.INTRO`. Run
