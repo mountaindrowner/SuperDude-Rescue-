@@ -579,6 +579,11 @@ design pass in Phase 2).
   so. Tune in tuning.js RANKS3D.
 - NEW **Bosses are unique**: their own shapes, moves and animations, never
   "the base model, bigger". Each stage's enemies fit its theme (some shared).
+  PART 1 DONE v0.99.56: every boss has a live face (eyes follow you, blink,
+  brows anger, the mouth opens) and acts out its moves; BIG FRANK is a hot
+  dog wrestler (no longer a big hot dog), KING FRANK has a cape. Left: the
+  PRETZEL CRUSHER miniboss (still the stage's heavy snack, scaled) and a
+  themed miniboss per stage.
 - NEW (research) **Ready-made low-poly assets** we are allowed to use and
   adjust (CC0 or licensed packs), for what we cannot make ourselves.
 

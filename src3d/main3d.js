@@ -110,7 +110,7 @@ window.PC3 = window.PC3 || {};
       var inLab = run.state === 'title' && PC3.lab && PC3.lab.on;
       if (run.state === 'title' && !inLab) PC3.camState.yaw += dt * 0.12;   // the menu's slow orbit around Danny
       run.update(dt);
-      if (inLab) PC3.lab.frame(dt);                              // v0.99.54: the lab camera wins while the menus are up
+      if (inLab) { PC3.lab.frame(dt); PC3.Inst.endFrame(); }     // v0.99.54: the lab camera wins while the menus are up (v0.99.56: + upload what it drew)
       map.frame(dt);
       // v0.99.42: any window that stops play (level-up cards, a chest, pause, the
       // MAP) lets go of the touch stick, so it can never come back stuck

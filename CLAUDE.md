@@ -56,7 +56,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 120/120,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 121/121,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 5 stages + bosses, level-up cards, death
@@ -176,6 +176,11 @@
   test at add(); static sets (street props, flat pictures) keep a master list
   and re-filter into the GPU buffer when the camera moves or turns. `?cull=0`
   turns it off. Anything new drawn with PC3.Inst gets this for free.
+- THE BOSS RIG (v0.99.56): bosses have live faces (models3d `_face`, a `face`
+  spec per boss model: eyes follow you, blink, squint, brows anger, the mouth
+  opens) and act out each move (run3d `bossPose`). BIG FRANK is a hot dog
+  wrestler, KING FRANK has a cape. Anything drawn after `PC3.Inst.endFrame`
+  needs another endFrame (main3d does it after the lab).
 - BOSS MOVE SETS (v0.99.36): `PC3.BOSS_MOVES` in run3d.js, four telegraphed
   moves per boss, run by `bossDo`. FRANK hop / charge / spray / summon; BROC
   roots / spiral / charge / summon; CAKE triple / barrage / spiral / summon;

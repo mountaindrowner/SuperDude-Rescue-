@@ -377,7 +377,10 @@ async function startRun(p, hero, stage, mortal) {
         for (let i = 0; i < uv.length; i += 2) if (uv[i] === 0.5 / 64 && uv[i + 1] === 0.5 / 64) flat++; else grain++;
         out.meshes[k] = { flat, grain };
       }
-      const ok = out.tex && Object.values(out.meshes).every(m => m.flat > 0 && m.grain > m.flat);
+      // v0.99.56 a boss's face is its own rig (models3d facep): those parts are the flat ones
+      const fp = M.facep.pupil.mesh.getVerticesData(BABYLON.VertexBuffer.UVKind) || [];
+      out.faceFlat = fp.length > 0 && fp.every((u, i) => u === 0.5 / 64);
+      const ok = out.tex && out.faceFlat && out.meshes.fry.flat > 0 && Object.values(out.meshes).every(m => m.grain > m.flat);
       return ok || out;
     });
   });
@@ -910,6 +913,28 @@ async function startRun(p, hero, stage, mortal) {
       if (!BOSS[k] && blk.indexOf('grin(') < 0 && blk.indexOf('BEAN(') < 0) noGrin.push(k);
     });
     return noGrin.length === 0 || noGrin;
+  });
+  await test('feel', 'BOSS RIG: bosses have living faces (eyes follow, blink, a mouth that opens) and act out their moves; Big Frank is a wrestler, not a big hot dog', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, M = PC3.gfx.models, out = {}; R.state = 'play'; R.enemies.length = 0;
+      out.unique = M.snack.frank.face && M.snack.frank.face !== M.snack.hotdog.face && M.snack.frank.armOut > 0.3 &&
+        ['frank', 'broc', 'cake', 'vending', 'gloop'].every(k => !!M.snack[k].face) && !!M.snack.vending.face.screen;
+      const B = { key: 'frank', st: 'summon', x: R.px, y: R.py - 200, ang: Math.PI / 2, flash: 0, alt: 0 };
+      const sum = Object.assign({}, R.bossPose(B, 1)); B.st = 'chase'; const ch = Object.assign({}, R.bossPose(B, 1));
+      B.st = 'windup'; const wu = Object.assign({}, R.bossPose(B, 1)); B.st = 'dizzy'; const dz = Object.assign({}, R.bossPose(B, 1));
+      out.poses = sum.open === 1 && sum.armP < -2 && ch.open < 0.3 && ch.armP === null && wu.lean < 0 && wu.armP < -2 && dz.dizzy && dz.brow < 0;
+      B.x = R.px + 200; B.y = R.py; B.ang = Math.PI / 2; B.st = 'chase';
+      out.look = Math.abs(R.bossPose(B, 1).look) > 0.5;                       // the hero is off to its side: the eyes go there
+      // drawn: a real boss in the run gets its face parts every frame
+      R.spawnBoss(false);
+      for (let i = 0; i < 3; i++) R.update(0.016);
+      const F = M.facep;
+      out.drawn = !!R.boss && F.white.n >= 2 && F.pupil.n >= 2 && F.brow.n >= 2 && F.mouth.n >= 1 && F.tooth.n >= 4;
+      if (R.boss) { R.boss = null; R.hud.boss(null); }
+      R.clearMarks(); R.clearShocks(); (R.hazards || []).forEach(H => PC3.gfx.freeDecal(H.d)); R.hazards = []; R.enemies.length = 0;
+      document.querySelectorAll('.h-bosscard').forEach(c => c.remove());
+      return Object.values(out).every(Boolean) || Object.assign(out, { sum, ch, wu });
+    });
   });
   await test('feel', 'the comet beam keeps aiming at its target while it charges', async () => {
     return await page.evaluate(() => {

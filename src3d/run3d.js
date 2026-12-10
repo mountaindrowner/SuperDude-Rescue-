@@ -64,7 +64,7 @@ window.PC3 = window.PC3 || {};
   var FRANK = { hp: 3000, spd: 100, contact: 20, name: 'BIG FRANK' };   // systems/boss.js PC.BOSS_D1
   // v0.99.3 STAGES: each stage's snacks (tiers 0-4) and its boss family
   var STAGE_DEF = {
-    street: { roster: ['fry', 'popcorn', 'hotdog', 'toast', 'pretzel'], boss: { key: 'frank', name: 'BIG FRANK', short: 'FRANK', hp: 3000, spd: 100, contact: 20, sc: 3.3, h: 1.33 },
+    street: { roster: ['fry', 'popcorn', 'hotdog', 'toast', 'pretzel'], boss: { key: 'frank', name: 'BIG FRANK', short: 'FRANK', hp: 3000, spd: 100, contact: 20, sc: 3.3, h: 1.4 },
       crusher: 'PRETZEL CRUSHER', helpers: 'HOT DOG HELPERS!', name: 'MAIN STREET',
       ex: { dasher: 'gummy', flyer: 'bubble', shooter: 'squirt', splitter: 'cheese', roller: 'meatball' } },
     park: { roster: ['apple', 'peeler', 'banana', 'tomato', 'melon'], boss: { key: 'broc', name: 'THE BROCCOLISK', short: 'BROCCOLISK', hp: 3400, spd: 108, contact: 20, sc: 3.0, h: 1.45 },
@@ -1945,6 +1945,30 @@ window.PC3 = window.PC3 || {};
     }
     if (PC.audio && PC.audio.telegraph) PC.audio.telegraph();
   };
+  // v0.99.56 THE BOSS RIG's pose for this frame: the body acts out the move
+  // (lean, arms) and the face reacts (mouth, brows, eyes). models3d _face.
+  var BPOSE = { face: true };
+  PC3.Run.prototype.bossPose = function (B, t) {
+    var o = BPOSE, st = B.st;
+    if (B.seed === undefined) B.seed = Math.random() * 10;
+    o.t = t; o.seed = B.seed; o.cape = !!B.king && B.key === 'frank'; o.squint = B.flash > 0; o.dizzy = st === 'dizzy';
+    o.open = 0.1 + Math.max(0, Math.sin(t * 7)) * 0.12; o.lean = undefined; o.roll = 0; o.armP = null;
+    o.brow = B.fury ? 0.62 : 0.38; o.browUp = 0;
+    if (st === 'windup') { o.open = 0.55; o.lean = -0.24; o.armP = -2.3; o.brow = 0.7; }
+    else if (st === 'charge') { o.open = 0.9; o.lean = 0.32; o.armP = -0.9; o.brow = 0.7; }
+    else if (st === 'spray' || st === 'spiral' || st === 'fan') { o.open = 0.72 + Math.sin(t * 14) * 0.25; o.lean = -0.08; o.armP = -1.4; o.roll = Math.sin(t * 22) * 0.025; }
+    else if (st === 'summon') { o.open = 1; o.lean = -0.2; o.armP = -2.8; o.browUp = 0.15; o.brow = 0.2; }
+    else if (st === 'roots') { o.open = 0.5; o.lean = 0.34; o.armP = -0.35; o.brow = 0.7; }
+    else if (st === 'hop' || st === 'flop') { o.open = 0.45; o.armP = -2.0; o.lean = B.alt > 0.2 ? -0.12 : 0.15; }
+    else if (st === 'dizzy') { o.open = 0.3; o.brow = -0.35; o.lean = Math.sin(t * 4) * 0.08; o.roll = Math.sin(t * 3) * 0.12; }
+    if (B.fury && st === 'chase') o.roll += Math.sin(t * 31) * 0.015;               // shaking with rage
+    if (o.squint) o.open = Math.max(o.open, 0.35);
+    // look at the hero: how far off to the side of where the boss faces
+    var rel = Math.atan2(this.py - B.y, this.px - B.x) - B.ang;
+    rel = Math.atan2(Math.sin(rel), Math.cos(rel));
+    o.look = Math.max(-1, Math.min(1, -Math.sin(rel) * 1.6));
+    return o;
+  };
   PC3.Run.prototype.bossDown = function (B) {
     this.clearMarks();
     var gfx = this.gfx; this.hazards.forEach(function (H) { gfx.freeDecal(H.d); }); this.hazards = [];
@@ -3057,7 +3081,7 @@ window.PC3 = window.PC3 || {};
     var B = this.boss;
     if (B && !B.dead) {
       M.snackDraw(B.key, B.x, B.y, B.alt, PC3.yawOf(B.ang), B.sc, B.ph, B.mv === undefined ? 1 : Math.min(1, B.mv),
-        B.flash > 0 ? HURT : B.super ? SUPER : B.king ? (B.fury ? [1.5, 0.85, 0.5] : GOLD) : B.fury ? [1.35, 0.8, 0.75] : WHITE, 0);
+        B.flash > 0 ? HURT : B.super ? SUPER : B.king ? (B.fury ? [1.5, 0.85, 0.5] : GOLD) : B.fury ? [1.35, 0.8, 0.75] : WHITE, 0, this.bossPose(B, t));
       G.addShadow(B.x, B.y, B.r / U * 1.4);
       M.draw('crown', B.x / U, B.alt + B.hU + 0.5 + Math.sin(t * 2) * 0.08, -B.y / U, t * 0.8, 0, 0, B.king ? 2.8 : 1.8, null);
       if (B.st === 'dizzy') for (var ds = 0; ds < 4; ds++) {

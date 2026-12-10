@@ -12,6 +12,29 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-10 - v0.99.56: UNIQUE BOSSES, part 1 (Phase 2, Mark: "continue
+  building whatever the next phase is").** The playtest: bosses must never be
+  "the base model, bigger", and want a face animation. (1) THE BOSS FACE RIG
+  (models3d `_face`, parts in `this.facep`: white / pupil / shut / brow /
+  mouth / tooth / tongue, glowing geye / gbrow for a screen face, kcape): each
+  boss model has a `face` spec (eye spot + size, mouth spot + width; `screen`,
+  `candles`, `wob`, `sway`) instead of painted eyes. Eyes follow the hero,
+  blink, squint when hit and spin when dizzy; brows anger (more when furious);
+  the mouth opens with teeth + tongue. (2) POSES: run3d `bossPose(B, t)` turns
+  the move state into lean / arms / mouth / brows (windup leans back with arms
+  up, charge lunges, spray / spiral / fan spit with shaking, summon roars arms
+  up, roots slam down, hop arms up, dizzy wobbles); `_snackDraw` takes them
+  through `o` (o.face). Idles: broccoli sways, Gloop wobbles like jelly, the
+  cake's candles flicker, the vending machine's face glows on a screen and its
+  dispenser slot is its mouth. (3) BIG FRANK is a hot dog WRESTLER now (mask,
+  bun shoulder pads, gold championship belt, taped fists, red boots, h 1.4);
+  KING FRANK wears a purple royal cape. FIX: anything drawn after the run's
+  `Inst.endFrame` was dropped (the lab's containment-tube snacks never showed);
+  main3d flushes again after `lab.frame`. Suite 121/121 (+ the boss rig test;
+  the grain test checks the face parts for flat colour).
+  Still to do for unique bosses: the PRETZEL CRUSHER miniboss is the stage's
+  heavy snack scaled up; each stage could get its own themed miniboss.
+
 - **2026-12-10 - v0.99.55: the WALK-IN LAB (Mark: "another button on the main
   menu that's a real place ... you click on ... and you build it").** A LAB
   button on the main menu (front3d `F.lab`): the whole screen is the lab (no

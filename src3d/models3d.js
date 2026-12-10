@@ -520,10 +520,9 @@ window.PC3 = window.PC3 || {};
       for (var k = 0; k < 5; k++) S.ball(0.16, '#7fd04a', [Math.cos(k * 1.25) * 0.75, 0.28, Math.sin(k * 1.25) * 0.75], [1, 0.5, 1]);
       S.cyl(0.42, 0.36, 0.26, 8, '#f2c33c', [0, 1.62, 0]); for (var c = 0; c < 5; c++) S.box(0.1, 0.16, 0.1, '#f2c33c', [Math.cos(c * 1.25) * 0.36, 1.82, Math.sin(c * 1.25) * 0.36]);
       S.ball(0.07, '#ff6fb5', [0, 1.65, 0.4]);
-      eyes(S, 0.24, 1.0, 0.78, 0.16, 0.6);
-      S.box(0.4, 0.08, 0.04, '#191627', [0, 0.66, 0.8]);
       return { body: S, leg: leg('#6a3aa0', '#6a3aa0', 0.18, 0.2), hips: [[-0.4, 0.2, 0], [0.4, 0.2, 0]],
-        arm: arm('#8a4ac0', '#7fd04a', 0.16, 0.6), shoulders: [[-0.82, 1.0, 0], [0.82, 1.0, 0]], h: 1.6 };
+        arm: arm('#8a4ac0', '#7fd04a', 0.16, 0.6), shoulders: [[-0.82, 1.0, 0], [0.82, 1.0, 0]],
+        face: { ex: 0.24, ey: 1.0, ez: 0.79, es: 0.16, my: 0.68, mw: 0.4, mz: 0.8, wob: 1 }, h: 1.6 };   // v0.99.56 the face is the boss rig
     },
     gloopbat: function () {                    // FLYER (under): a goo bat
       var S = new Soup();
@@ -601,12 +600,13 @@ window.PC3 = window.PC3 || {};
     vending: function () {
       // THE VENDING BEHEMOTH (SUPER DUDE LABS' boss), built small, drawn ~2.8x
       var S = new Soup();
-      S.box(1.0, 1.4, 0.7, mottle('#d93a3a', 0.06), [0, 1.0, 0]); S.box(0.6, 1.0, 0.04, '#8fd0f0', [-0.12, 1.08, 0.36]);
-      for (var r = 0; r < 4; r++) for (var c = 0; c < 3; c++) S.box(0.12, 0.1, 0.04, ['#f2c33c', '#a8e04a', '#ff9ecb', '#35d0ff'][(r + c) % 4], [-0.3 + c * 0.18, 0.72 + r * 0.22, 0.37]);
-      S.box(0.22, 0.6, 0.04, '#5a5678', [0.36, 1.1, 0.36]); S.box(0.5, 0.12, 0.04, '#191627', [-0.1, 0.42, 0.37]);
-      eyes(S, 0.14, 1.52, 0.37, 0.1, 0.6);
+      S.box(1.0, 1.4, 0.7, mottle('#d93a3a', 0.06), [0, 1.0, 0]); S.box(0.6, 0.86, 0.04, '#8fd0f0', [-0.12, 0.98, 0.36]);
+      for (var r = 0; r < 4; r++) for (var c = 0; c < 3; c++) S.box(0.12, 0.1, 0.04, ['#f2c33c', '#a8e04a', '#ff9ecb', '#35d0ff'][(r + c) % 4], [-0.3 + c * 0.18, 0.7 + r * 0.19, 0.37]);
+      S.box(0.22, 0.6, 0.04, '#5a5678', [0.36, 1.0, 0.36]);
+      S.box(0.86, 0.28, 0.03, '#0b1a2a', [0, 1.55, 0.36]); S.box(0.9, 0.04, 0.04, '#8b879f', [0, 1.7, 0.36]); S.box(0.9, 0.04, 0.04, '#8b879f', [0, 1.41, 0.36]);   // the SCREEN its face glows on
       return { body: S, leg: leg('#6d6a8e', '#191627', 0.14, 0.3), hips: [[-0.28, 0.32, 0], [0.28, 0.32, 0]],
-        arm: arm('#c0352a', '#8b879f', 0.12, 0.5), shoulders: [[-0.6, 1.3, 0], [0.6, 1.3, 0]], h: 1.75 };
+        arm: arm('#c0352a', '#8b879f', 0.12, 0.5), shoulders: [[-0.6, 1.3, 0], [0.6, 1.3, 0]],
+        face: { ex: 0.17, ey: 1.55, ez: 0.38, es: 0.1, my: 0.45, mw: 0.5, mz: 0.37, screen: 1 }, h: 1.75 };   // the dispenser slot is its MOUTH
     },
     cola: function () {                        // FLYER (labs): a cola bottle copter
       var S = new Soup();
@@ -697,11 +697,9 @@ window.PC3 = window.PC3 || {};
       S.cyl(0.66, 0.66, 0.3, 10, mottle('#8a4a2e', 0.08), [0, 0.86, 0]); S.cyl(0.7, 0.7, 0.07, 10, '#fff2f6', [0, 1.03, 0]);
       S.cyl(0.44, 0.44, 0.26, 10, mottle('#ffb3d1', 0.06), [0, 1.18, 0]);
       for (var k = 0; k < 3; k++) { S.box(0.04, 0.16, 0.04, ['#35d0ff', '#f2c33c', '#a8e04a'][k], [(k - 1) * 0.12, 1.42, 0]); S.ball(0.04, '#ffcf5a', [(k - 1) * 0.12, 1.53, 0]); }
-      eyes(S, 0.12, 0.9, 0.33, 0.1, 0.55);
-      S.box(0.26, 0.08, 0.03, '#191627', [0, 0.52, 0.44]);
-      for (var t2 = 0; t2 < 4; t2++) S.box(0.04, 0.05, 0.03, '#fff2f6', [-0.075 + t2 * 0.05, 0.55, 0.455]);
       return { body: S, leg: leg('#c08a5a', '#8a4a2e', 0.13, 0.32), hips: [[-0.22, 0.34, 0], [0.22, 0.34, 0]],
-        arm: arm('#f2c8a0', '#ff9ecb', 0.1, 0.4), shoulders: [[-0.5, 0.8, 0.02], [0.5, 0.8, 0.02]], h: 1.6 };
+        arm: arm('#f2c8a0', '#ff9ecb', 0.1, 0.4), shoulders: [[-0.5, 0.8, 0.02], [0.5, 0.8, 0.02]],
+        face: { ex: 0.12, ey: 0.88, ez: 0.335, es: 0.1, my: 0.56, mw: 0.26, mz: 0.44, candles: [[-0.12, 1.56, 0], [0, 1.56, 0], [0.12, 1.56, 0]] }, h: 1.6 };
     },
     shaker: function () {                      // SHOOTER (suburbs): a sprinkle shaker
       var S = new Soup();
@@ -770,24 +768,32 @@ window.PC3 = window.PC3 || {};
       S.cyl(0.36, 0.46, 0.7, 7, mottle('#9fd07a', 0.08), [0, 0.62, 0]);
       var top = [[0, 1.28, 0, 0.34], [0.3, 1.12, 0.05, 0.26], [-0.3, 1.12, 0.05, 0.26], [0.18, 1.18, -0.24, 0.24], [-0.18, 1.2, -0.24, 0.24], [0.14, 1.42, 0.12, 0.22], [-0.16, 1.4, 0.1, 0.2]];
       top.forEach(function (b2, i) { S.ball(b2[3], mottle(i % 2 ? '#2f7a33' : '#3f8f3e', 0.14), [b2[0], b2[1], b2[2]]); });
-      eyes(S, 0.1, 0.82, 0.21, 0.1, 0.55);
-      S.box(0.24, 0.09, 0.03, '#191627', [0, 0.62, 0.22]);
-      for (var t2 = 0; t2 < 4; t2++) S.box(0.04, 0.05, 0.03, '#f7f4ef', [-0.075 + t2 * 0.05, 0.65, 0.235]);
       return { body: S, leg: leg('#6f9f4f', '#2f5a2f', 0.12, 0.28), hips: [[-0.14, 0.3, 0], [0.14, 0.3, 0]],
-        arm: arm('#7fb05a', '#3f8f3e', 0.09, 0.36), shoulders: [[-0.4, 0.85, 0.02], [0.4, 0.85, 0.02]], h: 1.45 };
+        arm: arm('#7fb05a', '#3f8f3e', 0.09, 0.36), shoulders: [[-0.4, 0.85, 0.02], [0.4, 0.85, 0.02]],
+        face: { ex: 0.1, ey: 0.84, ez: 0.215, es: 0.1, my: 0.64, mw: 0.24, mz: 0.225, sway: 1 }, h: 1.45 };
     },
     frank: function () {
-      // BIG FRANK, built at hotdog scale and drawn ~3.3x
-      var S = new Soup();
-      for (var sd = -1; sd <= 1; sd += 2) S.cyl(0.38, 0.38, 0.9, 6, '#e0a458', [sd * 0.23, 0.72, -0.03], null, [1, 1, 1.3]);
-      S.cyl(0.36, 0.36, 0.92, 6, '#c4452f', [0, 0.75, 0.05]);
-      S.ball(0.185, '#c4452f', [0, 1.21, 0.05]); S.ball(0.185, '#c4452f', [0, 0.29, 0.05]);
-      for (var m = 0; m < 5; m++) S.box(0.18, 0.05, 0.03, '#f2c33c', [0, 0.95 + (m % 2) * 0.05, 0.23], [0, 0, m % 2 ? 0.6 : -0.6]);
-      eyes(S, 0.08, 1.06, 0.22, 0.1, 0.5);
-      S.box(0.26, 0.11, 0.03, '#191627', [0, 0.8, 0.22]);
-      for (var tt = 0; tt < 5; tt++) S.box(0.04, 0.05, 0.03, '#f7f4ef', [-0.1 + tt * 0.05, 0.83, 0.235]);
-      return { body: S, leg: leg('#8f2626', '#191627', 0.12, 0.26), hips: [[-0.13, 0.27, 0], [0.13, 0.27, 0]],
-        arm: arm('#c4452f', '#c4452f', 0.1, 0.36), shoulders: [[-0.42, 0.95, 0.02], [0.42, 0.95, 0.02]], h: 1.33 };
+      // BIG FRANK (v0.99.56, Phase 2 "bosses are unique, never the base model,
+      // bigger"): no longer a big hot dog. A hot dog WRESTLER: a thick sausage
+      // in a wrestling mask, bun shoulder pads, a gold championship belt, taped
+      // fists, red boots. Built small, drawn ~3.3x. His face is the boss rig.
+      var S = new Soup(), red = mottle('#c4452f', 0.05);
+      S.cyl(0.5, 0.46, 0.82, 8, red, [0, 0.78, 0]);
+      S.ball(0.25, '#c4452f', [0, 1.19, 0], [1, 0.8, 1]); S.ball(0.23, '#c4452f', [0, 0.37, 0], [1, 0.6, 1]);
+      S.cyl(0.53, 0.53, 0.24, 8, '#f2c33c', [0, 1.08, 0]);                               // the wrestling mask
+      S.cyl(0.55, 0.55, 0.04, 8, '#d93a3a', [0, 1.21, 0]); S.cyl(0.55, 0.55, 0.04, 8, '#d93a3a', [0, 0.96, 0]);
+      S.box(0.05, 0.16, 0.34, '#d93a3a', [0, 1.36, 0]);                                  // its crest
+      for (var sd = -1; sd <= 1; sd += 2) {
+        S.ball(0.21, '#e0a458', [sd * 0.3, 0.98, -0.02], [1.1, 0.75, 1.2]);             // bun shoulder pads
+        S.box(0.16, 0.03, 0.3, '#f2c33c', [sd * 0.3, 1.12, -0.02]);
+        S.box(0.05, 0.14, 0.04, '#d93a3a', [sd * 0.2, 1.08, 0.27], [0, 0, sd * 0.3]);   // the mask's eye trim
+      }
+      for (var m = 0; m < 4; m++) S.box(0.16, 0.05, 0.03, '#f2c33c', [0, 0.74 + (m % 2) * 0.05, 0.255], [0, 0, m % 2 ? 0.6 : -0.6]);
+      S.cyl(0.54, 0.54, 0.13, 8, '#2c2840', [0, 0.6, 0]);                                // THE CHAMPIONSHIP BELT
+      S.box(0.3, 0.2, 0.05, '#f2c33c', [0, 0.6, 0.27]); S.box(0.13, 0.1, 0.06, '#d93a3a', [0, 0.6, 0.29]); S.box(0.06, 0.06, 0.07, '#ffe98a', [0, 0.6, 0.3]);
+      return { body: S, leg: leg('#8f2626', '#d93a3a', 0.15, 0.32), hips: [[-0.15, 0.33, 0], [0.15, 0.33, 0]],
+        arm: arm('#c4452f', '#f7f4ef', 0.14, 0.5, '#f7f4ef'), shoulders: [[-0.4, 0.98, 0], [0.4, 0.98, 0]], armOut: 0.45,
+        face: { ex: 0.1, ey: 1.08, ez: 0.275, es: 0.1, my: 0.85, mw: 0.22, mz: 0.255 }, h: 1.4 };
     },
   };
 
@@ -1229,7 +1235,7 @@ window.PC3 = window.PC3 || {};
       var d = BUILD[k]();
       DEN = TEX.den;
       var boss = k === 'frank' || k === 'broc' || k === 'cake' || k === 'vending' || k === 'gloop';
-      var m = { h: d.h, hips: d.hips, shoulders: d.shoulders || null, armOut: d.armOut || 0.16,
+      var m = { h: d.h, hips: d.hips, shoulders: d.shoulders || null, armOut: d.armOut || 0.16, face: d.face || null,
         body: new PC3.Inst(d.body.mesh('m_' + k, M.lit), boss ? 4 : 128),
         leg: d.leg ? new PC3.Inst(d.leg.mesh('m_' + k + '_leg', M.lit), boss ? 8 : 256) : null,
         arm: d.arm ? new PC3.Inst(d.arm.mesh('m_' + k + '_arm', M.lit), 8) : null };
@@ -1252,6 +1258,18 @@ window.PC3 = window.PC3 || {};
       }
       this.snack[k] = m;
     }
+    // v0.99.56 THE BOSS FACE RIG: unit-sized parts, placed + sized per boss
+    // (its `face` spec) and animated every frame in _face
+    var FP = this.facep = {};
+    var FACE_PARTS = {
+      white: [function (Q) { Q.box(1, 1.15, 0.05, '#f7f4ef'); }, M.lit], pupil: [function (Q) { Q.box(0.5, 0.6, 0.05, '#191627'); }, M.lit],
+      shut: [function (Q) { Q.box(1.1, 0.2, 0.05, '#191627'); }, M.lit], brow: [function (Q) { Q.box(1.25, 0.28, 0.06, '#191627'); }, M.lit],
+      mouth: [function (Q) { Q.box(1, 1, 0.04, '#3a0f18'); }, M.lit], tooth: [function (Q) { Q.box(1, 1, 0.045, '#f7f4ef'); }, M.lit],
+      tongue: [function (Q) { Q.box(1, 1, 0.045, '#e85a7a'); }, M.lit],
+      geye: [function (Q) { Q.box(1, 1.15, 0.05, '#7ff8ff'); }, M.glow], gbrow: [function (Q) { Q.box(1.25, 0.28, 0.06, '#35d0ff'); }, M.glow],
+      kcape: [function (Q) { Q.box(0.9, 1.15, 0.06, '#7a2ab0', [0, -0.575, 0]); Q.box(0.94, 0.1, 0.08, '#f2c33c', [0, -0.02, 0]); Q.box(0.9, 0.08, 0.07, '#f7f4ef', [0, -1.12, 0]); }, M.lit],
+    };
+    for (var fk in FACE_PARTS) { var FQ = new Soup(); FACE_PARTS[fk][0](FQ); FP[fk] = new PC3.Inst(FQ.mesh('m_face_' + fk, FACE_PARTS[fk][1]), 16); }
     // PIXEL-SKINNED bodies (v0.84.3 test, Mark: "they created the polygonal
     // body base and then slapped on pixel art... let's try that too"):
     // a lofted polygon body + its 4 pixel views projected on (skin3d.js,
@@ -1382,6 +1400,12 @@ window.PC3 = window.PC3 || {};
     var roll = Math.sin(ph) * 0.1 * moving, sq = squash || 0;
     var sy = sc * (1 - sq * 0.75), sxz = sc * (1 + sq * 0.5);
     var lean = 0.09 * moving, cph = Math.cos(ph);              // v0.99.51 the body leans into the walk
+    if (o && o.face) {                                         // v0.99.56 a BOSS acts out its move
+      if (o.lean !== undefined) lean = o.lean;
+      roll += o.roll || 0;
+      if (m.face && m.face.wob) { var wv = Math.sin(o.t * 5.5) * 0.07; sy *= 1 + wv; sxz *= 1 - wv * 0.5; }
+      if (m.face && m.face.sway) roll += Math.sin(o.t * 1.6) * 0.07;
+    }
     m.body.add(X, alt + bob * sc, Z, yaw, m.worm ? 0 : lean, roll, [sxz, sy, sxz], col);
     if (sq > 0.3) return;
     var c = Math.cos(yaw), s = Math.sin(yaw);
@@ -1414,6 +1438,9 @@ window.PC3 = window.PC3 || {};
         var arx = X + ax * c + az * s, ary = alt + sp[1] * sc + bob * sc, arz = Z - ax * s + az * c;
         if (!A.F && A.sh.length === 1) { apitch = -2.1 + Math.sin(ph * 0.5) * 0.25; aroll = 0.2; }   // the mage holds his wand up
         if (j === wsh && o.swing > 0) apitch = apitch * (1 - o.swing) - 2.6 * o.swing;                  // the weapon arm rises to strike
+        if (o && o.face && o.armP !== null && o.armP !== undefined && A === m.armSet) {                 // a boss's pose: both arms
+          apitch = o.armP + (j ? 1 : -1) * Math.sin(o.t * (o.armP < -1.5 ? 9 : 3)) * 0.12; if (o.armP < -1.5) aroll *= 1.8;
+        }
         A.I.add(arx, ary, arz, yaw, apitch, aroll, sc, col);
         if (!A.F) continue;
         // elbows: a soft bend that grows as the arm swings forward (a real walk), never a T-rex tuck
@@ -1428,6 +1455,43 @@ window.PC3 = window.PC3 || {};
         }
       }
     }
+    if (m.face && o && o.face) this._face(m, X, alt + bob * sc, Z, yaw, lean, roll, sxz, sy, o, col);
+  };
+  // ---- v0.99.56 THE BOSS FACE: eyes that follow you and blink, brows that
+  // anger, a mouth that opens for every move. o = { t, open, look, brow,
+  // browUp, squint, dizzy, seed, cape }. Local face spot -> world: scale, then
+  // roll, pitch, yaw (Babylon's order), as the body itself was drawn.
+  PC3.Models.prototype._face = function (m, X, Y, Z, yaw, pitch, roll, sxz, sy, o, col) {
+    var F = m.face, P = this.facep, cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
+    var W = [0, 0, 0];
+    function at(lx, ly, lz) {
+      lx *= sxz; ly *= sy; lz *= sxz;
+      var x1 = lx * cr - ly * sr, y1 = lx * sr + ly * cr, y2 = y1 * cp - lz * sp, z2 = y1 * sp + lz * cp;
+      W[0] = X + x1 * cyw + z2 * syw; W[1] = Y + y2; W[2] = Z - x1 * syw + z2 * cyw;
+      return W;
+    }
+    function put(I, lx, ly, lz, w, h, xr, xp) { at(lx, ly, lz); I.add(W[0], W[1], W[2], yaw, pitch + (xp || 0), roll + (xr || 0), [w * sxz, h * sy, sxz], col); }
+    var t = o.t, sz = F.es, scr = F.screen, blink = !o.dizzy && ((t + (o.seed || 0)) % 3.3) < 0.13, sq = o.squint ? 0.42 : 1;
+    var lx = o.dizzy ? Math.cos(t * 9) * 0.9 : (o.look || 0), ly = o.dizzy ? Math.sin(t * 9) * 0.9 : -0.3;
+    for (var sd = -1; sd <= 1; sd += 2) {
+      var ex = sd * F.ex, ey = F.ey, ez = F.ez;
+      if (blink) put(scr ? P.gbrow : P.shut, ex, ey, ez + 0.01, sz * 0.9, sz * 0.7);
+      else if (scr) put(P.geye, ex + lx * sz * 0.25, ey + ly * sz * 0.2, ez, sz * 0.8, sz * sq);
+      else { put(P.white, ex, ey, ez, sz, sz * sq); put(P.pupil, ex + lx * sz * 0.25, ey + (ly * 0.2 - 0.1) * sz * sq, ez + 0.02, sz, sz * sq); }
+      put(scr ? P.gbrow : P.brow, ex, ey + sz * (0.72 + (o.browUp || 0)), ez + 0.025, sz, sz, sd * (o.brow || 0));
+    }
+    // the mouth: a dark gap that opens, teeth on top (and below once wide), a tongue
+    var k = Math.max(0, Math.min(1, o.open || 0)), mw = F.mw, h = mw * (0.16 + 0.62 * k), top = F.my + mw * 0.08;
+    put(P.mouth, 0, top - h / 2, F.mz, mw, h);
+    for (var tq = 0; tq < 4; tq++) put(P.tooth, (-0.3 + tq * 0.2) * mw, top - mw * 0.07, F.mz + 0.006, mw * 0.13, mw * 0.14);
+    if (k > 0.25) for (var tb = 0; tb < 2; tb++) put(P.tooth, (tb ? 0.2 : -0.2) * mw, top - h + mw * 0.07, F.mz + 0.006, mw * 0.13, mw * 0.13);
+    if (k > 0.35) put(P.tongue, 0, top - h + mw * 0.1, F.mz + 0.004, mw * 0.5, mw * 0.14);
+    // the cake's candles flicker; the king wears his cape
+    if (F.candles && PC3.gfx && PC3.gfx.glow) for (var cn = 0; cn < F.candles.length; cn++) {
+      var cd = F.candles[cn]; at(cd[0], cd[1] + Math.sin(t * 17 + cn) * 0.01, cd[2]);
+      PC3.gfx.glow.add(W[0], W[1], W[2], (0.5 + Math.sin(t * 23 + cn * 2) * 0.12) * sxz, PC3.GLOW.dot, [1, 0.75, 0.3], 0.95);
+    }
+    if (o.cape) put(P.kcape, 0, 1.15, -0.27, 1, 1, 0, 0.2 + Math.sin(t * 3) * 0.06 + (o.lean > 0 ? o.lean : 0));
   };
   // a limb segment's end, from its top: rotate (0, -L, 0) by roll, pitch, then
   // yaw, times the scale (one shared array: use it before the next call)

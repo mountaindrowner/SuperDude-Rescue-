@@ -266,6 +266,9 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   on the main menu that's a real place ... you click on ... you build it"):
   a LAB button; tap a machine to build or upgrade it there. The SHOP list
   stays for quick buying.
+- **F17. Bosses have live faces and act out their moves; Big Frank is a hot
+  dog wrestler** (the playtest, built v0.99.56 when Mark said "continue
+  building whatever the next phase is").
 
 ## 11. Performance
 
