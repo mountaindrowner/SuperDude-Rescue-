@@ -12,6 +12,20 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-10 - v0.99.55: the WALK-IN LAB (Mark: "another button on the main
+  menu that's a real place ... you click on ... and you build it").** A LAB
+  button on the main menu (front3d `F.lab`): the whole screen is the lab (no
+  panel; `f-labmode`), a GOLD / LAB readout, < > arrows (and arrow keys / A D)
+  stepping through the machines left to right (`PC3.Lab.ORDER`), and a LAB
+  CONTROL card. Tap a machine in 3D (lab3d `pick`: `scene.pick` on station
+  meshes tagged `metadata.lab`) or on the main menu tap the lab behind it to
+  walk straight in to that machine. Selecting (`lab.select`) flies the camera
+  to it (`closeUp`, lifted above the card in this mode) with a pulsing ring;
+  the card shows the machine, what its upgrade does, level pips and BUILD /
+  UPGRADE (price) / MAXED OUT; buying is the SHOP's `buyPowerup`, then the
+  build moment plays right there. Esc / BACK deselects, then leaves. The SHOP
+  list stays as it was. Suite 120/120.
+
 - **2026-12-08 - v0.99.54: DANNY'S LAB, the entry screen (Mark: "whenever
   you're done ... you're building up the lab ... as you upgrade ... in the
   entry screen").** New `src3d/lab3d.js` (PC3.Lab, made in main3d after the

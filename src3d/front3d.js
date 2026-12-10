@@ -96,6 +96,18 @@ window.PC3 = window.PC3 || {};
     this.hud = hud; this.run = run; this.onGo = onGo;
     this.root = el('div', 'f-root', document.body);
     if (PC3.UI) PC3.UI.wire(this.root);                        // v0.99.47: hover blips on every console key
+    // v0.99.55 tap the LAB itself (anywhere that is not a panel or a button):
+    // on the main menu it walks you in, inside it picks that machine
+    var self0 = this;
+    this.root.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!PC3.lab || !(t === self0.root || (t.classList && (t.classList.contains('f-page') || t.classList.contains('lab-hit'))))) return;
+      if (self0.screen !== 'main' && self0.screen !== 'lab') return;
+      var id = PC3.lab.pick(e.clientX, e.clientY);
+      if (self0.screen === 'main') { if (id) { if (PC3.UI) PC3.UI.sfx('uiOpen'); self0.lab(id); } return; }
+      if (PC3.UI) PC3.UI.sfx(id ? 'uiToggle' : 'uiBack');
+      self0.labSel(id);
+    });
     this.screen = null; this.heroI = 0;
     Rec.load();
     for (var hi = 0; hi < HEROES.length; hi++) if (HEROES[hi].id === Rec.get().hero) this.heroI = hi;
@@ -118,16 +130,18 @@ window.PC3 = window.PC3 || {};
   };
   // v0.99.47 (Mark: "a mad scientist science console"): every page is a console
   // panel (riveted frame, LEDs, a hazard-striped header) with a pixel title
-  var LABELS = { heroes: 'HERO SELECTOR', stages: 'TELEPORT TARGET', shop: 'UPGRADE LAB', settings: 'CONSOLE SETTINGS', howto: 'FIELD MANUAL', main: 'SNACK LAB CONSOLE MK.3' };
+  var LABELS = { lab: 'LAB CONTROL', heroes: 'HERO SELECTOR', stages: 'TELEPORT TARGET', shop: 'UPGRADE LAB', settings: 'CONSOLE SETTINGS', howto: 'FIELD MANUAL', main: 'SNACK LAB CONSOLE MK.3' };
   F.page = function (name, title) {
     var first = !this.screen;
     this.root.innerHTML = '';
     this.screen = name;
+    this._arrow = null;
+    this.root.classList.toggle('f-labmode', name === 'lab');
     var p = el('div', 'f-page f-' + name, this.root);
     // v0.99.54 the main menu + shop dock aside so DANNY'S LAB shows (landscape: left, portrait: bottom)
     this.docked = !!PC3.lab && (name === 'main' || name === 'shop');
     this.root.classList.toggle('f-dock', this.docked);
-    if (name !== 'main' && PC3.UI) {
+    if (name !== 'main' && name !== 'lab' && PC3.UI) {
       p = PC3.UI.panel(p, LABELS[name] || 'SDL CONSOLE');
       if (title) PC3.UI.title(el('div', 'f-title', p), title, { scale: 4, max: Math.min(500, (window.innerWidth || 600) / (PC3.uiZ || 1) - 70) });
     } else if (title) el('div', 'f-title', p, title);
@@ -142,6 +156,7 @@ window.PC3 = window.PC3 || {};
     return b;
   };
   F.key = function (code) {
+    if ((code === 'ArrowLeft' || code === 'ArrowRight' || code === 'KeyA' || code === 'KeyD') && this._arrow) { this._arrow(code === 'ArrowLeft' || code === 'KeyA' ? -1 : 1); return true; }
     if ((code === 'Enter' || code === 'Space') && this._main) { this._main(); return true; }
     if (code === 'Escape' && this._back) { this._back(); return true; }
     return false;
@@ -155,6 +170,7 @@ window.PC3 = window.PC3 || {};
     body._panel && (body._panel.style.width = 'min(86vw, 340px)');
     var b = el('div', 'f-btns', body);
     this.btn(b, 'PLAY', function () { self.heroes(); }, true);
+    if (PC3.lab) this.btn(b, 'LAB', function () { self.lab(); });       // v0.99.55: walk into Danny's Lab
     this.btn(b, 'SHOP', function () { self.shop(); });
     this.btn(b, 'SETTINGS', function () { self.settings(); });
     this.btn(b, 'HOW TO PLAY', function () { self.howto(); });
@@ -163,6 +179,60 @@ window.PC3 = window.PC3 || {};
     var LV = PC3.lab ? PC3.lab.level() : null;
     el('div', 'f-foot ui-screen ui-readout', body, '<span>GOLD <b>' + wallet() + '</b></span>' + (LV ? '<span>LAB <b>' + LV.n + '/' + LV.max + '</b></span>' : '') + '<span>RANK <b>' + Rec.rank() + '</b></span><span>RUNS <b>' + d.runs + '</b></span><span class="ui-blink">v' + (window.PC_BUILD || '') + '</span>');
     this._back = null;
+  };
+
+  // ---- THE WALK-IN LAB (v0.99.55, Mark: "another button on the main menu
+  // that's a real place ... you click on, you could see it and you build it").
+  // The whole screen is Danny's Lab: tap a machine (or step with the arrows)
+  // and its card says what it does, its level and price, with BUILD / UPGRADE.
+  // Buying here is the same as the SHOP (SnackProfile.buyPowerup).
+  function puOf(id) { return (PC.SNACK.POWERUPS || []).filter(function (p) { return p.id === id; })[0]; }
+  F.lab = function (sel) {
+    var self = this, L = PC3.lab;
+    if (!L) { this.shop(); return; }
+    var p = this.page('lab');
+    p.className += ' lab-hit';
+    var top = el('div', 'lab-top', p);
+    this.labRead = el('div', 'ui-screen ui-readout lab-read', top);
+    var arrows = el('div', 'lab-arrows', p);
+    this.btn(arrows, '<', function () { self._arrow(-1); }, false, 'lab-arrow');
+    this.btn(arrows, '>', function () { self._arrow(1); }, false, 'lab-arrow');
+    var card = el('div', 'lab-card', p);
+    this.labBody = PC3.UI ? PC3.UI.panel(card, LABELS.lab) : card;
+    this._arrow = function (d) {
+      var O = PC3.Lab.ORDER, i = L.sel ? O.indexOf(L.sel) : (d > 0 ? -1 : 0);
+      if (PC3.UI) PC3.UI.sfx('uiToggle');
+      self.labSel(O[(i + d + O.length) % O.length]);
+    };
+    this._back = function () { if (L.sel) { self.labSel(null); return; } self.main(); };
+    this.labSel(sel || null);
+  };
+  F.labSel = function (id) {
+    var self = this, L = PC3.lab, P = PC.SnackProfile, b = this.labBody;
+    if (!L || !b) return;
+    L.select(id);
+    var LV = L.level();
+    this.labRead.innerHTML = '<span>GOLD <b>' + wallet() + '</b></span><span>LAB <b>' + LV.n + '/' + LV.max + '</b></span>';
+    b.innerHTML = '';
+    var keys = el('div', 'f-btns wide', b);
+    if (!id) {
+      el('div', 'lab-hint', b, 'TAP A MACHINE TO BUILD OR UPGRADE IT').parentNode.insertBefore(b.lastChild, keys);
+      this.btn(keys, 'BACK', function () { self.main(); }, true);
+      return;
+    }
+    var pu = puOf(id), S2 = PC3.Lab.SLOTS[id], rank = P.rank(id), cost = P.powerupCost(id), maxed = cost === null;
+    var pips = ''; for (var r = 0; r < pu.max; r++) pips += '<i class="' + (r < rank ? 'on' : '') + '"></i>';
+    var info = el('div', 'lab-info', b,
+      '<img src="' + art(SHOP_ICON[id] || pu.icon) + '"><div class="t"><div class="n">' + S2.name + '</div>' + (pu.name !== S2.name ? '<div class="u">' + pu.name + '</div>' : '') +
+      '<div class="d">' + pu.desc + '</div><div class="pips">' + pips + '</div></div>');
+    b.insertBefore(info, keys);
+    var label = maxed ? 'MAXED OUT' : (rank ? 'UPGRADE' : 'BUILD') + ' (' + cost + ' GOLD)';
+    var buy = this.btn(keys, label, function () {
+      if (maxed) { if (PC3.UI) PC3.UI.sfx('uiDeny'); return; }
+      if (P.buyPowerup(id)) { if (PC3.UI) PC3.UI.sfx('uiBuy'); L.refresh(); self.labSel(id); }
+      else { if (PC3.UI) PC3.UI.sfx('uiDeny'); buy.textContent = 'NEED ' + (cost - wallet()) + ' MORE GOLD'; buy.className += ' off'; }
+    }, true, maxed ? 'off' : wallet() >= cost ? '' : 'poor');
+    this.btn(keys, 'BACK', function () { self.labSel(null); });
   };
 
   // ---- SHOP (v0.99.30): the permanent PowerUps, bought with run gold ---------

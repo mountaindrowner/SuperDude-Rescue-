@@ -245,6 +245,8 @@
   function loadSeen() { try { var j = JSON.parse(localStorage.getItem('pc3d.labSeen') || 'null'); return j && typeof j === 'object' ? j : null; } catch (e) { return null; } }
   LAB.prototype.saveSeen = function () { try { localStorage.setItem('pc3d.labSeen', JSON.stringify(this.seen)); } catch (e) {} };
   LAB.IDS = IDS; LAB.SLOTS = SLOTS; LAB.O = O;
+  // v0.99.55 the walk-in LAB's left-to-right order (the arrows step through it)
+  LAB.ORDER = ['speed', 'cooldown', 'move', 'might', 'recovery', 'maxhp', 'armor', 'curse', 'amount', 'growth', 'luck', 'greed', 'magnet', 'area', 'duration'];
 
   // "DANNY'S LAB" in the pixel font, on a plate over the monitors
   LAB.prototype.sign = function () {
@@ -282,13 +284,13 @@
     var X = { spin: function (P, at, axis, speed) { parts.push({ P: P, at: at, axis: axis, speed: speed }); }, glow: function (P) { glows.push(P); } };
     BUILD[s.id](S, Math.max(1, r), X);
     var ghost = r <= 0, mat = ghost ? this.ghostMat : M.lit, gmat = ghost ? this.ghostMat : M.glow;
-    function add(m) { m.parent = s.node; m.isPickable = false; if (ghost) m.useVertexColors = false; s.meshes.push(m); return m; }
+    function add(m) { m.parent = s.node; m.isPickable = true; m.metadata = { lab: s.id }; if (ghost) m.useVertexColors = false; s.meshes.push(m); return m; }
     add(S.mesh('st_' + s.id + '_b', mat));
     glows.forEach(function (P, i) { add(P.mesh('st_' + s.id + '_g' + i, gmat)); });
     parts.forEach(function (p, i) {
       var pv = new BABYLON.TransformNode('st_' + s.id + '_pv' + i, self.sc);
       pv.parent = s.node; pv.position.set(p.at[0], p.at[1], p.at[2]);
-      var m = p.P.mesh('st_' + s.id + '_s' + i, mat); m.parent = pv; m.isPickable = false; if (ghost) m.useVertexColors = false;
+      var m = p.P.mesh('st_' + s.id + '_s' + i, mat); m.parent = pv; m.isPickable = true; m.metadata = { lab: s.id }; if (ghost) m.useVertexColors = false;
       s.meshes.push(m, pv); s.spins.push({ n: pv, axis: p.axis, speed: p.speed });
     });
     if (ghost) {                                             // the blueprint's floor pad
@@ -301,6 +303,7 @@
   // ---- showing it ------------------------------------------------------------
   LAB.prototype.show = function (on) {
     this.on = !!on;
+    if (!on) { this.sel = null; this.focus = null; }
     if (!on && this._fov !== undefined && PC3.cam) { PC3.cam.fov = this._fov; PC3.cam.fovMode = this._fovMode; }   // the run's camera as it was
     this.root.setEnabled(this.on);
     this.hero.sp.isVisible = this.on;
@@ -350,6 +353,10 @@
       } else s.node.scaling.set(1, 1, 1);
     });
     this.step(dt);
+    if (this.sel) {
+      var SP = this.st[this.sel].node.position;
+      this.gfx.glow.add(O.x + SP.x, 0.12, O.z + SP.z, 2.6 + Math.sin(this.t * 5) * 0.25, PC3.GLOW.ring, PC3.COL.cyan, 0.9);
+    }
     // Danny on the pad: a little breathing, the snack in the tube bobbing
     var H = this.hero, sp = H.sp, X = O.x, Z = O.z + 0.4;
     sp.cellIndex = 0;
@@ -371,7 +378,13 @@
       }
     }
     // the camera
-    var v = this.focus ? this.shiftFocus(this.focus) : this.view(), C = this.cam || (this.cam = { p: v.p.slice(), t: v.t.slice() }), kk = Math.min(1, dt * (this.focus ? 3.2 : 2.2));
+    var v = this.focus ? this.shiftFocus(this.focus) : this.view();
+    if (this.focus && PC3.front && PC3.front.screen === 'lab') {          // the walk-in LAB: lift the machine above its card
+      this._lf = this._lf || { p: [0, 0, 0], t: [0, 0, 0] };
+      for (var q = 0; q < 3; q++) { this._lf.p[q] = v.p[q]; this._lf.t[q] = v.t[q]; }
+      this._lf.p[1] += 0.8; this._lf.t[1] -= 1.5; v = this._lf;
+    }
+    var C =this.cam || (this.cam = { p: v.p.slice(), t: v.t.slice() }), kk = Math.min(1, dt * (this.focus ? 3.2 : 2.2));
     for (var a = 0; a < 3; a++) { C.p[a] += (v.p[a] - C.p[a]) * kk; C.t[a] += (v.t[a] - C.t[a]) * kk; }
     var cam = PC3.cam, tall = (window.innerWidth || 800) / (window.innerHeight || 600) < 1.2;
     if (this._fov === undefined) { this._fov = cam.fov; this._fovMode = cam.fovMode; }
@@ -385,14 +398,30 @@
   };
 
   // ---- the BUILD MOMENT: fly over, spring it up in sparks, say what it is ----
+  // the camera in front of a station (its front faces -Z, turned by its yaw)
+  LAB.prototype.closeUp = function (id) {
+    var s0 = this.st[id], P = s0.node.position, yw = s0.node.rotation.y, fx = -Math.sin(yw), fz = -Math.cos(yw);
+    return { p: [P.x + fx * 6.0, 4.4, P.z + fz * 6.0], t: [P.x, 0.9, P.z] };
+  };
+  // ---- the WALK-IN LAB (v0.99.55, Mark: "another button on the main menu
+  // that's a real place ... you click on, you could see it and you build it")
+  // the station under a tap (client px), or null
+  LAB.prototype.pick = function (cx, cy) {
+    if (!this.on) return null;
+    var cv = PC3.engine && PC3.engine.getRenderingCanvas(), r = cv ? cv.getBoundingClientRect() : { left: 0, top: 0 };
+    var hit = this.sc.pick(cx - r.left, cy - r.top, function (m) { return !!(m.metadata && m.metadata.lab) && m.isEnabled(); });
+    return hit && hit.hit && hit.pickedMesh ? hit.pickedMesh.metadata.lab : null;
+  };
+  LAB.prototype.select = function (id) {
+    this.sel = id && this.st[id] ? id : null;
+    if (!this.cur && !this.queue.length) this.focus = this.sel ? this.closeUp(this.sel) : null;
+  };
   LAB.prototype.playing = function () { return !!this.cur || this.queue.length > 0; };
   LAB.prototype.step = function (dt) {
     if (!this.cur) {
-      if (!this.queue.length || this.hold > 0) { this.hold = Math.max(0, (this.hold || 0) - dt); if (!this.queue.length && this.focus && this.hold <= 0) this.focus = null; return; }
+      if (!this.queue.length || this.hold > 0) { this.hold = Math.max(0, (this.hold || 0) - dt); if (!this.queue.length && this.hold <= 0) this.focus = this.sel ? this.closeUp(this.sel) : null; return; }
       this.cur = this.queue.shift(); this.curT = 0;
-      var s0 = this.st[this.cur.id], P = s0.node.position, yw = s0.node.rotation.y;
-      var fx = -Math.sin(yw), fz = -Math.cos(yw);                 // in front of the station
-      this.focus = { p: [P.x + fx * 6.0, 4.4, P.z + fz * 6.0], t: [P.x, 0.9, P.z] };
+      this.focus = this.closeUp(this.cur.id);
     }
     var c = this.cur, s = this.st[c.id];
     this.curT += dt;

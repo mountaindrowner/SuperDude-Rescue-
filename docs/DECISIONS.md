@@ -262,6 +262,10 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
 - **F15. The entry screen is DANNY'S LAB, built up by your upgrades** (Mark,
   v0.99.54): every SHOP upgrade is a machine in the lab (a blueprint until you
   buy it, bigger with every level), with a build moment when it appears.
+- **F16. The lab is a place you walk into** (Mark, v0.99.55: "another button
+  on the main menu that's a real place ... you click on ... you build it"):
+  a LAB button; tap a machine to build or upgrade it there. The SHOP list
+  stays for quick buying.
 
 ## 11. Performance
 

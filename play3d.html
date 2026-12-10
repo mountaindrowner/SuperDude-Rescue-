@@ -333,6 +333,25 @@
     .f-root .lab-pop { top: 27%; }
     .f-root.f-lab.f-dock { background: linear-gradient(0deg, rgba(8,10,22,0.7), rgba(8,10,22,0) 45%, rgba(8,10,22,0) 72%, rgba(8,10,22,0.6)); }
   }
+  /* v0.99.55 the WALK-IN LAB: the whole screen is the lab; a top readout, arrows, a machine card */
+  .f-root.f-labmode, .f-root.f-lab.f-labmode:not(.f-dock) { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .f-root.f-labmode::after { display: none; }
+  .f-root.f-labmode > .f-page.f-lab { position: absolute; inset: 0; width: auto; margin: 0; justify-content: space-between; box-sizing: border-box;
+    padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px); }
+  .lab-top { display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+  .lab-arrows { position: absolute; top: 42%; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 10px; pointer-events: none; }
+  .lab-arrows .f-btn { pointer-events: auto; width: 56px; min-width: 0; height: 56px; padding: 0; font-size: 26px; }
+  .lab-card { width: min(94vw, 470px); }
+  .lab-info { display: flex; gap: 12px; align-items: center; text-align: left; margin-bottom: 8px; }
+  .lab-info img { width: 48px; height: 48px; image-rendering: pixelated; flex: none; }
+  .lab-info .n { font-weight: 900; color: #f2c33c; letter-spacing: 2px; font-size: 18px; text-shadow: 2px 2px 0 #000; }
+  .lab-info .u { font-weight: 900; color: #a8f0ff; font-size: 12px; letter-spacing: 2px; }
+  .lab-info .d { color: #e8fbff; font-size: 13px; margin: 2px 0 4px; }
+  .lab-info .pips { display: flex; gap: 4px; }
+  .lab-info .pips i { width: 16px; height: 9px; background: #2a2f48; border: 2px solid #0b0d18; }
+  .lab-info .pips i.on { background: #a8e04a; box-shadow: 0 0 6px #a8e04a; }
+  .lab-hint { text-align: center; font-weight: 900; letter-spacing: 2px; color: #a8f0ff; font-size: 13px; padding: 4px 6px 10px; }
+  .f-btn.poor { opacity: 0.8; }
   .lab-pop { position: fixed; left: 50%; top: 13%; transform: translateX(-50%); z-index: 30; pointer-events: none; text-align: center;
     animation: labPop 1.5s ease-out forwards; }
   .lab-pop .small { margin-top: 6px; font-size: 14px; font-weight: 900; letter-spacing: 3px; color: #a8f0ff; text-shadow: 2px 2px 0 #000; }
@@ -490,7 +509,7 @@
 <canvas id="c3d"></canvas>
 <div id="hud"></div>
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
-<script>window.PC_BUILD = '0.99.54';</script>
+<script>window.PC_BUILD = '0.99.55';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {

@@ -235,6 +235,46 @@ async function startRun(p, hero, stage, mortal) {
       return Object.values(out).every(Boolean) || Object.assign(out, { lv: L.level(), luck: L.st.luck.rank });
     });
   });
+  await test('lab', 'the LAB button walks you in: tap a machine (or step with the arrows), its card builds or upgrades it, BACK leads out', async () => {
+    const r = await page.evaluate(() => {
+      const L = PC3.lab, F = PC3.front, P = PC.SnackProfile, out = {};
+      F.main();
+      const labBtn = [...document.querySelectorAll('.f-root button')].find(x => x.textContent === 'LAB');
+      out.button = !!labBtn; labBtn.click();
+      out.screen = F.screen === 'lab' && !L.sel && !!document.querySelector('.lab-hint');
+      // the arrows step through the machines left to right
+      F.key('ArrowRight'); const a1 = L.sel; F.key('ArrowRight'); const a2 = L.sel; F.key('ArrowLeft');
+      out.arrows = a1 === PC3.Lab.ORDER[0] && a2 === PC3.Lab.ORDER[1] && L.sel === a1;
+      F.labSel(null);
+      // where the piggy bank is on screen, for a real tap
+      for (let i = 0; i < 30; i++) L.frame(0.05);
+      PC3.scene.render();
+      const v = BABYLON.Vector3.Project(L.st.greed.node.getAbsolutePosition().add(new BABYLON.Vector3(0, 0.8, 0)), BABYLON.Matrix.Identity(), PC3.scene.getTransformMatrix(),
+        PC3.cam.viewport.toGlobal(PC3.engine.getRenderWidth(), PC3.engine.getRenderHeight()));
+      const k = PC3.engine.getHardwareScalingLevel(), cv = PC3.engine.getRenderingCanvas().getBoundingClientRect();
+      out.tapAt = { x: v.x * k + cv.left, y: v.y * k + cv.top };
+      P.get().wallet = 5000;
+      return out;
+    });
+    await page.mouse.click(r.tapAt.x, r.tapAt.y);
+    const r2 = await page.evaluate(() => {
+      const L = PC3.lab, F = PC3.front, P = PC.SnackProfile, out = {};
+      out.picked = L.sel === 'greed' && /PIGGY BANK/.test(document.querySelector('.lab-card').textContent);
+      const rank0 = P.rank('greed');
+      [...document.querySelectorAll('.lab-card button')].find(x => /BUILD|UPGRADE/.test(x.textContent)).click();
+      out.built = P.rank('greed') === rank0 + 1 && L.st.greed.rank === rank0 + 1 && L.playing() && /UPGRADE/.test(document.querySelector('.lab-card').textContent);
+      for (let i = 0; i < 120 && L.playing(); i++) L.frame(0.1);
+      document.querySelectorAll('.lab-pop').forEach(b => b.remove());
+      F.key('Escape'); out.deselect = F.screen === 'lab' && !L.sel;
+      F.key('Escape'); out.out = F.screen === 'main';
+      P.refundAll(); P.get().wallet = 5000; P.buyPowerup('maxhp'); L.refresh(); for (let i = 0; i < 120 && L.playing(); i++) L.frame(0.1);   // as the next test expects
+      document.querySelectorAll('.lab-pop').forEach(b => b.remove());
+      return out;
+    });
+    const all = Object.assign({}, r, r2);
+    delete all.tapAt;
+    return Object.values(all).every(Boolean) || Object.assign(all, { tapAt: r.tapAt });
+  });
   await test('shop', 'a bought upgrade applies in the next run (BIG APPETITE: +10 max health)', async () => {
     await page.evaluate(() => PC3.front.main());
     await page.evaluate(() => { const d = PC3.Rec.get(); d.hero = 'danny'; d.stage = 'street'; PC3.front.go(); });
