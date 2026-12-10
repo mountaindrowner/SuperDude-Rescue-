@@ -820,6 +820,24 @@ async function startRun(p, hero, stage, mortal) {
       return Object.values(out).every(Boolean) || out;
     });
   });
+  await test('flow', '5 + 5 SLOTS (Mark): with 5 weapons + 5 passives held, the cards only offer upgrades, nothing new', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, out = {};
+      const W0 = R.weapons, P0 = R.passives, O0 = R.passiveOrder;
+      out.knob = PC.SNACK.SLOTS3D.WEAPONS === 5 && PC.SNACK.SLOTS3D.PASSIVES === 5 && PC.SNACK.WEAPON_SLOTS === 6;   // the 2D game keeps 6 + 6
+      R.weapons = []; ['resizer', 'blaster', 'whisk', 'salt'].forEach(k => R.addWeapon(k));
+      R.passives = { battery: 1, fan: 1, shoes: 1, servo: 1 }; R.passiveOrder = ['battery', 'fan', 'shoes', 'servo'];
+      let sawNewW = false, sawNewP = false;
+      for (let i = 0; i < 30; i++) R.cards().forEach(c => { if (c.kind === 'nw') sawNewW = true; if (c.kind === 'p' && !R.passives[c.key]) sawNewP = true; });
+      out.room = sawNewW && sawNewP;                                   // 4 + 4: new ones still come
+      R.addWeapon('ketchup'); R.passives.lens = 1; R.passiveOrder.push('lens');
+      sawNewW = sawNewP = false;
+      for (let i = 0; i < 30; i++) R.cards().forEach(c => { if (c.kind === 'nw') sawNewW = true; if (c.kind === 'p' && !R.passives[c.key]) sawNewP = true; });
+      out.full = !sawNewW && !sawNewP;                                 // 5 + 5: only upgrades
+      R.weapons = W0; R.passives = P0; R.passiveOrder = O0; R.hud.weapons(R);
+      return Object.values(out).every(Boolean) || out;
+    });
+  });
   await test('flow', 'a double hit (crit) shows its number, not NaN (Mark: "what is NaN")', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, keep = R.stats.critChance;

@@ -12,6 +12,12 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-11 - v0.99.59: 5 + 5 SLOTS (Mark: "Yes 5 and 5").** Main Street 3D
+  holds 5 weapons + 5 passives (`tuning.js` SLOTS3D, read in run3d `cards`);
+  the 2D Snack Attack keeps WEAPON_SLOTS / PASSIVE_SLOTS = 6. Suite 125/125
+  (+ the slots test). With fewer slots the bar fills sooner, so "chests give
+  nothing once the slots are full" (build plan Phases 4 + 7) matters more.
+
 - **2026-12-11 - v0.99.58: THE WEAPON + ABILITY PASS (Phase 2, Mark: "Do it").**
   HERO ABILITIES (`PC3.HERO_ABILITY`, shown on the hero picker): DANNY's SHRINK
   RAY (`shrinkSnack`: each ray hit shrinks a snack, 3 times at most: smaller,

@@ -555,8 +555,8 @@ design pass in Phase 2).
   RALLY, Carlos ORBITING MOON); the comet beam fires twice as often; the
   microwave is now the MICROWAVE BLAST (heat builds, snacks POP); a DPS audit
   of all 23 weapons evened out the strongest and weakest.
-- ASK **Slots: 5 weapons + 5 passives** ("strict 5 and 5 ... at 6 it ends
-  up being too many"). Today: 6 + 6 (tuning.js WEAPON_SLOTS / PASSIVE_SLOTS).
+- DONE v0.99.59 **Slots: 5 weapons + 5 passives** (Mark: "Yes 5 and 5";
+  tuning.js SLOTS3D; the 2D game keeps 6 + 6).
 - NEW **The enemy design-language pass.** "All the enemies are sentient
   shapes with legs that waddle." Keep what works (the gummy bears) and
   revisit each snack's niche:

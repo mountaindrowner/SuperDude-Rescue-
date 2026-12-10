@@ -277,7 +277,9 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
 - **F19. Every hero has an ability; the microwave is a heat-and-pop weapon**
   (Mark: "Do it", v0.99.58): Danny SHRINK RAY, Kevin CAPTAIN'S RALLY, Carlos
   ORBITING MOON; the comet beam fires every 4.5 s (was 10); weapon numbers
-  set by a DPS audit. Slots stay 6 + 6 until Mark answers the 5 + 5 question.
+  set by a DPS audit.
+- **F20. 5 weapon slots + 5 passive slots in Main Street 3D** (Mark: "Yes 5
+  and 5", v0.99.59). The 2D Snack Attack keeps 6 + 6.
 
 ## 11. Performance
 

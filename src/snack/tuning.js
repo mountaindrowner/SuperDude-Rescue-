@@ -22,6 +22,9 @@ PC.SNACK = PC.SNACK || {};
   T.RUN_SEC = 900;              // stage clear at 15:00          vs: 1800 (30:00)
   T.WEAPON_SLOTS = 6;           // weapon slots                  vs: 6
   T.PASSIVE_SLOTS = 6;          // item slots                    vs: 6
+  // v0.99.59 MAIN STREET 3D (Mark, the playtest: "strict 5 and 5 ... at 6 it ends up being
+  // too many"; confirmed "Yes 5 and 5"): 5 weapons + 5 passives. The 2D Snack Attack keeps 6 + 6.
+  T.SLOTS3D = { WEAPONS: 5, PASSIVES: 5 };   // vs Megabonk: 4 weapons, 4 tomes
   T.WEAPON_MAX = 8;             // weapon levels                 vs: 8
   T.EVO_CHEST_FROM_SEC = 300;   // evolution chests from 5:00    vs: 10:00 (x0.5)
 

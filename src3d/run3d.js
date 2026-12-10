@@ -315,7 +315,7 @@ window.PC3 = window.PC3 || {};
       if (w.level < S.WEAPON_MAX) opts.push({ kind: 'w', key: w.key, w: w, title: w.title || W[w.key].title, icon: W[w.key].icon,
         tag: 'LV ' + (w.level + 1), desc: this.weaponNextDesc(w) });
     }
-    if (this.weapons.length < S.WEAPON_SLOTS) {
+    if (this.weapons.length < (S.SLOTS3D ? S.SLOTS3D.WEAPONS : S.WEAPON_SLOTS)) {        // v0.99.59: 5 in 3D
       for (k in W) {
         if (this.weapons.some(function (x) { return x.key === k; })) continue;
         if (W[k].hero && W[k].hero !== (this.heroId || 'danny')) continue;     // signature weapons stay with their hero
@@ -328,7 +328,7 @@ window.PC3 = window.PC3 || {};
       var P = S.passive(k);
       if (!P) continue;
       var lv = this.passives[k] || 0;
-      if (lv >= P.max || (!lv && heldP >= S.PASSIVE_SLOTS)) continue;
+      if (lv >= P.max || (!lv && heldP >= (S.SLOTS3D ? S.SLOTS3D.PASSIVES : S.PASSIVE_SLOTS))) continue;
       var hint = '';
       for (var hw = 0; hw < this.weapons.length; hw++) {
         var hr = this.partnerOf(this.weapons[hw].key);
