@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8765/play3d.html?dev=1&hero3d=0'); await p.waitForTimeout(2500);
-  const stages = only ? [only] : ['street', 'park', 'suburbs', 'labs', 'under'];
+  const stages = only ? [only] : ['street', 'jungle', 'park', 'suburbs', 'labs', 'under'];
   for (const st of stages) {
     const rep = await p.evaluate(async (st) => {
       const R = PC3.game, city = PC3.city, M = PC3.gfx.models.set, D = PC3.District, C = 512, U = 32;
@@ -27,14 +27,14 @@ const { chromium } = require('playwright');
         for (let i = 0; i < pos.length; i += 3) v.push([pos[i], pos[i + 1], pos[i + 2]]);
         low[k] = v;
       }
-      const SKIP = { lampBulb: 1, water: 1, houseRoof: 1, labRoof: 1, lanternGlow: 1, bakeryTop: 1, ramp: 1, tower: 1, ac: 1, pot: 1, pipes: 1 };
-      const TRUNK = { tree: 1, pine: 1, shroom: 1, stalag: 1 };   // canopies + caps overhang: you walk under them
+      const SKIP = { lampBulb: 1, water: 1, houseRoof: 1, labRoof: 1, lanternGlow: 1, bakeryTop: 1, ramp: 1, tower: 1, ac: 1, pot: 1, pipes: 1, fireGlow: 1, hut: 1 };   // v0.99.60 a brazier's flame, the hut on its deck
+      const TRUNK = { tree: 1, pine: 1, shroom: 1, stalag: 1, jtree: 1, palm: 1, cacao: 1 };   // canopies + caps overhang: you walk under them
       const res = { ghost: {}, invisible: {}, big: {}, small: {}, count: {}, ok: {} };
       const seenSolid = new Set();
       const add = (o, k) => { o[k] = (o[k] || 0) + 1; };
       const q = new BABYLON.Quaternion(), sc = new BABYLON.Vector3(), tr = new BABYLON.Vector3(), m = new BABYLON.Matrix();
       for (let gy = -1; gy <= 1; gy++) for (let gx = -1; gx <= 1; gx++) {
-        const px = 256 + gx * 5 * C * 0.6, py = 256 + gy * 5 * C * 0.6;
+        const K2 = (D.R || 4) / 4, px = 256 + gx * 5 * C * 0.6 * K2, py = 256 + gy * 5 * C * 0.6 * K2;   // v0.99.60 the island is twice as wide
         city.update(px, py, true);
         for (let n = 0; n < 40; n++) city.update(px, py, true);
         city.buildProps();

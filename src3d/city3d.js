@@ -30,7 +30,7 @@ window.PC3 = window.PC3 || {};
     var s = PC.chunkSolids(Math.floor(x / C), Math.floor(y / C));   // v0.89.0: the district's solids (was the default grid)
     for (var i = 0; i < s.length; i++) {
       var b = s[i];
-      if (b.kind === 'tree' || b.kind === 'rock' || b.kind === 'water' || b.kind === 'play' || b.kind === 'prop') continue;   // shots fly over / past park things + props
+      if (b.kind === 'tree' || b.kind === 'rock' || b.kind === 'water' || b.kind === 'play' || b.kind === 'prop' || b.float) continue;   // shots fly over / past park things + props (+ under decks)
       if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return PC3.bldgFloors(b) * FH + 0.15;
     }
     return 0;
@@ -485,7 +485,8 @@ window.PC3 = window.PC3 || {};
     var M = PC3.gfx.models, S = M.set, k, i;
     var KEYS = ['lamp', 'lampBulb', 'hydrant', 'bin', 'bench', 'planter', 'tree', 'fountain', 'water', 'tower', 'ac', 'scaffold', 'ramp',
       'pine', 'rock', 'bush', 'hedge', 'slide', 'swings', 'pillar', 'pillarB', 'ruinwall', 'houseBody', 'houseRoof', 'bakeryTop', 'lollipop', 'candycane', 'fence', 'labBlock', 'labRoof', 'tank', 'crates', 'reactor', 'coil', 'pipes', 'labwall', 'crystal', 'stalag', 'shroom', 'subcar', 'sewerpipe', 'lantern', 'lanternGlow', 'cavewall',
-      'girder', 'frame', 'crane', 'rubble', 'cone', 'barrier', 'flood', 'floodGlow', 'stall', 'container', 'ledge', 'rail', 'bollard', 'sitefence'];
+      'girder', 'frame', 'crane', 'rubble', 'cone', 'barrier', 'flood', 'floodGlow', 'stall', 'container', 'ledge', 'rail', 'bollard', 'sitefence',
+      'jtree', 'palm', 'cacao', 'tent', 'campfire', 'fireGlow', 'radio', 'idolhead', 'brazier', 'totem', 'wreck', 'treedeck', 'bridge', 'hut', 'ballring', 'arch', 'vrock'];   // v0.99.60 the jungle island
     KEYS.forEach(function (n) { S[n].begin(); });
     // the Construction Yard: scaffold platforms + their ramps (district3d)
     if (PC3.District) for (k in this.live) {
@@ -497,9 +498,9 @@ window.PC3 = window.PC3 || {};
         if (!sf._cx) { sf._cx = (sf.x + sf.w / 2) / U; sf._cz = -(sf.y + sf.h / 2) / U; }
         var SX = sf._cx, SZ = sf._cz, sk, syaw, ss;
         if (sf.kind === 'tree') {
-          sk = sf.pine ? 'pine' : 'tree'; syaw = PC.hash01(sf.x | 0, sf.y | 0, 93) * 6.3; ss = sf.s * 1.25;
+          sk = sf.what || (sf.pine ? 'pine' : 'tree'); syaw = PC.hash01(sf.x | 0, sf.y | 0, 93) * 6.3; ss = sf.s * (sf.what ? 1 : 1.25);   // v0.99.60 a palm / jungle tree / cacao
           if (!sf._fit) { sf._yaw = syaw; sf._sc = ss; }
-          S[sk].add(SX, 0, SZ, sf._yaw, 0, 0, sf._sc); fitTo(sf, sk, SX, SZ, sf._yaw, sf._sc, TRUNK_H); continue;
+          S[sk].add(SX, sf.y0 || 0, SZ, sf._yaw, 0, 0, sf._sc); fitTo(sf, sk, SX, SZ, sf._yaw, sf._sc, TRUNK_H); continue;
         }
         // MAIN STREET v2 (v0.99.37): the site, the market, the skate park, the hedges
         if (sf.kind === 'crane') { S.crane.add(SX, 0, SZ, sf.yaw || 0, 0, 0, 1); continue; }
@@ -555,6 +556,9 @@ window.PC3 = window.PC3 || {};
         if (sf.kind === 'pillar') { if (!sf._fit) sf._yaw = PC.hash01(sf.x | 0, sf.y | 0, 97) * 6.3; sk = sf.broken ? 'pillarB' : 'pillar'; S[sk].add(SX, 0, SZ, sf._yaw, 0, 0, sf.s || 1.0); fitTo(sf, sk, SX, SZ, sf._yaw, sf.s || 1.0); continue; }
         if (sf.kind === 'ruinwall') { S.ruinwall.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, sf.horiz ? Math.PI / 2 : 0, 0, 0, [0.7, 1.9, Math.max(sf.w, sf.h) / U]); continue; }
         if (sf.kind === 'play') { S[sf.what].add(SX, 0, SZ, sf.yaw || 0, 0, 0, sf.s || 1.3); fitTo(sf, sf.what, SX, SZ, sf.yaw || 0, sf.s || 1.3); continue; }
+        // v0.99.60 THE TREETOP VILLAGE: decks on stilts + rope bridges (you walk under them; floorAt puts you on top from above)
+        if (sf.kind === 'deck') { var dt2 = PC3.bldgFloors(sf) * FH; S.treedeck.add(SX, 0, SZ, 0, 0, 0, [sf.w / U, dt2, sf.h / U]); if (sf.hut) S.hut.add(SX, dt2 + 0.08, SZ, sf.hutYaw || 0, 0, 0, Math.min(1.1, Math.min(sf.w, sf.h) / U / 2.2)); continue; }
+        if (sf.kind === 'bridge') { var bt = PC3.bldgFloors(sf) * FH, bh = sf.w >= sf.h; S.bridge.add(SX, bt - 0.04, SZ, bh ? 0 : Math.PI / 2, 0, 0, [(bh ? sf.w : sf.h) / U, 1, (bh ? sf.h : sf.w) / U]); continue; }
         if (sf.kind !== 'scaffold') continue;
         var hh = PC3.bldgFloors(sf) * FH;
         S.scaffold.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, 0, 0, 0, [sf.w / U, hh, sf.h / U]);
@@ -586,7 +590,7 @@ window.PC3 = window.PC3 || {};
         else if (p._gone) continue;
         else if (S[p.k]) {
           var psc = p.s || (p.k === 'tree' ? 0.9 + PC.hash01(p.x | 0, p.y | 0, 92) * 0.35 : 1), pyaw = p.rot !== undefined && p.ms ? p.rot : spin;
-          S[p.k].add(X, 0, Z, pyaw, 0, 0, psc);
+          S[p.k].add(X, p.y0 || 0, Z, pyaw, 0, 0, psc);                 // v0.99.60 a prop may sit up high (a brazier's flame)
           if (SOLID_PROP[p.k]) propSolid(p, p.k, X, Z, pyaw, psc);
         }
       }

@@ -86,6 +86,7 @@ window.PC3 = window.PC3 || {};
   PC3.HERO_IDS = HEROES.map(function (h) { return h.id; });
   var STAGES = [
     { id: 'street', name: 'MAIN STREET', line: 'Downtown, the plaza, the construction yard and more. Find the portal and beat KING FRANK.', col: '#f2c33c', open: true },
+    { id: 'jungle', name: 'JUNGLE ISLAND', line: 'Twice as big! Base camp, the treetop village, the idol plaza, the fudge volcano and the lost temple. Beat the TEMPLE GUARDIAN.', col: '#a8e04a', open: true },
     { id: 'park', name: 'ADVENTURE PARK', line: 'Woods, rolling hills, an orchard, a big pond, a playground and a rock garden. Fruit and veggie snacks, and KING BROCCOLISK.', col: '#a8e04a', open: true },
     { id: 'suburbs', name: 'SWEET SUBURBS', line: 'Sugar Street, the town green, candy lane, cul-de-sacs, the school field and the frosting flood. Desserts on the loose, and KING CAKE.', col: '#ff9ecb', open: true },
     { id: 'labs', name: 'SUPER DUDE LABS', line: 'Central control, the reactor deck, the goo works, the tank farm, warehouses and the cooling towers. Junk food gone wild, and KING BEHEMOTH.', col: '#35d0ff', open: true },

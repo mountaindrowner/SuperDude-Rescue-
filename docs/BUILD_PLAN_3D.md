@@ -599,7 +599,7 @@ design pass in Phase 2).
 ### Phase 3. Worlds
 - CALL **The Underground is on pause** ("the map concept is unclear ... put
   on pause for now"). It leaves the stage picker until it has a concept.
-- NEW **A JUNGLE ISLAND map** (part of the story's lore): a base camp,
+- DONE (v0.99.60, the map) **A JUNGLE ISLAND map** (part of the story's lore): a base camp,
   Aztec-style temple ruins, thick jungle, a volcano (erupting, in a corner or
   the centre), lots of Easter eggs, Megabonk-like verticality. The sea is the
   edge, so no barrier is needed. "Built super intentionally."

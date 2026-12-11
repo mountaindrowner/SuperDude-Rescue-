@@ -89,6 +89,7 @@ PC.resolveCircle = function (x, y, r) {
       var solids = PC.chunkSolids(cx, cy);
       for (var i = 0; i < solids.length; i++) {
         var s = solids[i];
+        if (s.float) continue;                       // v0.99.60 (3D): a deck on stilts / a rope bridge: walk under it
         var nx = Math.max(s.x, Math.min(x, s.x + s.w));
         var ny = Math.max(s.y, Math.min(y, s.y + s.h));
         var dx = x - nx, dy = y - ny;

@@ -67,6 +67,11 @@ window.PC3 = window.PC3 || {};
     street: { roster: ['fry', 'popcorn', 'hotdog', 'toast', 'pretzel'], boss: { key: 'frank', name: 'BIG FRANK', short: 'FRANK', hp: 3000, spd: 100, contact: 20, sc: 3.3, h: 1.4 },
       crusher: 'PRETZEL CRUSHER', helpers: 'HOT DOG HELPERS!', name: 'MAIN STREET',
       ex: { dasher: 'gummy', flyer: 'bubble', shooter: 'squirt', splitter: 'cheese', roller: 'meatball' } },
+    // v0.99.60 THE JUNGLE ISLAND (stage 2, jungle3d.js): the island's own chocolate snacks + the
+    // guardian's own moves come next; until then the tropical fruit crowd + a first guardian
+    jungle: { roster: ['apple', 'banana', 'peeler', 'tomato', 'melon'], boss: { key: 'guardian', name: 'THE TEMPLE GUARDIAN', short: 'GUARDIAN', hp: 3800, spd: 96, contact: 22, sc: 2.9, h: 1.75 },
+      crusher: 'MELON CRUSHER', helpers: 'JUNGLE HELPERS!', name: 'JUNGLE ISLAND',
+      ex: { dasher: 'gummy', flyer: 'berry', shooter: 'corn', splitter: 'grape', roller: 'coconut' } },
     park: { roster: ['apple', 'peeler', 'banana', 'tomato', 'melon'], boss: { key: 'broc', name: 'THE BROCCOLISK', short: 'BROCCOLISK', hp: 3400, spd: 108, contact: 20, sc: 3.0, h: 1.45 },
       crusher: 'MELON CRUSHER', helpers: 'APPLE HELPERS!', name: 'ADVENTURE PARK',
       ex: { dasher: 'gummy', flyer: 'berry', shooter: 'corn', splitter: 'grape', roller: 'coconut' } },
@@ -485,6 +490,8 @@ window.PC3 = window.PC3 || {};
     }
     if (PC3.map) PC3.map.base = PC3.map.paintBase(D ? D.R : 2);
     PC3.stageId = this.stageId;
+    var SMM = D && D.map && D.map();
+    if (SMM && SMM.START) { this.px = SMM.START.x; this.py = SMM.START.y; }   // v0.99.60 the island starts at BASE CAMP
   };
   // later stages: tougher snacks and bosses (v0.98.0)
   PC3.Run.prototype.stageK = function () { return 1 + (ST ? ST.STAGE_HP : 0) * (this.stageI || 0); };
@@ -526,6 +533,8 @@ window.PC3 = window.PC3 || {};
     return this.makeDef(this.pickTier(w), false);
   };
   PC3.Run.prototype.validSpot = function (x, y, r) {
+    var VMM = PC3.District && PC3.District.map && PC3.District.map();
+    if (VMM && VMM.shore && VMM.shore(x, y, 120)) return false;                // v0.99.60 not out at sea
     var rs = PC.resolveCircle(x, y, r);
     return Math.abs(rs.x - x) + Math.abs(rs.y - y) < 1;
   };
@@ -2095,8 +2104,9 @@ window.PC3 = window.PC3 || {};
     cake: ['barrage', 'triple', 'popper', 'spiral', 'summon'], // THE PARTY: candle barrage, triple stomp, party popper, sprinkle storm
     vending: ['laser', 'fan', 'bounce', 'spiral', 'summon'],   // THE MACHINE: laser sweep, can cannon, pinball charge, soda spiral
     gloop: ['flop', 'slurp', 'goorain', 'spiral', 'summon'],   // THE SLIME: belly flop, slurp, goo rain, goo spiral
+    guardian: ['hop', 'roots', 'charge', 'spiral', 'summon'],   // v0.99.60 THE TEMPLE GUARDIAN (first version: its own moves next)
   };
-  var SPIRAL = { broc: ['LEAF STORM', PC3.COL.green, [0.55, 1, 0.3]], cake: ['SPRINKLE STORM', PC3.COL.pink, [1, 0.55, 0.85]],
+  var SPIRAL = { guardian: ['STONE STORM', PC3.COL.gold, [1, 0.8, 0.4]], broc: ['LEAF STORM', PC3.COL.green, [0.55, 1, 0.3]], cake: ['SPRINKLE STORM', PC3.COL.pink, [1, 0.55, 0.85]],
     vending: ['SODA SPIRAL', PC3.COL.cyan, [0.25, 0.85, 1]], gloop: ['GOO SPIRAL', PC3.COL.purple, [0.75, 0.4, 1]], frank: ['MUSTARD SPIRAL', PC3.COL.gold, [1, 0.8, 0.25]] };
   PC3.Run.prototype.bossShot = function (B, ang, spd, dmg) {
     var sp = SPIRAL[B.key] || SPIRAL.frank;
@@ -2518,7 +2528,8 @@ window.PC3 = window.PC3 || {};
     this.makeLoot(); this.pads = {};
     if (PC3.city && PC3.city.reset) PC3.city.reset();
     if (PC3.map) PC3.map.base = PC3.map.paintBase(D ? D.R : 2);
-    this.px = 256; this.py = 330; this.alt = 0; this.vy = 0; this.floorY = 0;
+    var NMM = D && D.map && D.map();
+    this.px = NMM && NMM.START ? NMM.START.x : 256; this.py = NMM && NMM.START ? NMM.START.y : 330; this.alt = 0; this.vy = 0; this.floorY = 0;
     PC3.camState.yaw = 0;
     if (PC.audio) PC.audio.startMusic('city');
   };
@@ -2740,7 +2751,8 @@ window.PC3 = window.PC3 || {};
     if (D && D.map && D.map()) {
       // v0.99.37 (docs/MAP_DESIGN.md P9): pots where things are kept, chests in
       // open sight, from spots the generator checked against every prop
-      var dl = D.map().dealLoot(this, 80, 40);
+      var LK = (D.map().RC && D.map().RC.LOOT_K) || 1;                 // v0.99.60 a bigger map holds more
+      var dl = D.map().dealLoot(this, Math.round(80 * LK), Math.round(40 * LK));
       this.pots = dl.pots; this.paid = dl.paid;
       return;
     }
@@ -3051,6 +3063,11 @@ window.PC3 = window.PC3 || {};
     for (var i = 0; i < sol.length; i++) {
       var b = sol[i];
       if (b.kind === 'water') continue;                       // ponds: no standing on them
+      if (b.float) {                                          // v0.99.60 a DECK / ROPE BRIDGE: you stand on it only if you came from above (a pad, a jump, the next plank)
+        var ft = PC3.bldgFloors(b) * PC3.FLOOR_H;
+        if (fromAlt !== undefined && fromAlt >= ft - 0.45 && x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) h = Math.max(h, ft);
+        continue;
+      }
       if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) h = Math.max(h, PC3.bldgFloors(b) * PC3.FLOOR_H);
     }
     if (PC3.District) {
@@ -3070,6 +3087,7 @@ window.PC3 = window.PC3 || {};
         var sol = PC.chunkSolids(cx, cy);
         for (var i = 0; i < sol.length; i++) {
           var s = sol[i];
+          if (s.float) continue;                                    // v0.99.60 walk under decks + bridges
           if (s.kind !== 'water' && PC3.bldgFloors(s) * PC3.FLOOR_H <= Y + 0.05) continue;
           var nx = Math.max(s.x, Math.min(x, s.x + s.w)), ny = Math.max(s.y, Math.min(y, s.y + s.h));
           var dx = x - nx, dy = y - ny, d2 = dx * dx + dy * dy;
@@ -3151,6 +3169,8 @@ window.PC3 = window.PC3 || {};
       var spd = PC.PLAYER.SPEED * (A3.MOVE_MULT || 1) * st.spdMult;
       if (this.rallyT > 0) { this.rallyT -= dt; spd *= 1.25; }                 // v0.99.58 KEVIN's RALLY
       if (this.stickyT > 0) { this.stickyT -= dt; spd *= 0.7; }                // gummy STICKY
+      var GMM = PC3.District && PC3.District.map && PC3.District.map();
+      if (GMM && GMM.slowAt && this.alt - this.floorY < 0.3) spd *= GMM.slowAt(this.px, this.py);   // v0.99.60 wading (the river, the shallows)
       this.moveAmt = Math.sqrt(mv.x * mv.x + mv.y * mv.y);
       // v0.99.22 (Mark: "a stutter when walking and running sometimes"): with
       // stamina at 0 the sprint used to flick on and off every few frames (speed
@@ -3218,6 +3238,15 @@ window.PC3 = window.PC3 || {};
       var gsp = dt > 0 ? Math.sqrt((q.x - this.px) * (q.x - this.px) + (q.y - this.py) * (q.y - this.py)) / U / dt : 0;
       this.gSpd = (this.gSpd || 0) + (gsp - (this.gSpd || 0)) * Math.min(1, dt * 12);
       this.px = q.x; this.py = q.y;
+      // v0.99.60 THE SEA: past the shallows the surf pushes you back to the beach
+      if (GMM && GMM.shore) {
+        var sp = GMM.shore(this.px, this.py);
+        if (sp) {
+          this.px = sp.x; this.py = sp.y; this.kvx *= 0.3; this.kvy *= 0.3;
+          if (this.t - (this._surfT || -9) > 0.35) { this._surfT = this.t; this.gfx.glow.burst(this.px / U, 0.3, -this.py / U, 0.6, 2.4, 0.4, PC3.GLOW.ring, [0.8, 0.95, 1]); }
+          if (this.t - (this._surfToast || -99) > 14) { this._surfToast = this.t; this.hud.toast('THE SURF PUSHES YOU BACK TO THE BEACH!', '#35d0ff'); }
+        }
+      }
       // footsteps
       if (this.moveAmt > 0.05 && this.alt <= this.floorY + 0.01) {
         this._stepT = (this._stepT || 0) - dt * (sprinting ? 1.5 : 1);
@@ -3225,6 +3254,13 @@ window.PC3 = window.PC3 || {};
       }
       // vertical: floors are the street (0) or the roof you stand on
       this.floorY = this.floorAt(this.px, this.py, this.alt);
+      if (GMM && GMM.hurtAt && this.alt - this.floorY < 0.3) {            // v0.99.60 HOT FUDGE burns (hop over it)
+        var hz = GMM.hurtAt(this.px, this.py);
+        if (hz > 0) {
+          this.hurt(hz);
+          if (this.t - (this._hotToast || -99) > 10) { this._hotToast = this.t; this.hud.toast('HOT FUDGE! HOP OVER IT!', '#ff9d3b'); }
+        }
+      }
       if (PC3.MainStreet && PC3.District && PC3.District.map()) PC3.MainStreet.edgeTouch(this);   // the quarantine field, every map-module stage
       var grounded = this.alt <= this.floorY + 0.001 && this.vy <= 0;
       if (I.jump) {

@@ -772,6 +772,22 @@ window.PC3 = window.PC3 || {};
         arm: arm('#7fb05a', '#3f8f3e', 0.09, 0.36), shoulders: [[-0.4, 0.85, 0.02], [0.4, 0.85, 0.02]],
         face: { ex: 0.1, ey: 0.84, ez: 0.215, es: 0.1, my: 0.64, mw: 0.24, mz: 0.225, sway: 1 }, h: 1.45 };
     },
+    guardian: function () {
+      // v0.99.60 THE TEMPLE GUARDIAN (THE JUNGLE ISLAND's king): a chocolate-stone idol
+      // that wakes up on top of the pyramid, eyes glowing. Built small, drawn ~2.9x.
+      var S = new Soup(), st = mottle('#7a5a3e', 0.08), dk = '#5a4230';
+      S.box(0.9, 0.8, 0.6, st, [0, 0.75, 0]); S.box(1.05, 0.14, 0.66, dk, [0, 1.18, 0]);              // the body + its belt
+      S.box(0.8, 0.62, 0.6, mottle('#8a6a4a', 0.08), [0, 1.55, 0]);                                    // the head
+      S.box(0.96, 0.16, 0.66, '#f2c33c', [0, 1.84, 0]); for (var c = 0; c < 5; c++) S.box(0.12, 0.26, 0.08, '#f2c33c', [-0.36 + c * 0.18, 2.0, 0.26]);   // a gold crown band
+      S.box(0.7, 0.08, 0.04, dk, [0, 1.74, 0.31]);                                                     // the heavy brow
+      S.box(0.18, 0.2, 0.08, mottle('#7a5a3e', 0.08), [0, 1.52, 0.34]);                                 // the nose
+      for (var sd = -1; sd <= 1; sd += 2) { S.box(0.12, 0.34, 0.2, st, [sd * 0.46, 1.52, 0.05]); S.box(0.1, 0.1, 0.12, '#35d0ff', [sd * 0.46, 1.52, 0.16]); }   // ears + gems
+      S.box(0.3, 0.3, 0.05, '#35d0ff', [0, 0.85, 0.31]); S.box(0.18, 0.18, 0.06, '#e8fbff', [0, 0.85, 0.33]);   // the glowing chest gem
+      for (var v = 0; v < 3; v++) S.box(0.05, 0.4, 0.05, '#4b9446', [-0.3 + v * 0.3, 0.9 + (v % 2) * 0.2, 0.31], [0, 0, 0.2]);   // vines across it
+      return { body: S, leg: leg('#6a4e36', '#4a3628', 0.2, 0.36), hips: [[-0.25, 0.38, 0], [0.25, 0.38, 0]],
+        arm: arm('#7a5a3e', '#6a4e36', 0.2, 0.62), shoulders: [[-0.6, 1.05, 0], [0.6, 1.05, 0]], armOut: 0.3,
+        face: { ex: 0.17, ey: 1.6, ez: 0.31, es: 0.11, my: 1.36, mw: 0.36, mz: 0.31, screen: 1 }, h: 1.75 };
+    },
     frank: function () {
       // BIG FRANK (v0.99.56, Phase 2 "bosses are unique, never the base model,
       // bigger"): no longer a big hot dog. A hot dog WRESTLER: a thick sausage
@@ -1035,6 +1051,88 @@ window.PC3 = window.PC3 || {};
     meatball: function (S) { S.ball(0.42, mottle('#8a4a2e', 0.16), [0, 0, 0]); S.box(0.2, 0.05, 0.2, '#d93a3a', [0, 0.38, 0]); eyes(S, 0.12, 0.08, 0.36, 0.1, 0.6); },
     coconut: function (S) { S.ball(0.42, mottle('#6e4a2e', 0.16), [0, 0, 0]); for (var k = 0; k < 3; k++) S.ball(0.06, '#3a2a1a', [(k - 1) * 0.12, 0.12, 0.38]); eyes(S, 0.12, -0.02, 0.38, 0.09, 0.6); },
     gumball: function (S) { S.ball(0.42, mottle('#35d0ff', 0.08), [0, 0, 0]); S.ball(0.1, '#ffffff', [-0.15, 0.2, 0.3]); eyes(S, 0.12, 0.05, 0.38, 0.1, 0.6); },
+    // ---- v0.99.60 THE JUNGLE ISLAND -------------------------------------------------------
+    jtree: function (S) {                        // a big jungle tree: buttress roots, a tall trunk, a layered canopy
+      S.cyl(0.5, 0.75, 3.4, 7, mottle('#6e4a2e', 0.1), [0, 1.7, 0]);
+      for (var r = 0; r < 4; r++) S.box(0.18, 0.7, 0.9, '#5a3a22', [Math.cos(r * 1.57) * 0.45, 0.35, Math.sin(r * 1.57) * 0.45], [0, -r * 1.57, 0]);
+      var cn = [[0, 3.9, 0, 1.5], [0.9, 3.5, 0.3, 1.0], [-0.8, 3.6, -0.4, 1.05], [0.2, 4.6, -0.5, 0.95], [-0.3, 3.4, 0.9, 0.9]];
+      cn.forEach(function (c, i) { S.ball(c[3], mottle(i % 2 ? '#2f6a2a' : '#3d8a34', 0.12), [c[0], c[1], c[2]], [1.1, 0.7, 1.1]); });
+      S.box(0.06, 1.4, 0.06, '#4b9446', [0.6, 2.6, 0.5], [0.2, 0, 0.1]); S.box(0.06, 1.2, 0.06, '#4b9446', [-0.5, 2.7, -0.3], [-0.15, 0, 0.1]);   // hanging vines
+    },
+    palm: function (S) {                         // a palm: a leaning ringed trunk, fronds, coconuts
+      for (var i = 0; i < 6; i++) S.cyl(0.3 - i * 0.02, 0.34 - i * 0.02, 0.6, 6, i % 2 ? '#9a7448' : '#b08a5a', [i * 0.09, 0.3 + i * 0.58, 0], [0, 0, -0.08 * i]);
+      var tx = 0.55, ty = 3.65;
+      for (var f = 0; f < 7; f++) { var a = f / 7 * 6.28; S.box(1.7, 0.06, 0.36, f % 2 ? '#3f8f3e' : '#57a04f', [tx + Math.cos(a) * 0.8, ty - 0.25, Math.sin(a) * 0.8], [0, -a, -0.35]); }
+      for (var c = 0; c < 3; c++) S.ball(0.16, '#6e4a2e', [tx + Math.cos(c * 2.1) * 0.22, ty - 0.2, Math.sin(c * 2.1) * 0.22]);
+    },
+    cacao: function (S) {                        // a cacao tree: pods growing right on the trunk (where chocolate comes from)
+      S.cyl(0.3, 0.42, 2.0, 6, mottle('#7a5232', 0.1), [0, 1.0, 0]);
+      S.ball(1.15, mottle('#3d7a34', 0.12), [0, 2.6, 0], [1.1, 0.75, 1.1]); S.ball(0.7, '#4b9446', [0.5, 2.9, 0.3]);
+      var pc = ['#d9822b', '#b0532a', '#e0a33a', '#8a4a2a'];
+      for (var p = 0; p < 7; p++) { var pa = p * 0.9; S.ball(0.16, pc[p % 4], [Math.cos(pa) * 0.26, 0.6 + (p % 4) * 0.32, Math.sin(pa) * 0.26], [0.8, 1.35, 0.8]); }
+    },
+    tent: function (S) {                         // a base camp tent
+      S.cyl(0, 2.0, 1.5, 3, mottle('#e07a30', 0.06), [0, 0.75, 0], [0, 0, 0], [1, 1, 1.5]);
+      S.box(0.5, 0.9, 0.05, '#5a2a10', [0, 0.45, -0.62]); S.box(0.06, 1.7, 0.06, '#6e4a2e', [0, 0.85, -1.0]);
+      S.box(0.04, 0.04, 1.2, '#cfd4e8', [0.75, 0.2, -0.9], [0.5, 0, 0]); S.box(0.04, 0.04, 1.2, '#cfd4e8', [-0.75, 0.2, -0.9], [0.5, 0, 0]);
+    },
+    campfire: function (S) {
+      for (var i = 0; i < 8; i++) S.ball(0.18, '#8a877d', [Math.cos(i * 0.785) * 0.55, 0.1, Math.sin(i * 0.785) * 0.55], [1, 0.7, 1]);
+      S.box(0.9, 0.14, 0.14, '#5a3a22', [0, 0.12, 0], [0, 0.4, 0]); S.box(0.9, 0.14, 0.14, '#6e4a2e', [0, 0.16, 0], [0, -0.6, 0]);
+    },
+    fireGlow: function (S) { S.cyl(0, 0.55, 0.85, 6, '#ff9d3b', [0, 0.55, 0]); S.cyl(0, 0.32, 0.55, 6, '#ffe28a', [0.04, 0.45, 0.03]); },
+    radio: function (S) {                        // the camp's radio mast
+      S.box(0.12, 5.0, 0.12, '#cfd4e8', [0, 2.5, 0]); for (var i = 0; i < 6; i++) S.box(0.7 - i * 0.08, 0.05, 0.05, '#cfd4e8', [0, 0.6 + i * 0.75, 0]);
+      S.box(0.6, 0.5, 0.4, '#3f6a3a', [0.4, 0.25, 0]); S.ball(0.14, '#ff3a3a', [0, 5.1, 0]);
+    },
+    idolhead: function (S) {                     // THE IDOL: a giant chocolate-stone head (the plaza's landmark)
+      var st = mottle('#8a6a4a', 0.08);
+      S.box(2.4, 2.6, 2.1, st, [0, 1.3, 0]); S.box(2.6, 0.5, 2.3, mottle('#6e5238', 0.06), [0, 2.75, 0]);       // head + its band
+      S.box(2.0, 0.2, 0.1, '#5a4230', [0, 2.15, 1.06]);                                                       // the brow
+      for (var sd = -1; sd <= 1; sd += 2) { S.box(0.55, 0.35, 0.1, '#2c2018', [sd * 0.55, 1.85, 1.07]); S.box(0.3, 0.7, 0.4, st, [sd * 1.3, 1.4, 0.2]); }   // eyes, ears
+      S.box(0.6, 0.7, 0.35, mottle('#7a5a3e', 0.08), [0, 1.35, 1.18]);                                        // the nose
+      S.box(1.2, 0.3, 0.15, '#5a4230', [0, 0.75, 1.08]); S.box(1.0, 0.12, 0.12, '#2c2018', [0, 0.75, 1.15]); // the lips
+      S.box(2.6, 0.3, 2.3, '#6e5238', [0, 0.15, 0]);
+    },
+    brazier: function (S) { S.cyl(0.5, 0.6, 0.9, 6, mottle('#8a8070', 0.08), [0, 0.45, 0]); S.cyl(0.9, 0.55, 0.35, 8, '#6e6458', [0, 1.05, 0]); },
+    totem: function (S) {                        // a stacked-face totem pole
+      var C3 = ['#8a6a4a', '#a0784e', '#7a5a3e'];
+      for (var t = 0; t < 3; t++) {
+        S.box(0.7, 0.8, 0.7, mottle(C3[t], 0.08), [0, 0.4 + t * 0.82, 0]);
+        S.box(0.5, 0.12, 0.08, '#2c2018', [0, 0.55 + t * 0.82, 0.36]); S.box(0.3, 0.1, 0.08, '#c0352a', [0, 0.28 + t * 0.82, 0.36]);
+      }
+      S.box(1.4, 0.16, 0.3, '#3f8f3e', [0, 2.55, 0]);
+    },
+    wreck: function (S) {                        // an old shipwreck, keeled over on the sand
+      var wd = mottle('#7a5232', 0.1);
+      S.box(2.6, 1.4, 7.0, wd, [0, 0.7, 0], [0, 0, 0.35]); S.box(2.2, 0.3, 6.6, '#5a3a22', [0.25, 1.35, 0], [0, 0, 0.35]);
+      S.cyl(0, 1.5, 1.8, 4, wd, [0.1, 0.7, 3.7], [Math.PI / 2, Math.PI / 4, 0], [1, 1, 0.6]);
+      S.box(0.18, 4.5, 0.18, '#6e4a2e', [-0.6, 3.0, -0.5], [0, 0, 0.5]); S.box(1.8, 1.4, 0.04, '#e8e0c8', [-1.0, 3.3, -0.5], [0, 0, 0.5]);
+      for (var h = 0; h < 4; h++) S.box(0.05, 0.6, 0.6, '#3a2a1a', [1.35, 0.9, -2.4 + h * 1.4], [0, 0, 0.35]);
+    },
+    treedeck: function (S) {                     // a treetop deck on stilts (scaled: width, top height, depth)
+      S.box(1, 0.08, 1, mottle('#9a6a3a', 0.1), [0, 0.96, 0]);
+      for (var i = 0; i < 4; i++) S.box(0.05, 0.96, 0.05, '#6e4a2e', [(i & 1 ? 0.45 : -0.45), 0.48, (i & 2 ? 0.45 : -0.45)]);
+      for (var e = 0; e < 4; e++) S.box(e < 2 ? 1 : 0.03, 0.04, e < 2 ? 0.03 : 1, '#c9a070', [e === 2 ? -0.49 : e === 3 ? 0.49 : 0, 1.08, e === 0 ? -0.49 : e === 1 ? 0.49 : 0]);
+    },
+    bridge: function (S) {                       // a rope bridge strip along X (scaled: length, 1, width)
+      for (var i = 0; i < 10; i++) S.box(0.07, 0.05, 1, i % 2 ? '#a07040' : '#8a5a2e', [-0.45 + i * 0.1, 0, 0]);
+      S.box(1, 0.03, 0.03, '#c9b078', [0, 0.45, 0.5]); S.box(1, 0.03, 0.03, '#c9b078', [0, 0.45, -0.5]);
+    },
+    hut: function (S) {                          // a thatched treetop hut
+      S.box(1.6, 1.1, 1.6, mottle('#b08a5a', 0.08), [0, 0.55, 0]); S.cyl(0, 2.6, 1.2, 4, mottle('#c9a050', 0.1), [0, 1.7, 0], [0, Math.PI / 4, 0]);
+      S.box(0.5, 0.8, 0.05, '#3a2a1a', [0, 0.4, 0.81]);
+    },
+    ballring: function (S) {                     // the ball court: a sloped stone wall with its stone ring
+      S.box(1, 1.6, 0.9, mottle('#a89a7a', 0.08), [0, 0.8, 0]); S.torus(0.7, 0.14, 10, '#8a7a5a', [0, 1.45, 0.5], [Math.PI / 2, 0, 0]);
+    },
+    arch: function (S) {                         // a sea arch of rock
+      var rk = mottle('#8a877d', 0.1);
+      S.box(1.0, 2.6, 1.2, rk, [-1.3, 1.3, 0]); S.box(1.0, 2.6, 1.2, rk, [1.3, 1.3, 0]); S.box(3.6, 0.9, 1.3, rk, [0, 2.9, 0]);
+    },
+    vrock: function (S) {                        // a volcanic boulder: dark, with glowing cracks
+      S.ball(0.7, mottle('#4a4048', 0.1), [0, 0.45, 0], [1.2, 0.8, 1]); S.box(0.5, 0.06, 0.06, '#ff7a2a', [0.1, 0.55, 0.62], [0, 0, 0.4]);
+    },
     // v0.99.58 CARLOS's ORBITING MOON
     moon: function (S) {
       S.ball(0.3, mottle('#cfd4e8', 0.1), [0, 0, 0]);
@@ -1223,15 +1321,15 @@ window.PC3 = window.PC3 || {};
     },
     ac: function (S) { S.box(0.55, 0.36, 0.42, '#6d6a8e', [0, 0.18, 0]); S.cyl(0.3, 0.3, 0.04, 8, '#191627', [0, 0.37, 0]); S.box(0.57, 0.05, 0.44, '#8b879f', [0, 0.36, 0]); },
   };
-  var GLOWY = { bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1, beamcore: 1, eblob: 1, bshot: 1, candy: 1, sprinkle: 1, icebolt: 1, spike: 1, flame: 1, lanternGlow: 1, floodGlow: 1, holoGlow: 1 };
+  var GLOWY = { fireGlow: 1, bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1, beamcore: 1, eblob: 1, bshot: 1, candy: 1, sprinkle: 1, icebolt: 1, spike: 1, flame: 1, lanternGlow: 1, floodGlow: 1, holoGlow: 1 };
   var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1, shrineC: 1, shrineX: 1, portal: 1, arenaPost: 1, coffee: 1, crystal: 1 };
   // v0.99.39: a STATIC set is only refilled when the street changes (city3d buildProps); anything run3d
   // draws every frame must NOT be here or it piles up (pots did: thousands of copies after a minute)
-  var STATIC = { lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1, houseBody: 1, houseRoof: 1, bakeryTop: 1, lollipop: 1, candycane: 1, fence: 1, crystal: 1, stalag: 1, shroom: 1, subcar: 1, sewerpipe: 1, lantern: 1, lanternGlow: 1, cavewall: 1, labBlock: 1, labRoof: 1, tank: 1, crates: 1, reactor: 1, coil: 1, pipes: 1, labwall: 1,
+  var STATIC = { jtree: 1, palm: 1, cacao: 1, tent: 1, campfire: 1, fireGlow: 1, radio: 1, idolhead: 1, brazier: 1, totem: 1, wreck: 1, treedeck: 1, bridge: 1, hut: 1, ballring: 1, arch: 1, vrock: 1, lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1, houseBody: 1, houseRoof: 1, bakeryTop: 1, lollipop: 1, candycane: 1, fence: 1, crystal: 1, stalag: 1, shroom: 1, subcar: 1, sewerpipe: 1, lantern: 1, lanternGlow: 1, cavewall: 1, labBlock: 1, labRoof: 1, tank: 1, crates: 1, reactor: 1, coil: 1, pipes: 1, labwall: 1,
     girder: 1, frame: 1, crane: 1, rubble: 1, cone: 1, barrier: 1, flood: 1, floodGlow: 1, stall: 1, container: 1, ledge: 1, rail: 1, bollard: 1, sitefence: 1, holoPost: 1, holoGlow: 1 };
 
 
-  var BOSS_SC = { frank: 3.3, broc: 3.0, cake: 2.9, vending: 2.7, gloop: 2.8 };   // run3d STAGE_DEF boss sc
+  var BOSS_SC = { guardian: 2.9, frank: 3.3, broc: 3.0, cake: 2.9, vending: 2.7, gloop: 2.8 };   // run3d STAGE_DEF boss sc
   // v0.99.54 the LAB (lab3d.js) builds its stations with the same soup + face bits
   PC3.Soup = Soup; PC3.mottle = mottle; PC3.faceBits = { eyes: eyes, grin: grin, leg: leg, arm: arm };
   PC3.Models = function (sc) {
@@ -1248,7 +1346,7 @@ window.PC3 = window.PC3 || {};
       DEN = TEX.den * (BOSS_SC[k] || 1);     // bosses are drawn ~3x: finer grain so their pixels match the crowd's
       var d = BUILD[k]();
       DEN = TEX.den;
-      var boss = k === 'frank' || k === 'broc' || k === 'cake' || k === 'vending' || k === 'gloop';
+      var boss = k === 'frank' || k === 'broc' || k === 'cake' || k === 'vending' || k === 'gloop' || k === 'guardian';
       var m = { h: d.h, hips: d.hips, shoulders: d.shoulders || null, armOut: d.armOut || 0.16, face: d.face || null,
         body: new PC3.Inst(d.body.mesh('m_' + k, M.lit), boss ? 4 : 128),
         leg: d.leg ? new PC3.Inst(d.leg.mesh('m_' + k + '_leg', M.lit), boss ? 8 : 256) : null,
@@ -1325,7 +1423,7 @@ window.PC3 = window.PC3 || {};
   // play camera) into a small texture; each copy is then an upright quad that
   // turns to face the camera (around Y only, so trees stay upright). Same
   // begin / add / end as PC3.Inst, so city3d's prop code does not change.
-  var FLAT = { tree: 1, pine: 1, bush: 1, coil: 1, reactor: 1, tank: 1, crystal: 1, stalag: 1, shroom: 1 };
+  var FLAT = { jtree: 1, palm: 1, cacao: 1, tree: 1, pine: 1, bush: 1, coil: 1, reactor: 1, tank: 1, crystal: 1, stalag: 1, shroom: 1 };
   PC3.FLAT = FLAT;
   var IMP_PITCH = 0.42;                                  // the angle the picture is taken from (the CLOSE camera's tilt)
   PC3.Imp = function (sc, key, build, inst, lit) {

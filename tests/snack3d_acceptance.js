@@ -497,7 +497,7 @@ async function startRun(p, hero, stage, mortal) {
 
   // ================= STAGES + BOSSES =================
   await page.calm();
-  for (const st of ['street', 'park', 'suburbs', 'labs', 'under']) {
+  for (const st of ['street', 'jungle', 'park', 'suburbs', 'labs', 'under']) {
     await test('stages', st + ': loads, builds, and its boss spawns and goes down', async () => {
       return await page.evaluate((st) => {
         const R = PC3.game;
@@ -546,7 +546,7 @@ async function startRun(p, hero, stage, mortal) {
     });
   });
   // v0.99.43: every other stage is built by the same rules (mapkit3d.js + stages3d.js)
-  for (const st of ['park', 'suburbs', 'labs', 'under']) {
+  for (const st of ['jungle', 'park', 'suburbs', 'labs', 'under']) {
     await test('map', st + ': follows the design rules (landmark fountain only, nothing floating, loot never inside things, hosted lamps, open specials + arena, open ground)', async () => {
       return await page.evaluate((st) => {
         const R = PC3.game, D = PC3.District;
@@ -557,7 +557,13 @@ async function startRun(p, hero, stage, mortal) {
         const RAD = { lamp: 10, bench: 22, bin: 10, hydrant: 9, planter: 16, bush: 16, bollard: 7, cone: 8, barrier: 24, flood: 12, fountain: 64, lantern: 10, pipes: 16 };
         if (L.props.filter(o => o.k === 'fountain').length > 1) bad.push('fountains');
         L.props.forEach(o => { if (o.k !== 'fence' && !M.flat(o.x, o.y, RAD[o.k] || 10)) bad.push('floating ' + o.k); });
-        L.objects.forEach(o => { if (o.kind !== 'post' && !M.flat(o.x + o.w / 2, o.y + o.h / 2, Math.min(Math.max(o.w, o.h) / 2, 60))) bad.push('floating ' + o.kind); });
+        L.objects.forEach(o => {
+          const cx = o.x + o.w / 2, cy = o.y + o.h / 2, r = Math.min(Math.max(o.w, o.h) / 2, 60);
+          if (o.root) {                                            // v0.99.60 a rooted thing on a slope is sunk: its base never floats
+            let lo = 1e9; for (let a = 0; a < 8; a++) lo = Math.min(lo, M.h(cx + Math.cos(a * 0.785) * r, cy + Math.sin(a * 0.785) * r));
+            if (M.h(cx, cy) + (o.y0 || 0) > lo + 0.05) bad.push('floating rooted ' + (o.what || o.kind));
+          } else if (o.kind !== 'post' && !M.flat(cx, cy, r)) bad.push('floating ' + o.kind + ':' + (o.what || ''));
+        });
         function inside(x, y, rr) {
           return L.objects.some(o => x > o.x - rr && x < o.x + o.w + rr && y > o.y - rr && y < o.y + o.h + rr) ||
             L.props.some(q => q.k !== 'fence' && Math.hypot(q.x - x, q.y - y) < (RAD[q.k] || 10) + rr) ||
@@ -567,18 +573,47 @@ async function startRun(p, hero, stage, mortal) {
         R.paid.forEach(c => { if (inside(c.x, c.y, 18)) bad.push('chest inside'); });
         L.props.forEach(o => { if ((o.k === 'lamp' || o.k === 'lantern') && !(M.distToPaths(o.x, o.y) < 50 || o.host)) bad.push('lamp without a path'); });
         D.SHRINES.concat(D.PORTALS).forEach(s => { if (!M.flat(s.x, s.y, 80) || inside(s.x, s.y, 50)) bad.push('special blocked ' + s.x + ',' + s.y); });
-        if (inside(256, 330, 60) || !M.flat(256, 330, 60)) bad.push('start blocked');
+        const S0 = M.START || { x: 256, y: 330 }, K2 = (typeof M.R === 'number' ? M.R : 4) / 4;   // v0.99.60 the island starts at base camp and is twice as wide
+        if (inside(S0.x, S0.y, 60) || !M.flat(S0.x, S0.y, 60)) bad.push('start blocked');
         if (L.objects.some(o => Math.hypot(o.x + o.w / 2 - D.ARENA.x, o.y + o.h / 2 - D.ARENA.y) < 440)) bad.push('arena not open');
         let open = 0, tot = 0;
-        for (let y = -2000; y < 2540; y += 60) for (let x = -2000; x < 2540; x += 60) { tot++; if (!inside(x, y, 0)) open++; }
+        for (let y = -2000 * K2; y < 2540 * K2; y += 60 * K2) for (let x = -2000 * K2; x < 2540 * K2; x += 60 * K2) { tot++; if (!inside(x, y, 0)) open++; }
         if (open / tot < 0.55) bad.push('open ' + (open / tot).toFixed(2));
         if (pots < 30 || R.paid.length < 30) bad.push('loot ' + pots + '/' + R.paid.length);
         const trees = L.objects.filter(o => o.kind === 'tree').length;
-        if (trees > 170) bad.push('trees ' + trees);
+        if (trees > 170 * K2 * K2) bad.push('trees ' + trees);
         return !bad.length || bad.slice(0, 8);
       }, st);
     });
   }
+  await test('map', 'JUNGLE ISLAND (stage 2, twice the size): you start at base camp, the surf pushes you back, hot fudge burns, the river slows you, a pad lifts you onto a treetop deck, you walk under the others, the arena is the flat temple top', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, D = PC3.District, J = PC3.Jungle; R.setStage('jungle'); R.state = 'play';
+      const M = D.map(), out = {};
+      out.start = R.px === M.START.x && R.py === M.START.y && M.district(R.px, R.py) === 'camp' && D.R >= 8;
+      const bake = () => { for (let i = 0; i < 200 && (PC3.city._job || Object.keys(PC3.city.live).length < 25); i++) PC3.city.update(R.px, R.py, i === 0); };
+      const at = (x, y) => { R.px = x; R.py = y; R.alt = 0; R.vy = 0; R.floorY = 0; R.kvx = R.kvy = 0; R.iframes = 0; bake(); };
+      const a = Math.PI / 2, cr = J.coastR(a);
+      at(0, cr + 500); R.update(0.05);
+      out.sea = J.coastD(R.px, R.py) <= 151;
+      at(J.V.x + 520, J.V.y + 720); R.hp = R.maxHp = 100; R.update(0.05);
+      out.fudge = R.hp < 100;
+      out.slow = M.slowAt(360, 1800) < 1 && M.slowAt(M.START.x, M.START.y) === 1;
+      const d0 = J.DECKS[0]; at(d0.x, d0.y); let top = 0;
+      for (let i = 0; i < 40; i++) R.update(0.05);
+      out.deck = Math.abs(R.floorY - 3.06) < 0.05 && Math.abs(R.alt - R.floorY) < 0.05;
+      const d1 = J.DECKS[1]; at(d1.x, d1.y + d1.h / 2 + 60); PC3.camState.yaw = 0; PC3.botStick = { x: 0, y: 1 };
+      for (let i = 0; i < 30; i++) R.update(0.05);
+      PC3.botStick = null;
+      out.under = R.py < d1.y - d1.h / 2 + 20 && R.floorY === 0;
+      out.arena = M.h(D.ARENA.x, D.ARENA.y) > 5 && M.flat(D.ARENA.x, D.ARENA.y, 400);
+      const toasts = [], t0 = R.hud.toast; R.hud.toast = function (m) { toasts.push(m); return t0.apply(this, arguments); };
+      PC3.MainStreet.edgeReset(); at(-3000, 0); R.update(0.05); R.hud.toast = t0;
+      out.noField = !toasts.some(m => /QUARANTINE/.test(m));                // Main Street's field (2048 out) is not on the island
+      R.hp = R.maxHp = 100; R.setStage('street'); R.px = 256; R.py = 330; R.alt = 0; R.floorY = 0;
+      return Object.values(out).every(v => v === true) || out;
+    });
+  });
   await test('map', 'every house is drawn the way its solid lies (no house turned sideways against its collision)', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, U = 32; R.setStage('suburbs');
@@ -609,6 +644,7 @@ async function startRun(p, hero, stage, mortal) {
       const R = PC3.game, sc = PC3.scene, holo = sc.meshes.filter(m => /^holo\d$/.test(m.name));
       const on = holo.length === 4 && holo.every(m => m.isEnabled());
       const border = PC.chunkSolids(-5, 0), barrier = border.find(b => b.kind === 'barrier'), outerCity = border.filter(b => !b.kind).length;
+      PC3.MainStreet.edgeReset();                                    // an earlier test may have touched it a moment ago
       R.px = -2048 + 22; R.py = 300; R.alt = 0; R.vy = 0; R.floorY = 0; R.state = 'play';
       PC3.camState.yaw = -Math.PI / 2; PC3.botStick = { x: 0, y: 1 };
       for (let i = 0; i < 10; i++) R.update(0.05);
@@ -693,7 +729,7 @@ async function startRun(p, hero, stage, mortal) {
   });
 
   // ================= BOSS MOVES =================
-  for (const st of ['street', 'park', 'suburbs', 'labs', 'under']) {
+  for (const st of ['street', 'jungle', 'park', 'suburbs', 'labs', 'under']) {
     await test('boss moves', st + ': every move in the boss\'s own set plays out and hands back to the chase', async () => {
       return await page.evaluate((st) => {
         const R = PC3.game;
@@ -1020,7 +1056,7 @@ async function startRun(p, hero, stage, mortal) {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src3d', 'models3d.js'), 'utf8');
     const a = src.indexOf('  var BUILD = {'), b = src.indexOf('  // ---- pickups, shots, props');
     const body = src.slice(a, b), keys = body.match(/\n    [a-z]+: function \(\) \{/g).map(s => s.trim().split(':')[0]);
-    const BOSS = { frank: 1, broc: 1, cake: 1, vending: 1, gloop: 1, melon: 1 }, noGrin = [];
+    const BOSS = { frank: 1, broc: 1, cake: 1, vending: 1, gloop: 1, melon: 1, guardian: 1 }, noGrin = [];
     keys.forEach(k => {
       const i = body.indexOf('\n    ' + k + ': function () {'), j = body.indexOf('\n    },', i), blk = body.slice(i, j);
       if (!BOSS[k] && blk.indexOf('grin(') < 0 && blk.indexOf('BEAN(') < 0) noGrin.push(k);

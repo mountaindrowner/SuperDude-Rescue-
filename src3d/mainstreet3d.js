@@ -848,9 +848,10 @@ window.PC3 = window.PC3 || {};
   };
   // touching the field: a ripple and (now and then) a friendly reminder
   var _touchT = -99;
+  MS.edgeReset = function () { _touchT = -99; };                         // tests: forget the last touch
   MS.edgeTouch = function (run) {
     var m = 40, x = run.px, y = run.py, near = x < X0 + m || x > X1 - m || y < X0 + m || y > X1 - m;
-    if (!near || !holo) return;
+    if (!near || !holo || !holo.meshes[0].isEnabled()) return;           // v0.99.60 no field round an island (the sea is its edge)
     var now = PC3.now || 0;
     if (now - _touchT < 1.2) return;
     var ex = Math.max(X0, Math.min(X1, x)), ey = Math.max(X0, Math.min(X1, y));

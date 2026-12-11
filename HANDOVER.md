@@ -12,6 +12,44 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-11 - v0.99.60: JUNGLE ISLAND, the map (stage 2, Mark: "each section
+  double the size ... the second stage ... let's build the map first").**
+  `src3d/jungle3d.js`, a map-kit recipe, second in the stage picker. Twice Main
+  Street each way (X0 / X1 = +-4608, districts 3072 a side, about 3x the land).
+  A chocolate island: THE FUDGE VOLCANO (NW: crater lake + 3 fudge rivers that
+  burn, a shrine on a lookout ledge), WATERFALL CLIFFS (3 terraces, the river's
+  falls), THE LOST TEMPLE (4 tiers + a grand stair, the ARENA on top, a ball
+  court), TREETOP VILLAGE (5 decks on stilts + rope bridges, jump pads under 3),
+  IDOL PLAZA (the giant idol head), SECRET COVE (a bay, its headland, 2 sea
+  arches), BASE CAMP (the START: tents, fire, radio mast, helipad), SHIPWRECK
+  BEACH, CENOTE RUINS. A stone causeway is the spine; the river runs N-S with
+  bridges where the ways cross it; palms all round the beach; jungle clusters
+  of jungle trees + cacao trees. New models: jtree, palm, cacao (flat
+  pictures), tent, campfire, fireGlow, radio, idolhead, brazier, totem, wreck,
+  treedeck, bridge, hut, ballring, arch, vrock; the TEMPLE GUARDIAN boss (a
+  living face; moves are a first version: hop / roots / charge / STONE STORM /
+  summon). STAGE_DEF.jungle borrows tropical snacks for now.
+  ENGINE: the kit takes per-recipe bounds (X0 / X1 / BW), `sea`, `LOOT_K`,
+  `borderPaint`, `mapUnder`, `hExtra`, `slowAt` (wading), `hurtAt` (hot fudge,
+  with a toast), `shore` (the SURF pushes you back to the beach). `D.R`, the
+  terrain grid and the minimap follow the map's reach (bug found on the way:
+  Main Street's `R` is its random function, so `D.R` now checks for a number).
+  FLOATING solids (`float: true`, decks + bridges): collision skips them
+  (ground.js + run3d resolveAt), floorAt lands you on one only from above.
+  ROOTED objects (`root: true`: jungle trees, boulders, wreck, arches) are
+  sunk by the slope (`sink` in mapkit3d, `y0`), and the map rule test checks
+  that. The quarantine field never fires round an island (it used Main
+  Street's 2048 edge). The run starts at `M.START` (base camp).
+  Suite 129/129: jungle in the stage / map / boss-move loops, + the island test
+  (start, surf, fudge, wading, deck via pad, walk under decks, flat arena, no
+  field); the quarantine toast test no longer flakes (`MS.edgeReset`).
+  `tools/collision_audit.js jungle`: no ghosts / invisible walls (cacao reads
+  "too big" at the audit's fixed angle: its pods, harmless).
+  NEXT (Mark's story): THE TREASURE HUNT: several GEMS + a CROSS in small,
+  well-hidden chests you stand by to unlock; all found = a special power for the
+  boss. Then the guardian's own moves, chocolate jungle snacks, Easter eggs
+  (behind the waterfall, the golden idol), volcano eruptions.
+
 - **2026-12-11 - v0.99.59: 5 + 5 SLOTS (Mark: "Yes 5 and 5").** Main Street 3D
   holds 5 weapons + 5 passives (`tuning.js` SLOTS3D, read in run3d `cards`);
   the 2D Snack Attack keeps WEAPON_SLOTS / PASSIVE_SLOTS = 6. Suite 125/125

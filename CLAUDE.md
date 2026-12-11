@@ -56,10 +56,10 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 125/125,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 129/129,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
-  latch, hopping over low props, all 5 stages + bosses, level-up cards, death
+  latch, hopping over low props, all 6 stages + bosses, level-up cards, death
   + results, the touch stick surviving a browser cancel, no page errors. Add a
   test with every fix.
 
@@ -82,7 +82,7 @@
   loads with `?hero3d=1`. His select portrait is `assets/art3d/portrait_danny.png`.
   DAYTIME since v0.91.0 (Mark). Main Street v2 paints in daylight directly
   (only the shared rooftops go through `PC3.dayGrade`); `?night=1` is legacy.
-- STAGES (v0.99.8): MAIN STREET, ADVENTURE PARK, SWEET SUBURBS, SUPER DUDE LABS and THE
+- STAGES (v0.99.8): MAIN STREET, JUNGLE ISLAND (stage 2 since v0.99.60), ADVENTURE PARK, SWEET SUBURBS, SUPER DUDE LABS and THE
   UNDERGROUND (`PC3.District.install(stage)`, `PC3.STAGE_DEF` in run3d.js; the last four are
   map-kit recipes in stages3d.js since v0.99.43-46; a stage can set its own `sky` colour).
 - MAPS FOLLOW docs/MAP_DESIGN.md (v0.99.37, Mark: "form a structural,
@@ -210,6 +210,18 @@
   re-routes PC.audio's SFX + PC3.sfx on the 3D page only (the 2D game keeps
   its own). Tune a sound in its `def(...)` recipe; `PC3.SFX.board()` (dev)
   renders the whole bank to one WAV to listen to.
+- JUNGLE ISLAND (v0.99.60, stage 2, Mark: "double the size ... the second
+  stage"): `src3d/jungle3d.js`, a map-kit recipe twice Main Street's size each
+  way (recipe X0 / X1 = +-4608; `D.R` / the terrain grid / the minimap follow
+  the map's reach). A chocolate island: the fudge volcano (NW), waterfall
+  cliffs, the lost temple (the arena on its top), the treetop village, the idol
+  plaza, the secret cove, base camp (START), shipwreck beach, the cenote. The
+  SEA is the edge (`shore` surf push, no quarantine field); new recipe hooks
+  `slowAt` (wading), `hurtAt` (hot fudge), `hExtra`, `LOOT_K`, `borderPaint`,
+  `mapUnder`. FLOATING decks + rope bridges (`float: true`: walk under, stand
+  on only from above; jump pads under three); ROOTED things (`root: true`) are
+  sunk on slopes. King: THE TEMPLE GUARDIAN (`guardian` model; moves are a
+  first version). MAP_DESIGN section 3b has the plan.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

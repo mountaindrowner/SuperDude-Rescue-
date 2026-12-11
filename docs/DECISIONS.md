@@ -280,6 +280,22 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   set by a DPS audit.
 - **F20. 5 weapon slots + 5 passive slots in Main Street 3D** (Mark: "Yes 5
   and 5", v0.99.59). The 2D Snack Attack keeps 6 + 6.
+- **F21. THE JUNGLE ISLAND is stage 2** (Mark, 2026-12-11, approving the concept
+  sketch: "I like your choices ... Yes to all your questions"): a CHOCOLATE
+  island (Aztec ruins + cacao: cacao jungle, a hot-fudge volcano, a chocolate
+  temple), the volcano in a corner (NW), districts: volcano, waterfall cliffs,
+  lost temple / treetop village, idol plaza, sea cliffs + cove / base camp
+  (start), shipwreck beach, cenote ruins; the sea is the edge (no barrier);
+  verticality with reasons. DOUBLE THE SIZE of Main Street ("each section double
+  the size"). King: a TEMPLE GUARDIAN (a stone idol that wakes, on the pyramid).
+  Story: the crew came for the treasures, several GEMS and a CROSS, hidden in
+  small chests you stand by to unlock; finding them gives a special power for the
+  boss. Build order (Mark): the map first.
+  Built v0.99.60: stage 2 in the picker, after MAIN STREET; "double the size"
+  taken as each district twice as wide AND long (the land is about 3x Main
+  Street's). Engine rules it brought: floating decks (walk under, stand on from
+  above), rooted things sunk on slopes, the sea as the edge (the surf pushes
+  you back), wading + hot fudge.
 
 ## 11. Performance
 

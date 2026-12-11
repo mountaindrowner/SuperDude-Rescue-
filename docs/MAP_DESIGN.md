@@ -334,6 +334,52 @@ SOUTH   THE DRIP GROTTO      THE GREAT CAVERN       THE LOST DEPOT
 **All five stages now follow this file** (v0.99.46). The old noise
 terraces, sheer cliffs and solid border walls are gone from the code.
 
+**JUNGLE ISLAND (v0.99.60, stage 2, `src3d/jungle3d.js`)**
+
+Twice Main Street's size each way (Mark: "each section double the size"):
+the map runs from -4608 to 4608 (recipe X0 / X1), so each district is 3072
+px a side and the land is about 3 times Main Street's. A chocolate island:
+Aztec ruins, cacao trees and a hot-fudge volcano.
+
+```
+        WEST                  CENTRE                 EAST
+NORTH   THE FUDGE VOLCANO     WATERFALL CLIFFS       THE LOST TEMPLE
+        the cone, its crater  three terraces, the    four tiers + a grand
+        lake, 3 fudge rivers, river's falls          stair; THE ARENA on top,
+        a shrine ledge                               the ball court
+MIDDLE  TREETOP VILLAGE       IDOL PLAZA             SECRET COVE
+        5 decks on stilts,    THE IDOL HEAD, a ring  the bay, its headland,
+        rope bridges, pads    of pillars, braziers   two sea arches
+SOUTH   BASE CAMP (start)     SHIPWRECK BEACH        CENOTE RUINS
+        tents round the fire, THE WRECK, dunes       the sinkhole pool,
+        the radio, a helipad                         a ring of pillars
+```
+
+- **The edge is the sea** (B4 for an island): the coast is a wobbly
+  superellipse with the cove cut in (`coastR`); past the shallows the SURF
+  pushes you back to the beach (`shore`, with a toast); no quarantine field.
+- **Spine.** A stone causeway from base camp through the idol plaza to the
+  temple stair, with a branch to the volcano; jungle paths reach every
+  district; the river runs north to south from the falls, and the ways cross
+  it on bridges (computed where they meet).
+- **Ground rules** (new recipe hooks): `slowAt` (wading: the river 0.7, the
+  shallows 0.72; never on a bridge), `hurtAt` (the crater lake + the fudge
+  rivers burn: hop them), `hExtra` (the beach slopes into the sea).
+- **Heights.** The volcano (a hill with a crater), the falls' three terraces,
+  the temple's four tiers, the headland, two dunes. Every height is a thing.
+- **New: FLOATING decks** (`float: true` solids): the treetop decks and their
+  rope bridges are walked UNDER (collision ignores them) and stood ON only
+  when you come from above (a jump pad under three of them, a jump, the next
+  plank).
+- **New: ROOTED things** (`root: true`, jungle trees, boulders, the wreck,
+  the arches) may stand on a slope: the kit sinks them by the ground's drop
+  round their footprint (`sink`), so no edge floats. The rule test checks the
+  sink instead of flat ground.
+- **Measured:** 0 rule breaks, about 98% open land, 26 torches, 149 pot and
+  79 chest spots (`LOOT_K` 2.2), 10 shrines, 4 portals.
+
+**All six stages now follow this file.**
+
 ## 4. The ship checklist (the suite's 'map' tests check 1 to 5)
 
 1. Nothing straddles a level change; nothing sits on a slope or ramp (P8).

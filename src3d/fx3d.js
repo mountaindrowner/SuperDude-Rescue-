@@ -125,7 +125,7 @@ window.PC3 = window.PC3 || {};
     pretzel: [hx('#b5651d'), hx('#f7f4ef')], frank: [hx('#c4452f'), hx('#f2c33c')],
     pot: [hx('#c96b3a'), hx('#8a4424')], crate: [hx('#b07a46'), hx('#6e4a28')],
     apple: [hx('#d93a3a'), hx('#7fd07a')], peeler: [hx('#c08a4e'), hx('#6fc05a')], banana: [hx('#f2e66a'), hx('#8a6a3a')],
-    tomato: [hx('#e0452f'), hx('#57a04f')], melon: [hx('#3f8a3e'), hx('#ff6b6b')], broc: [hx('#3f8a3e'), hx('#a8e04a')],
+    guardian: [hx('#7a5a3e'), hx('#f2c33c')], tomato: [hx('#e0452f'), hx('#57a04f')], melon: [hx('#3f8a3e'), hx('#ff6b6b')], broc: [hx('#3f8a3e'), hx('#a8e04a')],
     chipbit: [hx('#b8682a'), hx('#f7f4ef')], donut: [hx('#ff9ecb'), hx('#d9a05a')], cupcake: [hx('#ffb3d1'), hx('#fff2f6')],
     frosting: [hx('#ff5a8a'), hx('#f2e06a')], jelly: [hx('#e8384a'), hx('#ffffff')], jellylet: [hx('#ff8a2a'), hx('#5ac85a')], slinger: [hx('#f2c33c'), hx('#5a3aa8')], golemite: [hx('#b0703a'), hx('#fff2f6')], cake: [hx('#f2c8a0'), hx('#ff9ecb')],
     zipper: [hx('#8fd0f0'), hx('#cfd4e8')], sodacan: [hx('#3fa858'), hx('#ffffff')], chipbag: [hx('#e0452f'), hx('#f2d24a')],

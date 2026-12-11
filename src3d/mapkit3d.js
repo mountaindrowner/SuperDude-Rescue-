@@ -71,9 +71,14 @@ window.PC3 = window.PC3 || {};
 
   // ======================= A MAP MODULE FROM A RECIPE =====================================
   K.make = function (id, RC) {
-    var M = PC3.Maps[id] = { id: id, kit: true, SECTIONS: RC.SECTIONS, SHRINES: RC.SHRINES, PORTALS: RC.PORTALS, ARENA: RC.ARENA, START: RC.START || { x: 256, y: 330 } };
+    // v0.99.60 a recipe may set its own play area (RC.X0 / RC.X1): the JUNGLE ISLAND is
+    // double Main Street's (Mark: "each section double the size"). The 3 x 3 district
+    // bands are its thirds; M.R is the chunk reach the frame, terrain and map use.
+    var X0 = RC.X0 !== undefined ? RC.X0 : K.X0, X1 = RC.X1 !== undefined ? RC.X1 : K.X1, BW = (X1 - X0) / 3, B1 = X0 + BW, B2 = X0 + BW * 2;
+    var M = PC3.Maps[id] = { id: id, kit: true, SECTIONS: RC.SECTIONS, SHRINES: RC.SHRINES, PORTALS: RC.PORTALS, ARENA: RC.ARENA, START: RC.START || { x: 256, y: 330 },
+      X0: X0, X1: X1, BW: BW, R: Math.max(-Math.floor(X0 / C), Math.floor((X1 - 1) / C)), sea: !!RC.sea, RC: RC };
     [M.SHRINES, M.PORTALS].forEach(function (L) { L.forEach(function (s) { s.cx = Math.floor(s.x / C); s.cy = Math.floor(s.y / C); }); });
-    function band(v) { return v < -512 ? 0 : v < 1024 ? 1 : 2; }
+    function band(v) { return v < B1 ? 0 : v < B2 ? 1 : 2; }
     M.district = function (x, y) {
       if (x < X0 || y < X0 || x >= X1 || y >= X1) return 'border';
       return RC.GRID[band(y)][band(x)];
@@ -101,6 +106,7 @@ window.PC3 = window.PC3 || {};
         if (k < b.s) h = Math.max(h, b.h * (1 - smooth(k / b.s)));
       }
       for (i = 0; i < S.pads.length; i++) if (inRect(x, y, S.pads[i])) { h = Math.max(h, S.pads[i].ph || 0.2); break; }
+      if (RC.hExtra) h += RC.hExtra(x, y);                       // v0.99.60 the island's beach sloping into the sea
       return h;
     };
     M.flat = function (x, y, r) {
@@ -160,9 +166,17 @@ window.PC3 = window.PC3 || {};
     function obj(kind, x, y, w, h, fl, extra) {
       var o = { kind: kind, x: x, y: y, w: w, h: h, _fl: fl };
       if (extra) for (var f in extra) o[f] = extra[f];
+      if (o.root) sink(o);
       S.objs.push(o); return o;
     }
-    function tree(x, y, s, pine) { var r = 14; return obj('tree', x - r, y - r, r * 2, r * 2, 2, { s: s, pine: !!pine }); }
+    function tree(x, y, s, pine, what) { var r = what ? 16 : 14; return obj('tree', x - r, y - r, r * 2, r * 2, 2, { s: s, pine: !!pine, what: what || null, root: !!what }); }
+    // v0.99.60 a ROOTED thing (a jungle tree, a boulder, a wreck) may stand on a slope:
+    // it is sunk by the ground's drop round its footprint, so no edge ever floats
+    function sink(o) {
+      var cx = o.x + o.w / 2, cy = o.y + o.h / 2, r = Math.min(Math.max(o.w, o.h) / 2, 60), h0 = M.h(cx, cy), lo = h0;
+      for (var a = 0; a < 8; a++) lo = Math.min(lo, M.h(cx + Math.cos(a * 0.785) * r, cy + Math.sin(a * 0.785) * r));
+      o.y0 = lo - h0;
+    }
     function nearSpecial(x, y, r) {
       var i;
       for (i = 0; i < M.SHRINES.length; i++) if (Math.hypot(M.SHRINES[i].x - x, M.SHRINES[i].y - y) < 130 + r) return true;
@@ -263,15 +277,15 @@ window.PC3 = window.PC3 || {};
     }
     function dbox(id) {                          // a district's box (px)
       for (var j = 0; j < 3; j++) for (var i = 0; i < 3; i++) if (RC.GRID[j][i] === id) {
-        var bx = [X0, -512, 1024][i], by = [X0, -512, 1024][j];
-        return { x: bx, y: by, w: 1536, h: 1536 };
+        var bx = [X0, B1, B2][i], by = [X0, B1, B2][j];
+        return { x: bx, y: by, w: BW, h: BW };
       }
       return null;
     }
     // chests in open clearings of a district, spaced out (P9)
     function chestsIn(dist, n, R, opt) {
       var B = dbox(dist), put = 0;
-      for (var t = 0; t < 160 && put < n; t++) {
+      for (var t = 0; t < 160 * Math.max(1, n / 9) && put < n; t++) {          // v0.99.60 a bigger district gets more tries
         var x = B.x + 60 + R() * (B.w - 120), y = B.y + 60 + R() * (B.h - 120);
         if (distToWays(x, y) < 30) continue;
         if (S.loot.chests.some(function (c) { return Math.hypot(c.x - x, c.y - y) < 280; })) continue;
@@ -334,6 +348,11 @@ window.PC3 = window.PC3 || {};
       return S.props.filter(function (p) { return p.x >= x0 && p.x < x0 + C && p.y >= y0 && p.y < y0 + C; });
     };
     M.padAt = function (cx, cy) { return S.jump[cx + ',' + cy] || null; };
+    // v0.99.60 GROUND RULES: wading water slows you (0..1), hot ground hurts, and
+    // past the shore the surf pushes you back (RC.slowAt / hurtAt / shore)
+    M.slowAt = function (x, y) { return RC.slowAt ? RC.slowAt(x, y, api) : 1; };
+    M.hurtAt = function (x, y) { return RC.hurtAt ? RC.hurtAt(x, y, api) : 0; };
+    M.shore = RC.shore || null;
 
     // ======================= PAINT ======================================================
     function paintWay(g, Wy) {
@@ -418,6 +437,7 @@ window.PC3 = window.PC3 || {};
       var wx = cx * C, wy = cy * C, sec = M.section(cx, cy);
       if (part === 'roofs') return sec === 'border' ? [] : M.propsIn(cx, cy);
       g.save(); g.translate(-wx, -wy); g.imageSmoothingEnabled = false;
+      if (sec === 'border' && RC.borderPaint) { RC.borderPaint(g, wx, wy, cx, cy, api); g.restore(); return part === 'ground' ? null : []; }   // v0.99.60 the sea
       if (sec === 'border') {
         // beyond the quarantine field: nothing, the ground fades into the fog (X1)
         var sky = PC3.scene ? PC3.scene.clearColor : { r: 0.6, g: 0.8, b: 0.95 }, fog = 'rgb(' + ((sky.r * 255) | 0) + ',' + ((sky.g * 255) | 0) + ',' + ((sky.b * 255) | 0) + ')';
@@ -469,7 +489,8 @@ window.PC3 = window.PC3 || {};
       machine: '#b0b6c8', model: '#e0e0f0', subcar: '#cfd4e8', cave: '#8a80a2', hedgerow: '#2a5a2a', stall: '#d96b4a', container: '#c9cdd6', girder: '#d9622b', rubble: '#8a877d', crane: '#f2c33c', ledge: '#dfe2e8', rail: '#dfe2e8', sitefence: '#5a5678' };
     M.paintMap = function (g, k, x0, y0) {
       var GR = RC.MAPCOL;
-      for (var cy = -4; cy <= 4; cy++) for (var cx = -4; cx <= 4; cx++) { g.fillStyle = GR[M.section(cx, cy)] || '#0b0d18'; g.fillRect((cx * C - x0) * k, (cy * C - y0) * k, C * k + 1, C * k + 1); }
+      for (var cy = -M.R; cy <= M.R; cy++) for (var cx = -M.R; cx <= M.R; cx++) { g.fillStyle = GR[M.section(cx, cy)] || '#0b0d18'; g.fillRect((cx * C - x0) * k, (cy * C - y0) * k, C * k + 1, C * k + 1); }
+      if (RC.mapUnder) RC.mapUnder(g, k, x0, y0, api);
       function R2(r, col) { g.fillStyle = col; g.fillRect((r.x - x0) * k, (r.y - y0) * k, Math.max(1, r.w * k), Math.max(1, r.h * k)); }
       S.hills.forEach(function (q) { if (q.h <= 0) return; g.fillStyle = 'rgba(225,235,255,' + Math.min(0.45, 0.12 + q.h * 0.18) + ')'; g.beginPath(); g.ellipse((q.x - x0) * k, (q.y - y0) * k, q.r1 * 0.8 * k * (q.sx || 1), q.r1 * 0.8 * k * (q.sy || 1), 0, 0, 6.29); g.fill(); });
       S.boxes.forEach(function (b) { R2({ x: b.x - b.hx, y: b.y - b.hy, w: b.hx * 2, h: b.hy * 2 }, 'rgba(225,235,255,0.4)'); });
@@ -496,7 +517,7 @@ window.PC3 = window.PC3 || {};
       });
       if (RC.mapExtra) RC.mapExtra(g, k, x0, y0, api);
       S.props.forEach(function (p) { if (p.k === 'fountain') { g.fillStyle = '#7fd4f4'; g.beginPath(); g.arc((p.x - x0) * k, (p.y - y0) * k, Math.max(2, 50 * (p.s || 1) * k), 0, 6.29); g.fill(); } });
-      g.strokeStyle = '#35d0ff'; g.lineWidth = 2; g.strokeRect((X0 - x0) * k, (X0 - y0) * k, (X1 - X0) * k, (X1 - X0) * k);
+      if (!RC.sea) { g.strokeStyle = '#35d0ff'; g.lineWidth = 2; g.strokeRect((X0 - x0) * k, (X0 - y0) * k, (X1 - X0) * k, (X1 - X0) * k); }
     };
     return M;
   };

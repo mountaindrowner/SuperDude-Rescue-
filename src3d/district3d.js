@@ -116,7 +116,9 @@ window.PC3 = window.PC3 || {};
   var G = D.TERRAIN = { cell: 16, levelH: 1.5 };
   var gx0 = -(R + 1) * C, gn = ((2 * R + 3) * C) / G.cell, grid = null;
   D.buildTerrain = function () {
-    var MM = D.map(), n = gn + 1, i, j;
+    var MM = D.map(), i, j;
+    gx0 = -(R + 1) * C; gn = ((2 * R + 3) * C) / G.cell;               // v0.99.60: the grid follows the map's reach
+    var n = gn + 1;
     grid = null;
     if (!MM) return;
     grid = new Float32Array(n * n);
@@ -137,11 +139,12 @@ window.PC3 = window.PC3 || {};
     D.seed = Math.floor(Math.random() * 1000);
     cache = {};
     var ms = D.map();
+    R = D.R = ms && typeof ms.R === 'number' ? ms.R : 4;                                    // v0.99.60: the JUNGLE ISLAND reaches 9 chunks out (double)
     D.SHRINES = ms ? ms.SHRINES : D.SHRINES_DEF;
     D.PORTALS = ms ? ms.PORTALS : D.PORTALS_DEF;
     D.ARENA = ms ? ms.ARENA : D.ARENA_DEF;
     if (ms) { D.SECTIONS = ms.SECTIONS; ms.build(); }
-    if (PC3.MainStreet) PC3.MainStreet.barrier(!!ms);                    // the quarantine field (X1) round every map-module stage
+    if (PC3.MainStreet) PC3.MainStreet.barrier(!!ms && !ms.sea);         // the quarantine field (X1) round every map-module stage (an island has the sea)
     PC.chunkSolids = D.solids;
     D.buildTerrain();
     // render units in, units out (X = x / 32, Z = -y / 32)
