@@ -169,7 +169,7 @@ window.PC3 = window.PC3 || {};
       if (o.root) sink(o);
       S.objs.push(o); return o;
     }
-    function tree(x, y, s, pine, what) { var r = what ? 16 : 14; return obj('tree', x - r, y - r, r * 2, r * 2, 2, { s: s, pine: !!pine, what: what || null, root: !!what }); }
+    function tree(x, y, s, pine, what) { var r = what ? ({ giant: 26, jtree: 18, banana: 12 }[what] || 16) : 14; return obj('tree', x - r, y - r, r * 2, r * 2, 2, { s: s, pine: !!pine, what: what || null, root: !!what }); }
     // v0.99.60 a ROOTED thing (a jungle tree, a boulder, a wreck) may stand on a slope:
     // it is sunk by the ground's drop round its footprint, so no edge ever floats
     function sink(o) {

@@ -1052,22 +1052,46 @@ window.PC3 = window.PC3 || {};
     coconut: function (S) { S.ball(0.42, mottle('#6e4a2e', 0.16), [0, 0, 0]); for (var k = 0; k < 3; k++) S.ball(0.06, '#3a2a1a', [(k - 1) * 0.12, 0.12, 0.38]); eyes(S, 0.12, -0.02, 0.38, 0.09, 0.6); },
     gumball: function (S) { S.ball(0.42, mottle('#35d0ff', 0.08), [0, 0, 0]); S.ball(0.1, '#ffffff', [-0.15, 0.2, 0.3]); eyes(S, 0.12, 0.05, 0.38, 0.1, 0.6); },
     // ---- v0.99.60 THE JUNGLE ISLAND -------------------------------------------------------
-    jtree: function (S) {                        // a big jungle tree: buttress roots, a tall trunk, a layered canopy
-      S.cyl(0.5, 0.75, 3.4, 7, mottle('#6e4a2e', 0.1), [0, 1.7, 0]);
-      for (var r = 0; r < 4; r++) S.box(0.18, 0.7, 0.9, '#5a3a22', [Math.cos(r * 1.57) * 0.45, 0.35, Math.sin(r * 1.57) * 0.45], [0, -r * 1.57, 0]);
-      var cn = [[0, 3.9, 0, 1.5], [0.9, 3.5, 0.3, 1.0], [-0.8, 3.6, -0.4, 1.05], [0.2, 4.6, -0.5, 0.95], [-0.3, 3.4, 0.9, 0.9]];
-      cn.forEach(function (c, i) { S.ball(c[3], mottle(i % 2 ? '#2f6a2a' : '#3d8a34', 0.12), [c[0], c[1], c[2]], [1.1, 0.7, 1.1]); });
-      S.box(0.06, 1.4, 0.06, '#4b9446', [0.6, 2.6, 0.5], [0.2, 0, 0.1]); S.box(0.06, 1.2, 0.06, '#4b9446', [-0.5, 2.7, -0.3], [-0.15, 0, 0.1]);   // hanging vines
+    // v0.99.61 THE RAINFOREST (Mark: "more foresty than jungle ... a more lush canopy and higher trees")
+    giant: function (S) {                        // an EMERGENT giant: buttress roots, a pale trunk 8 high, a wide flat umbrella canopy, vines
+      var bark = mottle('#7a6a52', 0.14);
+      for (var r = 0; r < 6; r++) { var ra = r / 6 * 6.28 + 0.3; S.box(0.1, 1.2, 1.25, '#5e5040', [Math.cos(ra) * 0.6, 0.5, Math.sin(ra) * 0.6], [0, -ra + 1.57, 0]); }
+      S.cyl(0.62, 1.0, 4.4, 8, bark, [0, 2.2, 0]); S.cyl(0.5, 0.62, 3.8, 8, bark, [0.05, 6.1, 0]);
+      S.box(0.5, 2.2, 0.08, mottle('#3f7a36', 0.2), [0.32, 3.4, 0.2], [0, 0.6, 0]);                       // moss up the trunk
+      S.box(2.0, 0.2, 0.2, '#5e5040', [0.8, 7.5, 0.1], [0, 0.4, 0.45]); S.box(1.9, 0.2, 0.2, '#5e5040', [-0.75, 7.6, -0.2], [0, 0.9, -0.5]);
+      canopy(S, 0, 8.3, 3.0, 0.9);
+      var V = [[2.4, 7.6, 0.6, 3.8], [-2.3, 7.7, -0.5, 4.4], [0.6, 7.5, -2.3, 3.2], [-0.7, 7.5, 2.2, 4.0], [1.6, 7.6, 1.8, 2.8], [-1.8, 7.6, -1.7, 3.4], [2.6, 7.5, -1.2, 2.4], [-2.6, 7.5, 1.0, 3.0]];
+      V.forEach(function (v, i) { S.box(0.07, v[3], 0.07, i % 2 ? '#2f6e2c' : '#3d8a34', [v[0], v[1] - v[3] / 2, v[2]], [0.06 * (i % 3 - 1), 0, 0.05]); S.ball(0.18, '#3f8f3e', [v[0], v[1] - v[3], v[2]], [1, 1.5, 1]); });
     },
-    palm: function (S) {                         // a palm: a leaning ringed trunk, fronds, coconuts
-      for (var i = 0; i < 6; i++) S.cyl(0.3 - i * 0.02, 0.34 - i * 0.02, 0.6, 6, i % 2 ? '#9a7448' : '#b08a5a', [i * 0.09, 0.3 + i * 0.58, 0], [0, 0, -0.08 * i]);
-      var tx = 0.55, ty = 3.65;
-      for (var f = 0; f < 7; f++) { var a = f / 7 * 6.28; S.box(1.7, 0.06, 0.36, f % 2 ? '#3f8f3e' : '#57a04f', [tx + Math.cos(a) * 0.8, ty - 0.25, Math.sin(a) * 0.8], [0, -a, -0.35]); }
-      for (var c = 0; c < 3; c++) S.ball(0.16, '#6e4a2e', [tx + Math.cos(c * 2.1) * 0.22, ty - 0.2, Math.sin(c * 2.1) * 0.22]);
+    jtree: function (S) {                        // a JUNGLE TREE (the middle layer): a pale leaning trunk, a flat layered crown, vines
+      var bark = mottle('#7d6c54', 0.12);
+      for (var r = 0; r < 4; r++) S.box(0.09, 0.7, 0.75, '#5e5040', [Math.cos(r * 1.57 + 0.4) * 0.36, 0.3, Math.sin(r * 1.57 + 0.4) * 0.36], [0, -r * 1.57 - 0.4 + 1.57, 0]);
+      S.cyl(0.38, 0.6, 3.2, 7, bark, [0, 1.6, 0], [0, 0, 0.05]); S.cyl(0.28, 0.38, 2.2, 7, bark, [0.12, 4.2, 0], [0, 0, 0.1]);
+      canopy(S, 0.2, 5.4, 2.0, 0.75);
+      [[1.1, 4.9, 0.7, 2.4], [-1.2, 5.0, -0.2, 3.0], [0.2, 4.8, 1.2, 2.0], [-0.5, 4.8, -1.1, 2.6]].forEach(function (v, i) { S.box(0.06, v[3], 0.06, i % 2 ? '#2f6e2c' : '#3d8a34', [v[0], v[1] - v[3] / 2, v[2]]); });
+    },
+    palm: function (S) {                         // a PALM: a tall leaning ringed trunk, a full head of drooping fronds, coconuts
+      for (var i = 0; i < 9; i++) S.cyl(0.32 - i * 0.015, 0.36 - i * 0.015, 0.62, 6, i % 2 ? '#9a7448' : '#b08a5a', [i * 0.1, 0.31 + i * 0.6, 0], [0, 0, -0.07 * i]);
+      var tx = 0.9, ty = 5.45;
+      for (var f = 0; f < 11; f++) {
+        var a = f / 11 * 6.28, ca = Math.cos(a), sa = Math.sin(a), col = f % 3 === 0 ? '#3f8f3e' : f % 3 === 1 ? '#57a04f' : '#2f7a34';
+        S.box(1.3, 0.07, 0.5, col, [tx + ca * 0.6, ty + 0.12, sa * 0.6], [0, -a, 0.25]);            // the frond rises...
+        S.box(1.4, 0.06, 0.42, col, [tx + ca * 1.75, ty - 0.2, sa * 1.75], [0, -a, -0.55]);        // ...and droops
+      }
+      for (var c = 0; c < 4; c++) S.ball(0.18, '#6e4a2e', [tx + Math.cos(c * 1.6) * 0.25, ty - 0.2, Math.sin(c * 1.6) * 0.25]);
+    },
+    banana: function (S) {                       // a BANANA PLANT: big paddle leaves, a bunch of bananas
+      S.cyl(0.26, 0.4, 1.3, 6, mottle('#6f8a3a', 0.1), [0, 0.65, 0]);
+      for (var f = 0; f < 7; f++) { var a = f / 7 * 6.28 + 0.2, ca = Math.cos(a), sa = Math.sin(a); S.box(1.7, 0.05, 0.62, f % 2 ? '#4aa04a' : '#62b452', [ca * 0.85, 1.75 + (f % 3) * 0.12, sa * 0.85], [0, -a, 0.55 - (f % 2) * 0.35]); }
+      S.ball(0.22, '#f2d040', [0.22, 1.2, 0.1], [0.9, 1.5, 0.9]); S.ball(0.1, '#7a3a5a', [0.22, 0.85, 0.1]);
+    },
+    fern: function (S) {                         // a big FERN (the jungle floor)
+      for (var f = 0; f < 9; f++) { var a = f / 9 * 6.28, ca = Math.cos(a), sa = Math.sin(a); S.box(1.0, 0.04, 0.26, f % 2 ? '#3f8f3e' : '#2f7a34', [ca * 0.45, 0.42, sa * 0.45], [0, -a, 0.55]); S.box(0.7, 0.04, 0.2, f % 2 ? '#3f8f3e' : '#2f7a34', [ca * 1.05, 0.58, sa * 1.05], [0, -a, -0.35]); }
+      S.ball(0.22, '#2a6a2a', [0, 0.2, 0]);
     },
     cacao: function (S) {                        // a cacao tree: pods growing right on the trunk (where chocolate comes from)
       S.cyl(0.3, 0.42, 2.0, 6, mottle('#7a5232', 0.1), [0, 1.0, 0]);
-      S.ball(1.15, mottle('#3d7a34', 0.12), [0, 2.6, 0], [1.1, 0.75, 1.1]); S.ball(0.7, '#4b9446', [0.5, 2.9, 0.3]);
+      canopy(S, 0, 2.75, 1.25, 0.3);                                                      // v0.99.61 a dark jungle crown
       var pc = ['#d9822b', '#b0532a', '#e0a33a', '#8a4a2a'];
       for (var p = 0; p < 7; p++) { var pa = p * 0.9; S.ball(0.16, pc[p % 4], [Math.cos(pa) * 0.26, 0.6 + (p % 4) * 0.32, Math.sin(pa) * 0.26], [0.8, 1.35, 0.8]); }
     },
@@ -1325,12 +1349,21 @@ window.PC3 = window.PC3 || {};
   var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1, shrineC: 1, shrineX: 1, portal: 1, arenaPost: 1, coffee: 1, crystal: 1 };
   // v0.99.39: a STATIC set is only refilled when the street changes (city3d buildProps); anything run3d
   // draws every frame must NOT be here or it piles up (pots did: thousands of copies after a minute)
-  var STATIC = { jtree: 1, palm: 1, cacao: 1, tent: 1, campfire: 1, fireGlow: 1, radio: 1, idolhead: 1, brazier: 1, totem: 1, wreck: 1, treedeck: 1, bridge: 1, hut: 1, ballring: 1, arch: 1, vrock: 1, lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1, houseBody: 1, houseRoof: 1, bakeryTop: 1, lollipop: 1, candycane: 1, fence: 1, crystal: 1, stalag: 1, shroom: 1, subcar: 1, sewerpipe: 1, lantern: 1, lanternGlow: 1, cavewall: 1, labBlock: 1, labRoof: 1, tank: 1, crates: 1, reactor: 1, coil: 1, pipes: 1, labwall: 1,
+  var STATIC = { giant: 1, banana: 1, fern: 1, jtree: 1, palm: 1, cacao: 1, tent: 1, campfire: 1, fireGlow: 1, radio: 1, idolhead: 1, brazier: 1, totem: 1, wreck: 1, treedeck: 1, bridge: 1, hut: 1, ballring: 1, arch: 1, vrock: 1, lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1, houseBody: 1, houseRoof: 1, bakeryTop: 1, lollipop: 1, candycane: 1, fence: 1, crystal: 1, stalag: 1, shroom: 1, subcar: 1, sewerpipe: 1, lantern: 1, lanternGlow: 1, cavewall: 1, labBlock: 1, labRoof: 1, tank: 1, crates: 1, reactor: 1, coil: 1, pipes: 1, labwall: 1,
     girder: 1, frame: 1, crane: 1, rubble: 1, cone: 1, barrier: 1, flood: 1, floodGlow: 1, stall: 1, container: 1, ledge: 1, rail: 1, bollard: 1, sitefence: 1, holoPost: 1, holoGlow: 1 };
 
 
   var BOSS_SC = { guardian: 2.9, frank: 3.3, broc: 3.0, cake: 2.9, vending: 2.7, gloop: 2.8 };   // run3d STAGE_DEF boss sc
   // v0.99.54 the LAB (lab3d.js) builds its stations with the same soup + face bits
+  // v0.99.61 A RAINFOREST CROWN: a dark underside, a mid layer of flat leaf masses, a few sunlit
+  // tops, and long leaf blades poking out round the rim (so it reads as jungle, not a round park tree)
+  function canopy(S, cx, cy, R, sd) {
+    var CC = ['#173f1a', '#1f5222', '#27642a', '#2f7430', '#4a9a3a'], n, a, rr;
+    S.ball(R * 0.95, mottle(CC[0], 0.1), [cx, cy - R * 0.12, 0], [1.15, 0.32, 1.15]);
+    for (n = 0; n < 7; n++) { a = n / 7 * 6.28 + sd; rr = R * (0.55 + 0.15 * (n % 2)); S.ball(R * 0.48, mottle(CC[1 + n % 3], 0.13), [cx + Math.cos(a) * rr, cy + (n % 3) * 0.12 * R, Math.sin(a) * rr], [1.2, 0.48, 1.2]); }
+    for (n = 0; n < 4; n++) { a = n / 4 * 6.28 + sd + 0.5; S.ball(R * 0.36, mottle(CC[3 + n % 2], 0.12), [cx + Math.cos(a) * R * 0.3, cy + R * 0.32, Math.sin(a) * R * 0.3], [1.2, 0.5, 1.2]); }
+    for (n = 0; n < 14; n++) { a = n / 14 * 6.28 + sd * 2; S.box(R * 0.75, 0.05, R * 0.2, n % 2 ? CC[2] : CC[3], [cx + Math.cos(a) * R * 1.05, cy - R * 0.05, Math.sin(a) * R * 1.05], [0, -a, -0.45 - (n % 3) * 0.12]); }
+  }
   PC3.Soup = Soup; PC3.mottle = mottle; PC3.faceBits = { eyes: eyes, grin: grin, leg: leg, arm: arm };
   PC3.Models = function (sc) {
     scene = sc;
@@ -1423,8 +1456,9 @@ window.PC3 = window.PC3 || {};
   // play camera) into a small texture; each copy is then an upright quad that
   // turns to face the camera (around Y only, so trees stay upright). Same
   // begin / add / end as PC3.Inst, so city3d's prop code does not change.
-  var FLAT = { jtree: 1, palm: 1, cacao: 1, tree: 1, pine: 1, bush: 1, coil: 1, reactor: 1, tank: 1, crystal: 1, stalag: 1, shroom: 1 };
+  var FLAT = { giant: 1, banana: 1, fern: 1, jtree: 1, palm: 1, cacao: 1, tree: 1, pine: 1, bush: 1, coil: 1, reactor: 1, tank: 1, crystal: 1, stalag: 1, shroom: 1 };
   PC3.FLAT = FLAT;
+  var IMP_CUT = { giant: 1, jtree: 1, palm: 1, cacao: 1, banana: 1, tree: 1, pine: 1 };   // v0.99.61 tall pictures that turn see-through in front of the hero
   var IMP_PITCH = 0.42;                                  // the angle the picture is taken from (the CLOSE camera's tilt)
   PC3.Imp = function (sc, key, build, inst, lit) {
     var S = new Soup(); build(S);
@@ -1461,6 +1495,15 @@ window.PC3 = window.PC3 || {};
     // the picture is taken looking down a little: drop its foot a touch so it stands on the ground
     this.key = key; this.mesh = inst.mesh; this.static = true; this.w = w; this.h = h; this.foot = -Math.tan(IMP_PITCH) * w * 0.12;
     this.q = new PC3.Inst(quad, 64); this.q.static = true;
+    // v0.99.61 SEE-THROUGH TREES: a tall tree between the camera and the hero is drawn
+    // from a second set with a see-through copy of the picture (so a canopy never hides you)
+    if (IMP_CUT[key]) {
+      var gquad = BABYLON.MeshBuilder.CreatePlane('impG_' + key, { width: 1, height: 1 }, sc);
+      gquad.bakeTransformIntoVertices(BABYLON.Matrix.Translation(0, 0.5, 0));
+      var gmat = mat.clone('impGMat_' + key); gmat.alpha = 0.32; gmat.transparencyMode = BABYLON.Material.MATERIAL_ALPHATESTANDBLEND;
+      gquad.material = gmat; gquad.isPickable = false;
+      this.gq = new PC3.Inst(gquad, 16); this.gq.static = true; this.cutSig = '';
+    }
     this.list = []; this.n = 0; this.dirty = false; this.yaw = null;
     var self = this;
     sc.onBeforeRenderObservable.add(function () { self.face(); });
@@ -1477,14 +1520,27 @@ window.PC3 = window.PC3 || {};
   PC3.Imp.prototype.end = function () { this.dirty = true; this.face(); };
   // turn every copy to face the camera (only when the camera has turned, or the set changed)
   PC3.Imp.prototype.face = function () {
-    var yaw = PC3.camState ? PC3.camState.yaw : 0;
-    if (!this.dirty && this.yaw !== null && Math.abs(yaw - this.yaw) < 0.004) return;
-    this.yaw = yaw; this.dirty = false;
-    var Q = this.q, L = this.list, k = 0, gl = PC3._gLock;
+    var yaw = PC3.camState ? PC3.camState.yaw : 0, L = this.list, k, i, cut = null, sig = '';
+    // which copies stand between the camera and the hero (in a band as wide as the picture)
+    var R = PC3.game, cam = scene && scene.activeCamera;
+    if (this.gq && R && cam && R.state !== 'title') {
+      var hx = R.px / 32, hz = -R.py / 32, vx = cam.position.x - hx, vz = cam.position.z - hz, vl = Math.sqrt(vx * vx + vz * vz);
+      if (vl > 0.5) {
+        vx /= vl; vz /= vl; cut = {};
+        for (i = 0, k = 0; i < this.n; i++, k += 8) {
+          var dx = L[k] - hx, dz = L[k + 2] - hz, along = dx * vx + dz * vz;
+          if (along < 0.1 || along > vl + 1) continue;
+          if (Math.abs(dx * vz - dz * vx) < this.w * L[k + 3] * 0.42 + 0.3) { cut[i] = 1; sig += i + ','; }
+        }
+      }
+    }
+    if (!this.dirty && this.yaw !== null && Math.abs(yaw - this.yaw) < 0.004 && sig === (this.cutSig || '')) return;
+    this.yaw = yaw; this.dirty = false; this.cutSig = sig;
+    var Q = this.q, G = this.gq, gl = PC3._gLock;
     PC3._gLock = 0;                                       // heights are already in the list
-    Q.begin();
-    for (var i = 0; i < this.n; i++, k += 8) Q.add(L[k], L[k + 1] + this.foot * L[k + 4], L[k + 2], yaw, 0, 0, [this.w * L[k + 3], this.h * L[k + 4], 1], [L[k + 5], L[k + 6], L[k + 7]]);
-    Q.end();
+    Q.begin(); if (G) G.begin();
+    for (i = 0, k = 0; i < this.n; i++, k += 8) (cut && cut[i] ? G : Q).add(L[k], L[k + 1] + this.foot * L[k + 4], L[k + 2], yaw, 0, 0, [this.w * L[k + 3], this.h * L[k + 4], 1], [L[k + 5], L[k + 6], L[k + 7]]);
+    Q.end(); if (G) G.end();
     PC3._gLock = gl;
   };
 

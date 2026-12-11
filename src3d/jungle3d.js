@@ -60,7 +60,7 @@ window.PC3 = window.PC3 || {};
     { x: -3400, y: 800, w: 230, h: 230, hut: true, pad: true },
   ];
   var JR = {
-    X0: X0, X1: X1, sea: true, LOOT_K: 2.2,
+    X0: X0, X1: X1, sea: true, LOOT_K: 2.2, TREE_MAX: 2800,   // v0.99.61 a rainforest: far more trees than the town rule (170 a Main Street)
     GRID: [['volcano', 'falls', 'temple'], ['treetop', 'idol', 'cove'], ['camp', 'beach', 'cenote']],
     SECTIONS: {
       volcano: { name: 'THE FUDGE VOLCANO', col: '#ff8a2a' },
@@ -102,11 +102,11 @@ window.PC3 = window.PC3 || {};
     }
     return Math.sqrt(best);
   }
-  var FUDGE = [], BRIDGES = [];                       // filled by build()
+  var FUDGE = [], BRIDGES = [], TREES = [], TB = {};   // filled by build() (TREES / TB: the rainforest, binned by chunk for the shade)
 
   JR.build = function (K, R) {
     var i, k, x, y, M = K.M;
-    FUDGE.length = 0; BRIDGES.length = 0;
+    FUDGE.length = 0; BRIDGES.length = 0; TREES.length = 0; TB = {};
     // ---- HEIGHTS (E1): the volcano + its crater, the cliff terraces, the pyramid, the headland ----
     K.hill({ x: V.x, y: V.y, r0: 280, r1: 1500, h: 7.0 });                  // THE FUDGE VOLCANO
     K.hill({ x: V.x, y: V.y, r0: 110, r1: 330, h: -3.2 });                  // its crater
@@ -219,26 +219,40 @@ window.PC3 = window.PC3 || {};
       K.tree(x, y, 1.0 + H(i, 2, 52) * 0.35, false, 'palm');
       if (H(i, 3, 53) < 0.5) K.pot(x + 30, y + 26, 'coconuts');
     }
-    // ---- THE JUNGLE: clusters of jungle trees + cacao trees, ferns under them ----
-    var DENSE = { treetop: 26, falls: 16, idol: 14, cove: 12, beach: 10, cenote: 16, camp: 8, temple: 10, volcano: 6 };
-    Object.keys(DENSE).forEach(function (dist) {
-      var B = K.dbox(dist), made = 0;
-      for (var t = 0; t < DENSE[dist] * 8 && made < DENSE[dist]; t++) {
-        var cx0 = B.x + 120 + R() * (B.w - 240), cy0 = B.y + 120 + R() * (B.h - 240);
-        if (coastD(cx0, cy0) > -420 || K.distToWays(cx0, cy0) < 110 || K.nearSpecial(cx0, cy0, 120)) continue;
-        if (Math.hypot(cx0 - TP.x, cy0 - TP.y) < 1000 || Math.hypot(cx0 - V.x, cy0 - V.y) < 1350 || Math.hypot(cx0 - IDOL.x, cy0 - IDOL.y) < 760 || Math.hypot(cx0 - CAMP.x, cy0 - CAMP.y) < 620) continue;
-        var n = 3 + Math.floor(R() * 4), put = 0;
-        for (var q = 0; q < n * 5 && put < n; q++) {
-          var a = R() * 6.28, rr = Math.sqrt(R()) * 150, qx = cx0 + Math.cos(a) * rr, qy = cy0 + Math.sin(a) * rr;
-          if (K.distToWays(qx, qy) < 40 || !K.clearOf(qx, qy, 18, { objPad: 16, flatOk: true })) continue;
-          K.tree(qx, qy, 0.9 + R() * 0.45, false, R() < 0.25 ? 'cacao' : 'jtree'); put++;
-        }
-        if (!put) continue;
-        made++;
-        for (var f = 0; f < 4; f++) { var fa = R() * 6.28, fx = cx0 + Math.cos(fa) * (170 + R() * 60), fy = cy0 + Math.sin(fa) * (170 + R() * 60); if (K.distToWays(fx, fy) > 30 && K.clearOf(fx, fy, 16)) K.prop('bush', fx, fy, R() * 6.28); }
-        K.pot(cx0 + 120, cy0 + 90, 'forage'); K.pot(cx0 - 110, cy0 - 100, 'forage');
+    // ---- THE RAINFOREST (v0.99.61, Mark: "more foresty than jungle ... a more lush canopy and higher
+    // trees"): every bit of land that is not a path, a landmark's clearing or a GLADE is jungle, in
+    // layers: EMERGENT GIANTS (8 high, away from the paths), JUNGLE TREES + cacao (5), banana plants,
+    // and big ferns on the floor. The glades (a smooth noise) keep open ground for the fights (O1).
+    function vnoise(px, py, sc, sd) {
+      var fx = px / sc, fy = py / sc, ix = Math.floor(fx), iy = Math.floor(fy), tx = smooth(fx - ix), ty = smooth(fy - iy);
+      var a = H(ix, iy, sd), b = H(ix + 1, iy, sd), c = H(ix, iy + 1, sd), d = H(ix + 1, iy + 1, sd);
+      return a + (b - a) * tx + (c - a) * ty + (a - b - c + d) * tx * ty;
+    }
+    var DENS = { treetop: 0.8, falls: 0.74, idol: 0.66, cove: 0.7, beach: 0.55, cenote: 0.72, camp: 0.6, temple: 0.6, volcano: 0.45 };
+    var CELL = 112, RADS = { giant: 30, jtree: 22, cacao: 18, banana: 14 }, nT = 0;
+    var T0 = TP.tiers[0][0] + 150;
+    for (y = X0 + 200; y < X1 - 200; y += CELL) for (x = X0 + 200; x < X1 - 200; x += CELL) {
+      var h1 = H(x | 0, y | 0, 61), h2 = H(x | 0, y | 0, 62), h3 = H(x | 0, y | 0, 63), h4 = H(x | 0, y | 0, 64);
+      var jx = x + (h1 - 0.5) * CELL * 0.8, jy = y + (h2 - 0.5) * CELL * 0.8;
+      if (coastD(jx, jy) > -380) continue;                                    // the beach is the palms'
+      var dw = K.distToWays(jx, jy);
+      if (dw < 75 || vnoise(jx, jy, 620, 71) < 0.38) continue;                // the paths + the glades stay open
+      if (Math.max(Math.abs(jx - TP.x), Math.abs(jy - TP.y)) < T0 || Math.hypot(jx - V.x, jy - V.y) < 1250 || Math.hypot(jx - IDOL.x, jy - IDOL.y) < 680 ||
+          Math.hypot(jx - CAMP.x, jy - CAMP.y) < 640 || Math.hypot(jx - CEN.x, jy - CEN.y) < CEN.r + 300 || Math.hypot(jx - WRECK.x, jy - WRECK.y) < 320 ||
+          polyDist(RIVER, jx, jy) < 110 || K.nearSpecial(jx, jy, 60)) continue;
+      var dist = M.district(jx, jy);
+      if (h3 > (DENS[dist] || 0.7)) continue;
+      var sp = h4 < 0.2 && dw > 170 ? 'giant' : h4 < 0.62 ? 'jtree' : h4 < 0.78 ? 'cacao' : 'banana';
+      if (!K.clearOf(jx, jy, RADS[sp], { objPad: 8, flatOk: true })) continue;
+      var tsc = (sp === 'giant' ? 0.9 : 0.85) + H(x | 0, y | 0, 65) * 0.4;
+      K.tree(jx, jy, tsc, false, sp); nT++;
+      var tk = Math.floor(jx / C) + ',' + Math.floor(jy / C); TREES.push([jx, jy, sp, tsc]); (TB[tk] = TB[tk] || []).push(TREES[TREES.length - 1]);
+      if (H(x | 0, y | 0, 66) < 0.5) {                                        // a fern at its foot
+        var fx = jx + (H(x | 0, y | 0, 67) - 0.5) * 120, fy = jy + (H(x | 0, y | 0, 68) - 0.5) * 120;
+        if (K.distToWays(fx, fy) > 50 && K.clearOf(fx, fy, 14, { objPad: 4 })) K.prop('fern', fx, fy, H(x | 0, y | 0, 69) * 6.28, { s: 0.9 + H(x | 0, y | 0, 70) * 0.5 });
       }
-    });
+      if (nT % 6 === 0) { var px2 = jx + 46, py2 = jy + 30; if (K.clearOf(px2, py2, 14, { objPad: 8 })) K.pot(px2, py2, 'forage'); }
+    }
     // ---- torches along the causeway (P1: the spine's own lights) ----
     [spine, toV].forEach(function (Wy) { K.lampsAlong(Wy, 300, 'lantern'); });
     // ---- chests in open clearings everywhere (P9) ----
@@ -299,6 +313,20 @@ window.PC3 = window.PC3 || {};
     S.blobsAround(g, cx, cy, 9300, 14, 24, 80, ['rgba(20,50,15,0.18)', 'rgba(120,90,40,0.12)', 'rgba(200,230,120,0.07)']);
     S.specks(g, wx, wy, cx, cy, 240, 9400, ['rgba(20,60,20,0.4)', 'rgba(140,110,60,0.35)', 'rgba(190,230,120,0.3)'], 2, 4);
     if (sec === 'treetop' || sec === 'cenote') S.blobsAround(g, cx, cy, 9500, 10, 40, 110, ['rgba(10,40,10,0.22)']);
+    // v0.99.61 THE CANOPY's SHADE: dappled dark under every tree, leaf litter in it
+    var SH = { giant: 120, jtree: 80, cacao: 56, banana: 40 };
+    for (var tj = cy - 1; tj <= cy + 1; tj++) for (var ti = cx - 1; ti <= cx + 1; ti++) {
+      var TL = TB[ti + ',' + tj]; if (!TL) continue;
+      for (var tn = 0; tn < TL.length; tn++) {
+        var T = TL[tn], sr = SH[T[2]] * T[3];
+        if (T[0] + sr < wx || T[0] - sr > wx + C || T[1] + sr < wy || T[1] - sr > wy + C) continue;
+        for (var dp = 0; dp < 7; dp++) {                                       // dappled: patches of shade, light between them
+          var da = H(tn, dp, 96) * 6.28, dr = Math.sqrt(H(dp, tn, 97)) * sr * 0.75, ds = sr * (0.22 + H(tn + dp, 3, 95) * 0.2);
+          g.fillStyle = dp % 2 ? 'rgba(10,36,12,0.16)' : 'rgba(14,44,14,0.12)'; g.beginPath(); g.arc(T[0] + Math.cos(da) * dr, T[1] + Math.sin(da) * dr, ds, 0, 6.283); g.fill();
+        }
+        for (var lf = 0; lf < 6; lf++) { var la = H(tn, lf, 98) * 6.28, lr = H(lf, tn, 99) * sr * 0.8; g.fillStyle = lf % 2 ? 'rgba(120,80,40,0.45)' : 'rgba(150,120,50,0.4)'; g.fillRect(T[0] + Math.cos(la) * lr, T[1] + Math.sin(la) * lr, 5, 3); }
+      }
+    }
     // THE VOLCANO's ash: dark round the cone, fading into the jungle
     var vd = Math.hypot(mx - V.x, my - V.y);
     if (vd < 2400) {

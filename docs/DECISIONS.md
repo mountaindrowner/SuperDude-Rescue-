@@ -296,6 +296,13 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   Street's). Engine rules it brought: floating decks (walk under, stand on from
   above), rooted things sunk on slopes, the sea as the edge (the surf pushes
   you back), wading + hot fudge.
+- **F22. The jungle is a RAINFOREST, not a forest** (Mark, 2026-12-11, after
+  playing v0.99.60: "the trees seem more foresty than jungle, and I was
+  expecting a more lush canopy and higher trees, but also the trees didn't
+  load"). v0.99.61: dense layered jungle (giants 8+ high, jungle trees, cacao,
+  bananas, ferns) with glades for the fights; flat dark umbrella crowns with
+  leaf blades and vines; trees drawn out to the fog; tall trees go see-through
+  in front of the hero.
 
 ## 11. Performance
 

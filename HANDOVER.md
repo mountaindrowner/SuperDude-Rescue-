@@ -12,6 +12,30 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-11 - v0.99.61: THE JUNGLE IS A RAINFOREST (Mark, playing v0.99.60:
+  "more foresty than jungle ... I was expecting a more lush canopy and higher
+  trees, but also the trees didn't load").** Cause of "didn't load": the live
+  chunks (5 x 5, ~1000 px) are smaller than the fog (~1800 px), so the far
+  land was bare and trees popped in; on a map this big it showed. FIXES:
+  (1) FAR TREES: city3d buildProps also draws the tree pictures of the ring
+  out to R + 2 chunks straight from the map layout (Imp quads, no collision).
+  (2) NEW MODELS: `giant` (emergent, 8+ high, buttress roots, moss, flat
+  umbrella crown, 8 vines), `jtree` rebuilt (5+ high, pale trunk), `palm`
+  taller + 11 two-part fronds, `banana`, `fern` (walk-through prop); all flat
+  pictures; models3d `canopy()` makes a rainforest crown (dark underside, flat
+  leaf masses, sunlit tops, 14 leaf blades round the rim); cacao uses it.
+  (3) THE FILL (jungle3d): a jittered 112 px grid over all land, skipping paths
+  (75 px), landmark clearings, the river, the beach and GLADES (a smooth noise,
+  `vnoise`), density per district; species by layer; ferns at the feet; a pot
+  every 6th tree. ~1270 trees. The floor is dappled with shade under each
+  crown (`TB` bins, painted per chunk). (4) SEE-THROUGH TREES: tall Imp sets
+  (`IMP_CUT`) put copies between the camera and the hero into a second,
+  see-through set (`gq`, ALPHATESTANDBLEND, alpha 0.32), checked each frame.
+  Frame rate (SwiftShader, 402 x 874, CLOSE camera): 47 fps in the thickest
+  jungle, 60 everywhere else (Main Street 60). Suite 130/130 (+ the rainforest
+  test); collision audit: no ghosts / invisible walls (it now skips the far
+  ring). NEXT: the treasure hunt (gems + a cross in hidden chests).
+
 - **2026-12-11 - v0.99.60: JUNGLE ISLAND, the map (stage 2, Mark: "each section
   double the size ... the second stage ... let's build the map first").**
   `src3d/jungle3d.js`, a map-kit recipe, second in the stage picker. Twice Main

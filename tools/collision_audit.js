@@ -27,8 +27,8 @@ const { chromium } = require('playwright');
         for (let i = 0; i < pos.length; i += 3) v.push([pos[i], pos[i + 1], pos[i + 2]]);
         low[k] = v;
       }
-      const SKIP = { lampBulb: 1, water: 1, houseRoof: 1, labRoof: 1, lanternGlow: 1, bakeryTop: 1, ramp: 1, tower: 1, ac: 1, pot: 1, pipes: 1, fireGlow: 1, hut: 1 };   // v0.99.60 a brazier's flame, the hut on its deck
-      const TRUNK = { tree: 1, pine: 1, shroom: 1, stalag: 1, jtree: 1, palm: 1, cacao: 1 };   // canopies + caps overhang: you walk under them
+      const SKIP = { lampBulb: 1, water: 1, houseRoof: 1, labRoof: 1, lanternGlow: 1, bakeryTop: 1, ramp: 1, tower: 1, ac: 1, pot: 1, pipes: 1, fireGlow: 1, hut: 1, fern: 1 };   // + ferns: you walk through them   // v0.99.60 a brazier's flame, the hut on its deck
+      const TRUNK = { tree: 1, pine: 1, shroom: 1, stalag: 1, jtree: 1, palm: 1, cacao: 1, giant: 1, banana: 1 };   // canopies + caps overhang: you walk under them
       const res = { ghost: {}, invisible: {}, big: {}, small: {}, count: {}, ok: {} };
       const seenSolid = new Set();
       const add = (o, k) => { o[k] = (o[k] || 0) + 1; };
@@ -47,6 +47,7 @@ const { chromium } = require('playwright');
             else m.copyFrom(BABYLON.Matrix.FromArray(I.M, i * 16));
             m.decompose(sc, q, tr);
             const cxW = tr.x * U, cyW = -tr.z * U;
+            if (!city.live[Math.floor(cxW / C) + ',' + Math.floor(cyW / C)]) continue;   // v0.99.61 the far ring: pictures only, no collision out there
             const id = k + '@' + Math.round(cxW) + ',' + Math.round(cyW);
             if (res['_' + id]) continue; res['_' + id] = 1;
             add(res.count, k);

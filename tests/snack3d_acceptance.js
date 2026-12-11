@@ -581,7 +581,7 @@ async function startRun(p, hero, stage, mortal) {
         if (open / tot < 0.55) bad.push('open ' + (open / tot).toFixed(2));
         if (pots < 30 || R.paid.length < 30) bad.push('loot ' + pots + '/' + R.paid.length);
         const trees = L.objects.filter(o => o.kind === 'tree').length;
-        if (trees > 170 * K2 * K2) bad.push('trees ' + trees);
+        if (trees > ((M.RC && M.RC.TREE_MAX) || 170 * K2 * K2)) bad.push('trees ' + trees);   // v0.99.61 the jungle is a rainforest on purpose
         return !bad.length || bad.slice(0, 8);
       }, st);
     });
@@ -611,6 +611,26 @@ async function startRun(p, hero, stage, mortal) {
       PC3.MainStreet.edgeReset(); at(-3000, 0); R.update(0.05); R.hud.toast = t0;
       out.noField = !toasts.some(m => /QUARANTINE/.test(m));                // Main Street's field (2048 out) is not on the island
       R.hp = R.maxHp = 100; R.setStage('street'); R.px = 256; R.py = 330; R.alt = 0; R.floorY = 0;
+      return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('map', 'JUNGLE RAINFOREST (Mark: "more lush canopy and higher trees ... the trees didn\'t load"): giants + jungle trees + bananas + ferns, tree pictures out to the fog past the built chunks, and a tree between the camera and the hero turns see-through', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, S = PC3.gfx.models.set, out = {};
+      R.setStage('jungle'); R.state = 'play'; R.px = -1900; R.py = 1100; R.alt = 0; R.floorY = 0;
+      for (let i = 0; i < 400 && (PC3.city._job || Object.keys(PC3.city.live).length < 25); i++) PC3.city.update(R.px, R.py, i === 0);
+      PC3.city.buildProps();
+      const L = PC3.District.map().layout().objects, cnt = k => L.filter(o => o.kind === 'tree' && o.what === k).length;
+      out.layers = cnt('giant') > 80 && cnt('jtree') > 250 && cnt('banana') > 80 && PC3.District.map().layout().props.filter(p => p.k === 'fern').length > 100;
+      out.tall = PC3.footprint && S.giant.h > 9 && S.jtree.h > 6;                    // the pictures' heights (units)
+      let far = 0; const JL = S.jtree.list; for (let k = 0; k < JL.length; k += 8) far = Math.max(far, Math.hypot(JL[k] * 32 - R.px, -JL[k + 2] * 32 - R.py));
+      out.far = far > 1500;                                                       // past the 5 x 5 built chunks (~1280)
+      R.update(0.02); PC3.scene.render();
+      const cam = PC3.scene.activeCamera.position, hx = R.px / 32, hz = -R.py / 32, vx = cam.x - hx, vz = cam.z - hz, vl = Math.hypot(vx, vz);
+      S.jtree.begin(); S.jtree.add(hx + vx / vl * 1.6, 0, hz + vz / vl * 1.6, 0, 0, 0, 1); S.jtree.add(hx - vx / vl * 6, 0, hz - vz / vl * 6, 0, 0, 0, 1); S.jtree.end();
+      S.jtree.face();
+      out.ghost = S.jtree.gq.n === 1 && S.jtree.q.n === 1;
+      PC3.city.buildProps(); R.setStage('street'); R.px = 256; R.py = 330;
       return Object.values(out).every(v => v === true) || out;
     });
   });

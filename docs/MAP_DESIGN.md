@@ -375,8 +375,24 @@ SOUTH   BASE CAMP (start)     SHIPWRECK BEACH        CENOTE RUINS
   the arches) may stand on a slope: the kit sinks them by the ground's drop
   round their footprint (`sink`), so no edge floats. The rule test checks the
   sink instead of flat ground.
-- **Measured:** 0 rule breaks, about 98% open land, 26 torches, 149 pot and
-  79 chest spots (`LOOT_K` 2.2), 10 shrines, 4 portals.
+- **The rainforest (v0.99.61, Mark: "more foresty than jungle ... a more lush
+  canopy and higher trees").** A jungle is not a park with clumps: every bit
+  of land that is not a path (75 px clear), a landmark's clearing, the river or
+  a GLADE is filled on a jittered 112 px grid, in layers: EMERGENT GIANTS (8+
+  high, buttress roots, flat umbrella crowns, vines; kept 170 px off the
+  paths), JUNGLE TREES (5 high), CACAO trees, BANANA plants, and FERNS on the
+  floor (walk-through). GLADES come from a smooth noise (about a third of the
+  land) and are the fighting rooms; density is set per district (the treetop
+  village thickest, the volcano's ash thinnest). The floor is dappled with shade
+  under every crown. The town rule of 170 trees per Main Street is lifted here
+  on purpose (`TREE_MAX`).
+- **The view (v0.99.61):** tree pictures are drawn past the built chunks out
+  to the fog (no bare horizon, no pop-in), and a tall tree between the camera
+  and the hero turns see-through.
+- **Measured:** 0 rule breaks, about 96% open land (trunks only), ~1270
+  trees (183 giants, 512 jungle trees, 184 cacao, 279 bananas, 117 palms),
+  ~320 ferns, 26 torches, about 133 pot and 68 chest spots (`LOOT_K` 2.2),
+  10 shrines, 4 portals.
 
 **All six stages now follow this file.**
 

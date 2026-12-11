@@ -357,6 +357,7 @@ window.PC3 = window.PC3 || {};
   };
   PC3.City.prototype.update = function (px, py, all) {
     var ccx = Math.floor(px / C), ccy = Math.floor(py / C), R = this.R, want = {}, k, i, n9;
+    this._cc = [ccx, ccy];
     for (var dy = -R; dy <= R; dy++) for (var dx = -R; dx <= R; dx++) want[(ccx + dx) + ',' + (ccy + dy)] = true;
     for (k in this.live) {
       if (want[k]) continue;
@@ -486,7 +487,7 @@ window.PC3 = window.PC3 || {};
     var KEYS = ['lamp', 'lampBulb', 'hydrant', 'bin', 'bench', 'planter', 'tree', 'fountain', 'water', 'tower', 'ac', 'scaffold', 'ramp',
       'pine', 'rock', 'bush', 'hedge', 'slide', 'swings', 'pillar', 'pillarB', 'ruinwall', 'houseBody', 'houseRoof', 'bakeryTop', 'lollipop', 'candycane', 'fence', 'labBlock', 'labRoof', 'tank', 'crates', 'reactor', 'coil', 'pipes', 'labwall', 'crystal', 'stalag', 'shroom', 'subcar', 'sewerpipe', 'lantern', 'lanternGlow', 'cavewall',
       'girder', 'frame', 'crane', 'rubble', 'cone', 'barrier', 'flood', 'floodGlow', 'stall', 'container', 'ledge', 'rail', 'bollard', 'sitefence',
-      'jtree', 'palm', 'cacao', 'tent', 'campfire', 'fireGlow', 'radio', 'idolhead', 'brazier', 'totem', 'wreck', 'treedeck', 'bridge', 'hut', 'ballring', 'arch', 'vrock'];   // v0.99.60 the jungle island
+      'giant', 'banana', 'fern', 'jtree', 'palm', 'cacao', 'tent', 'campfire', 'fireGlow', 'radio', 'idolhead', 'brazier', 'totem', 'wreck', 'treedeck', 'bridge', 'hut', 'ballring', 'arch', 'vrock'];   // v0.99.60 the jungle island
     KEYS.forEach(function (n) { S[n].begin(); });
     // the Construction Yard: scaffold platforms + their ramps (district3d)
     if (PC3.District) for (k in this.live) {
@@ -592,6 +593,27 @@ window.PC3 = window.PC3 || {};
           var psc = p.s || (p.k === 'tree' ? 0.9 + PC.hash01(p.x | 0, p.y | 0, 92) * 0.35 : 1), pyaw = p.rot !== undefined && p.ms ? p.rot : spin;
           S[p.k].add(X, p.y0 || 0, Z, pyaw, 0, 0, psc);                 // v0.99.60 a prop may sit up high (a brazier's flame)
           if (SOLID_PROP[p.k]) propSolid(p, p.k, X, Z, pyaw, psc);
+        }
+      }
+    }
+    // v0.99.61 FAR TREES (Mark: "the trees didn't load"): the live chunks reach ~1000 px but the fog
+    // ~1800, so the ring past them gets its tree pictures straight from the map's layout (2 triangles
+    // each, no collision out there): no bare land on the horizon, nothing popping in
+    var MMf = PC3.District && PC3.District.map && PC3.District.map();
+    if (MMf && MMf.kit && MMf.layout && this._cc) {
+      var idx = this._treeIdx;
+      if (!idx || idx.map !== MMf || idx.seed !== PC3.District.seed) {
+        idx = this._treeIdx = { map: MMf, seed: PC3.District.seed, bins: {} };
+        MMf.layout().objects.forEach(function (o) { if (o.kind !== 'tree') return; var kk = Math.floor((o.x + o.w / 2) / C) + ',' + Math.floor((o.y + o.h / 2) / C); (idx.bins[kk] = idx.bins[kk] || []).push(o); });
+      }
+      var FR = this.R + 2;
+      for (var fy2 = -FR; fy2 <= FR; fy2++) for (var fx2 = -FR; fx2 <= FR; fx2++) {
+        var fk = (this._cc[0] + fx2) + ',' + (this._cc[1] + fy2), FL = idx.bins[fk];
+        if (this.live[fk] || !FL) continue;
+        for (i = 0; i < FL.length; i++) {
+          var fo = FL[i], fkk = fo.what || (fo.pine ? 'pine' : 'tree');
+          if (!(S[fkk] instanceof PC3.Imp)) continue;
+          S[fkk].add((fo.x + fo.w / 2) / U, fo.y0 || 0, -(fo.y + fo.h / 2) / U, 0, 0, 0, (fo.s || 1) * (fo.what ? 1 : 1.25));
         }
       }
     }
