@@ -237,6 +237,10 @@ window.PC3 = window.PC3 || {};
     K.thump(0, 0.4, 130 * p, 70, 0.04);
     K.hiss(0.01, 0.025, 0.2, 'bandpass', 3500 * p, 0, 2);
   });
+  def('wade', 3, 0.34, 0.32, 0.04, function (K, v) {                 // v0.99.63 a slosh through water + a bubble
+    K.hiss(0, 0.22, 0.75, 'lowpass', 1500 - v * 220, 380, 1.4, { off: v * 0.3 });
+    K.tone('sine', 360 + v * 70, 720 + v * 90, 0.04, 0.06, 0.22); K.tone('sine', 520 + v * 40, 900, 0.13, 0.04, 0.12);
+  });
   def('hop', 1, 0.22, 0.38, 0, function (K) {
     K.tone('square', 260, 720, 0, 0.11, 0.35, { lp: 2800, sweep: 0.08 });
     K.tone('sine', 130, 300, 0, 0.09, 0.5);

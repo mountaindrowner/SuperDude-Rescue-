@@ -477,7 +477,7 @@ window.PC3 = window.PC3 || {};
     if (sf.kind === 'tree') { var g = Math.min(4, (sf.w - 8) / 2, (sf.h - 8) / 2); if (g > 0) { sf.x += g; sf.y += g; sf.w -= g * 2; sf.h -= g * 2; } }
   }
   // standing props that get collision (pots are breakable, rooftop gear is up high)
-  var SOLID_PROP = { lamp: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: TRUNK_H, fountain: 1, bush: 1, lantern: 1, fence: 1, bollard: 1, barrier: 1, flood: 1, cone: 1 };
+  var SOLID_PROP = { lamp: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: TRUNK_H, fountain: 1, lantern: 1,   /* v0.99.63 (Mark: "only trees ... not bushes"): bushes are walk-through */ fence: 1, bollard: 1, barrier: 1, flood: 1, cone: 1 };
   function propSolid(p, key, X, Z, yaw, s) {
     if (p._sol) return;
     p._sol = true;

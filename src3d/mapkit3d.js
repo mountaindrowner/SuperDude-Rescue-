@@ -106,7 +106,9 @@ window.PC3 = window.PC3 || {};
         if (k < b.s) h = Math.max(h, b.h * (1 - smooth(k / b.s)));
       }
       for (i = 0; i < S.pads.length; i++) if (inRect(x, y, S.pads[i])) { h = Math.max(h, S.pads[i].ph || 0.2); break; }
+      if (RC.hMax) h = Math.max(h, RC.hMax(x, y));                // v0.99.63 a built flight of stairs (the temple's)
       if (RC.hExtra) h += RC.hExtra(x, y);                       // v0.99.60 the island's beach sloping into the sea
+      if (PC3.Water) for (i = 0; i < S.ponds.length; i++) h += PC3.Water.basin(S.ponds[i], x, y);   // v0.99.63 a pond's bed is dug out: you sink in
       return h;
     };
     M.flat = function (x, y, r) {
@@ -337,6 +339,7 @@ window.PC3 = window.PC3 || {};
       S.objs.forEach(function (o) { if (mine(o)) out.push(o); });
       S.ponds.forEach(function (pd) {
         if (Math.floor(pd.x / C) !== cx || Math.floor(pd.y / C) !== cy) return;
+        if (PC3.Water && PC3.Water.wade(pd)) return;                     // v0.99.63 water you wade into (no wall)
         if (pd.rect) { out.push({ x: pd.rect.x, y: pd.rect.y, w: pd.rect.w, h: pd.rect.h, _fl: 0, kind: 'water', pond: pd }); return; }
         var hs = pd.r * 0.78;
         out.push({ x: pd.x - hs, y: pd.y - hs, w: hs * 2, h: hs * 2, _fl: 0, kind: 'water', pond: pd });
@@ -350,7 +353,18 @@ window.PC3 = window.PC3 || {};
     M.padAt = function (cx, cy) { return S.jump[cx + ',' + cy] || null; };
     // v0.99.60 GROUND RULES: wading water slows you (0..1), hot ground hurts, and
     // past the shore the surf pushes you back (RC.slowAt / hurtAt / shore)
-    M.slowAt = function (x, y) { return RC.slowAt ? RC.slowAt(x, y, api) : 1; };
+    M.extras = function (sc) { return RC.meshes ? RC.meshes(sc, api) || [] : []; };   // v0.99.63 a stage's own built meshes (the temple's blocks)
+    M.slowAt = function (x, y) {
+      var k = RC.slowAt ? RC.slowAt(x, y, api) : 1;
+      if (PC3.Water) for (var i = 0; i < S.ponds.length; i++) if (PC3.Water.inPond(S.ponds[i], x, y, 0.9)) k = Math.min(k, 0.62);   // v0.99.63 wading
+      return k;
+    };
+    // v0.99.63 the animated water surfaces (water3d.js): every 'water' pond + the recipe's own (a river, the sea)
+    M.water = function () {
+      var out = [];
+      S.ponds.forEach(function (pd) { if (PC3.Water && PC3.Water.wade(pd)) out.push({ kind: 'disc', x: pd.x, y: pd.y, r: pd.r, ry: pd.ry, level: M.h(pd.x + pd.r + 8, pd.y) - 0.12 }); });
+      return out.concat(RC.water ? RC.water(api) : []);
+    };
     M.hurtAt = function (x, y) { return RC.hurtAt ? RC.hurtAt(x, y, api) : 0; };
     M.shore = RC.shore || null;
 

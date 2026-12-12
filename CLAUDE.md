@@ -56,7 +56,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 131/131,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 137/137,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -237,6 +237,23 @@
   `foot` is the exact drop for the camera tilt (they floated before); a tree's
   solid sits 4 px inside its trunk + roots (fitTo). King: THE TEMPLE GUARDIAN (`guardian` model; moves are a
   first version). MAP_DESIGN section 3b has the plan.
+- PLAYTEST FIXES (v0.99.63, Mark):
+  WATER (`src3d/water3d.js`, PC3.Water): every 'water' pond on every map, the
+  jungle river and the sea are two ANIMATED layers (a deep layer + a wave layer
+  of pixel streaks; a river's waves flow downstream, ponds + sea drift) over a
+  DUG-OUT bed (`Water.basin` in MS.h / mapkit M.h, the river carve + sea shelf
+  in jungle hExtra), so you sink in; ponds are no longer walls; map `slowAt`
+  slows you; you splash + slosh ('wade' sound). Maps hand surfaces over with
+  `M.water()`. TOASTER ZAP: the chain hops one snack at a time (`zapHop`,
+  ZAP_HOP 0.14 s, ZAP_JUMP 170) drawn as real lightning (`boltLine` /
+  `boltSeg`: white `zapseg` strokes that strike out, a glow halo, forks, crackle
+  on the snack). JUMP: a jump in place now shows the jump frames (run3d draw
+  no longer forces the standing frame mid-air). ONLY TREES COLLIDE: bushes
+  (SOLID_PROP) and banana plants (now props) are walk-through. THE STEP
+  PYRAMID: hard tiers (deck s 12) faced with stone blocks + a grand stair of
+  real steps (jungle3d `JR.meshes` via mapkit `M.extras`, `JR.hMax` the
+  walkable flight). stages3d had two `MOUND`s (the Underground's overwrote the
+  park's: its mound + pillars sat in the big pond); now UMOUND + a suite check.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

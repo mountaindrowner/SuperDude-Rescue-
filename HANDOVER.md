@@ -12,6 +12,33 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-12 - v0.99.63: PLAYTEST FIXES (Mark: the zap chain, water, the jump,
+  only trees collide, a blocky pyramid).**
+  TOASTER ZAP (run3d ARSENAL.zap + `zapHop`): the chain is a state (`w.chain`)
+  that hops ONE snack every ZAP_HOP 0.14 s (ZAP_JUMP 170 px), a zap sound each
+  hop; arcs live 0.42 s. Drawn by `boltLine` (a seeded zigzag of white `zapseg`
+  strokes, GLOWY box z 0..1, that STRIKES out over 0.07 s, re-jagged 15x a second,
+  a coloured glow halo, 3 forks) + crackle round the hit snack; it flickers out.
+  WATER (new `src3d/water3d.js`): 6 DynamicTexture pixel textures (deep + wave for
+  flowing / still / sea), alpha materials; `W.build(map)` from `M.water()`
+  (discs for 'water' ponds, the jungle's river ribbon + sea plane at -0.32);
+  `W.step` scrolls them (river waves flow downstream). Beds: `W.basin` (ponds,
+  0.8 deep, a level lip at the rim), jungle `riverCarve` (0.78, not under a
+  bridge), the sea shelf (-0.95). Wade ponds have no solid; `slowAt` 0.62 in
+  ponds (MS.slowAt + mapkit); `W.levelAt` drives a splash ring + drops + the new
+  'wade' sound every 0.36 s. JUMP: the "standing still" line in run3d draw set
+  the walk frame even mid-air (a jump in place never animated). COLLISION:
+  bush is not a SOLID_PROP; jungle bananas are props. PYRAMID: tier decks s 70
+  -> 12; `JR.meshes` builds one Soup mesh: per tier + face a mortar slab, 2
+  offset courses of 48 px blocks (5 stone shades), capstones; the GRAND STAIR:
+  16 steps + stepped side walls; `JR.hMax` makes the flight walkable (causeway
+  end to the top, 0.012 / px). Kit hooks: `RC.hMax`, `RC.meshes` -> `M.extras`
+  (district3d installs + disposes them). BUG FOUND: stages3d's Underground
+  `MOUND` overwrote Adventure Park's (one scope): the park's mound + pillar ring
+  were in its big pond since v0.99.46; renamed UMOUND + a suite check for
+  duplicate recipe names. Suite 137/137 (+ zap chain, jump in place, trees
+  only, water, pyramid, recipe names). Jungle 56-60 fps.
+
 - **2026-12-12 - v0.99.62: TREE VARIANTS, GROUNDED, TIGHT (Mark: "make variants of
   the trees ... different size vines ... make sure that they're dug into the
   ground. Right now they're all floating ... the boundary box is pretty tight to

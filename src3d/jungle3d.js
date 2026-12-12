@@ -115,7 +115,7 @@ window.PC3 = window.PC3 || {};
     K.deck({ x: -60, y: -3880, hx: 1300, hy: 520, h: 4.5, s: 160 });        // WATERFALL CLIFFS: three terraces stepping down to the south
     K.deck({ x: -60, y: -3250, hx: 1300, hy: 470, h: 3.0, s: 160 });
     K.deck({ x: -60, y: -2650, hx: 1300, hy: 430, h: 1.5, s: 160 });
-    TP.tiers.forEach(function (t) { K.deck({ x: TP.x, y: TP.y, hx: t[0], hy: t[0], h: t[1], s: 70 }); });   // THE LOST TEMPLE: four tiers
+    TP.tiers.forEach(function (t) { K.deck({ x: TP.x, y: TP.y, hx: t[0], hy: t[0], h: t[1], s: 12 }); });   // THE LOST TEMPLE: four HARD tiers (v0.99.63: stone-block walls, jungle3d JR.meshes)
     K.hill({ x: COVE.x - 150, y: COVE.y - 800, r0: 260, r1: 680, h: 2.0, sx: 0.9, sy: 1.2 });   // the headland north of the cove's inlet
     K.hill({ x: -1100, y: 3600, r0: 60, r1: 320, h: 0.7 }); K.hill({ x: 2200, y: 3750, r0: 60, r1: 300, h: 0.6 });   // dunes
     // ---- WATER: the cenote (a sinkhole pool you walk round) ----
@@ -245,7 +245,12 @@ window.PC3 = window.PC3 || {};
       var sp = h4 < 0.2 && dw > 170 ? 'giant' : h4 < 0.62 ? 'jtree' : h4 < 0.78 ? 'cacao' : 'banana';
       if (!K.clearOf(jx, jy, RADS[sp], { objPad: 8, flatOk: true })) continue;
       var tsc = (sp === 'giant' ? 0.9 : 0.85) + H(x | 0, y | 0, 65) * 0.4;
-      K.tree(jx, jy, tsc, false, sp, Math.floor(H(x | 0, y | 0, 74) * PC3.TREE_VARIANTS[sp])); nT++;   // v0.99.62 a variant of its species
+      var tv = Math.floor(H(x | 0, y | 0, 74) * PC3.TREE_VARIANTS[sp]);   // v0.99.62 a variant of its species
+      if (sp === 'banana') {                                                   // v0.99.63 (Mark: "only trees ... collidable"): a banana PLANT is a walk-through prop
+        if (!K.clearOf(jx, jy, 14, { objPad: 6 })) continue;
+        K.prop('banana' + (tv || ''), jx, jy, H(x | 0, y | 0, 75) * 6.28, { s: tsc });
+      } else K.tree(jx, jy, tsc, false, sp, tv);
+      nT++;
       var tk = Math.floor(jx / C) + ',' + Math.floor(jy / C); TREES.push([jx, jy, sp, tsc]); (TB[tk] = TB[tk] || []).push(TREES[TREES.length - 1]);
       if (H(x | 0, y | 0, 66) < 0.5) {                                        // a fern at its foot
         var fx = jx + (H(x | 0, y | 0, 67) - 0.5) * 120, fy = jy + (H(x | 0, y | 0, 68) - 0.5) * 120;
@@ -264,9 +269,77 @@ window.PC3 = window.PC3 || {};
     K.S.loot.chests = K.S.loot.chests.filter(function (p) { return coastD(p.x, p.y) < -80; });
   };
 
+  // ======================= THE STEP PYRAMID (v0.99.63, Mark: "the pyramid to feel more blocky ...
+  // hard blocks on that since that's actually what it's supposed to be") ======================
+  // Each tier is a hard step faced with STONE BLOCKS (two courses a tier, offset like brickwork,
+  // each block its own shade, dark mortar behind, a pale capstone course on top). The way up is
+  // THE GRAND STAIR on the south face: one walkable flight from the causeway's end to the top
+  // (JR.hMax), drawn as real steps between two stone side walls.
+  var STAIR = { x0: TP.x - 120, x1: TP.x + 120, yTop: TP.y + TP.tiers[3][0] - 20, yFoot: TP.y + 960, h: TP.tiers[3][1] };
+  JR.hMax = function (x, y) {
+    if (x < STAIR.x0 || x > STAIR.x1 || y < STAIR.yTop || y > STAIR.yFoot) return 0;
+    return STAIR.h * Math.min(1, (STAIR.yFoot - y) / (STAIR.yFoot - STAIR.yTop - 20));
+  };
+  JR.meshes = function (sc, K) {
+    var S = new PC3.Soup(), U = 32, tiers = TP.tiers, BW = 48, BH = 0.75, DEP = 0.62, i;
+    var STONE = ['#9a7a58', '#8a6a4a', '#a5855f', '#7e6044', '#927254'], MORT = '#3e2e22', CAP = '#b8987a';
+    function blk(x, y, w, d, y0, h, col) { S.box(w / U, h, d / U, col, [x / U, y0 + h / 2, -y / U]); }
+    tiers.forEach(function (t, n) {
+      var half = t[0], top = t[1], bot = n ? tiers[n - 1][1] : 0, face = half + 14, rows = Math.round((top - bot) / BH);
+      [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(function (sd, k) {            // N, S, W, E faces
+        var horiz = sd[0] === 0, L = face * 2;
+        // the mortar behind (one long dark slab), then the blocks proud of it
+        if (horiz) blk(TP.x, TP.y + sd[1] * (face - DEP * U * 0.6), L, DEP * U * 0.8, bot, top - bot, MORT);
+        else blk(TP.x + sd[0] * (face - DEP * U * 0.6), TP.y, DEP * U * 0.8, L, bot, top - bot, MORT);
+        for (var r = 0; r < rows; r++) {
+          var off = (r + n) % 2 ? BW / 2 : 0, y0 = bot + r * BH;
+          for (var a = -face - off; a < face; a += BW) {
+            var a0 = Math.max(-face, a), a1 = Math.min(face, a + BW); if (a1 - a0 < 8) continue;
+            var mid = (a0 + a1) / 2;
+            if (sd[1] === 1 && Math.abs(mid) < 128) continue;                 // the stair's gap in the south face
+            var col = STONE[Math.floor(PC.hash01(n * 31 + k, Math.round(a / 7) + r * 101, 77) * STONE.length)], wv = a1 - a0 - 3;
+            if (horiz) blk(TP.x + mid, TP.y + sd[1] * (face - DEP * U * 0.5), wv, DEP * U, y0 + 0.02, BH - 0.05, col);
+            else blk(TP.x + sd[0] * (face - DEP * U * 0.5), TP.y + mid, DEP * U, wv, y0 + 0.02, BH - 0.05, col);
+          }
+        }
+        // the capstones along the top edge
+        if (horiz) { for (var c = -face; c < face; c += BW * 1.5) { var cm = c + BW * 0.75; if (sd[1] === 1 && Math.abs(cm) < 128) continue; blk(TP.x + cm, TP.y + sd[1] * (face - DEP * U * 0.55), BW * 1.5 - 4, DEP * U * 1.15, top - 0.02, 0.16, CAP); } }
+        else for (c = -face; c < face; c += BW * 1.5) blk(TP.x + sd[0] * (face - DEP * U * 0.55), TP.y + c + BW * 0.75, DEP * U * 1.15, BW * 1.5 - 4, top - 0.02, 0.16, CAP);
+      });
+    });
+    // THE GRAND STAIR: 16 real steps up the ramp, stone side walls flanking it
+    var nS = 16, run = STAIR.yFoot - STAIR.yTop;
+    for (i = 0; i < nS; i++) {
+      var ya = STAIR.yFoot - run * i / nS, yb = STAIR.yFoot - run * (i + 1) / nS, hT = STAIR.h * (i + 0.5) / nS;
+      S.box((STAIR.x1 - STAIR.x0 - 8) / U, hT, (ya - yb) / U, i % 2 ? '#c2a880' : '#b89c74', [TP.x / U, hT / 2, -((ya + yb) / 2) / U]);
+      S.box((STAIR.x1 - STAIR.x0 - 8) / U, 0.06, 0.12, '#7a5e40', [TP.x / U, hT + 0.01, -(ya - 3) / U]);   // the step's nose shadow
+    }
+    [-1, 1].forEach(function (sd) {
+      var wx = TP.x + sd * 134;
+      for (i = 0; i < nS; i++) {
+        var ya2 = STAIR.yFoot - run * i / nS, yb2 = STAIR.yFoot - run * (i + 1) / nS, hW = STAIR.h * (i + 1) / nS + 0.45;
+        S.box(26 / U, hW, (ya2 - yb2 - 2) / U, STONE[(i + (sd > 0 ? 1 : 3)) % STONE.length], [wx / U, hW / 2, -((ya2 + yb2) / 2) / U]);
+      }
+    });
+    var M = PC3.gfx && PC3.gfx.models && PC3.gfx.models.mats;
+    return [S.mesh('templeBlocks', M ? M.lit : null)];
+  };
+
   // ======================= GROUND RULES ========================================================
   // the beach slopes down into the sea (the height the kit adds on top of its things)
-  JR.hExtra = function (x, y) { var d = coastD(x, y); return d > -140 ? -0.55 * smooth((d + 140) / 320) : 0; };
+  // v0.99.63 (Mark: "flowing water ... so I can sink in it"): the RIVER's bed is dug out (not under
+  // a bridge: you cross dry), and past the beach the sea floor shelves down under the waves
+  function riverCarve(x, y) {
+    var d = polyDist(RIVER, x, y);
+    if (d >= 72) return 0;
+    for (var i = 0; i < BRIDGES.length; i++) if (Math.hypot(BRIDGES[i].x - x, BRIDGES[i].y - y) < BRIDGES[i].w * 0.5 + 46) return 0;
+    return -0.78 * smooth((72 - d) / 42);
+  }
+  JR.hExtra = function (x, y) { var d = coastD(x, y); return (d > -60 ? -0.95 * smooth((d + 60) / 260) : 0) + riverCarve(x, y); };
+  JR.water = function (K) {
+    var M = K.M;
+    return [{ kind: 'ribbon', pts: RIVER, w: 132, level: function (x, y) { return M.h(x, y) - riverCarve(x, y) - 0.14; } }, { kind: 'sea', level: -0.32 }];
+  };
   // past the shallows the surf pushes you back (pad: be this far inside for a spawn)
   JR.shore = function (x, y, pad) {
     var a = Math.atan2(y, x), lim = coastR(a) + 150 - (pad || 0), r = Math.sqrt(x * x + y * y);

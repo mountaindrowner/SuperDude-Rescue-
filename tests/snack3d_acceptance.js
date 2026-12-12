@@ -621,7 +621,7 @@ async function startRun(p, hero, stage, mortal) {
       for (let i = 0; i < 400 && (PC3.city._job || Object.keys(PC3.city.live).length < 25); i++) PC3.city.update(R.px, R.py, i === 0);
       PC3.city.buildProps();
       const L = PC3.District.map().layout().objects, cnt = k => L.filter(o => o.kind === 'tree' && o.what === k).length;
-      out.layers = cnt('giant') > 80 && cnt('jtree') > 250 && cnt('banana') > 80 && PC3.District.map().layout().props.filter(p => p.k === 'fern').length > 100;
+      out.layers = cnt('giant') > 80 && cnt('jtree') > 250 && PC3.District.map().layout().props.filter(p => /^banana/.test(p.k)).length > 60 && PC3.District.map().layout().props.filter(p => p.k === 'fern').length > 100;
       out.tall = PC3.footprint && S.giant.h > 9 && S.jtree.h > 6;                    // the pictures' heights (units)
       let far = 0; const JL = S.jtree.list; for (let k = 0; k < JL.length; k += 8) far = Math.max(far, Math.hypot(JL[k] * 32 - R.px, -JL[k + 2] * 32 - R.py));
       out.far = far > 1500;                                                       // past the 5 x 5 built chunks (~1280)
@@ -642,7 +642,7 @@ async function startRun(p, hero, stage, mortal) {
       for (let i = 0; i < 400 && (PC3.city._job || Object.keys(PC3.city.live).length < 25); i++) PC3.city.update(R.px, R.py, i === 0);
       PC3.city.buildProps();
       const L = PC3.District.map().layout().objects.filter(o => o.kind === 'tree' && o.what);
-      const seen = {}; L.forEach(o => { seen[o.what + (o.v || '')] = 1; });
+      const seen = {}; L.forEach(o => { seen[o.what + (o.v || '')] = 1; }); PC3.District.map().layout().props.forEach(p => { seen[p.k] = 1; });
       out.used = Object.keys(TV).every(sp => { for (let v = 0; v < TV[sp]; v++) if (!seen[sp + (v || '')]) return false; return true; });
       // the base of the model sits where the picture's foot is: its drop matches the camera tilt (it floated before)
       out.dug = S.giant.foot < -1.0 && S.jtree.foot < -0.6 && S.palm.foot < -0.4;
@@ -1003,6 +1003,83 @@ async function startRun(p, hero, stage, mortal) {
       let shock = false; for (let i = 0; i < 4 && !shock; i++) { R.update(0.02); shock = e.shockT > 0; }
       R.shots.length = 0; R.enemies.length = 0; R.weapons = []; R.addWeapon('resizer');
       return (flash >= 3 && shock) || { flash, shock };
+    });
+  });
+  await test('feel', 'TOASTER ZAP (Mark: "chains, and then it chains to the next one ... a little bit slower"): the bolt hops one snack at a time, a beat apart, drawn as real lightning strokes', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game; R.state = 'play'; R.enemies.length = 0;
+      const es = [0, 1, 2].map(i => { const d = R.makeDef(0, false); d.hp = 1e7; d.spd = 0; const e = R.addEnemy(d, R.px + 90 + i * 120, R.py); e.spawnT = 0; e.spd = 0; return e; });
+      const hp0 = es.map(e => e.hp);
+      R.weapons = []; const w = R.addWeapon('zap'); w.cdT = 0;
+      const steps = [];
+      const seg = PC3.gfx.models.set.zapseg; let strokes = 0;
+      for (let i = 0; i < 30; i++) { R.update(0.02); steps.push(es.filter((e, k) => e.hp < hp0[k]).length); seg.begin(); R.drawArsenal(R.t || 0); strokes = Math.max(strokes, seg.n); }
+      const at = n => steps.indexOf(n);                                        // the step each snack was reached
+      const gaps = [at(1), at(2), at(3)];
+      R.enemies.length = 0; R.weapons = []; R.addWeapon('resizer');
+      return (gaps[0] >= 0 && gaps[1] - gaps[0] >= 5 && gaps[2] - gaps[1] >= 5 && strokes > 0) || { steps, gaps, strokes };
+    });
+  });
+  await test('feel', 'JUMP IN PLACE shows the jump frames (Mark: "he doesn\'t have a jumping animation")', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game; R.state = 'play'; R.enemies.length = 0; R.alt = 0; R.vy = 0; R.floorY = 0;
+      PC3.botStick = null; R.moveAmt = 0;
+      R.vy = 7; R.alt = 0.3; R.update(0.02); R.update(0.02);
+      const cell = R.hero.sp.cellIndex, jr = R.hero.anims.jump.row, row = Math.floor(cell / R.hero.cols);
+      for (let i = 0; i < 80 && (R.alt > R.floorY + 0.001 || R.vy > 0); i++) R.update(0.02);
+      return (row >= jr && row < jr + 8) || { cell, row, jr };
+    });
+  });
+  await test('map', 'no two stage recipes share a top-level name (v0.99.63: the Underground\'s MOUND overwrote the park\'s and put its mound + pillars in the lake)', async () => {
+    const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src3d', 'stages3d.js'), 'utf8'), seen = {}, dup = [];
+    src.split('\n').forEach(l => { const m = /^  var (.*);/.exec(l); if (!m) return; (m[1].match(/(?:^|,\s*)([A-Z][A-Z0-9_]*)\s*=/g) || []).forEach(t => { const n = t.replace(/[,\s=]/g, ''); if (seen[n]) dup.push(n); seen[n] = 1; }); });
+    return dup.length === 0 || dup;
+  });
+  await test('map', 'WATER (Mark: "flowing water ... so I can sink in it ... walk in there, slowly"): the river, the sea and the ponds are animated layers; you wade in, sink and slow down', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, W = PC3.Water, out = {};
+      R.setStage('jungle');
+      out.layers = W.meshes.length >= 4 && W.surf.some(s => s.kind === 'ribbon') && W.surf.some(s => s.kind === 'sea') && W.surf.some(s => s.kind === 'disc');
+      const v0 = W.T.flowWave.vOffset; W.step(0.5); out.flows = W.T.flowWave.vOffset !== v0;
+      const M = PC3.District.map(), lv = W.levelAt(360, 1700), g = PC3.District.groundAt(360, 1700);
+      out.sinkRiver = lv !== null && lv - g > 0.4 && M.slowAt(360, 1700) < 1;
+      R.setStage('street');
+      const P = PC3.MainStreet.layout().ponds[0], lp = W.levelAt(P.x, P.y), gp = PC3.District.groundAt(P.x, P.y);
+      out.pond = lp !== null && lp - gp > 0.4 && PC3.MainStreet.slowAt(P.x, P.y) < 1 && !PC.chunkSolids(Math.floor(P.x / 512), Math.floor(P.y / 512)).some(s => s.kind === 'water');
+      R.px = 256; R.py = 330;
+      return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('map', 'THE STEP PYRAMID (Mark: "more blocky ... hard blocks"): hard tiers faced with stone blocks, and the grand stair carries you to the top', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, D = PC3.District, J = PC3.Jungle, out = {};
+      R.setStage('jungle'); R.state = 'play';
+      const M = D.map(), TP = J.TP, t0 = TP.tiers[0][0];
+      out.hard = M.h(TP.x - t0 + 4, TP.y) - M.h(TP.x - t0 - 16, TP.y) > 1.2;       // a tier edge is a step, not a slope
+      const blocks = (D._extra || []).find(m => m.name === 'templeBlocks');
+      out.blocks = !!blocks && blocks.getTotalVertices() > 10000;
+      R.px = TP.x; R.py = TP.y + 1000; R.alt = 0; R.vy = 0; R.floorY = 0; R.hp = R.maxHp = 1e9; R.enemies.length = 0;
+      for (let i = 0; i < 300 && (PC3.city._job || Object.keys(PC3.city.live).length < 25); i++) PC3.city.update(R.px, R.py, i === 0);
+      PC3.camState.yaw = 0; PC3.botStick = { x: 0, y: 1 };
+      for (let i = 0; i < 160 && R.py > TP.y + 300; i++) R.update(0.05);
+      PC3.botStick = null;
+      out.climbed = R.py <= TP.y + 320 && D.groundAt(R.px, R.py) > 5.5;
+      R.setStage('street'); R.px = 256; R.py = 330; R.hp = R.maxHp = 100;
+      return Object.values(out).every(v => v === true) || Object.assign(out, { py: Math.round(R.py) });
+    });
+  });
+  await test('map', 'only TREES block you (Mark): bushes and banana plants are walk-through', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game; R.setStage('park'); R.px = 256; R.py = 330;
+      for (let i = 0; i < 400 && (PC3.city._job || Object.keys(PC3.city.live).length < 25); i++) PC3.city.update(R.px, R.py, i === 0);
+      PC3.city.buildProps();
+      let bushSolid = 0, bushes = 0, treeSolid = 0;
+      for (const k in PC3.city.live) { const [cx, cy] = k.split(',').map(Number); const arr = PC.chunkSolids(cx, cy); Object.keys(arr._ids || {}).forEach(id => { if (/^bush@/.test(id)) bushSolid++; }); arr.forEach(s => { if (s.kind === 'tree') treeSolid++; }); }
+      PC3.District.map().layout().props.forEach(p => { if (p.k === 'bush') bushes++; });
+      R.setStage('jungle');
+      const bananaTrees = PC3.District.map().layout().objects.filter(o => o.kind === 'tree' && o.what === 'banana').length;
+      R.setStage('street'); R.px = 256; R.py = 330;
+      return (bushes > 0 && bushSolid === 0 && treeSolid > 0 && bananaTrees === 0) || { bushes, bushSolid, treeSolid, bananaTrees };
     });
   });
   await test('feel', 'snack attacks are heard: a shot and a red circle each play their own sound', async () => {

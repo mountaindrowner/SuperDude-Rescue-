@@ -310,6 +310,14 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   trees (classic, leaner, forked, short + blossom), 3 palms, 2 bananas, 2
   cacao, a tint + width per tree; pictures grounded exactly; solids 4 px
   inside the trunk.
+- **F23. Playtest fixes** (Mark, 2026-12-12, v0.99.63): the Toaster Zap
+  "chains, and then it chains to the next one ... a little bit slower" with a
+  better electricity effect; WATER animates in layers, you sink in and slow
+  down ("at least the first two maps": Main Street's park pond + the jungle's
+  river, sea and cenote; every 'water' pond on every map follows); the jump
+  animation also shows on a jump in place; ONLY TREES block you (bushes and
+  plants are walk-through); the PYRAMID is hard stone blocks with real steps.
+  Leaves: "we'll work on the leaves later".
 
 ## 11. Performance
 

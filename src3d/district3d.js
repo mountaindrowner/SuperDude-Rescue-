@@ -147,6 +147,8 @@ window.PC3 = window.PC3 || {};
     if (PC3.MainStreet) PC3.MainStreet.barrier(!!ms && !ms.sea);         // the quarantine field (X1) round every map-module stage (an island has the sea)
     PC.chunkSolids = D.solids;
     D.buildTerrain();
+    if (PC3.Water && PC3.scene) PC3.Water.build(ms || PC3.MainStreet);   // v0.99.63 the stage's animated water
+    (D._extra || []).forEach(function (m) { m.dispose(); }); D._extra = ms && ms.extras && PC3.scene && PC3.gfx ? ms.extras(PC3.scene) : [];   // v0.99.63 built meshes (the temple)
     // render units in, units out (X = x / 32, Z = -y / 32)
     PC3.groundU = function (X, Z) { return D.groundAt(X * 32, -Z * 32); };
   };

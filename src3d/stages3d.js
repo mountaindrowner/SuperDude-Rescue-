@@ -779,12 +779,12 @@ window.PC3 = window.PC3 || {};
     EDGE: 'rgba(120,110,160,0.85)', PADCOL: '#9a9088',
   };
   var CHAMBER = { x: 256, y: 256, r: 340 }, RAILS = [-1500, -1000], PLATFORM = { x: 1380, y: -1400, w: 760, h: 300 };
-  var MOUND = { x: -1300, y: 650, r0: 110, r1: 320, h: 1.2 }, HEAP = { x: 1800, y: 1800, r0: 120, r1: 330, h: 1.3 }, DRIP = { x: -1200, y: 1900, r: 150 };
+  var UMOUND = { x: -1300, y: 650, r0: 110, r1: 320, h: 1.2 }, HEAP = { x: 1800, y: 1800, r0: 120, r1: 330, h: 1.3 }, DRIP = { x: -1200, y: 1900, r: 150 };   // v0.99.63: was MOUND, which overwrote ADVENTURE PARK's (its mound pillars stood in the big pond)
   var CANALS = [{ y: -1650, gaps: [256, 720] }, { y: -1050, gaps: [256, -160] }], GIANT = { x: -1300, y: -1300 }, VALVE = { x: 1650, y: -100 }, SIDING = 2300;
   UG.build = function (K, R) {
     var i, k, x, y, M = K.M;
     // ---- heights (E1): the toadstool's mossy mound, the junk heap, two cave knolls ----
-    K.hill({ x: MOUND.x, y: MOUND.y, r0: MOUND.r0, r1: MOUND.r1, h: MOUND.h, moss: true });
+    K.hill({ x: UMOUND.x, y: UMOUND.y, r0: UMOUND.r0, r1: UMOUND.r1, h: UMOUND.h, moss: true });
     K.hill({ x: HEAP.x, y: HEAP.y, r0: HEAP.r0, r1: HEAP.r1, h: HEAP.h, junk: true });
     K.hill({ x: -1750, y: -1650, r0: 40, r1: 220, h: 0.6 }); K.hill({ x: -800, y: -900, r0: 40, r1: 200, h: 0.5 });
     K.pad({ x: PLATFORM.x, y: PLATFORM.y, w: PLATFORM.w, h: PLATFORM.h, ph: 0.2, look: 'platform' });
@@ -837,9 +837,9 @@ window.PC3 = window.PC3 || {};
     for (k = 0; k < 4; k++) { var px2 = PLATFORM.x + 100 + k * 180; if (K.clearOf(px2, PLATFORM.y + 40, 22, { flatOk: true })) K.prop('bench', px2, PLATFORM.y + 40, Math.PI); if (K.clearOf(px2 + 90, PLATFORM.y + PLATFORM.h - 40, 22, { flatOk: true })) K.prop('bench', px2 + 90, PLATFORM.y + PLATFORM.h - 40, 0); K.pot(px2 + 45, PLATFORM.y + 80, 'platform'); }
     [[PLATFORM.x + 20, PLATFORM.y + 20], [PLATFORM.x + PLATFORM.w - 20, PLATFORM.y + 20], [PLATFORM.x + 20, PLATFORM.y + PLATFORM.h - 20], [PLATFORM.x + PLATFORM.w - 20, PLATFORM.y + PLATFORM.h - 20]].forEach(function (c) { K.prop('lantern', c[0], c[1], 0, { host: 'platform' }); });
     // ---- MUSHROOM GROVE: THE GIANT TOADSTOOL on its mossy mound, toadstool clusters ----
-    K.obj('cave', MOUND.x - 30, MOUND.y - 30, 60, 60, 5, { what: 'shroom', s: 4.2, tint: 0 });
+    K.obj('cave', UMOUND.x - 30, UMOUND.y - 30, 60, 60, 5, { what: 'shroom', s: 4.2, tint: 0 });
     var GB = K.dbox('grove');
-    for (i = 0, k = 0; i < 40 && k < 8; i++) { x = GB.x + 80 + R() * (GB.w - 160); y = GB.y + 80 + R() * (GB.h - 160); if (K.distToWays(x, y) < 70 || K.nearSpecial(x, y, 60) || Math.hypot(x - MOUND.x, y - MOUND.y) < MOUND.r1 + 60) continue; if (caveCluster('shroom', x, y, 3 + Math.floor(R() * 3), 80, 1.2, 1.8)) { k++; K.pot(x + 60, y + 70, 'grove'); } }
+    for (i = 0, k = 0; i < 40 && k < 8; i++) { x = GB.x + 80 + R() * (GB.w - 160); y = GB.y + 80 + R() * (GB.h - 160); if (K.distToWays(x, y) < 70 || K.nearSpecial(x, y, 60) || Math.hypot(x - UMOUND.x, y - UMOUND.y) < UMOUND.r1 + 60) continue; if (caveCluster('shroom', x, y, 3 + Math.floor(R() * 3), 80, 1.2, 1.8)) { k++; K.pot(x + 60, y + 70, 'grove'); } }
     // ---- THE PIPE WORKS: THE BIG VALVE, sewer pipes lying about, valve tanks, crates ----
     K.obj('machine', VALVE.x - 115, VALVE.y - 115, 230, 230, 4, { what: 'tank', s: 3.6 }); K.pot(VALVE.x + 150, VALVE.y + 60, 'valve');
     var PB = K.dbox('pipes');

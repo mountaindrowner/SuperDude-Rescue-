@@ -27,7 +27,7 @@ const { chromium } = require('playwright');
         for (let i = 0; i < pos.length; i += 3) v.push([pos[i], pos[i + 1], pos[i + 2]]);
         low[k] = v;
       }
-      const SKIP = { lampBulb: 1, water: 1, houseRoof: 1, labRoof: 1, lanternGlow: 1, bakeryTop: 1, ramp: 1, tower: 1, ac: 1, pot: 1, pipes: 1, fireGlow: 1, hut: 1, fern: 1 };   // + ferns: you walk through them   // v0.99.60 a brazier's flame, the hut on its deck
+      const SKIP = { lampBulb: 1, water: 1, houseRoof: 1, labRoof: 1, lanternGlow: 1, bakeryTop: 1, ramp: 1, tower: 1, ac: 1, pot: 1, pipes: 1, fireGlow: 1, hut: 1, fern: 1, bush: 1, banana: 1, banana1: 1 };   // + ferns, bushes, banana plants: you walk through them (v0.99.63)   // v0.99.60 a brazier's flame, the hut on its deck
       const TRUNK = { tree: 1, pine: 1, shroom: 1, stalag: 1, jtree: 1, palm: 1, cacao: 1, giant: 1, banana: 1 };   // canopies + caps overhang: you walk under them
       const res = { ghost: {}, invisible: {}, big: {}, small: {}, count: {}, ok: {} };
       const seenSolid = new Set();

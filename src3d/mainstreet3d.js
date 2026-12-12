@@ -86,8 +86,12 @@ window.PC3 = window.PC3 || {};
       h += SPINE.h * (1 - smooth(Math.abs(y - SPINE.y) / SPINE.w)) * e;
     }
     for (var i = 0; i < pads.length; i++) if (inRect(x, y, pads[i])) { h = Math.max(h, PAD_H); break; }   // concrete slabs
+    if (PC3.Water) for (i = 0; i < ponds.length; i++) h += PC3.Water.basin(ponds[i], x, y);   // v0.99.63 the pond's dug-out bed
     return h;
   };
+  // v0.99.63 WADING (Mark: "if you walk in there, slowly down"): the pond slows you; its surface animates
+  MS.slowAt = function (x, y) { if (PC3.Water) for (var i = 0; i < ponds.length; i++) if (PC3.Water.inPond(ponds[i], x, y, 0.9)) return 0.62; return 1; };
+  MS.water = function () { return ponds.map(function (pd) { return { kind: 'disc', x: pd.x, y: pd.y, r: pd.r, ry: pd.ry, level: MS.h(pd.x + pd.r + 8, pd.y) - 0.12 }; }); };
   // a footprint is FLAT if its corners and centre share one height (P8)
   MS.flat = function (x, y, r) {
     var h0 = MS.h(x, y);
@@ -515,6 +519,7 @@ window.PC3 = window.PC3 || {};
     objs.forEach(function (o) { if (mine(o)) out.push(o); });
     ponds.forEach(function (pd) {
       if (Math.floor(pd.x / C) !== cx || Math.floor(pd.y / C) !== cy) return;
+      if (PC3.Water && PC3.Water.wade(pd)) return;                         // v0.99.63 you wade into it
       var hs = pd.r * 0.78;
       out.push({ x: pd.x - hs, y: pd.y - hs, w: hs * 2, h: hs * 2, _fl: 0, kind: 'water', pond: pd });
     });

@@ -784,6 +784,21 @@ window.PC3 = window.PC3 || {};
     return s;
   };
   // the nearest live snack to a point (skip ids in `skip`)
+  // v0.99.63 THE TOASTER ZAP's hop: strike this snack from the last one, light it up, crackle
+  var ZAP_HOP = 0.14, ZAP_JUMP = 170, ZAP_LIFE = 0.42;
+  PC3.Run.prototype.zapHop = function (w, C, cur, k) {
+    var U = 32, zc = w.evolved ? PC3.COL.purple : PC3.COL.cyan, from = C.from;
+    C.hit[cur.id] = 1;
+    w.arcs.push({ x0: from.x, y0: from.y, x1: cur.x, y1: cur.y, h: cur.hU * 0.6, h0: from.hero ? this.alt + 1.0 : from.hU * 0.6, t: ZAP_LIFE, T: ZAP_LIFE, seed: Math.random() * 99, tgt: cur, j: C.j });
+    this.hit(cur, w.dmg * k, 0, 0);
+    cur.shockT = 0.45;                                                     // the snack jitters, lit up
+    this.gfx.glow.burst(cur.x / U, cur.hU * 0.6, -cur.y / U, 0.7, 3.0, 0.24, PC3.GLOW.star, zc);
+    this.gfx.glow.burst(cur.x / U, cur.hU * 0.6, -cur.y / U, 0.5, 1.8, 0.14, PC3.GLOW.dot, PC3.COL.white);
+    this.gfx.glow.burst(cur.x / U, 0.12, -cur.y / U, 0.3, 2.4, 0.28, PC3.GLOW.ring, zc);
+    for (var zs = 0; zs < 6; zs++) { var za = Math.random() * 6.28; this.sparks.push({ kind: 'crumb', X: cur.x / U, Y: cur.hU * 0.6, Z: -cur.y / U, vx: Math.cos(za) * 6, vy: 2 + Math.random() * 4, vz: Math.sin(za) * 6, t: 0.35, col: zs % 2 ? PC3.COL.white : zc, sz: 1 }); }
+    if (PC.audio) PC.audio.weaponVoice('zap');
+    C.from = { x: cur.x, y: cur.y, hU: cur.hU }; C.j++;
+  };
   PC3.Run.prototype.nearestTo = function (x, y, range, skip) {
     var best = null, bd = range * range;
     this.near(x, y, range, function (e) {
@@ -1017,25 +1032,24 @@ window.PC3 = window.PC3 || {};
       if (PC.audio) PC.audio.weaponVoice('cutter');
     },
     zap: function (w, dt, k, st) {                     // CHAIN LIGHTNING
+      // v0.99.63 (Mark: "chains, and then it chains to the next one ... a little bit slower"): the
+      // bolt hops ONE snack at a time, ZAP_HOP apart, so you watch it travel down the line
       if (w.arcs) for (var q = w.arcs.length - 1; q >= 0; q--) { w.arcs[q].t -= dt; if (w.arcs[q].t <= 0) w.arcs.splice(q, 1); }
+      var C = w.chain;
+      if (C) {
+        C.t -= dt;
+        if (C.t <= 0) {
+          var cur = C.cur;
+          if (cur && cur.hp > 0) this.zapHop(w, C, cur, k);
+          cur = C.j < C.n ? this.nearestTo(C.from.x, C.from.y, ZAP_JUMP, C.hit) : null;
+          if (cur) { C.cur = cur; C.t = ZAP_HOP; } else w.chain = null;
+        }
+      }
       if (!cool(this, w, dt, st)) return;
       var first = this.nearest(230);
       if (!first) { w.cdT = 0.3; return; }
-      var hit = {}, from = { x: this.px, y: this.py }, cur = first, n = w.jumps + 1 + (st.extraProj || 0);
       w.arcs = w.arcs || [];
-      for (var j = 0; j < n && cur; j++) {
-        hit[cur.id] = 1;
-        w.arcs.push({ x0: from.x, y0: from.y, x1: cur.x, y1: cur.y, h: cur.hU * 0.6, h0: j ? from.hU * 0.6 : this.alt + 1.0, t: 0.26, T: 0.26, seed: Math.random() * 9 });
-        this.hit(cur, w.dmg * k, 0, 0);
-        cur.shockT = 0.3;                                                  // v0.99.50: the snack jitters, lit up
-        var zc = w.evolved ? PC3.COL.purple : PC3.COL.cyan;
-        this.gfx.glow.burst(cur.x / U, cur.hU * 0.6, -cur.y / U, 0.6, 2.6, 0.22, PC3.GLOW.star, zc);
-        this.gfx.glow.burst(cur.x / U, cur.hU * 0.6, -cur.y / U, 0.5, 1.8, 0.14, PC3.GLOW.dot, PC3.COL.white);
-        this.gfx.glow.burst(cur.x / U, 0.12, -cur.y / U, 0.3, 2.2, 0.25, PC3.GLOW.ring, zc);
-        for (var zs = 0; zs < 4; zs++) { var za = Math.random() * 6.28; this.sparks.push({ kind: 'crumb', X: cur.x / U, Y: cur.hU * 0.6, Z: -cur.y / U, vx: Math.cos(za) * 5, vy: rnd(2, 5), vz: Math.sin(za) * 5, t: 0.3, col: j % 2 ? PC3.COL.white : zc, sz: 1 }); }
-        from = cur; cur = this.nearestTo(cur.x, cur.y, 150, hit);
-      }
-      if (PC.audio) PC.audio.weaponVoice('zap');
+      w.chain = { cur: first, from: { x: this.px, y: this.py, hU: null, hero: true }, hit: {}, n: w.jumps + 1 + (st.extraProj || 0), j: 0, t: 0 };
       this.gfx.glow.burst(this.px / U, this.alt + 1.1, -this.py / U, 0.6, 2.2, 0.15, PC3.GLOW.star, w.evolved ? PC3.COL.purple : PC3.COL.cyan);   // the spark leaves your hand
       this.shake = Math.max(this.shake, 0.05);
     },
@@ -3250,7 +3264,15 @@ window.PC3 = window.PC3 || {};
       // footsteps
       if (this.moveAmt > 0.05 && this.alt <= this.floorY + 0.01) {
         this._stepT = (this._stepT || 0) - dt * (sprinting ? 1.5 : 1);
-        if (this._stepT <= 0) { this._stepT = 0.3; if (PC.audio && PC.audio.step) PC.audio.step(); }
+        var wl = PC3.Water ? PC3.Water.levelAt(this.px, this.py) : null, wet = wl !== null && wl > (PC3.District && PC3.District.groundAt ? PC3.District.groundAt(this.px, this.py) : 0) + 0.12;
+        if (this._stepT <= 0) {
+          this._stepT = wet ? 0.36 : 0.3;
+          if (wet) {                                                       // v0.99.63 WADING: a splash ring + drops round your legs, a slosh
+            this.gfx.glow.burst(this.px / U, wl + 0.04, -this.py / U, 0.4, 1.7, 0.35, PC3.GLOW.ring, [0.75, 0.92, 1]);
+            for (var wd = 0; wd < 4; wd++) { var wa = Math.random() * 6.28; this.sparks.push({ kind: 'crumb', X: this.px / U + Math.cos(wa) * 0.25, Y: wl + 0.1, Z: -this.py / U + Math.sin(wa) * 0.25, vx: Math.cos(wa) * 2.5, vy: 2.5 + Math.random() * 2, vz: Math.sin(wa) * 2.5, t: 0.4, col: [0.8, 0.94, 1], sz: 0.8 }); }
+            if (PC3.SFX && PC3.SFX.play) PC3.SFX.play('wade', { gain: 0.6 });
+          } else if (PC.audio && PC.audio.step) PC.audio.step();
+        }
       }
       // vertical: floors are the street (0) or the roof you stand on
       this.floorY = this.floorAt(this.px, this.py, this.alt);
@@ -3342,26 +3364,57 @@ window.PC3 = window.PC3 || {};
   var SPICYC = [1.2, 0.62, 0.5], FLAME = [1, 0.5, 0.12], RO = { rank: 0, wpn: null, swing: 0, wcol: null };   // v0.99.53 ranks
   var ITEM_MODEL = { medkit: 'medkit', vacuum: 'vacuum', bomb: 'bomb', freeze: 'freeze', coinbag: 'coinbag' };
   // the arsenal's effects (v0.99.1; style rules in the build plan 2d)
+  // v0.99.63 a lightning stroke from A to B (render units): a seeded zigzag of white zapseg strokes
+  // (grown to `grow` of its length), a glow dot at each corner, `forks` branches off it
+  function zr(sd, i) { var x = Math.sin(sd * 12.9898 + i * 78.233) * 43758.5453; return x - Math.floor(x); }
+  PC3.Run.prototype.boltLine = function (A, B, seed, grow, wd, col, glow, forks) {
+    var M = this.models, G = this.gfx, dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], L = Math.sqrt(dx * dx + dy * dy + dz * dz) || 0.01;
+    var hx = Math.sqrt(dx * dx + dz * dz) || 0.01, px = -dz / hx, pz = dx / hx;            // a sideways direction
+    var n = Math.max(4, Math.round(L / 0.55)), pts = [A];
+    for (var i = 1; i < n; i++) {
+      var q = i / n, amp = Math.sin(q * Math.PI) * Math.min(0.6, L * 0.17), sj = (zr(seed, i) - 0.5) * 2 * amp, vj = (zr(seed, i + 50) - 0.5) * amp;
+      pts.push([A[0] + dx * q + px * sj, A[1] + dy * q + vj, A[2] + dz * q + pz * sj]);
+    }
+    pts.push(B);
+    var last = Math.max(1, Math.ceil(n * grow));
+    for (i = 0; i < last; i++) this.boltSeg(pts[i], pts[i + 1], wd, glow, col, i === last - 1 ? grow * n - i : 1);
+    for (var f = 0; f < forks && grow >= 1; f++) {                      // forks: 3 short strokes wandering off
+      var P = pts[1 + Math.floor(zr(seed, f + 90) * (n - 1))], fa = zr(seed, f + 95) * 6.28, cur = P;
+      for (var fs = 0; fs < 3; fs++) {
+        var len = 0.38 - fs * 0.08, nx = [cur[0] + Math.cos(fa + (zr(seed, f * 7 + fs) - 0.5)) * len, cur[1] + (zr(seed, f * 9 + fs) - 0.6) * 0.3, cur[2] + Math.sin(fa + (zr(seed, f * 7 + fs) - 0.5)) * len];
+        this.boltSeg(cur, nx, wd * 0.55, glow * 0.6, col, 1); cur = nx;
+      }
+    }
+  };
+  PC3.Run.prototype.boltSeg = function (P, Q, wd, glow, col, part) {
+    var dx = (Q[0] - P[0]) * part, dy = (Q[1] - P[1]) * part, dz = (Q[2] - P[2]) * part, hz = Math.sqrt(dx * dx + dz * dz), L = Math.sqrt(hz * hz + dy * dy);
+    if (L < 0.005) return;
+    this.models.draw('zapseg', P[0], P[1], P[2], Math.atan2(dx, dz), -Math.atan2(dy, hz), 0, [wd, wd, L], null);
+    if (glow > 0) {                                                       // the coloured halo (additive glow) round the white-hot stroke
+      this.gfx.glow.add(P[0] + dx * 0.25, P[1] + dy * 0.25, P[2] + dz * 0.25, glow * Math.max(0.55, L * 0.8), PC3.GLOW.dot, col, 0.8);
+      this.gfx.glow.add(P[0] + dx * 0.75, P[1] + dy * 0.75, P[2] + dz * 0.75, glow * Math.max(0.55, L * 0.8), PC3.GLOW.dot, col, 0.8);
+    }
+  };
   PC3.Run.prototype.drawArsenal = function (t) {
     var M = this.models, G = this.gfx, st = this.stats, i, k;
     for (i = 0; i < this.weapons.length; i++) {
       var w = this.weapons[i], ev = w.evolved;
       if (w.key === 'zap' && w.arcs) for (k = 0; k < w.arcs.length; k++) {
-        // v0.99.50 a FAT jagged bolt (a cyan halo round a white-hot core), re-jagged every frame,
-        // with forks that crackle off it; it flickers as it fades
-        var ac = w.arcs[k], n = 12, col = ev ? PC3.COL.purple : PC3.COL.cyan, lf = ac.T ? ac.t / ac.T : 1, h0 = ac.h0 === undefined ? 0.9 : ac.h0;
-        if (lf < 0.5 && Math.random() < 0.35) continue;
-        var pts = [];
-        for (var j = 0; j <= n; j++) {
-          var q = j / n, jx = ac.x0 + (ac.x1 - ac.x0) * q, jy = ac.y0 + (ac.y1 - ac.y0) * q, jit = (j && j < n) ? (Math.random() - 0.5) * 30 : 0, jit2 = (j && j < n) ? (Math.random() - 0.5) * 30 : 0;
-          var X = (jx + jit) / U, Y = h0 + (ac.h - h0) * q + (Math.random() - 0.5) * 0.35, Z = -(jy + jit2) / U;
-          pts.push([X, Y, Z]);
-          G.glow.add(X, Y, Z, 1.05 * (0.6 + lf * 0.4), PC3.GLOW.dot, col, 0.75);
-          G.glow.add(X, Y, Z, 0.42, PC3.GLOW.dot, PC3.COL.white, 1);
-        }
-        for (var fk = 0; fk < 3; fk++) {                                   // forks
-          var P0 = pts[1 + ((Math.random() * (n - 2)) | 0)], fa = Math.random() * 6.28;
-          for (var fs = 1; fs <= 3; fs++) G.glow.add(P0[0] + Math.cos(fa) * fs * 0.28, P0[1] + (Math.random() - 0.5) * 0.3, P0[2] + Math.sin(fa) * fs * 0.28, 0.4, PC3.GLOW.dot, fs % 2 ? col : PC3.COL.white, 0.8);
+        // v0.99.63 (Mark: "the electricity effect is very boring"): a crisp white zigzag that STRIKES
+        // out from the last snack to the next (it grows along the line), a coloured glow round it,
+        // forks that branch off, sparks crawling over the snack it hit; the zigzag jumps 15 times a
+        // second and the bolt flickers out
+        var ac = w.arcs[k], col = ev ? PC3.COL.purple : PC3.COL.cyan, age = ac.T - ac.t, lf = ac.t / ac.T, h0 = ac.h0 === undefined ? 0.9 : ac.h0;
+        var grow = Math.min(1, age / 0.07), flick = lf < 0.45 && (Math.floor(t * 30 + ac.seed) % 3 === 0);
+        if (flick) continue;
+        var A = [ac.x0 / U, h0, -ac.y0 / U], B = [ac.x1 / U, ac.h, -ac.y1 / U];
+        this.boltLine(A, B, ac.seed + Math.floor(t * 15) * 7.3, grow, (0.1 + 0.07 * lf) * (ev ? 1.4 : 1), col, 0.9 + lf * 0.8, 3);
+        if (ac.tgt && grow >= 1) {                                         // the snack it hit crackles
+          var tg = ac.tgt, cr = Math.max(0.35, tg.hU * 0.45), cyT = tg.hU * 0.55;
+          for (var cn = 0; cn < 3; cn++) {
+            var ca = ac.seed + cn * 2.1 + Math.floor(t * 20) * 1.7;
+            this.boltLine([tg.x / U + Math.cos(ca) * cr, cyT + Math.sin(ca * 1.3) * cr * 0.8, -tg.y / U + Math.sin(ca) * cr], [tg.x / U + Math.cos(ca + 2.2) * cr, cyT + Math.cos(ca) * cr * 0.6, -tg.y / U + Math.sin(ca + 2.2) * cr], ca, 1, 0.04, col, 0.35, 0);
+          }
         }
       }
       if (w.key === 'grease' && w.segs) for (k = 0; k < w.segs.length; k++) {
@@ -3669,7 +3722,10 @@ window.PC3 = window.PC3 || {};
       hb.sp.position.y = this.alt + hb.h * psc * 0.5;
       if (this.popT > 0) this.popT -= dt; else this.popT = undefined;
     }
-    if (this.moveAmt <= 0.05) { this.hero.row = PC3.dirRow(this.face); this.hero.sp.cellIndex = this.hero.row * this.hero.cols; }
+    // standing still: face the way you last moved, on the standing frame (v0.99.63: NOT in the air or
+    // mid-slide; Mark: "he doesn't have a jumping animation" - a jump in place was always this frame)
+    var inAir = this.alt > this.floorY + 0.06 || this.vy > 0.01;
+    if (this.moveAmt <= 0.05) { this.hero.row = PC3.dirRow(this.face); if (!inAir && !(this.slideT > 0)) this.hero.sp.cellIndex = this.hero.row * this.hero.cols; else this.gfx.place(this.hero, this.px, this.py, this.alt, null, 0, 0, 10, { air: inAir, vy: this.vy, run: false, spd: 0, slide: this.slideT > 0 ? 1 - this.slideT / 0.42 : -1 }); }
     if (this.introT !== undefined || this.landT > 0) this.drawIntro(G, dt);
     // v0.97.0: Danny as Mark's rigged 3D model (settings DANNY LOOK)
     var HM = PC3.heroModel;

@@ -1392,6 +1392,7 @@ window.PC3 = window.PC3 || {};
     },
     seed: function (S) { S.ball(0.14, '#8a5a2a', [0, 0, 0], [1, 1.3, 1]); S.box(0.04, 0.12, 0.04, '#a8e04a', [0, 0.17, 0]); },
     beamcore: function (S) { S.box(1, 1, 1, '#fff6c8', [0, 0, 0.5]); },
+    zapseg: function (S) { S.box(1, 1, 1, '#ffffff', [0, 0, 0.5]); },              // v0.99.63 one stroke of a lightning bolt (z 0..1)
     jet: function (S) {                          // Kevin's rescue jet (flies over the strike lane)
       S.box(0.5, 0.4, 2.2, '#cfd4e8', [0, 0, 0]); S.box(2.6, 0.1, 0.7, '#8b879f', [0, 0, -0.1]);
       S.box(1, 0.08, 0.4, '#8b879f', [0, 0.05, -0.95]); S.box(0.08, 0.5, 0.4, '#d93a3a', [0, 0.3, -0.95]);
@@ -1404,7 +1405,7 @@ window.PC3 = window.PC3 || {};
     },
     ac: function (S) { S.box(0.55, 0.36, 0.42, '#6d6a8e', [0, 0.18, 0]); S.cyl(0.3, 0.3, 0.04, 8, '#191627', [0, 0.37, 0]); S.box(0.57, 0.05, 0.44, '#8b879f', [0, 0.36, 0]); },
   };
-  var GLOWY = { fireGlow: 1, bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1, beamcore: 1, eblob: 1, bshot: 1, candy: 1, sprinkle: 1, icebolt: 1, spike: 1, flame: 1, lanternGlow: 1, floodGlow: 1, holoGlow: 1 };
+  var GLOWY = { zapseg: 1, fireGlow: 1, bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1, beamcore: 1, eblob: 1, bshot: 1, candy: 1, sprinkle: 1, icebolt: 1, spike: 1, flame: 1, lanternGlow: 1, floodGlow: 1, holoGlow: 1 };
   var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1, shrineC: 1, shrineX: 1, portal: 1, arenaPost: 1, coffee: 1, crystal: 1 };
   // v0.99.39: a STATIC set is only refilled when the street changes (city3d buildProps); anything run3d
   // draws every frame must NOT be here or it piles up (pots did: thousands of copies after a minute)
