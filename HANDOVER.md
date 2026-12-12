@@ -12,6 +12,22 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-12 - PIXEL MECHS (side work, not in the game yet).** Mark sent a TikTok of
+  pixel-painted robots in a hangar (@garnarbles) and asked for the SYSTEM ("layered
+  paintings ... base colour, then textures, then colours and shades and detailing ...
+  added onto a box that has multi-boxes"). We do NOT copy that artist's three robots
+  one-for-one (their art); we built the technique + our own robot. `src3d/mech3d.js`
+  (PC3.Mech): parts are BOXES ON BOXES (Part.box records, Part.finish paints + merges);
+  `paintFace` is the LAYERED PIXEL PAINTER at 16 texels a unit: BASE, GRAIN, LIGHT (a
+  baked key light in hard bands), AO (each texel tests the part's other boxes: real
+  crease shadows, Bayer-dithered), BEVEL (outline, lit top edge, shadowed bottom),
+  DETAIL (insets, plates, seams, bolts, vents, hazard stripes, a 3x5 stencil font,
+  chipped paint), GLOW (strips + rings into an emissive map, a GlowLayer blooms them);
+  PC3.MECH_LAYERS switches layers. HOTPLATE (orange / cream / dark, cyan glow; 4 skins)
+  has a skeleton + an idle pose. `mech.html` is the viewer (layer buttons, skins, drag to
+  turn; ?t=&a=&l=&s= freezes a frame). Next if Mark wants: put mechs in the game (the
+  lab, a boss), more robots from the same system.
+
 - **2026-12-12 - v0.99.63: PLAYTEST FIXES (Mark: the zap chain, water, the jump,
   only trees collide, a blocky pyramid).**
   TOASTER ZAP (run3d ARSENAL.zap + `zapHop`): the chain is a state (`w.chain`)

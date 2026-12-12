@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel mech lab</title>
+<style>
+  html,body{margin:0;height:100%;background:#3e4556;overflow:hidden;font-family:monospace}
+  canvas{width:100%;height:100%;display:block;touch-action:none}
+  .row{position:fixed;left:0;right:0;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 16px}
+  #skins{bottom:14px} #layers{bottom:60px}
+  .row button{font:bold 12px monospace;padding:7px 9px;border:2px solid #1c2028;border-radius:4px;color:#fff;background:#2a2f3a;cursor:pointer;box-shadow:0 3px 0 #1c2028}
+  .row button.on{background:#f0b030;color:#1c2028}
+  #name{position:fixed;top:12px;left:0;right:0;text-align:center;color:#fff;font:bold 18px monospace;text-shadow:0 2px 0 #1c2028}
+  #hint{position:fixed;top:38px;left:0;right:0;text-align:center;color:#c9d0de;font:12px monospace}
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<div id="name">HOTPLATE</div>
+<div id="hint">drag to turn - tap a layer to see the painting build up</div>
+<div class="row" id="layers"></div>
+<div class="row" id="skins"></div>
+<script src="vendor/babylon.js"></script>
+<script src="src3d/mech3d.js"></script>
+<script>
+// mech.html - the PIXEL MECH lab (v0.99.64): one robot, built as boxes on boxes and painted by
+// the layered pixel painter in src3d/mech3d.js. The LAYER buttons rebuild it with the painting
+// layers up to that one switched on (base, grain, light, AO, bevel, detail, glow).
+// ?t=<sec>&a=<angle>&l=<layer index>&s=<skin index> freezes a frame (for pictures + tests).
+(function () {
+  var canvas = document.getElementById('c'), engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true }, true);
+  var scene = new BABYLON.Scene(engine);
+  scene.clearColor = BABYLON.Color4.FromHexString('#3e4556ff');
+  scene.fogMode = BABYLON.Scene.FOGMODE_LINEAR; scene.fogColor = BABYLON.Color3.FromHexString('#3e4556'); scene.fogStart = 30; scene.fogEnd = 70;
+  var cam = new BABYLON.ArcRotateCamera('cam', -Math.PI / 2 - 0.5, 1.3, 22, new BABYLON.Vector3(0, 5.0, 0), scene);
+  cam.lowerRadiusLimit = 8; cam.upperRadiusLimit = 40; cam.upperBetaLimit = 1.55; cam.wheelPrecision = 20; cam.fov = 0.7; cam.minZ = 0.5;
+  cam.attachControl(canvas, true);
+  // soft, even light: the painted light does the work (a weak sun keeps the faces apart)
+  var hemi = new BABYLON.HemisphericLight('h', new BABYLON.Vector3(0, 1, 0), scene);
+  hemi.intensity = 0.95; hemi.diffuse = new BABYLON.Color3(1, 1, 1); hemi.groundColor = new BABYLON.Color3(0.78, 0.8, 0.88);
+  var sun = new BABYLON.DirectionalLight('d', new BABYLON.Vector3(0.45, -0.8, 0.6), scene); sun.intensity = 0.22;
+  var gl = new BABYLON.GlowLayer('glow', scene, { blurKernelSize: 36, mainTextureRatio: 0.5 }); gl.intensity = 0.75;
+  // the studio floor: dark slate tiles + a soft contact shadow
+  var floor = BABYLON.MeshBuilder.CreateGround('floor', { width: 80, height: 80 }, scene), ft = new BABYLON.DynamicTexture('ft', 256, scene, false, BABYLON.Texture.NEAREST_SAMPLINGMODE), fg = ft.getContext();
+  fg.fillStyle = '#4a5162'; fg.fillRect(0, 0, 256, 256); fg.fillStyle = '#434a5a'; fg.fillRect(0, 0, 128, 128); fg.fillRect(128, 128, 128, 128);
+  fg.fillStyle = '#353b48'; for (var gi = 0; gi < 256; gi += 128) { fg.fillRect(gi, 0, 2, 256); fg.fillRect(0, gi, 256, 2); } ft.update();
+  ft.uScale = ft.vScale = 10; var fm = new BABYLON.StandardMaterial('fm', scene); fm.diffuseTexture = ft; fm.specularColor = new BABYLON.Color3(0, 0, 0); floor.material = fm;
+  var blob = BABYLON.MeshBuilder.CreateGround('blob', { width: 9, height: 7.5 }, scene), bt = new BABYLON.DynamicTexture('bt', 64, scene, false), bg = bt.getContext(), grd = bg.createRadialGradient(32, 32, 4, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(12,14,20,0.62)'); grd.addColorStop(1, 'rgba(12,14,20,0)'); bg.fillStyle = grd; bg.fillRect(0, 0, 64, 64); bt.update(); bt.hasAlpha = true;
+  var bm = new BABYLON.StandardMaterial('bm', scene); bm.diffuseTexture = bt; bm.useAlphaFromDiffuseTexture = true; bm.disableLighting = true; bm.emissiveColor = new BABYLON.Color3(1, 1, 1);
+  blob.material = bm; blob.position.y = 0.02; gl.addExcludedMesh(blob); gl.addExcludedMesh(floor);
+  var SKINS = [
+    { name: 'HOTPLATE', body: '#e07a2e', trim: '#ece6d8', glow: '#52f2ff' },
+    { name: 'MINT CHIP', body: '#3cb886', trim: '#e6efe2', glow: '#ffe14f' },
+    { name: 'BLUEBERRY', body: '#3a6ad8', trim: '#dfe4f2', glow: '#ff6ad8' },
+    { name: 'CHERRY', body: '#d03440', trim: '#efe2dc', glow: '#baff52' },
+  ];
+  var LY = PC3.MECH_LAYERS, STEPS = [['BASE', LY.BASE], ['+GRAIN', LY.GRAIN], ['+LIGHT', LY.LIGHT], ['+SHADOW', LY.AO], ['+BEVEL', LY.BEVEL], ['+DETAIL', LY.DETAIL], ['+GLOW', LY.GLOW]];
+  var skin = 0, layer = STEPS.length - 1, mech = null, t = 0;
+  function mask() { var m = 0; for (var i = 0; i <= layer; i++) m |= STEPS[i][1]; return m; }
+  function make() {
+    if (mech) { mech.meshes.forEach(function (m) { m.material.dispose(true, true); m.dispose(); }); mech.root.dispose(); }
+    var o = {}; for (var k in SKINS[skin]) o[k] = SKINS[skin][k]; o.layers = mask();
+    mech = PC3.Mech.build(scene, o); mech.update(t);
+    document.getElementById('name').textContent = SKINS[skin].name;
+    [].forEach.call(document.querySelectorAll('#layers button'), function (b, i) { b.className = i <= layer ? 'on' : ''; });
+    [].forEach.call(document.querySelectorAll('#skins button'), function (b, i) { b.className = i === skin ? 'on' : ''; });
+  }
+  STEPS.forEach(function (s, i) { var b = document.createElement('button'); b.textContent = s[0]; b.onclick = function () { layer = i; make(); }; document.getElementById('layers').appendChild(b); });
+  SKINS.forEach(function (s, i) { var b = document.createElement('button'); b.textContent = s.name; b.style.borderColor = s.body; b.onclick = function () { skin = i; make(); }; document.getElementById('skins').appendChild(b); });
+  var Q = function (k) { var m = new RegExp('[?&]' + k + '=([-\\d.]+)').exec(location.search); return m ? +m[1] : null; };
+  if (Q('l') !== null) layer = Q('l'); if (Q('s') !== null) skin = Q('s');
+  var frozen = Q('t') !== null, user = false; if (frozen) t = Q('t');
+  make();
+  canvas.addEventListener('pointerdown', function () { user = true; });
+  engine.runRenderLoop(function () {
+    if (!frozen) t += engine.getDeltaTime() / 1000;
+    if (!user) { cam.alpha = Q('a') !== null ? Q('a') : -Math.PI / 2 + Math.sin(t * 0.2) * 1.0; cam.beta = 1.28 + Math.sin(t * 0.13) * 0.06; }
+    mech.update(t);
+    scene.render();
+  });
+  window.addEventListener('resize', function () { engine.resize(); });
+  window.MECH = { scene: scene, cam: cam, setLayer: function (i) { layer = i; make(); }, setSkin: function (i) { skin = i; make(); }, get: function () { return mech; } };
+})();
+</script>
+</body></html>
