@@ -30,7 +30,7 @@
   var scene = new BABYLON.Scene(engine);
   scene.clearColor = BABYLON.Color4.FromHexString('#3e4556ff');
   scene.fogMode = BABYLON.Scene.FOGMODE_LINEAR; scene.fogColor = BABYLON.Color3.FromHexString('#3e4556'); scene.fogStart = 30; scene.fogEnd = 70;
-  var cam = new BABYLON.ArcRotateCamera('cam', -Math.PI / 2 - 0.5, 1.3, 22, new BABYLON.Vector3(0, 5.0, 0), scene);
+  var cam = new BABYLON.ArcRotateCamera('cam', -Math.PI / 2 - 0.5, 1.3, 27, new BABYLON.Vector3(0, 5.6, 0), scene);
   cam.lowerRadiusLimit = 8; cam.upperRadiusLimit = 40; cam.upperBetaLimit = 1.55; cam.wheelPrecision = 20; cam.fov = 0.7; cam.minZ = 0.5;
   cam.attachControl(canvas, true);
   // soft, even light: the painted light does the work (a weak sun keeps the faces apart)
@@ -54,31 +54,34 @@
     { name: 'CHERRY', body: '#d03440', trim: '#efe2dc', glow: '#baff52' },
   ];
   var LY = PC3.MECH_LAYERS, STEPS = [['BASE', LY.BASE], ['+GRAIN', LY.GRAIN], ['+LIGHT', LY.LIGHT], ['+SHADOW', LY.AO], ['+BEVEL', LY.BEVEL], ['+DETAIL', LY.DETAIL], ['+GLOW', LY.GLOW]];
-  var skin = 0, layer = STEPS.length - 1, mech = null, t = 0;
+  var skin = 0, layer = STEPS.length - 1, mech = null, t = 0, mode = 'idle';
   function mask() { var m = 0; for (var i = 0; i <= layer; i++) m |= STEPS[i][1]; return m; }
   function make() {
     if (mech) { mech.meshes.forEach(function (m) { m.material.dispose(true, true); m.dispose(); }); mech.root.dispose(); }
     var o = {}; for (var k in SKINS[skin]) o[k] = SKINS[skin][k]; o.layers = mask();
-    mech = PC3.Mech.build(scene, o); mech.update(t);
+    mech = PC3.Mech.build(scene, o); mech.update(t, mode);
     document.getElementById('name').textContent = SKINS[skin].name;
     [].forEach.call(document.querySelectorAll('#layers button'), function (b, i) { b.className = i <= layer ? 'on' : ''; });
     [].forEach.call(document.querySelectorAll('#skins button'), function (b, i) { b.className = i === skin ? 'on' : ''; });
   }
   STEPS.forEach(function (s, i) { var b = document.createElement('button'); b.textContent = s[0]; b.onclick = function () { layer = i; make(); }; document.getElementById('layers').appendChild(b); });
   SKINS.forEach(function (s, i) { var b = document.createElement('button'); b.textContent = s.name; b.style.borderColor = s.body; b.onclick = function () { skin = i; make(); }; document.getElementById('skins').appendChild(b); });
+  var wb = document.createElement('button'); wb.textContent = 'WALK'; wb.id = 'walkBtn'; wb.onclick = function () { mode = mode === 'walk' ? 'idle' : 'walk'; wb.textContent = mode === 'walk' ? 'STAND' : 'WALK'; }; document.getElementById('name').insertAdjacentElement('afterend', wb);
+  wb.style.cssText = 'position:fixed;top:56px;left:50%;transform:translateX(-50%);font:bold 12px monospace;padding:6px 14px;border:2px solid #1c2028;border-radius:4px;background:#f0b030;color:#1c2028;box-shadow:0 3px 0 #1c2028;cursor:pointer';
   var Q = function (k) { var m = new RegExp('[?&]' + k + '=([-\\d.]+)').exec(location.search); return m ? +m[1] : null; };
-  if (Q('l') !== null) layer = Q('l'); if (Q('s') !== null) skin = Q('s');
+  if (Q('l') !== null) layer = Q('l'); if (Q('s') !== null) skin = Q('s'); if (Q('w') === 1) mode = 'walk';
   var frozen = Q('t') !== null, user = false; if (frozen) t = Q('t');
   make();
   canvas.addEventListener('pointerdown', function () { user = true; });
   engine.runRenderLoop(function () {
-    if (!frozen) t += engine.getDeltaTime() / 1000;
+    var dts = frozen ? 0 : engine.getDeltaTime() / 1000; t += dts;
+    if (mode === 'walk') ft.vOffset = (ft.vOffset + dts * 0.62) % 1;          // the floor runs under it (a treadmill)
     if (!user) { cam.alpha = Q('a') !== null ? Q('a') : -Math.PI / 2 + Math.sin(t * 0.2) * 1.0; cam.beta = 1.28 + Math.sin(t * 0.13) * 0.06; }
-    mech.update(t);
+    mech.update(t, mode);
     scene.render();
   });
   window.addEventListener('resize', function () { engine.resize(); });
-  window.MECH = { scene: scene, cam: cam, setLayer: function (i) { layer = i; make(); }, setSkin: function (i) { skin = i; make(); }, get: function () { return mech; } };
+  window.MECH = { scene: scene, cam: cam, setMode: function (m) { mode = m; }, setT: function (v) { t = v; }, setLayer: function (i) { layer = i; make(); }, setSkin: function (i) { skin = i; make(); }, get: function () { return mech; } };
 })();
 </script>
 </body></html>

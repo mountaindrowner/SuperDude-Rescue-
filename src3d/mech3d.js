@@ -82,7 +82,7 @@ window.PC3 = window.PC3 || {};
         var p = F.pos(i, j), occ = 0;
         for (var b = 0; b < boxes.length; b++) {
           var B = boxes[b]; if (B === self) continue;
-          var q = BABYLON.Vector3.TransformCoordinates(p, B.inv), cx = Math.max(-B.hx, Math.min(B.hx, q.x)), cy = Math.max(-B.hy, Math.min(B.hy, q.y)), cz = Math.max(-B.hz, Math.min(B.hz, q.z));
+          var q = BABYLON.Vector3.TransformCoordinates(p, B.inv), cx = Math.max(B.bmin[0], Math.min(B.bmax[0], q.x)), cy = Math.max(B.bmin[1], Math.min(B.bmax[1], q.y)), cz = Math.max(B.bmin[2], Math.min(B.bmax[2], q.z));
           var dx = q.x - cx, dy = q.y - cy, dz = q.z - cz, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
           if (d >= RAD || d < 1e-4) continue;
           var cw = BABYLON.Vector3.TransformCoordinates(new BABYLON.Vector3(cx, cy, cz), B.mat);   // the nearest point of that box
@@ -139,15 +139,21 @@ window.PC3 = window.PC3 || {};
         });
       }
     }
-    // BEVEL: outline, a lit top edge, a shadowed bottom edge, the sides a touch apart
+    // BEVEL (v0.99.64: along the face's REAL edges, any polygon): a 1-texel outline, then the
+    // chamfer: an edge that faces the key light in the world is lit, one facing away is shadowed
     if (lay & L.BEVEL) {
-      var bw = Math.min(w, h) >= 18 ? 2 : 1;
-      for (i = 0; i < w; i++) { for (k = 1; k <= bw; k++) { tint(i, h - 1 - k, k === 1 ? 1.32 : 1.15); tint(i, k, k === 1 ? 0.7 : 0.84); } }
-      for (j = 1; j < h - 1; j++) { tint(1, j, 1.1); tint(w - 2, j, 0.86); }
-      // chipped paint along the edges (st.wear 0..1)
-      if (st.wear) for (var wk = 0; wk < (w + h) * st.wear; wk++) { var ex = R() < 0.5 ? Math.floor(R() * w) : (R() < 0.5 ? 1 : w - 2), ey = ex === 1 || ex === w - 2 ? Math.floor(R() * h) : (R() < 0.5 ? 1 : h - 2); setc(ex, ey, [190, 192, 200], 1); }
-      for (i = 0; i < w; i++) { setc(i, 0, darkOf(base), 1); setc(i, h - 1, darkOf(base), 1); }
-      for (j = 0; j < h; j++) { setc(0, j, darkOf(base), 1); setc(w - 1, j, darkOf(base), 1); }
+      var bw = Math.min(w, h) >= 18 ? 2 : 1, PE = F.edges, oc = darkOf(base);
+      for (j = 0; j < h; j++) for (i = 0; i < w; i++) {
+        var pxc = i + 0.5, pyc = j + 0.5, best = 1e9, bl = 0;
+        for (var e = 0; e < PE.length; e++) {
+          var E0 = PE[e], ex2 = E0[2] - E0[0], ey2 = E0[3] - E0[1], tt = Math.max(0, Math.min(1, ((pxc - E0[0]) * ex2 + (pyc - E0[1]) * ey2) / (ex2 * ex2 + ey2 * ey2 || 1)));
+          var dd2 = Math.hypot(pxc - E0[0] - ex2 * tt, pyc - E0[1] - ey2 * tt);
+          if (dd2 < best) { best = dd2; bl = E0[4]; }
+        }
+        if (!F.inside(pxc, pyc) || best < 1) { setc(i, j, oc, 1); continue; }
+        if (best < 1 + bw) { var inner = best < 2; tint(i, j, bl > 0.2 ? (inner ? 1.3 : 1.14) : bl < -0.2 ? (inner ? 0.7 : 0.85) : bl > 0 ? 1.08 : 0.9); }
+        if (st.wear && best < 2.2 && R() < st.wear * 0.35) setc(i, j, [190, 192, 200], 1);   // chipped paint along the edges
+      }
     }
     // GLOW: strips (a dark lip, the colour, a hot core) and rings
     if (lay & L.GLOW) {
@@ -184,46 +190,90 @@ window.PC3 = window.PC3 || {};
   }
   function darkOf(c) { return [c[0] * 0.36 + 8, c[1] * 0.38 + 10, c[2] * 0.42 + 18]; }   // the outline: dark, a touch blue
 
-  // ---- A PART: boxes on boxes, merged into one mesh, hung off a joint ------------------------
+  // ---- A PART: SHAPES ON SHAPES, merged into one mesh, hung off a joint ------------------------
+  // v0.99.64 (Mark: "add the angularity and interesting shapings ... ours are just big boxes"):
+  //   box(sz, at, rot, st, faces)                     a block
+  //   taper(sz, at, rot, st, faces, ins)              a block whose top / bottom edges lean in:
+  //       ins = { t: [left, right, front, back], b: [...] } insets in units (wedges, trapezoids)
+  //   prism(profile, depth, at, rot, st, faces, axis)  a convex outline extruded along an axis
+  //       ('z' default, 'x', 'y'): octagonal joints, chamfered slabs, faceted helmets
+  // faces: { front, back, left, right, top, bottom, side } style overrides (null = no face)
   function Part(name, M) { this.name = name; this.M = M; this.boxes = []; }
-  // sz [sx,sy,sz], at [x,y,z] (centre, part space), rot [rx,ry,rz], st (style for every face),
-  // faces { front, back, left, right, top, bottom } (style overrides per face; null skips it)
-  Part.prototype.box = function (sz, at, rot, st, faces) {
+  var V3 = BABYLON.Vector3;
+  function v3(a) { return new V3(a[0], a[1], a[2]); }
+  Part.prototype.shape = function (faces, at, rot, st, fo) {
     var mat = BABYLON.Matrix.RotationYawPitchRoll((rot && rot[1]) || 0, (rot && rot[0]) || 0, (rot && rot[2]) || 0).multiply(BABYLON.Matrix.Translation(at[0], at[1], at[2]));
-    var inv = mat.clone(); inv.invert();
-    this.boxes.push({ sz: sz, at: at, mat: mat, inv: inv, hx: sz[0] / 2, hy: sz[1] / 2, hz: sz[2] / 2, st: st, faces: faces || {} });
+    var inv = mat.clone(), mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; inv.invert();
+    faces.forEach(function (f) { f.pts.forEach(function (p) { for (var k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], p[k]); mx[k] = Math.max(mx[k], p[k]); } }); });
+    this.boxes.push({ geom: faces, mat: mat, inv: inv, bmin: mn, bmax: mx, st: st, faces: fo || {} });
     return this;
   };
-  var FACE_ORDER = ['front', 'back', 'right', 'left', 'top', 'bottom'];
+  // the 6 faces of 8 corners: b0..b3 the bottom ring (-x-z, +x-z, +x+z, -x+z), t0..t3 the top
+  function hexFaces(b, t) {
+    return [{ name: 'front', pts: [b[0], b[1], t[1], t[0]] }, { name: 'back', pts: [b[2], b[3], t[3], t[2]] },
+      { name: 'right', pts: [b[1], b[2], t[2], t[1]] }, { name: 'left', pts: [b[3], b[0], t[0], t[3]] },
+      { name: 'top', pts: [t[0], t[1], t[2], t[3]] }, { name: 'bottom', pts: [b[3], b[2], b[1], b[0]] }];
+  }
+  Part.prototype.taper = function (sz, at, rot, st, fo, ins) {
+    var a = sz[0] / 2, b = sz[1] / 2, c = sz[2] / 2, T = (ins && ins.t) || [0, 0, 0, 0], B = (ins && ins.b) || [0, 0, 0, 0];
+    var bot = [[-a + B[0], -b, -c + B[2]], [a - B[1], -b, -c + B[2]], [a - B[1], -b, c - B[3]], [-a + B[0], -b, c - B[3]]];
+    var top = [[-a + T[0], b, -c + T[2]], [a - T[1], b, -c + T[2]], [a - T[1], b, c - T[3]], [-a + T[0], b, c - T[3]]];
+    return this.shape(hexFaces(bot, top), at, rot, st, fo);
+  };
+  Part.prototype.box = function (sz, at, rot, st, fo) { return this.taper(sz, at, rot, st, fo, null); };
+  Part.prototype.prism = function (prof, depth, at, rot, st, fo, axis) {
+    var d = depth / 2, P = prof.slice(), area = 0, k;
+    for (k = 0; k < P.length; k++) { var q = P[(k + 1) % P.length]; area += P[k][0] * q[1] - q[0] * P[k][1]; }
+    if (area < 0) P.reverse();
+    var map = axis === 'x' ? function (x, y, e) { return [e, y, -x]; } : axis === 'y' ? function (x, y, e) { return [x, e, -y]; } : function (x, y, e) { return [x, y, e]; };
+    var caps = axis === 'x' ? ['left', 'right'] : axis === 'y' ? ['bottom', 'top'] : ['front', 'back'];
+    var faces = [{ name: caps[0], pts: P.map(function (p) { return map(p[0], p[1], -d); }) }, { name: caps[1], pts: P.slice().reverse().map(function (p) { return map(p[0], p[1], d); }) }];
+    for (k = 0; k < P.length; k++) { var p0 = P[k], p1 = P[(k + 1) % P.length]; faces.push({ name: 'side', idx: k, pts: [map(p0[0], p0[1], d), map(p1[0], p1[1], d), map(p1[0], p1[1], -d), map(p0[0], p0[1], -d)] }); }
+    return this.shape(faces, at, rot, st, fo);
+  };
+  // outline helpers: a chamfered rectangle, a regular n-gon
+  PC3.Mech = { L: L };
+  var OCT = PC3.Mech.oct = function (w, h, c) { var a = w / 2, b = h / 2; return [[-a + c, -b], [a - c, -b], [a, -b + c], [a, b - c], [a - c, b], [-a + c, b], [-a, b - c], [-a, -b + c]]; };
+  var NGON = PC3.Mech.ngon = function (r, n, rot) { var o = []; for (var k = 0; k < n; k++) { var a = (rot || 0) + k / n * Math.PI * 2; o.push([Math.cos(a) * r, Math.sin(a) * r]); } return o; };
+  var FRONT_ONLY = ['glow', 'ring', 'vents', 'insets', 'plates', 'decal', 'stripes', 'lights'];
   Part.prototype.finish = function (scene, mat, parent) {
-    var M = this.M, P = [], N = [], UV = [], I = [], self = this;
+    var M = this.M, P = [], N = [], UV = [], I = [], self = this, NN = M.atlas.N, tpu = M.tpu || TPU;
     this.boxes.forEach(function (B, bi) {
-      var a = B.hx, b = B.hy, c = B.hz, sz = B.sz;
-      var FD = {
-        front: [[-a, -b, -c], [a, -b, -c], [a, b, -c], [-a, b, -c], [0, 0, -1], sz[0], sz[1]],
-        back: [[a, -b, c], [-a, -b, c], [-a, b, c], [a, b, c], [0, 0, 1], sz[0], sz[1]],
-        right: [[a, -b, -c], [a, -b, c], [a, b, c], [a, b, -c], [1, 0, 0], sz[2], sz[1]],
-        left: [[-a, -b, c], [-a, -b, -c], [-a, b, -c], [-a, b, c], [-1, 0, 0], sz[2], sz[1]],
-        top: [[-a, b, -c], [a, b, -c], [a, b, c], [-a, b, c], [0, 1, 0], sz[0], sz[2]],
-        bottom: [[-a, -b, c], [a, -b, c], [a, -b, -c], [-a, -b, -c], [0, -1, 0], sz[0], sz[2]],
-      };
-      FACE_ORDER.forEach(function (fk, fi) {
-        if (B.faces[fk] === null || (B.st.skip && B.st.skip.indexOf(fk) >= 0)) return;
-        var f = FD[fk], st = {}, o = B.faces[fk] || {}, q;
-        for (q in B.st) if (['glow', 'ring', 'vents', 'insets', 'plates', 'decal', 'stripes', 'lights'].indexOf(q) < 0 || fk === 'front') st[q] = B.st[q];
-        for (q in o) st[q] = o[q];
-        var tpu = M.tpu || TPU, tw = Math.max(4, Math.round(f[5] * tpu)), th = Math.max(4, Math.round(f[6] * tpu)), r = M.atlas.alloc(tw, th);
-        var V3 = BABYLON.Vector3, p0 = V3.TransformCoordinates(new V3(f[0][0], f[0][1], f[0][2]), B.mat), p1 = V3.TransformCoordinates(new V3(f[1][0], f[1][1], f[1][2]), B.mat), p3 = V3.TransformCoordinates(new V3(f[3][0], f[3][1], f[3][2]), B.mat);
-        var nn = V3.TransformNormal(new V3(f[4][0], f[4][1], f[4][2]), B.mat).normalize();
-        var eu = p1.subtract(p0), ev = p3.subtract(p0);
-        paintFace(M.atlas, r, { w: tw, h: th, n: [nn.x, nn.y, nn.z], st: st, seed: bi * 17 + fi * 5 + 3,
-          pos: function (i, j) { return p0.add(eu.scale((i + 0.5) / tw)).add(ev.scale((j + 0.5) / th)).add(nn.scale(0.02)); } }, self.boxes, B, M);
-        var base = P.length / 3, NN = M.atlas.N, uv = [[r.x, r.y + th], [r.x + tw, r.y + th], [r.x + tw, r.y], [r.x, r.y]];
-        for (var v = 0; v < 4; v++) {
-          var pw = V3.TransformCoordinates(new V3(f[v][0], f[v][1], f[v][2]), B.mat);
-          P.push(pw.x, pw.y, pw.z); N.push(nn.x, nn.y, nn.z); UV.push(uv[v][0] / NN, 1 - uv[v][1] / NN);
-        }
-        I.push(base, base + 2, base + 1, base, base + 3, base + 2);
+      var cen = V3.TransformCoordinates(new V3((B.bmin[0] + B.bmax[0]) / 2, (B.bmin[1] + B.bmax[1]) / 2, (B.bmin[2] + B.bmax[2]) / 2), B.mat);
+      B.geom.forEach(function (f, fi) {
+        var ov = f.name === 'side' ? (B.faces.side && B.faces.side[f.idx] !== undefined ? B.faces.side[f.idx] : B.faces.sides) : B.faces[f.name];
+        if (ov === null || (B.st.skip && B.st.skip.indexOf(f.name) >= 0)) return;
+        var st = {}, q;
+        for (q in B.st) if (FRONT_ONLY.indexOf(q) < 0 || f.name === 'front') st[q] = B.st[q];
+        for (q in (ov || {})) st[q] = ov[q];
+        var W = f.pts.map(function (p) { return V3.TransformCoordinates(v3(p), B.mat); }), np = W.length;
+        // the face's normal (pointing out of the shape) and a basis: V up the face, U to its right
+        var n = V3.Cross(W[1].subtract(W[0]), W[2].subtract(W[0])); if (n.length() < 1e-6) n = V3.Cross(W[2].subtract(W[0]), W[np - 1].subtract(W[0]));
+        n.normalize();
+        var fc = W.reduce(function (s2, p) { return s2.add(p); }, V3.Zero()).scale(1 / np);
+        if (V3.Dot(n, fc.subtract(cen)) < 0) n.scaleInPlace(-1);
+        var up = new V3(0, 1, 0), Vb = up.subtract(n.scale(V3.Dot(up, n)));
+        if (Vb.length() < 0.3) { var fz = new V3(0, 0, 1); Vb = fz.subtract(n.scale(V3.Dot(fz, n))); }
+        Vb.normalize(); var Ub = V3.Cross(n, Vb).normalize();
+        var uv = W.map(function (p) { var d0 = p.subtract(W[0]); return [V3.Dot(d0, Ub), V3.Dot(d0, Vb)]; });
+        var u0 = Math.min.apply(null, uv.map(function (a) { return a[0]; })), u1 = Math.max.apply(null, uv.map(function (a) { return a[0]; }));
+        var w0 = Math.min.apply(null, uv.map(function (a) { return a[1]; })), w1 = Math.max.apply(null, uv.map(function (a) { return a[1]; }));
+        var tw = Math.max(4, Math.round((u1 - u0) * tpu)), th = Math.max(4, Math.round((w1 - w0) * tpu)), r = M.atlas.alloc(tw, th);
+        var tp = uv.map(function (a) { return [(a[0] - u0) / Math.max(1e-6, u1 - u0) * tw, (a[1] - w0) / Math.max(1e-6, w1 - w0) * th]; });
+        var ar2 = 0; for (q = 0; q < np; q++) { var t2 = tp[(q + 1) % np]; ar2 += tp[q][0] * t2[1] - t2[0] * tp[q][1]; }
+        var poly = ar2 < 0 ? tp.slice().reverse() : tp, Wp = ar2 < 0 ? W.slice().reverse() : W;
+        // each edge: its texel ends + how much its outward side faces the key light in the world
+        var edges = poly.map(function (a, e) {
+          var b2 = poly[(e + 1) % np], A3 = Wp[e], B3 = Wp[(e + 1) % np], mid = A3.add(B3).scale(0.5), od = mid.subtract(fc);
+          od = od.subtract(n.scale(V3.Dot(od, n))).normalize();
+          return [a[0], a[1], b2[0], b2[1], od.x * KEY[0] + od.y * KEY[1] + od.z * KEY[2]];
+        });
+        var inside = function (x, y) { for (var e = 0; e < np; e++) { var a = poly[e], b2 = poly[(e + 1) % np]; if ((b2[0] - a[0]) * (y - a[1]) - (b2[1] - a[1]) * (x - a[0]) < -0.01) return false; } return true; };
+        paintFace(M.atlas, r, { w: tw, h: th, n: [n.x, n.y, n.z], st: st, seed: bi * 17 + fi * 5 + 3, edges: edges, inside: inside,
+          pos: function (i, j) { return W[0].add(Ub.scale(u0 + (i + 0.5) / tw * (u1 - u0))).add(Vb.scale(w0 + (j + 0.5) / th * (w1 - w0))).add(n.scale(0.02)); } }, self.boxes, B, M);
+        var base = P.length / 3;
+        for (q = 0; q < np; q++) { P.push(W[q].x, W[q].y, W[q].z); N.push(n.x, n.y, n.z); UV.push((r.x + tp[q][0]) / NN, 1 - (r.y + (th - tp[q][1])) / NN); }
+        for (q = 1; q < np - 1; q++) I.push(base, base + q, base + q + 1);
       });
     });
     var m = new BABYLON.Mesh(this.name, scene), vd = new BABYLON.VertexData();
@@ -242,116 +292,159 @@ window.PC3 = window.PC3 || {};
     return m;
   }
 
-  // ======================= THE ROBOT: "HOTPLATE" (an original design) ========================
-  // A lab-built walker. Every part is a dark FRAME with ARMOUR stacked on it, trims and chamfer
-  // layers on the armour, so it has real depth before a single texel is painted.
-  PC3.Mech = { L: L };
+  // ======================= THE ROBOT: "HOTPLATE" v2 (an original design) =====================
+  // v0.99.64 (Mark: "the heads are different shapes, the shoulders have large squares, the arms
+  // take different shapes ... less clipping ... logical consistency and walking mechanisms"):
+  //  - every pivot is a round (octagonal) BARREL on the axis it turns about, so turning a joint
+  //    never pushes one part's armour into the next; armour stops short of its neighbours
+  //  - shapes: a faceted wedge helmet, big chamfered square pauldrons, a V chest (wide at the
+  //    top), tapered limbs, wedge feet; telescoping KNEE PISTONS (housing on the thigh, rod on
+  //    the shin, each aimed at the other every frame) that slide as the knee bends
+  //  - human knees (they bend forward), and a WALK cycle with the feet planted (the lower foot
+  //    is pinned to the floor each frame)
   PC3.Mech.build = function (scene, o) {
     o = o || {};
-    var BODY = o.body || '#e07a2e', TRIM = o.trim || '#ece6d8', DARK = o.dark || '#3c414e', GLOW = o.glow || '#52f2ff';
+    var BODY = o.body || '#e07a2e', TRIM = o.trim || '#ece6d8', DARK = o.dark || '#3c414e', GLOW = o.glow || '#52f2ff', CHROME = '#aeb4c2';
     var M = { atlas: new Atlas(2048), glowCol: GLOW, layers: o.layers === undefined ? L.ALL : o.layers };
-    var A = function (x) { var s = { col: BODY, kind: 'armor', wear: 0.08 }; for (var k in x) s[k] = x[k]; return s; };
-    var T = function (x) { var s = { col: TRIM, kind: 'armor', wear: 0.05 }; for (var k in x) s[k] = x[k]; return s; };
-    var D = function (x) { var s = { col: DARK, kind: 'metal' }; for (var k in x) s[k] = x[k]; return s; };
+    function mk(base) { return function (x) { var st = {}, k; for (k in base) st[k] = base[k]; for (k in x) st[k] = x[k]; return st; }; }
+    var A = mk({ col: BODY, kind: 'armor', wear: 0.08 }), T = mk({ col: TRIM, kind: 'armor', wear: 0.05 }), D = mk({ col: DARK, kind: 'metal' }), Jn = mk({ col: DARK, kind: 'joint', seams: 0 });
     var root = new BABYLON.TransformNode('mech', scene), J = {}, parts = [];
     function node(n, parent, at) { var t = new BABYLON.TransformNode(n, scene); t.parent = parent; t.position.set(at[0], at[1], at[2]); J[n] = t; return t; }
     function part(n) { var p = new Part(n, M); parts.push([p, n]); return p; }
-    node('hip', root, [0, 5.0, 0]); node('torso', J.hip, [0, 0.6, 0]); node('head', J.torso, [0, 3.0, -0.55]);
+    var BAR = function (r) { return NGON(r, 8, Math.PI / 8); };          // a joint barrel's outline
+    // ---- the skeleton
+    node('hip', root, [0, 5.0, 0]); node('torso', J.hip, [0, 0.75, 0]); node('head', J.torso, [0, 3.7, -0.3]); J.head.scaling.setAll(1.18);
     [-1, 1].forEach(function (s) {
       var S = s < 0 ? 'L' : 'R';
-      node('sho' + S, J.torso, [s * 2.3, 2.35, 0]); node('elb' + S, J['sho' + S], [s * 0.6, -1.8, 0]);
-      node('thi' + S, J.hip, [s * 1.05, -0.25, 0]); node('kne' + S, J['thi' + S], [0, -2.2, -0.35]); node('ank' + S, J['kne' + S], [0, -2.2, 0.35]);
+      node('sho' + S, J.torso, [s * 1.95, 2.6, 0.05]); node('elb' + S, J['sho' + S], [s * 0.25, -2.0, 0]);
+      node('thi' + S, J.hip, [s * 1.2, -0.2, 0]); node('kne' + S, J['thi' + S], [0, -2.4, 0]); node('ank' + S, J['kne' + S], [0, -2.45, 0]);
+      node('toe' + S, J['ank' + S], [0, -0.85, -1.75]); node('heel' + S, J['ank' + S], [0, -0.85, 1.05]);
+      node('ph' + S, J['thi' + S], [0, -0.85, 0.7]); node('pr' + S, J['kne' + S], [0, -1.15, 0.85]);
     });
-    // ---- PELVIS: a frame, an armoured belt, a groin plate with a vent, hip pistons
+    // ---- PELVIS: a horizontal barrel, a trapezoid belt, a pointed codpiece with a vent, a rear plate
     part('hip')
-      .box([2.2, 1.0, 1.4], [0, 0, 0], null, D())
-      .box([2.9, 0.75, 1.75], [0, -0.3, 0], null, A({ insets: [[0.08, 0.2, 0.3, 0.8], [0.7, 0.2, 0.92, 0.8]], glow: [[0.4, 0.45, 0.6, 0.6]] }))
-      .box([3.0, 0.22, 1.85], [0, 0.1, 0], null, T())
-      .box([1.0, 1.15, 0.45], [0, -0.6, -0.95], [0.14, 0, 0], T({ vents: [0.2, 0.25, 0.8, 0.7] }))
-      .box([0.5, 0.5, 1.9], [-1.25, -0.15, 0], null, D()).box([0.5, 0.5, 1.9], [1.25, -0.15, 0], null, D());
-    // ---- CHEST: a frame, a deep armoured block, angled upper plates (a V taper), a raised
-    //      chest plate with the CORE ring, a collar, a back pack with twin stacks
+      .prism(OCT(1.5, 1.1, 0.3), 2.0, [0, 0, 0], null, D(), null, 'x')
+      .taper([2.8, 0.65, 1.8], [0, 0.32, 0], null, A({ insets: [[0.08, 0.2, 0.3, 0.8], [0.7, 0.2, 0.92, 0.8]], glow: [[0.42, 0.42, 0.58, 0.6]] }), null, { b: [0.3, 0.3, 0.15, 0.15] })
+      .taper([1.0, 1.0, 0.4], [0, -0.42, -0.86], [0.12, 0, 0], T({ vents: [0.22, 0.42, 0.78, 0.85] }), null, { b: [0.3, 0.3, 0, 0] })
+      .taper([1.6, 0.8, 0.3], [0, -0.15, 0.95], [-0.15, 0, 0], A({ seams: 0 }), null, { b: [0.25, 0.25, 0, 0] });
+    // ---- TORSO: an octagonal waist, an abdomen plate, the V CHEST (wide at the top), angled pec
+    //      plates, a hex core, a collar, shoulder sockets, a back pack + twin octagonal stacks
     part('torso')
-      .box([1.3, 1.5, 1.3], [0, -0.05, 0], null, D())
-      .box([3.5, 2.5, 2.3], [0, 1.35, 0.05], null, A({ insets: [[0.06, 0.12, 0.28, 0.5], [0.72, 0.12, 0.94, 0.5]], decal: { text: 'HP-07', u: 0.08, v: 0.9 } }))
-      .box([2.2, 1.6, 0.35], [0, 1.45, -1.25], null, T({ plates: [[0.1, 0.12, 0.9, 0.3]], ring: [0.5, 0.58, 0.34] }))
-      .box([2.0, 0.6, 2.5], [-1.15, 2.6, 0.05], [0, 0, 0.32], A({ glow: [[0.12, 0.42, 0.88, 0.58]] }, null), { top: { glow: [[0.12, 0.45, 0.88, 0.55]] } })
-      .box([2.0, 0.6, 2.5], [1.15, 2.6, 0.05], [0, 0, -0.32], A({ glow: [[0.12, 0.42, 0.88, 0.58]] }), { top: { glow: [[0.12, 0.45, 0.88, 0.55]] } })
-      .box([1.6, 0.5, 1.6], [0, 2.85, -0.15], null, D())
-      .box([3.0, 0.9, 0.45], [0, 0.45, -1.2], [0.1, 0, 0], T({ vents: [0.1, 0.25, 0.9, 0.75] }))
-      .box([2.7, 1.9, 0.9], [0, 1.5, 1.55], null, D({ insets: [[0.1, 0.1, 0.9, 0.9]] }), { back: { vents: [0.15, 0.2, 0.85, 0.8] } })
-      .box([2.9, 0.3, 1.0], [0, 2.5, 1.55], null, T())
-      .box([0.6, 2.4, 0.6], [-0.85, 3.45, 1.45], [-0.2, 0, 0.07], A({ seams: 0 }), { front: { glow: [[0.32, 0.12, 0.68, 0.85]] }, back: { glow: [[0.32, 0.12, 0.68, 0.85]] } })
-      .box([0.6, 2.4, 0.6], [0.85, 3.45, 1.45], [-0.2, 0, -0.07], A({ seams: 0 }), { front: { glow: [[0.32, 0.12, 0.68, 0.85]] }, back: { glow: [[0.32, 0.12, 0.68, 0.85]] } })
-      .box([0.8, 0.32, 0.8], [-0.86, 4.7, 1.7], [-0.2, 0, 0.07], D({ kind: 'joint' })).box([0.8, 0.32, 0.8], [0.86, 4.7, 1.7], [-0.2, 0, -0.07], D({ kind: 'joint' }));
-    // ---- HEAD: a neck frame, a helmet with a brow, a glowing V visor, cheek vents, a crest + antenna
+      .prism(OCT(1.3, 1.2, 0.3), 1.2, [0, 0.35, 0], null, Jn(), null, 'y')
+      .taper([2.1, 0.55, 1.55], [0, 0.7, -0.08], null, A({ seams: 0 }), null, { t: [0.15, 0.15, 0.12, 0.1], b: [0.05, 0.05, 0.05, 0.05] })
+      .taper([3.4, 2.3, 2.3], [0, 2.05, 0.02], null, A({ insets: [[0.05, 0.6, 0.2, 0.92], [0.8, 0.6, 0.95, 0.92]], decal: { text: 'HP-07', u: 0.36, v: 0.2 } }), null, { b: [0.6, 0.6, 0.35, 0.05] })
+      .taper([1.4, 1.1, 0.45], [-0.8, 2.45, -1.22], [0.08, 0.06, 0], T({ glow: [[0.15, 0.62, 0.85, 0.74]], seams: 0 }), null, { t: [0.05, 0.1, 0.22, 0], b: [0.25, 0.05, 0, 0] })
+      .taper([1.4, 1.1, 0.45], [0.8, 2.45, -1.22], [0.08, -0.06, 0], T({ glow: [[0.15, 0.62, 0.85, 0.74]], seams: 0 }), null, { t: [0.1, 0.05, 0.22, 0], b: [0.05, 0.25, 0, 0] })
+      .prism(NGON(0.42, 6, Math.PI / 6), 0.3, [0, 1.6, -1.12], null, D({ ring: [0.5, 0.5, 0.38] }))
+      .taper([2.0, 0.42, 1.7], [0, 3.38, 0.05], null, T({ seams: 0 }), null, { t: [0.25, 0.25, 0.25, 0.25] })
+      .prism(BAR(0.5), 0.45, [-1.82, 2.55, 0.05], null, Jn(), null, 'x').prism(BAR(0.5), 0.45, [1.82, 2.55, 0.05], null, Jn(), null, 'x')
+      .taper([2.5, 1.9, 0.9], [0, 2.1, 1.55], null, D({ insets: [[0.12, 0.12, 0.88, 0.88]] }), { back: { vents: [0.15, 0.2, 0.85, 0.75] } }, { t: [0.2, 0.2, 0, 0.3] })
+      .prism(OCT(0.62, 0.62, 0.16), 2.2, [-0.8, 3.55, 1.5], [-0.14, 0, 0.05], A({ seams: 0, bolts: false }), { side: { 0: D({ glow: [[0.3, 0.15, 0.7, 0.85]] }), 4: D({ glow: [[0.3, 0.15, 0.7, 0.85]] }) } }, 'y')
+      .prism(OCT(0.62, 0.62, 0.16), 2.2, [0.8, 3.55, 1.5], [-0.14, 0, -0.05], A({ seams: 0, bolts: false }), { side: { 0: D({ glow: [[0.3, 0.15, 0.7, 0.85]] }), 4: D({ glow: [[0.3, 0.15, 0.7, 0.85]] }) } }, 'y')
+      .prism(OCT(0.8, 0.8, 0.2), 0.3, [-0.82, 4.75, 1.67], [-0.14, 0, 0.05], Jn(), null, 'y').prism(OCT(0.8, 0.8, 0.2), 0.3, [0.82, 4.75, 1.67], [-0.14, 0, -0.05], Jn(), null, 'y');
+    // ---- HEAD: a FACETED WEDGE helmet (a side outline extruded across), a brow over a V visor, a
+    //      vented jaw, a fin crest, angled ear fins, an antenna
+    var HELM = [[-0.75, 0.25], [0.62, 0.25], [0.86, 0.72], [0.48, 1.32], [-0.5, 1.36], [-0.82, 0.86]];   // (forward, up)
     part('head')
-      .box([0.9, 0.55, 0.9], [0, -0.25, 0.25], null, D())
-      .box([1.7, 1.15, 1.5], [0, 0.4, 0], null, A({ seams: 0, insets: [[0.12, 0.08, 0.88, 0.62]] }))
-      .box([0.75, 0.22, 0.12], [-0.38, 0.42, -0.8], [0, 0, 0.28], T({ kind: 'flat', glow: [[0, 0, 1, 1]] }))
-      .box([0.75, 0.22, 0.12], [0.38, 0.42, -0.8], [0, 0, -0.28], T({ kind: 'flat', glow: [[0, 0, 1, 1]] }))
-      .box([1.9, 0.3, 1.65], [0, 1.05, 0.05], [0.06, 0, 0], T())
-      .box([0.32, 0.7, 1.3], [0, 1.4, 0.15], [0.25, 0, 0], A({ seams: 0 }), { left: { glow: [[0.2, 0.42, 0.85, 0.58]] }, right: { glow: [[0.2, 0.42, 0.85, 0.58]] } })
-      .box([0.35, 0.65, 0.75], [-0.98, 0.35, 0.1], null, D({ vents: true }), { left: { vents: [0.2, 0.2, 0.8, 0.8] } })
-      .box([0.35, 0.65, 0.75], [0.98, 0.35, 0.1], null, D({ vents: true }), { right: { vents: [0.2, 0.2, 0.8, 0.8] } })
-      .box([0.08, 0.9, 0.08], [0.7, 1.4, 0.5], [0, 0, -0.15], D({ kind: 'flat' })).box([0.16, 0.16, 0.16], [0.77, 1.86, 0.5], null, D({ kind: 'flat', lights: [[0.3, 0.5]] }), { left: { lights: [[0.3, 0.5]] }, right: { lights: [[0.3, 0.5]] } });
+      .prism(OCT(0.7, 0.7, 0.16), 0.5, [0, 0.05, 0.15], null, Jn(), null, 'y')
+      .prism(HELM, 1.55, [0, 0, 0], null, A({ seams: 0 }), { left: { insets: [[0.2, 0.3, 0.7, 0.75]] }, right: { insets: [[0.3, 0.3, 0.8, 0.75]] } }, 'x')
+      .box([0.7, 0.18, 0.1], [-0.36, 0.62, -0.9], [0, 0, 0.3], T({ kind: 'flat', glow: [[0, 0, 1, 1]] }))
+      .box([0.7, 0.18, 0.1], [0.36, 0.62, -0.9], [0, 0, -0.3], T({ kind: 'flat', glow: [[0, 0, 1, 1]] }))
+      .taper([1.7, 0.22, 0.55], [0, 0.95, -0.72], [-0.35, 0, 0], T({ seams: 0 }), null, { t: [0.1, 0.1, 0.15, 0] })
+      .taper([1.1, 0.42, 0.45], [0, 0.32, -0.65], null, D({ vents: [0.15, 0.2, 0.85, 0.8] }), null, { b: [0.2, 0.2, 0.12, 0] })
+      .taper([0.24, 0.62, 1.4], [0, 1.6, -0.05], null, A({ seams: 0 }), { left: { glow: [[0.15, 0.35, 0.75, 0.5]] }, right: { glow: [[0.25, 0.35, 0.85, 0.5]] } }, { t: [0.04, 0.04, 0.6, 0.15] })
+      .taper([0.32, 0.75, 0.85], [-0.9, 0.8, 0.1], [0, 0, 0.18], D({ seams: 0 }), { left: { vents: [0.2, 0.2, 0.8, 0.8] } }, { t: [0, 0, 0.35, 0.05] })
+      .taper([0.32, 0.75, 0.85], [0.9, 0.8, 0.1], [0, 0, -0.18], D({ seams: 0 }), { right: { vents: [0.2, 0.2, 0.8, 0.8] } }, { t: [0, 0, 0.35, 0.05] })
+      .box([0.07, 0.95, 0.07], [0.62, 1.75, 0.45], [0, 0, -0.18], D({ kind: 'flat' })).box([0.16, 0.16, 0.16], [0.7, 2.22, 0.45], null, D({ kind: 'flat', lights: [[0.3, 0.5]] }), { left: { lights: [[0.3, 0.5]] }, right: { lights: [[0.3, 0.5]] } });
     [-1, 1].forEach(function (s) {
       var S = s < 0 ? 'L' : 'R', out = s < 0 ? 'left' : 'right';
       function F(o2) { var f = {}; f[out] = o2; return f; }
-      // ---- PAULDRON: a joint, a big tilted shell with the glowing core on its outer face, a top
-      //      plate, a trim lip, vents under it, a side armour plate
+      // ---- SHOULDER: a barrel on the swing axis, a BIG CHAMFERED SQUARE pauldron (an octagon
+      //      extruded upward) tilted out, a raised square plate with the core ring on its outer
+      //      face, a top trim, a lower lip, vents underneath; the upper arm under it
       part('sho' + S)
-        .box([1.1, 1.1, 1.1], [0, 0, 0], null, D({ kind: 'joint' }))
-        .box([2.2, 2.0, 2.4], [s * 0.5, 0.4, 0], [0, 0, s * -0.16], A({ glow: [[0.15, 0.8, 0.85, 0.87]], insets: [[0.12, 0.12, 0.88, 0.62]] }), F({ ring: [0.5, 0.47, 0.32] }))
-        .box([2.0, 0.35, 2.2], [s * 0.42, 1.48, 0], [0, 0, s * -0.16], T({ stripes: [[0.05, 0.25, 0.3, 0.75]] }), { top: { stripes: [[0.06, 0.2, 0.26, 0.8]] } })
-        .box([2.45, 0.32, 2.65], [s * 0.6, -0.65, 0], [0, 0, s * -0.16], T())
-        .box([1.7, 0.4, 1.9], [s * 0.6, -0.95, 0], [0, 0, s * -0.16], D({ vents: true }), { bottom: { vents: [0.15, 0.15, 0.85, 0.85] } })
-        .box([0.75, 1.7, 0.85], [s * 0.3, -1.05, 0], null, D({ kind: 'joint' }));
-      // ---- FOREARM: an elbow, a shell with a glow strip + a raised plate, a wrist guard, a fist
+        .prism(BAR(0.5), 0.55, [s * 0.15, 0, 0], null, Jn(), null, 'x')
+        .prism(OCT(2.15, 2.4, 0.42), 1.95, [s * 0.88, 0.5, 0], [0, 0, s * -0.12], A({ seams: 0 }), { top: { stripes: [[0.08, 0.15, 0.25, 0.85]] } }, 'y')
+        .box([0.22, 1.45, 1.55], [s * 1.98, 0.42, 0], [0, 0, s * -0.12], T({ seams: 0 }), F({ ring: [0.5, 0.5, 0.36] }))
+        .taper([2.3, 0.28, 2.55], [s * 0.85, 1.6, 0], [0, 0, s * -0.12], T({ seams: 0 }), null, { t: [0.25, 0.25, 0.25, 0.25] })
+        .prism(OCT(2.35, 2.6, 0.5), 0.3, [s * 0.9, -0.62, 0], [0, 0, s * -0.12], T({ seams: 0 }), null, 'y')
+        .box([1.5, 0.22, 1.7], [s * 0.9, -0.84, 0], [0, 0, s * -0.12], D(), { bottom: { vents: [0.12, 0.15, 0.88, 0.85] } })
+        .prism(OCT(0.85, 0.85, 0.2), 1.3, [s * 0.25, -1.2, 0], null, Jn(), null, 'y')
+        .taper([1.05, 0.9, 1.1], [s * 0.25, -1.15, 0], null, A({ seams: 0, bolts: false }), null, { b: [0.1, 0.1, 0.1, 0.1], t: [0.06, 0.06, 0.06, 0.06] });
+      // ---- FOREARM: an elbow barrel, a forearm that WIDENS to the wrist, a wedge guard fin on its
+      //      outer side, an octagonal cuff, a blocky hand with three fingers + a thumb
       part('elb' + S)
-        .box([0.9, 0.9, 0.9], [0, 0, 0], null, D({ kind: 'joint' }))
-        .box([1.3, 2.0, 1.4], [0, -1.15, -0.1], null, A({ glow: [[0.3, 0.18, 0.7, 0.26]], plates: [[0.15, 0.4, 0.85, 0.85]] }))
-        .box([1.5, 0.42, 1.55], [0, -0.3, -0.1], null, T())
-        .box([1.42, 0.5, 1.5], [0, -2.0, -0.1], null, T({ insets: [[0.1, 0.2, 0.9, 0.8]], bolts: false }))
-        .box([1.05, 0.75, 1.05], [0, -2.55, -0.15], null, D({ kind: 'joint' }))
-        .box([0.3, 0.8, 0.3], [-0.33, -3.15, -0.45], [0.28, 0, 0], D()).box([0.3, 0.8, 0.3], [0.33, -3.15, -0.45], [0.28, 0, 0], D()).box([0.3, 0.65, 0.3], [0, -3.1, 0.32], [-0.35, 0, 0], D());
-      // ---- THIGH: a hip joint, an armoured block, a front plate, a piston behind
+        .prism(BAR(0.45), 0.92, [0, 0, 0], null, Jn(), null, 'x')
+        .taper([1.2, 1.55, 1.3], [0, -1.0, -0.05], null, A({ insets: [[0.15, 0.25, 0.85, 0.7]] }), null, { t: [0.18, 0.18, 0.18, 0.18] })
+        .taper([0.28, 1.35, 1.35], [s * 0.72, -1.05, -0.05], null, T({ seams: 0 }), F({ glow: [[0.25, 0.25, 0.4, 0.85]] }), { t: [0, 0, 0.45, 0.2], b: [0, 0, 0.1, 0.05] })
+        .prism(OCT(1.45, 1.55, 0.3), 0.4, [0, -1.85, -0.05], null, T({ seams: 0 }), null, 'y')
+        .box([0.9, 0.55, 0.8], [0, -2.3, -0.1], null, D({ seams: 0 }))
+        .taper([0.26, 0.7, 0.3], [-0.3, -2.78, -0.33], [0.3, 0, 0], D({ seams: 0 }), null, { b: [0.04, 0.04, 0.06, 0.06] })
+        .taper([0.26, 0.7, 0.3], [0, -2.8, -0.36], [0.3, 0, 0], D({ seams: 0 }), null, { b: [0.04, 0.04, 0.06, 0.06] })
+        .taper([0.26, 0.7, 0.3], [0.3, -2.78, -0.33], [0.3, 0, 0], D({ seams: 0 }), null, { b: [0.04, 0.04, 0.06, 0.06] })
+        .taper([0.28, 0.6, 0.3], [-s * 0.5, -2.55, -0.05], [0, 0, -s * 0.3], D({ seams: 0 }), null, { b: [0.04, 0.04, 0.06, 0.06] });
+      // ---- THIGH: a hip barrel, armour that TAPERS to the knee, a front plate, (the piston housing)
       part('thi' + S)
-        .box([1.0, 1.0, 1.0], [0, 0, 0], null, D({ kind: 'joint' }))
-        .box([1.3, 2.0, 1.5], [0, -1.15, 0], null, D())
-        .box([1.45, 1.6, 0.5], [0, -1.0, -0.65], null, A({ glow: [[0.38, 0.6, 0.62, 0.86]], seams: 0 }))
-        .box([1.55, 1.2, 1.2], [0, -1.3, 0.05], null, A({ seams: 1 }))
-        .box([0.35, 1.9, 0.35], [0, -1.1, 0.9], [0.2, 0, 0], D({ kind: 'joint' }));
-      // ---- SHIN: a knee joint, an angled knee cap, a shell with vents, a front plate, pistons
+        .prism(BAR(0.5), 0.7, [0, 0, 0], null, Jn(), null, 'x')
+        .taper([1.55, 1.85, 1.6], [0, -1.15, 0], null, A({ seams: 1 }), null, { b: [0.18, 0.18, 0.22, 0.2] })
+        .taper([1.2, 1.45, 0.32], [0, -1.05, -0.9], null, A({ glow: [[0.42, 0.55, 0.58, 0.85]], seams: 0 }), null, { t: [0.08, 0.08, 0, 0.08], b: [0.2, 0.2, 0, 0] });
+      // ---- SHIN: a knee barrel, an angled knee cap, a shell sloped away at the back top (so the
+      //      bent knee clears the thigh), a front plate, a wedge calf
       part('kne' + S)
-        .box([0.95, 0.95, 0.95], [0, 0, 0], null, D({ kind: 'joint' }))
-        .box([1.3, 1.0, 0.65], [0, 0.15, -0.6], [-0.3, 0, 0], T({ glow: [[0.38, 0.4, 0.62, 0.62]] }))
-        .box([1.4, 2.15, 1.55], [0, -1.25, 0.1], null, A({ vents: [0.2, 0.08, 0.8, 0.36] }), F({ glow: [[0.15, 0.25, 0.25, 0.85]], insets: [[0.35, 0.15, 0.85, 0.85]] }))
-        .box([1.2, 1.2, 0.35], [0, -0.85, -0.75], [-0.05, 0, 0], A({ plates: [[0.12, 0.15, 0.88, 0.85]], seams: 0 }))
-        .box([0.3, 1.9, 0.3], [s * 0.5, -1.2, 0.95], null, D({ kind: 'joint' })).box([0.3, 1.9, 0.3], [s * -0.5, -1.2, 0.95], null, D({ kind: 'joint' }));
-      // ---- FOOT: an ankle, a wide sole, an armoured top, a toe cap with a light, a heel spur
+        .prism(BAR(0.58), 1.15, [0, 0, 0], null, Jn(), null, 'x')
+        .taper([1.3, 0.9, 0.5], [0, 0.08, -0.7], [-0.22, 0, 0], T({ glow: [[0.38, 0.42, 0.62, 0.62]], seams: 0 }), null, { t: [0.15, 0.15, 0.22, 0] })
+        .taper([1.5, 2.05, 1.6], [0, -1.33, 0.05], null, A({ vents: [0.22, 0.1, 0.78, 0.34] }), F({ glow: [[0.15, 0.3, 0.25, 0.85]], insets: [[0.35, 0.15, 0.85, 0.85]] }), { t: [0.05, 0.05, 0, 0.4], b: [0.12, 0.12, 0.15, 0.1] })
+        .taper([1.2, 1.5, 0.32], [0, -1.15, -0.86], [0.04, 0, 0], A({ plates: [[0.15, 0.2, 0.85, 0.8]], seams: 0 }), null, { b: [0.15, 0.15, 0, 0] })
+        .taper([0.95, 1.2, 0.5], [0, -1.6, 0.9], null, D({ seams: 0 }), null, { t: [0.1, 0.1, 0, 0.3], b: [0.1, 0.1, 0, 0.1] });
+      // ---- FOOT: an ankle barrel, a WEDGE top (sloping to the toe), a sole, a toe cap, a heel
       part('ank' + S)
-        .box([0.85, 0.65, 0.85], [0, 0, 0], null, D({ kind: 'joint' }))
-        .box([2.0, 0.32, 2.9], [0, -0.62, -0.35], null, D({ seams: 0 }))
-        .box([1.7, 0.45, 2.1], [0, -0.3, -0.25], null, A({ insets: [[0.15, 0.2, 0.85, 0.8]] }), { top: { insets: [[0.15, 0.2, 0.85, 0.6]], seams: 0 } })
-        .box([1.8, 0.45, 0.85], [0, -0.42, -1.6], [-0.18, 0, 0], T({ glow: [[0.25, 0.4, 0.75, 0.6]] }))
-        .box([1.3, 0.5, 0.65], [0, -0.45, 1.25], null, D({ kind: 'joint' }));
+        .prism(BAR(0.45), 0.9, [0, 0, 0], null, Jn(), null, 'x')
+        .taper([1.6, 0.55, 2.2], [0, -0.38, -0.3], null, A({ insets: [[0.15, 0.2, 0.85, 0.8]] }), { top: { insets: [[0.2, 0.25, 0.8, 0.6]], seams: 0 } }, { t: [0.2, 0.2, 0.7, 0.3] })
+        .box([1.9, 0.28, 2.85], [0, -0.71, -0.35], null, D({ seams: 0 }))
+        .taper([1.75, 0.42, 0.8], [0, -0.48, -1.42], null, T({ glow: [[0.25, 0.4, 0.75, 0.6]], seams: 0 }), null, { t: [0.12, 0.12, 0.42, 0] })
+        .taper([1.25, 0.48, 0.6], [0, -0.5, 1.0], null, D({ seams: 0 }), null, { t: [0.1, 0.1, 0, 0.3] });
+      // ---- KNEE PISTONS: a housing on the thigh, a chrome rod on the shin (aimed every frame)
+      part('ph' + S).prism(OCT(0.38, 0.38, 0.1), 1.25, [0, 0, 0.62], null, D({ seams: 0 }), null, 'z').prism(OCT(0.5, 0.5, 0.12), 0.18, [0, 0, 1.22], null, T({ seams: 0 }), null, 'z');
+      part('pr' + S).prism(NGON(0.11, 6), 1.6, [0, 0, 0.8], null, { col: CHROME, kind: 'metal', seams: 0 }, null, 'z').prism(OCT(0.32, 0.32, 0.08), 0.22, [0, 0, 0.05], null, D({ seams: 0 }), null, 'z');
     });
     var mat = material(scene, M.atlas, 'mechMat' + Math.floor(Math.random() * 1e6), o.lit !== false), meshes = [];
     parts.forEach(function (pp) { meshes.push(pp[0].finish(scene, mat, J[pp[1]])); });
     mat.diffuseTexture.update(); if (mat.emissiveTexture) mat.emissiveTexture.update();   // upload once everything is painted
-    function pose(t) {
-      var br = Math.sin(t * 1.5), sway = Math.sin(t * 0.75);
-      J.hip.position.y = 4.88 - br * 0.07; J.hip.rotation.y = sway * 0.04;
-      J.torso.rotation.x = 0.06 + br * 0.02; J.torso.rotation.y = sway * 0.06;
-      J.head.rotation.y = Math.sin(t * 0.45) * 0.35; J.head.rotation.x = Math.sin(t * 0.9) * 0.05;
-      [-1, 1].forEach(function (s) {
-        var S = s < 0 ? 'L' : 'R';
-        J['sho' + S].rotation.z = s * (0.1 + br * 0.025); J['sho' + S].rotation.x = -0.08 + Math.sin(t * 0.75 + s) * 0.05;
-        J['elb' + S].rotation.x = -0.35 - br * 0.04;
-        J['thi' + S].rotation.x = -0.32 - br * 0.03; J['thi' + S].rotation.z = s * 0.08;
-        J['kne' + S].rotation.x = 0.62 + br * 0.06;
-        J['ank' + S].rotation.x = -0.3 - br * 0.03; J['ank' + S].rotation.z = -s * 0.08;
+    var CHAIN = ['hip', 'torso', 'thiL', 'kneL', 'ankL', 'toeL', 'heelL', 'phL', 'prL', 'thiR', 'kneR', 'ankR', 'toeR', 'heelR', 'phR', 'prR'];
+    function legs(sL, sR) {                                     // [thigh, knee, ankle] for each leg
+      [[sL, 'L'], [sR, 'R']].forEach(function (a) { J['thi' + a[1]].rotation.x = a[0][0]; J['kne' + a[1]].rotation.x = a[0][1]; J['ank' + a[1]].rotation.x = a[0][2]; });
+    }
+    function pose(t, mode) {
+      var walk = mode === 'walk', br = Math.sin(t * 1.5), p = t * 2.4;
+      root.position.y = 0;
+      if (walk) {
+        var leg = function (ph) { var th = 0.18 + 0.42 * Math.sin(ph), kn = -(0.3 + 0.75 * Math.max(0, Math.sin(ph + 1.35))); return [th, kn, -(th + kn) * 0.92]; };
+        legs(leg(p), leg(p + Math.PI));
+        J.hip.rotation.set(0, -0.06 * Math.sin(p), 0.035 * Math.sin(p));
+        J.torso.rotation.set(0.08, 0.11 * Math.sin(p), -0.03 * Math.sin(p));
+        J.head.rotation.set(0.02 + 0.03 * Math.sin(p * 2), -0.08 * Math.sin(p), 0);
+        [-1, 1].forEach(function (s) {
+          var S = s < 0 ? 'L' : 'R', opp = s < 0 ? p + Math.PI : p;   // each arm swings with the OTHER leg
+          J['sho' + S].rotation.set(0.32 * Math.sin(opp), 0, s * 0.06); J['elb' + S].rotation.set(0.45 + 0.2 * Math.max(0, Math.sin(opp)), 0, 0);
+        });
+      } else {
+        legs([0.3 + br * 0.02, -0.6 - br * 0.04, 0.3 + br * 0.02], [0.3 + br * 0.02, -0.6 - br * 0.04, 0.3 + br * 0.02]);
+        J.thiL.rotation.z = -0.06; J.thiR.rotation.z = 0.06; J.ankL.rotation.z = 0.06; J.ankR.rotation.z = -0.06;
+        J.hip.rotation.set(0, Math.sin(t * 0.75) * 0.04, 0);
+        J.torso.rotation.set(0.06 + br * 0.02, Math.sin(t * 0.75) * 0.06, 0);
+        J.head.rotation.set(Math.sin(t * 0.9) * 0.05, Math.sin(t * 0.45) * 0.35, 0);
+        [-1, 1].forEach(function (s) { var S = s < 0 ? 'L' : 'R'; J['sho' + S].rotation.set(0.04 + Math.sin(t * 0.75 + s) * 0.04, 0, s * (0.06 + br * 0.02)); J['elb' + S].rotation.set(0.38 + br * 0.04, 0, 0); });
+      }
+      if (walk) { J.thiL.rotation.z = J.thiR.rotation.z = J.ankL.rotation.z = J.ankR.rotation.z = 0; }
+      // plant the lower foot on the floor (y = 0)
+      root.computeWorldMatrix(true); CHAIN.forEach(function (k) { J[k].computeWorldMatrix(true); });
+      var low = Math.min(J.toeL.getAbsolutePosition().y, J.heelL.getAbsolutePosition().y, J.toeR.getAbsolutePosition().y, J.heelR.getAbsolutePosition().y);
+      root.position.y = -low;
+      root.computeWorldMatrix(true); CHAIN.forEach(function (k) { J[k].computeWorldMatrix(true); });
+      // aim each piston half at the other: the rod slides in and out of its housing
+      ['L', 'R'].forEach(function (S) {
+        var a = J['ph' + S].getAbsolutePosition().clone(), b = J['pr' + S].getAbsolutePosition().clone();
+        J['ph' + S].lookAt(b, 0, 0, 0, BABYLON.Space.WORLD); J['pr' + S].lookAt(a, 0, 0, 0, BABYLON.Space.WORLD);
       });
       if (mat.emissiveTexture) mat.emissiveTexture.level = 0.85 + Math.sin(t * 3.1) * 0.15;
     }

@@ -27,6 +27,18 @@
   has a skeleton + an idle pose. `mech.html` is the viewer (layer buttons, skins, drag to
   turn; ?t=&a=&l=&s= freezes a frame). Next if Mark wants: put mechs in the game (the
   lab, a boss), more robots from the same system.
+  v2 (Mark: "add the angularity ... the heads are different shapes, the shoulders have
+  large squares, the arms take different shapes ... less clipping ... logical consistency
+  and walking mechanisms"): the shape kit is `box`, `taper` (any top / bottom edge leans in:
+  wedges, trapezoids) and `prism` (a convex outline extruded on x / y / z: octagonal barrels,
+  chamfered squares, the faceted helmet); faces are painted in their own plane (no stretch)
+  and the BEVEL follows the real polygon edges, lit by which way each edge faces in the
+  world. HOTPLATE v2: barrel joints on every pivot axis (no armour pushed through armour),
+  a wedge helmet + V visor, chamfered square pauldrons with ring plates, a V chest + pec
+  plates + hex core, forearms widening to the wrist with a fin, tapered thighs, wedge feet,
+  telescoping knee pistons (lookAt each frame); human knees; `update(t, 'walk')` is a walk
+  cycle with the lower foot pinned to the floor (toe / heel nodes). mech.html: WALK button
+  (the floor scrolls like a treadmill), MECH.setT for recording.
 
 - **2026-12-12 - v0.99.63: PLAYTEST FIXES (Mark: the zap chain, water, the jump,
   only trees collide, a blocky pyramid).**
