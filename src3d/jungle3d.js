@@ -216,7 +216,7 @@ window.PC3 = window.PC3 || {};
       if (x < X0 + 80 || x > X1 - 80 || y < X0 + 80 || y > X1 - 80) continue;
       if (Math.hypot(x - CAMP.x, y - CAMP.y) < 560 || Math.hypot(x - WRECK.x, y - WRECK.y) < 260 || Math.hypot(x - V.x, y - V.y) < 1400) continue;
       if (K.distToWays(x, y) < 40 || !K.clearOf(x, y, 18, { flatOk: true, objPad: 12 })) continue;
-      K.tree(x, y, 1.0 + H(i, 2, 52) * 0.35, false, 'palm');
+      K.tree(x, y, 1.0 + H(i, 2, 52) * 0.35, false, 'palm', Math.floor(H(i, 4, 54) * PC3.TREE_VARIANTS.palm));
       if (H(i, 3, 53) < 0.5) K.pot(x + 30, y + 26, 'coconuts');
     }
     // ---- THE RAINFOREST (v0.99.61, Mark: "more foresty than jungle ... a more lush canopy and higher
@@ -245,7 +245,7 @@ window.PC3 = window.PC3 || {};
       var sp = h4 < 0.2 && dw > 170 ? 'giant' : h4 < 0.62 ? 'jtree' : h4 < 0.78 ? 'cacao' : 'banana';
       if (!K.clearOf(jx, jy, RADS[sp], { objPad: 8, flatOk: true })) continue;
       var tsc = (sp === 'giant' ? 0.9 : 0.85) + H(x | 0, y | 0, 65) * 0.4;
-      K.tree(jx, jy, tsc, false, sp); nT++;
+      K.tree(jx, jy, tsc, false, sp, Math.floor(H(x | 0, y | 0, 74) * PC3.TREE_VARIANTS[sp])); nT++;   // v0.99.62 a variant of its species
       var tk = Math.floor(jx / C) + ',' + Math.floor(jy / C); TREES.push([jx, jy, sp, tsc]); (TB[tk] = TB[tk] || []).push(TREES[TREES.length - 1]);
       if (H(x | 0, y | 0, 66) < 0.5) {                                        // a fern at its foot
         var fx = jx + (H(x | 0, y | 0, 67) - 0.5) * 120, fy = jy + (H(x | 0, y | 0, 68) - 0.5) * 120;

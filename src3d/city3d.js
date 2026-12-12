@@ -455,12 +455,26 @@ window.PC3 = window.PC3 || {};
     return { x: x0, y: y0, w: Math.max(4, x1 - x0), h: Math.max(4, y1 - y0), top: F.top * sy };
   };
   var BODY_H = 1.4, TRUNK_H = 0.9;
+  // v0.99.62 a tree's model key (its species + variant) and its own look: a little tint + width (jungle species only)
+  function treeKey(sf) {
+    var sk = sf.what || (sf.pine ? 'pine' : 'tree');
+    if (sf.v && PC3.gfx && PC3.gfx.models.set[sk + sf.v]) sk += sf.v;
+    return sk;
+  }
+  function treeLook(sf) {
+    if (!sf.what || !(PC3.TREE_VARIANTS || {})[sf.what]) return null;
+    var h1 = PC.hash01(sf.x | 0, sf.y | 0, 71), h2 = PC.hash01(sf.x | 0, sf.y | 0, 72), h3 = PC.hash01(sf.x | 0, sf.y | 0, 73);
+    return [0.86 + h1 * 0.16, 0.88 + h2 * 0.14, 0.82 + h1 * 0.12, 0.88 + h3 * 0.26];   // r, g, b, width
+  }
   function fitTo(sf, key, X, Z, yaw, s, H) {
     if (sf._fit) return;
     var f = PC3.footprint(key, X, Z, yaw, s, H || BODY_H);
     sf._fit = true;
     if (!f) return;
     sf.x = f.x; sf.y = f.y; sf.w = f.w; sf.h = f.h; sf._fl = Math.max(0.12, f.top / FH);
+    // v0.99.62 (Mark: "the boundary box is pretty tight to their shape ... a few pixels smaller
+    // ... so that it's got a little give"): a tree's solid sits 4 px inside its trunk + roots
+    if (sf.kind === 'tree') { var g = Math.min(4, (sf.w - 8) / 2, (sf.h - 8) / 2); if (g > 0) { sf.x += g; sf.y += g; sf.w -= g * 2; sf.h -= g * 2; } }
   }
   // standing props that get collision (pots are breakable, rooftop gear is up high)
   var SOLID_PROP = { lamp: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: TRUNK_H, fountain: 1, bush: 1, lantern: 1, fence: 1, bollard: 1, barrier: 1, flood: 1, cone: 1 };
@@ -488,6 +502,8 @@ window.PC3 = window.PC3 || {};
       'pine', 'rock', 'bush', 'hedge', 'slide', 'swings', 'pillar', 'pillarB', 'ruinwall', 'houseBody', 'houseRoof', 'bakeryTop', 'lollipop', 'candycane', 'fence', 'labBlock', 'labRoof', 'tank', 'crates', 'reactor', 'coil', 'pipes', 'labwall', 'crystal', 'stalag', 'shroom', 'subcar', 'sewerpipe', 'lantern', 'lanternGlow', 'cavewall',
       'girder', 'frame', 'crane', 'rubble', 'cone', 'barrier', 'flood', 'floodGlow', 'stall', 'container', 'ledge', 'rail', 'bollard', 'sitefence',
       'giant', 'banana', 'fern', 'jtree', 'palm', 'cacao', 'tent', 'campfire', 'fireGlow', 'radio', 'idolhead', 'brazier', 'totem', 'wreck', 'treedeck', 'bridge', 'hut', 'ballring', 'arch', 'vrock'];   // v0.99.60 the jungle island
+    var TV = PC3.TREE_VARIANTS || {};
+    Object.keys(TV).forEach(function (sp) { for (var vv = 1; vv < TV[sp]; vv++) KEYS.push(sp + vv); });   // v0.99.62 the tree variants
     KEYS.forEach(function (n) { S[n].begin(); });
     // the Construction Yard: scaffold platforms + their ramps (district3d)
     if (PC3.District) for (k in this.live) {
@@ -499,9 +515,9 @@ window.PC3 = window.PC3 || {};
         if (!sf._cx) { sf._cx = (sf.x + sf.w / 2) / U; sf._cz = -(sf.y + sf.h / 2) / U; }
         var SX = sf._cx, SZ = sf._cz, sk, syaw, ss;
         if (sf.kind === 'tree') {
-          sk = sf.what || (sf.pine ? 'pine' : 'tree'); syaw = PC.hash01(sf.x | 0, sf.y | 0, 93) * 6.3; ss = sf.s * (sf.what ? 1 : 1.25);   // v0.99.60 a palm / jungle tree / cacao
-          if (!sf._fit) { sf._yaw = syaw; sf._sc = ss; }
-          S[sk].add(SX, sf.y0 || 0, SZ, sf._yaw, 0, 0, sf._sc); fitTo(sf, sk, SX, SZ, sf._yaw, sf._sc, TRUNK_H); continue;
+          sk = treeKey(sf); syaw = PC.hash01(sf.x | 0, sf.y | 0, 93) * 6.3; ss = (sf.s || 1) * (sf.what ? 1 : 1.25);   // v0.99.60 a palm / jungle tree / cacao (v0.99.62 + its variant)
+          if (!sf._fit) { sf._yaw = syaw; sf._sc = ss; sf._look = treeLook(sf); }
+          S[sk].add(SX, sf.y0 || 0, SZ, sf._yaw, 0, 0, sf._look ? [sf._sc * sf._look[3], sf._sc, sf._sc * sf._look[3]] : sf._sc, sf._look); fitTo(sf, sk, SX, SZ, sf._yaw, sf._sc, TRUNK_H); continue;
         }
         // MAIN STREET v2 (v0.99.37): the site, the market, the skate park, the hedges
         if (sf.kind === 'crane') { S.crane.add(SX, 0, SZ, sf.yaw || 0, 0, 0, 1); continue; }
@@ -611,9 +627,9 @@ window.PC3 = window.PC3 || {};
         var fk = (this._cc[0] + fx2) + ',' + (this._cc[1] + fy2), FL = idx.bins[fk];
         if (this.live[fk] || !FL) continue;
         for (i = 0; i < FL.length; i++) {
-          var fo = FL[i], fkk = fo.what || (fo.pine ? 'pine' : 'tree');
+          var fo = FL[i], fkk = treeKey(fo), fsc = (fo.s || 1) * (fo.what ? 1 : 1.25), flk = fo._look || (fo._look = treeLook(fo));
           if (!(S[fkk] instanceof PC3.Imp)) continue;
-          S[fkk].add((fo.x + fo.w / 2) / U, fo.y0 || 0, -(fo.y + fo.h / 2) / U, 0, 0, 0, (fo.s || 1) * (fo.what ? 1 : 1.25));
+          S[fkk].add((fo.x + fo.w / 2) / U, fo.y0 || 0, -(fo.y + fo.h / 2) / U, 0, 0, 0, flk ? [fsc * flk[3], fsc, fsc * flk[3]] : fsc, flk);
         }
       }
     }

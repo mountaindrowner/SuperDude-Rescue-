@@ -303,6 +303,13 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   bananas, ferns) with glades for the fights; flat dark umbrella crowns with
   leaf blades and vines; trees drawn out to the fog; tall trees go see-through
   in front of the hero.
+  v0.99.62 (Mark: "make variants of the trees ... different size vines ...
+  dug into the ground ... the boundary box is pretty tight to their shape ... a
+  few pixels smaller ... so that it's got a little give ... more variance"):
+  4 giants (classic, tall + vine curtain, strangler fig, flowering), 4 jungle
+  trees (classic, leaner, forked, short + blossom), 3 palms, 2 bananas, 2
+  cacao, a tint + width per tree; pictures grounded exactly; solids 4 px
+  inside the trunk.
 
 ## 11. Performance
 

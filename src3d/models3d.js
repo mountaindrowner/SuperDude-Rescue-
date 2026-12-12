@@ -844,6 +844,96 @@ window.PC3 = window.PC3 || {};
   })(bi);
 
   // ---- pickups, shots, props ------------------------------------------------
+  // ---- THE RAINFOREST'S TREES (v0.99.62, Mark: "make variants of the trees ... different size
+  // vines and stuff ... more variance"): one builder per species, a VARIANT number picks its shape
+  function vh(v, i) { var x = Math.sin((v + 1) * 127.1 + i * 311.7) * 43758.5453; return x - Math.floor(x); }
+  // a hanging vine: a strand with leaves along it and a tuft at the end (len units, thick)
+  function vine(S, x, y, z, len, th, k) {
+    S.box(th, len, th, k % 2 ? '#2f6e2c' : '#3d8a34', [x, y - len / 2, z], [0.05 * ((k % 3) - 1), 0, 0.04 * ((k % 2) * 2 - 1)]);
+    for (var b = 0.7, sd = 1; b < len - 0.3; b += 1.05, sd = -sd) S.box(0.26, 0.04, 0.14, (k + Math.round(b)) % 2 ? '#3f8f3e' : '#57a04f', [x + sd * 0.13, y - b, z], [0, 0.4 * sd, -0.5 * sd]);   // small leaves, alternating sides
+    S.ball(0.1 + th, '#3f8f3e', [x, y - len, z], [1, 1.4, 1]);
+  }
+  function vines(S, v, cx, cy, cz, R, n, l0, l1, th) {
+    for (var k = 0; k < n; k++) { var a = k / n * 6.28 + vh(v, k) * 0.8, rr = R * (0.55 + vh(v, k + 20) * 0.45); vine(S, cx + Math.cos(a) * rr, cy, cz + Math.sin(a) * rr, l0 + vh(v, k + 40) * (l1 - l0), th, k); }
+  }
+  function flowers(S, v, cx, cy, cz, R, n, cols) {
+    for (var k = 0; k < n; k++) { var a = vh(v, k + 60) * 6.28, rr = Math.sqrt(vh(v, k + 70)) * R; S.ball(0.16, cols[k % cols.length], [cx + Math.cos(a) * rr, cy + vh(v, k + 80) * 0.25, cz + Math.sin(a) * rr], [1, 0.8, 1]); }
+  }
+  function buttress(S, n, r, h, col) { for (var b = 0; b < n; b++) { var ra = b / n * 6.28 + 0.3; S.box(0.1, h, r * 1.9, col, [Math.cos(ra) * r * 0.95, h * 0.42, Math.sin(ra) * r * 0.95], [0, -ra + 1.57, 0]); } }
+  var TREEB = {
+    giant: function (S, v) {                     // an EMERGENT giant (8 to 10 high)
+      var bark = mottle(['#7a6a52', '#8a7a62', '#6e5e48', '#7d6c54'][v], 0.14), root = '#5e5040';
+      if (v === 0) {                             // the classic: umbrella crown, medium vines
+        buttress(S, 6, 0.66, 1.2, root); S.cyl(0.62, 1.0, 4.4, 8, bark, [0, 2.2, 0]); S.cyl(0.5, 0.62, 3.8, 8, bark, [0.05, 6.1, 0]);
+        S.box(0.5, 2.2, 0.08, mottle('#3f7a36', 0.2), [0.32, 3.4, 0.2], [0, 0.6, 0]);
+        S.box(2.0, 0.2, 0.2, root, [0.8, 7.5, 0.1], [0, 0.4, 0.45]); S.box(1.9, 0.2, 0.2, root, [-0.75, 7.6, -0.2], [0, 0.9, -0.5]);
+        canopy(S, 0, 8.3, 3.0, 0.9); vines(S, v, 0, 7.6, 0, 2.6, 8, 2.4, 4.4, 0.07);
+      } else if (v === 1) {                      // the TALL one: a slim trunk, a high crown + a side crown, a curtain of long vines
+        buttress(S, 5, 0.55, 1.4, root); S.cyl(0.5, 0.9, 5.0, 8, bark, [0, 2.5, 0]); S.cyl(0.4, 0.5, 4.6, 8, bark, [0.1, 7.3, 0], [0, 0, 0.03]);
+        S.box(1.8, 0.18, 0.18, root, [0.8, 7.0, 0.2], [0, 0.3, 0.6]);
+        canopy(S, 0.15, 10.0, 2.4, 2.1); canopy(S, 1.7, 7.3, 1.3, 0.4);
+        vines(S, v, 0.15, 9.4, 0, 2.2, 11, 4.0, 7.2, 0.06); vines(S, v + 7, 1.7, 6.9, 0, 1.0, 4, 1.5, 3.0, 0.05);
+      } else if (v === 2) {                      // the STRANGLER FIG: a wide flat crown, aerial roots dropping all round
+        buttress(S, 7, 0.75, 1.0, root); S.cyl(0.7, 1.1, 6.6, 9, bark, [0, 3.3, 0]);
+        for (var a = 0; a < 9; a++) { var ar = a / 9 * 6.28 + 0.2, rd = 0.75 + vh(v, a) * 0.5; S.box(0.09, 6.4, 0.09, root, [Math.cos(ar) * rd, 3.2, Math.sin(ar) * rd], [0.03 * Math.cos(ar), 0, -0.03 * Math.sin(ar)]); }
+        canopy(S, 0, 7.1, 3.7, 1.7); vines(S, v, 0, 6.6, 0, 3.2, 5, 0.9, 2.0, 0.06);
+      } else {                                   // the FLOWERING one: a crown dotted with blossom, bromeliads on the branches
+        buttress(S, 4, 0.6, 1.2, root); S.cyl(0.6, 0.95, 4.2, 8, bark, [0, 2.1, 0]); S.cyl(0.46, 0.6, 3.8, 8, bark, [-0.05, 5.9, 0], [0, 0, -0.04]);
+        S.box(2.2, 0.2, 0.2, root, [-0.9, 7.0, 0.1], [0, 0.2, -0.5]); S.box(1.8, 0.2, 0.2, root, [0.8, 7.2, -0.3], [0, 1.2, 0.5]);
+        [[-1.7, 7.6, 0.1], [1.5, 7.7, -0.6], [0.2, 6.2, 0.5]].forEach(function (b, n) { S.cyl(0, 0.5, 0.5, 5, n % 2 ? '#e0402a' : '#f08a2a', [b[0], b[1] + 0.2, b[2]]); S.ball(0.2, '#3f8f3e', b, [1.4, 0.6, 1.4]); });
+        canopy(S, 0, 8.1, 3.1, 2.9); flowers(S, v, 0, 8.9, 0, 2.6, 18, ['#ff6fa8', '#ffb03a', '#ff8ac0']);
+        vines(S, v, 0, 7.5, 0, 2.7, 6, 2.0, 3.6, 0.07);
+      }
+    },
+    jtree: function (S, v) {                     // a JUNGLE TREE (the middle layer, 4 to 6 high)
+      var bark = mottle(['#7d6c54', '#6e5e4a', '#857258', '#76664e'][v], 0.12), root = '#5e5040';
+      if (v === 0) {
+        buttress(S, 4, 0.38, 0.7, root); S.cyl(0.38, 0.6, 3.2, 7, bark, [0, 1.6, 0], [0, 0, 0.05]); S.cyl(0.28, 0.38, 2.2, 7, bark, [0.12, 4.2, 0], [0, 0, 0.1]);
+        canopy(S, 0.2, 5.4, 2.0, 0.75); vines(S, v, 0.2, 4.9, 0, 1.4, 4, 1.8, 3.0, 0.06);
+      } else if (v === 1) {                      // the LEANER: a bent trunk, the crown off to one side, a curtain of short vines
+        buttress(S, 3, 0.36, 0.6, root); S.cyl(0.34, 0.56, 3.0, 7, bark, [0.3, 1.45, 0], [0, 0, -0.2]); S.cyl(0.26, 0.34, 2.2, 7, bark, [0.95, 3.9, 0], [0, 0, -0.35]);
+        canopy(S, 1.3, 5.2, 1.9, 1.3); vines(S, v, 1.3, 4.7, 0, 1.7, 10, 0.9, 2.2, 0.05);
+      } else if (v === 2) {                      // the FORKED one: two trunks, two crowns
+        buttress(S, 4, 0.4, 0.7, root); S.cyl(0.42, 0.62, 2.8, 7, bark, [0, 1.4, 0]);
+        S.cyl(0.24, 0.36, 2.6, 7, bark, [-0.5, 3.9, 0], [0, 0, 0.35]); S.cyl(0.24, 0.36, 3.0, 7, bark, [0.55, 4.1, 0.1], [0, 0, -0.3]);
+        canopy(S, -1.0, 5.3, 1.5, 0.3); canopy(S, 1.1, 5.9, 1.6, 2.4); vines(S, v, 0, 5.0, 0, 1.8, 5, 1.2, 3.4, 0.06);
+      } else {                                   // the SHORT BUSHY one with orange blossom
+        buttress(S, 4, 0.36, 0.6, root); S.cyl(0.36, 0.56, 3.2, 7, bark, [0, 1.6, 0]);
+        canopy(S, 0, 4.2, 2.2, 3.1); flowers(S, v, 0, 4.8, 0, 1.9, 12, ['#ff9d3b', '#ffd040']); vines(S, v, 0, 3.8, 0, 1.6, 3, 1.2, 2.0, 0.06);   // vines end above the hop height (they are not trunk)
+      }
+    },
+    palm: function (S, v) {                      // a PALM: ringed trunk, fronds that rise then droop, coconuts
+      var segs = [9, 12, 7][v], lean = [-0.07, -0.025, -0.13][v], nf = [11, 8, 13][v], fl = [1.4, 1.9, 1.2][v], nc = [4, 2, 6][v];
+      var cA = v === 2 ? '#6a9a3a' : '#3f8f3e', cB = v === 2 ? '#8ab04a' : '#57a04f';
+      for (var i = 0; i < segs; i++) S.cyl(0.32 - i * 0.013, 0.36 - i * 0.013, 0.62, 6, i % 2 ? '#9a7448' : '#b08a5a', [i * -lean * 1.35, 0.31 + i * 0.6, 0], [0, 0, lean * i]);
+      var tx = segs * -lean * 1.35, ty = 0.31 + segs * 0.6 - 0.15;
+      for (var f = 0; f < nf; f++) {
+        var a = f / nf * 6.28 + v, ca = Math.cos(a), sa = Math.sin(a), col = f % 3 === 0 ? cA : f % 3 === 1 ? cB : '#2f7a34';
+        S.box(1.3, 0.07, 0.5, col, [tx + ca * 0.6, ty + 0.12, sa * 0.6], [0, -a, 0.25]);
+        S.box(fl, 0.06, 0.42, col, [tx + ca * (1.2 + fl * 0.4), ty - 0.2 - (fl - 1.2) * 0.3, sa * (1.2 + fl * 0.4)], [0, -a, -0.55 - (fl - 1.4) * 0.2]);
+      }
+      for (var c = 0; c < nc; c++) S.ball(0.18, c % 3 === 2 ? '#8a6a2a' : '#6e4a2e', [tx + Math.cos(c * 1.6) * 0.25, ty - 0.2 - (c > 3 ? 0.2 : 0), Math.sin(c * 1.6) * 0.25]);
+    },
+    banana: function (S, v) {                    // a BANANA PLANT (v1: taller, a red flower spike, torn leaves)
+      var th = v ? 1.8 : 1.3, nl = v ? 8 : 7;
+      S.cyl(0.26, 0.4, th, 6, mottle(v ? '#5f7a34' : '#6f8a3a', 0.1), [0, th / 2, 0]);
+      for (var f = 0; f < nl; f++) {
+        var a = f / nl * 6.28 + 0.2 + v, ca = Math.cos(a), sa = Math.sin(a), col = f % 2 ? '#4aa04a' : '#62b452', yy = th + 0.45 + (f % 3) * 0.12;
+        if (v && f % 3 === 0) { S.box(0.8, 0.05, 0.62, col, [ca * 0.5, yy, sa * 0.5], [0, -a, 0.5]); S.box(0.7, 0.05, 0.5, col, [ca * 1.3, yy - 0.2, sa * 1.3], [0, -a, 0.1]); }
+        else S.box(1.7, 0.05, 0.62, col, [ca * 0.85, yy, sa * 0.85], [0, -a, 0.55 - (f % 2) * 0.35]);
+      }
+      if (v) { for (var b = 0; b < 5; b++) S.box(0.3, 0.12, 0.12, '#e0402a', [0.3 + (b % 2) * 0.1, th - 0.1 - b * 0.22, 0.2], [0, 0, (b % 2 ? 0.5 : -0.5)]); }
+      else { S.ball(0.22, '#f2d040', [0.22, 1.2, 0.1], [0.9, 1.5, 0.9]); S.ball(0.1, '#7a3a5a', [0.22, 0.85, 0.1]); }
+    },
+    cacao: function (S, v) {                     // a CACAO tree: pods right on the trunk (v1: a bigger crown, more pods, a vine)
+      S.cyl(0.3, 0.42, v ? 2.4 : 2.0, 6, mottle(v ? '#6e4a2e' : '#7a5232', 0.1), [0, v ? 1.2 : 1.0, 0]);
+      canopy(S, 0, v ? 3.15 : 2.75, v ? 1.55 : 1.25, 0.3 + v);
+      var pc = v ? ['#e0c03a', '#d9822b', '#a8b040', '#b0532a'] : ['#d9822b', '#b0532a', '#e0a33a', '#8a4a2a'], np = v ? 11 : 7;
+      for (var p = 0; p < np; p++) { var pa = p * 0.9; S.ball(0.16, pc[p % 4], [Math.cos(pa) * 0.26, 0.6 + (p % 5) * 0.3, Math.sin(pa) * 0.26], [0.8, 1.35, 0.8]); }
+      if (v) vine(S, 0.9, 2.8, 0.3, 1.8, 0.05, 1);
+    },
+  };
+  var TREE_VARIANTS = PC3.TREE_VARIANTS = { giant: 4, jtree: 4, palm: 3, banana: 2, cacao: 2 };
   var SIMPLE = {
     gem0: function (S) { S.gem(0.13, '#35d0ff', [0, 0, 0], [1, 1.5, 1]); },
     gem1: function (S) { S.gem(0.16, '#a8e04a', [0, 0, 0], [1, 1.5, 1]); },
@@ -1053,47 +1143,16 @@ window.PC3 = window.PC3 || {};
     gumball: function (S) { S.ball(0.42, mottle('#35d0ff', 0.08), [0, 0, 0]); S.ball(0.1, '#ffffff', [-0.15, 0.2, 0.3]); eyes(S, 0.12, 0.05, 0.38, 0.1, 0.6); },
     // ---- v0.99.60 THE JUNGLE ISLAND -------------------------------------------------------
     // v0.99.61 THE RAINFOREST (Mark: "more foresty than jungle ... a more lush canopy and higher trees")
-    giant: function (S) {                        // an EMERGENT giant: buttress roots, a pale trunk 8 high, a wide flat umbrella canopy, vines
-      var bark = mottle('#7a6a52', 0.14);
-      for (var r = 0; r < 6; r++) { var ra = r / 6 * 6.28 + 0.3; S.box(0.1, 1.2, 1.25, '#5e5040', [Math.cos(ra) * 0.6, 0.5, Math.sin(ra) * 0.6], [0, -ra + 1.57, 0]); }
-      S.cyl(0.62, 1.0, 4.4, 8, bark, [0, 2.2, 0]); S.cyl(0.5, 0.62, 3.8, 8, bark, [0.05, 6.1, 0]);
-      S.box(0.5, 2.2, 0.08, mottle('#3f7a36', 0.2), [0.32, 3.4, 0.2], [0, 0.6, 0]);                       // moss up the trunk
-      S.box(2.0, 0.2, 0.2, '#5e5040', [0.8, 7.5, 0.1], [0, 0.4, 0.45]); S.box(1.9, 0.2, 0.2, '#5e5040', [-0.75, 7.6, -0.2], [0, 0.9, -0.5]);
-      canopy(S, 0, 8.3, 3.0, 0.9);
-      var V = [[2.4, 7.6, 0.6, 3.8], [-2.3, 7.7, -0.5, 4.4], [0.6, 7.5, -2.3, 3.2], [-0.7, 7.5, 2.2, 4.0], [1.6, 7.6, 1.8, 2.8], [-1.8, 7.6, -1.7, 3.4], [2.6, 7.5, -1.2, 2.4], [-2.6, 7.5, 1.0, 3.0]];
-      V.forEach(function (v, i) { S.box(0.07, v[3], 0.07, i % 2 ? '#2f6e2c' : '#3d8a34', [v[0], v[1] - v[3] / 2, v[2]], [0.06 * (i % 3 - 1), 0, 0.05]); S.ball(0.18, '#3f8f3e', [v[0], v[1] - v[3], v[2]], [1, 1.5, 1]); });
-    },
-    jtree: function (S) {                        // a JUNGLE TREE (the middle layer): a pale leaning trunk, a flat layered crown, vines
-      var bark = mottle('#7d6c54', 0.12);
-      for (var r = 0; r < 4; r++) S.box(0.09, 0.7, 0.75, '#5e5040', [Math.cos(r * 1.57 + 0.4) * 0.36, 0.3, Math.sin(r * 1.57 + 0.4) * 0.36], [0, -r * 1.57 - 0.4 + 1.57, 0]);
-      S.cyl(0.38, 0.6, 3.2, 7, bark, [0, 1.6, 0], [0, 0, 0.05]); S.cyl(0.28, 0.38, 2.2, 7, bark, [0.12, 4.2, 0], [0, 0, 0.1]);
-      canopy(S, 0.2, 5.4, 2.0, 0.75);
-      [[1.1, 4.9, 0.7, 2.4], [-1.2, 5.0, -0.2, 3.0], [0.2, 4.8, 1.2, 2.0], [-0.5, 4.8, -1.1, 2.6]].forEach(function (v, i) { S.box(0.06, v[3], 0.06, i % 2 ? '#2f6e2c' : '#3d8a34', [v[0], v[1] - v[3] / 2, v[2]]); });
-    },
-    palm: function (S) {                         // a PALM: a tall leaning ringed trunk, a full head of drooping fronds, coconuts
-      for (var i = 0; i < 9; i++) S.cyl(0.32 - i * 0.015, 0.36 - i * 0.015, 0.62, 6, i % 2 ? '#9a7448' : '#b08a5a', [i * 0.1, 0.31 + i * 0.6, 0], [0, 0, -0.07 * i]);
-      var tx = 0.9, ty = 5.45;
-      for (var f = 0; f < 11; f++) {
-        var a = f / 11 * 6.28, ca = Math.cos(a), sa = Math.sin(a), col = f % 3 === 0 ? '#3f8f3e' : f % 3 === 1 ? '#57a04f' : '#2f7a34';
-        S.box(1.3, 0.07, 0.5, col, [tx + ca * 0.6, ty + 0.12, sa * 0.6], [0, -a, 0.25]);            // the frond rises...
-        S.box(1.4, 0.06, 0.42, col, [tx + ca * 1.75, ty - 0.2, sa * 1.75], [0, -a, -0.55]);        // ...and droops
-      }
-      for (var c = 0; c < 4; c++) S.ball(0.18, '#6e4a2e', [tx + Math.cos(c * 1.6) * 0.25, ty - 0.2, Math.sin(c * 1.6) * 0.25]);
-    },
-    banana: function (S) {                       // a BANANA PLANT: big paddle leaves, a bunch of bananas
-      S.cyl(0.26, 0.4, 1.3, 6, mottle('#6f8a3a', 0.1), [0, 0.65, 0]);
-      for (var f = 0; f < 7; f++) { var a = f / 7 * 6.28 + 0.2, ca = Math.cos(a), sa = Math.sin(a); S.box(1.7, 0.05, 0.62, f % 2 ? '#4aa04a' : '#62b452', [ca * 0.85, 1.75 + (f % 3) * 0.12, sa * 0.85], [0, -a, 0.55 - (f % 2) * 0.35]); }
-      S.ball(0.22, '#f2d040', [0.22, 1.2, 0.1], [0.9, 1.5, 0.9]); S.ball(0.1, '#7a3a5a', [0.22, 0.85, 0.1]);
-    },
+    // v0.99.61-62 THE RAINFOREST: each species is a builder in TREEB with VARIANTS
+    // (Mark: "variants of the trees ... different size vines"); giant1.. are registered below
+    giant: function (S) { TREEB.giant(S, 0); },
+    jtree: function (S) { TREEB.jtree(S, 0); },
+    palm: function (S) { TREEB.palm(S, 0); },
+    banana: function (S) { TREEB.banana(S, 0); },
+    cacao: function (S) { TREEB.cacao(S, 0); },
     fern: function (S) {                         // a big FERN (the jungle floor)
       for (var f = 0; f < 9; f++) { var a = f / 9 * 6.28, ca = Math.cos(a), sa = Math.sin(a); S.box(1.0, 0.04, 0.26, f % 2 ? '#3f8f3e' : '#2f7a34', [ca * 0.45, 0.42, sa * 0.45], [0, -a, 0.55]); S.box(0.7, 0.04, 0.2, f % 2 ? '#3f8f3e' : '#2f7a34', [ca * 1.05, 0.58, sa * 1.05], [0, -a, -0.35]); }
       S.ball(0.22, '#2a6a2a', [0, 0.2, 0]);
-    },
-    cacao: function (S) {                        // a cacao tree: pods growing right on the trunk (where chocolate comes from)
-      S.cyl(0.3, 0.42, 2.0, 6, mottle('#7a5232', 0.1), [0, 1.0, 0]);
-      canopy(S, 0, 2.75, 1.25, 0.3);                                                      // v0.99.61 a dark jungle crown
-      var pc = ['#d9822b', '#b0532a', '#e0a33a', '#8a4a2a'];
-      for (var p = 0; p < 7; p++) { var pa = p * 0.9; S.ball(0.16, pc[p % 4], [Math.cos(pa) * 0.26, 0.6 + (p % 4) * 0.32, Math.sin(pa) * 0.26], [0.8, 1.35, 0.8]); }
     },
     tent: function (S) {                         // a base camp tent
       S.cyl(0, 2.0, 1.5, 3, mottle('#e07a30', 0.06), [0, 0.75, 0], [0, 0, 0], [1, 1, 1.5]);
@@ -1459,11 +1518,21 @@ window.PC3 = window.PC3 || {};
   var FLAT = { giant: 1, banana: 1, fern: 1, jtree: 1, palm: 1, cacao: 1, tree: 1, pine: 1, bush: 1, coil: 1, reactor: 1, tank: 1, crystal: 1, stalag: 1, shroom: 1 };
   PC3.FLAT = FLAT;
   var IMP_CUT = { giant: 1, jtree: 1, palm: 1, cacao: 1, banana: 1, tree: 1, pine: 1 };   // v0.99.61 tall pictures that turn see-through in front of the hero
-  var IMP_PITCH = 0.42;                                  // the angle the picture is taken from (the CLOSE camera's tilt)
+  var IMP_PITCH = 0.42, IMP_FLIP = 1;
+  // the variant keys (giant1, giant2 ...): models, static, flat pictures, see-through like their species
+  Object.keys(TREE_VARIANTS).forEach(function (sp) {
+    for (var vv = 1; vv < TREE_VARIANTS[sp]; vv++) (function (sp, vv) {
+      var key = sp + vv;
+      SIMPLE[key] = function (S) { TREEB[sp](S, vv); };
+      STATIC[key] = 1; FLAT[key] = 1; IMP_CUT[key] = 1;
+    })(sp, vv);
+  });                                  // the angle the picture is taken from (the CLOSE camera's tilt)
   PC3.Imp = function (sc, key, build, inst, lit) {
     var S = new Soup(); build(S);
     var src = S.mesh('imp_src_' + key, lit), bb = src.getBoundingInfo().boundingBox, mn = bb.minimum, mx = bb.maximum;
-    var w = Math.max(mx.x - mn.x, mx.z - mn.z) * 1.08, top = mx.y * 1.04, h = top / Math.cos(IMP_PITCH) + w * Math.sin(IMP_PITCH) * 0.5;
+    // v0.99.62 framed TIGHT to the model (Mark: "the boundary box is pretty tight to their shape"),
+    // off-centre when it leans (a palm's crown is not cut off): cx is the frame's middle
+    var w = (mx.x - mn.x) * 1.04, cx = (mn.x + mx.x) / 2, dep = 2 * Math.max(-mn.z, mx.z) * 1.04, top = mx.y * 1.04, h = top / Math.cos(IMP_PITCH) + dep * Math.sin(IMP_PITCH) * 0.5;
     var RES = 256, ar = h / w, tw = ar > 1 ? Math.round(RES / ar / 4) * 4 || 32 : RES, th = ar > 1 ? RES : Math.round(RES * ar / 4) * 4 || 32;
     var rtt = new BABYLON.RenderTargetTexture('impTex_' + key, { width: tw, height: th }, sc, true);
     rtt.clearColor = new BABYLON.Color4(0, 0, 0, 0);
@@ -1471,7 +1540,7 @@ window.PC3 = window.PC3 || {};
     var cam = new BABYLON.FreeCamera('impCam_' + key, new BABYLON.Vector3(0, top * 0.5 + Math.sin(IMP_PITCH) * 15, -Math.cos(IMP_PITCH) * 15), sc);
     cam.setTarget(new BABYLON.Vector3(0, top * 0.5, 0));
     cam.mode = BABYLON.Camera.ORTHOGRAPHIC_CAMERA;
-    cam.orthoLeft = -w / 2; cam.orthoRight = w / 2; cam.orthoTop = h / 2; cam.orthoBottom = -h / 2; cam.minZ = 0.5; cam.maxZ = 40;   // inside the fog's start, so the picture is not fogged
+    cam.orthoLeft = cx - w / 2; cam.orthoRight = cx + w / 2; cam.orthoTop = h / 2; cam.orthoBottom = -h / 2; cam.minZ = 0.5; cam.maxZ = 40;   // inside the fog's start, so the picture is not fogged
     sc.removeCamera(cam);
     rtt.activeCamera = cam;
     rtt.updateSamplingMode(BABYLON.Texture.NEAREST_SAMPLINGMODE);
@@ -1490,16 +1559,16 @@ window.PC3 = window.PC3 || {};
     mat.diffuseTexture = rtt; rtt.hasAlpha = true; mat.useAlphaFromDiffuseTexture = true;
     mat.transparencyMode = BABYLON.Material.MATERIAL_ALPHATEST; mat.alphaCutOff = 0.5; mat.backFaceCulling = false;
     var quad = BABYLON.MeshBuilder.CreatePlane('imp_' + key, { width: 1, height: 1 }, sc);
-    quad.bakeTransformIntoVertices(BABYLON.Matrix.Translation(0, 0.5, 0));
+    quad.bakeTransformIntoVertices(BABYLON.Matrix.Translation(IMP_FLIP * cx / w, 0.5, 0));   // the foot stays on the copy's spot
     quad.material = mat; quad.isPickable = false;
     // the picture is taken looking down a little: drop its foot a touch so it stands on the ground
-    this.key = key; this.mesh = inst.mesh; this.static = true; this.w = w; this.h = h; this.foot = -Math.tan(IMP_PITCH) * w * 0.12;
+    this.key = key; this.mesh = inst.mesh; this.static = true; this.w = w; this.h = h; this.foot = -(top * Math.sin(IMP_PITCH) * Math.sin(IMP_PITCH) / (2 * Math.cos(IMP_PITCH)) + dep * Math.sin(IMP_PITCH) / 4) - 0.06;   // v0.99.62: exactly where the base sits in the picture (it floated before), dug in a touch
     this.q = new PC3.Inst(quad, 64); this.q.static = true;
     // v0.99.61 SEE-THROUGH TREES: a tall tree between the camera and the hero is drawn
     // from a second set with a see-through copy of the picture (so a canopy never hides you)
     if (IMP_CUT[key]) {
       var gquad = BABYLON.MeshBuilder.CreatePlane('impG_' + key, { width: 1, height: 1 }, sc);
-      gquad.bakeTransformIntoVertices(BABYLON.Matrix.Translation(0, 0.5, 0));
+      gquad.bakeTransformIntoVertices(BABYLON.Matrix.Translation(IMP_FLIP * cx / w, 0.5, 0));
       var gmat = mat.clone('impGMat_' + key); gmat.alpha = 0.32; gmat.transparencyMode = BABYLON.Material.MATERIAL_ALPHATESTANDBLEND;
       gquad.material = gmat; gquad.isPickable = false;
       this.gq = new PC3.Inst(gquad, 16); this.gq.static = true; this.cutSig = '';

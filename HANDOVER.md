@@ -12,6 +12,31 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-12 - v0.99.62: TREE VARIANTS, GROUNDED, TIGHT (Mark: "make variants of
+  the trees ... different size vines ... make sure that they're dug into the
+  ground. Right now they're all floating ... the boundary box is pretty tight to
+  their shape ... a few pixels smaller ... a little give ... more variance").**
+  FLOATING was a real bug in every flat picture (PC3.Imp, all stages): the
+  picture is taken from a camera tilted 0.42 rad, so the model's base sits
+  `top*sin^2/(2cos) + depth*sin/4` above the picture's bottom; the old `foot`
+  guessed `tan*w*0.12` (a giant floated ~1.2 units). Now exact, minus 0.06 to dig
+  in. Pictures are framed TIGHT to the model (orthoLeft/Right from its x extent,
+  the quad shifted so the foot stays on the spot; a leaning palm's crown was cut
+  off with a centred frame). VARIANTS: models3d `TREEB` (giant / jtree / palm /
+  banana / cacao builders with a variant number) + helpers `vine` (a strand
+  with small alternating leaves), `vines`, `flowers`, `buttress`;
+  `PC3.TREE_VARIANTS` registers giant1..3, jtree1..3, palm1..2, banana1, cacao1
+  (static, flat, see-through). Giants: classic / TALL with a curtain of long
+  vines + a side crown / STRANGLER FIG with aerial roots / FLOWERING with
+  bromeliads; jungle trees: classic / LEANER / FORKED / SHORT + blossom; palms:
+  classic / tall straight / short curved; banana: + red flower spike, torn
+  leaves; cacao: + bigger crown, more pods, a vine. mapkit `tree(..., v)`;
+  jungle3d picks v by hash; city3d `treeKey` / `treeLook` (a tint + 0.88-1.14
+  width per tree, near + far ring). COLLISION: fitTo puts a tree's solid 4 px
+  inside its trunk + roots footprint (less on a very thin trunk). Suite 131/131
+  (+ the variants test). FPS unchanged (48 thickest jungle, SwiftShader).
+  collision_audit's 35% size rule now flags small trunks (the give, by design).
+
 - **2026-12-11 - v0.99.61: THE JUNGLE IS A RAINFOREST (Mark, playing v0.99.60:
   "more foresty than jungle ... I was expecting a more lush canopy and higher
   trees, but also the trees didn't load").** Cause of "didn't load": the live

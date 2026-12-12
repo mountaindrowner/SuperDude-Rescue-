@@ -634,6 +634,31 @@ async function startRun(p, hero, stage, mortal) {
       return Object.values(out).every(v => v === true) || out;
     });
   });
+  await test('map', 'TREE VARIANTS (Mark: "variants of the trees ... dug into the ground ... the boundary box tight ... a few pixels smaller"): every species comes in its shapes, the pictures stand ON the ground, and a tree\'s solid sits inside its trunk', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, S = PC3.gfx.models.set, TV = PC3.TREE_VARIANTS, out = {};
+      out.models = Object.keys(TV).every(sp => { for (let v = 1; v < TV[sp]; v++) if (!(S[sp + v] instanceof PC3.Imp)) return false; return true; });
+      R.setStage('jungle'); R.px = -1900; R.py = 1100;
+      for (let i = 0; i < 400 && (PC3.city._job || Object.keys(PC3.city.live).length < 25); i++) PC3.city.update(R.px, R.py, i === 0);
+      PC3.city.buildProps();
+      const L = PC3.District.map().layout().objects.filter(o => o.kind === 'tree' && o.what);
+      const seen = {}; L.forEach(o => { seen[o.what + (o.v || '')] = 1; });
+      out.used = Object.keys(TV).every(sp => { for (let v = 0; v < TV[sp]; v++) if (!seen[sp + (v || '')]) return false; return true; });
+      // the base of the model sits where the picture's foot is: its drop matches the camera tilt (it floated before)
+      out.dug = S.giant.foot < -1.0 && S.jtree.foot < -0.6 && S.palm.foot < -0.4;
+      // the solid of a fitted tree is a few px inside its trunk + roots
+      let fitted = 0, bad = [];
+      for (const k in PC3.city.live) { const [cx, cy] = k.split(',').map(Number); PC.chunkSolids(cx, cy).forEach(s => {
+        if (s.kind !== 'tree' || !s._fit || fitted > 30) return; fitted++;
+        const key = s.what ? s.what + (s.v || '') : (s.pine ? 'pine' : 'tree'), f = PC3.footprint(key, (s.x + s.w / 2) / 32, -(s.y + s.h / 2) / 32, s._yaw, s._sc, 0.9);
+        const g = f ? Math.max(0, Math.min(4, (f.w - 8) / 2, (f.h - 8) / 2)) : 0;   // 4 px of give a side (less on a very thin trunk)
+        if (f && f.w > 16 && f.h > 16 && !(Math.abs(s.w - (f.w - 2 * g)) <= 2 && g >= 3)) bad.push(key + ' ' + Math.round(s.w) + ' vs ' + Math.round(f.w));
+      }); }
+      out.give = fitted > 20 && bad.length === 0 || bad.slice(0, 4);
+      R.setStage('street'); R.px = 256; R.py = 330;
+      return Object.values(out).every(v => v === true) || out;
+    });
+  });
   await test('map', 'every house is drawn the way its solid lies (no house turned sideways against its collision)', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, U = 32; R.setStage('suburbs');
