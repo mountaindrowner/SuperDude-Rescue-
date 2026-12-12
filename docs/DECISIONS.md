@@ -318,6 +318,13 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   animation also shows on a jump in place; ONLY TREES block you (bushes and
   plants are walk-through); the PYRAMID is hard stone blocks with real steps.
   Leaves: "we'll work on the leaves later".
+- **F24. Pixel mechs** (Mark, 2026-12-12): from a TikTok of pixel-painted robots
+  (another artist's work: we build the TECHNIQUE + our own designs, not one-for-one
+  copies). The system (shapes on shapes + the layered pixel painter) is in mech3d.js.
+  v2 notes from Mark: angular, varied shapes per part (head, big square shoulders, arms,
+  legs), less clipping, logical joints + walking. "That's cool. Let's put him in the
+  game" -> HOTPLATE is a miniboss; "apply that to a few different enemies" -> the Labs'
+  soda can, chip bag and microwave are painted the same way.
 
 ## 11. Performance
 

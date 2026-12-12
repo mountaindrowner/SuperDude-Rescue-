@@ -120,7 +120,7 @@ window.PC3 = window.PC3 || {};
   PC3.COL = { gold: hx('#f2c33c'), cyan: hx('#35d0ff'), red: hx('#ff6b6b'), green: hx('#a8e04a'),
     white: hx('#f7f4ef'), pink: hx('#ff9ecb'), ketchup: hx('#d93a3a'), cream: hx('#fff6e0'), purple: hx('#b45ce8') };
   // each snack's crumb colours (kill debris)
-  PC3.CRUMB = { fry: [hx('#d7352f'), hx('#f2c33c')], popcorn: [hx('#f2e6d8'), hx('#d7352f')],
+  PC3.CRUMB = { hotplate: [hx('#e07a2e'), hx('#3c414e')], fry: [hx('#d7352f'), hx('#f2c33c')], popcorn: [hx('#f2e6d8'), hx('#d7352f')],
     hotdog: [hx('#c4452f'), hx('#e0a458')], toast: [hx('#c9ccd8'), hx('#e8b56a')],
     pretzel: [hx('#b5651d'), hx('#f7f4ef')], frank: [hx('#c4452f'), hx('#f2c33c')],
     pot: [hx('#c96b3a'), hx('#8a4424')], crate: [hx('#b07a46'), hx('#6e4a28')],

@@ -1020,6 +1020,43 @@ async function startRun(p, hero, stage, mortal) {
       return (gaps[0] >= 0 && gaps[1] - gaps[0] >= 5 && gaps[2] - gaps[1] >= 5 && strokes > 0) || { steps, gaps, strokes };
     });
   });
+  await test('feel', 'HOTPLATE THE LAB WALKER (Mark: "let\'s put him in the game"): the run\'s first miniboss walks in on his rig, STOMPS (gold) up close, fires a CORE BLAST lane from range, and blows apart when beaten', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, out = {}; if (R.stageId !== 'street') R.setStage('street'); R.state = 'play'; R.enemies.length = 0; R.miniBag = []; R._metMech = false; R.hp = R.maxHp = 1e9; R.px = 256; R.py = 330; R.alt = 0; R.boss = null;
+      const z0 = (R.zones || []).length;
+      R.spawnMini();
+      const e = R.enemies.find(q => q.mech);
+      out.first = !!e && R.miniE === e && e.name === 'HOTPLATE THE LAB WALKER';
+      if (!e) return Object.assign(out, { bag: R.miniBag, en: R.enemies.map(q => q.key), mech: !!R._mech, boss: !!R.boss, mini: R.miniE && R.miniE.key, vs: [0, 1, 2, 3, 4, 5].map(k => R.validSpot(R.px + Math.cos(k) * 700, R.py + Math.sin(k) * 700, 30)), st: R.state, stage: R.stageId, pos: [R.px, R.py] });
+      e.spawnT = 0; e.x = R.px + 150; e.y = R.py; e.stompT = 0.9;
+      R.update(0.02); R.draw(0.02); R.draw(0.02);
+      out.rig = !!R._mech && R._mech.car.isEnabled();
+      out.stomp = !!e.stompZ && e.stompZ.jump === true;
+      e.stompT = 9;
+      e.x = R.px + 420; e.y = R.py; e.stompZ = null; e.blastT = 1.0;
+      R.update(0.02);
+      out.blast = !!e.blastZ && e.blastZ.shape === 'rect';
+      e.hp = 1; R.hit(e, 999, 0, 0);
+      for (let i = 0; i < 4; i++) R.update(0.02);
+      out.beaten = !R.enemies.some(q => q.mech && !q.dead) && R.chests.length > 0;
+      for (let i = 0; i < 3; i++) { R.update(0.02); R.draw(0.02); }
+      out.hidden = !R._mech.car.isEnabled();
+      R.enemies.length = 0; R.chests.length = 0; R.hp = R.maxHp = 100; R.clearMarks();
+      return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('snacks', 'PAINTED SNACKS (the HOTPLATE way): the Labs crowd are shapes-on-shapes models with layered pixel paint, painted faces and jointed legs, on the snack rig', async () => {
+    return await page.evaluate(() => {
+      const S = PC3.gfx.models.snack, out = {};
+      ['sodacan', 'chipbag', 'menace'].forEach(k => { const m = S[k]; out[k] = !!m.painted && m.body.mesh.material.name === 'snackPaint' && !!m.shin && m.kneeL > 0 && m.leg.mesh.getTotalVertices() > 20; });
+      const R = PC3.game; R.state = 'play'; R.enemies.length = 0;
+      const d = R.makeDef(0, false); d.key = 'sodacan'; d.hp = 1e9; const e = R.addEnemy(d, R.px + 60, R.py - 90); e.key = 'sodacan'; e.spawnT = 0;
+      R.update(0.02);
+      out.drawn = S.sodacan.body.n >= 1 && S.sodacan.leg.n >= 2 && S.sodacan.shin.n >= 2;
+      R.enemies.length = 0;
+      return Object.values(out).every(v => v === true) || out;
+    });
+  });
   await test('feel', 'JUMP IN PLACE shows the jump frames (Mark: "he doesn\'t have a jumping animation")', async () => {
     return await page.evaluate(() => {
       const R = PC3.game; R.state = 'play'; R.enemies.length = 0; R.alt = 0; R.vy = 0; R.floorY = 0;

@@ -222,7 +222,7 @@ window.PC3 = window.PC3 || {};
     this.portal = null; this.finalFight = false; this.won = false;   // v0.90.0
     this.items = {}; this.itemOrder = [];                    // v0.99.2 items
     this.stageI = 0; this.runT = 0; this.stageLen = ST ? ST.LENGTHS[0] : A3.RUN_SEC;   // v0.98.0 stages
-    this._sc = 0; this._rk = 0; this.swarmEv = null; this.miniBag = []; this.miniE = null; this._swAcc = 0;
+    this._sc = 0; this._rk = 0; this.swarmEv = null; this.miniBag = []; this.miniE = null; this._swAcc = 0; this._metMech = false;
     this.weapons = []; this.passives = {}; this.passiveOrder = [];
     this._id = 1; this._acc = 0; this._ev = 0; this._crateT = 0; this._regen = 0;
     this.boss = null; this.cleared = false; this.overtime = false; this.otT = 0; this._otGold = 0; this.freezeT = 0;
@@ -230,6 +230,7 @@ window.PC3 = window.PC3 || {};
     this.hp = this.maxHp;
     this.hero = gfx.heroBill(HERO_H);
     this.addWeapon('resizer');
+    this.mechRig();                                                  // v0.99.64 HOTPLATE, built + painted once at load
   };
 
   // the chosen hero (front3d.js GO): their sprite, signature weapon, growth
@@ -633,6 +634,9 @@ window.PC3 = window.PC3 || {};
       this.dropChest(e.x, e.y, 'boss'); this.miniE = null; this.hud.boss(null);
       if (e.warn) { this.gfx.freeDecal(e.warn); e.warn = null; }
       if (e.slamZ && this.zones) { var zi = this.zones.indexOf(e.slamZ); if (zi >= 0) { this.gfx.freeDecal(e.slamZ.dEdge); this.gfx.freeDecal(e.slamZ.dFill); this.zones.splice(zi, 1); } e.slamZ = null; }   // beaten mid-slam: no slam
+      var selfR = this;
+      ['stompZ', 'blastZ'].forEach(function (zk) { if (e[zk] && selfR.zones) { var zj = selfR.zones.indexOf(e[zk]); if (zj >= 0) { selfR.gfx.freeDecal(e[zk].dEdge); selfR.gfx.freeDecal(e[zk].dFill); selfR.zones.splice(zj, 1); } e[zk] = null; } });
+      if (e.mech) this.mechBoom(e);
       this.hud.toast('YOU BEAT THE ' + e.name + '!', '#a8e04a');
       this.hitStop = 0.12; this.shake = 0.4;
       for (var mg = 0; mg < 10; mg++) this.dropGem(e.x + rnd(-50, 50), e.y + rnd(-50, 50), 20);
@@ -2476,10 +2480,12 @@ window.PC3 = window.PC3 || {};
   // two minibosses a stage, drawn without repeats: BIG FRANK or the PRETZEL CRUSHER
   PC3.Run.prototype.spawnMini = function () {
     if (!this.miniBag.length) {
-      this.miniBag = ST.MINIBOSSES.slice();
-      if (Math.random() < 0.5) this.miniBag.reverse();
+      this.miniBag = ST.MINIBOSSES.slice().concat(this.mechRig() ? ['hotplate'] : []);   // v0.99.64 HOTPLATE THE LAB WALKER joins
+      for (var mb = this.miniBag.length - 1; mb > 0; mb--) { var mj = Math.floor(Math.random() * (mb + 1)), mt = this.miniBag[mb]; this.miniBag[mb] = this.miniBag[mj]; this.miniBag[mj] = mt; }
+      if (!this._metMech && this.mechRig()) { this._metMech = true; this.miniBag.splice(this.miniBag.indexOf('hotplate'), 1); this.miniBag.unshift('hotplate'); }   // the run's first miniboss
     }
     var which = this.miniBag.shift();
+    if (which === 'hotplate') { this.spawnMech(); return; }
     if (which === 'frank' && this.boss) which = 'crusher';
     if (which === 'frank') { this.spawnBoss(false); return; }
     // the PRETZEL CRUSHER: a giant crowned pretzel; every few seconds it rears
@@ -2506,6 +2512,97 @@ window.PC3 = window.PC3 || {};
     for (var i = 0; i < 3; i++) this.later(0.15 + i * 0.22, function () { gl.burst(X, 0.15, Z, 0.6, 12, 0.8, PC3.GLOW.ring, PC3.COL.red); this.shake = Math.max(this.shake, 0.25); });
     this.later(0.45, function () { if (PC3.sfx && PC3.sfx.slam) PC3.sfx.slam(); });
     this.slowT = Math.max(this.slowT || 0, 0.35);
+  };
+  // ======================= HOTPLATE THE LAB WALKER (v0.99.64) ===============================
+  // Mark: "That's cool. Let's put him in the game." The pixel mech (mech3d.js) walks in as a
+  // MINIBOSS (the run's first, then in the miniboss bag). He walks at you on his real walk
+  // cycle; close up he STOMPS (a GOLD circle: hop it or get out), from range he charges his
+  // chest core and fires a CORE BLAST down a RED lane (step out of it). Beaten: he blows apart.
+  var MECH_SC = 0.46;
+  PC3.Run.prototype.mechRig = function () {
+    if (this._mech !== undefined) return this._mech;
+    this._mech = null;
+    if (!PC3.Mech || !PC3.scene || /[?&]mech=0/.test(location.search)) return null;
+    try {
+      var m = PC3.Mech.build(PC3.scene, { body: '#e07a2e', trim: '#ece6d8', glow: '#52f2ff' }), car = new BABYLON.TransformNode('mechCar', PC3.scene);
+      m.root.parent = car; car.scaling.setAll(MECH_SC); car.setEnabled(false); m.car = car;
+      m.material.emissiveColor = new BABYLON.Color3(1, 1, 1);
+      this._mech = m;
+    } catch (err) { if (window.console) console.warn('mech', err); }
+    return this._mech;
+  };
+  PC3.Run.prototype.spawnMech = function () {
+    var def = this.makeDef(4, false, true), lv = Math.max(S.BOSS_HP_MIN_LEVEL, this.level);
+    def.hp = Math.round(this.sdef().boss.hp * S.BOSS_HP_PER_LEVEL * lv * ST.CRUSHER_HP * 1.15);
+    def.scaleK = 2.6; def.spd = 58; def.dmg = 20; def.kb = 0.02; def.xp = 70; def.noSwarm = true;
+    var e = this.spawnAt(def);
+    for (var sa = 0; !e && sa < 24; sa++) {                              // he must not just fail to turn up: search the ring
+      var sx = this.px + Math.cos(sa * 0.2618) * 620, sy = this.py + Math.sin(sa * 0.2618) * 620;
+      if (this.validSpot(sx, sy, def.r)) e = this.addEnemy(def, sx, sy);
+    }
+    if (!e) return;
+    e.mini = true; e.mech = true; e.key = 'hotplate'; e.name = 'HOTPLATE THE LAB WALKER'; e.hU = 10.2 * MECH_SC;
+    e.stompT = 3.4; e.blastT = 5.5; e.mph = 0; e.spd0 = e.spd;
+    this.miniE = e;
+    this.arrive(e, 'MINIBOSS', 'HOP THE STOMP! DODGE THE BEAM!');
+    if (PC.audio && PC.audio.roar) PC.audio.roar();
+  };
+  PC3.Run.prototype.mechStep = function (e, dt) {
+    var dx = this.px - e.x, dy = this.py - e.y, d = Math.sqrt(dx * dx + dy * dy);
+    e.stompT -= dt; e.blastT -= dt; if (e.beamT > 0) e.beamT -= dt;
+    if (e.stompT <= 0.9 && !e.stompZ && !e.blastZ && d < 280) {
+      e.stompZ = this.zone({ shape: 'circle', x: e.x, y: e.y, r: 175, T: 0.9, jump: true, dmg: Math.round(22 * TIER().dmg), kb: 650, fx: 'slam' });
+      if (PC.audio && PC.audio.telegraph) PC.audio.telegraph();
+    }
+    if (e.stompT <= 0) { e.stompT = e.stompZ ? 3.0 + Math.random() : 0.9; if (e.stompZ) e.stompAnim = 0.4; e.stompZ = null; }
+    if (e.blastT <= 1.1 && !e.blastZ && !e.stompZ && d >= 200) {
+      e.blastA = Math.atan2(dy, dx);
+      e.blastZ = this.zone({ shape: 'rect', x: e.x, y: e.y, ang: e.blastA, len: 640, wid: 84, T: 1.1, dmg: Math.round(26 * TIER().dmg), kb: 520, fx: 'fire' });
+      if (PC3.SFX && PC3.SFX.play) PC3.SFX.play('lasercharge', { x: e.x, y: e.y, gain: 0.9 });
+    }
+    if (e.blastT <= 0) {
+      if (e.blastZ) { e.beamT = 0.4; if (PC3.SFX && PC3.SFX.play) PC3.SFX.play('laser', { x: e.x, y: e.y, gain: 1 }); this.shake = Math.max(this.shake, 0.18); }
+      e.blastT = e.blastZ ? 5 + Math.random() * 1.5 : 1.1; e.blastZ = null;
+    }
+    e.spd = e.blastZ || e.beamT > 0 || e.stompZ ? 0 : e.spd0;            // he plants his feet to stomp + to fire
+    if (e.blastZ || e.beamT > 0) e.ang = e.blastA;
+  };
+  PC3.Run.prototype.drawMech = function (e, dt, frozen) {
+    var m = this.mechRig(), G = this.gfx, t = this.t;
+    if (!m) return;
+    m._used = true; m.car.setEnabled(true);
+    var gx = e.x / U, gz = -e.y / U, gy = PC3.groundU ? PC3.groundU(gx, gz) : 0, rise = e.spawnT > 0 ? -e.hU * (e.spawnT / RISE_T) : 0;
+    var mv = e.lx === undefined ? 0 : Math.sqrt((e.x - e.lx) * (e.x - e.lx) + (e.y - e.ly) * (e.y - e.ly)); e.lx = e.x; e.ly = e.y;
+    if (!frozen) e.mph += mv / U / 4.6 * 6.283;                            // the walk cycle advances with the ground he covers
+    var walking = mv > 0.15 && !frozen, stomp = e.stompAnim > 0 ? (e.stompAnim -= dt, Math.sin(Math.max(0, e.stompAnim) / 0.4 * Math.PI)) : 0;
+    m.car.position.set(gx, gy + rise - stomp * 0.25, gz);
+    var yaw = PC3.yawOf(e.ang) + Math.PI; m.car.rotation.y = yaw;
+    m.update(walking ? e.mph / 2.4 : t, walking ? 'walk' : 'idle');
+    var fl = e.flash > 0;
+    m.meshes.forEach(function (ms) { ms.renderOverlay = fl; ms.overlayColor = BABYLON.Color3.White(); ms.overlayAlpha = 0.55; });
+    G.addShadow(e.x, e.y, 1.7);
+    if (e.blastZ) {                                                       // charging: the core glows hotter
+      var ck = 1 - Math.max(0, e.blastT) / 1.1, cx = e.x + Math.cos(e.blastA) * 30, cy = e.y + Math.sin(e.blastA) * 30;
+      G.glow.add(cx / U, gy + 2.9 * MECH_SC * 2, -cy / U, 0.6 + ck * 1.6, PC3.GLOW.dot, PC3.COL.cyan, 0.5 + ck * 0.5);
+    }
+    if (e.beamT > 0) {                                                    // the CORE BLAST down the lane
+      for (var b = 0; b < 22; b++) {
+        var q = b / 21, bx = e.x + Math.cos(e.blastA) * 640 * q, by = e.y + Math.sin(e.blastA) * 640 * q, hb = gy + 3.0 - q * 2.2;
+        G.glow.add(bx / U, hb, -by / U, 1.6 + Math.sin(t * 40 + b) * 0.3, PC3.GLOW.dot, PC3.COL.cyan, 0.85);
+        G.glow.add(bx / U, hb, -by / U, 0.7, PC3.GLOW.dot, PC3.COL.white, 1);
+      }
+    }
+  };
+  PC3.Run.prototype.mechBoom = function (e) {                              // beaten: he blows apart in bursts
+    var X = e.x / U, Z = -e.y / U, gl = this.gfx.glow, self = this;
+    for (var i = 0; i < 6; i++) this.later(i * 0.12, function () {
+      var ox = (Math.random() - 0.5) * 2.5, oz = (Math.random() - 0.5) * 2.5;
+      gl.burst(X + ox, 1.5 + Math.random() * 3, Z + oz, 1.2, 4.5, 0.5, PC3.GLOW.star, i % 2 ? PC3.COL.cyan : [1, 0.55, 0.2]);
+      gl.burst(X + ox, 0.2, Z + oz, 0.5, 3.5, 0.6, PC3.GLOW.ring, [1, 0.6, 0.25]);
+      if (PC3.SFX && PC3.SFX.play) PC3.SFX.play('boom', { x: e.x, y: e.y, gain: 0.8 });
+      self.shake = Math.max(self.shake, 0.3);
+    });
+    for (var k = 0; k < 24; k++) { var a = Math.random() * 6.28; this.sparks.push({ kind: 'crumb', X: X, Y: 2 + Math.random() * 2, Z: Z, vx: Math.cos(a) * 9, vy: 4 + Math.random() * 6, vz: Math.sin(a) * 9, t: 0.9, col: k % 3 === 0 ? [0.25, 0.27, 0.32] : k % 3 === 1 ? [0.88, 0.48, 0.18] : [0.93, 0.9, 0.85], sz: 2 }); }
   };
   PC3.Run.prototype.crusherStep = function (e, dt) {
     e.slamT -= dt;
@@ -3483,9 +3580,11 @@ window.PC3 = window.PC3 || {};
     G.glow.begin();
     G.glow.step(dt);
     // snacks
+    var MR = this._mech; if (MR) { if (!MR._used) MR.car.setEnabled(false); MR._used = false; }   // no HOTPLATE drawn last frame: hide his rig
     for (i = 0; i < this.enemies.length; i++) {
       var e = this.enemies[i];
       if (e.dead) continue;
+      if (e.mech) { this.drawMech(e, dt, frozen); continue; }          // v0.99.64 HOTPLATE: his own rig, not a snack model
       if (e.iceT > 0) e.iceT -= dt;
       var col = e.flash > 0 ? FLASH : frozen || e.iceT > 0 ? ICE : e.elite || e.mini ? GOLD : e.swarm ? SUPER : WHITE;
       if (col === WHITE && e.heat > 0 && t - e.heatAt < 3) {          // v0.99.58 COOKING in the microwave: hotter each pulse
@@ -3848,7 +3947,7 @@ window.PC3 = window.PC3 || {};
         continue;
       }
       if (e.key === 'fizz' && !frozen && this.fizzStep(e, d, dt)) continue;
-      if (e.mini && !frozen) this.crusherStep(e, dt);
+      if (e.mini && !frozen) { if (e.mech) this.mechStep(e, dt); else this.crusherStep(e, dt); }
       var spd = frozen ? 0 : e.spd * (e.slowT > 0 ? 0.5 : 1);
       var away = false;
       // ---- v0.99.5 ROLES ----

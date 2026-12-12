@@ -1463,6 +1463,19 @@ window.PC3 = window.PC3 || {};
       }
       this.snack[k] = m;
     }
+    // v0.99.64 PAINTED SNACKS (mech3d.js, the HOTPLATE way): the Labs crowd's bodies + legs are
+    // swapped for shapes-on-shapes models with layered pixel paint and painted faces (?paint=0: the old ones)
+    if (PC3.Mech && PC3.Mech.snacks && !/[?&]paint=0/.test(location.search)) {
+      try {
+        var PSN = PC3.Mech.snacks(sc);
+        for (var pk in PSN) {
+          if (pk.charAt(0) === '_' || !this.snack[pk]) continue;
+          var sm = this.snack[pk], pd = PSN[pk];
+          sm.body = new PC3.Inst(pd.bodyMesh, 128); sm.leg = new PC3.Inst(pd.legMesh, 256); sm.shin = new PC3.Inst(pd.shinMesh, 256);
+          sm.kneeL = pd.kneeL; sm.hips = pd.hips; sm.h = pd.h; sm.painted = true;
+        }
+      } catch (err) { if (window.console) console.warn('painted snacks', err); }
+    }
     // v0.99.56 THE BOSS FACE RIG: unit-sized parts, placed + sized per boss
     // (its `face` spec) and animated every frame in _face
     var FP = this.facep = {};

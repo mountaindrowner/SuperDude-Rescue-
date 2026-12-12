@@ -12,6 +12,25 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-12 - v0.99.64: HOTPLATE IN THE GAME + PAINTED SNACKS (Mark: "Let's put him
+  in the game ... apply that to a few different enemies").** HOTPLATE THE LAB WALKER is a
+  MINIBOSS (run3d): `mechRig` builds + paints the mech once at load (a carrier node, scale
+  0.46, ~4.7 units tall); `spawnMini` adds 'hotplate' to the bag (shuffled) and makes him
+  the run's first miniboss (`_metMech`); `spawnMech` (searches a ring if the random spawn
+  fails), `mechStep` (STOMP: a gold circle r 175 when you are within 280; CORE BLAST: a red
+  lane 640 x 84 from 200+ away, 1.1 s charge, a lasercharge + laser; he plants his feet for
+  both), `drawMech` (the rig at his spot, facing his way, the walk cycle advanced by the
+  ground he covers, a white overlay when hit, the charging core + the beam in glow),
+  `mechBoom` (six staggered bursts + debris). Beaten: his zones are cleared, a boss chest.
+  PAINTED SNACKS: `PC3.Mech.snacks(scene)` builds SODA CAN (octagonal can, label bands, rims,
+  pull tab, a face on its front facet), CHIP BAG (pinched bag, crimped seals, a stencilled
+  CHIP logo, chips poking out) and MICROWAVE MENACE (chamfered box, glowing green window
+  with the face in it, a dial + lights, vents) + jointed legs (hip + knee barrels, wedge
+  feet), painted at 22 texels a unit on one atlas, `flip` to the snacks' +z front; models3d
+  swaps them into the snack rig (body / leg / shin / kneeL / hips). New painter details:
+  `face` (brows, eyes, a toothy grin; painted last, over glow), `bands`, `specks`. Suite
+  139/139 (+ HOTPLATE, + painted snacks). The park summon test can flake (a random spawn).
+
 - **2026-12-12 - PIXEL MECHS (side work, not in the game yet).** Mark sent a TikTok of
   pixel-painted robots in a hangar (@garnarbles) and asked for the SYSTEM ("layered
   paintings ... base colour, then textures, then colours and shades and detailing ...

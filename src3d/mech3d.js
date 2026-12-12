@@ -65,6 +65,7 @@ window.PC3 = window.PC3 || {};
     function setc(x, y, c, f) { if (x < 0 || y < 0 || x >= w || y >= h) return; var q = id(x, y) * 3; C[q] = c[0]; C[q + 1] = c[1]; C[q + 2] = c[2]; if (f !== undefined) S[id(x, y)] = f; }
     function glowp(x, y, c, e) { if (x < 0 || y < 0 || x >= w || y >= h) return; var q = id(x, y) * 3; C[q] = c[0]; C[q + 1] = c[1]; C[q + 2] = c[2]; S[id(x, y)] = 1; E[q] = c[0] * e; E[q + 1] = c[1] * e; E[q + 2] = c[2] * e; }
     var U = function (u) { return Math.round(u * w); }, V = function (v) { return Math.round(v * h); };
+    var drawFace = null;
     // GRAIN: a quiet two-tone texture (single texels and 2 x 1 dabs)
     if (lay & L.GRAIN) for (k = 0; k < w * h * 0.025; k++) { var gx = Math.floor(R() * w), gy = Math.floor(R() * h), gf = R() < 0.5 ? 0.94 : 1.05; tint(gx, gy, gf); if (R() < 0.3) tint(gx + 1, gy, gf); }
     // LIGHT: the face's turn to the key light, a gradient down each side, quantised + dithered
@@ -131,6 +132,26 @@ window.PC3 = window.PC3 || {};
       });
       // bolts at the corners of big armour faces
       if (st.kind === 'armor' && st.bolts !== false && w > 22 && h > 22) [[3, 3], [w - 4, 3], [3, h - 4], [w - 4, h - 4]].forEach(function (p2) { tint(p2[0], p2[1], 0.5); tint(p2[0] + 1, p2[1], 0.75); tint(p2[0], p2[1] + 1, 1.4); });
+      // colour bands across the face (a label round a can)
+      (st.bands || []).forEach(function (bd) { var c3 = rgb(bd[2]), b0 = V(bd[0]), b1 = V(bd[1]) - 1; for (j = b0; j <= b1; j++) for (i = 0; i < w; i++) setc(i, j, c3); for (i = 0; i < w; i++) { tint(i, b1, 1.18); tint(i, b0, 0.75); } });
+      // specks (seeds, sprinkles): [[u, v]...] light pixels with a dark one under
+      (st.specks || []).forEach(function (sp) { var sx2 = U(sp[0]), sy2 = V(sp[1]); setc(sx2, sy2, [250, 240, 210]); tint(sx2, sy2 - 1, 0.6); });
+      // a PIXEL FACE: angry brows, eyes with pupils, a toothy grin (the snacks' cheek)
+      drawFace = function () {
+        var fc2 = st.face, ew = Math.max(2, Math.round(fc2.size * w)), eh = ew + 1, ecx = U(fc2.u), ecy = V(fc2.v), gap = Math.max(1, Math.round(fc2.gap * w));
+        var INK = [25, 22, 39], WHT = [247, 244, 239];
+        [-1, 1].forEach(function (sd) {
+          var ex0 = sd < 0 ? ecx - gap - ew : ecx + gap, ey0 = ecy - eh + 1;
+          for (j = -1; j <= eh; j++) for (i = -1; i <= ew; i++) setc(ex0 + i, ey0 + j, (i < 0 || j < 0 || i >= ew || j >= eh) ? INK : WHT, 1);
+          var pxp = sd < 0 ? ex0 + ew - 1 - Math.floor(ew / 2) : ex0, pw2 = Math.max(1, Math.floor(ew / 2));
+          for (j = 0; j < Math.max(1, eh - 1); j++) for (i = 0; i < pw2; i++) setc(pxp + i, ey0 + j, INK, 1);
+          for (i = -1; i <= ew; i++) { var by2 = ey0 + eh + 1 + Math.round((sd < 0 ? (i + 1) : (ew - i)) * 0.5); setc(ex0 + i, by2, INK, 1); }   // the brow slopes down to the middle
+        });
+        if (fc2.grin) {
+          var gcx = U(fc2.grin[0]), gcy = V(fc2.grin[1]), gw = Math.max(3, Math.round(fc2.grin[2] * w));
+          for (i = -gw; i <= gw; i++) { var lift = Math.abs(i) >= gw - 1 ? 1 : 0; setc(gcx + i, gcy + lift, INK, 1); if (Math.abs(i) < gw - 1) { setc(gcx + i, gcy + 1, WHT, 1); setc(gcx + i, gcy + 2, INK, 1); } }
+        }
+      };
       // stencilled text
       if (st.decal) {
         var tx2 = U(st.decal.u), ty2 = V(st.decal.v), dc = st.decal.col ? rgb(st.decal.col) : null;
@@ -177,6 +198,7 @@ window.PC3 = window.PC3 || {};
       }
       (st.lights || []).forEach(function (s) { var lx = U(s[0]), ly = V(s[1]); glowp(lx, ly, hot, 1); glowp(lx + 1, ly, gcol, 0.8); tint(lx - 1, ly, 0.5); tint(lx + 2, ly, 0.5); });
     }
+    if ((lay & L.DETAIL) && st.face && drawFace) drawFace();                // the face goes on last (over a glowing window too)
     return out();
     function out() {
       var cd = A.g.createImageData(w, h), ed = A.e.createImageData(w, h), D = cd.data, ED = ed.data;
@@ -235,8 +257,8 @@ window.PC3 = window.PC3 || {};
   PC3.Mech = { L: L };
   var OCT = PC3.Mech.oct = function (w, h, c) { var a = w / 2, b = h / 2; return [[-a + c, -b], [a - c, -b], [a, -b + c], [a, b - c], [a - c, b], [-a + c, b], [-a, b - c], [-a, -b + c]]; };
   var NGON = PC3.Mech.ngon = function (r, n, rot) { var o = []; for (var k = 0; k < n; k++) { var a = (rot || 0) + k / n * Math.PI * 2; o.push([Math.cos(a) * r, Math.sin(a) * r]); } return o; };
-  var FRONT_ONLY = ['glow', 'ring', 'vents', 'insets', 'plates', 'decal', 'stripes', 'lights'];
-  Part.prototype.finish = function (scene, mat, parent) {
+  var FRONT_ONLY = ['glow', 'ring', 'vents', 'insets', 'plates', 'decal', 'stripes', 'lights', 'face', 'specks'];
+  Part.prototype.finish = function (scene, mat, parent, flip) {   // flip: turn it to face +z (the snacks' front)
     var M = this.M, P = [], N = [], UV = [], I = [], self = this, NN = M.atlas.N, tpu = M.tpu || TPU;
     this.boxes.forEach(function (B, bi) {
       var cen = V3.TransformCoordinates(new V3((B.bmin[0] + B.bmax[0]) / 2, (B.bmin[1] + B.bmax[1]) / 2, (B.bmin[2] + B.bmax[2]) / 2), B.mat);
@@ -272,7 +294,8 @@ window.PC3 = window.PC3 || {};
         paintFace(M.atlas, r, { w: tw, h: th, n: [n.x, n.y, n.z], st: st, seed: bi * 17 + fi * 5 + 3, edges: edges, inside: inside,
           pos: function (i, j) { return W[0].add(Ub.scale(u0 + (i + 0.5) / tw * (u1 - u0))).add(Vb.scale(w0 + (j + 0.5) / th * (w1 - w0))).add(n.scale(0.02)); } }, self.boxes, B, M);
         var base = P.length / 3;
-        for (q = 0; q < np; q++) { P.push(W[q].x, W[q].y, W[q].z); N.push(n.x, n.y, n.z); UV.push((r.x + tp[q][0]) / NN, 1 - (r.y + (th - tp[q][1])) / NN); }
+        var fl = flip ? -1 : 1;
+        for (q = 0; q < np; q++) { P.push(W[q].x * fl, W[q].y, W[q].z * fl); N.push(n.x * fl, n.y, n.z * fl); UV.push((r.x + tp[q][0]) / NN, 1 - (r.y + (th - tp[q][1])) / NN); }
         for (q = 1; q < np - 1; q++) I.push(base, base + q, base + q + 1);
       });
     });
@@ -450,6 +473,59 @@ window.PC3 = window.PC3 || {};
     }
     pose(0);
     return { root: root, joints: J, meshes: meshes, material: mat, atlas: M.atlas, update: pose };
+  };
+
+  // ======================= PAINTED SNACKS (v0.99.64) ========================================
+  // Mark: "take what we learned from him ... apply that to a few different enemies". The SUPER
+  // DUDE LABS crowd rebuilt the HOTPLATE way: shapes on shapes, the layered pixel painter, a
+  // painted PIXEL FACE, barrel joints at the hips + knees and wedge feet. Each returns the same
+  // rig the snack models use (body / thigh / shin meshes, hips, knee length, height), so the
+  // game's walk, ranks, flashes and squash all work unchanged (models3d swaps them in).
+  PC3.Mech.snacks = function (scene) {
+    var M = { atlas: new Atlas(1024), glowCol: '#a8e04a', layers: L.ALL, tpu: 22 };
+    var INK = '#2a2838', SILVER = '#cfd4e8', out = {}, all = [];
+    function st(col, x) { var o = { col: col, kind: 'armor', seams: 0, bolts: false }; for (var k in x) o[k] = x[k]; return o; }
+    function legs(col, foot, w, L1, L2) {                  // a thigh (hip barrel + tapered thigh) and a shin (knee barrel + shin + a wedge foot)
+      var th = new Part('thigh', M), sh = new Part('shin', M), BR = function (r) { return NGON(r, 8, Math.PI / 8); };
+      th.prism(BR(w * 0.55), w * 1.15, [0, 0, 0], null, st(INK, { kind: 'joint' }), null, 'x').taper([w, L1, w * 1.1], [0, -L1 / 2, 0], null, st(col), null, { b: [w * 0.12, w * 0.12, w * 0.1, w * 0.1] });
+      sh.prism(BR(w * 0.5), w * 1.1, [0, 0, 0], null, st(INK, { kind: 'joint' }), null, 'x').taper([w * 0.9, L2, w], [0, -L2 / 2, 0], null, st(col), null, { b: [w * 0.08, w * 0.08, 0, 0] })
+        .taper([w * 1.45, w * 0.5, w * 2.0], [0, -L2 - w * 0.12, -w * 0.35], null, st(foot), null, { t: [w * 0.15, w * 0.15, w * 0.7, w * 0.2] });
+      return [th, sh];
+    }
+    // ---- THE SODA CAN: an octagonal can, a white label band, silver rims, a pull tab, a face on its front facet
+    var can = new Part('sodacan', M), canCol = '#3fa858';
+    can.prism(OCT(0.74, 0.74, 0.18), 0.9, [0, 0.78, 0], null, st(canCol, { bands: [[0.4, 0.62, '#f4f2ea'], [0.46, 0.56, '#d8343c']] }),
+      { top: { bands: null, col: SILVER }, bottom: { bands: null }, side: { 4: st(canCol, { bands: [[0.4, 0.62, '#f4f2ea'], [0.46, 0.56, '#d8343c']], face: { u: 0.5, v: 0.84, size: 0.16, gap: 0.05, grin: [0.5, 0.18, 0.26] } }) } }, 'y')
+      .prism(OCT(0.68, 0.68, 0.17), 0.08, [0, 1.27, 0], null, st(SILVER, { kind: 'metal' }), null, 'y')
+      .prism(OCT(0.68, 0.68, 0.17), 0.07, [0, 0.3, 0], null, st(SILVER, { kind: 'metal' }), null, 'y')
+      .taper([0.14, 0.03, 0.22], [0.06, 1.32, 0.04], [0, 0.4, 0], st(SILVER, { kind: 'flat' }));
+    out.sodacan = { body: can, legs: legs('#2f7a40', INK, 0.12, 0.15, 0.13), hips: [[-0.15, 0.31, 0], [0.15, 0.31, 0]], h: 1.35, kneeL: 0.15 };
+    // ---- THE CHIP BAG: a bag that pinches toward its crimped seals, a stencilled logo, chips poking out, a face
+    var bag = new Part('chipbag', M), bagCol = '#e0452f';
+    bag.taper([0.84, 0.86, 0.42], [0, 0.79, 0], null, st(bagCol, { face: { u: 0.5, v: 0.86, size: 0.12, gap: 0.05, grin: [0.5, 0.2, 0.18] }, decal: { text: 'CHIP', u: 0.14, v: 0.6, col: '#f2d24a' }, plates: [[0.1, 0.36, 0.9, 0.64]] }), null, { t: [0.04, 0.04, 0.12, 0.12], b: [0.02, 0.02, 0.06, 0.06] })
+      .box([0.88, 0.1, 0.16], [0, 1.27, 0], null, st('#c0352a', { vents: [0.05, 0.2, 0.95, 0.8] }), { back: { vents: [0.05, 0.2, 0.95, 0.8] } })
+      .box([0.86, 0.07, 0.18], [0, 0.33, 0], null, st('#c0352a'))
+      .taper([0.16, 0.18, 0.05], [-0.18, 1.38, 0], [0, 0, 0.4], st('#f2d24a', { kind: 'flat' }), null, { t: [0.04, 0.04, 0, 0] })
+      .taper([0.16, 0.2, 0.05], [0.02, 1.4, 0.02], [0, 0, -0.1], st('#f2d24a', { kind: 'flat' }), null, { t: [0.04, 0.04, 0, 0] })
+      .taper([0.16, 0.17, 0.05], [0.2, 1.37, -0.02], [0, 0, -0.45], st('#f2d24a', { kind: 'flat' }), null, { t: [0.04, 0.04, 0, 0] });
+    out.chipbag = { body: bag, legs: legs('#8f2626', INK, 0.13, 0.15, 0.13), hips: [[-0.17, 0.31, 0], [0.17, 0.31, 0]], h: 1.4, kneeL: 0.15 };
+    // ---- THE MICROWAVE MENACE: a chamfered box, a glowing green door window (its face is in the window), a control strip with a dial + lights, vents, stubby legs
+    var mw = new Part('menace', M);
+    mw.taper([1.02, 0.72, 0.74], [0, 0.8, 0], null, st(SILVER, { glow: [[0.08, 0.14, 0.64, 0.86]], face: { u: 0.36, v: 0.7, size: 0.065, gap: 0.03, grin: [0.36, 0.3, 0.1] } }), { right: { vents: [0.2, 0.25, 0.8, 0.75] }, left: { vents: [0.2, 0.25, 0.8, 0.75] } }, { t: [0.05, 0.05, 0.05, 0.05], b: [0.03, 0.03, 0.03, 0.03] })
+      .box([0.22, 0.6, 0.05], [0.36, 0.8, -0.38], null, st('#5a5678', { kind: 'metal', ring: [0.5, 0.72, 0.28], lights: [[0.3, 0.35], [0.3, 0.22]] }))
+      .box([0.08, 0.5, 0.06], [-0.43, 0.8, -0.39], null, st('#eef0f6', { kind: 'flat' }))
+      .taper([0.9, 0.08, 0.6], [0, 1.2, 0], null, st('#dfe3ee', { kind: 'metal' }), null, { t: [0.05, 0.05, 0.05, 0.05] });
+    out.menace = { body: mw, legs: legs('#6d6a8e', INK, 0.15, 0.2, 0.17), hips: [[-0.3, 0.43, 0], [0.3, 0.43, 0]], h: 1.4, kneeL: 0.2 };
+    // paint + build (one shared atlas, one material); faces turned to the snacks' +z front
+    var mat = material(scene, M.atlas, 'snackPaint', true);
+    mat.emissiveColor = new BABYLON.Color3(1, 1, 1);
+    Object.keys(out).forEach(function (k) {
+      var o2 = out[k];
+      o2.bodyMesh = o2.body.finish(scene, mat, null, true); o2.legMesh = o2.legs[0].finish(scene, mat, null, true); o2.shinMesh = o2.legs[1].finish(scene, mat, null, true);
+    });
+    mat.diffuseTexture.update(); mat.emissiveTexture.update();
+    out._mat = mat;
+    return out;
   };
 
   // ======================= A SIMPLE HANGAR (the backdrop; later) =============================

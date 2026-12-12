@@ -56,7 +56,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 137/137,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 139/139,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -254,6 +254,20 @@
   real steps (jungle3d `JR.meshes` via mapkit `M.extras`, `JR.hMax` the
   walkable flight). stages3d had two `MOUND`s (the Underground's overwrote the
   park's: its mound + pillars sat in the big pond); now UMOUND + a suite check.
+- PIXEL MECHS (v0.99.64, Mark sent a clip of pixel-painted robots: "create a kind of
+  system to recreate ... let's put him in the game ... apply that to a few different
+  enemies"): `src3d/mech3d.js` (PC3.Mech). SHAPES ON SHAPES (Part: `box`, `taper` with
+  leaning edges, `prism` = an extruded convex outline on x / y / z) + the LAYERED PIXEL
+  PAINTER (`paintFace`, every face its own texture: BASE, GRAIN, LIGHT in hard bands, real
+  AO between shapes, BEVEL along the real polygon edges, DETAIL incl. painted pixel FACES +
+  bands + stencils, GLOW into an emissive map). HOTPLATE (an original design, not the
+  clip's artist's robots): barrel joints on every pivot, telescoping knee pistons, a walk
+  cycle with planted feet; IN THE GAME as a MINIBOSS (run3d `spawnMech` / `mechStep` /
+  `drawMech` / `mechBoom`): the run's first miniboss, then in the miniboss bag; STOMP (gold
+  circle) up close, CORE BLAST (red lane) from range; his rig is built once at load
+  (`mechRig`, scale 0.46). PAINTED SNACKS: the Labs' SODA CAN, CHIP BAG and MICROWAVE MENACE
+  are rebuilt this way (`PC3.Mech.snacks`, swapped into models3d's snack rig; `?paint=0`
+  shows the old ones). `mech.html` is the robot viewer (layers, skins, walk).
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage
