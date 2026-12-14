@@ -4,7 +4,7 @@
 // Needs the game served at http://localhost:8765 . Uses the preinstalled Playwright.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const OUT = path.join(__dirname, 'perf_results.json');
+const OUT = path.join(process.env.OUT_DIR || require('os').tmpdir(), 'perf_results.json');   // results go outside the repo
 const URL = 'http://localhost:8765/play3d.html?dev=1&autores=0';
 const ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--js-flags=--expose-gc'];
 const which = process.argv[2] || 'all';

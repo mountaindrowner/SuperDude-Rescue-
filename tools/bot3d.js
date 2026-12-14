@@ -143,7 +143,7 @@ const URL = 'http://localhost:8765/play3d.html?dev=1&q=retro&autores=0';
   out.errs = errs.slice(0, 5);
   out.args = { hero, stage, portalAt, tier, policy };
   const fs = require('fs');
-  const fn = __dirname + '/run_' + hero + '_' + stage + '_' + portalAt + '_' + tier + '_' + policy + '_' + Date.now() % 100000 + '.json';
+  const fn = (process.env.OUT_DIR || require('os').tmpdir()) + '/run_' + hero + '_' + stage + '_' + portalAt + '_' + tier + '_' + policy + '_' + Date.now() % 100000 + '.json';
   fs.writeFileSync(fn, JSON.stringify(out, null, 1));
   console.log(fn);
   await browser.close();

@@ -12,6 +12,19 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-14 - THE PART-BY-PART COMPARISON (Mark: "part for part, piece for piece, line of code by
+  line of code ... enumerate those areas of design and direction and the core essentials and
+  markers of PB and compare our game to that list").** 9 domains, 154 sub-areas, 1,335 markers,
+  each cited in both codebases with a status, gap and next step; 179 are core essentials (★);
+  135 ours-only strengths. `docs/PB_COMPARISON.md` = the index, scoreboard (20% MATCH, 40% PARTIAL,
+  31% MISSING, 5% DIFFERENT by decision, 4% N/A), the 18 markers of PokéBonk's identity with our
+  standing, the 34 ★ rows at gap 3, 14 new bugs for phase F (render loop has no error guard: one
+  throw freezes the game; boss moves ignore the tier damage multiplier; a second miniboss
+  overwrites miniE; ...), corrections to the earlier docs, 5 new questions (one gold wallet?
+  ultimate? hero growth + mastery? achievements / dailies / medals? coach?). Domain files:
+  `docs/pb_compare/01_map.md` .. `09_tech.md`. tools/bot3d.js + perf3d.js now write results to
+  the OS temp dir (OUT_DIR to override), not into tools/. NEXT: Mark's answers, then phase F.
+
 - **2026-12-14 - THE POKEBONK CRITIQUE (Mark: "deep introspection of the pokebonk code and asset
   collection and game creation ... critique our own creation and propose improvements").**
   Five passes: how their assets were made / shipped + how the game grew, then ours side by side
