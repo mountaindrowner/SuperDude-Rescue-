@@ -12,6 +12,13 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-15 - RESTORE POINT before the PokéBonk homage (Mark: "mark our last process before we
+  brought in pokebonk, in case we need to go back").** `cd6e59a` (v0.99.64, page Version 80) is the
+  pre-homage game; everything after it up to 78e33c4 is docs / tools only. How to go back:
+  `docs/RESTORE_POINTS.md` (tag pushes are refused by the proxy, so the file is the record; a
+  local tag `pre-pokebonk-v0.99.64` exists). NEXT: Step 0, the safety ship (frame guard, card tap
+  lock, boss + miniboss HP from your damage, phone FOV, JUNGLE remembered).
+
 - **2026-12-14 - THE PART-BY-PART COMPARISON (Mark: "part for part, piece for piece, line of code by
   line of code ... enumerate those areas of design and direction and the core essentials and
   markers of PB and compare our game to that list").** 9 domains, 154 sub-areas, 1,335 markers,
