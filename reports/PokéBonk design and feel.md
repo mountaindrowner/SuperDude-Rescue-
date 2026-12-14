@@ -186,3 +186,41 @@ speed, so about 2.5 minutes of game time were played. What we saw first hand:
   build" warnings, reroll / skip / banish with hotkeys, a 4th card as a Lab upgrade); the Ultimate
   ring + ready banner; a zone-start altar; a daily-reward calendar; per-hero class passives.
 - Still unmeasured (software rendering too slow to judge): run speed, jump, camera distance, hit-stop.
+
+## Addendum 2: `github.com/v-reza/pokebonk-re` (examined 2026-12-14)
+
+**What it is.** Not a separate game: a byte-for-byte mirror of PokéBonk's real web client (build
+`mvilprw2`, v0.8.13, with later 0.8.29 assets; last commit 2026-10-24), 5,244 of 5,247 files
+SHA-256-identical to pokebonk.com, plus a home-made backend so it runs without Charcher's servers.
+So its similarity to PokéBonk is total: it IS an older PokéBonk (we played v0.11.5). The only
+differences are around the client: the API URL and the Cloudflare Turnstile check are redirected,
+and a set of serve-time patches add co-op.
+
+**Licences (its own THIRD-PARTY-NOTICES).** MIT covers only the repo's own code (`server.mjs`,
+`tools/`, `firebase/`, a Turnstile stub). The client bundle, models, music and UI art are
+Charcher's "proprietary, unlicensed" work mirrored "for study" without a licence; sprites are
+PMD SpriteCollab (CC BY-NC); data is PokeAPI (Nintendo IP); the co-op netcode in `net/` is
+adapted from another fan game, PokéSurvivor by JPTER78, under PolyForm Noncommercial. Same rule as
+before: we do not read or reuse the mirrored client or the non-commercial netcode.
+
+**What it teaches us legitimately (from its README and its MIT backend):**
+- **Engine:** the client is a Vite build with a `three.js` chunk, so PokéBonk runs on three.js
+  (this closes the "engine unknown" gap).
+- **The shape of the meta layer**, from the ~50-route backend contract it reimplements: guest accounts
+  that can be upgraded to named ones; one profile document holding Lab purchases, items, quests and
+  tasks (tasks can be rerolled); runs that get a server SEED at start, send CHECKPOINTS during play
+  and are validated at FINISH (stardust, kills, medal); leaderboards per mode and season, endless
+  records, events with quests, season awards; clans (board, claim, expand), mail, friends.
+- **A cheap way to host it:** a stateless Node API with Firebase (one write per run finish, debounced
+  profile saves, presence every 30 min) inside the free tier. MIT, so usable as a pattern if we ever
+  build PB7 (online).
+- **Co-op design (from the README, ideas only):** host-authoritative (the host runs enemies, pickups,
+  team XP and the clock; guests run only their own hero and forward hits); enemies chase the nearest
+  player; every level-up waits until all players have picked; a fallen player is DOWNED and revived
+  by a teammate standing next to them for 4 s, and the run ends only when everyone is down; one shared
+  team purse; boss telegraphs replicated to players near them; WebRTC with a 3-per-second database
+  relay as a fallback.
+
+**Takeaway:** nothing here changes the plan's order. It confirms three.js, and it hands us a
+ready-made blueprint for the online phase (PB7) and a co-op design (downed + revive, wait-for-all
+level-ups) to consider later.
