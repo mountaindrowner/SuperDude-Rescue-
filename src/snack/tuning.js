@@ -323,6 +323,29 @@ PC.SNACK = PC.SNACK || {};
     // gets HP x 4^minutes and damage x 2^minutes, x1.3 HP, x1.2 speed
     FINAL: { hpBase: 4, dmgBase: 2, hpX: 1.3, spdX: 1.2, perSec: 2.5, cap1: 400, cap2: 300 },
   };
+  // MAIN STREET 3D FAIR FIGHTS (v0.99.65, Step 0 of the PokéBonk homage; docs/PB_CRITIQUE.md,
+  // docs/pb_compare/06_run.md RUN-6). The bot found King fights of 77 s to 1,460 s and a
+  // HOTPLATE that never died (his HP followed your LEVEL). Now a boss is sized to YOUR
+  // damage: the game measures your focused damage a second (the most you put into one
+  // snack each second, averaged), and a boss gets that x a fight length. A boss can lose
+  // at most maxHP / RATE a second (no one-shots), and a fight that runs long tires it out.
+  T.FAIR3D = {
+    DPS_WIN: 8,                  // seconds of focused damage averaged                 vs PB rolling meter
+    DPS_K: 1.6,                  // the meter reads ~half a boss's real intake (snacks die in 1-2 hits); bot3d-calibrated
+    MINI_SEC: 22,                // a miniboss lasts about this long                   vs PB 18 / 22 / 26 s
+    MECH_K: 1.15,                // HOTPLATE a little longer than the others
+    KING_SEC: [45, 52, 60],      // the King, by stage in the run                       vs PB 40 / 50 / 60 s
+    TIER_K: 0.15,                // +15% fight length per tier above NORMAL           vs PB +15% per tier
+    MAX_K: 4,                    // never above 4x the old level formula               vs PB cap 4x base
+    FLOOR_K: 0.25,               // never below 25% of the boss's base HP
+    RATE_MINI: 10, RATE_KING: 25,// a boss loses at most maxHP / RATE a second        vs PB maxHP / 25-35 s (guardian)
+    RATE_BANK: 3,                // seconds of that budget it can bank for a burst     vs PB 3 s
+    EXHAUST_AFTER: 2,            // past 2x its planned length it is EXHAUSTED         vs PB 2x
+    EXHAUST_EVERY: 20, EXHAUST_MAX: 8,   // damage x2, x4, x8 every 20 s more             vs PB x2 every 20 s
+    QUIET_ARENA: true,           // no snack spawns in the King's arena (he calls his own)
+    GEM_PULL_R: 700,             // only gems this near (px) fly to you at the portal; coins all come
+    RESUME_SAFE: 0.5,            // seconds of safety after a window closes            vs PB 0.4-0.6 s input lock
+  };
   // MAIN STREET 3D snack RANKS (v0.99.53, Phase 2, the playtest: "later
   // minutes bring bigger, stronger kinds, not only the same small ones made
   // tougher"). From `at` (a part of the stage) a share of the walking snacks

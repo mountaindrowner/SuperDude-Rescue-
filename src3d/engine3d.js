@@ -21,7 +21,7 @@ window.PC3 = window.PC3 || {};
     if (e.code === 'Tab') e.preventDefault();                // TAB opens the MAP (v0.94.0)
     if (e.code === 'KeyC' || e.code === 'ControlLeft' || e.code === 'ControlRight') I.slide = true;   // v0.87.0 slide
     if (/^Arrow/.test(e.code)) e.preventDefault();
-    if (PC3.onKey) PC3.onKey(e.code);
+    if (PC3.onKey) PC3.onKey(e.code, e.repeat);    // v0.99.65: held keys auto-repeat; menus and cards ignore that
   });
   window.addEventListener('keyup', function (e) { I.keys[e.code] = false; });
   window.addEventListener('blur', function () { I.keys = {}; I.joy = null; I.cam = null; I.cam2 = null; });
@@ -194,12 +194,19 @@ window.PC3 = window.PC3 || {};
       // portrait phones: hold the WIDTH of the view, not the height, or
       // the street turns into a keyhole
       var cam = PC3.cam;
-      if (cam) {
-        var portrait = (canvas.clientWidth || 1) < (canvas.clientHeight || 1);
-        cam.fovMode = portrait ? BABYLON.Camera.FOVMODE_HORIZONTAL_FIXED : BABYLON.Camera.FOVMODE_VERTICAL_FIXED;
-        cam.fov = portrait ? 1.45 : 1.15;   // v0.85.0: WIDE, almost fisheye (Megabonk)
-      }
+      if (cam && !(PC3.lab && PC3.lab.on)) PC3.playFov(cam);   // the lab sets its own while it shows
     }
+    // v0.99.65 (Step 0): THE PLAY FOV in one place. Portrait phones hold the WIDTH of the view
+    // (or the street turns into a keyhole), at 1.45 (decision C3); landscape 1.15 (v0.85.0: wide,
+    // almost fisheye, Megabonk). The intro and the lab used to save and put back whatever FOV
+    // was set, so a phone that left the lab (1.2) kept 1.2 for the whole run.
+    PC3.playFov = function (cam) {
+      cam = cam || PC3.cam;
+      var portrait = (canvas.clientWidth || 1) < (canvas.clientHeight || 1);
+      var r = { mode: portrait ? BABYLON.Camera.FOVMODE_HORIZONTAL_FIXED : BABYLON.Camera.FOVMODE_VERTICAL_FIXED, fov: portrait ? 1.45 : 1.15 };
+      if (cam) { cam.fovMode = r.mode; cam.fov = r.fov; }
+      return r;
+    };
     fit();
     PC3.refit = fit;
     window.addEventListener('resize', fit);

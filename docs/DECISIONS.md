@@ -330,6 +330,11 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   but the feel and the style ... it's for free use"). We study its shipped code for methods,
   mechanics and numbers and build our own versions; nothing of theirs (code, shaders, art, sounds,
   fonts, names) goes into the repo. The plan is `docs/PB_MASTER_TEMPLATE.md`.
+- **F26. Step 0, the safety ship** (Mark, 2026-12-15: "lets mark our last process before we
+  brought in pokebonk ... After that, lets move forward on Step 0"). Restore point cd6e59a
+  (docs/RESTORE_POINTS.md). Bosses and minibosses are sized to YOUR damage (FAIR3D), with a
+  damage-rate cap and a TIRED OUT rule, as PokéBonk does; choice windows lock input briefly;
+  held keys never pick; boss hits follow the tier; the King's arena has no snack spawns.
 
 ## 11. Performance
 

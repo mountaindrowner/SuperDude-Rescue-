@@ -304,7 +304,7 @@
   LAB.prototype.show = function (on) {
     this.on = !!on;
     if (!on) { this.sel = null; this.focus = null; }
-    if (!on && this._fov !== undefined && PC3.cam) { PC3.cam.fov = this._fov; PC3.cam.fovMode = this._fovMode; }   // the run's camera as it was
+    if (!on && PC3.cam) { if (PC3.playFov) PC3.playFov(PC3.cam); else if (this._fov !== undefined) { PC3.cam.fov = this._fov; PC3.cam.fovMode = this._fovMode; } }   // v0.99.65 the play FOV for this screen shape
     this.root.setEnabled(this.on);
     this.hero.sp.isVisible = this.on;
     if (on) { this.refresh(); this.setHero(PC3.Rec ? PC3.Rec.get().hero : 'danny'); }
@@ -389,7 +389,7 @@
     var cam = PC3.cam, tall = (window.innerWidth || 800) / (window.innerHeight || 600) < 1.2;
     if (this._fov === undefined) { this._fov = cam.fov; this._fovMode = cam.fovMode; }
     if (tall) { cam.fovMode = BABYLON.Camera.FOVMODE_HORIZONTAL_FIXED; cam.fov = 1.2; }   // the whole room fits a phone's width
-    else { cam.fovMode = this._fovMode; cam.fov = this._fov; }
+    else if (PC3.playFov) PC3.playFov(cam); else { cam.fovMode = this._fovMode; cam.fov = this._fov; }
     cam.position.set(O.x + C.p[0], C.p[1], O.z + C.p[2]);
     this._tg = this._tg || new BABYLON.Vector3();
     this._tg.set(O.x + C.t[0], C.t[1], O.z + C.t[2]);

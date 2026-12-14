@@ -266,7 +266,8 @@ window.PC3 = window.PC3 || {};
       timers.forEach(clearTimeout); clearInterval(rattle); if (glitter) clearInterval(glitter);
       self._pick = null; self.closeCards(); done();
     }
-    stage.addEventListener('click', tap);
+    stage.addEventListener('click', function (ev) { if (self.locked()) { ev.stopPropagation(); return; } tap(ev); });
+    this.lockInput();
     // keys 1-4 / space: open it, skip the roll, then take it
     this._pick = function () { if (phase >= 4) finish(); else if (phase !== 1 && phase !== 3) tap(); };
   };
@@ -430,6 +431,17 @@ window.PC3 = window.PC3 || {};
     b._panel.style.width = w || 'min(94vw, 640px)';
     return b;
   }
+  // v0.99.65 (Step 0) THE INPUT LOCK: a window that wants a choice (level-up, shrine,
+  // chest) ignores taps, clicks and pick keys for a moment after it opens, so a key
+  // or tap meant for the game never picks a card by accident. A window that follows
+  // right after another (a run of level-ups) locks for a shorter beat.
+  var LOCK_MS = 450, LOCK_AGAIN_MS = 220;
+  PC3.Hud.prototype.lockInput = function (list) {
+    var now = performance.now(), again = now - (this._closeT || -1e9) < 900;
+    this._lockUntil = now + (again ? LOCK_AGAIN_MS : LOCK_MS);
+    if (list) { list.classList.add('h-lock'); setTimeout(function () { list.classList.remove('h-lock'); }, again ? LOCK_AGAIN_MS : LOCK_MS); }
+  };
+  PC3.Hud.prototype.locked = function () { return performance.now() < (this._lockUntil || 0); };
   PC3.Hud.prototype.cards = function (title, opts, pick) {
     var o = this.overlay, self = this;
     o.innerHTML = '';
@@ -443,13 +455,14 @@ window.PC3 = window.PC3 || {};
       var b = el('button', 'h-card', list,
         '<img src="' + art(c.icon) + '"><div class="ct"><div class="cn">' + c.title + ' <span class="tag">' + c.tag + '</span></div><div class="cd">' + c.desc + '</div></div><div class="ck">' + (i + 1) + '</div>');
       if (c.col) { b.style.boxShadow = 'inset 0 0 0 3px ' + c.col + ', 0 0 12px ' + c.col; b.className += ' rare'; }
-      b.addEventListener('click', function (e) { e.stopPropagation(); if (self._pick) self._pick(i); });
+      b.addEventListener('click', function (e) { e.stopPropagation(); if (self.locked()) return; if (self._pick) self._pick(i); });
     });
+    this.lockInput(list);
   };
-  PC3.Hud.prototype.closeCards = function () { this.overlay.style.display = 'none'; this.overlay.innerHTML = ''; this._pick = null; };
+  PC3.Hud.prototype.closeCards = function () { if (this._pick || this.overlay.style.display !== 'none') this._closeT = performance.now(); this.overlay.style.display = 'none'; this.overlay.innerHTML = ''; this._pick = null; };
   PC3.Hud.prototype.key = function (code) {
     var m = /^(Digit|Numpad)([1-4])$/.exec(code);
-    if (m && this._pick) this._pick(parseInt(m[2], 10) - 1);
+    if (m && this._pick && !this.locked()) this._pick(parseInt(m[2], 10) - 1);
   };
 
   var MENU_COL = { 'PAUSED': 'cyan', 'READY?': 'lime', 'YOU WON!': 'gold', 'YOU SURVIVED!': 'lime', 'LUNCH IS OVER!': 'red' };

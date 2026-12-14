@@ -12,6 +12,38 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-15 - v0.99.65: STEP 0, THE SAFETY SHIP (the first code of the PokéBonk homage; Mark:
+  "after that, lets move forward on Step 0").** Restore point before it: cd6e59a
+  (docs/RESTORE_POINTS.md).
+  - THE FRAME GUARD (main3d.js `PC3.frameGuard`): a frame that throws is caught + counted (the
+    loop used to die on one throw: Babylon queues the next frame after the callback returns);
+    FAIL_MAX (60) failures in a row during a run end it the normal way (`finishEnd`: results + save).
+  - THE INPUT LOCK (hud3d `lockInput` / `locked`): level-up, shrine and chest windows ignore
+    taps, clicks and pick keys for 0.45 s after opening (0.22 s when a window follows another);
+    the number badges dim while locked; a HELD key (auto-repeat, engine3d passes `e.repeat`)
+    never confirms or picks (held Enter ran PLAY > HERO > STAGE > a run); 0.5 s of safety after
+    any window closes (run3d `_prevState`).
+  - FAIR FIGHTS (tuning.js FAIR3D, run3d `dpsMark` / `dpsNow` / `sizeFoe` / `fairFoe` /
+    `fairDmg`): the damage meter takes, each second, the most you put into ONE target, averaged
+    over 8 s (x DPS_K 1.6, calibrated with tools/bot3d.js). Minibosses (CRUSHER, BIG FRANK as a
+    mini) are sized to 22 s of it, HOTPLATE 25 s, the King 45 / 52 / 60 s by stage (+15% a tier),
+    capped at 4x the old level formula, floored at 25% of base. A boss loses at most maxHP / 10
+    (minis) or / 25 (King) a second with 3 s banked: no one-shots. Past 2x its planned length it
+    is TIRED OUT (x2, x4, x8 every 20 s). The King's arena is quiet (no snack spawns); at the
+    portal only the gems within 700 px come with you (coins all do). Bot before -> after:
+    T1 Kings 77-190 s -> 38-39 s (jungle 98 s); T3 Kings 286-1,460 s -> 28-62 s; HOTPLATE never
+    died -> 39-91 s.
+  - BUGS: every boss hit now scales with the tier (`punish`, boss contact, boss shots; only
+    HOTPLATE and the CRUSHER did); a second scripted miniboss waits (retries in 15 s) instead of
+    replacing the live one in `miniE`; the phone's play FOV is one rule (`PC3.playFov`, 1.45
+    width-held portrait / 1.15 landscape) used by fit, the lab and the intro (phones played at
+    the lab's 1.2); every open stage is remembered on reload (JUNGLE fell back to MAIN STREET).
+  - Suite 150/150 (+11 'step 0' tests), 2D 78/78, story bot clean.
+  NEXT: the Jungle Island slice (Step 1): 3 zones with time of day, the zone script, the look pass
+  on the jungle, curated level-ups with rarity + reroll / skip / banish + the stat rule, hit feel.
+  Needs Mark's yes on the four Step 1 questions (zone length, pixel density 32 + sky ring, 3D
+  snacks stay, reroll / skip / banish back).
+
 - **2026-12-15 - RESTORE POINT before the PokéBonk homage (Mark: "mark our last process before we
   brought in pokebonk, in case we need to go back").** `cd6e59a` (v0.99.64, page Version 80) is the
   pre-homage game; everything after it up to 78e33c4 is docs / tools only. How to go back:

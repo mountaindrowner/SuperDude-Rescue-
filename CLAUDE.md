@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 139/139,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 150/150,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -273,6 +273,13 @@
   (`mechRig`, scale 0.46). PAINTED SNACKS: the Labs' SODA CAN, CHIP BAG and MICROWAVE MENACE
   are rebuilt this way (`PC3.Mech.snacks`, swapped into models3d's snack rig; `?paint=0`
   shows the old ones). `mech.html` is the robot viewer (layers, skins, walk).
+- STEP 0 SAFETY (v0.99.65, the PokéBonk homage's first ship; restore point before it in
+  docs/RESTORE_POINTS.md): the FRAME GUARD (main3d `PC3.frameGuard`: a throwing frame is caught;
+  60 in a row end the run with results); the INPUT LOCK (hud3d `lockInput` / `locked`, 0.45 s on
+  every choice window, held keys never pick, 0.5 s safe after a window); FAIR FIGHTS (tuning.js
+  FAIR3D: bosses + minibosses sized to your focused damage x a fight length, a damage-rate cap,
+  TIRED OUT past 2x, a quiet King's arena, only near gems at the portal); boss hits scale with the
+  tier; one play FOV rule `PC3.playFov`; every open stage remembered.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

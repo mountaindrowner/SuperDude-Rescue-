@@ -38,7 +38,10 @@ window.PC3 = window.PC3 || {};
       if (!d.best || d.best.length < 3) d.best = [0, 0, 0];
       // v0.99.3: records PER STAGE (d.by[stage]); the old ones become MAIN STREET's
       if (!d.by || typeof d.by !== 'object') d.by = { street: { wins: d.wins, best: d.best, tierOpen: d.tierOpen | 0 || 1 } };
-      if (d.stage !== 'park' && d.stage !== 'suburbs' && d.stage !== 'labs' && d.stage !== 'under') d.stage = 'street';
+      // v0.99.65 (Step 0): any stage in the picker is remembered (JUNGLE ISLAND was missing, so a
+      // reload always fell back to MAIN STREET)
+      var known = STAGES ? STAGES.some(function (s) { return s.id === d.stage && s.open; }) : /^(street|jungle|park|suburbs|labs|under)$/.test(d.stage);
+      if (!known) d.stage = 'street';
       Rec.data = d;
       var c = Rec.cur();
       d.tier = Math.max(1, Math.min(c.tierOpen, d.tier | 0 || 1));

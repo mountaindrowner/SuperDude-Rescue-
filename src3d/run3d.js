@@ -201,7 +201,8 @@ window.PC3 = window.PC3 || {};
   var PASSIVE_KEYS = ['battery', 'fan', 'shoes', 'servo', 'lens', 'magnet', 'coat', 'leftovers', 'slowcooker', 'duplicator'];
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
-  var L3 = S.LOOT3D || {}, P3 = S.PORTAL3D || {}, ST = S.STAGE3D || null, RK = S.RANKS3D || null;
+  var L3 = S.LOOT3D || {}, P3 = S.PORTAL3D || {}, ST = S.STAGE3D || null, RK = S.RANKS3D || null, FA = S.FAIR3D || {};
+  var S3_RESUME_SAFE = FA.RESUME_SAFE || 0.5;
   var WPNS = ['fork', 'wspoon', 'spatula', 'rollpin'];   // v0.99.53 what an ARMED snack grabs
   function TIER() { var T = S.TIERS3D; return (T && T[(PC3.tier || 1) - 1]) || { hp: 1, dmg: 1, spawn: 1, gold: 1 }; }
 
@@ -595,6 +596,8 @@ window.PC3 = window.PC3 || {};
     var crit = this.stats.critChance && Math.random() < this.stats.critChance;
     if (crit) dmg *= 2;
     if (this.items.icecube && !e.boss && Math.random() < PC3.itemChance(this, 'icecube', 0.08)) { e.slowT = Math.max(e.slowT || 0, 2); e.iceT = 2; }
+    this.dpsMark(e, dmg);
+    if (e.fsec) dmg = this.fairDmg(e, dmg);
     e.hp -= dmg; e.flash = 0.09;
     if (PC3.sfx) PC3.sfx.hit(e.x, e.y);
     if (nx || ny) { var kb = 70 * (e.kb === undefined ? 1 : e.kb); e.kx += nx * kb; e.ky += ny * kb; }
@@ -604,6 +607,50 @@ window.PC3 = window.PC3 || {};
     this.gfx.glow.burst(e.x / U, e.hU * 0.55, -e.y / U, 0.4, big ? 1.9 : 1.15, 0.13, PC3.GLOW.dot, big ? PC3.COL.gold : PC3.COL.white);
     if (big || Math.random() < 0.35) this.gfx.glow.burst(e.x / U, e.hU * 0.6, -e.y / U, 0.5, big ? 2.4 : 1.4, 0.14, PC3.GLOW.star, crit ? [1, 0.6, 0.25] : PC3.COL.white);
     if (e.hp <= 0) this.kill(e);
+  };
+  // ---- FAIR FIGHTS (v0.99.65, Step 0; tuning.js FAIR3D) -------------------------------
+  // THE DAMAGE METER: each second, the most damage you put into ONE target (so a blast
+  // that hits 30 snacks does not count 30 times); the last DPS_WIN seconds averaged.
+  PC3.Run.prototype.dpsMark = function (e, dmg) {
+    var sec = Math.floor(this.t);
+    if (sec !== this._dpsSec) {
+      if (this._dpsSec !== undefined && this._dpsMax > 0) { (this._dpsRing || (this._dpsRing = [])).push(this._dpsMax); if (this._dpsRing.length > (FA.DPS_WIN || 8)) this._dpsRing.shift(); }
+      this._dpsSec = sec; this._dpsMax = 0;
+    }
+    if (e._dpsS !== sec) { e._dpsS = sec; e._dpsV = 0; }
+    e._dpsV += dmg;
+    if (e._dpsV > this._dpsMax) this._dpsMax = e._dpsV;
+  };
+  PC3.Run.prototype.dpsNow = function () {
+    var r = this._dpsRing;
+    if (!r || r.length < 3) return 0;            // not enough fighting seen yet: keep the old formula
+    var s = 0;
+    for (var i = 0; i < r.length; i++) s += r[i];
+    return s / r.length;
+  };
+  // a boss's HP from your damage: about `sec` seconds of it, within the floor and the cap
+  PC3.Run.prototype.sizeFoe = function (oldHp, baseHp, sec) {
+    var d = this.dpsNow();
+    if (!(d > 0)) return Math.round(oldHp);
+    var hp = d * (FA.DPS_K || 1) * sec * (1 + (FA.TIER_K || 0) * ((PC3.tier || 1) - 1));
+    return Math.round(Math.max(baseHp * (FA.FLOOR_K || 0.25), Math.min(oldHp * (FA.MAX_K || 4), hp)));
+  };
+  // mark a boss for the fair-fight rules: its planned length + how fast it may lose HP
+  PC3.Run.prototype.fairFoe = function (e, sec, rate) {
+    e.fsec = sec; e.bornT = this.t; e.rate = rate; e.rT = this.t; e.rbank = e.maxHp / rate * (FA.RATE_BANK || 3); e.exK = 1;
+  };
+  PC3.Run.prototype.fairDmg = function (e, dmg) {
+    // EXHAUSTED: past 2x its planned length it takes double damage, more every 20 s
+    var age = this.t - e.bornT, over = age - e.fsec * (FA.EXHAUST_AFTER || 2), k = 1;
+    if (over > 0) k = Math.min(FA.EXHAUST_MAX || 8, Math.pow(2, 1 + Math.floor(over / (FA.EXHAUST_EVERY || 20))));
+    if (k > e.exK) { e.exK = k; if (k === 2) this.hud.toast(e.name + ' IS TIRED OUT!', '#a8e04a'); }
+    dmg *= k;
+    // THE RATE CAP: at most maxHP / RATE a second (x the tired-out factor), a few seconds banked
+    var cap = e.maxHp / e.rate * k;
+    e.rbank = Math.min(cap * (FA.RATE_BANK || 3), e.rbank + (this.t - e.rT) * cap); e.rT = this.t;
+    if (dmg > e.rbank) dmg = Math.max(0, e.rbank);
+    e.rbank -= dmg;
+    return dmg;
   };
   PC3.Run.prototype.kill = function (e) {
     e.dead = true;
@@ -1761,13 +1808,16 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.spawnBoss = function (supersized, king) {
     var BD = this.sdef().boss;
     var lv = Math.max(S.BOSS_HP_MIN_LEVEL, this.level), hp = Math.round(BD.hp * S.BOSS_HP_PER_LEVEL * lv * (king ? P3.KING_HP || 1.6 : 1) * TIER().hp * this.stageK());
+    var fsec = king ? (FA.KING_SEC || [45])[Math.min(this.stageI || 0, (FA.KING_SEC || [45]).length - 1)] : FA.MINI_SEC || 22;
+    if (!supersized && FA.MINI_SEC) hp = this.sizeFoe(hp, BD.hp * (king ? P3.KING_HP || 1.6 : 1), fsec);   // v0.99.65 sized to your damage
     var a = Math.random() * Math.PI * 2, x = this.px + Math.cos(a) * (king ? 300 : 520), y = this.py + Math.sin(a) * (king ? 300 : 520);
     var p = PC.resolveCircle(x, y, 40);
     var sc = BD.sc * (supersized ? S.OVERTIME.SCALE : king ? P3.KING_SCALE || 1.25 : 1);
     var boss = { id: this._id++, boss: true, key: BD.key, x: p.x, y: p.y, r: supersized ? 64 : 44, hp: hp, maxHp: hp,
-      spd: BD.spd, dmg: BD.contact, sc: sc, hU: BD.h * sc, kx: 0, ky: 0, kb: 0, flash: 0, slowT: 0, ang: 0, ph: 0,
+      spd: BD.spd, dmg: Math.round(BD.contact * TIER().dmg), sc: sc, hU: BD.h * sc, kx: 0, ky: 0, kb: 0, flash: 0, slowT: 0, ang: 0, ph: 0,
       st: 'chase', stT: 3, nextMove: 0, name: supersized ? 'SUPERSIZED ' + BD.name : BD.name, alt: 0, vy: 0, super: !!supersized };
     if (king) { boss.king = true; boss.name = 'KING ' + BD.short; boss.r = 54; boss.stT = 2; }
+    if (!supersized && FA.MINI_SEC) this.fairFoe(boss, fsec, king ? FA.RATE_KING || 25 : FA.RATE_MINI || 10);
     this.boss = boss;
     if (king) {
       if (PC.audio) { if (PC.audio.roar) PC.audio.roar(); PC.audio.startMusic('boss'); }
@@ -2045,7 +2095,8 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.punish = function (dmg, fx, fy, kb, z) {
     if (this.iframes > 0 || this.state !== 'play') return false;
     var hp0 = this.hp;
-    this.hurt(Math.round(dmg * (this.boss && this.boss.fury ? 1.15 : 1)));
+    // v0.99.65: every boss hit scales with the tier's damage (only HOTPLATE and the CRUSHER did before)
+    this.hurt(Math.round(dmg * TIER().dmg * (this.boss && this.boss.fury ? 1.15 : 1)));
     if (this.hp >= hp0) return false;
     var dx = this.px - fx, dy = this.py - fy, l = Math.sqrt(dx * dx + dy * dy);
     if (z && z.shape === 'rect') {                                   // out of a lane: sideways, the near way
@@ -2130,7 +2181,7 @@ window.PC3 = window.PC3 || {};
     var sp = SPIRAL[B.key] || SPIRAL.frank;
     this.eshots = this.eshots || [];
     this.eshots.push({ x: B.x + Math.cos(ang) * B.r, y: B.y + Math.sin(ang) * B.r, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, t: 3.2,
-      dmg: dmg, gcol: sp[1], tint: sp[2], big: true });
+      dmg: Math.round(dmg * TIER().dmg), gcol: sp[1], tint: sp[2], big: true });
     if (PC3.sfx && PC3.sfx.bshot) PC3.sfx.bshot(B.x, B.y);
   };
   PC3.Run.prototype.addShock = function (x, y, R) {
@@ -2428,6 +2479,7 @@ window.PC3 = window.PC3 || {};
       this.otT += dt; this._otGold += dt;
       if (this._otGold >= S.OVERTIME.GOLD_EVERY) { this._otGold = 0; this.addGold(S.OVERTIME.GOLD); this.hud.toast('+' + S.OVERTIME.GOLD + ' OVERTIME GOLD', '#f2c33c'); }
     }
+    if (this.finalFight && FA.QUIET_ARENA) return;     // v0.99.65 the King's arena: no snack spawns (he calls his own)
     var te = this.te(), row = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(te / 60))];
     var ramp = this.overtime ? 1 : Math.min(1, (A3.START_CROWD || 1) + (1 - (A3.START_CROWD || 1)) * this.t / (A3.CROWD_RAMP_SEC || 1));   // v0.98.1 a gentle start
     var k = (1 + (this.stats.curse || 0)) * (this.overtime && !ST ? 1.5 : 1) * TIER().spawn * (1 + (ST ? ST.STAGE_CROWD : 0) * this.stageI) * ramp, minOn = row.min * k, live = this.enemies.length;   // v0.90.0: the FINAL SWARM is thicker
@@ -2465,6 +2517,7 @@ window.PC3 = window.PC3 || {};
   // ---- THE STAGE SCRIPT (v0.98.0): minibosses + swarm events on a clock ----
   PC3.Run.prototype.stageScript = function (dt) {
     var sc = ST.SCRIPT[Math.min(this.stageI, ST.SCRIPT.length - 1)];
+    if (this._miniRetry && this.t >= this._miniRetry) this.spawnMini();
     while (this._sc < sc.length && this.t >= sc[this._sc].at * this.stageLen) {
       var ev = sc[this._sc++];
       if (ev.type === 'mini') this.spawnMini();
@@ -2479,6 +2532,10 @@ window.PC3 = window.PC3 || {};
   };
   // two minibosses a stage, drawn without repeats: BIG FRANK or the PRETZEL CRUSHER
   PC3.Run.prototype.spawnMini = function () {
+    // v0.99.65: a second scripted miniboss used to replace the first in miniE while it still
+    // walked (its bar and its kill reward went missing). Now it waits until the first is beaten.
+    if (this.miniE && !this.miniE.dead && this.enemies.indexOf(this.miniE) >= 0) { this._miniRetry = this.t + 15; return; }
+    this._miniRetry = 0;
     if (!this.miniBag.length) {
       this.miniBag = ST.MINIBOSSES.slice().concat(this.mechRig() ? ['hotplate'] : []);   // v0.99.64 HOTPLATE THE LAB WALKER joins
       for (var mb = this.miniBag.length - 1; mb > 0; mb--) { var mj = Math.floor(Math.random() * (mb + 1)), mt = this.miniBag[mb]; this.miniBag[mb] = this.miniBag[mj]; this.miniBag[mj] = mt; }
@@ -2497,6 +2554,7 @@ window.PC3 = window.PC3 || {};
     var e = this.spawnAt(def);
     if (!e) return;
     e.mini = true; e.name = this.sdef().crusher; e.slamT = 3.5;
+    if (FA.MINI_SEC) { e.hp = e.maxHp = this.sizeFoe(e.maxHp, this.sdef().boss.hp * ST.CRUSHER_HP, FA.MINI_SEC); this.fairFoe(e, FA.MINI_SEC, FA.RATE_MINI || 10); }   // v0.99.65 sized to your damage
     this.miniE = e;
     this.arrive(e, 'MINIBOSS', 'GET OUT OF THE RED CIRCLE!');
     if (PC.audio && PC.audio.roar) PC.audio.roar();
@@ -2543,6 +2601,7 @@ window.PC3 = window.PC3 || {};
     if (!e) return;
     e.mini = true; e.mech = true; e.key = 'hotplate'; e.name = 'HOTPLATE THE LAB WALKER'; e.hU = 10.2 * MECH_SC;
     e.stompT = 3.4; e.blastT = 5.5; e.mph = 0; e.spd0 = e.spd;
+    if (FA.MINI_SEC) { e.hp = e.maxHp = this.sizeFoe(e.maxHp, this.sdef().boss.hp * ST.CRUSHER_HP * 1.15, FA.MINI_SEC * (FA.MECH_K || 1.15)); this.fairFoe(e, FA.MINI_SEC * (FA.MECH_K || 1.15), FA.RATE_MINI || 10); }   // v0.99.65 sized to your damage
     this.miniE = e;
     this.arrive(e, 'MINIBOSS', 'HOP THE STOMP! DODGE THE BEAM!');
     if (PC.audio && PC.audio.roar) PC.audio.roar();
@@ -2551,13 +2610,13 @@ window.PC3 = window.PC3 || {};
     var dx = this.px - e.x, dy = this.py - e.y, d = Math.sqrt(dx * dx + dy * dy);
     e.stompT -= dt; e.blastT -= dt; if (e.beamT > 0) e.beamT -= dt;
     if (e.stompT <= 0.9 && !e.stompZ && !e.blastZ && d < 280) {
-      e.stompZ = this.zone({ shape: 'circle', x: e.x, y: e.y, r: 175, T: 0.9, jump: true, dmg: Math.round(22 * TIER().dmg), kb: 650, fx: 'slam' });
+      e.stompZ = this.zone({ shape: 'circle', x: e.x, y: e.y, r: 175, T: 0.9, jump: true, dmg: 22, kb: 650, fx: 'slam' });
       if (PC.audio && PC.audio.telegraph) PC.audio.telegraph();
     }
     if (e.stompT <= 0) { e.stompT = e.stompZ ? 3.0 + Math.random() : 0.9; if (e.stompZ) e.stompAnim = 0.4; e.stompZ = null; }
     if (e.blastT <= 1.1 && !e.blastZ && !e.stompZ && d >= 200) {
       e.blastA = Math.atan2(dy, dx);
-      e.blastZ = this.zone({ shape: 'rect', x: e.x, y: e.y, ang: e.blastA, len: 640, wid: 84, T: 1.1, dmg: Math.round(26 * TIER().dmg), kb: 520, fx: 'fire' });
+      e.blastZ = this.zone({ shape: 'rect', x: e.x, y: e.y, ang: e.blastA, len: 640, wid: 84, T: 1.1, dmg: 26, kb: 520, fx: 'fire' });
       if (PC3.SFX && PC3.SFX.play) PC3.SFX.play('lasercharge', { x: e.x, y: e.y, gain: 0.9 });
     }
     if (e.blastT <= 0) {
@@ -2609,7 +2668,7 @@ window.PC3 = window.PC3 || {};
     var R2 = ST.CRUSHER_R || 130;
     // v0.99.57 the SLAM is a GOLD danger zone now (hop it or get out), like the bosses'
     if (e.slamT <= 0.95 && !e.slamZ) {
-      e.slamZ = this.zone({ shape: 'circle', x: e.x, y: e.y, r: R2, T: 0.95, jump: true, dmg: Math.round((ST.CRUSHER_SLAM || 14) * 1.5 * TIER().dmg), kb: 600, fx: 'slam', ckey: e.key });
+      e.slamZ = this.zone({ shape: 'circle', x: e.x, y: e.y, r: R2, T: 0.95, jump: true, dmg: Math.round((ST.CRUSHER_SLAM || 14) * 1.5), kb: 600, fx: 'slam', ckey: e.key });
       if (PC.audio && PC.audio.telegraph) PC.audio.telegraph();
     }
     if (e.slamT <= 0) { e.slamT = 3.2 + Math.random(); e.slamZ = null; }
@@ -2660,7 +2719,7 @@ window.PC3 = window.PC3 || {};
     var C = PC3.camState;
     C.cine = true; C.yaw = -4.2; C.dist = C.max = 26; C.pitch = C.base = 1.25;
     this.camY = 0; this.slowT = 0;
-    this._fov0 = PC3.cam ? PC3.cam.fov : 1;
+    this._fov0 = PC3.playFov ? PC3.playFov(PC3.cam).fov : (PC3.cam ? PC3.cam.fov : 1);   // v0.99.65 the PLAY fov, never the lab's
     var sd = this.sdef(), T = (PC.SNACK.TIERS3D || [])[(PC3.tier || 1) - 1];
     this.hud.intro(next ? 'STAGE ' + (this.stageI + 1) : 'STAGE 1', sd.name, next ? 'TOUGHER SNACKS. KEEP GOING!' : (T ? 'TIER ' + (PC3.tier || 1) + ': ' + T.label : ''),
       next ? '' : 'GROW STRONG, THEN BEAT THE KING!', next ? 0 : (PC3.tier || 1));
@@ -2747,7 +2806,7 @@ window.PC3 = window.PC3 || {};
     if (!this.introLanded) this.introLand();
     if (this._introSkip) { document.removeEventListener('pointerdown', this._introSkip); this._introSkip = null; }
     if (this.introRings) { var gfx = this.gfx; this.introRings.forEach(function (R) { gfx.freeDecal(R.d); }); this.introRings = null; }
-    if (PC3.cam && this._fov0) PC3.cam.fov = this._fov0;
+    if (PC3.cam) { if (PC3.playFov) PC3.playFov(PC3.cam); else if (this._fov0) PC3.cam.fov = this._fov0; }
     this.introT = undefined; this.alt = 0; this.vy = 0; this.slowT = 0;
     this.face = -Math.PI / 2;                             // he dropped in facing us; at GO he turns up the street
     PC3.camState.cine = false;
@@ -3021,9 +3080,18 @@ window.PC3 = window.PC3 || {};
       this.overtime = false;              // the chaser is gone: this is the last fight
       var A = PC3.District ? PC3.District.ARENA : { x: this.px, y: this.py };
       this.arena = { x: A.x, y: A.y, R: P3.ARENA_R || 430 };
+      this._warpX = this.px; this._warpY = this.py;          // where you stepped into the portal
       this.px = A.x; this.py = A.y + 200; this.alt = 0; this.vy = 0; this.floorY = 0; this.kvx = this.kvy = 0;
       PC3.camState.yaw = 0;
-      for (i = 0; i < this.gems.length; i++) if (this.gems[i].kind === 'gem' || this.gems[i].kind === 'coin') this.gems[i].fly = true;
+      // v0.99.65: coins all come with you; only the gems NEAR you do (every gem on the map used to
+      // fly in at once: 11 level-ups in 5 seconds as the King arrived)
+      var PR = FA.GEM_PULL_R || 1e9, kept = [];
+      for (i = 0; i < this.gems.length; i++) {
+        var gm = this.gems[i], gdx = gm.x - this._warpX, gdy = gm.y - this._warpY;
+        if (gm.kind === 'coin' || (gm.kind === 'gem' && gdx * gdx + gdy * gdy < PR * PR)) gm.fly = true;
+        if (gm.kind !== 'gem' || gm.fly) kept.push(gm);
+      }
+      this.gems = kept;
       this.spawnBoss(false, true);
       var B = this.boss; B.x = A.x; B.y = A.y - 160;
       this.hud.fade(0, 0.6);
@@ -3260,6 +3328,10 @@ window.PC3 = window.PC3 || {};
     this.stepFx(dt);
     var I = PC3.input, st = this.stats;
     var mv = PC3.readMove();
+    // v0.99.65 (Step 0): coming back from a window (cards, a chest, a shrine) gives a
+    // short safe beat, so a snack standing on you cannot hit you the instant play resumes
+    if (this.state === 'play' && this._prevState === 'cards') this.iframes = Math.max(this.iframes || 0, S3_RESUME_SAFE);
+    this._prevState = this.state;
     var live = this.state === 'play';
     if (live && this.hitStop > 0) { this.hitStop -= dt; live = false; }      // HIT STOP: a beat of freeze
     if (this.state === 'dying') this.dyingStep(dt);

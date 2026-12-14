@@ -1359,6 +1359,170 @@ async function startRun(p, hero, stage, mortal) {
     });
   });
 
+  // ================= STEP 0: SAFETY (v0.99.65, the PokéBonk homage's first ship) =================
+  await test('step 0', 'FRAME GUARD: a frame that throws is caught and counted; the next frames run on and the game keeps going', async () => {
+    return await page.evaluate(async () => {
+      const R = PC3.game, FG = PC3.frameGuard, up0 = R.update, t0 = FG.total;
+      R.state = 'play'; let n = 0;
+      R.update = function () { n++; if (n <= 3) throw new Error('step0 test throw'); return up0.apply(this, arguments); };
+      const now0 = PC3.now;
+      await new Promise(r => setTimeout(r, 900));
+      R.update = up0;
+      await new Promise(r => setTimeout(r, 300));
+      const out = { caught: FG.total - t0, ran: n, moved: PC3.now > now0, streak: FG.n, state: R.state };
+      return (out.caught >= 3 && out.ran > 3 && out.moved && out.streak === 0 && out.state === 'play') || out;
+    });
+  });
+  await test('step 0', 'INPUT LOCK: a pick key pressed as the level-up opens is ignored; after the lock it picks; a HELD (auto-repeat) key never picks', async () => {
+    return await page.evaluate(async () => {
+      const R = PC3.game, out = {}, k = (code, repeat) => window.dispatchEvent(new KeyboardEvent('keydown', { code, repeat: !!repeat }));
+      R.state = 'play'; R.enemies.length = 0; R.iframes = 0;
+      const ol = R.openLevelUp; delete R.openLevelUp; R.pending = 0;
+      R.addXp(R.xpNext * 1.01 / PC.SNACK.ARCADE3D.XP_MULT);
+      out.open = R.state === 'cards';
+      k('Digit1'); out.lockedNow = R.state === 'cards';                         // the same moment it opened
+      await new Promise(r => setTimeout(r, 520));
+      k('Digit1', true); out.heldIgnored = R.state === 'cards';                  // auto-repeat after the lock
+      k('Digit1'); out.picked = R.state !== 'cards' || R.pending > 0;
+      out.safe = R.iframes >= 0.45 || (R.update(0.001), R.iframes >= 0.45);       // a safe beat after the window closes
+      R.openLevelUp = ol; if (R.state !== 'play') { R.state = 'play'; PC3.hud.closeCards(); }
+      return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('step 0', 'FAIR FIGHTS: the damage meter counts the most you put into ONE target each second (a blast on many snacks counts once)', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, a = { id: 'a' }, b = { id: 'b' }, c = { id: 'c' };
+      R._dpsRing = []; R._dpsSec = undefined; R._dpsMax = 0;
+      for (let s = 0; s < 6; s++) {
+        R.t = 100 + s;                       // one second each
+        R.dpsMark(a, 60); R.dpsMark(a, 40);   // 100 into one snack
+        R.dpsMark(b, 30); R.dpsMark(c, 30);   // a blast on two others: not added on top
+      }
+      R.t = 107; R.dpsMark(a, 1);
+      const d = R.dpsNow();
+      return Math.abs(d - 100) < 0.01 || { d, ring: R._dpsRing };
+    });
+  });
+  await test('step 0', 'FAIR FIGHTS: minibosses and the King are SIZED to your damage (22 s, HOTPLATE x1.15, the King 45 s on stage 1)', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, FA = PC.SNACK.FAIR3D, out = {};
+      if (R.stageId !== 'street') R.setStage('street');
+      R.state = 'play'; R.enemies.length = 0; R.boss = null; R.miniE = null; R.px = 256; R.py = 330; R.level = 30;
+      const sp0 = R.spawnAt; R.spawnAt = PC3.Run.prototype.spawnAt;            // the suite turns spawning off; minibosses need it
+      R._dpsRing = [200, 200, 200, 200, 200, 200, 200, 200];
+      const near = (v, want) => Math.abs(v - want) / want < 0.02;
+      R.miniBag = ['crusher']; for (let tr = 0; tr < 8 && !R.miniE; tr++) R.spawnMini();
+      const cr = R.miniE; out.crusher = !!cr && near(cr.maxHp, 200 * FA.DPS_K * FA.MINI_SEC) && cr.fsec === FA.MINI_SEC;
+      R.enemies.length = 0; R.miniE = null;
+      R._metMech = true; R.miniBag = ['hotplate']; R.spawnMini();
+      const hp = R.miniE; out.hotplate = !!hp && near(hp.maxHp, 200 * FA.DPS_K * FA.MINI_SEC * FA.MECH_K);
+      R.enemies.length = 0; R.miniE = null;
+      R.spawnBoss(false, true); const K = R.boss;
+      out.king = !!K && near(K.maxHp, 200 * FA.DPS_K * FA.KING_SEC[Math.min(R.stageI || 0, FA.KING_SEC.length - 1)] * (1 + FA.TIER_K * ((PC3.tier || 1) - 1)));
+      R.boss = null; R.hud.boss(null); R.clearMarks(); R.clearShocks(); R.enemies.length = 0; R._dpsRing = []; R.spawnAt = sp0;
+      return Object.values(out).every(v => v === true) || Object.assign(out, { cr: cr && cr.maxHp, hp: hp && hp.maxHp, k: K && K.maxHp });
+    });
+  });
+  await test('step 0', 'FAIR FIGHTS: a boss loses at most maxHP / RATE a second (no one-shots), and one that runs long gets TIRED OUT (double damage)', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, out = {};
+      R.t = 50;
+      const B = { id: 991, boss: true, name: 'TEST BOSS', x: R.px + 100, y: R.py, hp: 1000, maxHp: 1000, hU: 2, kx: 0, ky: 0, kb: 0 };
+      R.fairFoe(B, 20, 10);                                   // 20 s planned, at most 100 a second, 3 s banked
+      R.hit(B, 99999, 0, 0);
+      out.capped = Math.abs((1000 - B.hp) - 300) < 1 && !B.dead;
+      R.t = 51; R.hit(B, 99999, 0, 0);                        // one more second of budget
+      out.refills = Math.abs((1000 - B.hp) - 400) < 1;
+      const C = { id: 992, boss: true, name: 'TEST BOSS', x: R.px + 100, y: R.py, hp: 1e6, maxHp: 1e6, hU: 2, kx: 0, ky: 0, kb: 0 };
+      R.t = 200; R.fairFoe(C, 20, 10); C.bornT = 200 - 45;     // 45 s into a 20 s fight: past 2x
+      R.hit(C, 10, 0, 0);
+      out.tired = Math.abs((1e6 - C.hp) - 20) < 0.01 && C.exK === 2;
+      return Object.values(out).every(v => v === true) || Object.assign(out, { b: B.hp, c: C.hp, exK: C.exK });
+    });
+  });
+  await test('step 0', 'boss hits scale with the TIER (all of them, not just HOTPLATE and the CRUSHER); a second miniboss WAITS for the first', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, out = {}, T0 = PC3.tier;
+      R.state = 'play'; R.maxHp = R.hp = 1000; R.stats.armor = 0;
+      R.iframes = 0; PC3.tier = 1; R.punish(20, R.px + 50, R.py, 10); const d1 = 1000 - R.hp;
+      R.hp = 1000; R.iframes = 0; PC3.tier = 3; R.punish(20, R.px + 50, R.py, 10); const d3 = 1000 - R.hp;
+      out.tier = d1 === 20 && d3 === Math.round(20 * PC.SNACK.TIERS3D[2].dmg);
+      PC3.tier = T0; R.iframes = 0; R.hitStop = 0; R.kvx = R.kvy = 0;
+      const sp0 = R.spawnAt; R.spawnAt = PC3.Run.prototype.spawnAt;
+      R.enemies.length = 0; R.miniE = null; R.miniBag = ['crusher', 'crusher', 'crusher', 'crusher', 'crusher', 'crusher', 'crusher'];
+      for (let tr = 0; tr < 6 && !R.miniE; tr++) R.spawnMini();
+      const first = R.miniE;
+      R.spawnMini();
+      out.waits = !!first && R.miniE === first && R.enemies.filter(e => e.mini).length === 1 && R._miniRetry > R.t;
+      R.enemies.length = 0; R.miniE = null; R._miniRetry = 0; R.clearMarks(); R.maxHp = R.hp = 1e9; R.spawnAt = sp0;
+      return Object.values(out).every(v => v === true) || Object.assign(out, { d1, d3 });
+    });
+  });
+  await test('step 0', 'JUNGLE ISLAND (and every open stage) is remembered across a reload', async () => {
+    return await page.evaluate(() => {
+      const keep = PC3.Rec.data, saved = (() => { try { return localStorage.getItem('pc3d.rec'); } catch (e) { return null; } })();
+      const d = JSON.parse(JSON.stringify(keep)); d.stage = 'jungle';
+      localStorage.setItem('pc3d.rec', JSON.stringify(d)); PC3.Rec.data = null;
+      const got = PC3.Rec.get().stage;
+      PC3.Rec.data = keep; if (saved === null) localStorage.removeItem('pc3d.rec'); else localStorage.setItem('pc3d.rec', saved);
+      return got === 'jungle' || got;
+    });
+  });
+  await test('step 0', 'a phone plays at the signed-off WIDE view (FOV 1.45, width-held) after the menus and the drop-in, not the lab\'s 1.2', async () => {
+    const tctx = await browser.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    const p = await boot(tctx);
+    await p.evaluate(() => { if (PC3.lab && PC3.lab.frame) PC3.lab.frame(0.016); });   // the lab sets its own 1.2 while it shows
+    const inLab = await p.evaluate(() => +PC3.cam.fov.toFixed(2));
+    await startRun(p, 'danny', 'street');
+    const r = await p.evaluate(() => ({ fov: +PC3.cam.fov.toFixed(2), wide: PC3.cam.fovMode === BABYLON.Camera.FOVMODE_HORIZONTAL_FIXED, state: PC3.game.state }));
+    const errs = p._errs.slice(); await tctx.close();
+    return (r.fov === 1.45 && r.wide && r.state === 'play' && !errs.length) || { inLab, ...r, errs };
+  });
+  await test('step 0', 'HELD ENTER on the main menu does not run through the menus into a run', async () => {
+    const tctx = await browser.newContext({ viewport: { width: 960, height: 540 } });
+    const p = await boot(tctx);
+    const s0 = await p.evaluate(() => PC3.front.screen);
+    await p.evaluate(() => { for (let i = 0; i < 12; i++) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', repeat: true })); });
+    await p.waitForTimeout(400);
+    const r = await p.evaluate(() => ({ screen: PC3.front.screen, state: PC3.game.state }));
+    const errs = p._errs.slice(); await tctx.close();
+    return (r.screen === s0 && r.state === 'title' && !errs.length) || { s0, ...r, errs };
+  });
+  await test('step 0', 'the KING\'S ARENA is quiet (no snack spawns) and only the gems NEAR you come through the portal (coins all come)', async () => {
+    const tctx = await browser.newContext({ viewport: { width: 960, height: 540 } });
+    const p = await boot(tctx);
+    await startRun(p, 'danny', 'street');
+    const r = await p.evaluate(() => {
+      const R = PC3.game, out = {};
+      R.spawnAt = PC3.Run.prototype.spawnAt; delete R.__noSpawn;
+      R.gems.length = 0;
+      R.dropGem(R.px + 100, R.py, 5); R.dropGem(R.px + 3000, R.py, 5); R.dropCoin(R.px + 3000, R.py + 20, 1);
+      R.portal = R.portal || { x: R.px, y: R.py }; R.portal.next = false;
+      R.state = 'warp'; R.warpT = 0.49; R.warpStep(0.02);
+      out.final = R.finalFight === true;
+      out.gems = R.gems.filter(g => g.kind === 'gem').length === 1 && R.gems.filter(g => g.kind === 'coin').length === 1 && R.gems.every(g => g.fly);
+      R.state = 'play'; R.enemies.length = 0;
+      for (let i = 0; i < 120; i++) R.director(0.05);
+      out.quiet = R.enemies.filter(e => !e.boss).length === 0;
+      return out;
+    });
+    const errs = p._errs.slice(); await tctx.close();
+    return (Object.values(r).every(v => v === true) && !errs.length) || { ...r, errs };
+  });
+  await test('step 0', 'FRAME GUARD: frames that keep failing in a run END THE RUN the normal way (results), never a frozen screen', async () => {
+    const tctx = await browser.newContext({ viewport: { width: 960, height: 540 } });
+    const p = await boot(tctx);
+    await startRun(p, 'danny', 'street');
+    const r = await p.evaluate(async () => {
+      const R = PC3.game, FG = PC3.frameGuard; FG.FAIL_MAX = 8;
+      R.update = function () { throw new Error('a broken frame'); };
+      for (let i = 0; i < 60 && R.state !== 'over'; i++) await new Promise(res => setTimeout(res, 100));
+      return { state: R.state, ended: FG.ended, n: FG.n };
+    });
+    await tctx.close();
+    return (r.state === 'over' && r.ended) || r;
+  });
+
   await test('errors', 'no page errors anywhere in this suite', async () => page._errs.length === 0 || page._errs.slice(0, 5));
 
   // ================= REPORT =================

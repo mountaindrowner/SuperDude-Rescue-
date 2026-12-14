@@ -82,7 +82,10 @@ window.PC3 = window.PC3 || {};
         ]);
       } else if (run.state === 'paused') { hud.closeCards(); run.state = 'play'; }
     };
-    PC3.onKey = function (code) {
+    PC3.onKey = function (code, repeat) {
+      // v0.99.65 (Step 0): a HELD key never confirms or picks. Holding Enter used to run
+      // PLAY > HERO > STAGE > GO into a run; a held number picked a level-up card.
+      if (repeat && /^(Enter|NumpadEnter|Space|Digit[1-4]|Numpad[1-4])$/.test(code)) return;
       if (run.state === 'title') {
         if (front.screen && front.key(code)) { PC3.input.jump = false; return; }
         if (!front.screen && (code === 'Enter' || code === 'Space') && quick) { hud.closeCards(); go(); front.teleportIn(); PC3.input.jump = false; return; }
@@ -102,7 +105,29 @@ window.PC3 = window.PC3 || {};
     });
 
     var last = performance.now(), resT = last, wasStopped = true;
+    // v0.99.65 (Step 0): THE FRAME GUARD. Babylon queues the next frame only after
+    // this callback returns, so one thrown error used to freeze the game for good.
+    // A failed frame is now caught and counted; the next frame runs as normal. If
+    // frames keep failing (FAIL_MAX in a row) during a run, the run ends the normal
+    // way (results + save) instead of hanging on a frozen picture.
+    var FG = PC3.frameGuard = { n: 0, total: 0, last: '', seen: {}, FAIL_MAX: 60, ended: false };
+    function frameFail(e, where) {
+      FG.n++; FG.total++;
+      var msg = where + ': ' + ((e && e.message) || String(e));
+      FG.last = msg;
+      if (!FG.seen[msg]) { FG.seen[msg] = 1; try { console.error('[frame guard] ' + msg, e && e.stack); } catch (e2) {} }
+      if (FG.n >= FG.FAIL_MAX && !FG.ended && run.state !== 'title' && run.state !== 'over') {
+        FG.ended = true;
+        try { run.finishEnd(false); } catch (e3) { try { console.error('[frame guard] could not end the run', e3); } catch (e4) {} }
+      }
+    }
     PC3.engine.runRenderLoop(function () {
+      var ok = true;
+      try { frame(); } catch (e) { ok = false; frameFail(e, 'update'); }
+      try { scene.render(); } catch (e5) { ok = false; frameFail(e5, 'render'); }
+      if (ok) { FG.n = 0; if (run.state === 'title') FG.ended = false; }
+    });
+    function frame() {
       var now = performance.now(), dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       PC3.now += dt;
@@ -119,8 +144,7 @@ window.PC3 = window.PC3 || {};
       wasStopped = stopped;
       if (PC3.music) PC3.music.follow(run);
       city.update(run.px, run.py, false);
-      scene.render();
-    });
+    }
     // dev-only peek at the frame rate + a clock warp for testing
     if (PC3.DEV) {
       PC3.devWarp = function (sec) {
