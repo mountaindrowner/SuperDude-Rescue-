@@ -12,7 +12,7 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-15 - v0.99.65: STEP 0, THE SAFETY SHIP (the first code of the PokéBonk homage; Mark:
+- **2026-12-15 - v0.99.65 (claude.ai page Version 81): STEP 0, THE SAFETY SHIP (the first code of the PokéBonk homage; Mark:
   "after that, lets move forward on Step 0").** Restore point before it: cd6e59a
   (docs/RESTORE_POINTS.md).
   - THE FRAME GUARD (main3d.js `PC3.frameGuard`): a frame that throws is caught + counted (the
