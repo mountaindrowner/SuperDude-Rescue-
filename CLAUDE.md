@@ -18,7 +18,8 @@
    star (section 0): an HOMAGE to Megabonk (feel and systems, never its assets).
 5. `docs/PB_MASTER_TEMPLATE.md` - the PokéBonk master template (Mark, 2026-12-14): how it
    achieves each thing Mark loved and our own version of each; build order T1-T6. Learn the
-   method, never copy code or assets.
+   method, never copy code or assets. `docs/PB_CRITIQUE.md` measures ours against it (phase F
+   fixes first, then T1-T7; texel density 32 per unit, not 16).
 
 ## Standing rules
 

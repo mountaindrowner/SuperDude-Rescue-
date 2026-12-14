@@ -12,6 +12,22 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-14 - THE POKEBONK CRITIQUE (Mark: "deep introspection of the pokebonk code and asset
+  collection and game creation ... critique our own creation and propose improvements").**
+  Five passes: how their assets were made / shipped + how the game grew, then ours side by side
+  (look, perf + combat feel, progression + runs + bosses, UI + sound), with live measurements of
+  ours. `docs/PB_CRITIQUE.md` = verdict, scorecard, what is good, the critique, 8 bugs, the plan
+  (F fix phase -> T1-T7) and 11 decisions with recommendations; full reports in
+  `docs/pokebonk_critique/`. Measuring tools kept: `tools/perf3d.js` (crowd / frame cost /
+  garbage) and `tools/bot3d.js` (level pace, boss fight lengths). Key numbers: texels per unit
+  hero 72 / ground 32-64 / walls 16 / models 16 / Imp 18-232 (PB 13.5; ours should be 32 because
+  our camera is 3x closer); crowd 35/68/209/280 at 1/3/5/6.5 min, 400-780 KB garbage a frame,
+  separation 3.8 ms; 67-77% of damage numbers dropped; levels 3/5/8/17/24/46 at
+  0:30/1/2/3:30/5/7 min; Kings 77-1,460 s; HOTPLATE never died; 167 UI colours. BUGS to fix first:
+  phone FOV 1.2 (lab FOV restored by the intro), JUNGLE not remembered (front3d.js:41), PLAY AGAIN
+  reloads, no tap lock on cards, held Enter starts a run, one-tap REFUND ALL / START OVER, menu
+  overflows 1280x720. NEXT: Mark's decisions, then phase F.
+
 - **2026-12-14 - THE POKEBONK MASTER TEMPLATE (Mark: "analyze the entire code ... how they do
   what they do ... use it as a master template. I don't want to copy a single thing verbatim").**
   Read the offline build's shipped client (0.11.5, prettified outside the repo) with six study

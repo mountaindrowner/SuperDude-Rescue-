@@ -1,0 +1,150 @@
+// bot3d.js - a measuring bot for Main Street 3D (tools/, from the PokéBonk critique).
+// Steps the real run (R.update) directly with the render loop stopped.
+// node bot3d.js <hero> <stage> <portalAtSec> <tier> <policy:smart|random>
+const { chromium } = require('playwright') ;
+const hero = process.argv[2] || 'danny', stage = process.argv[3] || 'street';
+const portalAt = +(process.argv[4] || 300), tier = +(process.argv[5] || 1), policy = process.argv[6] || 'smart';
+const URL = 'http://localhost:8765/play3d.html?dev=1&q=retro&autores=0';
+(async () => {
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  const p = await browser.newPage({ viewport: { width: 480, height: 854 } });
+  const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 160)));
+  await p.goto(URL);
+  await p.waitForFunction(() => window.PC3 && PC3.front && PC3.front.screen, null, { timeout: 90000 });
+  await p.evaluate(([h, s, t]) => { const d = PC3.Rec.get(); d.hero = h; d.stage = s; d.tier = t; const c = PC3.Rec.cur(s); c.tierOpen = 3; PC3.front.go(); }, [hero, stage, tier]);
+  await p.waitForFunction(() => PC3.game && (PC3.game.state === 'intro' || PC3.game.state === 'play'), null, { timeout: 60000 });
+  await p.waitForTimeout(800);
+  await p.evaluate(([portalAt, policy]) => {
+    const R = PC3.game, B = window.BOT = { hands: [], chests: [], minis: [], bosses: [], marks: [], dmgTaken: 0, dmgBoss: 0, hits: [], deaths: 0, stuck: 0, dmgLog: [], portalAt, policy, shrines: 0, paid: 0, lvT: [] };
+    PC3.engine.stopRenderLoop();
+    if (R.state === 'intro' && R.skipIntro) R.skipIntro();
+    R.draw = function () {};
+    R.hud.num = function () {};
+    R.hp = R.maxHp = 1e9; const realMax = 100;
+    const hurt0 = R.hurt;
+    R.hurt = function (d) { const before = this.hp; hurt0.call(this, d); const lost = before - this.hp; if (lost > 0) { B.dmgTaken += lost; B.dmgLog.push([this.t, lost, this.boss ? 1 : this.miniE ? 2 : 0]); if (this.boss || this.miniE) B.dmgBoss += lost; } this.hp = 1e9; };
+    R.down = function () { this.hp = 1e9; B.deaths++; };
+    const hit0 = R.hit;
+    R.hit = function (e, dmg, nx, ny) { const h0 = e.hp; hit0.call(this, e, dmg, nx, ny); const d = Math.max(0, h0 - Math.max(0, e.hp)); B.hits.push([this.t, d, e.boss ? 1 : e.mini ? 2 : 0]); };
+    const SPEC = { lens: ['resizer', 'blaster', 'freeze', 'sprinkle', 'cutter', 'jaw', 'ketchup', 'drone', 'sentry', 'espresso', 'sentrybot'],
+      slowcooker: ['freeze', 'ketchup', 'grease', 'fridge', 'vortex', 'seeds', 'sentry', 'pineapple'] };
+    function useless(c) {
+      if (c.kind === 'p' && SPEC[c.key]) return !R.weapons.some(w => SPEC[c.key].indexOf(w.key) >= 0);
+      if (c.kind === 'gold' || c.kind === 'heal') return true;
+      return false;
+    }
+    function partner(k) { return R.weapons.some(w => { const rr = R.partnerOf(w.key); return rr && rr.requires === k && !w.evolved; }); }
+    function score(c) {
+      let s = 0;
+      if (c.kind === 'w') s = 10 + (c.w === R.weapons[0] ? 2 : 0) - c.w.level * 0.2;
+      else if (c.kind === 'nw') s = R.weapons.length < 3 ? 11 : 8;
+      else if (c.kind === 'p') s = partner(c.key) ? 9 : ({ battery: 7.5, fan: 7, duplicator: 7.5, servo: 6, magnet: 5, leftovers: 4.5, coat: 4, shoes: 4, lens: 3, slowcooker: 3 }[c.key] || 3);
+      else if (c.kind === 'stat') s = { dmg: 8, cd: 7.5, area: 6, xp: 5, hp: 5, mag: 5, arm: 4, spd: 4 }[c.boost.id] || 3;
+      if (c.m) s += c.m * 0.6;
+      if (useless(c)) s -= 5;
+      return s;
+    }
+    R.hud.cards = function (title, opts, cb) {
+      if (/^LEVEL/.test(title)) {
+        B.hands.push({ t: R.t, lv: R.level, n: opts.length, w: opts.filter(o => o.kind === 'w' || o.kind === 'nw').length, use: opts.filter(o => !useless(o)).length,
+          fb: opts.some(o => o.kind === 'gold' || o.kind === 'heal'), rar: opts.map(o => o.rar ? o.rar.id : 'none'), kinds: opts.map(o => o.kind + ':' + o.key) });
+      } else B.shrines++;
+      let pick;
+      if (B.policy === 'random') pick = opts[(Math.random() * opts.length) | 0];
+      else pick = opts.slice().sort((a, b) => score(b) - score(a))[0];
+      cb(pick);
+    };
+    R.hud.closeCards = function () {};
+    R.hud.chestWindow = function (kind, pool, openFn, doneFn) { const res = openFn(); B.chests.push({ t: R.t, kind, n: res.got.length, got: res.got.map(g => g.rarName), gold: res.gold }); doneFn(); };
+    // minibosses and bosses
+    const kill0 = R.kill;
+    R.kill = function (e) {
+      if ((e.mini || e.boss) && !e.dead) { const m = B.minis.concat(B.bosses).filter(x => x.id === e.id)[0]; if (m) { m.dieT = R.t; m.lvEnd = R.level; } }
+      kill0.call(this, e);
+    };
+    const add0 = R.addEnemy;
+    R.addEnemy = function (def, x, y) { const e = add0.call(this, def, x, y); return e; };
+    const sb0 = R.spawnBoss;
+    R.spawnBoss = function (sup, king) { sb0.call(this, sup, king); const b = this.boss; if (b) B.bosses.push({ id: b.id, name: b.name, hp: b.maxHp, t: R.t, lv: R.level, king: !!king }); };
+    const sm0 = R.spawnMini, sx0 = R.spawnMech;
+    R.spawnMini = function () { sm0.call(this); const e = this.miniE; if (e && !B.minis.some(m => m.id === e.id)) B.minis.push({ id: e.id, name: e.name, hp: e.maxHp, t: R.t, lv: R.level }); };
+    // movement brain
+    B.head = Math.random() * 6.28; B.stuckT = 0; B.lastX = R.px; B.lastY = R.py; B.chkT = 0;
+    B.dirTo = function (wx, wy) {   // world-px dir -> stick
+      const F = PC3.camFwd, Rt = PC3.camRight, WX = wx, WZ = -wy;
+      let mx = Rt.x * WX + Rt.z * WZ, my = F.x * WX + F.z * WZ; const l = Math.hypot(mx, my) || 1;
+      PC3.botStick = { x: mx / l, y: my / l };
+    };
+    B.think = function (dt) {
+      let ax = 0, ay = 0;
+      // portal: a player heads for it at portalAt (stand-in for the walk: a teleport next to it)
+      if (R.portal && !R.finalFight && R.t >= B.portalAt && !B.went) { B.went = true; B.portalT = R.t; }
+      if (B.stI !== R.stageI) { B.stI = R.stageI; B.went = false; }
+      if (R.portal && R.portal.next) { R.px = R.portal.x; R.py = R.portal.y; PC3.botStick = null; return; }
+      if (B.went && R.portal && !R.finalFight) { R.px = R.portal.x; R.py = R.portal.y; PC3.botStick = null; return; }
+      const tgtB = R.boss || R.miniE;
+      R.enemies.forEach(e => { const dx = R.px - e.x, dy = R.py - e.y, d = Math.hypot(dx, dy) || 1; if (d < 170) { ax += dx / d * (170 - d) / 170 * 2.2; ay += dy / d * (170 - d) / 170 * 2.2; } });
+      if (tgtB) { const dx = R.px - tgtB.x, dy = R.py - tgtB.y, d = Math.hypot(dx, dy) || 1; const want = 230; ax += dx / d * (want - d) / 80 + (-dy / d) * 0.9; ay += dy / d * (want - d) / 80 + (dx / d) * 0.9; }
+      // zones: step out
+      (R.zones || []).forEach(z => { if (!z.noHit && R.inZone(z, R.px, R.py, 20)) { const dx = R.px - z.x, dy = R.py - z.y, d = Math.hypot(dx, dy) || 1; ax += dx / d * 3; ay += dy / d * 3; if (z.jump && z.T - z.t < 0.25) PC3.input.jump = true; } });
+      // goals: dropped chests, affordable paid chests, gems
+      let goal = null, gd = 1e9;
+      R.chests.forEach(c => { const d = Math.hypot(c.x - R.px, c.y - R.py); if (d < 1200 && d < gd) { gd = d; goal = c; } });
+      if (!goal) (R.paid || []).forEach(c => { if (c.used || R.gold < R.chestPrice) return; const d = Math.hypot(c.x - R.px, c.y - R.py); if (d < 900 && d < gd) { gd = d; goal = c; } });
+      if (!goal) (R.shrines || []).forEach(s => { if (s.used || s.type !== 'charge') return; const d = Math.hypot(s.x - R.px, s.y - R.py); if (d < 700 && d < gd) { gd = d; goal = s; } });
+      if (!goal) R.gems.forEach(g => { const d = Math.hypot(g.x - R.px, g.y - R.py); if (d < 600 && d < gd) { gd = d; goal = g; } });
+      if (goal && gd > 6) { ax += (goal.x - R.px) / gd * 1.6; ay += (goal.y - R.py) / gd * 1.6; }
+      else { B.head += (Math.random() - 0.5) * dt * 1.5; ax += Math.cos(B.head) * 0.8; ay += Math.sin(B.head) * 0.8; }
+      // stuck?
+      B.chkT += dt;
+      if (B.chkT > 0.6) { const mv = Math.hypot(R.px - B.lastX, R.py - B.lastY); if (mv < 15) { B.head = Math.random() * 6.28; B.stuckT = 1.0; B.stuck++; } B.lastX = R.px; B.lastY = R.py; B.chkT = 0; }
+      if (B.stuckT > 0) { B.stuckT -= dt; ax = Math.cos(B.head); ay = Math.sin(B.head); if (Math.random() < 0.05) PC3.input.jump = true; }
+      // local steering: of 16 headings, the free one closest to the wish
+      const wl = Math.hypot(ax, ay) || 1, wa = Math.atan2(ay, ax);
+      let best = null, bs = -9;
+      for (let k = 0; k < 16; k++) { const a = wa + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 8; const ok = R.validSpot(R.px + Math.cos(a) * 34, R.py + Math.sin(a) * 34, 13) && R.validSpot(R.px + Math.cos(a) * 70, R.py + Math.sin(a) * 70, 13); if (ok) { const sc = Math.cos(a - wa); if (sc > bs) { bs = sc; best = a; } } }
+      if (best === null) best = wa;
+      B.dirTo(Math.cos(best), Math.sin(best));
+    };
+    B.marksAt = [30, 60, 120, 180, 210, 240, 300, 360, 420];
+    B.step = function (n) {
+      const dt = 1 / 30;
+      for (let i = 0; i < n; i++) {
+        if (R.state === 'over') return 'over';
+        if (R.t > 470 && !R.finalFight) return 'over';
+        if (R.state === 'play') B.think(dt);
+        R.update(dt);
+        if (i % 6 === 0 && PC3.city) PC3.city.update(R.px, R.py, false);
+        const T = (R.runT || 0) + R.t;
+        while (B.marksAt.length && T >= B.marksAt[0]) { const m = B.marksAt.shift(); B.marks.push({ at: m, lv: R.level, kills: R.kills, gold: R.gold, live: R.enemies.length, w: R.weapons.map(w => w.key + w.level + (w.evolved ? '*' : '')).join(' '), p: R.passiveOrder.map(k => k + R.passives[k]).join(' '), items: Object.keys(R.items).length }); }
+        if (B.lvLast !== R.level) { B.lvLast = R.level; B.lvT.push([Math.round(T * 10) / 10, R.level]); }
+      }
+      return R.state + ' t=' + R.t.toFixed(1) + ' lv=' + R.level + ' live=' + R.enemies.length;
+    };
+  }, [portalAt, policy]);
+  const t0 = Date.now();
+  let st = '';
+  for (let k = 0; k < 400; k++) {
+    st = await p.evaluate(() => BOT.step(300));
+    if (k % 4 === 0) console.error('[' + Math.round((Date.now() - t0) / 1000) + 's] ' + st);
+    if (st === 'over') break;
+  }
+  const out = await p.evaluate(() => {
+    const B = BOT, R = PC3.game;
+    // DPS: all damage per 10 s window, and boss-only
+    const dps = {}; B.hits.forEach(h => { const k = Math.floor(h[0] / 30) * 30; dps[k] = (dps[k] || 0) + h[1]; });
+    for (const k in dps) dps[k] = Math.round(dps[k] / 30);
+    const bdmg = {}; B.hits.forEach(h => { if (h[2]) { const k = (h[2] === 1 ? 'b' : 'm') + (Math.floor(h[0] / 30) * 30); bdmg[k] = (bdmg[k] || 0) + h[1]; } });
+    for (const k in bdmg) bdmg[k] = Math.round(bdmg[k] / 30);
+    return { marks: B.marks, hands: B.hands, chests: B.chests, minis: B.minis, bosses: B.bosses, dmgTaken: Math.round(B.dmgTaken), dmgBoss: Math.round(B.dmgBoss),
+      dps30: dps, bossDps30: bdmg, minisAll: B.minis, dmgLog: B.dmgLog, maxHpEnd: (PC.PLAYER.HP + (R.stats.bonusHp||0)), armor: R.stats.armor, regen: R.stats.regen, stuck: B.stuck, shrines: B.shrines, portalT: B.portalT, final: { t: R.t, runT: R.runT, level: R.level, kills: R.kills, gold: R.gold, state: R.state, won: R.won, finalFight: R.finalFight, stageI: R.stageI,
+      w: R.weapons.map(w => w.key + w.level + (w.evolved ? '*' : '')).join(' '), p: R.passiveOrder.map(k => k + R.passives[k]).join(' '), items: R.itemOrder.map(k => k + R.items[k]).join(' ') }, lvT: B.lvT };
+  });
+  out.errs = errs.slice(0, 5);
+  out.args = { hero, stage, portalAt, tier, policy };
+  const fs = require('fs');
+  const fn = __dirname + '/run_' + hero + '_' + stage + '_' + portalAt + '_' + tier + '_' + policy + '_' + Date.now() % 100000 + '.json';
+  fs.writeFileSync(fn, JSON.stringify(out, null, 1));
+  console.log(fn);
+  await browser.close();
+})();

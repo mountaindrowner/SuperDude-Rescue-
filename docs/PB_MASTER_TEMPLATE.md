@@ -81,9 +81,11 @@ If we only learn ten things, these are the ones.
   each art pixel becomes a crisp block of about 6 screen pixels.
 
 **Our version.**
-- Pick ONE density and enforce it everywhere: we already paint models at 16 texels
-  per unit (v0.99.32). Make the ground painter, the wall painter, the flat
-  `PC3.Imp` props and the hero sprites match it, from one constant (`PC3.TPU`).
+- Pick ONE density and enforce it everywhere, from one constant (`PC3.TPU`).
+  **Corrected by the critique (`docs/PB_CRITIQUE.md` 4.1): 32 per unit, not 16.**
+  Our camera is about 3x closer than theirs, so 16 would be 2.6x chunkier on
+  screen; 32 (our world pixel `PC3.U`) lands near their look. The HD hero stays a
+  deliberate exception.
 - Sampling on every painted texture: magnify nearest, minify with mipmaps,
   anisotropy 4. Sprite atlases: nearest, no mipmaps, alpha test at 0.5.
 - Turn off antialiasing once the outline pass (2.3) is in.
@@ -523,6 +525,10 @@ plays it before the next.
 | **PB1 Bosses** | Health from your damage, damage cap, Exhausted, generic plus signature, enrage, fair-play rules, phases for kings | run3d |
 | **T6 UI and sound** | Token sheet, physical keys, motion grammar, input lock, rarity cards, HUD size; sound mix rules, gem climb, reveal tiers, music director, smooth dips | ui3d, hud3d, sfx3d |
 | PB2 to PB7 | Ultimate, build depth and fusion, living maps, allies, modes, online | as in the report |
+
+**Updated by `docs/PB_CRITIQUE.md`:** a short fix phase F comes first (bugs, boss
+health from your damage, input safety), then T1 to T6 with each critique's
+proposals folded in, and a new T7 for asset plumbing.
 
 **Start with T1.** The finishing pass is small and changes every screen, and the
 pixel-density rule is the foundation the ground, trees and sprites all build on.
