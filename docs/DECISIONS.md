@@ -325,6 +325,11 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   legs), less clipping, logical joints + walking. "That's cool. Let's put him in the
   game" -> HOTPLATE is a miniboss; "apply that to a few different enemies" -> the Labs'
   soda can, chip bag and microwave are painted the same way.
+- **F25. PokéBonk is the master template** (Mark, 2026-12-14: "I want you to know it and use it
+  as a master template. I don't want to copy a single thing verbatim ... replicate not their game,
+  but the feel and the style ... it's for free use"). We study its shipped code for methods,
+  mechanics and numbers and build our own versions; nothing of theirs (code, shaders, art, sounds,
+  fonts, names) goes into the repo. The plan is `docs/PB_MASTER_TEMPLATE.md`.
 
 ## 11. Performance
 

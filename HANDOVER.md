@@ -12,6 +12,18 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-14 - THE POKEBONK MASTER TEMPLATE (Mark: "analyze the entire code ... how they do
+  what they do ... use it as a master template. I don't want to copy a single thing verbatim").**
+  Read the offline build's shipped client (0.11.5, prettified outside the repo) with six study
+  passes: world, enemies + performance, combat, progression, runs + bosses, UI + sound. Result:
+  `docs/PB_MASTER_TEMPLATE.md` (the ten secrets, each thing Mark loved as "how they do it / our
+  version", 6 decisions for Mark, the build order T1 look -> T2 crowds -> T3 combat feel -> T4
+  level-ups -> T5 the run -> PB1 bosses -> T6 UI + sound) and the detailed notes in
+  `docs/pokebonk_study/`. All in our own words: no code, art, sounds or fonts of theirs in the repo.
+  Also: v-reza/pokebonk-re is a mirror of the same client (0.8.13) with a home-made MIT backend
+  (addendum 2 in the report). NEXT: Mark's answers to the 6 decisions, then T1 (one texel density +
+  the finishing pass: depth outline, grade, bloom, vignette).
+
 - **2026-12-14 - POKEBONK RESEARCH (Mark: "deeply research pokebonk ... replicate the feel ...
   in phases").** PokeBonk is free but CLOSED source (Charcher's code + Nintendo's IP): we do not
   decompile or lift code / assets. `reports/PokéBonk design and feel.md` (+ research_notes/) is the

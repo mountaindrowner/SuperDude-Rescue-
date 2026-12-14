@@ -16,6 +16,9 @@
 3. `itch/PAGE.md` - the itch.io launch kit.
 4. `docs/BUILD_PLAN_3D.md` - the phased plan for the full 3D game. Its north
    star (section 0): an HOMAGE to Megabonk (feel and systems, never its assets).
+5. `docs/PB_MASTER_TEMPLATE.md` - the PokéBonk master template (Mark, 2026-12-14): how it
+   achieves each thing Mark loved and our own version of each; build order T1-T6. Learn the
+   method, never copy code or assets.
 
 ## Standing rules
 
