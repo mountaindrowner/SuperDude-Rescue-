@@ -117,3 +117,72 @@ Every researcher hit the same wall: **pokebonk.com, dexerto.com, digg.com and we
 PokéBonk's lesson is that a survivors-like that already feels right, because it copied Megabonk's movement and verticality, becomes sticky through rules rather than content: a boss rulebook that makes every fight end and every hit fair, a fusion machine that turns a full build back into an open one and gives the map a destination, a travelling shop whose price ramp sends players back out to explore, and unlocks that happen as errands inside a run. Most of those rules are small, boss-agnostic or system-agnostic pieces that slot into code Portion Control already has (`bossDo`, the shrines, the chests, the Lab, the level-up), which is why they cost far less than another stage or weapon.
 
 It also shows what not to copy. Its known feel failures (a nauseating camera, an aim toggle players hit by mistake, chainable invulnerability, uncapped speed stacking) are exactly the edges a fast-shipping solo project leaves rough, and its live-service layer comes with a policing cost a kids' game on itch should not take on early. Our first move is still the cheapest: make Portion Control dangerous with Impatience, Exhaustion and a difficulty table, then measure PokéBonk first-hand before tuning anything that depends on its numbers.
+
+---
+
+## Addendum: hands-on session (2026-12-14, offline build v0.11.5)
+
+Mark pointed us at `github.com/VdustR/pokebonk-offline`, an unofficial offline repackaging of the
+game. Its wrapper code is AGPL, but the bundled game code and assets keep Charcher's rights, so
+**we only PLAYED it** (built locally, run in a headless browser with software rendering, a bot at
+the controls) and did not read the game's code. Software rendering ran the game at roughly 1/7
+speed, so about 2.5 minutes of game time were played. What we saw first hand:
+
+**Look**
+- Characters are 2D pixel-art sprites (PMD SpriteCollab, credited on the title screen) standing in a
+  3D world of chunky pixel-textured terrain: terraced cliff walls with a brick-like pixel texture,
+  dithered grass, billboard flowers, ferns, mushrooms and small voxel-ish trees, a pond with lily pads,
+  weather (rain). This is very close to Portion Control's own recipe (pixel heroes, painted 3D world).
+- Third-person camera behind and above the hero; a cyan ring at the hero's feet, an HP bar under the
+  sprite with the Ultimate's name under it.
+- HUD: clean white rounded panels. Top left a portrait card (name, type, evolution level, 3 held-item
+  circles, player level badge); top centre the map / zone pips / difficulty / weather, a big zone timer
+  (10:00 per zone) and a run clock; under it money (P), Poke Balls and other counters; top right a
+  round minimap with icons (chests, altars, bosses) and a KO counter; bottom left 5 passive-item slots
+  over 4 move slots (with move level), the Ultimate button (R, an orange charging ring) and a catch /
+  support button (C).
+
+**Feel and loop**
+- A guided first run: the game pauses at every new thing ("I'll walk you through it step by step"),
+  skipping needs a second confirming click. Controls card: WASD, mouse camera, Space jump, Shift slide,
+  Esc pause. Each zone starts at an ALTAR you stand on ("Start surviving!").
+- Levels come FAST: level 2 at 0:20, 6 at 1:06, 10 at 1:39, 15 at 2:33 into a 10:00 zone.
+- KILL STREAK COMBO: a big coloured streak number on the right (x14 -> x48 -> x101 -> x162 -> x250; the
+  colour changes as it climbs) with milestone rewards ("Streak x100! +7 P, Candy Magnet, HP +15%").
+- "Ultimate ready! Press R: Rising Blaze" banner when the ring fills.
+- Chunky pixel flame particles for fire moves; damage numbers; money ticking up from kills.
+
+**Level-up cards (the best-presented in the genre we have seen)**
+- 4 cards (one more than default via a meta upgrade), picked with keys 1-4. Each card shows a rarity
+  (Common / Uncommon / Rare / Epic, colour-coded), a tag (Upgrade / New / New move), the item or move,
+  its level ("Level 1 -> 2 (max 8)", passives max 10), every stat change, and the EXACT before -> after
+  number (damage per hit 29.8 -> 33.5, attack speed 110% -> 120.6%, crit 10% -> 15%, elite spawn 118% ->
+  144.1%). Fractional stacking is explained ("+0.5 projectile: stacks, every full +1 adds a projectile").
+- Fusion progress on the card ("one step closer to Flame Whirlwind: Flamethrower Lv 2/8"; "Elemental
+  fusion Scorching Sun: pair with Ember Lv 2/8").
+- Build awareness: a physical-damage card warns "none of your moves use this".
+- Buttons under the cards: Reroll (8, F), Skip (8, X), Banish (7, Z); "View my team" (Tab).
+- Observed base numbers (Charmander): Ember 29.8 per hit, attack speed 110%, crit 10%; Fire Blast 45
+  damage, 1.3 s cooldown; Flamethrower 9 per hit.
+
+**Menus and meta (seen)**
+- Main menu: Play (Classic), Versus (beta), Modes (4), Season Pass (XP track, "Sea chapter"), event
+  banner, Tasks (daily/weekly commissions), Pokedex+, Lab (permanent upgrades), Achievements (685),
+  Ranking, Clan, Day Care, Builds (saved loadouts), Settings, Guide; a 7-day DAILY REWARD calendar
+  (day 7 is the big one) and a "first month collection".
+- The League (character select): 213 Pokemon, each with a challenge to unlock + catch; a character page
+  shows stats as a radar, a CLASS PASSIVE (Charmander: below 40% HP x1.4 damage, +10% fire), a 3-stage
+  ULTIMATE that grows with each evolution, and the moves it learns by level (starter, Lv 2, Lv 4, Lv 7).
+- Map select: 6 maps per region (Kanto: Viridian Forest, Rocky Desert, Storm Coast, Celestial Glacier,
+  Cinnabar Island, Cerulean Cave) + Johto and Hoenn tabs; each map has 3 zones (a random guardian each)
+  and a shrine legendary; modes Classic / Survival; difficulty Normal (x1 Stardust), Hard (x1.75,
+  enemies +70%), Nightmare (x2.5, +160%); time-attack medals on Nightmare (Bronze any win, Silver
+  < 26:24, Gold < 19:48, Champion < 14:51), so a full Classic run is roughly 15-25 minutes; and
+  "archive presets" (pre-run item templates, 4 x 3).
+
+**What this changes in our plan**
+- New, cheap, high-feel items to add: the kill-streak combo with milestone rewards; the card
+  presentation (rarity colours, exact before -> after numbers, fusion progress, "doesn't fit your
+  build" warnings, reroll / skip / banish with hotkeys, a 4th card as a Lab upgrade); the Ultimate
+  ring + ready banner; a zone-start altar; a daily-reward calendar; per-hero class passives.
+- Still unmeasured (software rendering too slow to judge): run speed, jump, camera distance, hit-stop.

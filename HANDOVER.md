@@ -12,6 +12,17 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-14 - POKEBONK RESEARCH (Mark: "deeply research pokebonk ... replicate the feel ...
+  in phases").** PokeBonk is free but CLOSED source (Charcher's code + Nintendo's IP): we do not
+  decompile or lift code / assets. `reports/PokéBonk design and feel.md` (+ research_notes/) is the
+  public-source report with an 8-phase plan (PB0 measure, PB1 boss rules + difficulty tiers, PB2
+  Ultimates, PB3 reroll / banish / skip + fusion machine, PB4 shop / cursed altar / map, PB5 snack
+  allies, PB6 Survival, PB7 online). Mark then linked VdustR/pokebonk-offline (an unofficial offline
+  repack: AGPL wrapper, the game itself keeps its rights): built it OUTSIDE this repo
+  (/home/user/vdustr/pokebonk-offline) and only PLAYED it with a bot (the addendum in the report):
+  the kill-streak combo + milestone rewards, the level-up card presentation, fast early levels, the
+  Ultimate ring, altars, the meta menus. Screenshots stay out of the repo (their art).
+
 - **2026-12-12 - v0.99.64: HOTPLATE IN THE GAME + PAINTED SNACKS (Mark: "Let's put him
   in the game ... apply that to a few different enemies").** HOTPLATE THE LAB WALKER is a
   MINIBOSS (run3d): `mechRig` builds + paints the mech once at load (a carrier node, scale
