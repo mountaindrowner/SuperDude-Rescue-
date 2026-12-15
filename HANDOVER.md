@@ -12,6 +12,31 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-15 - v0.99.66: STEP 1, PART 1 (the Jungle Island slice; DECISIONS F27).**
+  - ZONES (tuning.js ZONES3D): a run is 3 zones of 3:00, each a re-seeded version of the stage's
+    map with its own TIME OF DAY (MORNING, GOLDEN AFTERNOON, SUNSET: run3d `zoneLook` sets the
+    sky, fog, lights and a grade on the whole picture, `src3d/post3d.js` PC3.Post, the first
+    piece of the finishing pass). The snack schedule runs on across zones (`te()` = (runT + t) x
+    CLOCK). Each zone's script: a GIANT snack (`spawnGiant`, drops a chest), swarms, a mini, a
+    STAMPEDE line of 12. Zones 1-2 open a portal to the next zone, zone 3's leads to the King.
+    TIERS3D is pure difficulty now (every tier plays 3 zones).
+  - SNACKS ARE PIXELLAB SPRITES on Jungle Island (`src3d/sprites3d.js` PC3.SnackSprites): one
+    batched mesh per kind (one draw), camera-relative 8 rows, 35% lean, 6-frame template WALKS,
+    a warm hit tint + squash, a pixel DISSOLVE death (corpses 0.35 s), outlines on elites /
+    giants / minis, fog. Art: `tools/art/pl3d/snacks_pb.py` (looks + anim), `pack_snacks.py` ->
+    `assets/art3d/snacks/*.png` + `src3d/snacksheets3d.js`; picks in snack_picks.json (Mark: "All
+    the fruits work really well": look A for all five). ?sprites=0 = the old 3D snacks.
+  - LEVEL-UPS (tuning.js HAND3D / RARITY3D / RUNTOOLS3D): a curated ticket hand (owned 2, your
+    hero's weapon 3, 3 new weapons offered, new passives 60%), a weapon card in every hand,
+    rarity that fades in by level / luck / zone and makes THE CARD bigger (weapon: +30% of (m-1)
+    damage, EPIC+ also 8% faster; passive: more of its own stat), REROLL / SKIP / BANISH buttons
+    (2 / 2 / 1 + the shop's DO-OVER / NO THANKS / NEVER AGAIN, back on sale), an all-maxed hand =
+    a quiet heal + gold, a 0.12 s cooldown floor.
+  - Suite 157/157 (+zones, level-up tests; the boss-move test no longer stands the hero on a portal).
+  NEXT: Step 1 part 2: the jungle LOOK pass (depth outline, bloom, 32 texels a unit, cliffs with
+  a grass lip, sky + horizon ring, tree sway) and hit feel (batched pixel damage numbers,
+  knockback cooldown, trauma shake). Then sprites for the other stages' snacks.
+
 - **2026-12-15 - v0.99.65 (claude.ai page Version 81): STEP 0, THE SAFETY SHIP (the first code of the PokéBonk homage; Mark:
   "after that, lets move forward on Step 0").** Restore point before it: cd6e59a
   (docs/RESTORE_POINTS.md).

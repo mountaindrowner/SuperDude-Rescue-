@@ -191,8 +191,9 @@ async function startRun(p, hero, stage, mortal) {
       const rows = [...document.querySelectorAll('.f-shoprow .n')].map(x => x.textContent);
       return { hasShop: b.indexOf('SHOP') >= 0, rows };
     });
-    const bad = r.rows.filter(n => /DO-OVER|NO THANKS|NEVER AGAIN/.test(n));
-    return (r.hasShop && r.rows.length === 16 && !bad.length) || r;
+    // v0.99.66: the 3D level-up has reroll / skip / banish, so their rows are on sale too
+    const tools = r.rows.filter(n => /DO-OVER|NO THANKS|NEVER AGAIN/.test(n));
+    return (r.hasShop && r.rows.length === 19 && tools.length === 3) || r;
   });
   await test('shop', 'buying spends the right gold and ranks the upgrade up; REFUND ALL gives it back', async () => {
     return await page.evaluate(() => {
@@ -779,6 +780,7 @@ async function startRun(p, hero, stage, mortal) {
       return await page.evaluate((st) => {
         const R = PC3.game;
         R.setStage(st); R.px = 256; R.py = 330; R.alt = 0; R.vy = 0;
+        R.portal = null; R.t = 0; R.cleared = false; R.overtime = false; R.state = 'play';   // no portal under the hero (it would warp him out mid-move)
         for (let i = 0; i < 400 && Object.keys(PC3.city.live).length < 25; i++) PC3.city.update(R.px, R.py, i === 0);
         R.enemies.length = 0; R.spawnBoss(false);
         const B = R.boss, set = PC3.BOSS_MOVES[B.key], out = {};
@@ -1356,6 +1358,58 @@ async function startRun(p, hero, stage, mortal) {
       window.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [], bubbles: true }));
       out.watchdog = !I.joy;
       return (out.windowLift && out.watchdog) || out;
+    });
+  });
+
+  // ================= STEP 1: LEVEL-UPS (v0.99.66, DECISIONS F27 #4) =================
+  await test('level-up', 'a CURATED hand: every hand holds a weapon card, banished options never come back, all-maxed gives a quiet heal + gold', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, out = {}, keep = { w: R.weapons.slice(), p: Object.assign({}, R.passives), po: R.passiveOrder.slice(), b: R.banished };
+      R.banished = {};
+      let withW = 0; for (let i = 0; i < 60; i++) { const h = R.cards(); if (h.some(c => c.kind === 'w' || c.kind === 'nw')) withW++; }
+      out.weaponEveryHand = withW === 60;
+      R.banished = { battery: true, fan: true };
+      let seen = false; for (let i = 0; i < 60; i++) if (R.cards().some(c => c.key === 'battery' || c.key === 'fan')) seen = true;
+      out.banishSticks = !seen;
+      // all maxed: no window, a heal and gold
+      R.handPool = function () { return []; };
+      R.state = 'play'; R.hp = 10; const g0 = R.gold; R.pending = 1; R.openLevelUp();
+      out.quiet = R.state === 'play' && R.hp > 10 && R.gold > g0 && R.pending === 0;
+      delete R.handPool; R.banished = keep.b || {};
+      return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('level-up', 'RARITY fades in with level (no RARE at level 2) and makes THE CARD bigger (a rare weapon card hits harder)', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, out = {}, L0 = R.level, Rr = PC.SNACK.RARITY3D, S0 = R.stageI, K0 = R.stats.luck;
+      R.stageI = 0; R.stats.luck = 0; R.level = 2; let hi = 0; for (let i = 0; i < 400; i++) if (R.rollRarity().m > 1.2) hi++;
+      out.noEarlyRare = hi === 0;
+      R.level = 30; let rare = 0; for (let i = 0; i < 2000; i++) if (R.rollRarity().m >= 1.45) rare++;
+      out.lateRare = rare > 40;
+      R.level = L0; R.stageI = S0; R.stats.luck = K0;
+      const w = R.weapons[0], d0 = w.dmg, lv0 = w.level;
+      R.take({ kind: 'w', w: w, key: w.key, m: Rr[4].m, extra: (Rr[4].m - 1) * PC.SNACK.RAR_WEAPON_DMG });
+      out.bigger = w.dmg > d0 * 1.2;
+      return Object.values(out).every(v => v === true) || Object.assign(out, { hi, rare, d0, d1: w.dmg });
+    });
+  });
+  await test('level-up', 'REROLL / SKIP / BANISH buttons on the cards (2 / 2 / 1 a run): reroll redraws, skip pays gold, banish removes a card for the run', async () => {
+    return await page.evaluate(async () => {
+      const R = PC3.game, H = PC3.hud, out = {}, ol = R.openLevelUp;
+      R.toolsInit(null); R.state = 'play'; R.pending = 1; delete R.openLevelUp;
+      R.openLevelUp();
+      const btns = () => [...document.querySelectorAll('.h-tool')];
+      out.buttons = btns().length === 3 && /REROLL 2/.test(btns()[0].textContent) && /SKIP 2/.test(btns()[1].textContent) && /BANISH 1/.test(btns()[2].textContent);
+      await new Promise(r => setTimeout(r, 520));                                  // past the input lock
+      btns()[0].click(); out.reroll = R.tools.reroll === 1 && R.state === 'cards';
+      await new Promise(r => setTimeout(r, 300));
+      btns()[2].click(); const c0 = document.querySelector('.h-card');
+      const t0 = c0 && c0.querySelector('.cn').textContent;
+      c0.click(); out.banish = R.tools.banish === 0 && Object.keys(R.banished).length === 1;
+      await new Promise(r => setTimeout(r, 520));
+      const g0 = R.gold; btns()[1].click(); out.skip = R.tools.skip === 1 && R.gold > g0 && R.state === 'play';
+      R.openLevelUp = ol; R.banished = {}; if (R.state !== 'play') { R.state = 'play'; H.closeCards(); }
+      return Object.values(out).every(v => v === true) || Object.assign(out, { t0, tools: R.tools });
     });
   });
 

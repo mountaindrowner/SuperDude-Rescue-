@@ -443,8 +443,9 @@ window.PC3 = window.PC3 || {};
     if (list) { list.classList.add('h-lock'); setTimeout(function () { list.classList.remove('h-lock'); }, again ? LOCK_AGAIN_MS : LOCK_MS); }
   };
   PC3.Hud.prototype.locked = function () { return performance.now() < (this._lockUntil || 0); };
-  PC3.Hud.prototype.cards = function (title, opts, pick) {
+  PC3.Hud.prototype.cards = function (title, opts, pick, tools) {
     var o = this.overlay, self = this;
+    this._banish = false;
     o.innerHTML = '';
     o.style.display = 'flex';
     var body = panelIn(o, /SHRINE/.test(title) ? 'SHRINE CONSOLE: PICK A BOOST' : 'UPGRADE MATRIX: PICK ONE');
@@ -456,8 +457,25 @@ window.PC3 = window.PC3 || {};
       var b = el('button', 'h-card', list,
         '<img src="' + art(c.icon) + '"><div class="ct"><div class="cn">' + c.title + ' <span class="tag">' + c.tag + '</span></div><div class="cd">' + c.desc + '</div></div><div class="ck">' + (i + 1) + '</div>');
       if (c.col) { b.style.boxShadow = 'inset 0 0 0 3px ' + c.col + ', 0 0 12px ' + c.col; b.className += ' rare'; }
-      b.addEventListener('click', function (e) { e.stopPropagation(); if (self.locked()) return; if (self._pick) self._pick(i); });
+      b.addEventListener('click', function (e) {
+        e.stopPropagation(); if (self.locked()) return;
+        if (self._banish && tools && tools.onBanish) { self._banish = false; if (PC3.UI) PC3.UI.sfx('uiBack'); tools.onBanish(opts[i]); return; }
+        if (self._pick) self._pick(i);
+      });
     });
+    // v0.99.66 REROLL / SKIP / BANISH (PokéBonk: 2 / 2 / 1 a run, more from the shop)
+    if (tools && (tools.reroll || tools.skip || tools.banish)) {
+      var row = el('div', 'h-tools', body);
+      [['reroll', 'REROLL', tools.onReroll], ['skip', 'SKIP', tools.onSkip], ['banish', 'BANISH', null]].forEach(function (t) {
+        var n = tools[t[0]] || 0, bt = el('button', 'h-tool t-' + t[0] + (n ? '' : ' off'), row, t[1] + ' <b>' + n + '</b>');
+        bt.addEventListener('click', function (e) {
+          e.stopPropagation(); if (self.locked() || !n) { if (PC3.UI && !n) PC3.UI.sfx('uiDeny'); return; }
+          if (t[0] === 'banish') { self._banish = !self._banish; list.classList.toggle('banish', self._banish); if (PC3.UI) PC3.UI.sfx('uiToggle'); if (self._banish) self.toast('PICK A CARD TO BANISH', '#ff6b6b'); return; }
+          if (PC3.UI) PC3.UI.sfx('uiClick');
+          t[2]();
+        });
+      });
+    }
     this.lockInput(list);
   };
   PC3.Hud.prototype.closeCards = function () { if (this._pick || this.overlay.style.display !== 'none') this._closeT = performance.now(); this.overlay.style.display = 'none'; this.overlay.innerHTML = ''; this._pick = null; };

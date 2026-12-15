@@ -201,6 +201,7 @@ window.PC3 = window.PC3 || {};
   var PASSIVE_KEYS = ['battery', 'fan', 'shoes', 'servo', 'lens', 'magnet', 'coat', 'leftovers', 'slowcooker', 'duplicator'];
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
+  var CDF = (S.HAND3D && S.HAND3D.CD_FLOOR) || 0.12;
   var L3 = S.LOOT3D || {}, P3 = S.PORTAL3D || {}, ST = S.STAGE3D || null, RK = S.RANKS3D || null, FA = S.FAIR3D || {}, ZN = S.ZONES3D || null;
   var S3_RESUME_SAFE = FA.RESUME_SAFE || 0.5;
   var WPNS = ['fork', 'wspoon', 'spatula', 'rollpin'];   // v0.99.53 what an ARMED snack grabs
@@ -268,6 +269,7 @@ window.PC3 = window.PC3 || {};
     st.regen += st.metaRegen; st.durMult = st.metaDur;
     st.luck = st.metaLuck; st.growthMult = st.metaGrowth; st.greedMult = st.metaGreed;
     this.revives = shim.reviveCharges || 0;
+    this.toolsInit(shim);                                     // v0.99.66 reroll / skip / banish
     this.maxHp = PC.PLAYER.HP + st.bonusHp;
   };
 
@@ -315,71 +317,116 @@ window.PC3 = window.PC3 || {};
   };
 
   // ---- the level-up draft -------------------------------------------
-  PC3.Run.prototype.cards = function () {
-    var opts = [], i, k, self = this;
+  // ---- THE LEVEL-UP HAND (v0.99.66, Step 1 of the PokéBonk homage; tuning.js HAND3D / RARITY3D) ----
+  // Every option is a TICKET entry: your weapons and passives that can still level (2 each), your
+  // hero's own weapon (3), a few new weapons, some new passives (1). Cards are drawn by weight,
+  // at least one is a weapon card, banished options never come back, and each card rolls a RARITY
+  // that makes THAT card bigger.
+  PC3.Run.prototype.handPool = function () {
+    var H = S.HAND3D || {}, pool = [], i, k, self = this, ban = this.banished || {};
+    var wSlots = S.SLOTS3D ? S.SLOTS3D.WEAPONS : S.WEAPON_SLOTS, pSlots = S.SLOTS3D ? S.SLOTS3D.PASSIVES : S.PASSIVE_SLOTS;
     for (i = 0; i < this.weapons.length; i++) {
       var w = this.weapons[i];
-      if (w.level < S.WEAPON_MAX) opts.push({ kind: 'w', key: w.key, w: w, title: w.title || W[w.key].title, icon: W[w.key].icon,
-        tag: 'LV ' + (w.level + 1), desc: this.weaponNextDesc(w) });
+      if (w.level < S.WEAPON_MAX && !ban[w.key]) pool.push({ kind: 'w', key: w.key, w: w, title: w.title || W[w.key].title, icon: W[w.key].icon,
+        tag: 'LV ' + (w.level + 1), desc: this.weaponNextDesc(w), wt: W[w.key].hero ? (H.SIGNATURE || 3) : (H.OWNED || 2) });
     }
-    if (this.weapons.length < (S.SLOTS3D ? S.SLOTS3D.WEAPONS : S.WEAPON_SLOTS)) {        // v0.99.59: 5 in 3D
+    if (this.weapons.length < wSlots) {
+      var fresh = [];
       for (k in W) {
-        if (this.weapons.some(function (x) { return x.key === k; })) continue;
+        if (ban[k] || this.weapons.some(function (x) { return x.key === k; })) continue;
         if (W[k].hero && W[k].hero !== (this.heroId || 'danny')) continue;     // signature weapons stay with their hero
-        opts.push({ kind: 'nw', key: k, title: W[k].title, icon: W[k].icon, tag: 'NEW!', desc: W[k].desc });
+        fresh.push(k);
       }
+      for (i = fresh.length - 1; i > 0; i--) { var r = (Math.random() * (i + 1)) | 0, t = fresh[i]; fresh[i] = fresh[r]; fresh[r] = t; }
+      var newOn = 0;
+      fresh.forEach(function (k2) {
+        var sig = W[k2].hero === (self.heroId || 'danny');
+        if (!sig && newOn >= (H.NEW_WEAPONS_OFFERED || 3)) return;
+        if (!sig) newOn++;
+        pool.push({ kind: 'nw', key: k2, title: W[k2].title, icon: W[k2].icon, tag: 'NEW!', desc: W[k2].desc, wt: sig ? (H.SIGNATURE || 3) : (H.NEW_WEAPON || 1) });
+      });
     }
     var heldP = this.passiveOrder.length;
     for (i = 0; i < PASSIVE_KEYS.length; i++) {
       k = PASSIVE_KEYS[i];
       var P = S.passive(k);
-      if (!P) continue;
+      if (!P || ban[k]) continue;
       var lv = this.passives[k] || 0;
-      if (lv >= P.max || (!lv && heldP >= (S.SLOTS3D ? S.SLOTS3D.PASSIVES : S.PASSIVE_SLOTS))) continue;
+      if (lv >= P.max || (!lv && heldP >= pSlots)) continue;
+      if (!lv && Math.random() > (H.NEW_PASSIVE_CHANCE === undefined ? 0.6 : H.NEW_PASSIVE_CHANCE)) continue;
       var hint = '';
       for (var hw = 0; hw < this.weapons.length; hw++) {
         var hr = this.partnerOf(this.weapons[hw].key);
         if (!lv && hr && hr.requires === k && !this.weapons[hw].evolved) hint = ' (evolves ' + W[this.weapons[hw].key].title + ')';
       }
-      opts.push({ kind: 'p', key: k, title: P.name, icon: P.icon, tag: lv ? 'LV ' + (lv + 1) : 'NEW!', desc: P.desc + hint });
+      pool.push({ kind: 'p', key: k, title: P.name, icon: P.icon, tag: lv ? 'LV ' + (lv + 1) : 'NEW!', desc: P.desc + hint, wt: lv ? (H.OWNED || 2) : (H.NEW_PASSIVE || 1) });
     }
-    // shuffle, take 3 (a 4th card with luck, the VS rule)
-    for (i = opts.length - 1; i > 0; i--) { var j = (Math.random() * (i + 1)) | 0, tmp = opts[i]; opts[i] = opts[j]; opts[j] = tmp; }
+    return pool;
+  };
+  // the passive a rarity grows: the BOOST of the same stat (no random bonus stat any more)
+  var RAR_BOOST = { battery: 'dmg', fan: 'cd', shoes: 'spd', servo: 'area', magnet: 'mag', coat: 'arm', leftovers: 'hp' };
+  PC3.Run.prototype.cards = function () {
+    var H = S.HAND3D || {}, pool = this.handPool(), opts = [], i;
     var luck = this.stats.luck || 0, n = Math.random() < (1 - 1 / (1 + luck * S.FOURTH_CARD_PER_LUCK * 2)) ? 4 : 3;
-    opts = opts.slice(0, n);
-    // RARITY (v0.89.0, Megabonk): each card rolls a tier; above COMMON it
-    // carries a bonus stat boost too (bigger the rarer). Luck shifts the odds.
-    for (i = 0; i < opts.length; i++) {
-      var rar = this.rollRarity(), c = opts[i];
-      c.rar = rar; c.col = rar.bonus ? rar.col : null;
-      if (rar.bonus) {
-        var bb = BOOSTS[(Math.random() * BOOSTS.length) | 0];
-        c.boost = bb; c.m = rar.bonus;
-        c.tag += ' <span class="rar" style="color:' + rar.col + '">' + rar.name + '</span>';
-        c.desc += '<div class="bonus" style="color:' + rar.col + '">BONUS: ' + bb.desc(rar.bonus) + '</div>';
-      }
+    // draw by weight, no repeats
+    while (opts.length < n && pool.length) {
+      var tot = 0; for (i = 0; i < pool.length; i++) tot += pool[i].wt;
+      var r = Math.random() * tot;
+      for (i = 0; i < pool.length; i++) { r -= pool[i].wt; if (r <= 0) break; }
+      opts.push(pool.splice(Math.min(i, pool.length - 1), 1)[0]);
     }
-    if (!opts.length) {
-      opts = [{ kind: 'gold', title: 'BAG OF GOLD', icon: 'pickup_coin', tag: '+25', desc: '25 gold for the shop' },
-              { kind: 'heal', title: 'HOT MEAL', icon: 'pickup_medkit', tag: '+30', desc: 'Heal 30 health' }];
+    // at least one WEAPON card in every hand (PokéBonk's forced move card)
+    if (H.FORCE_WEAPON !== false && opts.length && !opts.some(function (c) { return c.kind === 'w' || c.kind === 'nw'; })) {
+      var best = -1; for (i = 0; i < pool.length; i++) if ((pool[i].kind === 'w' || pool[i].kind === 'nw') && (best < 0 || pool[i].wt > pool[best].wt)) best = i;
+      if (best >= 0) opts[opts.length - 1] = pool[best];
+    }
+    // RARITY: per card; it makes THIS card bigger
+    for (i = 0; i < opts.length; i++) {
+      var c = opts[i], rar = this.rollRarity();
+      if (c.kind === 'p' && !RAR_BOOST[c.key]) rar = (S.RARITY3D || [])[0] || rar;     // a passive with nothing to grow stays common
+      c.rar = rar; c.col = rar.m > 1 ? rar.col : null; c.m = rar.m || 1;
+      if (c.m > 1) {
+        c.tag += ' <span class="rar" style="color:' + rar.col + '">' + rar.name + '</span>';
+        if (c.kind === 'w' || c.kind === 'nw') {
+          c.extra = (c.m - 1) * (S.RAR_WEAPON_DMG || 0.3);
+          c.desc += '<div class="bonus" style="color:' + rar.col + '">' + rar.name + ': hits ' + Math.round(c.extra * 100) + '% harder' + (c.m >= 1.7 ? ', fires 8% faster' : '') + '</div>';
+        } else if (c.kind === 'p') {
+          c.boost = BOOSTS.filter(function (b) { return b.id === RAR_BOOST[c.key]; })[0];
+          c.bm = (c.m - 1) * 2.5;
+          if (c.boost) c.desc += '<div class="bonus" style="color:' + rar.col + '">' + rar.name + ': ' + c.boost.desc(c.bm) + '</div>';
+        }
+      }
     }
     return opts;
   };
+  // the rarity roll: base odds 70 / 24 / 5 / 0.9 / 0.12, the top tiers fade in with level + luck + zone
   PC3.Run.prototype.rollRarity = function () {
-    var R = L3.RARITY, boost = 1 + (this.stats.luck || 0) * (L3.RARITY_LUCK || 0), tot = 0, i;
-    if (!R) return { bonus: 0 };
-    for (i = 0; i < R.length; i++) tot += R[i].w * (i ? boost : 1);
+    var R = S.RARITY3D, i;
+    if (!R) return { m: 1 };
+    var luck = this.stats.luck || 0, c = this.level + luck * 100 / 8 + 12 * (this.stageI || 0), w = [], tot = 0;
+    for (i = 0; i < R.length; i++) {
+      var ramp = R[i].to > R[i].from ? Math.max(0, Math.min(1, (c - R[i].from) / (R[i].to - R[i].from))) : 1;
+      var v = R[i].w * ramp * (i === 0 ? 1 / (1 + luck) : Math.pow(1 + luck, i === 1 ? 0.5 : i - 1));
+      w.push(v); tot += v;
+    }
     var r = Math.random() * tot;
-    for (i = 0; i < R.length; i++) { r -= R[i].w * (i ? boost : 1); if (r <= 0) return R[i]; }
+    for (i = 0; i < R.length; i++) { r -= w[i]; if (r <= 0) return R[i]; }
     return R[0];
   };
   PC3.Run.prototype.take = function (c) {
-    if (c.boost && c.m) c.boost.apply(this.stats, c.m, this);
     if (c.kind === 'w') this.rankWeapon(c.w);
-    else if (c.kind === 'nw') this.addWeapon(c.key);
+    else if (c.kind === 'nw') c.w = this.addWeapon(c.key);
     else if (c.kind === 'p') this.rankPassive(c.key);
     else if (c.kind === 'gold') this.addGold(25);
     else if (c.kind === 'heal') this.heal(30);
+    if (c.extra && c.w) { c.w.dmg *= 1 + c.extra; if (c.m >= 1.7 && c.w.cd) c.w.cd *= S.RAR_EPIC_CD || 0.92; }
+    if (c.boost && c.bm) c.boost.apply(this.stats, c.bm, this);
+  };
+  // the run's REROLL / SKIP / BANISH charges (tuning RUNTOOLS3D + the shop's DO-OVER / NO THANKS / NEVER AGAIN)
+  PC3.Run.prototype.toolsInit = function (shim) {
+    var T3 = S.RUNTOOLS3D || { REROLL: 0, SKIP: 0, BANISH: 0 };
+    this.tools = { reroll: T3.REROLL + (shim ? shim.snack.rerolls : 0), skip: T3.SKIP + (shim ? shim.snack.skips : 0), banish: T3.BANISH + (shim ? shim.snack.banishes : 0) };
+    this.banished = {};
   };
   PC3.Run.prototype.openLevelUp = function () {
     var self = this;
@@ -388,13 +435,37 @@ window.PC3 = window.PC3 || {};
     var gl = this.gfx.glow;
     gl.burst(this.px / U, 3, -this.py / U, 1.0, 1.6, 0.9, PC3.GLOW.pillar, PC3.COL.gold, 7);
     gl.burst(this.px / U, 0.15, -this.py / U, 0.5, 6, 0.7, PC3.GLOW.ring, PC3.COL.gold);
-    this.hud.cards('LEVEL ' + this.level + '!', this.cards(), function (c) {
-      self.take(c);
-      if (PC.audio) PC.audio.cardSelect();
-      self.pending--;
-      if (self.pending > 0) self.openLevelUp();
-      else { self.state = 'play'; self.hud.closeCards(); }
-    });
+    var opts = this.cards(), H = S.HAND3D || {};
+    function next() { self.pending--; if (self.pending > 0) self.openLevelUp(); else { self.state = 'play'; self.hud.closeCards(); } }
+    if (!opts.length) {
+      // v0.99.66 everything is maxed: a quiet reward, no window (PokéBonk)
+      this.heal(Math.round(this.maxHp * (H.EMPTY_HEAL || 0.2))); this.addGold(H.EMPTY_GOLD || 15);
+      this.hud.toast('ALL MAXED! A SNACK BREAK: +HEALTH +GOLD', '#a8e04a');
+      this.pending--;
+      if (this.pending > 0) this.openLevelUp(); else { this.state = 'play'; this.hud.closeCards(); }
+      return;
+    }
+    var T = this.tools || { reroll: 0, skip: 0, banish: 0 };
+    function show(o) {
+      self.hud.cards('LEVEL ' + self.level + '!', o, function (c) {
+        self.take(c);
+        if (PC.audio) PC.audio.cardSelect();
+        next();
+      }, {
+        reroll: T.reroll, skip: T.skip, banish: T.banish,
+        onReroll: function () { if (T.reroll <= 0) return false; T.reroll--; show(self.cards()); return true; },
+        onSkip: function () { if (T.skip <= 0) return false; T.skip--; var g = ((S.RUNTOOLS3D || {}).SKIP_GOLD || 10) * (1 + (self.stageI || 0)); self.addGold(g); self.hud.toast('SKIPPED: +' + g + ' GOLD', '#f2c33c'); next(); return true; },
+        onBanish: function (c) {
+          if (T.banish <= 0 || !c || !c.key) return false;
+          T.banish--; self.banished[c.key] = true;
+          self.hud.toast(c.title + ' IS GONE FOR THIS RUN', '#ff6b6b');
+          var o2 = self.cards();
+          if (!o2.length) { next(); return true; }
+          show(o2); return true;
+        },
+      });
+    }
+    show(opts);
   };
 
   // ---- xp, gold, health ---------------------------------------------
@@ -966,7 +1037,7 @@ window.PC3 = window.PC3 || {};
           var a = base + (n - (amount - 1) / 2) * 0.12;
           this.shoot('bolt', this.px, this.py, a, w.speed * st.projMult, w.range / w.speed + 0.15, w.dmg * dmgK, w.pierce, w.evolved);
         }
-        w.cdT = w.cd * st.cdMult;
+        w.cdT = Math.max(CDF, w.cd * st.cdMult);
       } else if (w.key === 'blaster') {
         var tb = this.nearest(260);
         var bb = tb ? Math.atan2(tb.y - this.py, tb.x - this.px) : this.face;
@@ -979,7 +1050,7 @@ window.PC3 = window.PC3 || {};
         var mz = this.gfx.glow;
         mz.burst(this.px / U + Math.cos(bb) * 0.6, 0.95, -this.py / U - Math.sin(bb) * 0.6, 0.4, 1.3, 0.14, PC3.GLOW.dot, PC3.COL.gold);
         if (w.evolved) mz.burst(this.px / U, 0.5, -this.py / U, 1, 9, 0.4, PC3.GLOW.ring, PC3.COL.gold);
-        w.cdT = w.cd * st.cdMult;
+        w.cdT = Math.max(CDF, w.cd * st.cdMult);
       } else if (w.key === 'salt') {
         var R = w.radius * st.areaMult * 1.15, px = this.px, py = this.py, sd = w.dmg * dmgK;
         this.near(px, py, R, function (e) {
@@ -1000,7 +1071,7 @@ window.PC3 = window.PC3 || {};
           var ga = g / 14 * Math.PI * 2;
           this.sparks.push({ kind: 'salt', X: px / U, Y: 0.9, Z: -py / U, vx: Math.cos(ga) * R / U * 3.2, vy: rnd(1, 3), vz: -Math.sin(ga) * R / U * 3.2, t: 0.3 });
         }
-        w.cdT = w.cd * st.cdMult;
+        w.cdT = Math.max(CDF, w.cd * st.cdMult);
       } else if (w.key === 'ketchup') {
         for (var sh = 0; sh < w.shells; sh++) {
           var tk = this.randomTarget(320);
@@ -1008,7 +1079,7 @@ window.PC3 = window.PC3 || {};
           var ty = tk ? tk.y : this.py + Math.sin(this.face) * 160 + rnd(-60, 60);
           this.lobs.push({ x0: this.px, y0: this.py, x1: tx, y1: ty, t: 0, T: 0.6, w: w, dmgK: dmgK, X: 0, Y: 0, Z: 0 });
         }
-        w.cdT = w.cd * st.cdMult;
+        w.cdT = Math.max(CDF, w.cd * st.cdMult);
       }
       if (PC.audio) PC.audio.weaponVoice(w.key);
     }
@@ -1084,7 +1155,7 @@ window.PC3 = window.PC3 || {};
   };
 
   // ---- THE ARSENAL behaviours (v0.99.1) ---------------------------------
-  function cool(self, w, dt, st) { w.cdT -= dt; if (w.cdT > 0) return false; w.cdT = w.cd * st.cdMult; return true; }
+  function cool(self, w, dt, st) { w.cdT -= dt; if (w.cdT > 0) return false; w.cdT = Math.max(CDF, w.cd * st.cdMult); return true; }
   function aimAt(self, range) { var t = self.nearest(range); return t ? Math.atan2(t.y - self.py, t.x - self.px) : self.face; }
   var ARSENAL = {
     jaw: function (w, dt, k, st) {                     // the BOUNCER
@@ -1233,7 +1304,7 @@ window.PC3 = window.PC3 || {};
     microwave: function (w, dt, k, st) {               // v0.99.58 THE MICROWAVE BLAST: heat waves, heat builds, snacks POP
       w.cdT -= dt;
       if (w.cdT > 0) return;
-      w.cdT = w.cd * st.cdMult;
+      w.cdT = Math.max(CDF, w.cd * st.cdMult);
       var self = this, R = w.range * st.areaMult, tg = this.nearest(R + 80), dir = tg ? Math.atan2(tg.y - this.py, tg.x - this.px) : this.face;
       var ha = w.full ? Math.PI : w.halfArc, px = this.px, py = this.py;
       (w.waves = w.waves || []).push({ b: this.t, dir: dir, ha: ha, R: R });
@@ -1311,7 +1382,7 @@ window.PC3 = window.PC3 || {};
     w.turrets = w.turrets || [];
     w.cdT -= dt;
     if (w.cdT <= 0) {
-      w.cdT = w.cd * st.cdMult;
+      w.cdT = Math.max(CDF, w.cd * st.cdMult);
       var max = (w.maxTurrets || 2) + (st.extraProj || 0);
       if (w.turrets.length >= max) w.turrets.shift();
       w.turrets.push({ x: this.px, y: this.py, t: w.life * (st.durMult || 1), fireT: 0.25, yaw: this.face, pop: 0.3 });
@@ -1379,7 +1450,7 @@ window.PC3 = window.PC3 || {};
         if (n > bn) { bn = n; best = e; }
       }
       if (!best) { w.cdT = 0.4; return; }
-      w.cdT = w.cd * st.cdMult;
+      w.cdT = Math.max(CDF, w.cd * st.cdMult);
       var total = w.count + (st.extraProj || 0), ang = Math.random() * Math.PI;
       w.pend = { x: best.x, y: best.y, ang: ang, at: 0.8, fired: 0, next: 0, total: total, marks: [] };
       for (var m = 0; m < total; m++) {
@@ -1453,7 +1524,7 @@ window.PC3 = window.PC3 || {};
         self.hit(e, dmg, ca, sa);
       });
     }
-    if (w.fT <= 0) { w.st = 'idle'; w.cdT = w.cd * st.cdMult; w.dirs = null; }
+    if (w.fT <= 0) { w.st = 'idle'; w.cdT = Math.max(CDF, w.cd * st.cdMult); w.dirs = null; }
     if (this.t - (w._gc || 0) > 5) { w._gc = this.t; w.hitCd = {}; }
   };
   // NAYAH: lobbed seeds bloom into thorn patches that sting and slow
@@ -1462,7 +1533,7 @@ window.PC3 = window.PC3 || {};
     w.patches = w.patches || []; w.flying = w.flying || [];
     w.cdT -= dt;
     if (w.cdT <= 0) {
-      w.cdT = w.cd * st.cdMult;
+      w.cdT = Math.max(CDF, w.cd * st.cdMult);
       var n = 1 + (st.extraProj || 0);
       for (var s = 0; s < n; s++) {
         var tg = this.randomTarget(300), tx, ty;

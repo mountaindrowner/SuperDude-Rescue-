@@ -2,7 +2,18 @@
  "apple:A": {
   "job": null,
   "cid": "706932e1-3133-4021-b217-08dd65cc4d1e",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_apple_A.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_apple_A.zip",
+  "walk_jobs": [
+   "c3f5e95b-2555-428d-9195-5b612cfa8026",
+   "4c1e84d2-8b6b-4caf-b671-a7e9ea037df7",
+   "302a05d2-3c87-4a6f-81f2-dd921c8c2cc4",
+   "0dcea2c6-db48-4594-bbc5-acd8181974f4",
+   "b69cd2e2-7869-4be1-8875-1aa18f216b52",
+   "fad57a92-a156-47bb-b9f2-41c417c53110",
+   "8caa05fd-1d8c-4a0c-b1ab-27b9b40c609f",
+   "6f8c61cf-5ff7-4499-b0c3-476f64580fa9"
+  ],
+  "walk": true
  },
  "apple:B": {
   "job": null,
@@ -12,7 +23,18 @@
  "peeler:A": {
   "job": null,
   "cid": "e04710d8-746c-40c8-bec4-ed2d8bef39db",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_peeler_A.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_peeler_A.zip",
+  "walk_jobs": [
+   "d7f4e698-e25d-486e-9639-25ac3d19971a",
+   "77e2594f-2c71-4807-bff1-40d2dd9522e6",
+   "663fd79b-2441-49ac-bca7-a8ada548cc13",
+   "38a7e030-1666-4e54-80fd-f5dcc93eb32d",
+   "eb9ef2d1-fb04-4e69-ab8e-6b81d0687e5a",
+   "61e08202-5f5c-4e15-9e5c-d79bd2e82ed8",
+   "6ebdb192-352e-41c2-820f-414d409aed7a",
+   "038e99f0-79bb-4403-8aa5-ca47adf3b700"
+  ],
+  "walk": true
  },
  "peeler:B": {
   "job": null,
@@ -22,7 +44,18 @@
  "banana:A": {
   "job": null,
   "cid": "7a09e433-2415-4e56-8beb-5c938873311d",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_banana_A.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_banana_A.zip",
+  "walk_jobs": [
+   "4514dd31-53d5-44c7-b4c6-23084189c6b9",
+   "c2e0c475-a19e-4191-ab2c-81ecfc0e247b",
+   "d72955da-878d-4084-bd9d-9142937cef10",
+   "ead589ee-0cd0-4eb5-91ac-db946460423b",
+   "34da35a6-a172-433b-b1ea-2202992637ab",
+   "4fc86bdc-acf3-4fef-8a88-db65e4803a73",
+   "7995a074-1941-4e95-93c3-982c6ebebc64",
+   "ca3c0ced-6f2b-45df-a419-a573031520fd"
+  ],
+  "walk": true
  },
  "banana:B": {
   "job": null,
@@ -32,7 +65,18 @@
  "tomato:A": {
   "job": null,
   "cid": "bf3c18ab-ec4f-47fe-9519-1e267a722ae9",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_tomato_A.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_tomato_A.zip",
+  "walk_jobs": [
+   "461dff76-91af-41c6-8fcb-38b4df51f470",
+   "19a77b32-cc75-4b2b-aa8d-37460ed49c1a",
+   "dc0d0313-7b32-4f46-91a0-6c928aaf79d7",
+   "758ea726-12f2-4db7-aa10-308d7b0ca3ba",
+   "d9c0c1e3-aa42-4140-8328-cf570163de27",
+   "ce24eb31-6e77-41b4-971f-9ca6143decd0",
+   "aed4b831-7d82-4454-8d1e-f5d87187cc17",
+   "eaeed338-db8e-49b2-8731-daead0004b08"
+  ],
+  "walk": true
  },
  "tomato:B": {
   "job": null,
@@ -42,7 +86,18 @@
  "melon:A": {
   "job": null,
   "cid": "5c8513de-b07f-40f5-b28b-c974877e10fc",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_melon_A.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_melon_A.zip",
+  "walk_jobs": [
+   "ba9cab8f-a2f3-47ba-896a-d5b0747a3eee",
+   "9980d87b-4951-4857-90dc-4aa0394500b7",
+   "253f3055-d9c8-42f3-b8cd-b1e3f08947da",
+   "ec7045c0-94d9-43c6-8a46-13cff167ce73",
+   "407966dd-8b3a-413a-9b75-9fe5f9beddbd",
+   "f05d79ff-598d-471e-b22d-2a58832bcbc8",
+   "3b156f58-3044-4b7f-b8c3-48dfc9799259",
+   "2e2b1fef-01b4-4410-94b3-011f4f3c1772"
+  ],
+  "walk": true
  },
  "melon:B": {
   "job": null,

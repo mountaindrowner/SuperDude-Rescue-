@@ -4,67 +4,67 @@ window.PC3 = window.PC3 || {};
 PC3.SNACK_SHEETS = {
  "apple": {
   "file": "apple.png",
-  "fw": 48,
-  "fh": 48,
-  "foot": 4,
-  "cols": 1,
+  "fw": 64,
+  "fh": 64,
+  "foot": 12,
+  "cols": 7,
   "walk": [
-   0,
-   0
+   1,
+   6
   ],
   "fps": 10,
   "h": 41
  },
  "banana": {
   "file": "banana.png",
-  "fw": 56,
-  "fh": 56,
-  "foot": 2,
-  "cols": 1,
+  "fw": 80,
+  "fh": 80,
+  "foot": 15,
+  "cols": 7,
   "walk": [
-   0,
-   0
+   1,
+   6
   ],
   "fps": 10,
-  "h": 52
+  "h": 51
  },
  "melon": {
   "file": "melon.png",
-  "fw": 64,
-  "fh": 64,
-  "foot": 2,
-  "cols": 1,
+  "fw": 96,
+  "fh": 96,
+  "foot": 18,
+  "cols": 7,
   "walk": [
-   0,
-   0
+   1,
+   6
   ],
   "fps": 10,
-  "h": 61
+  "h": 60
  },
  "peeler": {
   "file": "peeler.png",
-  "fw": 52,
-  "fh": 52,
-  "foot": 5,
-  "cols": 1,
+  "fw": 64,
+  "fh": 64,
+  "foot": 10,
+  "cols": 7,
   "walk": [
-   0,
-   0
+   1,
+   6
   ],
   "fps": 10,
-  "h": 43
+  "h": 44
  },
  "tomato": {
   "file": "tomato.png",
-  "fw": 52,
-  "fh": 52,
-  "foot": 5,
-  "cols": 1,
+  "fw": 80,
+  "fh": 80,
+  "foot": 18,
+  "cols": 7,
   "walk": [
-   0,
-   0
+   1,
+   6
   ],
   "fps": 10,
-  "h": 43
+  "h": 44
  }
 };

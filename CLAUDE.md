@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 150/150,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 157/157,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -280,6 +280,13 @@
   FAIR3D: bosses + minibosses sized to your focused damage x a fight length, a damage-rate cap,
   TIRED OUT past 2x, a quiet King's arena, only near gems at the portal); boss hits scale with the
   tier; one play FOV rule `PC3.playFov`; every open stage remembered.
+- STEP 1 PART 1 (v0.99.66, DECISIONS F27): ZONES (tuning.js ZONES3D: 3 zones of 3:00 a run, each
+  re-seeded with a TIME OF DAY via run3d `zoneLook` + `src3d/post3d.js` PC3.Post grade; the schedule
+  runs on across zones; a zone script with a GIANT snack and a STAMPEDE; zones 1-2 portal to the
+  next zone, zone 3 to the King; tiers = difficulty only). SNACK SPRITES (`src3d/sprites3d.js`
+  PC3.SnackSprites, PixelLab art via tools/art/pl3d/snacks_pb.py + pack_snacks.py ->
+  assets/art3d/snacks + src3d/snacksheets3d.js; the jungle five so far; ?sprites=0 = 3D snacks).
+  LEVEL-UPS (HAND3D curated hand, RARITY3D scales the card, RUNTOOLS3D reroll / skip / banish).
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

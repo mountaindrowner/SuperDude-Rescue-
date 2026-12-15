@@ -323,6 +323,31 @@ PC.SNACK = PC.SNACK || {};
     // gets HP x 4^minutes and damage x 2^minutes, x1.3 HP, x1.2 speed
     FINAL: { hpBase: 4, dmgBase: 2, hpX: 1.3, spdX: 1.2, perSec: 2.5, cap1: 400, cap2: 300 },
   };
+  // MAIN STREET 3D LEVEL-UPS (v0.99.66, Step 1 of the PokéBonk homage; DECISIONS F27 #4).
+  // A CURATED HAND: weighted tickets (your weapons and passives that can still level 2 each, your
+  // hero's own weapon 3, only a few new ones on offer), at least one weapon card in every hand;
+  // RARITY makes THAT card bigger (no random bonus stat) and only fades in as you level; REROLL /
+  // SKIP / BANISH; an empty hand gives a quiet heal + gold instead of a window.
+  //                                                         vs PokéBonk: tickets 2 / 2 / 3, forced move
+  T.HAND3D = {
+    OWNED: 2, SIGNATURE: 3, NEW_WEAPON: 1, NEW_PASSIVE: 1,
+    NEW_WEAPONS_OFFERED: 3,          // unowned weapons that can enter one hand (besides your own)
+    NEW_PASSIVE_CHANCE: 0.6,         // each unowned passive enters the pool with this chance      vs 25-65% by kind
+    FORCE_WEAPON: true,
+    EMPTY_HEAL: 0.2, EMPTY_GOLD: 15, // all maxed: heal 20% + 15 gold, no window                   vs 20% + 15 gold
+    CD_FLOOR: 0.12,                  // no weapon fires faster than this (s)                         vs 0.12 s
+  };
+  // per-card rarity: base odds, the level each tier fades in over, how much bigger it makes the card
+  T.RARITY3D = [
+    { id: 'common',    name: 'COMMON',    col: '#cfd4e8', w: 70,   from: 0,  to: 0,  m: 1 },
+    { id: 'uncommon',  name: 'UNCOMMON',  col: '#a8e04a', w: 24,   from: 0,  to: 0,  m: 1.2 },
+    { id: 'rare',      name: 'RARE',      col: '#35d0ff', w: 5,    from: 3,  to: 10, m: 1.45 },
+    { id: 'epic',      name: 'EPIC',      col: '#b45ce8', w: 0.9,  from: 8,  to: 18, m: 1.75 },
+    { id: 'legendary', name: 'LEGENDARY', col: '#f2c33c', w: 0.12, from: 14, to: 26, m: 2.1 },
+  ];
+  T.RAR_WEAPON_DMG = 0.3;            // a weapon card's extra damage: 30% of (m - 1)  (RARE +14%, LEGENDARY +33%)
+  T.RAR_EPIC_CD = 0.92;              // EPIC and LEGENDARY weapon cards also fire 8% faster
+  T.RUNTOOLS3D = { REROLL: 2, SKIP: 2, BANISH: 1, SKIP_GOLD: 10 };   // a run's start (the shop adds more)   vs 2 / 2 / 1
   // MAIN STREET 3D ZONES (v0.99.66, Step 1 of the PokéBonk homage; DECISIONS F27, Mark: "3 zones
   // a stage, then the King"). A run is 3 ZONES of one stage, each a re-seeded version of its map
   // with its own TIME OF DAY; zones 1 and 2 end in a portal to the next zone, zone 3's portal leads

@@ -95,9 +95,27 @@ def sheet(st):
             can.alpha_composite(big, (lab + j * cell * scale + (cell * scale - big.width) // 2, y + (cell * scale - big.height)))
     can.save(SHEET); print('sheet', SHEET, can.size)
 
+def anim(tags, st):
+    """tags like apple:A - the template WALK in all 8 directions, then a fresh zip."""
+    for tag in tags:
+        s = st.get(tag) or {}
+        if not s.get('cid'): print('no character for', tag); continue
+        if not s.get('walk'):
+            if not s.get('walk_jobs'):
+                r = P.call('POST', '/animate-character', {'character_id': s['cid'], 'template_animation_id': 'walk', 'animation_name': 'walk'})
+                s['walk_jobs'] = r.get('background_job_ids') or ([r['background_job_id']] if r.get('background_job_id') else [])
+                P.save(st); P.log(tag, 'walk jobs', len(s['walk_jobs']))
+            for j in s['walk_jobs']: P.wait_job(j, tag + ' walk')
+            s['walk'] = True; P.save(st)
+        key, v = tag.split(':')
+        raw = P.call('GET', '/characters/%s/zip' % s['cid'], timeout=300)
+        out = os.path.join(ZIPS, 'pc_snack_%s_%s.zip' % (key, v)); open(out, 'wb').write(raw)
+        s['zip'] = out; P.save(st); P.log(tag, 'zip with walk', len(raw))
+
 if __name__ == '__main__':
     st = P.load()
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'looks'
     if cmd == 'looks': looks(sys.argv[2:] or list(SNACKS), st); sheet(st)
     elif cmd == 'sheet': sheet(st)
+    elif cmd == 'anim': anim(sys.argv[2:], st)
     else: print(__doc__)

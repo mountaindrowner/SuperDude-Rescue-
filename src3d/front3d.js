@@ -242,9 +242,9 @@ window.PC3 = window.PC3 || {};
   // ---- SHOP (v0.99.30): the permanent PowerUps, bought with run gold ---------
   // The same upgrades, prices and save as Snack Attack's shop (snack/data.js
   // POWERUPS + SnackProfile.buyPowerup); every 3D run already applies them
-  // (run3d _setupStats). Rerolls / skips / banishes are left out: the 3D
-  // level-up has no reroll, skip or banish buttons yet.
-  var SHOP_SKIP = { reroll: 1, skip: 1, banish: 1 };
+  // (run3d _setupStats). v0.99.66: the 3D level-up has REROLL / SKIP / BANISH now, so the
+  // DO-OVER / NO THANKS / NEVER AGAIN rows are back on sale (they add to RUNTOOLS3D).
+  var SHOP_SKIP = {};
   var SHOP_ICON = { curse: 'enemy_d1_fry_walk_1' };         // its 2D icon lives only in the sprite atlas
   function wallet() { try { return PC.SnackProfile.get().wallet | 0; } catch (e) { return 0; } }
   F.shop = function () {

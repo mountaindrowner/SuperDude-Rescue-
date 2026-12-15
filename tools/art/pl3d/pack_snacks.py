@@ -50,7 +50,8 @@ def pack(key, zpath):
         if d in rot: put(rot[d], 0, r)
         for i in range(nwalk): put(walk[d][i], 1 + i, r)
     # the foot: the lowest solid row of the south rotation, counted up from the cell bottom
-    s = Image.new('RGBA', (fw, fh)); s.alpha_composite(rot['south'], ((fw - rot['south'].width) // 2, fh - rot['south'].height))
+    ref = walk['south'][0] if nwalk else rot['south']      # the walk frames are drawn a little bigger: measure those
+    s = Image.new('RGBA', (fw, fh)); s.alpha_composite(ref, ((fw - ref.width) // 2, fh - ref.height))
     bb = s.getbbox(); foot = fh - bb[3] if bb else 0
     atlas.save(os.path.join(OUT, key + '.png'))
     return {'file': key + '.png', 'fw': fw, 'fh': fh, 'foot': foot, 'cols': cols, 'walk': [1, nwalk] if nwalk else [0, 0], 'fps': 10, 'h': (bb[3] - bb[1]) if bb else fh}
