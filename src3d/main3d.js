@@ -11,6 +11,7 @@ window.PC3 = window.PC3 || {};
     var city = PC3.city = new PC3.City(scene);
     var gfx = PC3.gfx = new PC3.Gfx(scene);
     if (PC3.Post && PC3.cam) PC3.Post.init(scene, PC3.cam);  // v0.99.66 the finishing pass (the zone grade first)
+    if (PC3.SnackSprites) PC3.SnackSprites.init(scene);      // v0.99.66 the snack crowd as PixelLab sprites (DECISIONS F27)
     if (PC3.MainStreet && PC3.District) PC3.MainStreet.barrier(!!PC3.District.map());   // v0.99.37: the quarantine field's posts need the models
     PC3._heroLook = PC3.heroLook();
     if (PC3.installMusic) PC3.installMusic();                // v0.99.0: the rock / synth score

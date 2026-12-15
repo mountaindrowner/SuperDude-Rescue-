@@ -1,0 +1,52 @@
+{
+ "apple:A": {
+  "job": null,
+  "cid": "706932e1-3133-4021-b217-08dd65cc4d1e",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_apple_A.zip"
+ },
+ "apple:B": {
+  "job": null,
+  "cid": "afee2556-c7e5-42d9-8d86-9eecb6cafd79",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_apple_B.zip"
+ },
+ "peeler:A": {
+  "job": null,
+  "cid": "e04710d8-746c-40c8-bec4-ed2d8bef39db",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_peeler_A.zip"
+ },
+ "peeler:B": {
+  "job": null,
+  "cid": "2f3f5166-d46c-40a2-af98-d62e1b6ef93a",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_peeler_B.zip"
+ },
+ "banana:A": {
+  "job": null,
+  "cid": "7a09e433-2415-4e56-8beb-5c938873311d",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_banana_A.zip"
+ },
+ "banana:B": {
+  "job": null,
+  "cid": "fa993176-95f8-44f5-a7ab-c998bbc303cd",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_banana_B.zip"
+ },
+ "tomato:A": {
+  "job": null,
+  "cid": "bf3c18ab-ec4f-47fe-9519-1e267a722ae9",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_tomato_A.zip"
+ },
+ "tomato:B": {
+  "job": null,
+  "cid": "3339d743-5e61-4261-8425-0751d3920e55",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_tomato_B.zip"
+ },
+ "melon:A": {
+  "job": null,
+  "cid": "5c8513de-b07f-40f5-b28b-c974877e10fc",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_melon_A.zip"
+ },
+ "melon:B": {
+  "job": null,
+  "cid": "d94a543e-73f4-41b7-b517-0af37cbcd5bf",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_melon_B.zip"
+ }
+}

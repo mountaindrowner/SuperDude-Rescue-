@@ -712,7 +712,7 @@ window.PC3 = window.PC3 || {};
       if (Math.random() < (L3.KILL_COIN_ODDS || S.COIN_ODDS)) this.dropCoin(e.x + 8, e.y + 6, 1);
     }
     // a squashy POP: the model flattens out over a blink
-    this.corpses.push({ key: e.mk || e.key, x: e.x, y: e.y, yaw: PC3.yawOf(e.ang), sc: e.sc, t: 0, elite: e.elite });
+    this.corpses.push({ key: e.mk || e.key, x: e.x, y: e.y, yaw: PC3.yawOf(e.ang), ang: e.ang, sc: e.sc, t: 0, elite: e.elite });
     this.spark(e.x, e.y, 0.6 * e.sc, 4);
     this.crumbs(e.x, e.y, e.hU, e.key, e.elite ? 14 : 6);
     this.gfx.glow.burst(e.x / U, e.hU * 0.5, -e.y / U, 0.4, e.hU * 1.4, 0.22, PC3.GLOW.dot, e.elite ? PC3.COL.gold : PC3.COL.cream);
@@ -1585,7 +1585,7 @@ window.PC3 = window.PC3 || {};
     }
     for (var c = this.corpses.length - 1; c >= 0; c--) {
       this.corpses[c].t += dt;
-      if (this.corpses[c].t > 0.22) { this.corpses[c] = this.corpses[this.corpses.length - 1]; this.corpses.pop(); }
+      if (this.corpses[c].t > (PC3.SnackSprites && PC3.SnackSprites.has(this.corpses[c].key) ? 0.35 : 0.22)) { this.corpses[c] = this.corpses[this.corpses.length - 1]; this.corpses.pop(); }
     }
   };
 
@@ -3694,6 +3694,8 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.draw = function (dt) {
     var M = this.models, G = this.gfx, i, frozen = this.freezeT > 0, t = this.t;
     PC3.Inst.beginFrame();
+    var SS = PC3.SnackSprites && PC3.SnackSprites.on ? PC3.SnackSprites : null;   // v0.99.66 sprite snacks
+    if (SS) SS.beginFrame();
     G.beginShadows();
     G.glow.begin();
     G.glow.step(dt);
@@ -3742,6 +3744,15 @@ window.PC3 = window.PC3 || {};
         fly = 0.4 + Math.sin(t * 3 + e.id) * 0.12;
         if (e.spawnT <= 0) G.glow.add(e.x / U, rise + fly - 0.15, -e.y / U, 0.55 + Math.sin(t * 9 + e.id) * 0.15, PC3.GLOW.dot, PC3.COL.purple, 0.55);
       }
+      if (SS && SS.has(e.mk || e.key)) {
+        // v0.99.66 a PIXEL SPRITE (PokéBonk's crowd): a warm hit tint that fades, a squash pop, outlines on elites / giants
+        e.sph = (e.sph === undefined ? Math.random() * 5 : e.sph) + dt * (0.6 + (e.spd || 80) / 160);
+        e.hitT = e.flash > 0 ? 1 : Math.max(0, (e.hitT || 0) - dt * 6);
+        var tintC = col === FLASH || col === WHITE ? null : col;
+        SS.add(e.mk || e.key, { x: e.x, y: e.y, alt: rise + fly, ang: e.ang, sc: e.sc, ph: e.sph, moving: frozen || e.spawnT > 0 ? 0 : 1,
+          col: e.armor && !tintC ? [0.85, 0.85, 0.9] : tintC, flash: e.hitT, squash: e.hitT * 0.6 + (e.shrinkT > 0 ? e.shrinkT * 1.1 : 0),
+          outline: e.giant || e.mini ? 2 : e.elite ? 1 : 0 });
+      } else
       M.snackDraw(e.mk || e.key, e.x, e.y, rise + fly, PC3.yawOf(e.ang), e.sc, e.beh === 'fly' ? t * 30 + e.id : e.ph, frozen || e.spawnT > 0 ? 0 : 1, e.armor && col === WHITE ? [0.85, 0.85, 0.9] : col, e.shrinkT > 0 ? e.shrinkT * 1.1 : 0, ro);
       if (e.armor) M.draw('helmet', e.x / U, rise + e.hU * 0.92, -e.y / U, PC3.yawOf(e.ang), 0, 0, e.sc * 0.8, null);
       if (e.aim) G.glow.add(e.x / U, e.hU * 0.8, -e.y / U, 1.2 + Math.sin(t * 25) * 0.3, PC3.GLOW.dot, PC3.COL.gold, 0.7);
@@ -3757,6 +3768,7 @@ window.PC3 = window.PC3 || {};
     if (this.stickyT > 0) G.glow.add(this.px / U, 0.2, -this.py / U, 1.4, PC3.GLOW.ring, PC3.COL.pink, 0.6);
     for (i = 0; i < this.corpses.length; i++) {
       var c = this.corpses[i];
+      if (SS && SS.has(c.key)) { SS.add(c.key, { x: c.x, y: c.y, alt: 0, ang: c.ang || 0, sc: c.sc, flash: 1 - c.t / 0.35, dissolve: Math.min(1, c.t / 0.35), squash: 0.3 * (1 - c.t / 0.35) }); continue; }   // v0.99.66 the pixel DISSOLVE
       M.snackDraw(c.key, c.x, c.y, 0, c.yaw, c.sc, 0, 0, FLASH, Math.min(1, c.t / 0.22));
     }
     var B = this.boss;
@@ -3984,6 +3996,7 @@ window.PC3 = window.PC3 || {};
     G.endShadows();
     G.glow.end();
     PC3.Inst.endFrame();
+    if (SS) SS.endFrame();
   };
 
   // FIZZ BOMB: close in, then a fuse - hiss, flash - and BOOM. The blast
