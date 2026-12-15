@@ -310,7 +310,7 @@ async function startRun(p, hero, stage, mortal) {
     const end = await page.evaluate(() => PC3.game.state);
     return (mid.landed && mid.alt === 0 && end === 'play') || { mid, end };
   });
-  await test('intro', 'stepping through the portal into the next stage plays the drop-in with a STAGE 2 card', async () => {
+  await test('intro', 'stepping through the portal into the next ZONE plays the drop-in with a ZONE 2 card (v0.99.66 zones)', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, s0 = R.stageI || 0;
       R.portal = { x: R.px, y: R.py, charge: 0, next: true }; R.enterPortal();
@@ -319,7 +319,7 @@ async function startRun(p, hero, stage, mortal) {
         R.update(0.05);
         if (R.state === 'intro') { sawIntro = true; const c = [...document.querySelectorAll('.h-intro .stg')].pop(); if (c) card = c.textContent; }
       }
-      return (sawIntro && R.state === 'play' && R.stageI === s0 + 1 && card === 'STAGE ' + (s0 + 2) && R.alt === 0) || { sawIntro, st: R.state, stageI: R.stageI, card };
+      return (sawIntro && R.state === 'play' && R.stageI === s0 + 1 && card.indexOf('ZONE ' + (s0 + 2) + ' OF 3') === 0 && R.alt === 0) || { sawIntro, st: R.state, stageI: R.stageI, card };
     });
   });
   await test('intro', 'the pizazz: cinema bars, the hero name card, a slow-motion landing, and the camera FOV put back', async () => {
@@ -1186,7 +1186,7 @@ async function startRun(p, hero, stage, mortal) {
       out.weapons = M.set.fork.n >= 1 && M.set.spatula.n >= 1;
       out.flame = M.set.flame.n >= 1;
       // the banners announce each rank as it arrives
-      R.enemies.length = 0; R._rk = 0; R.t = L * 0.31; R.director(0.016);
+      R.enemies.length = 0; R._rk = 0; R.cleared = false; R.overtime = false; R.swarmEv = null; R.t = L * 0.31; R.director(0.016);
       const b1 = [...document.querySelectorAll('.h-banner')].map(b => b.textContent).join('|');
       R.t = L * 0.63; R.director(0.016);
       const b2 = [...document.querySelectorAll('.h-banner')].map(b => b.textContent).join('|');
@@ -1356,6 +1356,55 @@ async function startRun(p, hero, stage, mortal) {
       window.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [], bubbles: true }));
       out.watchdog = !I.joy;
       return (out.windowLift && out.watchdog) || out;
+    });
+  });
+
+  // ================= STEP 1: ZONES (v0.99.66, DECISIONS F27) =================
+  await test('zones', 'a run is 3 ZONES of about 3:00: zones 1-2 open a portal to the NEXT zone, zone 3 opens the King\'s portal', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, Z = PC.SNACK.ZONES3D, out = {}, I0 = R.stageI, P0 = R.portal;
+      out.len = R.stageLen === Z.LENGTH && R.zoneCount() === 3;
+      R.stageI = 0; R.portal = null; R.openPortal(); out.z1 = !!R.portal && R.portal.next === true;
+      R.stageI = 2; R.portal = null; R.openPortal(); out.z3 = !!R.portal && !R.portal.next;
+      R.stageI = I0; R.portal = P0;
+      return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('zones', 'the snack SCHEDULE runs on across the zones (zone 2 starts where zone 1 left off), no event burst at the switch', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, Z = PC.SNACK.ZONES3D, T0 = R.t, RT = R.runT;
+      R.runT = 150; R.t = 0;
+      const te = R.te(), ok = Math.abs(te - 150 * Z.CLOCK) < 0.01;
+      R.runT = RT; R.t = T0;
+      return ok || { te };
+    });
+  });
+  await test('zones', 'each zone has its TIME OF DAY: morning, a GOLDEN afternoon (warm sky + grade), a SUNSET (purple sky, darker light)', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, Z = PC.SNACK.ZONES3D, out = {}, sc = PC3.scene, g = PC3.gfx;
+      R.zoneLook(0, 0); const sky0 = sc.clearColor.clone(), k0 = g.key.intensity;
+      R.zoneLook(1, 0); const sky1 = sc.clearColor.clone();
+      out.golden = R.lookName === 'GOLDEN AFTERNOON' && sky1.r >= sky0.r && sky1.b < sky0.b;
+      out.grade = !PC3.Post.on || (Math.abs(PC3.Post.cur.tint[2] - Z.LOOKS[1].tint[2]) < 0.001);
+      R.zoneLook(2, 0); const sky2 = sc.clearColor.clone();
+      out.sunset = R.lookName === 'SUNSET' && g.key.intensity < k0 && sky2.g < sky0.g;
+      out.post = !!PC3.Post.pp || /post=0/.test(location.search);
+      R.zoneLook(R.stageI || 0, 0);
+      return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('zones', 'the ZONE SCRIPT: a GIANT snack (much tougher, twice the size) that drops a chest, and a STAMPEDE line of 12', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, Z = PC.SNACK.ZONES3D, out = {};
+      R.state = 'play'; R.enemies.length = 0; R.chests.length = 0;
+      const sp0 = R.spawnAt; R.spawnAt = PC3.Run.prototype.spawnAt;
+      let g = null; for (let i = 0; i < 8 && !g; i++) g = R.spawnGiant();
+      out.giant = !!g && g.giant === true && g.sc >= 1.9 || (g && { sc: g.sc, k: g.scaleK });
+      if (g) { g.hp = 1; R.hit(g, 99, 0, 0); out.chest = R.chests.length >= 1; }
+      R.enemies.length = 0; R.spawnRollers(Z.STAMPEDE);
+      out.stampede = R.enemies.length === Z.STAMPEDE || R.enemies.length;
+      R.enemies.length = 0; R.chests.length = 0; R.spawnAt = sp0;
+      return Object.values(out).every(v => v === true) || out;
     });
   });
 

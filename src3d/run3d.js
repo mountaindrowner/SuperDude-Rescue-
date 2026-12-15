@@ -201,7 +201,7 @@ window.PC3 = window.PC3 || {};
   var PASSIVE_KEYS = ['battery', 'fan', 'shoes', 'servo', 'lens', 'magnet', 'coat', 'leftovers', 'slowcooker', 'duplicator'];
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
-  var L3 = S.LOOT3D || {}, P3 = S.PORTAL3D || {}, ST = S.STAGE3D || null, RK = S.RANKS3D || null, FA = S.FAIR3D || {};
+  var L3 = S.LOOT3D || {}, P3 = S.PORTAL3D || {}, ST = S.STAGE3D || null, RK = S.RANKS3D || null, FA = S.FAIR3D || {}, ZN = S.ZONES3D || null;
   var S3_RESUME_SAFE = FA.RESUME_SAFE || 0.5;
   var WPNS = ['fork', 'wspoon', 'spatula', 'rollpin'];   // v0.99.53 what an ARMED snack grabs
   function TIER() { var T = S.TIERS3D; return (T && T[(PC3.tier || 1) - 1]) || { hp: 1, dmg: 1, spawn: 1, gold: 1 }; }
@@ -222,7 +222,7 @@ window.PC3 = window.PC3 || {};
     this.makeLoot();                                          // v0.89.0 pots + gold-cost chests
     this.portal = null; this.finalFight = false; this.won = false;   // v0.90.0
     this.items = {}; this.itemOrder = [];                    // v0.99.2 items
-    this.stageI = 0; this.runT = 0; this.stageLen = ST ? ST.LENGTHS[0] : A3.RUN_SEC;   // v0.98.0 stages
+    this.stageI = 0; this.runT = 0; this.stageLen = ZN ? ZN.LENGTH : ST ? ST.LENGTHS[0] : A3.RUN_SEC;   // v0.98.0 stages
     this._sc = 0; this._rk = 0; this.swarmEv = null; this.miniBag = []; this.miniE = null; this._swAcc = 0; this._metMech = false;
     this.weapons = []; this.passives = {}; this.passiveOrder = [];
     this._id = 1; this._acc = 0; this._ev = 0; this._crateT = 0; this._regen = 0;
@@ -476,7 +476,24 @@ window.PC3 = window.PC3 || {};
     return def;
   };
   // the STAGE clock: the 15:00 schedule, run fast so it fits the 7:00 arcade run
-  PC3.Run.prototype.te = function () { return this.t * A3.CLOCK; };
+  // the SCHEDULE clock: v0.99.66 ZONES run it on across the whole run (one 15:00 schedule over the
+  // three zones), so zone 2 starts where zone 1 left off, like PokéBonk's zone head starts
+  PC3.Run.prototype.te = function () { return ZN ? (this.runT + this.t) * ZN.CLOCK : this.t * A3.CLOCK; };
+  PC3.Run.prototype.zoneCount = function () { return ZN ? ZN.COUNT : ST ? (PC3.tier || 1) : 1; };
+  // ---- the ZONE's TIME OF DAY (v0.99.66): the sky, the fog, the lights and a grade on the whole picture
+  PC3.Run.prototype.zoneLook = function (i, sec) {
+    var L = ZN && ZN.LOOKS && ZN.LOOKS[Math.min(i || 0, ZN.LOOKS.length - 1)], g = this.gfx, sc = PC3.scene;
+    if (!L || !sc) return;
+    var base = BABYLON.Color3.FromHexString(STAGE_DEF[this.stageId || 'street'].sky && PC3.SKY !== '#1d1830' ? STAGE_DEF[this.stageId || 'street'].sky : (PC3.SKY || '#9fdcff'));
+    var sky = L.sky ? BABYLON.Color3.Lerp(base, BABYLON.Color3.FromHexString(L.sky), L.skyMix || 0) : base;
+    sc.clearColor = new BABYLON.Color4(sky.r, sky.g, sky.b, 1); sc.fogColor = sky;
+    if (g && g.lit0) {
+      g.key.diffuse = L.key ? BABYLON.Color3.Lerp(g.lit0.kd, BABYLON.Color3.FromHexString(L.key), 0.75) : g.lit0.kd.clone();
+      g.key.intensity = g.lit0.ki * (L.keyI || 1); g.hemi.intensity = g.lit0.hi * (L.hemiI || 1);
+    }
+    if (PC3.Post && PC3.Post.on) PC3.Post.grade(L, sec || 0);
+    this.lookName = L.name;
+  };
   PC3.Run.prototype.sdef = function () { return STAGE_DEF[this.stageId || 'street'] || STAGE_DEF.street; };
   // switch the world to a stage (v0.99.3): district, city, shrines, loot, map
   PC3.Run.prototype.setStage = function (id) {
@@ -673,6 +690,7 @@ window.PC3 = window.PC3 || {};
       if (PC.audio && PC.audio.boom && Math.random() < 0.3) PC.audio.boom();
       this._pepper--;
     }
+    if (e.giant) { this.dropChest(e.x, e.y, 'item'); this.hud.toast('YOU BEAT THE GIANT SNACK!', '#a8e04a'); }   // v0.99.66
     if (e.chal) {
       var sh = e.chal; sh.left--;
       if (sh.left <= 0) { this.hud.toast('CHALLENGE COMPLETE!', '#b45ce8'); this.dropChest(sh.x, sh.y, 'item'); }
@@ -1041,11 +1059,12 @@ window.PC3 = window.PC3 || {};
     }
   };
   // a line of ROLLERS sweeps across your path (Megabonk's tumbling bones)
-  PC3.Run.prototype.spawnRollers = function () {
+  PC3.Run.prototype.spawnRollers = function (count) {
     var key = (this.sdef().ex || {}).roller;
     if (!key) return;
     var ang = Math.random() * Math.PI * 2, side = { x: Math.cos(ang), y: Math.sin(ang) }, perp = { x: -side.y, y: side.x };
-    var def = this.makeExtra(key), n = 6;
+    var def = this.makeExtra(key), n = count || 6;      // v0.99.66 a zone STAMPEDE sends a longer line
+    if (count) this.hud.banner('STAMPEDE!', 'HOP OVER THEM OR GET OUT OF THE WAY!', '#ff9d3b');
     for (var i = 0; i < n; i++) {
       var off = (i - (n - 1) / 2) * 56 + (Math.random() - 0.5) * 20;
       var x = this.px - side.x * 560 + perp.x * off, y = this.py - side.y * 560 + perp.y * off;
@@ -2444,14 +2463,14 @@ window.PC3 = window.PC3 || {};
       gl.burst(X, 8, Z, 3, 0.4, 1.4, PC3.GLOW.pillar, PC3.COL.gold, 18);
       this.hud.introFlash(0.85);
       this.hud.banner(B.name, B.king ? 'IS DOWN!' : 'BEATEN!', 'lime');
-      if (B.king) { if (PC.audio) PC.audio.startMusic('city'); if (ST && this.stageI + 1 < (PC3.tier || 1)) this.later(1.2, this.stageClear); else this.later(1.2, this.victory); }
+      if (B.king) { if (PC.audio) PC.audio.startMusic('city'); if (!ZN && ST && this.stageI + 1 < (PC3.tier || 1)) this.later(1.2, this.stageClear); else this.later(1.2, this.victory); }
     });
   };
 
   // ---- the stage clock -----------------------------------------------
   PC3.Run.prototype.director = function (dt) {
     var t = this.t;
-    if (!this.portal && t >= (ST ? this.stageLen * ST.PORTAL_AT : P3.OPEN_AT || 240)) this.openPortal();
+    if (!this.portal && t >= (ZN ? this.stageLen * ZN.PORTAL_AT : ST ? this.stageLen * ST.PORTAL_AT : P3.OPEN_AT || 240)) this.openPortal();
     if (!this.cleared && !this.finalFight && t >= this.stageLen) { this.clear(); return; }
     if (ST && !this.finalFight && !this.overtime) this.stageScript(dt);
     // v0.99.53 a new RANK arrives: say so (up here, so a swarm event can't swallow it)
@@ -2516,7 +2535,7 @@ window.PC3 = window.PC3 || {};
   };
   // ---- THE STAGE SCRIPT (v0.98.0): minibosses + swarm events on a clock ----
   PC3.Run.prototype.stageScript = function (dt) {
-    var sc = ST.SCRIPT[Math.min(this.stageI, ST.SCRIPT.length - 1)];
+    var SCR = ZN ? ZN.SCRIPT : ST.SCRIPT, sc = SCR[Math.min(this.stageI, SCR.length - 1)];
     if (this._miniRetry && this.t >= this._miniRetry) this.spawnMini();
     while (this._sc < sc.length && this.t >= sc[this._sc].at * this.stageLen) {
       var ev = sc[this._sc++];
@@ -2528,7 +2547,22 @@ window.PC3 = window.PC3 || {};
         if (PC3.sfx) PC3.sfx.horn();
         if (PC.audio && PC.audio.roar) PC.audio.roar();
       }
+      else if (ev.type === 'giant') this.spawnGiant();
+      else if (ev.type === 'stampede') this.spawnRollers(ZN ? ZN.STAMPEDE : 0);
     }
+  };
+  // ---- a GIANT (v0.99.66, the zone script; PokéBonk's ALPHA): one big, tough snack of the
+  // stage's own crowd, announced; beaten, it drops a chest
+  PC3.Run.prototype.spawnGiant = function () {
+    var G = (ZN && ZN.GIANT) || { hp: 14, size: 2, dmg: 1.6, xp: 20, kb: 0.15 };
+    var def = this.makeDef(Math.floor(Math.random() * 5), false, true);
+    def.hp = Math.round(def.hp * G.hp); def.scaleK *= G.size; def.dmg = Math.round(def.dmg * G.dmg); def.xp *= G.xp; def.kb = G.kb; def.noSwarm = true;
+    var e = this.spawnAt(def);
+    if (!e) return null;
+    e.giant = true;
+    this.hud.banner('A GIANT SNACK!', 'BEAT IT FOR A CHEST', '#ff9d3b');
+    if (PC3.sfx && PC3.sfx.horn) PC3.sfx.horn();
+    return e;
   };
   // two minibosses a stage, drawn without repeats: BIG FRANK or the PRETZEL CRUSHER
   PC3.Run.prototype.spawnMini = function () {
@@ -2685,8 +2719,10 @@ window.PC3 = window.PC3 || {};
     var D = PC3.District, gfx = this.gfx;
     this.runT += this.t;
     this.stageI++;
-    this.t = 0; this.stageLen = ST.LENGTHS[Math.min(this.stageI, ST.LENGTHS.length - 1)];
-    this._ev = 0; this._sc = 0; this._rk = 0; this.swarmEv = null; this.miniE = null;
+    this.t = 0; this.stageLen = ZN ? ZN.LENGTH : ST.LENGTHS[Math.min(this.stageI, ST.LENGTHS.length - 1)];
+    this._ev = 0;
+    if (ZN) { var EV0 = S.EVENTS, te0 = this.te(); while (this._ev < EV0.length && EV0[this._ev].at < te0) this._ev++; }   // the schedule runs on: no catch-up burst
+    this._sc = 0; this._rk = 0; this.swarmEv = null; this.miniE = null;
     this.cleared = false; this.overtime = false; this.otT = 0; this.finalFight = false; this.arena = null; this.won = false;
     this.portal = null; this.boss = null; this.hud.boss(null);
     this.enemies.length = 0; this.lobs.length = 0; this.gems.length = 0; this.chests.length = 0; this.crates.length = 0; this.sauces.length = 0;
@@ -2721,6 +2757,12 @@ window.PC3 = window.PC3 || {};
     this.camY = 0; this.slowT = 0;
     this._fov0 = PC3.playFov ? PC3.playFov(PC3.cam).fov : (PC3.cam ? PC3.cam.fov : 1);   // v0.99.65 the PLAY fov, never the lab's
     var sd = this.sdef(), T = (PC.SNACK.TIERS3D || [])[(PC3.tier || 1) - 1];
+    this.zoneLook(this.stageI || 0, 0);                          // v0.99.66 the zone's time of day
+    if (ZN) {
+      var LK = this.lookName || '';
+      this.hud.intro('ZONE ' + (this.stageI + 1) + ' OF ' + ZN.COUNT + (LK ? ': ' + LK : ''), sd.name, next ? 'TOUGHER SNACKS. KEEP GOING!' : (T ? 'TIER ' + (PC3.tier || 1) + ': ' + T.label : ''),
+        this.stageI === ZN.COUNT - 1 ? 'THE KING WAITS AT THE END!' : 'GROW STRONG, FIND THE PORTAL!', next ? 0 : (PC3.tier || 1));
+    } else
     this.hud.intro(next ? 'STAGE ' + (this.stageI + 1) : 'STAGE 1', sd.name, next ? 'TOUGHER SNACKS. KEEP GOING!' : (T ? 'TIER ' + (PC3.tier || 1) + ': ' + T.label : ''),
       next ? '' : 'GROW STRONG, THEN BEAT THE KING!', next ? 0 : (PC3.tier || 1));
     if (PC3.sfx && PC3.sfx.whoosh) PC3.sfx.whoosh();
@@ -2909,7 +2951,7 @@ window.PC3 = window.PC3 || {};
     if (PC3.Rec) { opened = PC3.Rec.commit(tier, total, king); best = PC3.Rec.get().best[tier - 1]; }
     this.hud.results({ won: won, t: total, level: this.level, kills: this.kills, gold: this.gold,
       best: Math.max(best, total), cleared: this.cleared, ot: this.otT, king: king, tier: tier, opened: opened,
-      stage: this.stageI + 1, stages: ST ? (PC3.tier || 1) : 1, kingName: 'KING ' + this.sdef().boss.short, stageName: this.sdef().name });
+      stage: this.stageI + 1, stages: this.zoneCount(), kingName: 'KING ' + this.sdef().boss.short, stageName: this.sdef().name });
   };
 
   // ---- LOOT (v0.89.0, Megabonk): clay POTS to smash for coins, and
@@ -3026,7 +3068,11 @@ window.PC3 = window.PC3 || {};
       if (d > bd) { bd = d; best = { x: p.x, y: p.y, charge: 0 }; }
     }
     this.portal = best;
-    this.hud.banner('BOSS PORTAL!', 'FOLLOW THE ARROW. STEP IN TO FACE THE KING!');
+    // v0.99.66 ZONES: zones 1 and 2 open a portal to the NEXT ZONE; zone 3's leads to the King
+    if (ZN && this.stageI < ZN.COUNT - 1) {
+      best.next = true;
+      this.hud.banner('ZONE PORTAL!', 'STEP IN FOR ZONE ' + (this.stageI + 2) + ' OF ' + ZN.COUNT + ', OR STAY TO GROW STRONGER');
+    } else this.hud.banner('BOSS PORTAL!', 'FOLLOW THE ARROW. STEP IN TO FACE THE KING!');
     if (PC3.sfx) PC3.sfx.portal();
     if (PC.audio && PC.audio.fanfare) PC.audio.fanfare();
   };
@@ -3037,7 +3083,7 @@ window.PC3 = window.PC3 || {};
     if (dx * dx + dy * dy < R * R && this.alt < 0.6) {
       P.charge += dt / (P3.ENTER_SEC || 2);
       if (P.charge >= 1) { this.enterPortal(); return ''; }
-      return (P.next ? 'TO STAGE ' + (this.stageI + 2) + ' ' : 'ENTERING THE BOSS PORTAL ') + Math.floor(P.charge * 100) + '%';
+      return (P.next ? (ZN ? 'TO ZONE ' : 'TO STAGE ') + (this.stageI + 2) + ' ' : 'ENTERING THE BOSS PORTAL ') + Math.floor(P.charge * 100) + '%';
     }
     P.charge = Math.max(0, P.charge - dt);
     return '';

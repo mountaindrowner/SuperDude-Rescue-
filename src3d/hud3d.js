@@ -74,7 +74,8 @@ window.PC3 = window.PC3 || {};
     this.xpFill.className = 'h-xpfill' + (R.wall ? ' wall' : '');
     this.lv.textContent = 'LV ' + R.level;
     var shown = R.cleared && R.overtime ? 'OT ' + clock(R.otT) : clock(R.t);
-    if (R.stageI) shown = 'STAGE ' + (R.stageI + 1) + '  ' + shown;          // v0.98.0
+    if (PC.SNACK.ZONES3D) shown = 'ZONE ' + ((R.stageI || 0) + 1) + '/' + PC.SNACK.ZONES3D.COUNT + '  ' + shown;   // v0.99.66 zones
+    else if (R.stageI) shown = 'STAGE ' + (R.stageI + 1) + '  ' + shown;          // v0.98.0
     this.time.textContent = shown;
     this.time.className = 'h-time' + (R.overtime ? ' ot' : '');
     this.goldN.textContent = R.gold;
@@ -484,7 +485,7 @@ window.PC3 = window.PC3 || {};
     var sub = '<div class="res">' +
       '<div>SURVIVED <b>' + clock(r.t) + '</b></div>' +
       (r.cleared && !r.king ? '<div>OVERTIME <b>' + clock(r.ot) + '</b></div>' : '') +
-      (r.stages > 1 ? '<div>STAGE <b>' + r.stage + ' / ' + r.stages + '</b></div>' : '') +
+      (r.stages > 1 ? '<div>' + (PC.SNACK.ZONES3D ? 'ZONE' : 'STAGE') + ' <b>' + r.stage + ' / ' + r.stages + '</b></div>' : '') +
       '<div>LEVEL <b>' + r.level + '</b></div>' +
       '<div>SNACKS STOPPED <b>' + r.kills + '</b></div>' +
       '<div>GOLD <b>' + r.gold + '</b></div>' +

@@ -1,0 +1,103 @@
+"""PixelLab: the SNACKS as 2D pixel sprites (DECISIONS F27, Mark 2026-12-15: "No, 2D with
+pixel lab"). PokéBonk-style crowd: each snack an 8-direction character, drawn as a billboard
+in the 3D world at 32 texels per world unit (PC3.TPU), so the canvas size sets its size in
+the world.
+
+Step A (this file, `looks`): an APPROVAL GATE. Two looks per snack, made from text with
+/create-character-v3 (the Pixen model draws the front, v3 rotates it into 8 directions;
+cost 1 + ceil(s*s*8/65536) generations, 2 at 64 px). Their zips land in zips/, and a
+contact sheet goes to the scratchpad for Mark to pick from.
+Step B (`anim`, after Mark picks): template animations (walk, plus a strike and a hit)
+for the picked character, all 8 directions.
+
+Never put a character NAME in a prompt (PIXELLAB.md). Resumable through state_snacks.json.
+  python snacks_pb.py looks [apple banana ...]      python snacks_pb.py sheet
+  python snacks_pb.py anim apple:A banana:B ...
+"""
+import sys, os, io, json, zipfile
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+os.environ.setdefault('PL_STATE', os.path.join(HERE, 'state_snacks.json'))
+import pl3d2 as P
+from PIL import Image, ImageDraw
+
+ZIPS = os.path.join(HERE, 'zips'); os.makedirs(ZIPS, exist_ok=True)
+SHEET = os.environ.get('SHEET_OUT', '/tmp/snack_looks.png')
+STYLE = (', a goofy cute slightly menacing snack monster for a kids video game, standing upright, '
+         'chunky 16-bit pixel art, clean dark outline, bright saturated colors, simple readable shapes')
+FACE = ('big white cartoon eyes with angry V-shaped eyebrows, a wide mischievous toothy grin, '
+        'two short arms with little hands, two short legs with knees and small shoes')
+# key: (canvas px = about 1.2x its height in the world at 32 texels a unit, description)
+SNACKS = {
+    'apple':  (48, 'a cheeky round shiny red apple creature with a small brown stem and one green leaf on top, ' + FACE + ', brown shoes'),
+    'peeler': (52, 'a cheeky lumpy tan-brown potato creature with small dark spots and a tiny green sprout on top, ' + FACE + ', brown shoes'),
+    'banana': (56, 'a cheeky curved yellow banana creature standing upright, the brown stem tip on top, ' + FACE + ', brown shoes'),
+    'tomato': (52, 'a cheeky round plump red tomato creature with a green star-shaped leafy crown on top, ' + FACE + ', green shoes'),
+    'melon':  (64, 'a big chunky round watermelon creature with dark and light green stripes, a huge grin showing pink watermelon flesh and black seeds, angry V-shaped eyebrows, big white eyes, two short thick arms with hands, two short thick legs with knees and dark green shoes'),
+}
+SEEDS = {'A': 1201, 'B': 3407}
+
+def looks(keys, st):
+    for key in keys:
+        size, desc = SNACKS[key]
+        for v, seed in SEEDS.items():
+            tag = key + ':' + v
+            s = st.setdefault(tag, {})
+            if s.get('zip'): continue
+            if not s.get('cid'):
+                name = 'pc_snack_%s_%s' % (key, v)
+                cid = P.find_by_name(name)                    # a proxy reset after create still billed: reuse it
+                if not cid:
+                    r = P.call('POST', '/create-character-v3', {
+                        'description': desc + STYLE, 'image_size': {'width': size, 'height': size},
+                        'view': 'low top-down', 'template_id': 'mannequin', 'name': name,
+                        'seed': seed, 'no_background': True, 'outline': 'single color black outline', 'detail': 'medium detail'})
+                    cid = r['character_id']; s['job'] = r.get('background_job_id')
+                s['cid'] = cid; P.save(st)
+                P.log(tag, 'created', cid)
+            if s.get('job'):
+                P.wait_job(s['job'], tag); s['job'] = None; P.save(st)
+            raw = P.call('GET', '/characters/%s/zip' % s['cid'], timeout=300)
+            out = os.path.join(ZIPS, 'pc_snack_%s_%s.zip' % (key, v))
+            open(out, 'wb').write(raw)
+            s['zip'] = out; P.save(st)
+            P.log(tag, 'zip', len(raw))
+
+def rotations(zpath):
+    """{direction: Image} from a character zip (rotations/<dir>.png)."""
+    z = zipfile.ZipFile(zpath); out = {}
+    for n in z.namelist():
+        low = n.lower()
+        if 'rotation' in low and low.endswith('.png'):
+            d = os.path.basename(low)[:-4]
+            if d in P.DIRS8: out[d] = Image.open(io.BytesIO(z.read(n))).convert('RGBA')
+    return out
+
+def sheet(st):
+    rows = []
+    for key in SNACKS:
+        for v in SEEDS:
+            s = st.get(key + ':' + v) or {}
+            if s.get('zip') and os.path.exists(s['zip']): rows.append((key + ' ' + v, rotations(s['zip'])))
+    if not rows: print('nothing to show'); return
+    cell, scale, lab = 0, 3, 90
+    for _, r in rows:
+        for im in r.values(): cell = max(cell, im.width, im.height)
+    W, H = lab + 8 * cell * scale, len(rows) * (cell * scale + 6)
+    can = Image.new('RGBA', (W, H), (54, 62, 48, 255)); d = ImageDraw.Draw(can)
+    for i, (name, r) in enumerate(rows):
+        y = i * (cell * scale + 6)
+        d.text((6, y + cell * scale // 2 - 6), name.upper(), fill=(255, 240, 200, 255))
+        for j, dr in enumerate(P.DIRS8):
+            im = r.get(dr)
+            if not im: continue
+            big = im.resize((im.width * scale, im.height * scale), Image.NEAREST)
+            can.alpha_composite(big, (lab + j * cell * scale + (cell * scale - big.width) // 2, y + (cell * scale - big.height)))
+    can.save(SHEET); print('sheet', SHEET, can.size)
+
+if __name__ == '__main__':
+    st = P.load()
+    cmd = sys.argv[1] if len(sys.argv) > 1 else 'looks'
+    if cmd == 'looks': looks(sys.argv[2:] or list(SNACKS), st); sheet(st)
+    elif cmd == 'sheet': sheet(st)
+    else: print(__doc__)

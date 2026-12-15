@@ -33,6 +33,9 @@ window.PC3 = window.PC3 || {};
     var key = new BABYLON.DirectionalLight('key', new BABYLON.Vector3(-0.55, -1, 0.65), scene);
     key.diffuse = BABYLON.Color3.FromHexString(day ? '#fff1d6' : '#ffd9a0');
     key.intensity = day ? 0.85 : 0.75;
+    // v0.99.66: kept for the ZONE time of day (run3d zoneLook)
+    this.hemi = hemi; this.key = key;
+    this.lit0 = { hd: hemi.diffuse.clone(), hg: hemi.groundColor.clone(), hi: hemi.intensity, kd: key.diffuse.clone(), ki: key.intensity };
     this.models = new PC3.Models(scene);
     this.glow = new PC3.Glow(scene);
 

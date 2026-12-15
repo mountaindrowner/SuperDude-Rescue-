@@ -323,6 +323,34 @@ PC.SNACK = PC.SNACK || {};
     // gets HP x 4^minutes and damage x 2^minutes, x1.3 HP, x1.2 speed
     FINAL: { hpBase: 4, dmgBase: 2, hpX: 1.3, spdX: 1.2, perSec: 2.5, cap1: 400, cap2: 300 },
   };
+  // MAIN STREET 3D ZONES (v0.99.66, Step 1 of the PokéBonk homage; DECISIONS F27, Mark: "3 zones
+  // a stage, then the King"). A run is 3 ZONES of one stage, each a re-seeded version of its map
+  // with its own TIME OF DAY; zones 1 and 2 end in a portal to the next zone, zone 3's portal leads
+  // to the King. The snack schedule runs ON across the zones (one 15:00 schedule over the whole
+  // run, like PokéBonk's zone head starts), and each zone keeps STAGE3D's tougher snacks.
+  // TIERS3D is now pure difficulty (every tier plays 3 zones).
+  //                                                                  vs PokéBonk: 3 zones of 10:00
+  T.ZONES3D = {
+    COUNT: 3,
+    LENGTH: 180,                     // a zone's clock (s); at 0 the FINAL SWARM starts      vs 600 s
+    CLOCK: 900 / 540,                // the 15:00 schedule over 9 minutes of zones
+    PORTAL_AT: 0.6,                  // the zone portal opens at this part of the zone        vs the guardian
+    // each zone's beats, at parts of the zone                       vs PB alpha 2:30, swarm, stampede, mini
+    SCRIPT: [
+      [{ at: 0.25, type: 'giant' }, { at: 0.40, type: 'swarm', tier: 0 }, { at: 0.55, type: 'mini' }, { at: 0.75, type: 'stampede' }],
+      [{ at: 0.20, type: 'giant' }, { at: 0.35, type: 'swarm', tier: 1 }, { at: 0.50, type: 'mini' }, { at: 0.65, type: 'stampede' }, { at: 0.85, type: 'swarm', tier: 2 }],
+      [{ at: 0.15, type: 'giant' }, { at: 0.30, type: 'swarm', tier: 2 }, { at: 0.45, type: 'mini' }, { at: 0.60, type: 'stampede' }, { at: 0.80, type: 'swarm', tier: 3 }],
+    ],
+    // a GIANT: one big, tough snack of the stage's crowd                      vs PB alpha x22 HP, x2 size
+    GIANT: { hp: 14, size: 2.0, dmg: 1.6, xp: 20, kb: 0.15 },
+    STAMPEDE: 12,                    // rollers in a stampede line                            vs PB 30-58
+    // the TIME OF DAY per zone: a grade on the whole picture + the sky, fog and lights
+    LOOKS: [
+      { name: 'MORNING',          sky: null,      skyMix: 0,    tint: [1, 1, 1],          lift: [0, 0, 0],             sat: 1.0,  vig: 0.16, key: null,      keyI: 1.0,  hemiI: 1.0 },
+      { name: 'GOLDEN AFTERNOON', sky: '#ffc982', skyMix: 0.55, tint: [1.07, 0.96, 0.80], lift: [0.025, 0.012, 0],     sat: 1.08, vig: 0.26, key: '#ffc27a', keyI: 1.05, hemiI: 0.95 },
+      { name: 'SUNSET',           sky: '#a07ccc', skyMix: 0.65, tint: [0.86, 0.78, 0.98], lift: [0.035, 0.005, 0.045], sat: 0.96, vig: 0.38, key: '#ff9a6a', keyI: 0.75, hemiI: 0.8 },
+    ],
+  };
   // MAIN STREET 3D FAIR FIGHTS (v0.99.65, Step 0 of the PokéBonk homage; docs/PB_CRITIQUE.md,
   // docs/pb_compare/06_run.md RUN-6). The bot found King fights of 77 s to 1,460 s and a
   // HOTPLATE that never died (his HP followed your LEVEL). Now a boss is sized to YOUR
@@ -365,9 +393,9 @@ PC.SNACK = PC.SNACK || {};
   // the next. hp/dmg scale every snack (and the bosses' HP), spawn scales
   // the crowd, gold scales coins (harder = richer).
   T.TIERS3D = [
-    { label: 'NORMAL', col: '#a8e04a', hp: 1,   dmg: 1,    spawn: 1,    gold: 1,   desc: 'ONE stage. The classic lunch rush.' },
-    { label: 'HARD',   col: '#f2c33c', hp: 1.7, dmg: 1.25, spawn: 1.25, gold: 1.4, desc: 'TWO stages. Tougher snacks, bigger crowds, more gold.' },
-    { label: 'SUPER',  col: '#ff6b6b', hp: 2.6, dmg: 1.5,  spawn: 1.5,  gold: 1.8, desc: 'THREE stages. Only for true Super Dudes. Lots of gold!' },
+    { label: 'NORMAL', col: '#a8e04a', hp: 1,   dmg: 1,    spawn: 1,    gold: 1,   desc: 'The classic lunch rush.' },
+    { label: 'HARD',   col: '#f2c33c', hp: 1.7, dmg: 1.25, spawn: 1.25, gold: 1.4, desc: 'Tougher snacks, bigger crowds, more gold.' },
+    { label: 'SUPER',  col: '#ff6b6b', hp: 2.6, dmg: 1.5,  spawn: 1.5,  gold: 1.8, desc: 'Only for true Super Dudes. Lots of gold!' },
   ];
   // MAIN STREET 3D run ending (v0.90.0, the Megabonk homage): a BOSS PORTAL
   // opens mid-run; step in to fight KING FRANK for the win. Wait until the
