@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 157/157,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 161/161,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -287,6 +287,11 @@
   PC3.SnackSprites, PixelLab art via tools/art/pl3d/snacks_pb.py + pack_snacks.py ->
   assets/art3d/snacks + src3d/snacksheets3d.js; the jungle five so far; ?sprites=0 = 3D snacks).
   LEVEL-UPS (HAND3D curated hand, RARITY3D scales the card, RUNTOOLS3D reroll / skip / banish).
+- STEP 1 PART 2 (v0.99.67): the INK OUTLINE (post3d.js depth-edge pass, before the zone grade;
+  ?outline=0), the SKY (sky3d.js PC3.Sky: banded pixel dome + cel clouds + a painted horizon ring;
+  ?sky=0), PC3.TPU = 32 for the flat pictures, CLIFFS on map-kit slopes (mapkit paintCliffs: stone
+  courses + a grass lip; RC.CLIFF / LIP colours, RC.CLIFF_SLOPE), BATCHED damage numbers (run3d
+  numQ, 0.1 s), KNOCKBACK with a 0.6 s cooldown, a TRAUMA shake.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

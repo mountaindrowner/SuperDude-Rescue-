@@ -688,13 +688,36 @@ window.PC3 = window.PC3 || {};
     if (e.fsec) dmg = this.fairDmg(e, dmg);
     e.hp -= dmg; e.flash = 0.09;
     if (PC3.sfx) PC3.sfx.hit(e.x, e.y);
-    if (nx || ny) { var kb = 70 * (e.kb === undefined ? 1 : e.kb); e.kx += nx * kb; e.ky += ny * kb; }
+    // v0.99.67 KNOCKBACK (PokéBonk): a real push (~0.8 units), at most once every 0.6 s per snack, capped,
+    // so a crowd is shoved back instead of juggled
+    if ((nx || ny) && !(e.kbUntil > this.t)) {
+      var kb = 230 * (e.kb === undefined ? 1 : e.kb);
+      e.kx += nx * kb; e.ky += ny * kb; e.kbUntil = this.t + 0.6;
+      var kl = Math.sqrt(e.kx * e.kx + e.ky * e.ky), kc = 2 * Math.max(96, e.spd || 0);
+      if (kl > kc) { e.kx *= kc / kl; e.ky *= kc / kl; }
+    }
+    // v0.99.67 BATCHED NUMBERS (PokéBonk): the hits on one snack add up for a tenth of a second and
+    // show as ONE number (most numbers used to be dropped in a crowd)
+    if (!(e.nT > 0)) { e.nT = 0.1; e.nAcc = 0; e.nCrit = false; (this.numQ || (this.numQ = [])).push(e); }
+    e.nAcc += dmg; if (crit) e.nCrit = true;
     var big = dmg >= 40 || crit;
-    this.hud.num(e.x, e.y, e.hU + 0.2, dmg, crit ? '#ff9d3b' : big ? '#f2c33c' : e.boss ? '#ff6b6b' : '#f7f4ef', big);   // v0.99.49: a number (the HUD adds the '!'); '40!' rounded to NaN
     // v0.99.50: every hit pops (a flash + a star), bigger on big hits
     this.gfx.glow.burst(e.x / U, e.hU * 0.55, -e.y / U, 0.4, big ? 1.9 : 1.15, 0.13, PC3.GLOW.dot, big ? PC3.COL.gold : PC3.COL.white);
     if (big || Math.random() < 0.35) this.gfx.glow.burst(e.x / U, e.hU * 0.6, -e.y / U, 0.5, big ? 2.4 : 1.4, 0.14, PC3.GLOW.star, crit ? [1, 0.6, 0.25] : PC3.COL.white);
-    if (e.hp <= 0) this.kill(e);
+    if (e.hp <= 0) { this.numFlush(e); this.kill(e); }
+  };
+  PC3.Run.prototype.numFlush = function (e) {
+    if (!(e.nAcc > 0)) { e.nT = 0; return; }
+    var v = e.nAcc, crit = e.nCrit, big = v >= 40 || crit;
+    this.hud.num(e.x, e.y, e.hU + 0.2, v, crit ? '#ff9d3b' : big ? '#f2c33c' : e.boss ? '#ff6b6b' : '#f7f4ef', big);
+    e.nAcc = 0; e.nT = 0; e.nCrit = false;
+  };
+  PC3.Run.prototype.numStep = function (dt) {
+    var Q = this.numQ; if (!Q) return;
+    for (var i = Q.length - 1; i >= 0; i--) {
+      var e = Q[i]; e.nT -= dt;
+      if (e.nT <= 0 || e.dead) { this.numFlush(e); Q[i] = Q[Q.length - 1]; Q.pop(); }
+    }
   };
   // ---- FAIR FIGHTS (v0.99.65, Step 0; tuning.js FAIR3D) -------------------------------
   // THE DAMAGE METER: each second, the most damage you put into ONE target (so a blast
@@ -3631,12 +3654,16 @@ window.PC3 = window.PC3 || {};
       this.updateSparks(dt);
     } else I.jump = false;
     if (this.hurtFlash > 0) this.hurtFlash -= dt;
-    if (this.shake > 0) this.shake -= dt;
+    if (this.shake > 0) this.shake -= dt * 1.5;
+    this.numStep(dt);
     this.draw(live || this.state === 'intro' ? dt : 0);
-    var sh = this.shake > 0 ? this.shake * 0.5 : 0;
+    // v0.99.67 TRAUMA SHAKE (PokéBonk): the offset grows with shake SQUARED on smooth waves, so small
+    // shakes stay gentle and big ones land; no white-noise jitter
+    var tr = Math.min(0.7, Math.max(0, this.shake)), sa = tr * tr * 0.55, tt = PC3.now || 0;
+    var shx = sa * (Math.sin(tt * 28.6) + 0.5 * Math.sin(tt * 44.2)), shz = sa * (Math.sin(tt * 22.1 + 1.3) + 0.5 * Math.sin(tt * 37.7 + 0.7));
     var cyT = this.floorY + (this.alt - this.floorY) * 0.35 + (PC3.groundU ? PC3.groundU(this.px / U, -this.py / U) : 0);   // v0.95.0: + the terrain
     this.camY = this.camY === undefined ? cyT : this.camY + (cyT - this.camY) * Math.min(1, dt * 6);
-    PC3.updateCamera(dt, this.px / U + (Math.random() - 0.5) * sh, this.camY, -this.py / U + (Math.random() - 0.5) * sh,
+    PC3.updateCamera(dt, this.px / U + shx, this.camY, -this.py / U + shz,
       live ? mv : null);
     // see-through: fade whatever building stands between the camera and Danny
     if (PC3.city) PC3.city.fade(PC3.cam.position, this.px / U, this.alt, -this.py / U, HERO_H, dt);

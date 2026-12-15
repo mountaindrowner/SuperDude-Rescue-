@@ -927,7 +927,7 @@ async function startRun(p, hero, stage, mortal) {
       R.stats.critChance = 1; R.enemies.length = 0;
       const d = R.makeDef(0, false); d.hp = 1e7;
       const e = R.addEnemy(d, R.px + 60, R.py); e.spawnT = 0;
-      R.hit(e, 21, 1, 0);
+      R.hit(e, 21, 1, 0); R.numStep(0.2);                     // v0.99.67 numbers are batched for 0.1 s
       R.stats.critChance = keep; R.enemies.length = 0;
       const shown = PC3.hud.nums.filter(n => n.t > 0).map(n => n.el.textContent);
       return (shown.length && shown.every(t => /^\d+!?$/.test(t)) && shown.indexOf('42!') >= 0) || shown;
@@ -1410,6 +1410,46 @@ async function startRun(p, hero, stage, mortal) {
       const g0 = R.gold; btns()[1].click(); out.skip = R.tools.skip === 1 && R.gold > g0 && R.state === 'play';
       R.openLevelUp = ol; R.banished = {}; if (R.state !== 'play') { R.state = 'play'; H.closeCards(); }
       return Object.values(out).every(v => v === true) || Object.assign(out, { t0, tools: R.tools });
+    });
+  });
+
+  // ================= STEP 1 PART 2: HIT FEEL + THE LOOK (v0.99.67) =================
+  await test('hit feel', 'BATCHED numbers: many hits on one snack inside 0.1 s show as ONE number with their sum', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, H = PC3.hud, keep = R.stats.critChance;
+      R.stats.critChance = 0; R.enemies.length = 0; H.nums.forEach(n => { n.t = 0; });
+      const d = R.makeDef(0, false); d.hp = 1e7; const e = R.addEnemy(d, R.px + 60, R.py); e.spawnT = 0;
+      for (let i = 0; i < 5; i++) R.hit(e, 7, 0, 0);
+      const before = H.nums.filter(n => n.t > 0).length;
+      R.numStep(0.2);
+      const shown = H.nums.filter(n => n.t > 0).map(n => n.el.textContent);
+      R.stats.critChance = keep; R.enemies.length = 0;
+      return (before === 0 && shown.length === 1 && shown[0] === '35') || { before, shown };
+    });
+  });
+  await test('hit feel', 'KNOCKBACK: a real push (about 0.8 units), at most once every 0.6 s per snack', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game; R.enemies.length = 0;
+      const d = R.makeDef(0, false); d.hp = 1e7; const e = R.addEnemy(d, R.px + 60, R.py); e.spawnT = 0;
+      R.hit(e, 1, 1, 0); const k1 = e.kx;
+      R.hit(e, 1, 1, 0); const k2 = e.kx;
+      R.enemies.length = 0;
+      return (k1 >= 180 && k2 === k1) || { k1, k2 };
+    });
+  });
+  await test('look', 'the FINISHING PASS: an ink outline from depth + the zone grade on the camera; the SKY DOME and HORIZON RING are up', async () => {
+    return await page.evaluate(() => {
+      const P = PC3.Post, S = PC3.Sky, cam = PC3.cam, pps = (cam._postProcesses || []).filter(Boolean).map(p => p.name);
+      const out = { ink: !!P.ink && pps.indexOf('pcInk') >= 0, grade: pps.indexOf('pcZoneGrade') > pps.indexOf('pcInk'), sky: !!(S.on && S.dome && S.ring), skipsSprites: !!P.depth && P.depth.getDepthMap().renderListPredicate({ name: 'snackSprites_apple' }) === false };
+      return Object.values(out).every(Boolean) || out;
+    });
+  });
+  await test('look', 'ONE PIXEL SIZE: the flat tree / prop pictures are 32 texels a unit tall (a bush is not finer than a giant tree)', async () => {
+    return await page.evaluate(() => {
+      const bad = [];
+      PC3.scene.textures.filter(t => /^impTex_/.test(t.name)).forEach(t => { const s = t.getSize(); if (s.height > 512 || s.height < 16) bad.push(t.name + ':' + s.height); });
+      const bush = PC3.scene.textures.filter(t => t.name === 'impTex_bush')[0];
+      return (!bad.length && (!bush || bush.getSize().height < 128)) || { bad, bush: bush && bush.getSize() };
     });
   });
 

@@ -30,7 +30,7 @@ window.PC3 = window.PC3 || {};
     this.bossEl = el('div', 'h-boss', root); this.bossName = el('div', 'h-bossname', this.bossEl); this.bossBar = el('div', 'h-bossbar', this.bossEl); this.bossFill = el('div', 'h-bossfill', this.bossBar);
     this.toasts = el('div', 'h-toasts', root);
     this.nums = []; this.numLayer = el('div', 'h-nums', root);
-    for (var i = 0; i < 36; i++) { var n = el('div', 'h-num', this.numLayer); n.style.display = 'none'; this.nums.push({ el: n, t: 0 }); }
+    for (var i = 0; i < 64; i++) { var n = el('div', 'h-num', this.numLayer); n.style.display = 'none'; this.nums.push({ el: n, t: 0 }); }
     this.arrow = el('div', 'h-arrow', root, '<img src="' + art('pickup_chest_1') + '">');
     this.overlay = el('div', 'h-over', root);
     this.pauseBtn = el('button', 'h-pause', root, 'II');
@@ -114,8 +114,9 @@ window.PC3 = window.PC3 || {};
     }
   };
   PC3.Hud.prototype.num = function (x, y, alt, v, col, big) {
-    var best = null;
-    for (var i = 0; i < this.nums.length; i++) { if (this.nums[i].t <= 0) { best = this.nums[i]; break; } }
+    var best = null, old = null;
+    for (var i = 0; i < this.nums.length; i++) { if (this.nums[i].t <= 0) { best = this.nums[i]; break; } if (!old || this.nums[i].t < old.t) old = this.nums[i]; }
+    if (!best && big) best = old;                       // v0.99.67 full: a big number pushes out the oldest, a small one is dropped
     if (!best) return;
     best.T = best.t = big ? 0.8 : 0.6; best.big = !!big;
     best.x = x + (Math.random() - 0.5) * 18; best.y = y; best.alt = alt;

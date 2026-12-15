@@ -12,6 +12,29 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-15 - v0.99.67: STEP 1, PART 2 (the look + hit feel; Mark: "Go").**
+  - THE INK OUTLINE (`src3d/post3d.js`): a depth map (scene.enableDepthRenderer) + a PostProcess
+    that inks a pixel #1A1028 at 85% when a neighbour is farther by > 1 + 0.12 x depth (PokéBonk's
+    rule), fading in the fog; runs before the zone grade. Sprite snacks, shadows, beams, decals,
+    holograms and water stay out of the depth map (renderListPredicate). ?outline=0 turns it off.
+    Cost: one more depth pass (on software rendering 18 -> 10 fps; autoRes takes care on phones).
+  - THE SKY (`src3d/sky3d.js` PC3.Sky): a camera-following dome (pixelated in 3x3 screen blocks,
+    7 flat bands with Bayer-dithered seams, slow cel clouds with a shaded underside; its horizon
+    is the fog, so zone looks recolour it) + a HORIZON RING (far hills + a treeline painted in
+    code, hazed toward the fog). Nothing built beyond the edge. ?sky=0 off.
+  - ONE PIXEL SIZE: PC3.TPU = 32 (engine3d); the flat tree / prop pictures (PC3.Imp) are now
+    32 texels a unit (was a fixed 256 px whatever the size).
+  - CLIFFS (mapkit `paintCliffs`): every 4 px ground cell steeper than RC.CLIFF_SLOPE (0.55) is
+    repainted by HEIGHT: stone courses (0.55 units a row, a lit top edge, seams), a dark foot,
+    and a GRASS LIP over the top with a dark tip; the jungle's colours are fudge browns (JR.CLIFF).
+  - HIT FEEL: damage numbers are BATCHED per snack for 0.1 s (`numQ` / `numFlush` / `numStep`;
+    64 slots, a big number pushes out the oldest); KNOCKBACK 230 px/s (~0.8 units) once per 0.6 s
+    per snack, capped at 2 x max(96, speed); the SHAKE is trauma-squared on smooth waves (no
+    white-noise jitter), decaying 1.5 a second.
+  - Suite 161/161, 2D 78/78, story bot clean.
+  NEXT: trees that sway in pixel steps + a dithered see-through; then PixelLab sprites for the
+  other stages' snacks; then the boss rulebook (generic + signature moves, anti-kite, King phases).
+
 - **2026-12-15 - v0.99.66 (page Version 82): STEP 1, PART 1 (the Jungle Island slice; DECISIONS F27).**
   - ZONES (tuning.js ZONES3D): a run is 3 zones of 3:00, each a re-seeded version of the stage's
     map with its own TIME OF DAY (MORNING, GOLDEN AFTERNOON, SUNSET: run3d `zoneLook` sets the
