@@ -335,6 +335,19 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   (docs/RESTORE_POINTS.md). Bosses and minibosses are sized to YOUR damage (FAIR3D), with a
   damage-rate cap and a TIRED OUT rule, as PokéBonk does; choice windows lock input briefly;
   held keys never pick; boss hits follow the tier; the King's arena has no snack spawns.
+- **F27. The Step 1 homage calls** (Mark, 2026-12-15, answering the four Step 1 questions:
+  "Yes / Yes / No 2D with pixel lab / Yes"):
+  1. **Runs become ZONES:** each stage is 3 zones of about 3 minutes, each a re-seeded version of
+     the stage's map, then the King (Jungle Island first). Revisits B1 / B7 / B8.
+  2. **One pixel density of 32 texels per unit** for ground, walls, props and snack sprites (the
+     HD heroes stay the exception), plus a painted sky dome and horizon ring. Revisits A2 (grain
+     16) and W4 / P4 (only fog beyond the edge).
+  3. **SNACKS BECOME 2D PIXEL SPRITES made with PixelLab**, 8 directions with walk / attack / hurt,
+     drawn as billboards in the 3D world like PokéBonk's crowd (one draw per kind). Reverses the
+     v0.84.1 call that made the snacks low-poly 3D models; bosses and the mech stay 3D for now.
+     Approval gate first: Mark picks each snack's look before the animations are made.
+  4. **Reroll / skip / banish come back** to the 3D level-up (2 / 2 / 1 a run, more from the Lab).
+     Closes 14.5 / revisits F4.
 
 ## 11. Performance
 
