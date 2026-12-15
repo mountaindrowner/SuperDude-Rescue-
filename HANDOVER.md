@@ -12,7 +12,7 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-15 - v0.99.66: STEP 1, PART 1 (the Jungle Island slice; DECISIONS F27).**
+- **2026-12-15 - v0.99.66 (page Version 82): STEP 1, PART 1 (the Jungle Island slice; DECISIONS F27).**
   - ZONES (tuning.js ZONES3D): a run is 3 zones of 3:00, each a re-seeded version of the stage's
     map with its own TIME OF DAY (MORNING, GOLDEN AFTERNOON, SUNSET: run3d `zoneLook` sets the
     sky, fog, lights and a grade on the whole picture, `src3d/post3d.js` PC3.Post, the first
