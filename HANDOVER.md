@@ -12,7 +12,7 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-15 - v0.99.68: THE MAP, POKEBONK'S WAY (Mark: "can we do the map?" -> "The world
+- **2026-12-15 - v0.99.68 (page Version 84): THE MAP, POKEBONK'S WAY (Mark: "can we do the map?" -> "The world
   itself").** Jungle Island steps up in TERRACES (mapkit `buildTerrace`, recipe `JR.TERRACE`):
   a 32 px grid of smooth noise cut into LEVELS (2) of STEP (3.0) units, each step's softness from a
   second noise skewed toward sheer (cubed: mostly cliffs, sometimes grassy slopes), PATHS melt the
