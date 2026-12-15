@@ -12,7 +12,7 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-15 - v0.99.67: STEP 1, PART 2 (the look + hit feel; Mark: "Go").**
+- **2026-12-15 - v0.99.67 (page Version 83): STEP 1, PART 2 (the look + hit feel; Mark: "Go").**
   - THE INK OUTLINE (`src3d/post3d.js`): a depth map (scene.enableDepthRenderer) + a PostProcess
     that inks a pixel #1A1028 at 85% when a neighbour is farther by > 1 + 0.12 x depth (PokéBonk's
     rule), fading in the fog; runs before the zone grade. Sprite snacks, shadows, beams, decals,
