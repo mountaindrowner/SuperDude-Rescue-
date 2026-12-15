@@ -3823,6 +3823,14 @@ window.PC3 = window.PC3 || {};
         continue;
       }
       var fly = e.beh === 'fly' ? e.flyH + Math.sin(t * 4 + e.id) * 0.15 : 0, ro = null;
+      // v0.99.68 TERRACES: a snack that reaches a ledge HOPS up (or drops down) it on an arc instead
+      // of sliding up the wall (PokéBonk's auto-hop); drawn only, its feet land on the new ground
+      if (PC3.groundU && e.beh !== 'fly') {
+        var gNow = PC3.groundU(e.x / U, -e.y / U);
+        if (e.gPrev !== undefined && Math.abs(gNow - e.gPrev) > 0.5 && !(e.hopT > 0)) { e.hopT = 0.38; e.hopFrom = e.gPrev - gNow; }
+        e.gPrev = gNow;
+        if (e.hopT > 0) { e.hopT -= dt; var hp = 1 - Math.max(0, e.hopT) / 0.38; fly += e.hopFrom * (1 - hp) + Math.sin(hp * Math.PI) * (0.5 + Math.max(0, -e.hopFrom) * 0.25); }
+      }
       if (e.rank) {
         // v0.99.53 RANKED: hold the kitchen weapon, raise it and strike when close
         var rdx = this.px - e.x, rdy = this.py - e.y, near = rdx * rdx + rdy * rdy < 110 * 110 ? 1 : 0;

@@ -1453,6 +1453,39 @@ async function startRun(p, hero, stage, mortal) {
     });
   });
 
+  // ================= THE MAP: TERRACES (v0.99.68, Mark: "can we do the map?") =================
+  await test('terraces', 'JUNGLE ISLAND steps up in TERRACES: real cliffs (too steep to walk up), and every raised piece of land is reachable from base camp', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game; R.setStage('jungle');
+      const M = PC3.District.map(), out = {};
+      out.grid = typeof M.terrAt === 'function';
+      let cliffs = 0, high = 0;
+      for (let y = -4200; y < 4200; y += 64) for (let x = -4200; x < 4200; x += 64) { if (M.terrSlope(x, y) > 1.2) cliffs++; if (M.terrAt(x, y) > 2.5) high++; }
+      out.cliffs = cliffs > 5; out.high = high > 100;
+      // a fill from START over 32 px cells (a step of at most 0.9 units walks)
+      const C = 32, X0 = -4608, n = Math.ceil(9216 / C) + 1, Hh = new Float32Array(n * n);
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) Hh[j * n + i] = M.h(X0 + i * C, X0 + j * C);
+      const s0 = Math.round((M.START.y - X0) / C) * n + Math.round((M.START.x - X0) / C), seen = new Uint8Array(n * n), Q = [s0]; seen[s0] = 1;
+      while (Q.length) { const o = Q.pop(), oi = o % n, oj = (o / n) | 0; [[1,0],[-1,0],[0,1],[0,-1]].forEach(([di, dj]) => { const ni = oi + di, nj = oj + dj; if (ni < 0 || nj < 0 || ni >= n || nj >= n) return; const no = nj * n + ni; if (seen[no] || Math.abs(Hh[no] - Hh[o]) > 0.9) return; seen[no] = 1; Q.push(no); }); }
+      let lost = 0; for (let o = 0; o < n * n; o++) if (!seen[o] && M.terrAt(X0 + (o % n) * C, X0 + ((o / n) | 0) * C) > 2.5) lost++;
+      out.reachable = lost < 40;
+      return Object.values(out).every(Boolean) || Object.assign(out, { cliffs, high, lost });
+    });
+  });
+  await test('terraces', 'a sprite snack stands ON the terrace (its feet at the ground height, not under the plateau)', async () => {
+    return await page.evaluate(() => {
+      const M = PC3.District.map(), SS = PC3.SnackSprites;
+      if (!SS || !SS.on || !SS.has('apple')) return true;
+      let spot = null; for (let y = -3000; y < 3000 && !spot; y += 64) for (let x = -3000; x < 3000 && !spot; x += 64) if (M.terrAt(x, y) > 2.8 && M.terrSlope(x, y) < 0.1) spot = { x, y };
+      if (!spot) return { noSpot: true };
+      const c0 = PC3.Cull.on; PC3.Cull.on = false;               // the spot is off screen: no culling for the check
+      SS.beginFrame(); SS.add('apple', { x: spot.x, y: spot.y, alt: 0, ang: 0, sc: 1 }); PC3.Cull.on = c0;
+      const K = SS.kinds.apple, minY = Math.min(K.pos[1], K.pos[4], K.pos[7], K.pos[10]), g = PC3.groundU(spot.x / 32, -spot.y / 32);
+      SS.endFrame();
+      return (Math.abs(minY - g) < 0.6) || { minY, g };
+    });
+  });
+
   // ================= STEP 1: ZONES (v0.99.66, DECISIONS F27) =================
   await test('zones', 'a run is 3 ZONES of about 3:00: zones 1-2 open a portal to the NEXT zone, zone 3 opens the King\'s portal', async () => {
     return await page.evaluate(() => {

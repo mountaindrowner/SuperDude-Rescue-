@@ -132,7 +132,8 @@ window.PC3 = window.PC3 || {};
     var sqW = 1 + 0.35 * sq, sqH = 1 - 0.3 * sq;
     var hw = w * 0.5 * sqW, hh = h * sqH, foot = (sh.foot || 0) / TPU * sc * sqH;
     var R = this.R, Up = this.Up, F = this.F;
-    var bx = X - F[0] * NUDGE, by = (o.alt || 0) + bob - foot - F[1] * NUDGE, bz = Z - F[2] * NUDGE;
+    var gy = PC3.groundU ? PC3.groundU(X, Z) : 0;           // v0.99.68 stand on the terraces
+    var bx = X - F[0] * NUDGE, by = gy + (o.alt || 0) + bob - foot - F[1] * NUDGE, bz = Z - F[2] * NUDGE;
     var p = K.pos, j = i * 12;
     // corners: bottom-left, bottom-right, top-right, top-left
     p[j] = bx - R[0] * hw; p[j + 1] = by - R[1] * hw; p[j + 2] = bz - R[2] * hw;

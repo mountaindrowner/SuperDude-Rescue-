@@ -12,6 +12,24 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-15 - v0.99.68: THE MAP, POKEBONK'S WAY (Mark: "can we do the map?" -> "The world
+  itself").** Jungle Island steps up in TERRACES (mapkit `buildTerrace`, recipe `JR.TERRACE`):
+  a 32 px grid of smooth noise cut into LEVELS (2) of STEP (3.0) units, each step's softness from a
+  second noise skewed toward sheer (cubed: mostly cliffs, sometimes grassy slopes), PATHS melt the
+  steps into ramps (RAMP 50-170 px), a mask keeps the beaches, river, base camp, temple, volcano,
+  shrines and portals low, built things (decks, bridges, huts, braziers ...) keep their level
+  ground (`flattenBuilt`, before the blur and again after carving), one 3x3 blur, then a FILL
+  from START carves a 0.4-slope ramp into any plateau you could not reach (`M.terraceCarves`).
+  Re-rolled with every zone's seed. M.h = max(things, terraces) + extras. Trees on cliff faces
+  are dropped (`M.terrSlope` > TREE_SLOPE), props only on flat ground, loot only on flat-ish
+  ground. The existing cliff check in run3d blocks a wall (hop or take a ramp). The cliff painter
+  now paints walls at 2 px with 0.75-unit courses and a cleaner lip. Sprite snacks stand on the
+  ground (sprites3d adds groundU) and HOP up / down a ledge (run3d draw: `hopT`).
+  Suite 163/163 (+2 terrace tests: cliffs exist, every raised plateau reachable; a sprite stands
+  on a terrace), run twice on different seeds.
+  NEXT: tune the island's terraces with Mark's playtest; trees that sway; terraces on the other
+  stages (any recipe can set RC.TERRACE); sprites for the other stages' snacks; the boss rulebook.
+
 - **2026-12-15 - v0.99.67 (page Version 83): STEP 1, PART 2 (the look + hit feel; Mark: "Go").**
   - THE INK OUTLINE (`src3d/post3d.js`): a depth map (scene.enableDepthRenderer) + a PostProcess
     that inks a pixel #1A1028 at 85% when a neighbour is farther by > 1 + 0.12 x depth (PokéBonk's

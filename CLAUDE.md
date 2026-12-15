@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 161/161,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 163/163,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -292,6 +292,10 @@
   ?sky=0), PC3.TPU = 32 for the flat pictures, CLIFFS on map-kit slopes (mapkit paintCliffs: stone
   courses + a grass lip; RC.CLIFF / LIP colours, RC.CLIFF_SLOPE), BATCHED damage numbers (run3d
   numQ, 0.1 s), KNOCKBACK with a 0.6 s cooldown, a TRAUMA shake.
+- TERRACES (v0.99.68, Mark: "can we do the map?"): a recipe with RC.TERRACE gets PokéBonk's stepped
+  land (mapkit `buildTerrace`: noise cut into levels of STEP units, sheer or soft steps, paths melt
+  into ramps, a mask keeps special places low, built things keep level ground, a reachability fill
+  carves ramps; `M.terrAt` / `M.terrSlope`). Jungle Island has it (`JR.TERRACE`). Snacks hop ledges.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

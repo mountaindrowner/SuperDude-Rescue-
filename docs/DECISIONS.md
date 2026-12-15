@@ -348,6 +348,10 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
      Approval gate first: Mark picks each snack's look before the animations are made.
   4. **Reroll / skip / banish come back** to the 3D level-up (2 / 2 / 1 a run, more from the Lab).
      Closes 14.5 / revisits F4.
+- **F28. The map, PokéBonk's way** (Mark, 2026-12-15: "can we do the map?", then "The world
+  itself"). Jungle Island gets stepped TERRACES with real cliffs, ramps along the paths and a
+  reachability fill (revisits E1 "every height is a thing" for that stage: the designed things stay,
+  terraces join them). Other stages can opt in with RC.TERRACE.
 
 ## 11. Performance
 

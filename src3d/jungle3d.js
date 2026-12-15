@@ -337,6 +337,22 @@ window.PC3 = window.PC3 || {};
     for (var i = 0; i < BRIDGES.length; i++) if (Math.hypot(BRIDGES[i].x - x, BRIDGES[i].y - y) < BRIDGES[i].w * 0.5 + 46) return 0;
     return -0.78 * smooth((72 - d) / 42);
   }
+  // v0.99.68 TERRACES (mapkit buildTerrace; Mark: "can we do the map?", the world, PokéBonk's way):
+  // the island's land steps up in 3-unit levels with fudge-stone cliffs and grassy slopes; flat
+  // where things need it (the beaches, the river, base camp, the temple, the shrines + portals)
+  JR.TERRACE = {
+    STEP: 3.0, LEVELS: 2, FREQ: 1 / 3200, SOFT: [0.008, 0.35], RAMP: [50, 170], WALK: 0.9, RAMP_SLOPE: 0.4, TREE_SLOPE: 0.9,
+    mask: function (x, y) {
+      var m = smooth((-coastD(x, y) - 650) / 700);                                       // the beaches stay low
+      m = Math.min(m, smooth((polyDist(RIVER, x, y) - 220) / 380));                       // the river valley
+      m = Math.min(m, smooth((Math.hypot(x - JR.START.x, y - JR.START.y) - 420) / 500));  // base camp
+      m = Math.min(m, smooth((Math.max(Math.abs(x - TP.x), Math.abs(y - TP.y)) - 900) / 400));   // the temple stands on its own
+      m = Math.min(m, smooth((Math.hypot(x - V.x, y - V.y) - 1500) / 600));               // the volcano is its own mountain
+      for (var i = 0; i < JR.SHRINES.length; i++) m = Math.min(m, smooth((Math.hypot(x - JR.SHRINES[i].x, y - JR.SHRINES[i].y) - 160) / 260));
+      for (var k = 0; k < JR.PORTALS.length; k++) m = Math.min(m, smooth((Math.hypot(x - JR.PORTALS[k].x, y - JR.PORTALS[k].y) - 160) / 260));
+      return m;
+    },
+  };
   JR.hExtra = function (x, y) { var d = coastD(x, y); return (d > -60 ? -0.95 * smooth((d + 60) / 260) : 0) + riverCarve(x, y); };
   JR.water = function (K) {
     var M = K.M;

@@ -106,11 +106,116 @@ window.PC3 = window.PC3 || {};
         if (k < b.s) h = Math.max(h, b.h * (1 - smooth(k / b.s)));
       }
       for (i = 0; i < S.pads.length; i++) if (inRect(x, y, S.pads[i])) { h = Math.max(h, S.pads[i].ph || 0.2); break; }
+      if (TG) h = Math.max(h, terrAt(x, y));                      // v0.99.68 the TERRACES (PokéBonk's stepped land)
       if (RC.hMax) h = Math.max(h, RC.hMax(x, y));                // v0.99.63 a built flight of stairs (the temple's)
       if (RC.hExtra) h += RC.hExtra(x, y);                       // v0.99.60 the island's beach sloping into the sea
       if (PC3.Water) for (i = 0; i < S.ponds.length; i++) h += PC3.Water.basin(S.ponds[i], x, y);   // v0.99.63 a pond's bed is dug out: you sink in
       return h;
     };
+    // ---- TERRACES (v0.99.68, Mark: "can we do the map?" -> the world itself, PokéBonk's way;
+    // docs/pb_compare/01_map.md MAP-3.02 / 3.03 / 3.06). A recipe with RC.TERRACE gets stepped land:
+    // a smooth noise field cut into LEVELS of STEP units; each step's softness comes from another
+    // noise, so one map has sheer cliffs (the cliff check blocks you: hop, or find a ramp) and grassy
+    // slopes. Near the paths the steps melt into the raw slope (RAMPS), RC.TERRACE.mask fades them out
+    // (beaches, water, the start, the temple...), and a fill from START carves a ramp into any plateau
+    // you could not reach. A 32 px grid (one unit), read bilinear; re-rolled with every zone's seed.
+    var TR = RC.TERRACE || null, TG = null, TGn = 0, TCELL = 32;
+    function vn(x, y, s) {
+      var i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+      var a = H(i, j, s), b = H(i + 1, j, s), c = H(i, j + 1, s), d = H(i + 1, j + 1, s);
+      return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+    }
+    function fbm(x, y, s) { var v = 0, a = 0.5, f = 1, n = 0; for (var o = 0; o < 4; o++) { v += vn(x * f, y * f, s + o * 17) * a; n += a; a *= 0.5; f *= 2.03; } return v / n; }
+    function terrAt(x, y) {
+      var gx = (x - X0) / TCELL, gy = (y - X0) / TCELL, i = Math.floor(gx), j = Math.floor(gy);
+      if (i < 0 || j < 0 || i >= TGn - 1 || j >= TGn - 1) return 0;
+      var fx = gx - i, fy = gy - j, o = j * TGn + i;
+      return TG[o] * (1 - fx) * (1 - fy) + TG[o + 1] * fx * (1 - fy) + TG[o + TGn] * (1 - fx) * fy + TG[o + TGn + 1] * fx * fy;
+    }
+    M.terrAt = function (x, y) { return TG ? terrAt(x, y) : 0; };
+    // the steepest climb around a spot (units per unit), for keeping trees off cliff faces
+    M.terrSlope = function (x, y) { if (!TG) return 0; var c = terrAt(x, y), m = 0; for (var a = 0; a < 4; a++) m = Math.max(m, Math.abs(terrAt(x + [24, -24, 0, 0][a], y + [0, 0, 24, -24][a]) - c) / 0.75); return m; };
+    // BUILT THINGS keep their level ground: the terraces fade out round every deck, bridge, hut ...
+    function flattenBuilt(G, n) {
+      S.objs.forEach(function (ob) {
+        if (ob.root || ob.kind === 'tree') return;
+        var PADW = 280, i0 = Math.max(0, Math.floor((ob.x - PADW - X0) / TCELL)), i1 = Math.min(n - 1, Math.ceil((ob.x + ob.w + PADW - X0) / TCELL));
+        var j0 = Math.max(0, Math.floor((ob.y - PADW - X0) / TCELL)), j1 = Math.min(n - 1, Math.ceil((ob.y + ob.h + PADW - X0) / TCELL));
+        for (var jj = j0; jj <= j1; jj++) for (var ii = i0; ii <= i1; ii++) {
+          var px2 = X0 + ii * TCELL, py2 = X0 + jj * TCELL, dx2 = Math.max(0, ob.x - px2, px2 - ob.x - ob.w), dy2 = Math.max(0, ob.y - py2, py2 - ob.y - ob.h);
+          G[jj * n + ii] *= smooth((Math.max(dx2, dy2) - 100) / (PADW - 100));
+        }
+      });
+    }
+    function buildTerrace(seed) {
+      TG = null;
+      if (!TR) return;
+      var n = TGn = Math.ceil((X1 - X0) / TCELL) + 1, G = new Float32Array(n * n), i, j, o;
+      var STEP = TR.STEP || 3, LV = TR.LEVELS || 4, F = TR.FREQ || 1 / 2600, SF = TR.SOFT || [0.05, 0.45], R0 = (TR.RAMP || [40, 150])[0], R1 = (TR.RAMP || [40, 150])[1];
+      for (j = 0; j < n; j++) for (i = 0; i < n; i++) {
+        var x = X0 + i * TCELL, y = X0 + j * TCELL, m = TR.mask ? TR.mask(x, y) : 1;
+        if (m <= 0) continue;
+        var f = Math.max(0, Math.min(1, (fbm(x * F, y * F, seed) - 0.28) / 0.46)), t = f * LV, q = Math.floor(t), fr = t - q;
+        var sv = vn(x * F * 2.3, y * F * 2.3, seed + 91), w = SF[0] + (SF[1] - SF[0]) * sv * sv * sv, st = q + smooth((fr - (1 - w)) / w);   // mostly sheer, sometimes a grassy slope
+        var h = st * STEP, dw = distToWays(x, y);
+        if (dw < R1) h += (t * STEP - h) * smooth((R1 - dw) / (R1 - R0));      // a path: the step melts into a RAMP
+        G[j * n + i] = h * m;
+      }
+      flattenBuilt(G, n);
+      // one 3 x 3 binomial blur (PokéBonk's final field): bolder walls 2-3 cells deep, no 1-cell cracks
+      var B = new Float32Array(n * n);
+      for (j = 1; j < n - 1; j++) for (i = 1; i < n - 1; i++) {
+        o = j * n + i;
+        B[o] = (4 * G[o] + 2 * (G[o - 1] + G[o + 1] + G[o - n] + G[o + n]) + G[o - n - 1] + G[o - n + 1] + G[o + n - 1] + G[o + n + 1]) / 16;
+      }
+      G = B; TG = G;
+      // REACHABILITY: flood from START; a plateau you cannot reach gets a ramp carved up to it
+      var maxRise = (TR.WALK || 0.9) * TCELL / 32, slope = (TR.RAMP_SLOPE || 0.4) * TCELL / 32, S0 = Math.round((M.START.y - X0) / TCELL) * n + Math.round((M.START.x - X0) / TCELL);
+      var Hc = new Float32Array(n * n);
+      for (j = 0; j < n; j++) for (i = 0; i < n; i++) Hc[j * n + i] = M.h(X0 + i * TCELL, X0 + j * TCELL);
+      for (var pass = 0; pass < (TR.CARVES || 40); pass++) {
+        var seen = new Uint8Array(n * n), Q = [S0]; seen[S0] = 1;
+        while (Q.length) {
+          o = Q.pop(); var oi = o % n, oj = (o / n) | 0;
+          for (var k = 0; k < 4; k++) {
+            var ni = oi + [1, -1, 0, 0][k], nj = oj + [0, 0, 1, -1][k];
+            if (ni < 0 || nj < 0 || ni >= n || nj >= n) continue;
+            var no = nj * n + ni;
+            if (seen[no] || Math.abs(Hc[no] - Hc[o]) > maxRise || (TR.mask && TR.mask(X0 + ni * TCELL, X0 + nj * TCELL) < -0.5)) continue;
+            seen[no] = 1; Q.push(no);
+          }
+        }
+        // the biggest unreached raised piece: its lowest edge next to reached ground
+        var best = null;
+        for (o = 0; o < n * n; o++) {
+          if (seen[o] || G[o] < STEP * 0.5) continue;
+          var bi = o % n, bj = (o / n) | 0;
+          for (var k2 = 0; k2 < 4; k2++) {
+            var ri = bi + [1, -1, 0, 0][k2], rj = bj + [0, 0, 1, -1][k2];
+            if (ri < 0 || rj < 0 || ri >= n || rj >= n) continue;
+            var ro = rj * n + ri;
+            if (!seen[ro]) continue;
+            var dh = Hc[o] - Hc[ro];
+            if (dh > 0 && (!best || dh < best.dh)) best = { o: o, i: bi, j: bj, di: ri - bi, dj: rj - bj, dh: dh };
+          }
+        }
+        if (!best) break;
+        // carve: from the plateau's edge outward, a 3-cell-wide ramp falling at RAMP_SLOPE
+        var top = Hc[best.o];
+        for (var s2 = 1; s2 < 200; s2++) {
+          var target = top - s2 * slope, any = false;
+          for (var wdt = -1; wdt <= 1; wdt++) {
+            var ci = best.i + best.di * s2 + (best.dj ? wdt : 0), cj = best.j + best.dj * s2 + (best.di ? wdt : 0);
+            if (ci < 0 || cj < 0 || ci >= n || cj >= n) continue;
+            var co = cj * n + ci;
+            if (Hc[co] < target) { G[co] = Math.max(G[co], target); Hc[co] = Math.max(Hc[co], target); any = true; }
+          }
+          if (!any) break;
+        }
+      }
+      flattenBuilt(TG, n);                                  // a carved ramp never runs under a built thing
+      M.terraceCarves = pass;
+    }
     M.flat = function (x, y, r) {
       var h0 = M.h(x, y);
       for (var a = 0; a < 8; a++) if (Math.abs(M.h(x + Math.cos(a * 0.785) * r, y + Math.sin(a * 0.785) * r) - h0) > 0.04) return false;
@@ -325,6 +430,15 @@ window.PC3 = window.PC3 || {};
       S.loot = { pots: [], chests: [] }; S.jump = {};
       api.R = R;
       RC.build(api, R);
+      if (TR) {
+        buildTerrace(((D.seed || 1) * 131 + 7) | 0);
+        var CLF = TR.TREE_SLOPE || 0.9;
+        S.objs = S.objs.filter(function (o) { if (o.kind !== 'tree' && !o.root) return true; return M.terrSlope(o.x + o.w / 2, o.y + o.h / 2) < CLF; });
+        S.objs.forEach(function (o) { if (o.root) sink(o); });
+        S.props = S.props.filter(function (p) { return p.k === 'fence' || M.flat(p.x, p.y, PROP_R[p.k] || 10); });   // props stand only on flat ground (P3)
+        S.loot.pots = S.loot.pots.filter(function (p) { return M.terrSlope(p.x, p.y) < 0.4; });
+        S.loot.chests = S.loot.chests.filter(function (p) { return M.terrSlope(p.x, p.y) < 0.4; });
+      }
       // every loot spot must be clear (P9); checked again here after every prop is down
       S.loot.pots = S.loot.pots.filter(function (p) { return !inLane(p.x, p.y, 14) && clearOf(p.x, p.y, 13, { laneOk: true, objPad: 6 }); });
       S.loot.chests = S.loot.chests.filter(function (p) { return !inLane(p.x, p.y, 20) && clearOf(p.x, p.y, 26, { laneOk: true, objPad: 12, arenaOk: true }); });
@@ -456,22 +570,22 @@ window.PC3 = window.PC3 || {};
       LIP = RC.LIP || ['#5f9f4a', '#6aab51'], LIP_TIP = RC.LIP_TIP || '#2f5a2c';
     function ch01(a, b, s) { var h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(s | 0, 2246822519); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
     function paintCliffs(g, wx, wy) {
-      var ST = 4, N = C / ST + 1, H = new Float32Array((N + 2) * (N + 2)), i, j;
+      var ST = 2, N = C / ST + 1, H = new Float32Array((N + 2) * (N + 2)), i, j;
       for (j = 0; j < N + 2; j++) for (i = 0; i < N + 2; i++) H[j * (N + 2) + i] = M.h(wx + (i - 1) * ST, wy + (j - 1) * ST);
-      var COURSE = 0.55, W2 = N + 2, U = 32;
+      var COURSE = 0.75, W2 = N + 2, U = 32;
       for (j = 1; j <= N; j++) for (i = 1; i <= N; i++) {
         var o = j * W2 + i, h = H[o], gx = (H[o + 1] - H[o - 1]) / (2 * ST) * U, gy = (H[o + W2] - H[o - W2]) / (2 * ST) * U, gs = Math.sqrt(gx * gx + gy * gy);
         if (gs < (RC.CLIFF_SLOPE || 0.55) || h < 0.2) continue;   // flat enough (under ~30 deg): the painted ground stays
         // the top of this wall: the highest ground a few cells uphill
         var ux = gx / gs, uy = gy / gs, top = h, bot = h;
-        for (var k = 1; k <= 6; k++) {
+        for (var k = 1; k <= 14; k++) {
           var si = Math.round(i + ux * k), sj = Math.round(j + uy * k), di = Math.round(i - ux * k), dj = Math.round(j - uy * k);
           if (si >= 0 && sj >= 0 && si < W2 && sj < W2) top = Math.max(top, H[sj * W2 + si]);
           if (di >= 0 && dj >= 0 && di < W2 && dj < W2) bot = Math.min(bot, H[dj * W2 + di]);
         }
         var x = wx + (i - 1) * ST, y = wy + (j - 1) * ST, col;
-        if (top - h < 0.3 + ch01(x >> 3, y >> 3, 61) * 0.35) {
-          col = top - h > 0.22 ? LIP_TIP : LIP[(ch01(x >> 2, y >> 2, 62) * 2) | 0];     // the grass lip, a dark tip at its edge
+        if (top - h < 0.28 + ch01(x >> 2, 0, 61) * 0.18) {
+          col = top - h > 0.2 + ch01(x >> 2, 0, 61) * 0.18 ? LIP_TIP : LIP[(ch01(x >> 2, y >> 2, 62) * 2) | 0];     // the grass lip, a dark tip at its edge
         } else {
           var band = Math.floor((h + ch01(x >> 5, y >> 5, 63) * 0.08) / COURSE), f = (h / COURSE) - Math.floor(h / COURSE);
           var along = Math.floor(((-uy) * x + ux * y) / (18 + ch01(band, 0, 64) * 16)), seam = ch01(along, band, 65) > 0.86;
