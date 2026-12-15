@@ -1547,7 +1547,9 @@ window.PC3 = window.PC3 || {};
     // v0.99.62 framed TIGHT to the model (Mark: "the boundary box is pretty tight to their shape"),
     // off-centre when it leans (a palm's crown is not cut off): cx is the frame's middle
     var w = (mx.x - mn.x) * 1.04, cx = (mn.x + mx.x) / 2, dep = 2 * Math.max(-mn.z, mx.z) * 1.04, top = mx.y * 1.04, h = top / Math.cos(IMP_PITCH) + dep * Math.sin(IMP_PITCH) * 0.5;
-    var RES = 256, ar = h / w, tw = ar > 1 ? Math.round(RES / ar / 4) * 4 || 32 : RES, th = ar > 1 ? RES : Math.round(RES * ar / 4) * 4 || 32;
+    // v0.99.67 ONE PIXEL SIZE (DECISIONS F27 #2, PokéBonk's rule): the picture has 32 texels per world
+    // unit like the snack sprites and the ground, so a bush is not drawn finer than a giant tree
+    var TPU = PC3.TPU || 32, tw = Math.max(16, Math.min(512, Math.round(w * TPU / 4) * 4)), th = Math.max(16, Math.min(512, Math.round(h * TPU / 4) * 4));
     var rtt = new BABYLON.RenderTargetTexture('impTex_' + key, { width: tw, height: th }, sc, true);
     rtt.clearColor = new BABYLON.Color4(0, 0, 0, 0);
     rtt.renderList = [src];

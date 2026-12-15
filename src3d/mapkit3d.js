@@ -446,6 +446,41 @@ window.PC3 = window.PC3 || {};
       var e = look === 'platform' ? 10 : 3;
       g.fillRect(P.x, P.y, P.w, e); g.fillRect(P.x, P.y + P.h - e, P.w, e); g.fillRect(P.x, P.y, e, P.h); g.fillRect(P.x + P.w - e, P.y, e, P.h);
     }
+    // ---- CLIFFS (v0.99.67, Step 1 part 2; PokéBonk's walls, our own painter) --------------
+    // The ground is painted from above and stretched down a slope, so a cliff used to be a
+    // smear. Here every 4 px cell whose ground climbs steeper than ~45 deg is repainted BY
+    // HEIGHT: stone COURSES (one row of blocks per 0.55 units, each block a lit top edge and dark
+    // seams), dark at the FOOT, and a GRASS LIP hanging over the TOP with a dark tip. On the
+    // wall the height bands become horizontal rows. Colours: RC.CLIFF / RC.LIP, else stone + grass.
+    var CL = RC.CLIFF || ['#8a7a66', '#7e6f5c', '#968672'], CL_HI = RC.CLIFF_HI || '#b3a28a', CL_SEAM = RC.CLIFF_SEAM || '#4a3f34',
+      LIP = RC.LIP || ['#5f9f4a', '#6aab51'], LIP_TIP = RC.LIP_TIP || '#2f5a2c';
+    function ch01(a, b, s) { var h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(s | 0, 2246822519); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+    function paintCliffs(g, wx, wy) {
+      var ST = 4, N = C / ST + 1, H = new Float32Array((N + 2) * (N + 2)), i, j;
+      for (j = 0; j < N + 2; j++) for (i = 0; i < N + 2; i++) H[j * (N + 2) + i] = M.h(wx + (i - 1) * ST, wy + (j - 1) * ST);
+      var COURSE = 0.55, W2 = N + 2, U = 32;
+      for (j = 1; j <= N; j++) for (i = 1; i <= N; i++) {
+        var o = j * W2 + i, h = H[o], gx = (H[o + 1] - H[o - 1]) / (2 * ST) * U, gy = (H[o + W2] - H[o - W2]) / (2 * ST) * U, gs = Math.sqrt(gx * gx + gy * gy);
+        if (gs < (RC.CLIFF_SLOPE || 0.55) || h < 0.2) continue;   // flat enough (under ~30 deg): the painted ground stays
+        // the top of this wall: the highest ground a few cells uphill
+        var ux = gx / gs, uy = gy / gs, top = h, bot = h;
+        for (var k = 1; k <= 6; k++) {
+          var si = Math.round(i + ux * k), sj = Math.round(j + uy * k), di = Math.round(i - ux * k), dj = Math.round(j - uy * k);
+          if (si >= 0 && sj >= 0 && si < W2 && sj < W2) top = Math.max(top, H[sj * W2 + si]);
+          if (di >= 0 && dj >= 0 && di < W2 && dj < W2) bot = Math.min(bot, H[dj * W2 + di]);
+        }
+        var x = wx + (i - 1) * ST, y = wy + (j - 1) * ST, col;
+        if (top - h < 0.3 + ch01(x >> 3, y >> 3, 61) * 0.35) {
+          col = top - h > 0.22 ? LIP_TIP : LIP[(ch01(x >> 2, y >> 2, 62) * 2) | 0];     // the grass lip, a dark tip at its edge
+        } else {
+          var band = Math.floor((h + ch01(x >> 5, y >> 5, 63) * 0.08) / COURSE), f = (h / COURSE) - Math.floor(h / COURSE);
+          var along = Math.floor(((-uy) * x + ux * y) / (18 + ch01(band, 0, 64) * 16)), seam = ch01(along, band, 65) > 0.86;
+          col = f > 0.84 ? CL_HI : (f < 0.1 || seam) ? CL_SEAM : CL[(ch01(along, band, 66) * 3) | 0];
+          if (h - bot < 0.4) col = CL_SEAM;                                               // the dark foot of every wall
+        }
+        g.fillStyle = col; g.fillRect(x, y, ST, ST);
+      }
+    }
     // two bake steps: 'ground' then 'roofs' (here: no rooftops, just the props)
     M.paint = function (g, cx, cy, part) {
       var wx = cx * C, wy = cy * C, sec = M.section(cx, cy);
@@ -477,6 +512,7 @@ window.PC3 = window.PC3 || {};
         if (overl({ x: r.x - 20, y: r.y - 20, w: r.w + 40, h: r.h + 40 }, wx, wy)) paintPond(g, pd);
       });
       if (RC.over) RC.over(g, wx, wy, sec, cx, cy, api);
+      if (RC.CLIFFS !== false) paintCliffs(g, wx, wy);      // v0.99.67 stone courses + a grass lip on every steep wall
       // soft shadows under the big things (painted under the models)
       S.objs.forEach(function (o) {
         if (!overl({ x: o.x - 40, y: o.y - 40, w: o.w + 80, h: o.h + 80 }, wx, wy)) return;

@@ -9,6 +9,7 @@ window.PC3 = window.PC3 || {};
 (function () {
   var U = 32;
   PC3.U = U;
+  PC3.TPU = 32;                  // v0.99.67 ONE PIXEL SIZE: texels per world unit for sprites, pictures and ground (DECISIONS F27)
   PC3.now = 0;
   // dev mode stays behind ?dev=1 like the 2D game (PC.DEV_MODE lives there)
   PC3.DEV = /[?&]dev=1/.test(location.search);

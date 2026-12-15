@@ -60,6 +60,8 @@ window.PC3 = window.PC3 || {};
     { x: -3400, y: 800, w: 230, h: 230, hut: true, pad: true },
   ];
   var JR = {
+    // v0.99.67 CLIFFS (mapkit paintCliffs): fudge-brown stone courses, a jungle-green lip
+    CLIFF: ['#7a5a42', '#6d4f3a', '#87664b'], CLIFF_HI: '#a8835f', CLIFF_SEAM: '#3c281d', LIP: ['#3f8a3c', '#4d9a45'], LIP_TIP: '#1f4a24',
     X0: X0, X1: X1, sea: true, LOOT_K: 2.2, TREE_MAX: 2800,   // v0.99.61 a rainforest: far more trees than the town rule (170 a Main Street)
     GRID: [['volcano', 'falls', 'temple'], ['treetop', 'idol', 'cove'], ['camp', 'beach', 'cenote']],
     SECTIONS: {
