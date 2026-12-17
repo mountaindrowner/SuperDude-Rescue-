@@ -12,7 +12,7 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-17 - v0.99.70: THE ISLAND'S EDGE IS THE SEA (Mark: "It runs much better ... the skybox
+- **2026-12-17 - v0.99.70 (page Version 86): THE ISLAND'S EDGE IS THE SEA (Mark: "It runs much better ... the skybox
   outside of Jungle Island ... a distant green tree line ... we don't need that ... just sky and
   horizon and water, and ... a hard invisible wall in the ocean").**
   - sky3d: a map with a SEA edge (`M.sea`) gets an OPEN SEA horizon ring (`paintSea`): water from
