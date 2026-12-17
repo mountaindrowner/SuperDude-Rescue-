@@ -12,7 +12,7 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-17 - v0.99.69: THE LAG FIX (Mark: "It runs a little laggy").** Measured first
+- **2026-12-17 - v0.99.69 (page Version 85): THE LAG FIX (Mark: "It runs a little laggy").** Measured first
   (scratchpad tools: a CPU profile of a chunk bake, a 250-snack frame, fps at 540 and 1080):
   per-frame JS was small (~2 ms with 250 snacks, ~50 draw calls; the engine's draw-call counter
   is cumulative, not per frame). The costs were (1) CHUNK BAKES: 30-40 ms a jungle chunk, a
