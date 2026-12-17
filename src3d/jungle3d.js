@@ -39,7 +39,14 @@ window.PC3 = window.PC3 || {};
     r -= 950 * Math.exp(-(da / 0.11) * (da / 0.11));                        // THE SECRET COVE's inlet
     return r;
   }
-  function coastD(x, y) { return Math.sqrt(x * x + y * y) - coastR(Math.atan2(y, x)); }   // < 0 on land
+  // v0.99.69 PERF: the ground height asks for the shore on every read, so the shore is a TABLE
+  // (2048 angles, read linearly; the cove's inlet spans ~70 of them). coastR stays the shape.
+  var CT_N = 2048, CT = new Float32Array(CT_N + 1);
+  for (var ct = 0; ct <= CT_N; ct++) CT[ct] = coastR(ct / CT_N * Math.PI * 2);
+  CT[CT_N] = CT[0];
+  function coastRT(a) { var f = (a < 0 ? a + Math.PI * 2 : a) / (Math.PI * 2) * CT_N, i = f | 0; if (i >= CT_N) i = CT_N - 1; return CT[i] + (CT[i + 1] - CT[i]) * (f - i); }
+  var COAST_IN = 3000;                               // the shore never comes closer than ~3,090 (the cove's tip)
+  function coastD(x, y) { return Math.sqrt(x * x + y * y) - coastRT(Math.atan2(y, x)); }   // < 0 on land
   var SHORE = [];                                    // the shoreline, sampled once (for painting)
   for (var si = 0; si < 400; si++) { var sa = si / 400 * Math.PI * 2; SHORE.push([Math.cos(sa), Math.sin(sa), coastR(sa)]); }
   function shorePath(g, off) {
@@ -353,7 +360,11 @@ window.PC3 = window.PC3 || {};
       return m;
     },
   };
-  JR.hExtra = function (x, y) { var d = coastD(x, y); return (d > -60 ? -0.95 * smooth((d + 60) / 260) : 0) + riverCarve(x, y); };
+  JR.hExtra = function (x, y) {
+    var r2 = x * x + y * y, sea = 0;
+    if (r2 > COAST_IN * COAST_IN) { var d = coastD(x, y); if (d > -60) sea = -0.95 * smooth((d + 60) / 260); }   // inland: no shore maths
+    return sea + riverCarve(x, y);
+  };
   JR.water = function (K) {
     var M = K.M;
     return [{ kind: 'ribbon', pts: RIVER, w: 132, level: function (x, y) { return M.h(x, y) - riverCarve(x, y) - 0.14; } }, { kind: 'sea', level: -0.32 }];

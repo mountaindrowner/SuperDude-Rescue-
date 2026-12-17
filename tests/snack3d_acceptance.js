@@ -1440,8 +1440,43 @@ async function startRun(p, hero, stage, mortal) {
   await test('look', 'the FINISHING PASS: an ink outline from depth + the zone grade on the camera; the SKY DOME and HORIZON RING are up', async () => {
     return await page.evaluate(() => {
       const P = PC3.Post, S = PC3.Sky, cam = PC3.cam, pps = (cam._postProcesses || []).filter(Boolean).map(p => p.name);
-      const out = { ink: !!P.ink && pps.indexOf('pcInk') >= 0, grade: pps.indexOf('pcZoneGrade') > pps.indexOf('pcInk'), sky: !!(S.on && S.dome && S.ring), skipsSprites: !!P.depth && P.depth.getDepthMap().renderListPredicate({ name: 'snackSprites_apple' }) === false };
+      const out = { ink: !!P.ink && P.outline && pps.indexOf('pcFinish') >= 0, onePass: pps.indexOf('pcZoneGrade') < 0, sky: !!(S.on && S.dome && S.ring), skipsSprites: !!P.depth && P.depth.getDepthMap().renderListPredicate({ name: 'snackSprites_apple' }) === false };
       return Object.values(out).every(Boolean) || out;
+    });
+  });
+  await test('perf', 'v0.99.69 PERF: the depth map follows the render size (half past 800 tall); the GOVERNOR drops the outline to a grade-only pass and it comes back', async () => {
+    return await page.evaluate(() => {
+      const P = PC3.Post, e = PC3.engine, cam = PC3.cam, names = () => (cam._postProcesses || []).filter(Boolean).map(p => p.name);
+      PC3.scene.render();
+      const sz = P.depth.getDepthMap().getSize(), h = e.getRenderHeight(), k = h > 800 ? 0.5 : 1;
+      const out = { size: Math.abs(sz.height - Math.round(h * k)) <= 1 };
+      out.dropped = P.dropInk() && !P.outline && !P.depth && names().indexOf('pcZoneGrade') >= 0 && names().indexOf('pcFinish') < 0;
+      out.again = !P.dropInk();
+      PC3.scene.render();
+      P.inkOn(); PC3.scene.render();
+      out.back = P.outline && names().indexOf('pcFinish') >= 0 && names().indexOf('pcZoneGrade') < 0;
+      return Object.values(out).every(Boolean) || out;
+    });
+  });
+  await test('perf', 'v0.99.69 PERF: the cliff painter skips flat ground (16 px look first) and paints the SAME walls as the full 2 px scan', async () => {
+    return await page.evaluate(() => {
+      // on the JUNGLE ISLAND's map (terraces + cliffs), whatever stage the suite is on
+      const D = PC3.District, M = PC3.Maps.jungle, st = D.stage, mk = () => { const c = document.createElement('canvas'); c.width = c.height = 512; return c.getContext('2d', { willReadFrequently: true }); };
+      const ga = mk(), gb = mk(), keep = Math.random, keepHot = M.CLIFF_HOT; let diff = 0, n = 0, cliffs = 0;
+      const cx0 = -3, cy0 = -1;
+      try {
+        D.stage = 'jungle'; if (M.built !== D.seed) M.build();
+        for (let cy = cy0 - 1; cy <= cy0 + 1; cy++) for (let cx = cx0 - 1; cx <= cx0 + 1; cx++) {
+          let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+          M.CLIFF_HOT = -1; M.paint(ga, cx, cy, 'ground');
+          s = 7; M.CLIFF_HOT = keepHot; M.paint(gb, cx, cy, 'ground'); n++;
+          const a = ga.getImageData(0, 0, 512, 512).data, b = gb.getImageData(0, 0, 512, 512).data;
+          for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) diff++;
+          s = 7; M.RC.CLIFFS = false; M.paint(ga, cx, cy, 'ground'); delete M.RC.CLIFFS;      // and there ARE walls here to paint
+          const c = ga.getImageData(0, 0, 512, 512).data; for (let i = 0; i < c.length; i += 4) if (c[i] !== b[i] || c[i + 1] !== b[i + 1] || c[i + 2] !== b[i + 2]) cliffs++;
+        }
+      } finally { Math.random = keep; M.CLIFF_HOT = keepHot; D.stage = st; }
+      return (n === 9 && diff === 0 && cliffs > 500 && typeof keepHot === 'number') || { n, diff, cliffs, kit: typeof keepHot };
     });
   });
   await test('look', 'ONE PIXEL SIZE: the flat tree / prop pictures are 32 texels a unit tall (a bush is not finer than a giant tree)', async () => {

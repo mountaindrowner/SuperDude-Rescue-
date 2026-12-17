@@ -12,6 +12,30 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-17 - v0.99.69: THE LAG FIX (Mark: "It runs a little laggy").** Measured first
+  (scratchpad tools: a CPU profile of a chunk bake, a 250-snack frame, fps at 540 and 1080):
+  per-frame JS was small (~2 ms with 250 snacks, ~50 draw calls; the engine's draw-call counter
+  is cumulative, not per frame). The costs were (1) CHUNK BAKES: 30-40 ms a jungle chunk, a
+  stutter each time you walk into new ground, almost all of it the cliff painter reading the
+  height every 2 px (67,000 reads, each paying the island's coastline maths), and (2) the INK
+  OUTLINE: a second scene pass into a depth map stuck at the boot size, plus its own full-screen
+  pass before the grade.
+  - mapkit `paintCliffs`: a 16 px look first (`M.CLIFF_HOT` 0.06 units between neighbours wakes a
+    block + the 32 px its wall search reaches); the 2 px heights are read only there, on demand.
+    Pixel-identical to the full scan (0 pixels differ on 361 jungle chunks, park + labs too).
+  - jungle3d: the coastline is a 2048-angle TABLE (`coastRT`), and `hExtra` skips the shore maths
+    inland (r < 3000). A jungle chunk paints in ~10 ms (was ~38), park 1.2 (6.1), labs 2.1 (18.6).
+  - post3d: the outline + zone grade are ONE pass (`pcFinish`; `pcZoneGrade` alone with ?outline=0
+    or after the governor). The depth map follows the render size and is HALF size past 800 px
+    tall (a 2 px line at 1080; at 1080 the old outline barely showed because its map was the
+    boot size). The sky dome + horizon ring stay out of the depth map. THE GOVERNOR: autoRes at
+    its smallest step and still under 40 fps drops the outline (`Post.dropInk`, `inkOn` puts it
+    back). Software rendering at 540: 8.3 -> 9.7 fps with the outline (12.7 without).
+  Suite 165/165 (+2 perf tests: depth size + governor round trip; the cliff painter matches the
+  full scan on jungle chunks that have walls).
+  NEXT: Mark's playtest of the island's terraces + feel; trees that sway; terraces on the other
+  stages; sprites for the other stages' snacks; the boss rulebook.
+
 - **2026-12-15 - v0.99.68 (page Version 84): THE MAP, POKEBONK'S WAY (Mark: "can we do the map?" -> "The world
   itself").** Jungle Island steps up in TERRACES (mapkit `buildTerrace`, recipe `JR.TERRACE`):
   a 32 px grid of smooth noise cut into LEVELS (2) of STEP (3.0) units, each step's softness from a

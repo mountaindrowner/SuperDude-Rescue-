@@ -569,19 +569,36 @@ window.PC3 = window.PC3 || {};
     var CL = RC.CLIFF || ['#8a7a66', '#7e6f5c', '#968672'], CL_HI = RC.CLIFF_HI || '#b3a28a', CL_SEAM = RC.CLIFF_SEAM || '#4a3f34',
       LIP = RC.LIP || ['#5f9f4a', '#6aab51'], LIP_TIP = RC.LIP_TIP || '#2f5a2c';
     function ch01(a, b, s) { var h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(s | 0, 2246822519); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+    // v0.99.69 PERF (Mark: "it runs a little laggy"): a chunk used to read the height 67,000 times
+    // (every 2 px) for its cliffs, 40 ms a chunk on the island. Now a 16 px look first: only the
+    // blocks where the ground climbs (plus the 32 px the wall search reaches) are read at 2 px, on
+    // demand. A chunk with no wall in it costs ~1,200 reads.
+    var CS = 16, CN = C / CS + 1;
+    M.CLIFF_HOT = 0.06;                                  // the 16 px height change that wakes the 2 px painter (-1: every block, the old full scan)
     function paintCliffs(g, wx, wy) {
-      var ST = 2, N = C / ST + 1, H = new Float32Array((N + 2) * (N + 2)), i, j;
-      for (j = 0; j < N + 2; j++) for (i = 0; i < N + 2; i++) H[j * (N + 2) + i] = M.h(wx + (i - 1) * ST, wy + (j - 1) * ST);
-      var COURSE = 0.75, W2 = N + 2, U = 32;
+      var i, j, HC = new Float32Array((CN + 2) * (CN + 2)), CW = CN + 2, hot = new Uint8Array(CW * CW), any = false, CHOT = M.CLIFF_HOT;
+      for (j = 0; j < CW; j++) for (i = 0; i < CW; i++) HC[j * CW + i] = M.h(wx + (i - 1) * CS, wy + (j - 1) * CS);
+      for (j = 0; j < CW; j++) for (i = 0; i < CW; i++) {
+        var oc = j * CW + i, hc = HC[oc];
+        if ((i + 1 < CW && Math.abs(HC[oc + 1] - hc) >= CHOT) || (j + 1 < CW && Math.abs(HC[oc + CW] - hc) >= CHOT)) {
+          for (var bj = Math.max(0, j - 2); bj <= Math.min(CW - 1, j + 3); bj++) for (var bi = Math.max(0, i - 2); bi <= Math.min(CW - 1, i + 3); bi++) hot[bj * CW + bi] = 1;
+          any = true;
+        }
+      }
+      if (!any) return;
+      var ST = 2, N = C / ST + 1, W2 = N + 2, H = new Float32Array(W2 * W2), HAS = new Uint8Array(W2 * W2), RS = CS / ST;
+      function hAt(o) { if (!HAS[o]) { HAS[o] = 1; H[o] = M.h(wx + (o % W2 - 1) * ST, wy + (((o / W2) | 0) - 1) * ST); } return H[o]; }
+      var COURSE = 0.75, U = 32;
       for (j = 1; j <= N; j++) for (i = 1; i <= N; i++) {
-        var o = j * W2 + i, h = H[o], gx = (H[o + 1] - H[o - 1]) / (2 * ST) * U, gy = (H[o + W2] - H[o - W2]) / (2 * ST) * U, gs = Math.sqrt(gx * gx + gy * gy);
+        if (!hot[(((j - 1) / RS | 0) + 1) * CW + ((i - 1) / RS | 0) + 1]) continue;
+        var o = j * W2 + i, h = hAt(o), gx = (hAt(o + 1) - hAt(o - 1)) / (2 * ST) * U, gy = (hAt(o + W2) - hAt(o - W2)) / (2 * ST) * U, gs = Math.sqrt(gx * gx + gy * gy);
         if (gs < (RC.CLIFF_SLOPE || 0.55) || h < 0.2) continue;   // flat enough (under ~30 deg): the painted ground stays
         // the top of this wall: the highest ground a few cells uphill
         var ux = gx / gs, uy = gy / gs, top = h, bot = h;
         for (var k = 1; k <= 14; k++) {
           var si = Math.round(i + ux * k), sj = Math.round(j + uy * k), di = Math.round(i - ux * k), dj = Math.round(j - uy * k);
-          if (si >= 0 && sj >= 0 && si < W2 && sj < W2) top = Math.max(top, H[sj * W2 + si]);
-          if (di >= 0 && dj >= 0 && di < W2 && dj < W2) bot = Math.min(bot, H[dj * W2 + di]);
+          if (si >= 0 && sj >= 0 && si < W2 && sj < W2) top = Math.max(top, hAt(sj * W2 + si));
+          if (di >= 0 && dj >= 0 && di < W2 && dj < W2) bot = Math.min(bot, hAt(dj * W2 + di));
         }
         var x = wx + (i - 1) * ST, y = wy + (j - 1) * ST, col;
         if (top - h < 0.28 + ch01(x >> 2, 0, 61) * 0.18) {

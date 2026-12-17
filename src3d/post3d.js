@@ -28,7 +28,17 @@ window.PC3 = window.PC3 || {};
   // THE INK OUTLINE (Step 1 part 2, PokéBonk's depth-edge pass): a pixel whose neighbour is
   // much FARTHER away is a silhouette edge, so it gets a dark plum line; it fades out in the fog.
   // The depth map skips the sprite snacks (their PixelLab art carries its own black outline).
-  var INK = [
+  // v0.99.69 PERF (Mark: "it runs a little laggy"): the outline and the zone grade are ONE pass
+  // (pcFinish; a full-screen pass less a frame), and the depth map follows the render size, at
+  // HALF size past 800 px tall (it was stuck at the boot size: auto resolution never shrank it).
+  var GRADE = [
+    '  vec3 col = c.rgb * tint + lift;',
+    '  float l = dot(col, vec3(0.299, 0.587, 0.114));',
+    '  col = mix(vec3(l), col, sat);',
+    '  vec2 dv = vUV - 0.5;',
+    '  col *= 1.0 - vig * smoothstep(0.32, 0.86, length(dv * vec2(1.15, 1.0)) * 1.25);',
+  ].join('\n');
+  var FINISH = [
     'precision highp float;',
     'varying vec2 vUV;',
     'uniform sampler2D textureSampler;',
@@ -38,6 +48,10 @@ window.PC3 = window.PC3 || {};
     'uniform vec2 fogSE;',
     'uniform vec3 ink;',
     'uniform float amt;',
+    'uniform vec3 tint;',
+    'uniform vec3 lift;',
+    'uniform float sat;',
+    'uniform float vig;',
     'float dw(vec2 uv) { return texture2D(depthSampler, uv).r * zr.y - zr.x; }',
     'void main(void) {',
     '  vec4 c = texture2D(textureSampler, vUV);',
@@ -45,7 +59,9 @@ window.PC3 = window.PC3 || {};
     '  float n = max(max(dw(vUV + vec2(px.x, 0.0)), dw(vUV - vec2(px.x, 0.0))), max(dw(vUV + vec2(0.0, px.y)), dw(vUV - vec2(0.0, px.y))));',
     '  float edge = step(1.0 + 0.12 * d, n - d);',
     '  float fog = 1.0 - clamp((d - fogSE.x) / max(0.001, fogSE.y - fogSE.x), 0.0, 1.0);',
-    '  gl_FragColor = vec4(mix(c.rgb, ink, edge * amt * fog), c.a);',
+    '  c.rgb = mix(c.rgb, ink, edge * amt * fog);',
+    GRADE,
+    '  gl_FragColor = vec4(col, c.a);',
     '}'
   ].join('\n');
   var NEUTRAL = { tint: [1, 1, 1], lift: [0, 0, 0], sat: 1, vig: 0 };
@@ -56,33 +72,61 @@ window.PC3 = window.PC3 || {};
       if (this.pp || /[?&]post=0/.test(location.search) || !window.BABYLON) return;
       try {
         BABYLON.Effect.ShadersStore.pcZoneGradeFragmentShader = FRAG;
-        BABYLON.Effect.ShadersStore.pcInkFragmentShader = INK;
+        BABYLON.Effect.ShadersStore.pcFinishFragmentShader = FINISH;
         var self = this;
-        // the INK OUTLINE first (so the grade tints the lines too); ?outline=0 turns it off
-        if (!/[?&]outline=0/.test(location.search)) {
-          var dr = this.depth = scene.enableDepthRenderer(camera, false);
-          var dm = dr.getDepthMap();
-          dm.renderListPredicate = function (m) { return !/^snackSprites_|^shadow|^beamQuad|^decal|^holo|^w(Pond|River|Sea)/.test(m.name); };
-          var ink = this.ink = new BABYLON.PostProcess('pcInk', 'pcInk', ['px', 'zr', 'fogSE', 'ink', 'amt'], ['depthSampler'], 1.0, camera);
-          ink.onApply = function (fx) {
-            fx.setTexture('depthSampler', dm);
-            fx.setFloat2('px', 1 / Math.max(1, ink.width), 1 / Math.max(1, ink.height));
-            fx.setFloat2('zr', camera.minZ, camera.minZ + camera.maxZ);
-            fx.setFloat2('fogSE', scene.fogStart || 24, scene.fogEnd || 56);
-            fx.setFloat3('ink', 0.102, 0.063, 0.157);                 // #1A1028
-            fx.setFloat('amt', self.inkAmt);
-          };
-        }
-        var pp = this.pp = new BABYLON.PostProcess('pcZoneGrade', 'pcZoneGrade', ['tint', 'lift', 'sat', 'vig'], null, 1.0, camera);
-        pp.onApply = function (fx) {
-          var c = self.cur;
-          fx.setFloat3('tint', c.tint[0], c.tint[1], c.tint[2]);
-          fx.setFloat3('lift', c.lift[0], c.lift[1], c.lift[2]);
-          fx.setFloat('sat', c.sat); fx.setFloat('vig', c.vig);
-        };
+        this.scene = scene; this.camera = camera;
+        // the INK OUTLINE in the same pass as the grade (so the grade tints the lines too); ?outline=0 turns it off
+        if (!/[?&]outline=0/.test(location.search)) this.inkOn(); else this.gradeOnly();
         this.on = true;
         scene.onBeforeRenderObservable.add(function () { self.step(scene.getEngine().getDeltaTime() / 1000); });
       } catch (e) { this.pp = null; this.on = false; if (window.console) console.warn('post', e); }
+    },
+    setGrade: function (fx) {
+      var c = this.cur;
+      fx.setFloat3('tint', c.tint[0], c.tint[1], c.tint[2]);
+      fx.setFloat3('lift', c.lift[0], c.lift[1], c.lift[2]);
+      fx.setFloat('sat', c.sat); fx.setFloat('vig', c.vig);
+    },
+    // the depth map's size: the render size, halved past 800 px tall (a 2 px line at 1080)
+    depthSize: function () {
+      var e = this.scene.getEngine(), w = e.getRenderWidth(), h = e.getRenderHeight(), k = h > 800 ? 0.5 : 1;
+      return { width: Math.max(16, Math.round(w * k)), height: Math.max(16, Math.round(h * k)) };
+    },
+    inkOn: function () {
+      var self = this, scene = this.scene, camera = this.camera;
+      if (this.pp) { this.pp.dispose(camera); this.pp = null; }
+      var dr = this.depth = scene.enableDepthRenderer(camera, false);
+      var dm = dr.getDepthMap(), want = this.depthSize();
+      dm.resize(want);
+      dm.renderListPredicate = function (m) { return !/^snackSprites_|^shadow|^beamQuad|^decal|^holo|^w(Pond|River|Sea)|^pcSky|^pcRing/.test(m.name); };   // the sky + horizon ring are far anyway (v0.99.69)
+      var pp = this.pp = this.ink = new BABYLON.PostProcess('pcFinish', 'pcFinish', ['px', 'zr', 'fogSE', 'ink', 'amt', 'tint', 'lift', 'sat', 'vig'], ['depthSampler'], 1.0, camera);
+      pp.onApply = function (fx) {
+        var sz = dm.getSize(), w = self.depthSize();
+        if (sz.width !== w.width || sz.height !== w.height) dm.resize(w);    // auto resolution / a turned phone
+        fx.setTexture('depthSampler', dm);
+        fx.setFloat2('px', 1 / Math.max(1, w.width), 1 / Math.max(1, w.height));
+        fx.setFloat2('zr', camera.minZ, camera.minZ + camera.maxZ);
+        fx.setFloat2('fogSE', scene.fogStart || 24, scene.fogEnd || 56);
+        fx.setFloat3('ink', 0.102, 0.063, 0.157);                 // #1A1028
+        fx.setFloat('amt', self.inkAmt);
+        self.setGrade(fx);
+      };
+      this.outline = true;
+    },
+    gradeOnly: function () {
+      var self = this, camera = this.camera;
+      if (this.pp) { this.pp.dispose(camera); this.pp = null; this.ink = null; }
+      if (this.depth) { this.scene.disableDepthRenderer(camera); this.depth = null; }
+      var pp = this.pp = new BABYLON.PostProcess('pcZoneGrade', 'pcZoneGrade', ['tint', 'lift', 'sat', 'vig'], null, 1.0, camera);
+      pp.onApply = function (fx) { self.setGrade(fx); };
+      this.outline = false;
+    },
+    // the GOVERNOR (PokéBonk's quality step): a device already at the smallest auto resolution
+    // that still cannot hold 40 fps loses the outline for the rest of the visit
+    dropInk: function () {
+      if (!this.on || !this.outline) return false;
+      try { this.gradeOnly(); } catch (e) { return false; }
+      return true;
     },
     // ease to a new grade over `sec` seconds (0 = at once)
     grade: function (g, sec) {

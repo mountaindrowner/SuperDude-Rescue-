@@ -168,6 +168,7 @@ window.PC3 = window.PC3 || {};
     var i = RES_STEPS.indexOf(PC3.resScale);
     if (fps < 40) { low++; high = 0; } else if (fps > 58) { high++; low = 0; } else { low = high = 0; }
     if (low >= 3 && i < RES_STEPS.length - 1) { PC3.resScale = RES_STEPS[i + 1]; low = 0; if (PC3.refit) PC3.refit(); }
+    else if (low >= 3 && PC3.Post && PC3.Post.dropInk && PC3.Post.dropInk()) low = 0;   // v0.99.69 still slow at the smallest size: the outline goes
     else if (high >= 20 && i > 0) { PC3.resScale = RES_STEPS[i - 1]; high = 0; if (PC3.refit) PC3.refit(); }
   };
   PC3.cycleQuality = function () { var o = ['hd', 'medium', 'retro']; PC3.setQuality(o[(o.indexOf(PC3.quality()) + 1) % 3]); };

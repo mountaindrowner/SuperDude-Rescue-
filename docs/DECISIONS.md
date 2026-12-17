@@ -364,6 +364,12 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
 - **P4. Nothing built beyond the boundary** (W4).
 - **P5. Cheap ground bakes**: one bake step a frame; auto resolution drops
   the render size under 40 fps and restores it at 58+ (v0.99.21, v0.99.22).
+- **P6. Looks give way to frame rate** (v0.99.69, "It runs a little laggy"):
+  the ink outline is the first thing to go. It shares one pass with the zone
+  grade, its depth map is half size on big screens, and the auto-resolution
+  GOVERNOR drops it when the smallest render size still runs under 40 fps.
+  Ground painters read heights coarse first and fine only where it shows
+  (the cliff painter: identical walls, a quarter of the time).
 
 ## 12. How we ship
 

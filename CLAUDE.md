@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 163/163,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 165/165,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -296,6 +296,11 @@
   land (mapkit `buildTerrace`: noise cut into levels of STEP units, sheer or soft steps, paths melt
   into ramps, a mask keeps special places low, built things keep level ground, a reachability fill
   carves ramps; `M.terrAt` / `M.terrSlope`). Jungle Island has it (`JR.TERRACE`). Snacks hop ledges.
+- PERF (v0.99.69, Mark: "It runs a little laggy"): the cliff painter looks at 16 px first
+  (`M.CLIFF_HOT`) and reads 2 px heights only near walls; the jungle's coast is a table; the outline +
+  grade are one pass (`pcFinish`) with a depth map at the render size (half past 800 tall); the
+  autoRes GOVERNOR drops the outline when the smallest size is still under 40 fps. Measure before
+  optimising: the engine's _drawCalls counter is cumulative (use SceneInstrumentation).
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage
