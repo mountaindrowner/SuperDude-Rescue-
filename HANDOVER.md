@@ -12,6 +12,21 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-17 - v0.99.70: THE ISLAND'S EDGE IS THE SEA (Mark: "It runs much better ... the skybox
+  outside of Jungle Island ... a distant green tree line ... we don't need that ... just sky and
+  horizon and water, and ... a hard invisible wall in the ocean").**
+  - sky3d: a map with a SEA edge (`M.sea`) gets an OPEN SEA horizon ring (`paintSea`): water from
+    the eye-level horizon down, a crisp horizon line + a few glints, melting into the haze (alpha
+    blend) so the real sea, the haze and the horizon read as one view. Land stages keep the hills
+    + treeline (`Sky.kind` 'land' / 'sea', swapped in `Sky.frame` by the map in play).
+  - jungle3d `JR.SEA_WALL` (200 px past the shoreline): an INVISIBLE WALL. You stop there knee
+    deep and slide along it; no surf push, no rings, no toast; knockback stops at it too (run3d).
+    Spawns still keep to within 30 px of the beach (validSpot pad 170).
+  Suite 165/165 (the jungle test: the wall holds you, says nothing, and the ring is sea on the
+  island and land back on Main Street).
+  NEXT: Mark's playtest; trees that sway; terraces on the other stages; sprites for the other
+  stages' snacks; the boss rulebook.
+
 - **2026-12-17 - v0.99.69 (page Version 85): THE LAG FIX (Mark: "It runs a little laggy").** Measured first
   (scratchpad tools: a CPU profile of a chunk bake, a 250-snack frame, fps at 540 and 1080):
   per-frame JS was small (~2 ms with 250 snacks, ~50 draw calls; the engine's draw-call counter

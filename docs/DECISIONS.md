@@ -353,6 +353,11 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   reachability fill (revisits E1 "every height is a thing" for that stage: the designed things stay,
   terraces join them). Other stages can opt in with RC.TERRACE.
 
+- **F29. An island ends in open sea** (Mark, 2026-12-17: "the skybox outside of Jungle Island ...
+  a distant green tree line ... we don't need that ... just sky and horizon and water, and ... a
+  hard invisible wall in the ocean"): a sea stage's horizon is water to the skyline, no land; the
+  edge is an invisible wall out in the shallows (no push, no message). Land stages keep the hills.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

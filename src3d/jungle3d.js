@@ -369,9 +369,12 @@ window.PC3 = window.PC3 || {};
     var M = K.M;
     return [{ kind: 'ribbon', pts: RIVER, w: 132, level: function (x, y) { return M.h(x, y) - riverCarve(x, y) - 0.14; } }, { kind: 'sea', level: -0.32 }];
   };
-  // past the shallows the surf pushes you back (pad: be this far inside for a spawn)
+  // THE SEA WALL (v0.99.70, Mark: "a hard invisible wall in the ocean, so that they don't go too
+  // far"): out past the shallows you simply stop (no push, no message); you slide along it.
+  // pad: be this far inside it (a spawn spot stays near the beach)
+  JR.SEA_WALL = 200;
   JR.shore = function (x, y, pad) {
-    var a = Math.atan2(y, x), lim = coastR(a) + 150 - (pad || 0), r = Math.sqrt(x * x + y * y);
+    var a = Math.atan2(y, x), lim = coastRT(a) + JR.SEA_WALL - (pad || 0), r = Math.sqrt(x * x + y * y);
     if (r <= lim) return null;
     return { x: Math.cos(a) * lim, y: Math.sin(a) * lim };
   };

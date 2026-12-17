@@ -5,6 +5,9 @@
 //    world melts into it. Its colours follow the zone's time of day (run3d zoneLook sets the fog).
 //  - a HORIZON RING: a camera-centred band of painted hills and a treeline (made in code, our
 //    own art), hazed into the fog at its foot, so a view ends on land, not a pale wall.
+//    v0.99.70 (Mark: "if this is supposed to be an island ... just sky and horizon and water"):
+//    a map with a SEA edge (M.sea, the Jungle Island) gets an OPEN SEA ring instead: water from
+//    the eye-level horizon down, no hills, no trees.
 // Nothing is built beyond the edge (W4 / P4 hold): both are pictures around the camera.
 // ?sky=0 turns them off.
 window.PC3 = window.PC3 || {};
@@ -73,6 +76,30 @@ window.PC3 = window.PC3 || {};
     return cv;
   }
 
+  // the open sea: flat water from the horizon line (eye level: the ring's y 0) down, a pale
+  // haze line at the horizon, darker water and thin pixel wave streaks nearer
+  var RING_H = 14, RING_Y = 2.5;
+  function paintSea(W, H, seed) {
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    function rnd(i) { var x = Math.sin(i * 127.1 + seed * 31.7) * 43758.5453; return x - Math.floor(x); }
+    var hy = Math.round(H * (RING_H / 2 + RING_Y) / RING_H), fade = Math.round((H - hy) * 0.55);   // the eye-level horizon; the haze below it
+    // the far sea: solid at the horizon line, melting into the haze (alpha) toward the near water,
+    // so the real sea, the haze and the horizon read as one view (the ring blends, it is not cut)
+    for (var y = hy; y < hy + fade; y++) {
+      var k = (y - hy) / fade, a = Math.max(0, 1 - k * k * 1.1);
+      g.fillStyle = 'rgba(' + Math.round(70 + 40 * k) + ',' + Math.round(138 + 34 * k) + ',' + Math.round(196 + 18 * k) + ',' + a.toFixed(3) + ')';
+      g.fillRect(0, y, W, 1);
+    }
+    g.fillStyle = 'rgba(52,118,182,1)'; g.fillRect(0, hy, W, 1);            // the crisp line where sea meets sky
+    for (var i = 0; i < 180; i++) {                                         // a few glints near the horizon
+      var yy = hy + 2 + Math.floor(Math.pow(rnd(i), 1.8) * fade * 0.6), len = 2 + Math.floor(rnd(i + 900) * 6);
+      g.fillStyle = rnd(i + 300) > 0.45 ? 'rgba(225,244,252,0.8)' : 'rgba(44,104,166,0.8)';
+      g.fillRect(Math.floor(rnd(i + 600) * W), yy, len, 1);
+    }
+    return cv;
+  }
+
   Sky.init = function (scene) {
     if (this.on || /[?&]sky=0/.test(location.search) || !window.BABYLON) return;
     try {
@@ -84,14 +111,20 @@ window.PC3 = window.PC3 || {};
       var dome = this.dome = BABYLON.MeshBuilder.CreateSphere('pcSkyDome', { diameter: 118, segments: 24, sideOrientation: BABYLON.Mesh.BACKSIDE }, scene);
       dome.material = mat; dome.infiniteDistance = true; dome.isPickable = false; dome.applyFog = false;
       // the horizon ring: an open cylinder around the camera, the picture repeated 3 times
-      var cv = paintRing(1024, 128, 7), tex = new BABYLON.DynamicTexture('pcRingTex', cv, scene, false, BABYLON.Texture.NEAREST_SAMPLINGMODE);
-      tex.hasAlpha = true; tex.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE; tex.uScale = 3; tex.update(false);
+      function ringTex(name, cv) {
+        var t = new BABYLON.DynamicTexture(name, cv, scene, false, BABYLON.Texture.NEAREST_SAMPLINGMODE);
+        t.hasAlpha = true; t.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE; t.uScale = 3; t.update(false);
+        return t;
+      }
+      var tex = this.landTex = ringTex('pcRingTex', paintRing(1024, 128, 7));
+      this.seaTex = ringTex('pcRingSeaTex', paintSea(1024, 128, 7));
+      this.kind = 'land';
       var rm = new BABYLON.StandardMaterial('pcRing', scene);
       rm.diffuseTexture = tex; rm.emissiveTexture = tex; rm.disableLighting = true; rm.useAlphaFromDiffuseTexture = true;
       rm.backFaceCulling = false; rm.fogEnabled = false; rm.disableDepthWrite = true;
       rm.transparencyMode = BABYLON.Material.MATERIAL_ALPHATEST; rm.alphaCutOff = 0.5;
-      var ring = this.ring = BABYLON.MeshBuilder.CreateCylinder('pcRing', { diameter: 112, height: 14, tessellation: 64, cap: BABYLON.Mesh.NO_CAP, sideOrientation: BABYLON.Mesh.BACKSIDE }, scene);
-      ring.material = rm; ring.infiniteDistance = true; ring.isPickable = false; ring.position.y = 2.5;
+      var ring = this.ring = BABYLON.MeshBuilder.CreateCylinder('pcRing', { diameter: 112, height: RING_H, tessellation: 64, cap: BABYLON.Mesh.NO_CAP, sideOrientation: BABYLON.Mesh.BACKSIDE }, scene);
+      ring.material = rm; ring.infiniteDistance = true; ring.isPickable = false; ring.position.y = RING_Y;
       this.rm = rm;
       var self = this;
       scene.onBeforeRenderObservable.add(function () { self.frame(scene); });
@@ -106,8 +139,14 @@ window.PC3 = window.PC3 || {};
     this.mat.setColor3('hor', f); this.mat.setColor3('top', top);
     this.mat.setColor3('cloud', BABYLON.Color3.Lerp(new BABYLON.Color3(1, 1, 1), f, 0.12));
     this.mat.setFloat('time', PC3.now || 0); this.mat.setFloat('cover', this.cover);
-    // the ring: tinted toward the fog (far hills melt in)
-    this.rm.emissiveColor = BABYLON.Color3.Lerp(new BABYLON.Color3(1, 1, 1), f, 0.45);
+    // the ring: land hills, or the open sea round an island (the map in play says which)
+    var MM = PC3.District && PC3.District.map && PC3.District.map(), kind = MM && MM.sea ? 'sea' : 'land';
+    if (kind !== this.kind) {
+      this.kind = kind; this.rm.diffuseTexture = this.rm.emissiveTexture = kind === 'sea' ? this.seaTex : this.landTex;
+      this.rm.transparencyMode = kind === 'sea' ? BABYLON.Material.MATERIAL_ALPHABLEND : BABYLON.Material.MATERIAL_ALPHATEST;   // the sea melts into the haze
+    }
+    // tinted toward the fog (far hills melt in; the sea only a little, it is already sky-pale)
+    this.rm.emissiveColor = BABYLON.Color3.Lerp(new BABYLON.Color3(1, 1, 1), f, kind === 'sea' ? 0.2 : 0.45);
     this.rm.diffuseColor = new BABYLON.Color3(0, 0, 0);
   };
 })();

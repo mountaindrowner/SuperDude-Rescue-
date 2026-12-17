@@ -301,6 +301,9 @@
   grade are one pass (`pcFinish`) with a depth map at the render size (half past 800 tall); the
   autoRes GOVERNOR drops the outline when the smallest size is still under 40 fps. Measure before
   optimising: the engine's _drawCalls counter is cumulative (use SceneInstrumentation).
+- THE ISLAND'S EDGE (v0.99.70, Mark): a sea map (`M.sea`) gets an OPEN SEA horizon ring (sky3d
+  `paintSea`, no hills or trees); the Jungle's edge is an INVISIBLE WALL in the water (`JR.SEA_WALL`
+  200 px past the shore, silent, you slide along it).
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

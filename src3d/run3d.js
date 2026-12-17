@@ -624,7 +624,7 @@ window.PC3 = window.PC3 || {};
   };
   PC3.Run.prototype.validSpot = function (x, y, r) {
     var VMM = PC3.District && PC3.District.map && PC3.District.map();
-    if (VMM && VMM.shore && VMM.shore(x, y, 120)) return false;                // v0.99.60 not out at sea
+    if (VMM && VMM.shore && VMM.shore(x, y, 170)) return false;                // v0.99.60 not out at sea (v0.99.70: 30 px past the beach, as before)
     var rs = PC.resolveCircle(x, y, r);
     return Math.abs(rs.x - x) + Math.abs(rs.y - y) < 1;
   };
@@ -3561,13 +3561,14 @@ window.PC3 = window.PC3 || {};
       var gsp = dt > 0 ? Math.sqrt((q.x - this.px) * (q.x - this.px) + (q.y - this.py) * (q.y - this.py)) / U / dt : 0;
       this.gSpd = (this.gSpd || 0) + (gsp - (this.gSpd || 0)) * Math.min(1, dt * 12);
       this.px = q.x; this.py = q.y;
-      // v0.99.60 THE SEA: past the shallows the surf pushes you back to the beach
+      // v0.99.60 THE SEA; v0.99.70 a hard INVISIBLE WALL out in the water (Mark): you stop there
+      // and slide along it; no push back, no rings, no message
       if (GMM && GMM.shore) {
         var sp = GMM.shore(this.px, this.py);
         if (sp) {
-          this.px = sp.x; this.py = sp.y; this.kvx *= 0.3; this.kvy *= 0.3;
-          if (this.t - (this._surfT || -9) > 0.35) { this._surfT = this.t; this.gfx.glow.burst(this.px / U, 0.3, -this.py / U, 0.6, 2.4, 0.4, PC3.GLOW.ring, [0.8, 0.95, 1]); }
-          if (this.t - (this._surfToast || -99) > 14) { this._surfToast = this.t; this.hud.toast('THE SURF PUSHES YOU BACK TO THE BEACH!', '#35d0ff'); }
+          this.px = sp.x; this.py = sp.y;
+          var nr = Math.sqrt(sp.x * sp.x + sp.y * sp.y) || 1, out = (this.kvx * sp.x + this.kvy * sp.y) / nr;
+          if (out > 0) { this.kvx -= out * sp.x / nr; this.kvy -= out * sp.y / nr; }   // knockback stops at the wall too
         }
       }
       // footsteps

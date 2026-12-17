@@ -587,7 +587,7 @@ async function startRun(p, hero, stage, mortal) {
       }, st);
     });
   }
-  await test('map', 'JUNGLE ISLAND (stage 2, twice the size): you start at base camp, the surf pushes you back, hot fudge burns, the river slows you, a pad lifts you onto a treetop deck, you walk under the others, the arena is the flat temple top', async () => {
+  await test('map', 'JUNGLE ISLAND (stage 2, twice the size): you start at base camp, an invisible SEA WALL stops you out in the water (silently; the horizon is open sea), hot fudge burns, the river slows you, a pad lifts you onto a treetop deck, you walk under the others, the arena is the flat temple top', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, D = PC3.District, J = PC3.Jungle; R.setStage('jungle'); R.state = 'play';
       const M = D.map(), out = {};
@@ -595,8 +595,13 @@ async function startRun(p, hero, stage, mortal) {
       const bake = () => { for (let i = 0; i < 200 && (PC3.city._job || Object.keys(PC3.city.live).length < 25); i++) PC3.city.update(R.px, R.py, i === 0); };
       const at = (x, y) => { R.px = x; R.py = y; R.alt = 0; R.vy = 0; R.floorY = 0; R.kvx = R.kvy = 0; R.iframes = 0; bake(); };
       const a = Math.PI / 2, cr = J.coastR(a);
+      const tl = [], tf = R.hud.toast; R.hud.toast = function (m) { tl.push(m); return tf.apply(this, arguments); };
       at(0, cr + 500); R.update(0.05);
-      out.sea = J.coastD(R.px, R.py) <= 151;
+      const d1w = J.coastD(R.px, R.py);
+      PC3.camState.yaw = 0; PC3.botStick = { x: 0.7, y: -0.7 }; for (let i = 0; i < 10; i++) R.update(0.05); PC3.botStick = null;
+      R.hud.toast = tf;
+      out.sea = d1w > M.RC.SEA_WALL - 30 && d1w <= M.RC.SEA_WALL + 1 && J.coastD(R.px, R.py) <= M.RC.SEA_WALL + 1 && !tl.some(m => /SURF/.test(m));
+      if (PC3.Sky && PC3.Sky.on) { PC3.Sky.frame(PC3.scene); out.seaRing = PC3.Sky.kind === 'sea' && PC3.Sky.rm.diffuseTexture === PC3.Sky.seaTex; }
       at(J.V.x + 520, J.V.y + 720); R.hp = R.maxHp = 100; R.update(0.05);
       out.fudge = R.hp < 100;
       out.slow = M.slowAt(360, 1800) < 1 && M.slowAt(M.START.x, M.START.y) === 1;
@@ -611,7 +616,8 @@ async function startRun(p, hero, stage, mortal) {
       const toasts = [], t0 = R.hud.toast; R.hud.toast = function (m) { toasts.push(m); return t0.apply(this, arguments); };
       PC3.MainStreet.edgeReset(); at(-3000, 0); R.update(0.05); R.hud.toast = t0;
       out.noField = !toasts.some(m => /QUARANTINE/.test(m));                // Main Street's field (2048 out) is not on the island
-      R.hp = R.maxHp = 100; R.setStage('street'); R.px = 256; R.py = 330; R.alt = 0; R.floorY = 0;
+      R.hp = R.maxHp = 100; R.setStage('street');
+      if (PC3.Sky && PC3.Sky.on) { PC3.Sky.frame(PC3.scene); out.landRing = PC3.Sky.kind === 'land' && PC3.Sky.rm.diffuseTexture === PC3.Sky.landTex; } R.px = 256; R.py = 330; R.alt = 0; R.floorY = 0;
       return Object.values(out).every(v => v === true) || out;
     });
   });
