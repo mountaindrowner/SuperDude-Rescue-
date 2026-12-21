@@ -12,7 +12,7 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-21 - v0.99.71: THE JUNGLE ISLAND EDITION for itch (Mark: "Removing all the maps except
+- **2026-12-21 - v0.99.71 (page Version 87): THE JUNGLE ISLAND EDITION for itch (Mark: "Removing all the maps except
   for the jungle and all the players except for Super Dude Danny, and put it on itch").**
   - `src3d/edition3d.js` (PC3.EDITION, null in the full game; PC3.EDITIONS.jungle = stages
     ['jungle'], heroes ['danny'], its own stage line). front3d filters STAGES + HEROES by it
