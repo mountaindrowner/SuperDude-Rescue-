@@ -12,7 +12,7 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-21 - v0.99.73: THE SOUND PASS, BY POKEBONK'S LOUDNESS RULES (Mark: "Lets apply loudness rules
+- **2026-12-21 - v0.99.73 (page Version 89): THE SOUND PASS, BY POKEBONK'S LOUDNESS RULES (Mark: "Lets apply loudness rules
   and make sure we have the same amount of sound effects where applicable to our game"; the study is
   docs/pokebonk_study/sound_inventory.md).**
   - MEASURED FIRST (the bank renders each sound, `land` now records its LOUDNESS: the loudest 50 ms
