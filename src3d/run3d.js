@@ -203,6 +203,7 @@ window.PC3 = window.PC3 || {};
   function rnd(a, b) { return a + Math.random() * (b - a); }
   var CDF = (S.HAND3D && S.HAND3D.CD_FLOOR) || 0.12;
   var L3 = S.LOOT3D || {}, P3 = S.PORTAL3D || {}, ST = S.STAGE3D || null, RK = S.RANKS3D || null, FA = S.FAIR3D || {}, ZN = S.ZONES3D || null;
+  var DR = ZN && S.DIRECTOR3D ? S.DIRECTOR3D : null;     // v0.99.72 the spawn DIRECTOR (PokéBonk's balance curves)
   var S3_RESUME_SAFE = FA.RESUME_SAFE || 0.5;
   var WPNS = ['fork', 'wspoon', 'spatula', 'rollpin'];   // v0.99.53 what an ARMED snack grabs
   function TIER() { var T = S.TIERS3D; return (T && T[(PC3.tier || 1) - 1]) || { hp: 1, dmg: 1, spawn: 1, gold: 1 }; }
@@ -524,7 +525,13 @@ window.PC3 = window.PC3 || {};
       spd: d.spd * (1 + 0.5 * curse),
       hp: Math.round(d.hp * (1 + S.ENEMY_HP_PER_MIN * min) * this.mods.enemyHp * (1 + curse) * step.hp),
       dmg: Math.round(d.dmg * (1 + S.ENEMY_DMG_PER_MIN * min) * step.dmg), scaleK: 1 };
-    if (step.hp > 1) def.scaleK = Math.min(1.25, 1 + (step.hp - 1) * 0.12);
+    if (DR) {
+      // v0.99.72 THE DIRECTOR: HP and damage grow on the run clock; early snacks are chunkier (and juicier)
+      var ek = this.dirEarly();
+      def.hp = Math.max(1, Math.round(d.hp * this.dirHp() * ek * this.mods.enemyHp * (1 + curse)));
+      def.dmg = Math.max(1, Math.round(d.dmg * this.dirDmg()));
+      def.xp = d.xp * (1 + DR.EARLY_XP * (ek - 1)) * (DR.XP_K || 1);
+    } else if (step.hp > 1) def.scaleK = Math.min(1.25, 1 + (step.hp - 1) * 0.12);
     // v0.99.5 the TANK role (Megabonk's Goblin Tank): late in a stage some
     // snacks come ARMORED - a helmet, x4 HP, bigger, slower, hard to shove
     if (!elite && this.te() >= 360 && Math.random() < 0.06) {
@@ -532,6 +539,13 @@ window.PC3 = window.PC3 || {};
     }
     // v0.99.53 RANKS: later in a stage more snacks come ARMED (they grow arms
     // and grab a kitchen weapon) or SPICY (red hot, armed, bigger, faster)
+    // v0.99.72 THE DIRECTOR's ELITES: rarer early, commoner every minute and zone (PokéBonk's rule);
+    // a golden crown + x4.5 HP; they pay in XP + a coin shower, not a chest (the scheduled GOLDEN SNACKS keep those)
+    if (DR && !elite && !noRank && Math.random() < this.dirElite()) {
+      var DE = DR.ELITE;
+      def.elite = true; def.dElite = true; def.hp = Math.round(def.hp * DE.HP); def.scaleK *= DE.SIZE; def.xp *= DE.XP; def.dmg = Math.round(def.dmg * DE.DMG); def.kb = Math.min(def.kb || 1, 0.3);
+      return this.dirWeight(def);
+    }
     var rk = !elite && !noRank ? this.rollRank() : 0;
     if (rk) {
       var RR = RK.LIST[rk - 1];
@@ -544,6 +558,12 @@ window.PC3 = window.PC3 || {};
       def.hp = Math.round(d.hp * this.mods.enemyHp * (1 + curse) * S.ELITE_HP_PER_LEVEL * lvE);
       def.xp = d.xp * 8; def.kb = 0.12; def.spd *= 0.85; def.dmg = Math.round(def.dmg * 1.5);
     }
+    return this.dirWeight(def);
+  };
+  // v0.99.72 past the live cap one snack stands in for several: HP and XP x the weight (PokéBonk)
+  PC3.Run.prototype.dirWeight = function (def) {
+    var w = this._w || 1;
+    if (w > 1 && !def.elite) { def.hp = Math.round(def.hp * w); def.xp *= w; def.weight = w; }
     return def;
   };
   // the STAGE clock: the 15:00 schedule, run fast so it fits the 7:00 arcade run
@@ -584,7 +604,18 @@ window.PC3 = window.PC3 || {};
     if (SMM && SMM.START) { this.px = SMM.START.x; this.py = SMM.START.y; }   // v0.99.60 the island starts at BASE CAMP
   };
   // later stages: tougher snacks and bosses (v0.98.0)
-  PC3.Run.prototype.stageK = function () { return 1 + (ST ? ST.STAGE_HP : 0) * (this.stageI || 0); };
+  PC3.Run.prototype.stageK = function () { return DR ? 1 : 1 + (ST ? ST.STAGE_HP : 0) * (this.stageI || 0); };   // v0.99.72: the director's run curve instead
+  // ---- v0.99.72 THE DIRECTOR's curves (tuning.js DIRECTOR3D), all on the RUN clock ----
+  PC3.Run.prototype.runMin = function () { return ((this.runT || 0) + (this.t || 0)) / 60; };
+  PC3.Run.prototype.dirHp = function (m) { m = m === undefined ? this.runMin() : m; var q = Math.max(0, m - DR.HP_SQ_FROM); return (DR.HP_K || 1) * (1 + DR.HP_LIN * m + DR.HP_SQ * q * q); };
+  PC3.Run.prototype.dirEarly = function (m) { m = m === undefined ? this.runMin() : m; return DR.EARLY_END + DR.EARLY_ADD * Math.max(0, 1 - m / DR.EARLY_MIN); };
+  PC3.Run.prototype.dirDmg = function (m) { m = m === undefined ? this.runMin() : m; return 1 + DR.DMG_LIN * m; };
+  PC3.Run.prototype.dirCrowd = function (sec, zone) { sec = sec === undefined ? this.runMin() * 60 : sec; zone = zone === undefined ? this.stageI || 0 : zone; return (DR.C0 + DR.C1 * sec + DR.C2 * (sec / 60) * (sec / 60)) * DR.CROWD_K * (1 + (DR.ZONE_CROWD || 0) * zone); };
+  PC3.Run.prototype.dirElite = function () {
+    var E = DR.ELITE, m = this.runMin();
+    if (m * 60 < E.FROM) return 0;
+    return E.BASE + E.PER_MIN * m + E.PER_ZONE * (this.stageI || 0) + (TIER().elite || 0);
+  };
   // Snack Attack's XP curve with the level 20 / 40 walls scaled for the short run
   function xpToNext(level) {
     var spike = S.XP_SPIKES[level] || 0;
@@ -661,6 +692,8 @@ window.PC3 = window.PC3 || {};
     // v0.99.51 JELLY BEANS come in colours (a model per colour); the little ones keep their bean's
     if (def.key === 'jelly' || def.key === 'jellylet') { e.vr = def.vr !== undefined ? def.vr : Math.floor(Math.random() * (PC3.BEAN_N || 1)); if (e.vr) e.mk = def.key + e.vr; }
     if (def.armor) e.armor = true;
+    if (TT.spd) e.spd *= TT.spd;                         // v0.99.72 a tier's faster snacks (PokéBonk)
+    if (def.dElite) e.dElite = true;
     if (def.rank) { e.rank = def.rank; e.wpn = WPNS[Math.floor(Math.random() * WPNS.length)]; }
     if (def.beh === 'fly') { e.flyH = 1.3 + Math.random() * 0.4; e.wob = Math.random() * 6; }
     this.enemies.push(e);
@@ -799,6 +832,10 @@ window.PC3 = window.PC3 || {};
       this.hud.toast('YOU BEAT THE ' + e.name + '!', '#a8e04a');
       this.hitStop = 0.12; this.shake = 0.4;
       for (var mg = 0; mg < 10; mg++) this.dropGem(e.x + rnd(-50, 50), e.y + rnd(-50, 50), 20);
+    }
+    else if (e.elite && e.dElite) {                      // v0.99.72 a director elite: big XP + a coin shower
+      this.dropGem(e.x, e.y, e.xp * S.GEM_VALUE * (this.mods.xp || 1));
+      for (var dc = 0; dc < 4; dc++) this.dropCoin(e.x + rnd(-30, 30), e.y + rnd(-30, 30), 1);
     }
     else if (e.elite) this.dropChest(e.x, e.y, 'normal', e.evo);
     else {
@@ -2594,8 +2631,13 @@ window.PC3 = window.PC3 || {};
     }
     if (this.finalFight && FA.QUIET_ARENA) return;     // v0.99.65 the King's arena: no snack spawns (he calls his own)
     var te = this.te(), row = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(te / 60))];
-    var ramp = this.overtime ? 1 : Math.min(1, (A3.START_CROWD || 1) + (1 - (A3.START_CROWD || 1)) * this.t / (A3.CROWD_RAMP_SEC || 1));   // v0.98.1 a gentle start
-    var k = (1 + (this.stats.curse || 0)) * (this.overtime && !ST ? 1.5 : 1) * TIER().spawn * (1 + (ST ? ST.STAGE_CROWD : 0) * this.stageI) * ramp, minOn = row.min * k, live = this.enemies.length;   // v0.90.0: the FINAL SWARM is thicker
+    var ramp = this.overtime || DR ? 1 : Math.min(1, (A3.START_CROWD || 1) + (1 - (A3.START_CROWD || 1)) * this.t / (A3.CROWD_RAMP_SEC || 1));   // v0.98.1 a gentle start
+    var k = (1 + (this.stats.curse || 0)) * (this.overtime && !ST ? 1.5 : 1) * TIER().spawn * (DR ? 1 : 1 + (ST ? ST.STAGE_CROWD : 0) * this.stageI) * ramp, minOn = (DR ? this.dirCrowd() : row.min) * k, live = this.enemies.length;   // v0.90.0: the FINAL SWARM is thicker
+    // v0.99.72 THE DIRECTOR's crowd grows with the square of the run clock; past the live cap each snack weighs more
+    var maxOn = DR ? minOn * DR.TRICKLE : row.max * k;
+    var lcap = DR ? DR.LIVE_CAP * (PC3.lowPerf ? DR.LOW_PERF_CAP || 0.7 : 1) : 0;   // a struggling device draws fewer, heavier snacks
+    this._w = DR ? Math.max(1, minOn / lcap) : 1;
+    if (DR) { minOn = Math.min(minOn, lcap); maxOn = Math.min(maxOn, lcap); }
     if (((this.boss && !this.boss.dead) || (this.miniE && !this.miniE.dead)) && !this.overtime) minOn *= ST ? ST.MINI_SLOW : S.BOSS_BREATHER;
     var cap = this.overtime ? 360 : 300;
     if (ST && this.overtime) {
@@ -2619,11 +2661,12 @@ window.PC3 = window.PC3 || {};
       this._acc = 0;
     } else {
       this._acc += dt;
-      if (this._acc >= row.int / k && live < Math.min(cap, row.max * k)) {
+      if (this._acc >= row.int / k && live < Math.min(cap, maxOn)) {
         this._acc = 0;
         for (var n = 0; n < row.per; n++) this.spawnAt(this.nextDef(row));
       }
     }
+    this._w = 1;                                     // events + scripts spawn at weight 1
     var E = S.EVENTS;
     while (this._ev < E.length && te >= E[this._ev].at) { this.event(E[this._ev]); this._ev++; }
   };
@@ -2642,7 +2685,7 @@ window.PC3 = window.PC3 || {};
         if (PC.audio && PC.audio.roar) PC.audio.roar();
       }
       else if (ev.type === 'giant') this.spawnGiant();
-      else if (ev.type === 'stampede') this.spawnRollers(ZN ? ZN.STAMPEDE : 0);
+      else if (ev.type === 'stampede') this.spawnRollers(ZN ? ZN.STAMPEDE + (DR ? DR.STAMPEDE_ZONE * (this.stageI || 0) : 0) : 0);
     }
   };
   // ---- a GIANT (v0.99.66, the zone script; PokéBonk's ALPHA): one big, tough snack of the

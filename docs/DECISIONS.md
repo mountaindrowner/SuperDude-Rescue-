@@ -363,6 +363,12 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   itch"): only Jungle Island and only Danny, by an edition switch (`src3d/edition3d.js`), never by
   deleting the rest from the game.
 
+- **F31. Balance the PokéBonk way** (Mark, 2026-12-21: "Lets balance to make it harder", then
+  "Analyze the balancing done in pokebonk and apply similar logic"): the threat grows on time curves
+  (HP, damage, a crowd that grows with the square of time, elites by the minute, chunky early
+  snacks, weighted snacks past the live cap), tiers are its ratios. The first minute stays gentle
+  (v0.98.1); the pressure comes in the middle and late game. Knobs: tuning.js DIRECTOR3D.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

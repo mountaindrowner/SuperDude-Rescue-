@@ -1,29 +1,35 @@
 // bot3d.js - a measuring bot for Main Street 3D (tools/, from the PokéBonk critique).
 // Steps the real run (R.update) directly with the render loop stopped.
 // node bot3d.js <hero> <stage> <portalAtSec> <tier> <policy:smart|random>
+// MORTAL=1: real HP (and real healing); the run ends when the hero goes down (v0.99.72 balance)
 const { chromium } = require('playwright') ;
 const hero = process.argv[2] || 'danny', stage = process.argv[3] || 'street';
 const portalAt = +(process.argv[4] || 300), tier = +(process.argv[5] || 1), policy = process.argv[6] || 'smart';
-const URL = 'http://localhost:8765/play3d.html?dev=1&q=retro&autores=0';
+const URL = 'http://localhost:' + (process.env.PORT || 8765) + '/play3d.html?dev=1&q=retro&autores=0';
 (async () => {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
   const p = await browser.newPage({ viewport: { width: 480, height: 854 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 160)));
   await p.goto(URL);
   await p.waitForFunction(() => window.PC3 && PC3.front && PC3.front.screen, null, { timeout: 90000 });
+  // TUNE='{"DIRECTOR3D":{"HP_K":0.7}}' overrides knobs in PC.SNACK for this run (balance sweeps)
+  if (process.env.TUNE) await p.evaluate((tj) => { const T = JSON.parse(tj); for (const k in T) { if (T[k] && typeof T[k] === 'object' && !Array.isArray(T[k])) Object.assign(PC.SNACK[k], T[k]); else PC.SNACK[k] = T[k]; } }, process.env.TUNE);
   await p.evaluate(([h, s, t]) => { const d = PC3.Rec.get(); d.hero = h; d.stage = s; d.tier = t; const c = PC3.Rec.cur(s); c.tierOpen = 3; PC3.front.go(); }, [hero, stage, tier]);
   await p.waitForFunction(() => PC3.game && (PC3.game.state === 'intro' || PC3.game.state === 'play'), null, { timeout: 60000 });
   await p.waitForTimeout(800);
-  await p.evaluate(([portalAt, policy]) => {
+  await p.evaluate(([portalAt, policy, mortal]) => {
     const R = PC3.game, B = window.BOT = { hands: [], chests: [], minis: [], bosses: [], marks: [], dmgTaken: 0, dmgBoss: 0, hits: [], deaths: 0, stuck: 0, dmgLog: [], portalAt, policy, shrines: 0, paid: 0, lvT: [] };
     PC3.engine.stopRenderLoop();
     if (R.state === 'intro' && R.skipIntro) R.skipIntro();
     R.draw = function () {};
     R.hud.num = function () {};
-    R.hp = R.maxHp = 1e9; const realMax = 100;
+    B.mortal = mortal;
+    if (!mortal) { R.hp = R.maxHp = 1e9; }
     const hurt0 = R.hurt;
-    R.hurt = function (d) { const before = this.hp; hurt0.call(this, d); const lost = before - this.hp; if (lost > 0) { B.dmgTaken += lost; B.dmgLog.push([this.t, lost, this.boss ? 1 : this.miniE ? 2 : 0]); if (this.boss || this.miniE) B.dmgBoss += lost; } this.hp = 1e9; };
-    R.down = function () { this.hp = 1e9; B.deaths++; };
+    R.hurt = function (d) { const before = this.hp; hurt0.call(this, d); const lost = before - this.hp; if (lost > 0) { B.dmgTaken += lost; B.dmgLog.push([this.t, lost, this.boss ? 1 : this.miniE ? 2 : 0]); if (this.boss || this.miniE) B.dmgBoss += lost; } if (!mortal) this.hp = 1e9; };
+    const down0 = R.down;
+    R.down = function () { B.deaths++; if (!mortal) { this.hp = 1e9; return; } if (this.revives > 0) return down0.call(this); B.diedAt = (this.runT || 0) + this.t; B.diedZone = this.stageI; B.diedLv = this.level; B.dead = true; };
+    B.minHp = 1e9;
     const hit0 = R.hit;
     R.hit = function (e, dmg, nx, ny) { const h0 = e.hp; hit0.call(this, e, dmg, nx, ny); const d = Math.max(0, h0 - Math.max(0, e.hp)); B.hits.push([this.t, d, e.boss ? 1 : e.mini ? 2 : 0]); };
     const SPEC = { lens: ['resizer', 'blaster', 'freeze', 'sprinkle', 'cutter', 'jaw', 'ketchup', 'drone', 'sentry', 'espresso', 'sentrybot'],
@@ -110,7 +116,8 @@ const URL = 'http://localhost:8765/play3d.html?dev=1&q=retro&autores=0';
     B.step = function (n) {
       const dt = 1 / 30;
       for (let i = 0; i < n; i++) {
-        if (R.state === 'over') return 'over';
+        if (R.state === 'over' || B.dead) return 'over';
+        if (B.mortal && R.hp < B.minHp) B.minHp = R.hp;
         if (R.t > 470 && !R.finalFight) return 'over';
         if (R.state === 'play') B.think(dt);
         R.update(dt);
@@ -121,7 +128,7 @@ const URL = 'http://localhost:8765/play3d.html?dev=1&q=retro&autores=0';
       }
       return R.state + ' t=' + R.t.toFixed(1) + ' lv=' + R.level + ' live=' + R.enemies.length;
     };
-  }, [portalAt, policy]);
+  }, [portalAt, policy, !!process.env.MORTAL]);
   const t0 = Date.now();
   let st = '';
   for (let k = 0; k < 400; k++) {
@@ -140,6 +147,7 @@ const URL = 'http://localhost:8765/play3d.html?dev=1&q=retro&autores=0';
       dps30: dps, bossDps30: bdmg, minisAll: B.minis, dmgLog: B.dmgLog, maxHpEnd: (PC.PLAYER.HP + (R.stats.bonusHp||0)), armor: R.stats.armor, regen: R.stats.regen, stuck: B.stuck, shrines: B.shrines, portalT: B.portalT, final: { t: R.t, runT: R.runT, level: R.level, kills: R.kills, gold: R.gold, state: R.state, won: R.won, finalFight: R.finalFight, stageI: R.stageI,
       w: R.weapons.map(w => w.key + w.level + (w.evolved ? '*' : '')).join(' '), p: R.passiveOrder.map(k => k + R.passives[k]).join(' '), items: R.itemOrder.map(k => k + R.items[k]).join(' ') }, lvT: B.lvT };
   });
+  Object.assign(out, await p.evaluate(() => ({ mortal: BOT.mortal, diedAt: BOT.diedAt || null, diedZone: BOT.diedZone, diedLv: BOT.diedLv, minHp: Math.round(BOT.minHp), won: PC3.game.won })));
   out.errs = errs.slice(0, 5);
   out.args = { hero, stage, portalAt, tier, policy };
   const fs = require('fs');

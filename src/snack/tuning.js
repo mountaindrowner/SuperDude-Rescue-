@@ -376,6 +376,33 @@ PC.SNACK = PC.SNACK || {};
       { name: 'SUNSET',           sky: '#a07ccc', skyMix: 0.65, tint: [0.86, 0.78, 0.98], lift: [0.035, 0.005, 0.045], sat: 0.96, vig: 0.38, key: '#ff9a6a', keyI: 0.75, hemiI: 0.8 },
     ],
   };
+  // MAIN STREET 3D SPAWN DIRECTOR (v0.99.72, Mark: "Lets balance to make it harder" -> "Analyze the
+  // balancing done in pokebonk and apply similar logic"; docs/pokebonk_study/enemies.md 1.4-1.5,
+  // progression.md 1.1 / 1.4). PokéBonk's rules, in our own numbers: the threat grows with TIME on
+  // three curves, a crowd that grows with the square of time, elites that get commoner every
+  // minute, and early snacks that are fewer but CHUNKIER. One PokéBonk zone (10:00) is about our
+  // whole run (3 zones, 6-9 min: the same climb in player power), so every curve runs on the RUN
+  // clock (minutes since the drop-in, across zones) and replaces the 2D WAVES' hp / dmg steps and the
+  // per-zone STAGE_HP. The 2D Snack Attack keeps WAVES. Measured with tools/bot3d.js (MORTAL=1).
+  T.DIRECTOR3D = {
+    // snack HP x (1 + HP_LIN m + HP_SQ max(0, m - HP_SQ_FROM)^2), m = run minutes   vs PB zone 1: .3 / .15 from 1.5
+    HP_LIN: 0.3, HP_SQ: 0.15, HP_SQ_FROM: 1.5,
+    HP_K: 0.65,                                  // our scale: PokéBonk's curve on OUR weapons' numbers (bot-calibrated)
+    // the EARLY CHUNK: x(EARLY_END + EARLY_ADD x (1 - m / EARLY_MIN)) HP, its XP up by EARLY_XP of that
+    EARLY_END: 1.35, EARLY_ADD: 1.05, EARLY_MIN: 8, EARLY_XP: 0.35,           // vs PB 2.4 -> 1.35 over 8:00, XP +35% of it
+    XP_K: 0.8,                                   // a snack's XP x this: the bigger crowd would level you too fast (v0.99.42's pace kept)
+    DMG_LIN: 0.13,                                                           // snack damage x (1 + .13 m)   vs PB .13 / min
+    // the CROWD: (C0 + C1 s + C2 (s / 60)^2) x CROWD_K, s = run seconds        vs PB virtual cap 10 + .65 s + 4.5 min^2
+    C0: 10, C1: 0.45, C2: 4.5, CROWD_K: 0.4,     // ours refills at once (PB's early crowd is held back by its spawn income): a gentle first minute, then the square takes over
+    ZONE_CROWD: 0.4,                             // x(1 + .4 per later zone) on the crowd       vs PB +60% per zone
+    TRICKLE: 1.4,                                // above the crowd, extra spawns up to this x the crowd
+    LIVE_CAP: 220,                               // snacks actually alive; past it each new one counts as several:
+                                                 // HP and XP x (crowd / LIVE_CAP)              vs PB live cap 500-800 + weight
+    LOW_PERF_CAP: 0.7,                           // a device still slow at the smallest render size: 70% as many (heavier) snacks  vs PB FPS governor
+    // ELITES: chance per spawn BASE + PER_MIN m + PER_ZONE (zone - 1) + the tier's, none before FROM s
+    ELITE: { BASE: 0.012, PER_MIN: 0.004, PER_ZONE: 0.03, FROM: 90, HP: 4.5, SIZE: 1.35, XP: 3, DMG: 1.3 },   // vs PB the same + x4.5 HP / 1.35 size / x6 XP (x3 here: ours come in bigger numbers)
+    STAMPEDE_ZONE: 6,                            // a stampede has 6 more rollers each later zone   vs PB +8 per stage
+  };
   // MAIN STREET 3D FAIR FIGHTS (v0.99.65, Step 0 of the PokéBonk homage; docs/PB_CRITIQUE.md,
   // docs/pb_compare/06_run.md RUN-6). The bot found King fights of 77 s to 1,460 s and a
   // HOTPLATE that never died (his HP followed your LEVEL). Now a boss is sized to YOUR
@@ -418,9 +445,13 @@ PC.SNACK = PC.SNACK || {};
   // the next. hp/dmg scale every snack (and the bosses' HP), spawn scales
   // the crowd, gold scales coins (harder = richer).
   T.TIERS3D = [
-    { label: 'NORMAL', col: '#a8e04a', hp: 1,   dmg: 1,    spawn: 1,    gold: 1,   desc: 'The classic lunch rush.' },
-    { label: 'HARD',   col: '#f2c33c', hp: 1.7, dmg: 1.25, spawn: 1.25, gold: 1.4, desc: 'Tougher snacks, bigger crowds, more gold.' },
-    { label: 'SUPER',  col: '#ff6b6b', hp: 2.6, dmg: 1.5,  spawn: 1.5,  gold: 1.8, desc: 'Only for true Super Dudes. Lots of gold!' },
+    // v0.99.72 (Mark: "make it harder ... apply PokéBonk's logic"): PokéBonk's tier ratios. The
+    // curves (DIRECTOR3D) now carry the difficulty; a tier multiplies them, plus faster snacks
+    // (spd) and more elites (elite). Was HARD 1.7 / 1.25 / 1.25, SUPER 2.6 / 1.5 / 1.5.
+    //                                                        vs PB hp 1/1.4/1.9, dmg 1/1.42/1.96, speed 1/1.08/1.16, amount 1/1.3/1.6, elite +0/4/8%
+    { label: 'NORMAL', col: '#a8e04a', hp: 1,   dmg: 1,    spawn: 1,   spd: 1,    elite: 0,    gold: 1,   desc: 'The classic lunch rush.' },
+    { label: 'HARD',   col: '#f2c33c', hp: 1.4, dmg: 1.42, spawn: 1.3, spd: 1.08, elite: 0.04, gold: 1.4, desc: 'Tougher snacks, bigger crowds, more gold.' },
+    { label: 'SUPER',  col: '#ff6b6b', hp: 1.9, dmg: 1.96, spawn: 1.6, spd: 1.16, elite: 0.08, gold: 1.8, desc: 'Only for true Super Dudes. Lots of gold!' },
   ];
   // MAIN STREET 3D run ending (v0.90.0, the Megabonk homage): a BOSS PORTAL
   // opens mid-run; step in to fight KING FRANK for the win. Wait until the

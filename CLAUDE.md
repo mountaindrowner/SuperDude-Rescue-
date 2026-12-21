@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 166/166,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 167/167,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -309,6 +309,11 @@
   tools/build_itch.sh` builds `dist/portion-control-<v>-jungle-itch.zip`; the page kit is
   `itch/JUNGLE_EDITION.md` + `itch/jungle/`. This session cannot reach itch.io (network policy):
   Mark uploads by hand.
+- THE DIRECTOR (v0.99.72, Mark: "make it harder ... apply PokéBonk's balancing"): tuning.js
+  `DIRECTOR3D` + run3d `dirHp` / `dirEarly` / `dirDmg` / `dirCrowd` / `dirElite` / `dirWeight`: snack HP,
+  damage and the crowd grow on the RUN clock (one PokéBonk zone ~ our whole run), chunkier early snacks,
+  elites by the minute, weighted snacks past LIVE_CAP; tiers are PokéBonk's ratios. Balance with
+  `MORTAL=1 node tools/bot3d.js danny jungle 130 1 smart` (TUNE='{"DIRECTOR3D":{...}}' to sweep).
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

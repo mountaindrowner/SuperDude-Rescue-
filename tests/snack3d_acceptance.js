@@ -1746,6 +1746,32 @@ async function startRun(p, hero, stage, mortal) {
     return (r.state === 'over' && r.ended) || r;
   });
 
+  await test('balance', 'v0.99.72 THE DIRECTOR (PokéBonk\'s balance): snack HP, damage and the crowd grow on the RUN clock, early snacks are chunkier, elites get commoner (none before 1:30), past the live cap a snack weighs more, tiers add speed', async () => {
+    await page.calm();
+    return await page.evaluate(() => {
+      const R = PC3.game, D = PC.SNACK.DIRECTOR3D, out = {}, t0 = R.t, rt0 = R.runT, tier0 = PC3.tier;
+      try {
+        out.hp = R.dirHp(0) < R.dirHp(3) && R.dirHp(3) < R.dirHp(6) && R.dirHp(6) < R.dirHp(9) && R.dirHp(9) / R.dirHp(0) > 8;
+        out.early = Math.abs(R.dirEarly(0) - (D.EARLY_END + D.EARLY_ADD)) < 1e-6 && Math.abs(R.dirEarly(D.EARLY_MIN + 1) - D.EARLY_END) < 1e-6;
+        out.dmg = Math.abs(R.dirDmg(5) - (1 + 5 * D.DMG_LIN)) < 1e-6;
+        out.crowd = R.dirCrowd(30) < R.dirCrowd(120) && R.dirCrowd(120) < R.dirCrowd(480) && R.dirCrowd(60) < 30;
+        R.runT = 0; R.t = 30; out.noEliteEarly = R.dirElite() === 0;
+        R.t = 300; out.eliteLate = R.dirElite() > D.ELITE.BASE;
+        // a snack made late is tougher than one made at the start
+        R.t = 10; R._w = 1; const a = R.makeDef(0, false, true); R.t = 420; const b = R.makeDef(0, false, true);
+        out.tougher = b.hp > a.hp && b.dmg >= a.dmg;
+        // past the live cap one snack stands in for several
+        R.t = 10; R._w = 2; const c = R.makeDef(0, false, true); R._w = 1; const d = R.makeDef(0, false, true);
+        out.weight = Math.abs(c.hp / d.hp - 2) < 0.1 && c.xp > d.xp * 1.9;
+        // a tier's faster snacks
+        R.t = 10; PC3.tier = 3; const e = R.addEnemy(R.makeDef(0, false, true), R.px + 400, R.py); PC3.tier = 1; const f = R.addEnemy(R.makeDef(0, false, true), R.px + 420, R.py);
+        out.tierSpd = e.spd > f.spd * 1.1;
+        R.enemies.length = 0;
+      } finally { R.t = t0; R.runT = rt0; PC3.tier = tier0; R._w = 1; }
+      return Object.values(out).every(Boolean) || out;
+    });
+  });
+
   await test('edition', 'v0.99.71 THE JUNGLE EDITION (the itch build): only JUNGLE ISLAND and only DANNY; a saved MAIN STREET + KEVIN fall back to them, and a run starts on the island', async () => {
     const tctx = await browser.newContext({ viewport: { width: 960, height: 540 } });
     await tctx.addInitScript(() => { try { if (!sessionStorage.getItem('edT')) { sessionStorage.setItem('edT', '1'); localStorage.setItem('pc3d.rec', JSON.stringify({ runs: 3, hero: 'kevin', stage: 'street', tier: 1 })); } } catch (e) {} });

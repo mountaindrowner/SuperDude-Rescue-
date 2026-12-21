@@ -12,6 +12,35 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-21 - v0.99.72: HARDER, BY POKEBONK'S BALANCE (Mark: "Lets balance to make it harder" ->
+  "Analyze the balancing done in pokebonk and apply similar logic").**
+  - PokéBonk's rules (docs/pokebonk_study/enemies.md 1.4-1.5, progression.md; its curves read in
+    its rules.js / boss.js, study only): enemy HP x (1 + .3 m + .15 (m - 1.5)^2) per zone minute,
+    x [1, 5.5, 13] per zone; damage x (1 + .13 m); an EARLY CHUNK (HP x2.4 at 0:00 -> x1.35 by 8:00,
+    XP +35% of it); a crowd cap 10 + .65 s + 4.5 min^2, x(1 + .6 per zone), and past the live cap one
+    sprite stands in for several (HP + XP x the weight); elites 1.2% + .4%/min + 3%/zone (none
+    before 1:30, x4.5 HP); tiers HP 1/1.4/1.9, dmg 1/1.42/1.96, speed 1/1.08/1.16, amount 1/1.3/1.6,
+    elites +0/4/8%; an FPS governor lowers the live cap.
+  - OURS (tuning.js `DIRECTOR3D`, run3d `dirHp` / `dirEarly` / `dirDmg` / `dirCrowd` / `dirElite` /
+    `dirWeight`): ONE PokéBonk zone ~ OUR WHOLE RUN (the same climb in player power), so the curves
+    run on the RUN clock across our 3 zones and replace the 2D WAVES' hp / dmg steps + STAGE_HP
+    (the 2D Snack Attack keeps WAVES). Calibrated with the bot (tools/bot3d.js now has MORTAL=1:
+    real HP, the run ends at the first fall; TUNE='{...}' overrides knobs; PORT=): HP_K 0.65 (our
+    weapons' scale), XP_K 0.8 (the bigger crowd would level you too fast), crowd x0.4 with a gentler
+    linear term (ours refills at once; PB's early crowd is held back by its spawn income: Mark asked
+    for a gentle first minute in v0.98.1), +40% crowd per later zone, director elites x3 XP + a
+    coin shower (no chest; the scheduled GOLDEN SNACKS keep theirs), stampedes +6 rollers a zone.
+    TIERS3D now PokéBonk's ratios + `spd` + `elite`. LIVE_CAP 220 (x0.7 when `PC3.lowPerf`, set by
+    autoRes after it has dropped the outline).
+  - MEASURED (Danny, Jungle, NORMAL, 4 mortal + 2 immortal runs each): the FIRST MINUTE is as before
+    (10-12 alive at 0:30, 18-24 at 1:00; level 3-6 at 1:00); by 2:00 46-66 alive (was 29-34); at 5:00
+    187-279 alive (was 125-155); damage taken over a run 1,170-1,640 (was 878-1,054); end levels
+    17-26 (was 23-27). The weak mortal bot still falls at 2:50-4:50 (it did at 3:05-3:20): the
+    pressure is in the middle and late game, where a good player lives.
+  Suite 167/167 (+1 director test).
+  NEXT: Mark plays it (NORMAL and HARD) and says where it bites too hard or too soft; the knobs are
+  all in DIRECTOR3D (HP_K, CROWD_K, ZONE_CROWD, DMG_LIN, ELITE, XP_K).
+
 - **2026-12-21 - v0.99.71 (page Version 87): THE JUNGLE ISLAND EDITION for itch (Mark: "Removing all the maps except
   for the jungle and all the players except for Super Dude Danny, and put it on itch").**
   - `src3d/edition3d.js` (PC3.EDITION, null in the full game; PC3.EDITIONS.jungle = stages
