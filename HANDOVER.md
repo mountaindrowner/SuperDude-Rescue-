@@ -12,7 +12,7 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-21 - v0.99.74: OUR SOUNDS IN POKEBONK'S CHARACTER (Mark: "Lets make sure our sound effects are
+- **2026-12-21 - v0.99.74 (page Version 90): OUR SOUNDS IN POKEBONK'S CHARACTER (Mark: "Lets make sure our sound effects are
   similar to the pokebonk but our own").**
   - THEIR CHARACTER, measured from 50 of their effects (docs/pokebonk_study/sound_inventory.md): a
     typical sound is 2 parts and 0.2 s (90% under 0.6 s); plain waves (square 34%, sine 32%,
