@@ -319,6 +319,22 @@ window.PC = window.PC || {};
     },
 
     // ---- mix control (persisted) ----
+    // v0.99.73 (3D, the PokéBonk loudness rules): dip the music to depth x its volume for sec
+    // seconds, then back over 0.8 s - the synth score (musicGain) and the classic tracks alike
+    duckTo: function (depth, sec) {
+      if (!ctx || !musicGain) return;
+      var t0 = ctx.currentTime, v = VOLS.music, k = Math.max(0, Math.min(1, depth));
+      try {
+        musicGain.gain.cancelScheduledValues(t0); musicGain.gain.setValueAtTime(musicGain.gain.value, t0);
+        musicGain.gain.linearRampToValueAtTime(v * k, t0 + 0.15); musicGain.gain.setValueAtTime(v * k, t0 + 0.15 + sec);
+        musicGain.gain.linearRampToValueAtTime(v, t0 + 0.95 + sec);
+      } catch (e) {}
+      if (musicEl) {
+        musicEl.volume = v * k;
+        if (duckTimer) clearTimeout(duckTimer);
+        duckTimer = setTimeout(function () { if (musicEl) musicEl.volume = VOLS.music; }, (sec + 0.5) * 1000);
+      }
+    },
     getVols: function () { return { music: VOLS.music, sfx: VOLS.sfx }; },
     setMusicVol: function (v) {
       VOLS.music = Math.max(0, Math.min(1, v));

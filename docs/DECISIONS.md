@@ -369,6 +369,12 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   snacks, weighted snacks past the live cap), tiers are its ratios. The first minute stays gentle
   (v0.98.1); the pressure comes in the middle and late game. Knobs: tuning.js DIRECTOR3D.
 
+- **F32. Sound by PokéBonk's loudness rules** (Mark, 2026-12-21: "apply loudness rules and make sure
+  we have the same amount of sound effects where applicable"; not their sounds, which he scrapped):
+  one loudness ladder (danger > hits > rewards > chatter; the more often, the quieter; your weapons
+  over the snacks' shots), cooldowns, thinning, a voice cap, music dips for big moments, and a sound
+  for every event of ours that has one in PokéBonk.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

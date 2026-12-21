@@ -1788,6 +1788,54 @@ async function startRun(p, hero, stage, mortal) {
     return ok || { r, g, errs };
   });
 
+  await test('sound', 'v0.99.73 THE LOUDNESS RULES (PokéBonk\'s ladder): every sound has a target and plays at it (a hit = 100), danger over hits over rewards over chatter, your weapons over the snacks\' shots, cooldowns + thinning + a 56 / 26 voice cap, the music dips for big moments', async () => {
+    return await page.evaluate(async () => {
+      const X = PC3.SFX, B = X.bank, out = {};
+      if (!X.ready) { X.build(); for (let i = 0; i < 100 && !X.ready; i++) await new Promise(r => setTimeout(r, 100)); }
+      if (!X.ready) return true;                                    // no audio in this browser: nothing to level
+      const eff = n => B[n].loud * X.levelOf(n), rel = n => 100 * eff(n) / eff('hit');
+      out.allTargets = Object.keys(B).every(n => X.LOUD[n]);
+      out.onTarget = Object.keys(B).every(n => Math.abs(rel(n) - X.LOUD[n]) < 1.5);
+      out.ladder = rel('slam') > rel('hurt') && rel('hurt') > rel('hit') && rel('hit') > rel('levelup') && rel('levelup') > rel('coin') && rel('coin') > rel('gem') && rel('gem') > rel('uiClick') && rel('uiClick') > rel('uiHover');
+      out.weaponsOverSnacks = rel('w_resizer') > rel('eshot') && rel('w_blaster') > rel('bshot');
+      out.denyOverClick = rel('uiDeny') > rel('uiClick') * 2;
+      out.lootTiers = rel('loot0') <= rel('loot1') && rel('loot1') < rel('loot2') && rel('loot2') < rel('reveal') && rel('reveal') < rel('revealBig');
+      out.rules = X.COOL.hit === 0.035 && X.COOL.gem === 0.035 && X.DENSE.w_resizer && X.DUCK.evolve[0] === 0.2 && [26, 56].includes(X.voices().max);
+      out.duckTo = typeof PC.audio.duckTo === 'function';
+      return Object.values(out).every(Boolean) || out;
+    });
+  });
+  await test('sound', 'v0.99.73 EVERY EVENT HAS ITS SOUND: a crit pings, the shrink ray zips, a buff (rally, vacuum, freeze) rises, a bomb booms, a stampede sounds the horn, a rare+ level-up hand rings its tier, the prize lands with a clunk, game over has its own phrase', async () => {
+    await page.calm();
+    const got = await page.evaluate(async () => {
+      const R = PC3.game, X = PC3.SFX, heard = [], p0 = X.play;
+      X.play = function (n, o) { heard.push(n); return p0.call(this, n, o); };
+      const h0 = PC3.sfx.horn; PC3.sfx.horn = function () { heard.push('horn'); };
+      const st = { c: R.stats.critChance, hero: R.heroId };
+      try {
+        const def = R.makeDef(0, false, true), e = R.addEnemy(def, R.px + 300, R.py); e.hp = e.maxHp = 1e6;
+        R.stats.critChance = 1; R.hit(e, 1, 1, 0); R.stats.critChance = st.c;
+        R.heroId = 'danny'; e.shr = 0; R.shrinkSnack(e);
+        R.heroId = 'kevin'; R.rallyT = 0; R.rally(); R.rallyT = 0;
+        R.heroId = st.hero;
+        R.collect({ kind: 'vacuum' }); R.collect({ kind: 'freeze' }); R.freezeT = 0;
+        R.spawnRollers(3);
+        R.enemies.length = 0;
+        const RR = PC.SNACK.RARITY3D;
+        PC3.hud.cards('LEVEL 2!', [{ title: 'A', desc: 'a', rar: RR[4], icon: '' }], function () {});
+        await new Promise(r => setTimeout(r, 300));
+        PC3.hud.closeCards(); R.state = 'play';
+      } finally { X.play = p0; PC3.sfx.horn = h0; }
+      return heard;
+    });
+    const want = ['crit', 'shrink', 'power', 'horn', 'revealBig'];
+    const miss = want.filter(n => got.indexOf(n) < 0);
+    // the prize landing + game over, by their code (a chest window and a real death are tested elsewhere)
+    const src = require('fs').readFileSync(require('path').join(__dirname, '../src3d/hud3d.js'), 'utf8') + require('fs').readFileSync(require('path').join(__dirname, '../src3d/run3d.js'), 'utf8');
+    const wired = /UI\.sfx\('equip'\)/.test(src) && /SFX\.play\('defeat'\)/.test(src) && /'loot0'/.test(src);
+    return (!miss.length && wired) || { miss, wired, got: got.slice(0, 20) };
+  });
+
   await test('errors', 'no page errors anywhere in this suite', async () => page._errs.length === 0 || page._errs.slice(0, 5));
 
   // ================= REPORT =================

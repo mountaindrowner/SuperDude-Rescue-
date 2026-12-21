@@ -12,6 +12,36 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-21 - v0.99.73: THE SOUND PASS, BY POKEBONK'S LOUDNESS RULES (Mark: "Lets apply loudness rules
+  and make sure we have the same amount of sound effects where applicable to our game"; the study is
+  docs/pokebonk_study/sound_inventory.md).**
+  - MEASURED FIRST (the bank renders each sound, `land` now records its LOUDNESS: the loudest 50 ms
+    RMS). Before, on PokéBonk's scale (a hit = 100): menu click 276 (theirs 36), hover 99 (14), gem
+    247 (41), coin 406 (49), our weapons 150-990 (their kit 25-55), hurt 707 (165): our hit was
+    almost the quietest sound in the game.
+  - THE RULES (sfx3d.js): `LOUD` gives every one of the 110 sounds a target on one ladder and `levelOf`
+    plays it at target / its measured loudness (REF 0.13 = a hit): slam 315, impact 258, legendary
+    reveal 235, boss death 230, boom / crash 200, roar 167, hurt 165, big weapons 150, hit 100,
+    level up 95, deny 82, warning 81, rapid weapons 50 (over the snacks' shots at 35), coin / heal 49,
+    gem 41, click 36, hover 14, footsteps 12. `COOL` per-sound cooldowns (hit / gem 35 ms, pop 30,
+    coin 50, hurt 100, slam 150 ...); `DENSE` sounds (weapons, pops, gems, shots, steps) thin out as
+    they stack (x 1/sqrt n, draining 3 a second); a 56 voice cap (26 on touch, +16 for short ones);
+    a compressor (-14 dB 4:1) before a hard limiter (-4 dB 20:1); the rapid weapons through a darker
+    KIT bus (-6 dB above 2.6 kHz, 5.2 kHz low-pass); `DUCK` dips the music per moment (evolution to
+    20% for 3.5 s, legendary 25% 2.2 s, boss down, game over ...) via the new `PC.audio.duckTo` (the
+    synth score and the classic tracks alike). The XP chain climbs a pentatonic (0.45 s to keep it).
+    The weapons' old x1.45 is in their target now. Music volume stays the player's setting.
+  - COVERAGE (an event of ours that had no sound): CRIT ping, Danny's SHRINK zip (higher each step),
+    a POWER rise for buffs (Kevin's rally, vacuum, freeze), the bomb pickup booms, the STAMPEDE horn,
+    GAME OVER (`defeat`), the prize landing in the gear bar (`equip`), LOOT TIERS by rarity (chest:
+    common `loot0`, uncommon `loot1`, rare `loot2` + the chest chime, epic `reveal`, legendary /
+    evolved / gold `revealBig`; a level-up hand with a rare+ card rings its tier). Not applicable:
+    dodge (no misses), the kill streak (no streak yet), their catching / slots / crafting / versus.
+  Suite 169/169 (+2 sound tests: every sound on its target + the ladder + the rules; every event
+  hooked).
+  NEXT: Mark listens (the hits are much louder, the chatter much quieter) and says what to nudge
+  (one number each in LOUD); then the boss rulebook.
+
 - **2026-12-21 - v0.99.72 (page Version 88): HARDER, BY POKEBONK'S BALANCE (Mark: "Lets balance to make it harder" ->
   "Analyze the balancing done in pokebonk and apply similar logic").**
   - PokéBonk's rules (docs/pokebonk_study/enemies.md 1.4-1.5, progression.md; its curves read in

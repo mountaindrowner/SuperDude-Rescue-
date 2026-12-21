@@ -715,7 +715,7 @@ window.PC3 = window.PC3 || {};
     if (e.shr >= 3) dmg *= 1.2;                                  // v0.99.58 fully SHRUNK by Danny's ray
     // v0.99.2 items: CRITS (double, a big orange number) and the ICE CUBE freeze
     var crit = this.stats.critChance && Math.random() < this.stats.critChance;
-    if (crit) dmg *= 2;
+    if (crit) { dmg *= 2; if (PC3.SFX) PC3.SFX.play('crit', { x: e.x, y: e.y }); }   // v0.99.73 a crit has its own ping
     if (this.items.icecube && !e.boss && Math.random() < PC3.itemChance(this, 'icecube', 0.08)) { e.slowT = Math.max(e.slowT || 0, 2); e.iceT = 2; }
     this.dpsMark(e, dmg);
     if (e.fsec) dmg = this.fairDmg(e, dmg);
@@ -1195,7 +1195,7 @@ window.PC3 = window.PC3 || {};
     if (!key) return;
     var ang = Math.random() * Math.PI * 2, side = { x: Math.cos(ang), y: Math.sin(ang) }, perp = { x: -side.y, y: side.x };
     var def = this.makeExtra(key), n = count || 6;      // v0.99.66 a zone STAMPEDE sends a longer line
-    if (count) this.hud.banner('STAMPEDE!', 'HOP OVER THEM OR GET OUT OF THE WAY!', '#ff9d3b');
+    if (count) { this.hud.banner('STAMPEDE!', 'HOP OVER THEM OR GET OUT OF THE WAY!', '#ff9d3b'); if (PC3.sfx && PC3.sfx.horn) PC3.sfx.horn(); }
     for (var i = 0; i < n; i++) {
       var off = (i - (n - 1) / 2) * 56 + (Math.random() - 0.5) * 20;
       var x = this.px - side.x * 560 + perp.x * off, y = this.py - side.y * 560 + perp.y * off;
@@ -1756,9 +1756,9 @@ window.PC3 = window.PC3 || {};
     else if (g.kind === 'coin') this.addGold(g.v);
     else if (g.kind === 'coinbag') this.addGold(10 + ((Math.random() * 11) | 0));
     else if (g.kind === 'medkit') { this.heal(PC.PLAYER.MEDKIT_HEAL); this.hud.toast('+' + PC.PLAYER.MEDKIT_HEAL + ' HEALTH', '#a8e04a'); }
-    else if (g.kind === 'vacuum') { this.gems.forEach(function (o) { if (o.kind === 'gem') o.fly = true; }); this.hud.toast('SNACK VACUUM!', '#35d0ff'); }
-    else if (g.kind === 'bomb') { this.blast(this.px, this.py, 420, 9999); this.shake = 0.35; this.hud.toast('KA-BOOM!', '#ff6b6b'); }
-    else if (g.kind === 'freeze') { this.freezeT = 5 * (this.stats.durMult || 1); this.hud.toast('FREEZE!', '#35d0ff'); }
+    else if (g.kind === 'vacuum') { this.gems.forEach(function (o) { if (o.kind === 'gem') o.fly = true; }); this.hud.toast('SNACK VACUUM!', '#35d0ff'); if (PC3.SFX) PC3.SFX.play('power'); }
+    else if (g.kind === 'bomb') { this.blast(this.px, this.py, 420, 9999); this.shake = 0.35; this.hud.toast('KA-BOOM!', '#ff6b6b'); if (PC3.SFX) PC3.SFX.play('impact'); }
+    else if (g.kind === 'freeze') { this.freezeT = 5 * (this.stats.durMult || 1); this.hud.toast('FREEZE!', '#35d0ff'); if (PC3.SFX) PC3.SFX.play('power', { rate: 0.8, exact: true }); }
   };
   PC3.Run.prototype.dropChest = function (x, y, kind, evo) {
     this.chests.push({ x: x, y: y, kind: kind, evo: kind === 'boss' || !!evo });
@@ -1814,13 +1814,14 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.shrinkSnack = function (e, evo) {
     if (this.heroId !== 'danny' || e.boss || e.mini || (e.shr || 0) >= 3) return;
     e.shr = (e.shr || 0) + 1;
+    if (PC3.SFX) PC3.SFX.play('shrink', { x: e.x, y: e.y, low: true, rate: 1 + e.shr * 0.12, exact: true });   // v0.99.73 the shrink ray zips (higher each step)
     e.sc *= 0.88; e.hU *= 0.88; e.r *= 0.92; e.spd *= 0.92; e.dmg *= 0.85;
     if (e.shr === 3) this.gfx.glow.burst(e.x / U, e.hU * 0.5, -e.y / U, 0.4, 1.8, 0.3, PC3.GLOW.star, evo ? PC3.COL.purple : PC3.COL.cyan);
   };
   // KEVIN, CAPTAIN'S RALLY: every jet pass, 3 s of running + firing faster (update / updateWeapons)
   PC3.Run.prototype.rally = function () {
     if (this.heroId !== 'kevin') return;
-    if (!(this.rallyT > 0)) { this.hud.toast("CAPTAIN'S RALLY!", '#35d0ff'); }
+    if (!(this.rallyT > 0)) { this.hud.toast("CAPTAIN'S RALLY!", '#35d0ff'); if (PC3.SFX) PC3.SFX.play('power'); }   // v0.99.73 a buff switches on
     this.rallyT = 3;
     this.gfx.glow.burst(this.px / U, 0.4, -this.py / U, 0.8, 3.2, 0.4, PC3.GLOW.ring, PC3.COL.cyan);
   };
@@ -3065,6 +3066,7 @@ window.PC3 = window.PC3 || {};
     if (this.state === 'over' || this.state === 'dying') return;
     if (won) { this.finishEnd(true); return; }
     this.state = 'dying'; this.dieT = 0;
+    if (PC3.SFX) PC3.SFX.play('defeat');                         // v0.99.73 game over has a sound (it was only the music slowing)
     this.hud.fade(1, 1.5);
     if (PC.audio && PC.audio.setMusicRate) PC.audio.setMusicRate(0.6);
   };

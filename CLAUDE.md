@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 167/167,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 169/169,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -314,6 +314,10 @@
   damage and the crowd grow on the RUN clock (one PokéBonk zone ~ our whole run), chunkier early snacks,
   elites by the minute, weighted snacks past LIVE_CAP; tiers are PokéBonk's ratios. Balance with
   `MORTAL=1 node tools/bot3d.js danny jungle 130 1 smart` (TUNE='{"DIRECTOR3D":{...}}' to sweep).
+- THE LOUDNESS RULES (v0.99.73, Mark, from docs/pokebonk_study/sound_inventory.md): sfx3d.js `LOUD` (every
+  sound's place on one ladder, a hit = 100; `levelOf` plays it at target / its measured loudness), `COOL`
+  cooldowns, `DENSE` thinning, a 56 / 26 voice cap, compressor + limiter, the darker KIT bus for rapid
+  weapons, `DUCK` music dips via `PC.audio.duckTo`. A NEW SOUND NEEDS A LOUD TARGET (the suite checks).
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

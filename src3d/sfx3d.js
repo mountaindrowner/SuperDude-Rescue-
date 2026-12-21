@@ -728,6 +728,49 @@ window.PC3 = window.PC3 || {};
   });
   BANK.w_sentrybot = BANK.w_sentry;
 
+  // ---- v0.99.73 COVERAGE (the PokéBonk sound inventory: an event of ours that had no sound) ----
+  def('crit', 2, 0.3, 0.5, 0.15, function (K, v) {                   // a CRIT: a bright metal ping over the hit
+    var b = v ? 98 : 96;
+    K.bell(midi(b), 0, 0.22, 0.6, 3.5);
+    K.tone('square', midi(b + 7), 0, 0.012, 0.07, 0.22, { lp: 6500 });
+    K.click(0, 0.5, 5000);
+  });
+  def('shrink', 2, 0.2, 0.4, 0.05, function (K, v) {                 // DANNY'S SHRINK RAY: a zip falling away
+    var f = v ? 1500 : 1300;
+    K.tone('sine', f, f * 0.22, 0, 0.15, 0.6, { a: 0.002 });
+    K.tone('square', f / 2, f * 0.1, 0, 0.12, 0.18, { a: 0.002, lp: 2600 });
+  });
+  def('power', 1, 0.8, 0.6, 0.3, function (K) {                      // a BUFF switches on: a riser into a bright chord
+    K.hiss(0, 0.28, 0.25, 'bandpass', 700, 5200, 2, { a: 0.22 });
+    K.tone('triangle', midi(55), midi(67), 0, 0.3, 0.32, { a: 0.03 });
+    K.arp([67, 71, 74, 79], 0.08, 0.05, 0.45, 0.45, 2);
+  });
+  def('equip', 1, 0.65, 0.6, 0.2, function (K) {                     // the prize LANDS in the gear bar: a clunk + a chime
+    K.thump(0, 0.9, 170, 60, 0.12);
+    K.click(0, 0.6, 4200);
+    K.bell(midi(88), 0.04, 0.45, 0.42, 2.76);
+    K.bell(midi(95), 0.1, 0.4, 0.3, 2.76);
+  });
+  // LOOT TIERS by rarity (PokéBonk's rule: the rarer, the longer and louder): 0 common a dull tick,
+  // 1 uncommon a two-note, 2 rare a three-note shimmer; 3 epic = reveal, 4 legendary = revealBig
+  def('loot0', 1, 0.14, 0.4, 0, function (K) {
+    K.tone('triangle', 880, 700, 0, 0.08, 0.5, { a: 0.002 });
+    K.hiss(0, 0.05, 0.3, 'highpass', 3500, 0, 0.7, { a: 0.001 });
+  });
+  def('loot1', 1, 0.36, 0.45, 0.2, function (K) {
+    K.bell(midi(83), 0, 0.2, 0.5, 2); K.bell(midi(88), 0.07, 0.26, 0.5, 2);
+  });
+  def('loot2', 1, 0.6, 0.5, 0.3, function (K) {
+    [86, 91, 95].forEach(function (m, i) { K.bell(midi(m), i * 0.07, 0.34, 0.45, 2); });
+    K.hiss(0.1, 0.4, 0.12, 'highpass', 7000, 0, 0.7, { a: 0.05 });
+  });
+  def('defeat', 1, 2.3, 0.6, 0.4, function (K) {                     // GAME OVER: a falling minor phrase over a low sag
+    var e = K.echo(0.18, 0.3, 0.3);
+    [67, 63, 60, 55].forEach(function (m, i) { K.tone('square', midi(m), 0, i * 0.22, 0.34, 0.24, { lp: 1800, a: 0.01, to: e }); });
+    K.tone('sawtooth', midi(43), midi(40), 0.85, 1.3, 0.22, { lp: 800, a: 0.05 });
+    K.thump(0.85, 0.6, 90, 35, 0.4);
+  });
+
   // ======================= RENDER + PLAY ======================================
   var ctx = null, inBus = null, verbIn = null, buf = {}, ready = false, building = false, vox = 0;
   function seeded(s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
@@ -736,16 +779,25 @@ window.PC3 = window.PC3 || {};
   // that), a few at a time, in bank order so the busiest sounds (pop, hit,
   // gem) are ready first. Each one is live as soon as it lands.
   var CHAIN = null, todo = 0;
+  var kitBus = null;
   function chain() {
+    // v0.99.73 (the PokéBonk loudness rules, docs/pokebonk_study/sound_inventory.md): a gentle
+    // COMPRESSOR (-14 dB, 4:1) then a hard LIMITER (-4 dB, 20:1): big moments squash, never clip
+    var comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.knee.value = 6; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
     var lim = ctx.createDynamicsCompressor();
-    lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 10; lim.attack.value = 0.002; lim.release.value = 0.18;
-    lim.connect(PC.audio.sfxBus());
-    inBus = ctx.createGain(); inBus.gain.value = 1.15; inBus.connect(lim);
+    lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.08;
+    comp.connect(lim); lim.connect(PC.audio.sfxBus());
+    inBus = ctx.createGain(); inBus.gain.value = 1.15; inBus.connect(comp);
+    // the KIT bus: the rapid weapons (heard hundreds of times a minute) a little darker, never shrill
+    var shelf = ctx.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 2600; shelf.gain.value = -6;
+    var klp = ctx.createBiquadFilter(); klp.type = 'lowpass'; klp.frequency.value = 5200; klp.Q.value = 0.5;
+    kitBus = ctx.createGain(); kitBus.connect(shelf); shelf.connect(klp); klp.connect(inBus);
     var cv = ctx.createConvolver(), ir = ctx.createBuffer(2, Math.floor(ctx.sampleRate * 1.1), ctx.sampleRate), r2 = seeded(77), j;
     for (var ch = 0; ch < 2; ch++) { var q = ir.getChannelData(ch); for (j = 0; j < q.length; j++) q[j] = (r2() * 2 - 1) * Math.pow(1 - j / q.length, 3.2); }
     cv.buffer = ir; verbIn = ctx.createGain(); verbIn.gain.value = 0.9;
     var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 300;
-    verbIn.connect(hp); hp.connect(cv); cv.connect(lim);
+    verbIn.connect(hp); hp.connect(cv); cv.connect(comp);
     return true;
   }
   function build() {
@@ -776,6 +828,11 @@ window.PC3 = window.PC3 || {};
       var ab = ctx.createBuffer(1, last, SR), c = ab.getChannelData(0), fade = Math.min(160, last);
       for (j = 0; j < last; j++) c[j] = d[j] / peak * 0.98 * (j > last - fade ? (last - j) / fade : 1);
       (buf[s.k] = buf[s.k] || [])[s.v] = ab;
+      // v0.99.73 its LOUDNESS: the loudest 50 ms (RMS) of the normalised sound, the same measure as
+      // the PokéBonk study's ladder; every play is levelled from it (LOUD below)
+      var w = Math.floor(SR * 0.05), acc = 0, best = 0;
+      for (j = 0; j < last; j++) { acc += c[j] * c[j]; if (j >= w) acc -= c[j - w] * c[j - w]; if (j >= w - 1 || j === last - 1) best = Math.max(best, Math.sqrt(Math.max(0, acc) / Math.min(w, j + 1))); }
+      var B = BANK[s.k]; B._ls = (B._ls || []); B._ls[s.v] = best; B.loud = B._ls.reduce(function (a, x) { return a + (x || 0); }, 0) / B._ls.filter(Boolean).length;
     }
     function go() {
       if (next >= slots.length) return;
@@ -795,40 +852,98 @@ window.PC3 = window.PC3 || {};
     var R = PC3.game, dx = (x - R.px) / 32, dz = -(y - R.py) / 32;
     return Math.max(-0.75, Math.min(0.75, (dx * PC3.camRight.x + dz * PC3.camRight.z) / 10));
   }
-  // v0.99.50 the mix: the constant, passive sounds sit back so the important ones read
-  var MIX = { step: 0.45, gem: 0.7, pop: 0.75, coin: 0.8, hit: 0.75 };
+  // ---- v0.99.73 THE LOUDNESS RULES (Mark: "apply loudness rules"; PokéBonk's ladder, our numbers) ----
+  // Every sound is LEVELLED to a target on one ladder (a normal hit = 100), from its measured
+  // loudness (land: the loudest 50 ms). Danger and impact on top, the feedback of fighting in the
+  // middle, rewards soft, the constant stuff a whisper; your weapons stay above the snacks' attacks.
+  var REF = 0.13;                    // the loudness of a hit (100)
+  var LOUD = {
+    // combat
+    hit: 100, crit: 70, bossHit: 100, pop: 66, shrink: 35,
+    bshot: 35, eshot: 35, eaim: 30, ewarn: 45, cannon: 100, beam: 53, laser: 100, lasercharge: 60,
+    slam: 315, impact: 258, boom: 200, crash: 200, telegraph: 81, roar: 167, horn: 81,
+    whoosh: 30, whoosh2: 30, whip: 56, creak: 60, poof: 66, partyhorn: 60, whistle: 60, slurp: 90, gulp: 70,
+    lob: 40, splat: 50, hiss: 30, bell: 80, bossDie: 230,
+    // you
+    hurt: 165, heart: 45, hop: 49, hop2: 55, land: 43, slide: 46, pad: 92, step: 12, wade: 25, charge: 29, revive: 91, power: 51,
+    // pickups, growing stronger, the run
+    gem: 41, coin: 49, heal: 49, pay: 49, levelup: 95, cardSelect: 45, evolve: 91, fanfare: 75, stage: 75, go: 65,
+    shrine: 51, challenge: 81, portal: 67, notify: 40, alert: 60, defeat: 60, pot: 60, clank: 60,
+    // loot: 5 tiers by rarity (common 28 ... legendary 235), the chest moment, the gear bar
+    loot0: 28, loot1: 28, loot2: 41, reveal: 60, revealBig: 235, chest: 52, equip: 114,
+    chestShake: 60, chestCharge: 50, chestOpen: 90, chestRiser: 40, rollTick: 16,
+    // menus: the more often, the quieter; a "no" is louder than a click on purpose
+    ui: 36, uiClick: 36, uiBack: 36, uiToggle: 30, uiOpen: 40, uiHover: 14, uiBuy: 80, uiDeny: 82,
+    // YOUR weapons: the rapid ones at 50 (over the snacks' shots at 35), the big ones like an impact
+    w_resizer: 50, w_blaster: 50, w_whisk: 50, w_lasso: 50, w_salt: 50, w_pineapple: 50, w_seeds: 50, w_grease: 50,
+    w_ketchup: 50, w_drone: 50, w_sentry: 50, w_sentrybot: 50, w_cutter: 50, w_jaw: 50, w_zap: 50, w_sprinkle: 50,
+    w_microwave: 50, w_freeze: 50, w_haymaker: 56, w_skillet: 56,
+    w_espresso: 100, w_fridge: 120, w_strike: 150, w_comet: 150, w_beam: 150, w_vortex: 150,
+  };
+  var KIT = { w_resizer: 1, w_blaster: 1, w_whisk: 1, w_lasso: 1, w_salt: 1, w_pineapple: 1, w_seeds: 1, w_grease: 1, w_ketchup: 1,
+    w_drone: 1, w_sentry: 1, w_sentrybot: 1, w_cutter: 1, w_jaw: 1, w_zap: 1, w_sprinkle: 1, w_microwave: 1, w_freeze: 1, w_haymaker: 1, w_skillet: 1 };
+  // per-sound COOLDOWNS (s): asked again sooner, it is skipped            vs PB hit 35 ms, xp 35, pop 30, coin 50 ...
+  var COOL = { hit: 0.035, crit: 0.09, bossHit: 0.035, pop: 0.03, gem: 0.035, coin: 0.05, heal: 0.1, bshot: 0.07, eshot: 0.05, eaim: 0.05,
+    boom: 0.06, impact: 0.06, crash: 0.06, slam: 0.15, hurt: 0.1, land: 0.1, hop: 0.05, hop2: 0.05, slide: 0.2, whoosh: 0.08, whoosh2: 0.08,
+    charge: 0.22, pot: 0.05, clank: 0.05, splat: 0.05, lob: 0.05, hiss: 0.1, step: 0.06, wade: 0.1, uiHover: 0.04, uiClick: 0.03,
+    rollTick: 0.05, notify: 0.1, alert: 0.1, shrink: 0.06, cardSelect: 0.05, power: 0.15, equip: 0.1, telegraph: 0.1, horn: 0.3,
+    whip: 0.05, poof: 0.05, loot0: 0.08, loot1: 0.08, loot2: 0.08 };
+  // the constant sounds THIN OUT when they stack: x 1 / sqrt(n), n draining 3 a second   vs PB the move kit
+  var DENSE = { pop: 1, gem: 1, bshot: 1, eshot: 1, eaim: 1, step: 1, splat: 1 };
+  for (var kn in KIT) DENSE[kn] = 1;
+  // big moments DIP the music: [depth, seconds]                         vs PB evolution 20% for 4.8 s, shiny 25% 2.2 s
+  var DUCK = { evolve: [0.2, 3.5], revealBig: [0.25, 2.2], reveal: [0.5, 1.2], chestOpen: [0.55, 0.6], bossDie: [0.3, 2.0],
+    defeat: [0.3, 2.5], levelup: [0.7, 0.6], fanfare: [0.5, 1.5], revive: [0.4, 1.2], roar: [0.6, 1.0], chest: [0.7, 0.4] };
+  var lastT = {}, dens = {};
+  var TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches), VMAX = TOUCH ? 26 : 56;   // vs PB 26 / 56 (+16 short)
+  // the gain a sound plays at (its target over its measured loudness), x the caller's own tweak
+  function levelOf(name, o) {
+    var b = BANK[name], t = LOUD[name];
+    if (t && b && b.loud) return t / 100 * REF / b.loud * (o && o.gain !== undefined ? o.gain : 1);
+    return (b ? b.level : 0.5) * (o && o.gain !== undefined ? o.gain : 1) * 0.8;      // a sound without a target: its old level
+  }
   // play a bank sound: o = { rate, gain, x, y, low (droppable when busy) }
   function play(name, o) {
     var set = buf[name];
     if (!set || !inBus) { if (!ready) build(); return false; }
     if (!ctx || ctx.state !== 'running') return true;
     o = o || {};
-    if (vox > (o.low ? 14 : 26)) return true;
-    var b = BANK[name], ab = set[Math.floor(Math.random() * set.length)] || set[0];
-    var s = ctx.createBufferSource(), g = ctx.createGain(), dest = inBus;
+    var b = BANK[name], now = ctx.currentTime;
+    if (COOL[name] && now - (lastT[name] === undefined ? -9 : lastT[name]) < COOL[name]) return true;
+    var cap = VMAX + (b.dur <= 0.25 ? 16 : 0);
+    if (vox > (o.low ? cap * 0.7 : cap)) return true;
+    lastT[name] = now;
+    var ab = set[Math.floor(Math.random() * set.length)] || set[0];
+    var s = ctx.createBufferSource(), g = ctx.createGain(), dest = KIT[name] && kitBus ? kitBus : inBus;
     s.buffer = ab;
-    s.playbackRate.value = (o.rate || 1) * (o.exact ? 1 : 1 + (Math.random() - 0.5) * 0.06);
-    g.gain.value = b.level * (o.gain === undefined ? 1 : o.gain) * (MIX[name] || 1) * 0.8;   // v0.99.50: the whole bank 20% down
+    s.playbackRate.value = (o.rate || 1) * (o.exact ? 1 : 1 + (Math.random() - 0.5) * (KIT[name] ? 0.1 : 0.06));
+    var lv = levelOf(name, o);
+    if (DENSE[name]) { var d = dens[name]; var n = d ? Math.max(0, d.n - (now - d.t) * 3) + 1 : 1; dens[name] = { n: n, t: now }; lv /= Math.sqrt(n); }
+    g.gain.value = lv;
     var p = pan(o.x, o.y);
-    if (p && ctx.createStereoPanner) { var sp = ctx.createStereoPanner(); sp.pan.value = p; sp.connect(inBus); dest = sp; }
+    if (p && ctx.createStereoPanner) { var sp = ctx.createStereoPanner(); sp.pan.value = p; sp.connect(dest); dest = sp; }
     s.connect(g); g.connect(dest);
     if (b.verb && verbIn) { var vs = ctx.createGain(); vs.gain.value = b.verb; g.connect(vs); vs.connect(verbIn); }
     vox++; s.onended = function () { vox--; };
     s.start();
+    if (DUCK[name]) duck(DUCK[name][0], DUCK[name][1]);
     return true;
   }
-  // big moments push the music down a moment
-  function duck(ms) {
+  // big moments push the music down: depth (x the music volume) for sec seconds, then back over 0.8 s
+  function duck(depth, sec) {
     try {
+      if (PC.audio.duckTo) { PC.audio.duckTo(depth, sec); return; }
       var mb = PC.audio.musicBus(), v = PC.audio.getVols().music, t = ctx.currentTime;
-      mb.gain.cancelScheduledValues(t); mb.gain.setValueAtTime(v * 0.55, t); mb.gain.linearRampToValueAtTime(v, t + ms / 1000 + 0.3);
+      mb.gain.cancelScheduledValues(t); mb.gain.setValueAtTime(v * depth, t); mb.gain.linearRampToValueAtTime(v, t + sec + 0.8);
     } catch (e) {}
   }
 
-  PC3.SFX = { ready: false, count: 0, bank: BANK, play: function (n, o) { var r = play(n, o); if (r && (n === 'reveal' || n === 'revealBig' || n === 'chestOpen')) duck(n === 'chestOpen' ? 300 : 900); return r; }, build: build, names: function () { return Object.keys(BANK); } };
+  PC3.SFX = { ready: false, count: 0, bank: BANK, play: function (n, o) { return play(n, o); }, build: build, names: function () { return Object.keys(BANK); },
+    LOUD: LOUD, COOL: COOL, DENSE: DENSE, DUCK: DUCK, REF: REF, levelOf: levelOf, voices: function () { return { now: vox, max: VMAX }; } };
 
   // ---- route the game's sound calls here (3D page only) ----------------------
   var popN = 0, popT = 0, hitT = 0, wLast = {};
+  var GEM_STEPS = [0, 2, 4, 7, 9, 12, 14, 16];             // v0.99.73 a chain of gems climbs a major pentatonic (vs PB: 5 notes x 3 octaves)
   PC3.installSfx = function () {
     var A0 = PC.audio;
     if (!A0 || A0._sfx3) return;
@@ -837,7 +952,7 @@ window.PC3 = window.PC3 || {};
     function route(name, bankName, opts, duckMs) {
       orig[name] = A0[name];
       A0[name] = function () {
-        if (play(bankName, opts)) { if (duckMs) duck(duckMs); return; }
+        if (play(bankName, opts)) return;                      // v0.99.73: ducks come from the DUCK table
         if (orig[name]) return orig[name].apply(A0, arguments);
       };
     }
@@ -863,7 +978,7 @@ window.PC3 = window.PC3 || {};
       var t = ctx.currentTime, gap = WGAP[key] !== undefined ? WGAP[key] : 0.12;
       if (wLast[key] && t - wLast[key] < gap) return;
       wLast[key] = t;
-      play(name, { low: true, rate: 1 + (Math.random() - 0.5) * 0.05, gain: 1.45 });   // v0.99.50: YOUR weapons louder than the snacks' attacks
+      play(name, { low: true });   // v0.99.50 YOUR weapons over the snacks' attacks: now in LOUD (50 vs 35), thinning when they stack
     };
     // unlocking the audio (the first tap) starts the render
     var un = A0.unlock;
@@ -886,16 +1001,16 @@ window.PC3 = window.PC3 || {};
     old.hit = S.hit;
     S.hit = function (x, y) {
       var now = PC3.now || 0;
-      if (now - hitT < 0.05) return;
+      if (now - hitT < 0.035) return;                                // v0.99.73 PokéBonk's hit gap
       hitT = now;
       if (!play('hit', { x: x, y: y, low: true }) && old.hit) old.hit.apply(S, arguments);
     };
     old.gem = S.gem;
     S.gem = function () {                                               // the pickup streak climbs a scale
       var R = PC3.game, now = R ? R.t : 0;
-      this._streak = now - (this._gemT || -9) < 0.45 ? Math.min(24, (this._streak || 0) + 1) : 0;
+      this._streak = now - (this._gemT || -9) < 0.45 ? Math.min(GEM_STEPS.length - 1, (this._streak || 0) + 1) : 0;
       this._gemT = now;
-      if (!play('gem', { rate: Math.pow(2, this._streak / 24), exact: true, low: true }) && old.gem) { this._streak = Math.max(0, this._streak - 1); old.gem.apply(S, arguments); }
+      if (!play('gem', { rate: Math.pow(2, GEM_STEPS[this._streak] / 12), exact: true, low: true }) && old.gem) { this._streak = Math.max(0, this._streak - 1); old.gem.apply(S, arguments); }
     };
     PC3.sfx = S;
     if (ctx || (PC.audio.context && PC.audio.context())) setTimeout(build, 0);

@@ -231,7 +231,12 @@ window.PC3 = window.PC3 || {};
       flash(0.95); shake(); later(function () { flash(0.5); shake(); }, 140);
       stage.classList.remove('tense'); o.classList.remove('cw-dark');
       if (g0.rarName === 'EVOLVED!') stage.classList.add('evo');                 // an evolution: rainbow rays
-      UI.sfx(g0.evo || gold ? 'revealBig' : 'reveal');
+      // v0.99.73 the reveal by RARITY (PokéBonk's 5 tiers): legendary / evolved / gold = the big one, epic = the
+      // fanfare, the rest the chest chime + their tier (common a tick, uncommon two notes, rare a shimmer)
+      var rn = g0.rarName || '';
+      if (g0.evo || gold || rn === 'LEGENDARY') UI.sfx('revealBig');
+      else if (rn === 'EPIC') UI.sfx('reveal');
+      else { UI.sfx('chest'); UI.sfx(rn === 'RARE' ? 'loot2' : rn === 'UNCOMMON' ? 'loot1' : 'loot0'); }
       later(function () { if (PC3.sfx && PC3.sfx.pay) PC3.sfx.pay(); }, 260);             // a shower of coins
       sparks(18, ['#f2c33c', '#fff6c8', '#ffa83b'], 120, 260, true);
       sparks(36, [col, '#ffffff', '#fff6c8', '#f2c33c'], 150, 340);
@@ -261,7 +266,7 @@ window.PC3 = window.PC3 || {};
       f.style.left = from.left / z + 'px'; f.style.top = from.top / z + 'px'; f.style.width = from.width / z + 'px'; f.style.height = from.height / z + 'px';
       void f.offsetWidth;
       f.style.left = (to.left + 6) / z + 'px'; f.style.top = (to.top + 4) / z + 'px'; f.style.width = '26px'; f.style.height = '26px'; f.style.opacity = '0.2';
-      setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); self.gear.classList.remove('got'); void self.gear.offsetWidth; self.gear.classList.add('got'); UI.sfx('uiBuy'); }, 520);
+      setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); self.gear.classList.remove('got'); void self.gear.offsetWidth; self.gear.classList.add('got'); UI.sfx('equip'); }, 520);   // v0.99.73 the prize lands: clunk + chime
     }
     function finish() {
       if (phase >= 4) flyHome();
@@ -453,6 +458,10 @@ window.PC3 = window.PC3 || {};
     titleOf(body, title, /SHRINE/.test(title) ? 'lime' : 'cyan');
     var list = el('div', 'h-cards', body);
     if (PC3.UI) PC3.UI.sfx('uiOpen');
+    // v0.99.73 a hand with a RARE card or better rings its tier as it opens (the loot ladder)
+    var RI = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4 }, bestR = -1;
+    opts.forEach(function (c) { var ri = c && c.rar ? RI[c.rar.id] : -1; if (ri > bestR) bestR = ri; });
+    if (bestR >= 2 && PC3.UI) setTimeout(function () { PC3.UI.sfx(['', '', 'loot2', 'reveal', 'revealBig'][bestR]); }, 180);
     this._pick = function (i) { if (opts[i]) { self._pick = null; if (PC3.UI) PC3.UI.sfx('uiClick'); pick(opts[i]); } };
     opts.forEach(function (c, i) {
       var b = el('button', 'h-card', list,
