@@ -12,7 +12,7 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-21 - v0.99.72: HARDER, BY POKEBONK'S BALANCE (Mark: "Lets balance to make it harder" ->
+- **2026-12-21 - v0.99.72 (page Version 88): HARDER, BY POKEBONK'S BALANCE (Mark: "Lets balance to make it harder" ->
   "Analyze the balancing done in pokebonk and apply similar logic").**
   - PokéBonk's rules (docs/pokebonk_study/enemies.md 1.4-1.5, progression.md; its curves read in
     its rules.js / boss.js, study only): enemy HP x (1 + .3 m + .15 (m - 1.5)^2) per zone minute,
