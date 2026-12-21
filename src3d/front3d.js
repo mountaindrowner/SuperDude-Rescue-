@@ -41,7 +41,7 @@ window.PC3 = window.PC3 || {};
       // v0.99.65 (Step 0): any stage in the picker is remembered (JUNGLE ISLAND was missing, so a
       // reload always fell back to MAIN STREET)
       var known = STAGES ? STAGES.some(function (s) { return s.id === d.stage && s.open; }) : /^(street|jungle|park|suburbs|labs|under)$/.test(d.stage);
-      if (!known) d.stage = 'street';
+      if (!known) d.stage = STAGES && STAGES.length ? STAGES[0].id : 'street';
       Rec.data = d;
       var c = Rec.cur();
       d.tier = Math.max(1, Math.min(c.tierOpen, d.tier | 0 || 1));
@@ -85,7 +85,9 @@ window.PC3 = window.PC3 || {};
     { id: 'carlos', line: 'Galaxy guide who charges up one mighty comet beam.', weapon: 'beam', open: true },
     { id: 'nayah', line: 'Nature expert whose thorn seeds sting and slow.', weapon: 'seeds', open: true, hidden: true },
   ];
-  var HEROES = ALL_HEROES.filter(function (h) { return !h.hidden; });
+  // v0.99.71 an EDITION build (src3d/edition3d.js, the itch JUNGLE EDITION) keeps only its own
+  var ED = PC3.EDITION || null;
+  var HEROES = ALL_HEROES.filter(function (h) { return !h.hidden && (!ED || ED.heroes.indexOf(h.id) >= 0); });
   PC3.HERO_IDS = HEROES.map(function (h) { return h.id; });
   var STAGES = [
     { id: 'street', name: 'MAIN STREET', line: 'Downtown, the plaza, the construction yard and more. Find the portal and beat KING FRANK.', col: '#f2c33c', open: true },
@@ -95,6 +97,8 @@ window.PC3 = window.PC3 || {};
     { id: 'labs', name: 'SUPER DUDE LABS', line: 'Central control, the reactor deck, the goo works, the tank farm, warehouses and the cooling towers. Junk food gone wild, and KING BEHEMOTH.', col: '#35d0ff', open: true },
     { id: 'under', name: 'THE UNDERGROUND', line: 'The junction, slime canals, the old subway station, crystal caves, the mushroom grove and the great cavern. Slimes and leftovers, and the GLOOP KING.', col: '#b45ce8', open: true },
   ];
+  if (ED) STAGES = STAGES.filter(function (s) { return ED.stages.indexOf(s.id) >= 0; }).map(function (s) { if (ED.lines && ED.lines[s.id]) s.line = ED.lines[s.id]; return s; });
+  PC3.STAGE_IDS = STAGES.map(function (s) { return s.id; });
 
   PC3.Front = function (hud, run, onGo) {
     this.hud = hud; this.run = run; this.onGo = onGo;
@@ -382,10 +386,10 @@ window.PC3 = window.PC3 || {};
       '<div><b>SPRINT</b> hold SHIFT, or push the stick all the way</div>' +
       '<div><b>SLIDE</b> C or SLIDE (zip right through the snacks)</div>' +
       '<div><b>MAP</b> M, or tap the minimap in the corner</div>' +
-      '<div>Blue JUMP PADS launch you onto the rooftops. Smash POTS for coins and spend gold on TREASURE CHESTS.</div>' +
+      '<div>Blue JUMP PADS launch you up high (rooftops, treetop decks). Smash POTS for coins and spend gold on TREASURE CHESTS.</div>' +
       '<div>Stand in a green SHRINE for a boost. Touch a purple one to call a challenge.</div>' +
-      '<div>Each stage brings two MINIBOSSES and two SNACK SWARMS. Then a BOSS PORTAL opens: step in and beat the KING! When the clock runs out the FINAL SWARM comes, and it gets tougher every minute.</div>' +
-      '<div>TIER 1 is one stage, TIER 2 two stages, TIER 3 three. You keep your build between stages.</div>');
+      '<div>Every run is THREE ZONES, from morning to sunset, with MINIBOSSES, a GIANT snack and a STAMPEDE along the way. When a zone\'s PORTAL opens, step in for the next zone (you keep your build). After the third, the portal takes you to the KING!</div>' +
+      '<div>Pick your POWERS at each level up: REROLL, SKIP or BANISH the cards you do not want. TIER 2 and TIER 3 make the snacks tougher.</div>');
     var b = el('div', 'f-btns', p);
     this.btn(b, 'BACK', function () { self.main(); }, true);
     this._back = function () { self.main(); };

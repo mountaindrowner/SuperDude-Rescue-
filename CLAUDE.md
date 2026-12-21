@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 165/165,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 166/166,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -304,6 +304,11 @@
 - THE ISLAND'S EDGE (v0.99.70, Mark): a sea map (`M.sea`) gets an OPEN SEA horizon ring (sky3d
   `paintSea`, no hills or trees); the Jungle's edge is an INVISIBLE WALL in the water (`JR.SEA_WALL`
   200 px past the shore, silent, you slide along it).
+- THE JUNGLE ISLAND EDITION (v0.99.71, Mark: "put it on itch"): `src3d/edition3d.js` (PC3.EDITION,
+  null = the full game) limits the pickers to Jungle Island + Danny; `EDITION=jungle bash
+  tools/build_itch.sh` builds `dist/portion-control-<v>-jungle-itch.zip`; the page kit is
+  `itch/JUNGLE_EDITION.md` + `itch/jungle/`. This session cannot reach itch.io (network policy):
+  Mark uploads by hand.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

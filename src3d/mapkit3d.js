@@ -136,14 +136,17 @@ window.PC3 = window.PC3 || {};
     // the steepest climb around a spot (units per unit), for keeping trees off cliff faces
     M.terrSlope = function (x, y) { if (!TG) return 0; var c = terrAt(x, y), m = 0; for (var a = 0; a < 4; a++) m = Math.max(m, Math.abs(terrAt(x + [24, -24, 0, 0][a], y + [0, 0, 24, -24][a]) - c) / 0.75); return m; };
     // BUILT THINGS keep their level ground: the terraces fade out round every deck, bridge, hut ...
-    function flattenBuilt(G, n) {
+    // keep (optional): marks the cells right round a built thing, where a carved ramp may not raise the ground
+    function flattenBuilt(G, n, keep) {
       S.objs.forEach(function (ob) {
         if (ob.root || ob.kind === 'tree') return;
         var PADW = 280, i0 = Math.max(0, Math.floor((ob.x - PADW - X0) / TCELL)), i1 = Math.min(n - 1, Math.ceil((ob.x + ob.w + PADW - X0) / TCELL));
         var j0 = Math.max(0, Math.floor((ob.y - PADW - X0) / TCELL)), j1 = Math.min(n - 1, Math.ceil((ob.y + ob.h + PADW - X0) / TCELL));
         for (var jj = j0; jj <= j1; jj++) for (var ii = i0; ii <= i1; ii++) {
           var px2 = X0 + ii * TCELL, py2 = X0 + jj * TCELL, dx2 = Math.max(0, ob.x - px2, px2 - ob.x - ob.w), dy2 = Math.max(0, ob.y - py2, py2 - ob.y - ob.h);
-          G[jj * n + ii] *= smooth((Math.max(dx2, dy2) - 100) / (PADW - 100));
+          var dd = Math.max(dx2, dy2);
+          G[jj * n + ii] *= smooth((dd - 100) / (PADW - 100));
+          if (keep && dd < 140) keep[jj * n + ii] = 1;
         }
       });
     }
@@ -169,11 +172,16 @@ window.PC3 = window.PC3 || {};
         B[o] = (4 * G[o] + 2 * (G[o - 1] + G[o + 1] + G[o - n] + G[o + n]) + G[o - n - 1] + G[o - n + 1] + G[o + n - 1] + G[o + n + 1]) / 16;
       }
       G = B; TG = G;
+      // v0.99.71: built things are levelled BEFORE the ramps are carved (levelling after them cut
+      // ramps off at the foot: 15 of 30 rolls left a plateau you could not climb), and a ramp
+      // never raises the ground right round a built thing (KEEP)
+      var KEEP = new Uint8Array(n * n), tried = new Uint8Array(n * n);
+      flattenBuilt(G, n, KEEP);
       // REACHABILITY: flood from START; a plateau you cannot reach gets a ramp carved up to it
       var maxRise = (TR.WALK || 0.9) * TCELL / 32, slope = (TR.RAMP_SLOPE || 0.4) * TCELL / 32, S0 = Math.round((M.START.y - X0) / TCELL) * n + Math.round((M.START.x - X0) / TCELL);
       var Hc = new Float32Array(n * n);
       for (j = 0; j < n; j++) for (i = 0; i < n; i++) Hc[j * n + i] = M.h(X0 + i * TCELL, X0 + j * TCELL);
-      for (var pass = 0; pass < (TR.CARVES || 40); pass++) {
+      for (var pass = 0; pass < (TR.CARVES || 80); pass++) {
         var seen = new Uint8Array(n * n), Q = [S0]; seen[S0] = 1;
         while (Q.length) {
           o = Q.pop(); var oi = o % n, oj = (o / n) | 0;
@@ -188,7 +196,7 @@ window.PC3 = window.PC3 || {};
         // the biggest unreached raised piece: its lowest edge next to reached ground
         var best = null;
         for (o = 0; o < n * n; o++) {
-          if (seen[o] || G[o] < STEP * 0.5) continue;
+          if (seen[o] || tried[o] || G[o] < STEP * 0.5) continue;
           var bi = o % n, bj = (o / n) | 0;
           for (var k2 = 0; k2 < 4; k2++) {
             var ri = bi + [1, -1, 0, 0][k2], rj = bj + [0, 0, 1, -1][k2];
@@ -200,6 +208,7 @@ window.PC3 = window.PC3 || {};
           }
         }
         if (!best) break;
+        tried[best.o] = 1;                                  // an edge whose ramp cannot land is not tried again
         // carve: from the plateau's edge outward, a 3-cell-wide ramp falling at RAMP_SLOPE
         var top = Hc[best.o];
         for (var s2 = 1; s2 < 200; s2++) {
@@ -208,12 +217,12 @@ window.PC3 = window.PC3 || {};
             var ci = best.i + best.di * s2 + (best.dj ? wdt : 0), cj = best.j + best.dj * s2 + (best.di ? wdt : 0);
             if (ci < 0 || cj < 0 || ci >= n || cj >= n) continue;
             var co = cj * n + ci;
+            if (KEEP[co]) continue;
             if (Hc[co] < target) { G[co] = Math.max(G[co], target); Hc[co] = Math.max(Hc[co], target); any = true; }
           }
           if (!any) break;
         }
       }
-      flattenBuilt(TG, n);                                  // a carved ramp never runs under a built thing
       M.terraceCarves = pass;
     }
     M.flat = function (x, y, r) {

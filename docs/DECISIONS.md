@@ -358,6 +358,11 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   hard invisible wall in the ocean"): a sea stage's horizon is water to the skyline, no land; the
   edge is an invisible wall out in the shallows (no push, no message). Land stages keep the hills.
 
+- **F30. The first itch build is the Jungle Island Edition** (Mark, 2026-12-21: "Removing all the
+  maps except for the jungle and all the players except for Super Dude Danny, and put it on
+  itch"): only Jungle Island and only Danny, by an edition switch (`src3d/edition3d.js`), never by
+  deleting the rest from the game.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

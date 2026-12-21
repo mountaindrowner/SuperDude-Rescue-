@@ -6,6 +6,8 @@
 # src/, src3d/, vendor/, assets/, CREDITS.txt. Docs, concepts, tools and markdown stay out.
 # Refuses to build if PC_BUILD and version.json disagree (the lockstep
 # pair - a mismatch makes the self-healing loader reload forever-ish).
+# v0.99.71 EDITIONS: EDITION=jungle bash tools/build_itch.sh packs the JUNGLE EDITION (only
+# Jungle Island + only Danny, src3d/edition3d.js) as dist/portion-control-<version>-jungle-itch.zip.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
@@ -23,12 +25,21 @@ if [ "$V3" != "$VER" ]; then
   exit 1
 fi
 
-OUT="$ROOT/dist/portion-control-$VER-itch.zip"
+ED="${EDITION:-}"
+if [ -n "$ED" ] && ! grep -q "^  $ED: {" src3d/edition3d.js; then
+  echo "ERROR: no edition '$ED' in src3d/edition3d.js" >&2
+  exit 1
+fi
+OUT="$ROOT/dist/portion-control-$VER${ED:+-$ED}-itch.zip"
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 
 cp index.html play3d.html version.json CREDITS.txt "$STAGE"/
 cp -r src src3d vendor assets "$STAGE"/
+if [ -n "$ED" ]; then
+  sed -i "s/^PC3.EDITION = null;/PC3.EDITION = PC3.EDITIONS['$ED'];/" "$STAGE/src3d/edition3d.js"
+  grep -q "PC3.EDITIONS\['$ED'\]" "$STAGE/src3d/edition3d.js" || { echo "ERROR: could not set the edition" >&2; exit 1; }
+fi
 find "$STAGE" \( -name '.DS_Store' -o -name '*.md' -o -name 'Thumbs.db' \) -delete
 
 mkdir -p "$ROOT/dist"
@@ -39,4 +50,4 @@ FILES=$(cd "$STAGE" && find . -type f | wc -l | tr -d ' ')
 RAW=$(du -sh "$STAGE" | cut -f1)
 ZIPSZ=$(du -h "$OUT" | cut -f1)
 echo "built $OUT"
-echo "  version $VER | $FILES files | $RAW unpacked | $ZIPSZ zipped"
+echo "  version $VER${ED:+ ($ED edition)} | $FILES files | $RAW unpacked | $ZIPSZ zipped"

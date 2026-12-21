@@ -12,6 +12,31 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-21 - v0.99.71: THE JUNGLE ISLAND EDITION for itch (Mark: "Removing all the maps except
+  for the jungle and all the players except for Super Dude Danny, and put it on itch").**
+  - `src3d/edition3d.js` (PC3.EDITION, null in the full game; PC3.EDITIONS.jungle = stages
+    ['jungle'], heroes ['danny'], its own stage line). front3d filters STAGES + HEROES by it
+    (`PC3.STAGE_IDS` new), a saved stage / hero outside it falls back to the first. `?dev=1&edition=jungle`
+    shows it in a dev build. `EDITION=jungle bash tools/build_itch.sh` rewrites the file inside
+    the zip -> `dist/portion-control-<v>-jungle-itch.zip`.
+  - `itch/JUNGLE_EDITION.md`: the page kit for this build (fields, upload, embed 960 x 540,
+    details, AI disclosure, description) + `itch/jungle/` cover (630 x 500) and 6 screenshots
+    taken from the real zip. (`itch/PAGE.md` is the old 2D game's.)
+  - UPLOADING: this cloud session cannot reach itch.io (the network policy blocks itch.io /
+    api.itch.io / broth.itch.zone) and butler needs Mark's itch API key and an existing page, so
+    Mark uploads the zip by hand for now (kit section 3).
+  - TERRACE FIX (found by the suite on a re-roll): built things were levelled AFTER the ramps
+    were carved, which cut ramps off (15 of 30 rolls left a plateau you could not climb). Now
+    levelled first (`flattenBuilt(G, n, KEEP)`), ramps never raise ground within 140 px of a
+    built thing, a failed edge is not retried, up to 80 carves: 0 of 30 rolls. The test now asks
+    for 0 lost cells and built things on level ground; the cliff-painter test uses the volcano.
+  - HOW TO PLAY rewritten for zones (it still said tiers were stage counts and pads = rooftops).
+  - Seen while testing: about 1 roll in 8 makes a nearly flat island (roll 18 of 30: 3 cliff
+    samples, 460 high cells vs ~2,000 usually; the same before this change). The cliff test now
+    uses a known hilly roll (seed 101); a floor on how flat a roll may be is a terrace-tuning item.
+  Suite 166/166 (+1 edition test), run twice on different rolls.
+  NEXT: Mark uploads the Jungle Edition to itch; then his playtest; trees that sway.
+
 - **2026-12-17 - v0.99.70 (page Version 86): THE ISLAND'S EDGE IS THE SEA (Mark: "It runs much better ... the skybox
   outside of Jungle Island ... a distant green tree line ... we don't need that ... just sky and
   horizon and water, and ... a hard invisible wall in the ocean").**

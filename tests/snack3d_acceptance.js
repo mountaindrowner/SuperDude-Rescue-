@@ -1469,7 +1469,7 @@ async function startRun(p, hero, stage, mortal) {
       // on the JUNGLE ISLAND's map (terraces + cliffs), whatever stage the suite is on
       const D = PC3.District, M = PC3.Maps.jungle, st = D.stage, mk = () => { const c = document.createElement('canvas'); c.width = c.height = 512; return c.getContext('2d', { willReadFrequently: true }); };
       const ga = mk(), gb = mk(), keep = Math.random, keepHot = M.CLIFF_HOT; let diff = 0, n = 0, cliffs = 0;
-      const cx0 = -3, cy0 = -1;
+      const cx0 = Math.floor(PC3.Jungle.V.x / 512), cy0 = Math.floor(PC3.Jungle.V.y / 512);   // the fudge volcano: steep walls whatever the terraces roll
       try {
         D.stage = 'jungle'; if (M.built !== D.seed) M.build();
         for (let cy = cy0 - 1; cy <= cy0 + 1; cy++) for (let cx = cx0 - 1; cx <= cx0 + 1; cx++) {
@@ -1495,22 +1495,28 @@ async function startRun(p, hero, stage, mortal) {
   });
 
   // ================= THE MAP: TERRACES (v0.99.68, Mark: "can we do the map?") =================
-  await test('terraces', 'JUNGLE ISLAND steps up in TERRACES: real cliffs (too steep to walk up), and every raised piece of land is reachable from base camp', async () => {
+  await test('terraces', 'JUNGLE ISLAND steps up in TERRACES: real cliffs (too steep to walk up), and every raised piece of land is reachable from base camp, and built things stand on level ground', async () => {
     return await page.evaluate(() => {
       const R = PC3.game; R.setStage('jungle');
       const M = PC3.District.map(), out = {};
       out.grid = typeof M.terrAt === 'function';
-      let cliffs = 0, high = 0;
+      // real cliffs + high land, on a known hilly roll (some rolls are nearly flat: the island's variety)
+      const D = PC3.District, seed0 = D.seed; let cliffs = 0, high = 0;
+      D.seed = 101; M.build();
       for (let y = -4200; y < 4200; y += 64) for (let x = -4200; x < 4200; x += 64) { if (M.terrSlope(x, y) > 1.2) cliffs++; if (M.terrAt(x, y) > 2.5) high++; }
-      out.cliffs = cliffs > 5; out.high = high > 100;
+      D.seed = seed0; M.build();
+      out.cliffs = cliffs > 40; out.high = high > 1000;
       // a fill from START over 32 px cells (a step of at most 0.9 units walks)
       const C = 32, X0 = -4608, n = Math.ceil(9216 / C) + 1, Hh = new Float32Array(n * n);
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) Hh[j * n + i] = M.h(X0 + i * C, X0 + j * C);
       const s0 = Math.round((M.START.y - X0) / C) * n + Math.round((M.START.x - X0) / C), seen = new Uint8Array(n * n), Q = [s0]; seen[s0] = 1;
       while (Q.length) { const o = Q.pop(), oi = o % n, oj = (o / n) | 0; [[1,0],[-1,0],[0,1],[0,-1]].forEach(([di, dj]) => { const ni = oi + di, nj = oj + dj; if (ni < 0 || nj < 0 || ni >= n || nj >= n) return; const no = nj * n + ni; if (seen[no] || Math.abs(Hh[no] - Hh[o]) > 0.9) return; seen[no] = 1; Q.push(no); }); }
       let lost = 0; for (let o = 0; o < n * n; o++) if (!seen[o] && M.terrAt(X0 + (o % n) * C, X0 + ((o / n) | 0) * C) > 2.5) lost++;
-      out.reachable = lost < 40;
-      return Object.values(out).every(Boolean) || Object.assign(out, { cliffs, high, lost });
+      out.reachable = lost === 0;                                         // v0.99.71: none (ramps are carved after the levelling)
+      // and every built thing still stands on level ground (no ramp runs up under a hut or a deck)
+      let tilted = []; M.S.objs.forEach(o => { if (o.root || o.kind === 'tree') return; const c = M.terrAt(o.x + o.w / 2, o.y + o.h / 2), e = Math.max(M.terrAt(o.x, o.y), M.terrAt(o.x + o.w, o.y + o.h)); if (c > 0.05 || e > 0.05) tilted.push(o.kind); });
+      out.level = tilted.length === 0;
+      return Object.values(out).every(Boolean) || Object.assign(out, { cliffs, high, lost, tilted: tilted.slice(0, 5) });
     });
   });
   await test('terraces', 'a sprite snack stands ON the terrace (its feet at the ground height, not under the plateau)', async () => {
@@ -1738,6 +1744,22 @@ async function startRun(p, hero, stage, mortal) {
     });
     await tctx.close();
     return (r.state === 'over' && r.ended) || r;
+  });
+
+  await test('edition', 'v0.99.71 THE JUNGLE EDITION (the itch build): only JUNGLE ISLAND and only DANNY; a saved MAIN STREET + KEVIN fall back to them, and a run starts on the island', async () => {
+    const tctx = await browser.newContext({ viewport: { width: 960, height: 540 } });
+    await tctx.addInitScript(() => { try { if (!sessionStorage.getItem('edT')) { sessionStorage.setItem('edT', '1'); localStorage.setItem('pc3d.rec', JSON.stringify({ runs: 3, hero: 'kevin', stage: 'street', tier: 1 })); } } catch (e) {} });
+    const p = await tctx.newPage(); p._errs = []; p.on('pageerror', e => p._errs.push(e.message.slice(0, 200)));
+    await p.goto(URL3 + (URL3.indexOf('?') >= 0 ? '&' : '?') + 'edition=jungle');
+    await p.waitForFunction(() => window.PC3 && PC3.front && PC3.front.screen, null, { timeout: 60000 });
+    await p.evaluate(() => PC3.front.stages());
+    const r = await p.evaluate(() => ({ line: !/Twice as big/.test(document.body.textContent) && /chocolate island/.test(document.body.textContent), ed: !!PC3.EDITION && PC3.EDITION.id === 'jungle', heroes: PC3.HERO_IDS.join(','), stages: PC3.STAGE_IDS.join(','), saved: PC3.Rec.get().stage }));
+    await p.evaluate(() => PC3.front.go());
+    await p.waitForFunction(() => PC3.game && (PC3.game.state === 'intro' || PC3.game.state === 'play'), null, { timeout: 30000 });
+    const g = await p.evaluate(() => ({ stage: PC3.game.stageId, hero: PC3.Rec.get().hero }));
+    const errs = p._errs.slice(); await tctx.close();
+    const ok = r.line && r.ed && r.heroes === 'danny' && r.stages === 'jungle' && r.saved === 'jungle' && g.stage === 'jungle' && g.hero === 'danny' && !errs.length;
+    return ok || { r, g, errs };
   });
 
   await test('errors', 'no page errors anywhere in this suite', async () => page._errs.length === 0 || page._errs.slice(0, 5));
