@@ -115,661 +115,363 @@ window.PC3 = window.PC3 || {};
   };
 
   // ======================= THE SOUNDS =======================================
-  // ---- snacks: hits and pops (the most played: 3-4 variants each) ----------
-  def('pop', 4, 0.32, 0.5, 0.04, function (K, v, R) {
-    var p = [1, 1.13, 0.9, 1.27][v];
-    K.click(0, 0.5, 4000);
-    K.tone('sine', 760 * p, 170 * p, 0, 0.13, 0.9, { sweep: 0.09 });              // the "bloop"
-    K.tone('triangle', 1500 * p, 380 * p, 0, 0.05, 0.25);
-    K.hiss(0.005, 0.12, 0.35, 'bandpass', 2400 * p, 600, 3);                      // the wet squelch
-    K.thump(0, 0.55, 120, 55, 0.1);
-    K.tone('sine', 1250 * p, 1700 * p, 0.05, 0.06, 0.12);                          // a little sparkle tail
-  });
-  def('hit', 4, 0.13, 0.3, 0, function (K, v, R) {
-    var p = [1, 1.15, 0.88, 1.3][v], dz = K.drive(5, null, 6000);
-    K.hiss(0, 0.045, 0.9, 'bandpass', 2800 * p, 1200, 1.4, { to: dz, a: 0.001 });
-    K.tone('square', 400 * p, 140, 0, 0.045, 0.3, { to: dz });
-    K.thump(0, 0.5, 190 * p, 80, 0.06);
-  });
-  // ---- pickups --------------------------------------------------------------
-  def('gem', 1, 0.42, 0.36, 0.06, function (K) {                    // a crystal tink (pitch climbs with the streak at playback)
-    var e = K.echo(0.07, 0.2, 0.3);
-    K.bell(1318, 0, 0.28, 0.8, 3, e);
-    K.bell(1975, 0.035, 0.22, 0.45, 3, e);
-    K.hiss(0, 0.03, 0.1, 'highpass', 8000, 0, 0.7);
-  });
-  def('coin', 1, 0.6, 0.5, 0.1, function (K) {
-    var e = K.echo(0.09, 0.25, 0.3);
-    K.click(0, 0.3, 6000);
-    K.bell(988, 0, 0.12, 0.7, 3.5, e);
-    K.bell(1319, 0.06, 0.4, 0.9, 3.5, e);
-    K.hiss(0.06, 0.25, 0.12, 'highpass', 9000, 0, 0.7, { a: 0.01 });
-  });
-  def('heal', 1, 0.9, 0.5, 0.25, function (K) {
-    var e = K.echo(0.11, 0.3, 0.35);
-    [72, 76, 79, 84].forEach(function (m, i) {
-      K.tone('triangle', midi(m), 0, i * 0.07, 0.4, 0.5, { a: 0.015, vib: [6, 12], to: e });
-      K.tone('sine', midi(m) * 2, 0, i * 0.07, 0.3, 0.18, { a: 0.015, det: 7, to: e });
-    });
-    K.hiss(0, 0.6, 0.12, 'highpass', 6000, 9000, 0.7, { a: 0.2 });
-  });
-  def('pay', 1, 0.9, 0.5, 0.15, function (K) {                      // a coin cascade
-    var e = K.echo(0.08, 0.25, 0.3);
-    for (var i = 0; i < 6; i++) K.bell(988 * Math.pow(1.122, i), i * 0.055, 0.25, 0.6, 3.5, e);
-    K.hiss(0, 0.5, 0.1, 'highpass', 8000, 0, 0.7, { a: 0.05 });
-  });
-  // ---- progression ------------------------------------------------------------
-  def('levelup', 1, 1.5, 0.75, 0.3, function (K) {
-    K.hiss(0, 0.36, 0.3, 'bandpass', 500, 7000, 2, { a: 0.3 });                     // a quick riser
-    K.tone('sawtooth', 220, 880, 0, 0.32, 0.12, { a: 0.25, lp: 2400 });
-    var e = K.echo(0.12, 0.3, 0.35);
-    K.thump(0.3, 0.7, 150, 50, 0.25);
-    K.arp([72, 76, 79, 84, 88], 0.3, 0.06, 0.5, 0.55, 2, e);                          // C major up
-    K.tone('square', midi(84), 0, 0.6, 0.8, 0.12, { a: 0.02, vib: [5.5, 15], lp: 3000, to: e, hold: 0.25 });
-    K.tone('square', midi(91), 0, 0.6, 0.8, 0.08, { a: 0.02, vib: [5.5, 15], lp: 3000, to: e, hold: 0.25 });
-    K.hiss(0.3, 0.8, 0.12, 'highpass', 7000, 0, 0.7, { a: 0.02 });
-  });
-  def('cardSelect', 1, 0.45, 0.55, 0.12, function (K) {
-    K.click(0, 0.6, 3000);
-    K.thump(0, 0.4, 220, 90, 0.08);
-    K.bell(midi(88), 0, 0.14, 0.6, 2);
-    K.bell(midi(95), 0.06, 0.32, 0.8, 2);
-  });
-  def('ui', 1, 0.14, 0.32, 0, function (K) {
-    K.click(0, 0.4, 5000);
-    K.tone('triangle', 880, 1320, 0, 0.06, 0.6, { sweep: 0.03 });
-    K.tone('sine', 1760, 0, 0.02, 0.05, 0.2);
-  });
-  def('chest', 1, 1.8, 0.7, 0.35, function (K) {
-    K.tone('sawtooth', 85, 150, 0, 0.32, 0.25, { lp: 700, vib: [14, 40], a: 0.02 });   // the lid creaks
-    K.thump(0.3, 0.9, 140, 55, 0.2);
-    K.click(0.3, 0.5, 2000);
-    var e = K.echo(0.1, 0.3, 0.35);
-    K.arp([81, 85, 88, 93, 97], 0.36, 0.05, 0.6, 0.5, 3, e);                          // A major sparkle
-    K.hiss(0.36, 1.1, 0.16, 'highpass', 7000, 11000, 0.7, { a: 0.3 });
-    K.tone('triangle', midi(69), 0, 0.36, 1.1, 0.18, { a: 0.2, vib: [5, 10], to: e });
-    K.tone('triangle', midi(76), 0, 0.36, 1.1, 0.12, { a: 0.2, vib: [5, 10], to: e });
-  });
-  def('evolve', 1, 2.6, 0.85, 0.4, function (K, v, R) {
-    K.hiss(0, 0.85, 0.35, 'bandpass', 300, 8000, 2.5, { a: 0.8 });                   // the big riser
-    K.tone('sawtooth', 110, 440, 0, 0.82, 0.15, { a: 0.7, lp: 3000 });
-    K.tone('sawtooth', 165, 660, 0, 0.82, 0.1, { a: 0.7, lp: 3000, det: 8 });
-    K.thump(0.82, 1, 160, 40, 0.5);
-    K.hiss(0.82, 1.2, 0.3, 'highpass', 3000, 0, 0.7);                                 // crash
-    var e = K.echo(0.14, 0.32, 0.35);
-    [60, 64, 67, 72].forEach(function (m) { K.brass(midi(m), 0.82, 1.4, 0.35, e); });
-    K.arp([84, 88, 91, 96, 100], 0.9, 0.06, 0.6, 0.4, 2, e);
-  });
-  def('revive', 1, 1.9, 0.7, 0.45, function (K) {
-    var e = K.echo(0.15, 0.3, 0.35);
-    [67, 71, 74, 79].forEach(function (m, i) {
-      K.tone('triangle', midi(m), 0, i * 0.09, 1.2, 0.35, { a: 0.18, vib: [5, 14], to: e, hold: 0.3 });
-      K.tone('sine', midi(m + 12), 0, i * 0.09, 1.0, 0.12, { a: 0.18, det: 6, to: e });
-    });
-    K.hiss(0, 1.2, 0.12, 'highpass', 6000, 10000, 0.7, { a: 0.4 });
-    K.arp([91, 95, 98], 0.5, 0.08, 0.6, 0.3, 2, e);
-  });
-  def('fanfare', 1, 2.4, 0.8, 0.4, function (K) {                     // victory: brass stabs + a timpani + bells
-    var e = K.echo(0.13, 0.25, 0.3);
-    K.brass(midi(67), 0, 0.16, 0.5, e); K.brass(midi(72), 0.15, 0.16, 0.5, e); K.brass(midi(76), 0.3, 0.16, 0.5, e);
-    [72, 76, 79].forEach(function (m) { K.brass(midi(m), 0.45, 1.5, 0.4, e); });
-    K.thump(0, 0.7, 98, 70, 0.3); K.thump(0.45, 0.9, 98, 60, 0.5);
-    K.arp([84, 88, 91, 96], 0.5, 0.07, 0.8, 0.3, 2, e);
-  });
-  def('stage', 1, 1.6, 0.7, 0.3, function (K) {                      // stage start jingle
-    var e = K.echo(0.12, 0.25, 0.3);
-    [72, 76, 79, 84, 88].forEach(function (m, i) {
-      K.tone('square', midi(m), 0, i * 0.09, 0.25, 0.25, { a: 0.005, lp: 3200, to: e });
-      K.bell(midi(m), i * 0.09, 0.3, 0.3, 2, e);
-    });
-    [72, 79, 84].forEach(function (m) { K.brass(midi(m), 0.45, 0.9, 0.3, e); });
-    K.thump(0.45, 0.6, 130, 50, 0.3);
-  });
-  def('shrine', 1, 1.8, 0.65, 0.45, function (K) {
-    var e = K.echo(0.16, 0.35, 0.4);
-    [72, 76, 79, 83].forEach(function (m, i) { K.bell(midi(m), i * 0.08, 1.0, 0.45, 2, e); K.tone('sine', midi(m - 12), 0, i * 0.08, 1.2, 0.15, { a: 0.2, to: e }); });
-    K.hiss(0, 1.4, 0.15, 'bandpass', 2000, 9000, 1.5, { a: 0.5 });
-  });
-  // ---- movement -------------------------------------------------------------
-  def('step', 4, 0.09, 0.14, 0, function (K, v, R) {
-    var p = [1, 1.2, 0.85, 1.1][v];
-    K.hiss(0, 0.05, 0.8, 'lowpass', 1100 * p, 500, 1, { a: 0.002, off: v * 0.3 });
-    K.thump(0, 0.4, 130 * p, 70, 0.04);
-    K.hiss(0.01, 0.025, 0.2, 'bandpass', 3500 * p, 0, 2);
-  });
-  def('wade', 3, 0.34, 0.32, 0.04, function (K, v) {                 // v0.99.63 a slosh through water + a bubble
-    K.hiss(0, 0.22, 0.75, 'lowpass', 1500 - v * 220, 380, 1.4, { off: v * 0.3 });
-    K.tone('sine', 360 + v * 70, 720 + v * 90, 0.04, 0.06, 0.22); K.tone('sine', 520 + v * 40, 900, 0.13, 0.04, 0.12);
-  });
-  def('hop', 1, 0.22, 0.38, 0, function (K) {
-    K.tone('square', 260, 720, 0, 0.11, 0.35, { lp: 2800, sweep: 0.08 });
-    K.tone('sine', 130, 300, 0, 0.09, 0.5);
-    K.hiss(0, 0.07, 0.2, 'bandpass', 1500, 4500, 1.5);
-  });
-  def('hop2', 1, 0.4, 0.42, 0.08, function (K) {
-    K.tone('square', 420, 1250, 0, 0.13, 0.3, { lp: 3500, sweep: 0.1 });
-    K.bell(1568, 0.05, 0.22, 0.4, 3);
-    K.hiss(0, 0.22, 0.35, 'bandpass', 1200, 6000, 2, { a: 0.03 });
-  });
-  def('land', 1, 0.26, 0.4, 0, function (K) {
-    K.thump(0, 1, 150, 42, 0.18);
-    K.hiss(0, 0.12, 0.55, 'lowpass', 1700, 250, 1);
-    K.hiss(0, 0.03, 0.2, 'bandpass', 3200, 0, 1.5);
-  });
-  def('slide', 1, 0.45, 0.38, 0, function (K) {
-    K.hiss(0, 0.4, 0.7, 'bandpass', 3800, 1100, 1.3, { a: 0.03 });
-    K.hiss(0, 0.3, 0.12, 'highpass', 4500, 0, 0.7, { a: 0.02 });
-    K.thump(0, 0.3, 90, 60, 0.12);
-  });
-  def('pad', 1, 0.7, 0.55, 0.15, function (K) {                       // a springy BOING (jump pads, teleport)
-    K.tone('sine', 200, 900, 0, 0.45, 0.8, { vib: [17, 45], sweep: 0.35 });
-    K.tone('square', 100, 450, 0, 0.3, 0.2, { lp: 1600, sweep: 0.3 });
-    K.hiss(0, 0.35, 0.3, 'bandpass', 600, 4500, 2, { a: 0.05 });
-    K.thump(0, 0.6, 120, 60, 0.1);
-  });
-  def('whoosh', 1, 0.8, 0.5, 0.2, function (K) {
-    K.hiss(0, 0.65, 0.8, 'bandpass', 350, 5200, 2.2, { a: 0.18 });
-    K.hiss(0, 0.5, 0.3, 'lowpass', 400, 1800, 1, { a: 0.2 });
-  });
-  def('portal', 1, 1.8, 0.6, 0.4, function (K) {
-    var e = K.echo(0.18, 0.35, 0.35);
-    K.tone('sine', 180, 900, 0, 1.3, 0.5, { a: 0.25, vib: [7, 30], to: e });
-    K.tone('sawtooth', 90, 450, 0, 1.3, 0.12, { a: 0.3, lp: 1500, det: 10, to: e });
-    K.hiss(0, 1.3, 0.25, 'bandpass', 300, 4000, 4, { a: 0.4 });
-    K.arp([84, 91, 96], 0.9, 0.1, 0.5, 0.3, 3, e);
-  });
-  // ---- boss shots (v0.99.36) ---------------------------------------------------
-  def('bshot', 3, 0.18, 0.2, 0.02, function (K, v) {                   // one shot of a boss spiral
-    var p = [1, 1.12, 0.9][v];
-    K.tone('square', 520 * p, 260 * p, 0, 0.09, 0.4, { lp: 2200 });
-    K.tone('sine', 260 * p, 130, 0, 0.08, 0.5);
-    K.hiss(0, 0.04, 0.2, 'bandpass', 1800, 0, 2);
-  });
-  def('cannon', 2, 0.45, 0.55, 0.12, function (K, v) {                 // CAN CANNON: a fat THOOMP
-    var dz = K.drive(4, null, 3500);
-    K.thump(0, 1, 140 - v * 15, 40, 0.25);
-    K.hiss(0, 0.18, 0.7, 'lowpass', 2500, 300, 1, { to: dz, a: 0.001 });
-    K.tone('square', 300, 90, 0, 0.12, 0.3, { to: dz });
-    K.hiss(0.05, 0.2, 0.2, 'bandpass', 3000, 1200, 2);
-  });
-  // ---- the DROP-IN stage intro (v0.99.34) -------------------------------------
-  def('beam', 1, 2.1, 0.45, 0.35, function (K) {                      // the sky beam locking on, then the fall
-    K.tone('sawtooth', 70, 140, 0, 1.5, 0.35, { a: 0.6, lp: 900, vib: [6, 18], hold: 0.5 });
-    K.tone('sine', 280, 560, 0, 1.5, 0.3, { a: 0.6, vib: [11, 25], hold: 0.5 });
-    K.hiss(0, 1.5, 0.25, 'bandpass', 400, 3000, 4, { a: 0.9 });
-    K.tone('sine', 2200, 260, 1.45, 0.6, 0.35, { a: 0.05 });                              // the falling whistle
-    K.hiss(1.45, 0.6, 0.4, 'bandpass', 4000, 700, 2.5, { a: 0.2 });
-  });
-  def('slam', 1, 1.2, 0.75, 0.35, function (K, v, R) {              // the stage name SLAMS in
-    var dz = K.drive(3, null, 4500);
-    K.thump(0, 1, 110, 35, 0.6);
-    K.hiss(0, 0.35, 0.7, 'lowpass', 5000, 300, 1, { to: dz, a: 0.001 });
-    K.click(0, 0.8, 2500);
-    var e = K.echo(0.13, 0.3, 0.3);
-    [57, 64, 69].forEach(function (m) { K.brass(midi(m), 0, 0.7, 0.4, e); });
-    K.hiss(0, 0.9, 0.18, 'highpass', 5000, 0, 0.7, { a: 0.01 });
-  });
-  def('impact', 1, 1.6, 0.9, 0.35, function (K, v, R) {              // the landing: a crunchy thud + a shockwave ring
-    var dz = K.drive(4, null, 5000);
-    K.thump(0, 1, 120, 30, 0.7);
-    K.hiss(0, 0.5, 0.8, 'lowpass', 3500, 180, 1, { to: dz, a: 0.001 });
-    K.click(0, 0.9, 2000);
-    for (var i = 0; i < 8; i++) K.hiss(0.02 + R() * 0.3, 0.03 + R() * 0.05, 0.25, 'bandpass', 1500 + R() * 3000, 0, 3, { off: R() });   // debris
-    K.tone('sine', 880, 0, 0.02, 0.9, 0.18, { fm: [2, 2, 0.5] });                         // the ring shimmer
-    K.tone('sine', 1320, 0, 0.04, 0.8, 0.1, { fm: [2, 2, 0.5] });
-  });
-  def('go', 1, 0.9, 0.65, 0.3, function (K) {                        // GO! a bright brass stab
-    var e = K.echo(0.11, 0.25, 0.3);
-    [72, 76, 79, 84].forEach(function (m) { K.brass(midi(m), 0, 0.55, 0.35, e); });
-    K.thump(0, 0.6, 140, 60, 0.2);
-    K.hiss(0, 0.5, 0.15, 'highpass', 6000, 0, 0.7);
-  });
-  // ---- SNACK ATTACKS (v0.99.50, playtest: "the enemies are far too quiet ... when they launch
-  // things there should be more sound"): every wind-up and shot has a cue, softer than yours ----
-  def('eaim', 2, 0.5, 0.42, 0.06, function (K, v) {                  // a shooter takes aim: a rising, wobbly whine
-    K.tone('square', v ? 320 : 280, v ? 900 : 820, 0, 0.45, 0.16, { lp: 2400, vib: [16, 40], a: 0.1 });
-    K.tone('sine', 640, 1700, 0, 0.45, 0.12, { a: 0.15 });
-  });
-  def('eshot', 3, 0.32, 0.5, 0.08, function (K, v, R) {              // it fires: a wet "pew" + a pop
-    K.tone('square', 900 + R() * 200, 220, 0, 0.16, 0.3, { lp: 3000, sweep: 0.14 });
-    K.thump(0, 0.5, 220, 90, 0.08);
-    K.hiss(0, 0.08, 0.35, 'bandpass', 1800, 600, 2, { a: 0.002 });
-  });
-  def('ewarn', 1, 0.45, 0.45, 0.1, function (K) {                    // a red circle appears: two quick warning pings
-    K.tone('square', 1175, 0, 0, 0.09, 0.3, { lp: 4000 }); K.tone('square', 1175, 0, 0.14, 0.09, 0.3, { lp: 4000 });
-    K.tone('sine', 2350, 0, 0, 0.2, 0.08);
-  });
-  def('notify', 1, 0.35, 0.32, 0.08, function (K) {                  // a notification: a friendly two-note chime
-    K.bell(midi(88), 0, 0.22, 0.5, 2); K.bell(midi(93), 0.08, 0.3, 0.5, 2);
-  });
-  def('alert', 1, 0.55, 0.45, 0.1, function (K) {                    // a warning notification (a boss, a swarm, low health)
-    K.tone('square', midi(76), 0, 0, 0.1, 0.32, { lp: 3000 }); K.tone('square', midi(81), 0, 0.12, 0.1, 0.32, { lp: 3000 }); K.tone('square', midi(76), 0, 0.24, 0.16, 0.32, { lp: 3000 });
-    K.thump(0, 0.4, 160, 70, 0.1);
-  });
-  // ---- the CONSOLE (v0.99.47, Mark: "sound effects for that, for menus and stuff") ----
-  def('uiHover', 2, 0.08, 0.22, 0, function (K, v) {                 // a soft relay blip under the cursor
-    K.click(0, 0.25, 6000);
-    K.tone('square', v ? 1568 : 1397, 0, 0, 0.04, 0.35, { a: 0.001, lp: 4200 });
-  });
-  def('uiClick', 1, 0.3, 0.5, 0.08, function (K) {                   // a chunky console key: clack + two-tone chirp
-    K.hiss(0, 0.02, 0.8, 'bandpass', 2200, 0, 2, { a: 0.001 });
-    K.thump(0, 0.5, 260, 90, 0.06);
-    K.tone('square', midi(84), 0, 0.02, 0.06, 0.4, { a: 0.002, lp: 5000 });
-    K.tone('square', midi(91), 0, 0.075, 0.1, 0.38, { a: 0.002, lp: 5000 });
-    K.tone('sine', midi(103), 0, 0.075, 0.12, 0.12);
-  });
-  def('uiBack', 1, 0.3, 0.45, 0.06, function (K) {                   // the same key, chirping down
-    K.hiss(0, 0.02, 0.7, 'bandpass', 1800, 0, 2, { a: 0.001 });
-    K.thump(0, 0.45, 220, 80, 0.06);
-    K.tone('square', midi(88), 0, 0.02, 0.06, 0.35, { a: 0.002, lp: 4000 });
-    K.tone('square', midi(79), 0, 0.075, 0.12, 0.35, { a: 0.002, lp: 4000 });
-  });
-  def('uiOpen', 1, 0.55, 0.42, 0.12, function (K, v, R) {            // a panel slides open: servo whir + computer chatter
-    K.tone('sawtooth', 180, 420, 0, 0.22, 0.12, { lp: 1400, a: 0.02 });
-    K.hiss(0, 0.2, 0.18, 'bandpass', 900, 3500, 2, { a: 0.04 });
-    for (var i = 0; i < 6; i++) K.tone('square', midi(84 + Math.floor(R() * 14)), 0, 0.16 + i * 0.045, 0.04, 0.22, { a: 0.001, lp: 5000 });
-    K.click(0.2, 0.4, 3000);
-  });
-  def('uiToggle', 1, 0.2, 0.42, 0.04, function (K) {                 // a toggle switch flips
-    K.click(0, 0.8, 2500); K.click(0.03, 0.5, 4500);
-    K.thump(0, 0.6, 180, 70, 0.05);
-    K.tone('triangle', midi(93), 0, 0.03, 0.07, 0.3);
-  });
-  def('uiBuy', 1, 1.1, 0.6, 0.2, function (K) {                      // KA-CHING: the register bell, coins, a happy chord
-    var e = K.echo(0.09, 0.25, 0.3);
-    K.hiss(0, 0.05, 0.6, 'bandpass', 3000, 0, 3, { a: 0.001 });
-    K.thump(0, 0.6, 200, 70, 0.08);
-    K.bell(midi(96), 0.04, 0.5, 0.7, 3.5, e); K.bell(midi(100), 0.12, 0.6, 0.6, 3.5, e);
-    for (var i = 0; i < 5; i++) K.bell(1800 + i * 260, 0.18 + i * 0.04, 0.2, 0.25, 3.2, e);
-    K.arp([72, 76, 79, 84], 0.3, 0.06, 0.5, 0.35, 2, e);
-  });
-  def('uiDeny', 1, 0.4, 0.45, 0, function (K) {                      // a grumpy buzzer (not enough gold, locked)
-    K.tone('square', 150, 130, 0, 0.32, 0.5, { lp: 1600, vib: [28, 60] });
-    K.tone('sawtooth', 75, 0, 0, 0.32, 0.25, { lp: 900 });
-  });
-  // ---- THE CHEST (v0.99.47): rattle, charge, burst, roll ticks, the big reveal ----
-  def('chestShake', 1, 0.5, 0.42, 0.06, function (K, v, R) {
-    for (var i = 0; i < 3; i++) { K.tone('sine', 230 + R() * 60, 0, i * 0.08, 0.16, 0.45, { fm: [2.41, 4, 0.08] }); K.hiss(i * 0.08, 0.03, 0.4, 'bandpass', 1400, 0, 2.5, { a: 0.001 }); }
-    K.thump(0, 0.5, 120, 60, 0.1); K.thump(0.16, 0.4, 110, 55, 0.1);
-  });
-  def('chestCharge', 1, 0.75, 0.6, 0.15, function (K) {              // magic building up behind the lid
-    K.tone('sawtooth', 160, 1400, 0, 0.62, 0.18, { lp: 3000, vib: [18, 50], a: 0.05 });
-    K.tone('square', 320, 2800, 0, 0.62, 0.06, { lp: 5000, a: 0.1 });
-    K.hiss(0, 0.62, 0.3, 'bandpass', 400, 9000, 2.5, { a: 0.5 });
-    for (var i = 0; i < 6; i++) K.tone('sine', 190, 0, i * 0.09, 0.08, 0.3, { fm: [2.41, 3, 0.05] });   // the lid rattles
-  });
-  def('chestOpen', 1, 1.5, 0.85, 0.35, function (K, v, R) {          // the lid BURSTS: a boom, a crash, a bright chord, coins
-    var dz = K.drive(3, null, 6000), e = K.echo(0.11, 0.3, 0.35);
-    K.thump(0, 1, 150, 35, 0.5);
-    K.hiss(0, 0.55, 0.7, 'lowpass', 6000, 400, 0.9, { to: dz, a: 0.001 });
-    K.hiss(0.02, 0.9, 0.25, 'highpass', 5000, 0, 0.7);
-    [72, 79, 84, 88].forEach(function (m) { K.brass(midi(m), 0.03, 0.5, 0.22, e); });
-    for (var i = 0; i < 10; i++) K.bell(1400 + R() * 2200, 0.08 + i * 0.05, 0.18, 0.22, 3.4, e);
-  });
-  def('chestRiser', 1, 2.4, 0.42, 0.25, function (K) {               // the roll's tension: a riser that climbs under the ticks
-    K.hiss(0, 2.3, 0.3, 'bandpass', 300, 6000, 2.5, { a: 2.0 });
-    K.tone('sawtooth', 110, 660, 0, 2.3, 0.08, { a: 2.0, lp: 2600, vib: [7, 18] });
-    K.tone('sawtooth', 165, 990, 0, 2.3, 0.05, { a: 2.0, lp: 2600, det: 9 });
-    for (var i = 0; i < 12; i++) K.thump(i * 0.19 * (1 - i * 0.03), 0.25 + i * 0.03, 90, 50, 0.08);   // a heartbeat that speeds up
-  });
-  def('rollTick', 2, 0.09, 0.4, 0.05, function (K, v) {              // the item flicks past (played faster as it spins)
-    K.click(0, 0.6, 4500);
-    K.bell(v ? midi(96) : midi(100), 0, 0.07, 0.5, 3);
-  });
-  def('reveal', 1, 2.6, 0.9, 0.45, function (K, v, R) {              // THE REVEAL: impact, crash, a brass fanfare, a choir pad, sparkles
-    var dz = K.drive(3, null, 6000), e = K.echo(0.13, 0.32, 0.38);
-    K.thump(0, 1, 140, 30, 0.6);
-    K.hiss(0, 0.4, 0.6, 'lowpass', 5000, 300, 0.9, { to: dz, a: 0.001 });
-    K.hiss(0, 1.6, 0.28, 'highpass', 4000, 0, 0.7);                                   // the crash
-    K.brass(midi(72), 0.02, 0.18, 0.4, e); K.brass(midi(76), 0.17, 0.18, 0.4, e);
-    [72, 76, 79, 84].forEach(function (m) { K.brass(midi(m), 0.32, 1.4, 0.3, e); });
-    [60, 67, 72, 76].forEach(function (m, i) { K.tone('sawtooth', midi(m), 0, 0.3, 1.9, 0.06, { a: 0.25, lp: 2200, det: (i % 2 ? 9 : -9), vib: [5, 12] }); });   // the choir pad
-    K.arp([84, 88, 91, 96, 100, 103], 0.36, 0.06, 0.7, 0.4, 2.2, e);
-    for (var i = 0; i < 12; i++) K.bell(2000 + R() * 3000, 0.5 + R() * 1.2, 0.3, 0.12, 3.5, e);
-  });
-  def('revealBig', 1, 3.2, 0.95, 0.5, function (K, v, R) {           // a LEGENDARY / evolution / golden chest: bigger still
-    var dz = K.drive(4, null, 6000), e = K.echo(0.15, 0.36, 0.4);
-    K.hiss(0, 0.3, 0.3, 'bandpass', 600, 9000, 2.5, { a: 0.25 });                     // a snap riser
-    K.thump(0.28, 1, 120, 26, 0.8);
-    K.hiss(0.28, 0.5, 0.7, 'lowpass', 5000, 250, 0.9, { to: dz, a: 0.001 });
-    K.hiss(0.28, 2.2, 0.3, 'highpass', 3500, 0, 0.7);
-    [67, 72, 76, 79, 84].forEach(function (m, i) { K.brass(midi(m), 0.3 + i * 0.05, 1.8, 0.28, e); });
-    [55, 62, 67, 71, 74].forEach(function (m, i) { K.tone('sawtooth', midi(m), 0, 0.3, 2.6, 0.06, { a: 0.3, lp: 2400, det: (i % 2 ? 11 : -11), vib: [5, 14] }); });
-    K.arp([79, 84, 88, 91, 96, 100, 103, 108], 0.4, 0.055, 0.8, 0.38, 2.2, e);
-    for (var i = 0; i < 18; i++) K.bell(2000 + R() * 3500, 0.6 + R() * 1.8, 0.3, 0.12, 3.5, e);
-  });
-  // ---- objects --------------------------------------------------------------
-  def('pot', 3, 0.42, 0.55, 0.06, function (K, v, R) {                // ceramic SHATTER
-    for (var i = 0; i < 6; i++) K.hiss(R() * 0.07, 0.04 + R() * 0.08, 0.5 + R() * 0.4, 'bandpass', 2500 + R() * 4500, 0, 4, { off: R() });
-    K.tone('sine', 2100 + v * 230, 0, 0, 0.22, 0.25, { fm: [1.41, 3, 0.15] });
-    K.thump(0, 0.6, 210, 90, 0.08);
-    K.click(0, 0.6, 3000);
-  });
-  def('clank', 1, 0.45, 0.45, 0.1, function (K) {                    // metal (chests rattling, crates)
-    K.tone('sine', 190, 0, 0, 0.35, 0.6, { fm: [2.41, 5, 0.12] });
-    K.tone('sine', 300, 0, 0, 0.2, 0.25, { fm: [1.53, 3, 0.1] });
-    K.hiss(0, 0.06, 0.4, 'bandpass', 1500, 0, 2);
-    K.thump(0, 0.6, 110, 50, 0.12);
-  });
-  def('hiss', 1, 0.3, 0.3, 0, function (K) {
-    K.hiss(0, 0.26, 0.7, 'highpass', 4200, 6000, 0.7, { a: 0.03 });
-    K.hiss(0, 0.2, 0.3, 'bandpass', 2400, 0, 1.5, { a: 0.03 });
-  });
-  def('charge', 1, 0.12, 0.3, 0, function (K) {                      // pitch rises with the charge at playback
-    K.tone('sine', 440, 520, 0, 0.09, 0.7);
-    K.tone('triangle', 880, 1040, 0, 0.06, 0.25);
-  });
-  // ---- danger -----------------------------------------------------------------
-  def('hurt', 1, 0.42, 0.65, 0.05, function (K) {
-    var dz = K.drive(6, null, 3500);
-    K.tone('sawtooth', 280, 60, 0, 0.3, 0.7, { to: dz });
-    K.tone('square', 140, 45, 0, 0.26, 0.5, { to: dz });
-    K.hiss(0, 0.2, 0.6, 'lowpass', 2500, 200, 1, { to: dz });
-    K.thump(0, 0.9, 110, 40, 0.18);
-  });
-  def('heart', 1, 0.5, 0.5, 0, function (K) {
-    K.thump(0, 1, 78, 42, 0.15); K.hiss(0, 0.07, 0.4, 'lowpass', 220, 0, 1);
-    K.thump(0.17, 0.75, 70, 40, 0.15); K.hiss(0.17, 0.07, 0.3, 'lowpass', 200, 0, 1);
-  });
-  def('telegraph', 1, 0.75, 0.55, 0.2, function (K) {                // a boss winds up
-    var o = K.o, T = K.t0, f = o.createBiquadFilter();
-    f.type = 'lowpass'; f.Q.value = 6; f.frequency.setValueAtTime(250, T); f.frequency.exponentialRampToValueAtTime(1600, T + 0.45); f.frequency.exponentialRampToValueAtTime(300, T + 0.7);
-    f.connect(K.out);
-    K.tone('sawtooth', 98, 92, 0, 0.7, 0.6, { to: f, a: 0.05, vib: [9, 25] });
-    K.tone('sawtooth', 104, 98, 0, 0.7, 0.45, { to: f, a: 0.05, det: -6 });
-    K.thump(0, 0.6, 70, 45, 0.5);
-  });
-  def('roar', 1, 1.3, 0.8, 0.3, function (K) {
-    var o = K.o, T = K.t0, fm = o.createBiquadFilter();                 // formant sweep: "RAAWR"
-    fm.type = 'bandpass'; fm.Q.value = 3; fm.frequency.setValueAtTime(600, T); fm.frequency.exponentialRampToValueAtTime(1300, T + 0.15); fm.frequency.exponentialRampToValueAtTime(450, T + 1);
-    var dz = K.drive(5, fm);
-    fm.connect(K.out);
-    K.tone('sawtooth', 170, 70, 0, 1.0, 0.8, { to: dz, vib: [24, 40], a: 0.03 });
-    K.tone('sawtooth', 115, 48, 0, 1.0, 0.6, { to: dz, vib: [19, 30], a: 0.03 });
-    K.hiss(0, 0.9, 0.5, 'bandpass', 900, 500, 1.5, { to: dz, a: 0.03 });
-    K.thump(0, 0.9, 80, 35, 0.7);
-  });
-  def('horn', 1, 1.3, 0.42, 0.3, function (K) {                       // the danger horn (swarm, night)
-    var dz = K.drive(3, null, 1800);
-    [45, 40].forEach(function (m, i) {
-      for (var d = -1; d <= 1; d++) K.tone('sawtooth', midi(m), 0, i * 0.34, 0.5, 0.3, { to: dz, a: 0.03, det: d * 12, hold: 0.25 });
-      K.tone('square', midi(m - 12), 0, i * 0.34, 0.5, 0.25, { to: dz, a: 0.03, hold: 0.25 });
-    });
-  });
-  def('challenge', 1, 1.6, 0.6, 0.45, function (K) {                 // a dark gong
-    K.tone('sine', 110, 0, 0, 1.4, 0.8, { fm: [1.4, 4, 1.0], a: 0.004 });
-    K.tone('sawtooth', 55, 52, 0, 1.2, 0.2, { lp: 400, a: 0.1 });
-    K.hiss(0, 0.8, 0.25, 'lowpass', 900, 200, 1);
-    K.thump(0, 0.7, 70, 35, 0.5);
-  });
-  def('boom', 2, 1.2, 0.8, 0.25, function (K, v, R) { K.boom(0, 1 + v * 0.15, R); });
-  // ---- v0.99.57 THE BOSSES' OWN SOUNDS -------------------------------------
-  def('bell', 1, 1.6, 0.6, 0.35, function (K) {                       // BIG FRANK: the wrestling ring bell, DING DING
-    [0, 0.22].forEach(function (t) { K.bell(midi(88), t, 1.2, 0.8, 3.5); K.bell(midi(76), t, 0.9, 0.35, 2.7); K.click(t, 0.5, 6000); });
-  });
-  def('whoosh2', 2, 0.6, 0.55, 0.1, function (K, v) {                 // a huge body flying past / up
-    K.hiss(0, 0.5, 0.8, 'bandpass', 300 + v * 80, 2400, 1.4, { a: 0.12 });
-    K.hiss(0, 0.45, 0.4, 'lowpass', 900, 200, 1, { a: 0.08 });
-  });
-  def('crash', 2, 1.4, 0.9, 0.3, function (K, v, R) {                 // a boss slamming down: boom + debris
-    K.boom(0, 1.25 + v * 0.1, R);
-    var dz = K.drive(4, null, 3000);
-    K.thump(0, 1, 90, 28, 0.8);
-    for (var i = 0; i < 6; i++) K.hiss(0.05 + i * 0.05 + R() * 0.03, 0.08, 0.35 - i * 0.04, 'bandpass', 1200 + R() * 1800, 600, 3, { to: dz });
-  });
-  def('whip', 2, 0.5, 0.65, 0.12, function (K, v) {                   // BROCCOLISK: the vine whip CRACK
-    K.hiss(0, 0.22, 0.6, 'bandpass', 500, 3800, 1.6, { a: 0.15 });
-    K.hiss(0.2, 0.05, 1, 'highpass', 3000 + v * 400, 0, 0.8, { a: 0.001 });
-    K.click(0.2, 1, 5000); K.thump(0.2, 0.5, 180, 60, 0.12);
-  });
-  def('creak', 2, 0.8, 0.6, 0.2, function (K, v) {                    // roots tearing up through the ground
-    var dz = K.drive(3, null, 1800);
-    K.tone('sawtooth', 70 + v * 6, 40, 0, 0.6, 0.6, { to: dz, vib: [31, 60], a: 0.02 });
-    K.hiss(0, 0.5, 0.6, 'lowpass', 900, 150, 1.2, { to: dz, a: 0.01 });
-    K.thump(0, 0.8, 100, 35, 0.4);
-  });
-  def('poof', 3, 0.7, 0.45, 0.25, function (K, v) {                   // POLLEN bursting out of a flower
-    K.hiss(0, 0.55, 0.6, 'bandpass', 1400 + v * 300, 500, 0.9, { a: 0.01 });
-    K.tone('sine', 900 + v * 120, 300, 0, 0.18, 0.25);
-  });
-  def('partyhorn', 2, 0.9, 0.55, 0.15, function (K, v) {              // CAKE: the PARTY POPPER honk + pop
-    K.tone('square', 330 + v * 30, 360, 0, 0.6, 0.35, { lp: 1600, vib: [12, 30], a: 0.02 });
-    K.tone('sawtooth', 495 + v * 45, 540, 0, 0.6, 0.18, { lp: 2200, a: 0.02 });
-    K.hiss(0.55, 0.12, 1, 'highpass', 2500, 0, 0.8, { a: 0.001 }); K.thump(0.55, 0.7, 200, 60, 0.15);
-  });
-  def('whistle', 2, 0.6, 0.4, 0.1, function (K, v) {                  // a candle falling from the sky
-    K.tone('sine', 1800 - v * 120, 520, 0, 0.55, 0.3, { a: 0.03 });
-    K.hiss(0, 0.55, 0.12, 'bandpass', 3000, 900, 3, { a: 0.05 });
-  });
-  def('lasercharge', 1, 1.1, 0.5, 0.2, function (K) {                 // VENDING: the screen powering up its laser
-    K.tone('sawtooth', 110, 880, 0, 1.0, 0.35, { lp: 2400, a: 0.05, vib: [14, 20] });
-    K.tone('square', 220, 1760, 0, 1.0, 0.12, { lp: 3200, a: 0.05 });
-    K.hiss(0, 1.0, 0.15, 'bandpass', 2000, 6000, 4, { a: 0.3 });
-  });
-  def('laser', 1, 1.4, 0.55, 0.2, function (K) {                      // ...and the sweep: a buzzing beam
-    var dz = K.drive(3, null, 5000);
-    K.tone('sawtooth', 220, 196, 0, 1.3, 0.5, { to: dz, vib: [40, 35], a: 0.01, hold: 1.0 });
-    K.tone('square', 442, 392, 0, 1.3, 0.2, { to: dz, a: 0.01, hold: 1.0 });
-    K.hiss(0, 1.3, 0.2, 'highpass', 4000, 0, 0.8, { a: 0.01, hold: 1.0 });
-  });
-  def('slurp', 1, 2.4, 0.6, 0.25, function (K) {                      // GLOOP: the long inhale
-    var o = K.o, T = K.t0, f = o.createBiquadFilter();
-    f.type = 'bandpass'; f.Q.value = 2.2; f.frequency.setValueAtTime(300, T); f.frequency.exponentialRampToValueAtTime(1600, T + 2.2); f.connect(K.out);
-    K.hiss(0, 2.3, 0.9, 'lowpass', 3000, 3000, 0.7, { to: f, a: 0.3, hold: 1.6 });
-    K.tone('sine', 60, 120, 0, 2.3, 0.4, { a: 0.4, vib: [7, 40], hold: 1.5 });
-  });
-  def('gulp', 1, 0.6, 0.75, 0.15, function (K) {                      // ...and the CHOMP
-    K.thump(0, 1, 160, 40, 0.3); K.tone('sine', 500, 120, 0, 0.2, 0.5); K.hiss(0, 0.15, 0.6, 'lowpass', 1200, 200, 2, { a: 0.002 });
-  });
-  def('lob', 2, 0.3, 0.35, 0, function (K, v) {
-    K.hiss(0, 0.18, 0.5, 'bandpass', 700, 3200, 2, { a: 0.03 });
-    K.tone('sine', 640 - v * 60, 300, 0, 0.14, 0.5);
-    K.click(0, 0.3, 3000);
-  });
-  def('splat', 2, 0.38, 0.5, 0.05, function (K, v, R) {
-    K.hiss(0, 0.22, 0.9, 'lowpass', 2600, 280, 2, { off: v * 0.4 });
-    K.tone('sine', 420 - v * 50, 80, 0, 0.16, 0.6);
-    K.tone('sine', 600, 950, 0.06, 0.04, 0.2); K.tone('sine', 520, 820, 0.12, 0.04, 0.15);   // bubbles
-    K.thump(0, 0.5, 120, 50, 0.1);
-  });
-  def('bossHit', 2, 0.55, 0.65, 0.12, function (K, v) {
-    var dz = K.drive(4, null, 5000);
-    K.thump(0, 1, 150 - v * 15, 42, 0.3);
-    K.tone('sine', 330 + v * 40, 0, 0, 0.35, 0.35, { fm: [2.76, 6, 0.25] });                // the CLANG
-    K.hiss(0, 0.08, 0.7, 'bandpass', 2000, 900, 1.2, { to: dz });
-  });
-  def('bossDie', 1, 3.2, 0.9, 0.45, function (K, v, R) {
-    K.boom(0, 1.4, R);
-    K.boom(0.35, 1.1, R);
-    var e = K.echo(0.14, 0.3, 0.35);
-    [72, 76, 79].forEach(function (m, i) { K.brass(midi(m), 0.9 + i * 0.12, 0.2, 0.4, e); });
-    [72, 76, 79, 84].forEach(function (m) { K.brass(midi(m), 1.3, 1.6, 0.3, e); });
-    K.arp([84, 88, 91, 96, 100], 1.35, 0.07, 0.8, 0.3, 2, e);
-  });
-
+  // v0.99.74 (Mark: "make sure our sound effects are similar to the pokebonk but our own"): the whole
+  // bank rewritten in PokéBonk's CHARACTER (docs/pokebonk_study/sound_inventory.md): small and short
+  // (1-3 parts, ~0.2 s), plain square / sine / triangle waves with a 4 ms attack and a decay to
+  // silence, pitch SLIDES, filtered NOISE bursts, quick ARPEGGIOS over a soft chord for the happy
+  // moments, and DRY (no room, echo or drive). The notes, motifs and every recipe are our own:
+  // bubbly slides for snacks and gems, crunchy bites, our jingles in C. Loudness is not set here:
+  // every sound is levelled to its place on the ladder (LOUD below).
+  function B(K, t, w, f0, f1, d, pk, lp) { K.tone(w, f0, f1 && f1 !== f0 ? f1 : 0, t, d, pk, { a: 0.004, lp: lp }); }   // a note (with a slide)
+  function N(K, t, d, pk, ft, f0, f1, q) { K.hiss(t, d, pk, ft, f0, f1 || 0, q || 0.9, { a: 0.004 }); }                  // a noise burst
+  function ARP(K, t, ns, st, d, w, pk, lp) { ns.forEach(function (m, i) { B(K, t + i * st, w, midi(m), 0, d, pk, lp); }); }
+  function CH(K, t, ns, d, w, pk, lp) { ns.forEach(function (m) { B(K, t, w, midi(m), 0, d, pk, lp); }); }
+  // ---- snacks: hits, pops, crits ----
+  def('pop', 4, 0.14, 0.5, 0, function (K, v) {                       // a snack POPS: a bubbly bloop + a crunch
+    var f = [520, 600, 470, 680][v];
+    B(K, 0, 'sine', f, f * 2.3, 0.09, 0.8);
+    N(K, 0, 0.045, 0.35, 'bandpass', 2600 + v * 300, 1300);
+  });
+  def('hit', 4, 0.11, 0.3, 0, function (K, v) {                       // a HIT: a square tick falling + a bright snap
+    var f = [340, 380, 310, 420][v];
+    B(K, 0, 'square', f, f * 0.5, 0.07, 0.5);
+    N(K, 0, 0.05, 0.6, 'highpass', 3000);
+  });
+  def('crit', 2, 0.18, 0.5, 0, function (K, v) {                      // a CRIT: a ping up high
+    B(K, 0, 'triangle', midi(v ? 98 : 96), midi(v ? 99 : 97), 0.13, 0.7);
+    B(K, 0.02, 'sine', midi(v ? 110 : 108), 0, 0.09, 0.25);
+  });
+  def('bossHit', 2, 0.16, 0.55, 0, function (K, v) {                  // a hit on a BOSS: heavier
+    B(K, 0, 'square', v ? 200 : 180, 90, 0.09, 0.55);
+    B(K, 0, 'sine', 95, 50, 0.12, 0.7);
+    N(K, 0, 0.07, 0.5, 'lowpass', 1800);
+  });
+  def('shrink', 2, 0.2, 0.4, 0, function (K, v) {                     // DANNY'S SHRINK RAY: a zip falling away
+    var f = v ? 1500 : 1300;
+    B(K, 0, 'sine', f, f * 0.24, 0.15, 0.7);
+    B(K, 0, 'square', f / 2, f * 0.1, 0.12, 0.2);
+  });
+  // ---- pickups ----
+  def('gem', 1, 0.1, 0.42, 0, function (K) {                          // an XP GEM: a bubble (the chain climbs a scale)
+    B(K, 0, 'sine', midi(84), midi(86), 0.07, 0.7);
+    B(K, 0.012, 'triangle', midi(96), 0, 0.05, 0.22);
+  });
+  def('coin', 1, 0.24, 0.6, 0, function (K) {                         // GOLD: cha-ching
+    B(K, 0, 'square', midi(84), 0, 0.04, 0.35);
+    B(K, 0.04, 'square', midi(88), 0, 0.04, 0.35);
+    B(K, 0.08, 'square', midi(91), 0, 0.15, 0.35);
+  });
+  def('heal', 1, 0.42, 0.9, 0, function (K) {                         // HEALTH: a warm climb
+    ARP(K, 0, [64, 67, 72, 76], 0.055, 0.2, 'triangle', 0.5);
+    B(K, 0.16, 'sine', midi(88), 0, 0.22, 0.15);
+  });
+  def('pay', 1, 0.36, 0.9, 0, function (K) {                          // gold SPENT: coins falling into a slot
+    for (var i = 0; i < 5; i++) B(K, i * 0.045, 'square', 2600 - i * 180, 0, 0.04, 0.25);
+    B(K, 0.22, 'sine', 160, 90, 0.1, 0.6);
+  });
+  def('power', 1, 0.55, 0.6, 0, function (K) {                        // a BUFF switches on
+    B(K, 0, 'triangle', midi(55), midi(67), 0.24, 0.4);
+    N(K, 0, 0.22, 0.15, 'bandpass', 800, 5000);
+    ARP(K, 0.12, [67, 71, 74, 79], 0.05, 0.18, 'square', 0.25, 6000);
+  });
+  // ---- growing stronger ----
+  def('levelup', 1, 0.95, 0.75, 0, function (K) {                     // LEVEL UP: a square run up over a chord
+    ARP(K, 0, [60, 64, 67, 72, 76, 79], 0.06, 0.2, 'square', 0.3, 7000);
+    CH(K, 0.36, [48, 55, 60, 64], 0.55, 'triangle', 0.3);
+  });
+  def('cardSelect', 1, 0.2, 0.55, 0, function (K) {                   // a card PICKED
+    B(K, 0, 'square', midi(79), midi(84), 0.09, 0.4);
+    B(K, 0.05, 'triangle', midi(91), 0, 0.12, 0.35);
+  });
+  def('evolve', 1, 2.3, 0.85, 0, function (K) {                       // an EVOLUTION: a run that speeds up, then the fanfare
+    var t = 0, m = 60, st = 0.14;
+    while (t < 1.25) { B(K, t, 'triangle', midi(m), 0, 0.12, 0.25 + t * 0.15); m += 2; t += st; st = Math.max(0.045, st * 0.86); }
+    N(K, 0, 1.3, 0.08, 'bandpass', 400, 6000);
+    ARP(K, 1.3, [72, 76, 79, 84], 0.06, 0.22, 'square', 0.35, 7000);
+    CH(K, 1.5, [60, 64, 67, 72, 76], 0.8, 'triangle', 0.22);
+    for (var i = 0; i < 6; i++) B(K, 1.55 + i * 0.07, 'sine', midi(96 + (i % 3) * 3), 0, 0.07, 0.12);
+  });
+  def('revive', 1, 1.2, 0.7, 0, function (K) {                        // BACK ON YOUR FEET
+    B(K, 0, 'triangle', 180, 900, 0.5, 0.4);
+    N(K, 0, 0.5, 0.15, 'bandpass', 500, 4000);
+    ARP(K, 0.45, [67, 72, 76, 79], 0.06, 0.2, 'square', 0.3, 6500);
+    CH(K, 0.65, [55, 60, 64], 0.5, 'triangle', 0.25);
+  });
+  // ---- the run: wins, clears, gates ----
+  def('fanfare', 1, 1.4, 0.8, 0, function (K) {                       // OUR VICTORY JINGLE (C: G G C, B C E!)
+    var mel = [[67, 0, 0.1], [67, 0.12, 0.1], [72, 0.24, 0.2], [71, 0.48, 0.1], [72, 0.6, 0.1], [76, 0.72, 0.55]];
+    mel.forEach(function (n) { B(K, n[1], 'square', midi(n[0]), 0, n[2] + 0.06, 0.35, 6500); });
+    [[48, 0], [43, 0.24], [48, 0.48], [48, 0.72]].forEach(function (n) { B(K, n[1], 'triangle', midi(n[0]), 0, 0.22, 0.4); });
+  });
+  def('stage', 1, 0.8, 0.7, 0, function (K) {                         // A ZONE / STAGE CLEAR
+    ARP(K, 0, [72, 76, 79], 0.08, 0.16, 'square', 0.35, 6500);
+    B(K, 0.24, 'square', midi(84), 0, 0.45, 0.35, 6500);
+    B(K, 0.24, 'triangle', midi(48), 0, 0.5, 0.4);
+  });
+  def('go', 1, 0.32, 0.65, 0, function (K) {                          // GO!
+    B(K, 0, 'square', midi(79), 0, 0.07, 0.4);
+    B(K, 0.08, 'square', midi(84), midi(86), 0.2, 0.45);
+    N(K, 0.08, 0.1, 0.35, 'highpass', 3000);
+  });
+  def('portal', 1, 0.95, 0.6, 0, function (K) {                       // a PORTAL opens / takes you
+    B(K, 0, 'triangle', 200, 1200, 0.6, 0.45);
+    N(K, 0, 0.6, 0.25, 'bandpass', 400, 3000);
+    ARP(K, 0.55, [79, 84, 88], 0.06, 0.25, 'sine', 0.35);
+  });
+  def('shrine', 1, 0.8, 0.65, 0, function (K) {                       // a SHRINE boost
+    ARP(K, 0, [72, 76, 79, 83], 0.07, 0.3, 'triangle', 0.4);
+    B(K, 0.05, 'sine', midi(60), midi(67), 0.6, 0.25);
+  });
+  def('challenge', 1, 0.6, 0.6, 0, function (K) {                     // a CHALLENGE called
+    for (var i = 0; i < 2; i++) { B(K, i * 0.16, 'square', midi(69), 0, 0.08, 0.35); B(K, i * 0.16 + 0.08, 'square', midi(76), 0, 0.08, 0.35); }
+    B(K, 0.32, 'square', midi(81), 0, 0.25, 0.35, 6000);
+  });
+  def('horn', 1, 0.6, 0.42, 0, function (K) {                         // a BANNER (swarm, stampede, giant, ranks)
+    B(K, 0, 'square', midi(65), 0, 0.2, 0.4, 3500);
+    B(K, 0.22, 'square', midi(70), 0, 0.32, 0.4, 3500);
+    B(K, 0, 'triangle', midi(41), 0, 0.5, 0.35);
+  });
+  def('defeat', 1, 1.6, 0.6, 0, function (K) {                        // GAME OVER: a falling minor phrase
+    [67, 63, 60, 55].forEach(function (m, i) { B(K, i * 0.2, 'square', midi(m), 0, 0.26, 0.3, 4000); });
+    B(K, 0.8, 'triangle', midi(43), midi(40), 0.8, 0.45);
+  });
+  // ---- you: moving ----
+  def('step', 4, 0.06, 0.14, 0, function (K, v) { N(K, 0, 0.04, 0.6, 'lowpass', [380, 450, 330, 420][v]); });
+  def('wade', 3, 0.28, 0.32, 0, function (K, v) {                     // a SLOSH in water
+    N(K, 0, 0.22, 0.6, 'bandpass', 600 + v * 120, 1600);
+    B(K, 0.02, 'sine', 320 + v * 40, 150, 0.12, 0.4);
+  });
+  def('hop', 1, 0.14, 0.38, 0, function (K) { B(K, 0, 'square', 280, 620, 0.12, 0.5); });
+  def('hop2', 1, 0.16, 0.42, 0, function (K) {                        // the DOUBLE HOP: higher, with a sparkle
+    B(K, 0, 'square', 420, 920, 0.12, 0.5);
+    B(K, 0.03, 'triangle', 840, 1700, 0.1, 0.3);
+  });
+  def('land', 1, 0.1, 0.4, 0, function (K) {
+    N(K, 0, 0.08, 0.6, 'lowpass', 600);
+    B(K, 0, 'sine', 120, 60, 0.08, 0.4);
+  });
+  def('slide', 1, 0.28, 0.38, 0, function (K) { N(K, 0, 0.25, 0.6, 'bandpass', 1600, 650); });
+  def('pad', 1, 0.26, 0.55, 0, function (K) {                         // a JUMP PAD: boing
+    B(K, 0, 'square', 150, 750, 0.2, 0.5);
+    B(K, 0, 'triangle', 300, 1200, 0.2, 0.3);
+  });
+  def('whoosh', 1, 0.28, 0.5, 0, function (K) { N(K, 0, 0.25, 0.6, 'bandpass', 600, 2400); });
+  def('whoosh2', 2, 0.24, 0.55, 0, function (K, v) { N(K, 0, 0.2, 0.6, 'bandpass', v ? 700 : 900, v ? 2500 : 3100); });
+  def('charge', 1, 0.22, 0.3, 0, function (K) {                       // a CHARGE (the game raises its pitch as it fills)
+    B(K, 0, 'sine', 330, 346, 0.2, 0.5);
+    B(K, 0.03, 'triangle', 495, 0, 0.14, 0.2);
+  });
+  // ---- you: hurt ----
+  def('hurt', 1, 0.22, 0.65, 0, function (K) {
+    B(K, 0, 'square', 220, 90, 0.2, 0.55);
+    N(K, 0, 0.12, 0.7, 'lowpass', 1500);
+    B(K, 0, 'sine', 110, 55, 0.15, 0.5);
+  });
+  def('heart', 1, 0.32, 0.5, 0, function (K) {                        // LOW HEALTH: lub-dub
+    B(K, 0, 'sine', 62, 48, 0.1, 0.8);
+    B(K, 0.18, 'sine', 56, 44, 0.1, 0.6);
+  });
+  // ---- objects ----
+  def('pot', 3, 0.16, 0.42, 0, function (K, v) {                      // a POT smashes: a crunchy bite
+    N(K, 0, 0.12, 0.7, 'bandpass', [1800, 2200, 1500][v], 700);
+    B(K, 0, 'triangle', 420, 210, 0.08, 0.4);
+  });
+  def('clank', 1, 0.16, 0.45, 0, function (K) {
+    B(K, 0, 'square', 900, 720, 0.06, 0.4);
+    B(K, 0.01, 'triangle', 1420, 0, 0.12, 0.3);
+    N(K, 0, 0.04, 0.4, 'highpass', 4000);
+  });
+  def('hiss', 1, 0.28, 0.3, 0, function (K) { N(K, 0, 0.25, 0.5, 'highpass', 3000, 3900); });
+  def('bell', 1, 0.9, 0.6, 0, function (K) {
+    B(K, 0, 'triangle', midi(84), 0, 0.85, 0.5);
+    B(K, 0, 'sine', midi(96), 0, 0.5, 0.2);
+  });
+  // ---- danger and the bosses ----
+  def('telegraph', 1, 0.66, 0.55, 0, function (K) {                   // a BIG MOVE is coming: three two-tone beeps
+    for (var i = 0; i < 3; i++) { B(K, i * 0.2, 'square', 700, 0, 0.1, 0.4); B(K, i * 0.2 + 0.1, 'square', 470, 0, 0.1, 0.4); }
+  });
+  def('roar', 1, 1.3, 0.8, 0, function (K) {                          // a BOSS ARRIVES: a growl and a falling call
+    B(K, 0, 'sawtooth', 58, 46, 1.2, 0.5, 900);
+    N(K, 0, 1.0, 0.45, 'lowpass', 420, 140);
+    B(K, 0.15, 'square', midi(58), 0, 0.35, 0.3, 2500);
+    B(K, 0.5, 'square', midi(52), midi(51), 0.6, 0.3, 2500);
+  });
+  def('boom', 2, 0.55, 0.8, 0, function (K, v) {
+    N(K, 0, 0.5, 0.9, 'lowpass', v ? 1100 : 1300, 150);
+    B(K, 0, 'sine', v ? 95 : 105, 35, 0.45, 0.9);
+  });
+  def('impact', 1, 0.7, 0.9, 0, function (K) {                        // a big LANDING / a meteor / a bomb
+    N(K, 0, 0.6, 0.9, 'lowpass', 1400, 140);
+    B(K, 0, 'sine', 72, 30, 0.6, 1);
+    B(K, 0, 'square', 200, 60, 0.15, 0.4);
+  });
+  def('slam', 1, 0.62, 0.75, 0, function (K) {                        // a BOSS SLAM
+    B(K, 0, 'sine', 82, 36, 0.5, 1);
+    B(K, 0, 'square', 150, 75, 0.12, 0.4);
+    N(K, 0, 0.5, 0.8, 'lowpass', 900, 180);
+    N(K, 0.03, 0.12, 0.5, 'highpass', 3500);
+  });
+  def('crash', 2, 0.65, 0.9, 0, function (K, v) {
+    N(K, 0, 0.6, 0.7, 'highpass', v ? 2600 : 3200, 1500);
+    N(K, 0, 0.3, 0.8, 'lowpass', 800);
+    B(K, 0, 'square', 150, 60, 0.1, 0.4);
+  });
+  def('cannon', 2, 0.35, 0.55, 0, function (K, v) {
+    N(K, 0, 0.3, 0.8, 'lowpass', 1200, 180);
+    B(K, 0, 'sine', v ? 120 : 110, 40, 0.3, 0.8);
+  });
+  def('bshot', 3, 0.1, 0.2, 0, function (K, v) {                      // a BOSS SHOT
+    var f = [700, 640, 760][v];
+    B(K, 0, 'square', f, f * 0.55, 0.08, 0.5);
+    N(K, 0, 0.05, 0.3, 'bandpass', 2500);
+  });
+  def('beam', 1, 1.2, 0.45, 0, function (K) {                         // a BOSS BEAM
+    B(K, 0, 'sawtooth', 300, 480, 1.1, 0.4, 2000);
+    N(K, 0, 1.1, 0.3, 'bandpass', 2000, 2600);
+  });
+  def('lasercharge', 1, 1.0, 0.5, 0, function (K) { B(K, 0, 'sawtooth', 200, 1200, 0.95, 0.45, 3000); B(K, 0, 'sine', 400, 2400, 0.95, 0.2); });
+  def('laser', 1, 1.2, 0.55, 0, function (K) {
+    B(K, 0, 'square', 1400, 700, 1.1, 0.4, 5000);
+    N(K, 0, 1.1, 0.3, 'bandpass', 2500, 1800);
+  });
+  def('whip', 2, 0.14, 0.65, 0, function (K, v) {
+    N(K, 0, 0.1, 0.7, 'highpass', v ? 2300 : 2700, 4600);
+    B(K, 0, 'square', 1200, 480, 0.06, 0.3);
+  });
+  def('creak', 2, 0.45, 0.6, 0, function (K, v) { B(K, 0, 'sawtooth', v ? 150 : 170, v ? 112 : 128, 0.42, 0.45, 1200); });
+  def('poof', 3, 0.3, 0.45, 0, function (K, v) { N(K, 0, 0.26, 0.7, 'bandpass', [1200, 1400, 1000][v], 420); });
+  def('partyhorn', 2, 0.4, 0.55, 0, function (K, v) {
+    B(K, 0, 'sawtooth', v ? 466 : 440, v ? 494 : 466, 0.36, 0.4, 2500);
+    B(K, 0, 'square', v ? 932 : 880, 0, 0.3, 0.12, 3000);
+  });
+  def('whistle', 2, 0.36, 0.4, 0, function (K, v) { B(K, 0, 'sine', v ? 1600 : 1800, v ? 2300 : 2500, 0.32, 0.6); });
+  def('slurp', 1, 1.2, 0.6, 0, function (K) {
+    B(K, 0, 'sine', 300, 900, 1.1, 0.6);
+    N(K, 0, 1.1, 0.4, 'bandpass', 800, 2400);
+  });
+  def('gulp', 1, 0.28, 0.75, 0, function (K) { B(K, 0, 'sine', 420, 170, 0.15, 0.7); B(K, 0.13, 'sine', 210, 120, 0.12, 0.5); });
+  def('lob', 2, 0.18, 0.35, 0, function (K, v) { B(K, 0, 'triangle', v ? 460 : 520, v ? 740 : 830, 0.15, 0.5); });
+  def('splat', 2, 0.18, 0.38, 0, function (K, v) {
+    N(K, 0, 0.15, 0.7, 'lowpass', v ? 2200 : 2600, 500);
+    B(K, 0, 'sine', 210, 85, 0.1, 0.5);
+  });
+  def('bossDie', 1, 1.8, 0.9, 0, function (K) {                       // a BOSS goes down: a blast + a falling cry + a sparkle
+    N(K, 0, 0.7, 0.9, 'lowpass', 1400, 120);
+    B(K, 0, 'sine', 70, 28, 0.7, 1);
+    [64, 60, 57, 52].forEach(function (m, i) { B(K, 0.25 + i * 0.16, 'square', midi(m), 0, 0.22, 0.3, 4000); });
+    for (var i = 0; i < 6; i++) B(K, 1.0 + i * 0.08, 'sine', midi(91 + (i % 3) * 4), 0, 0.08, 0.15);
+  });
+  // ---- the snacks' attacks ----
+  def('eaim', 2, 0.12, 0.42, 0, function (K, v) { B(K, 0, 'square', v ? 560 : 600, v ? 900 : 980, 0.1, 0.4); });
+  def('eshot', 3, 0.1, 0.5, 0, function (K, v) {
+    var f = [520, 470, 580][v];
+    B(K, 0, 'triangle', f, f * 0.6, 0.08, 0.5);
+    N(K, 0, 0.05, 0.25, 'bandpass', 1800);
+  });
+  def('ewarn', 1, 0.26, 0.45, 0, function (K) { B(K, 0, 'square', 880, 0, 0.08, 0.4); B(K, 0.12, 'square', 660, 0, 0.1, 0.4); });
+  // ---- notices ----
+  def('notify', 1, 0.24, 0.32, 0, function (K) { B(K, 0, 'triangle', midi(88), 0, 0.08, 0.4); B(K, 0.07, 'triangle', midi(93), 0, 0.15, 0.4); });
+  def('alert', 1, 0.32, 0.45, 0, function (K) { B(K, 0, 'square', midi(81), 0, 0.09, 0.4); B(K, 0.12, 'square', midi(76), 0, 0.16, 0.4); });
+  // ---- the console (menus) ----
+  def('ui', 1, 0.05, 0.32, 0, function (K) { B(K, 0, 'square', 1100, 0, 0.035, 0.4); });
+  def('uiHover', 2, 0.04, 0.22, 0, function (K, v) { B(K, 0, 'sine', v ? 1500 : 1400, 0, 0.025, 0.4); });
+  def('uiClick', 1, 0.05, 0.5, 0, function (K) { B(K, 0, 'square', 950, 0, 0.035, 0.4); });
+  def('uiBack', 1, 0.07, 0.45, 0, function (K) { B(K, 0, 'square', 700, 490, 0.05, 0.4); });
+  def('uiOpen', 1, 0.14, 0.42, 0, function (K) { B(K, 0, 'triangle', 500, 1000, 0.1, 0.4); N(K, 0, 0.08, 0.15, 'bandpass', 2000, 4000); });
+  def('uiToggle', 1, 0.08, 0.42, 0, function (K) { B(K, 0, 'square', 800, 0, 0.03, 0.35); B(K, 0.04, 'square', 1200, 0, 0.03, 0.3); });
+  def('uiBuy', 1, 0.36, 0.6, 0, function (K) {                        // BOUGHT: coins + a bright note
+    for (var i = 0; i < 4; i++) B(K, i * 0.05, 'square', 1700 + i * 220, 0, 0.04, 0.25);
+    B(K, 0.18, 'triangle', midi(84), 0, 0.18, 0.4);
+  });
+  def('uiDeny', 1, 0.3, 0.45, 0, function (K) { B(K, 0, 'square', 220, 0, 0.12, 0.45); B(K, 0.11, 'square', 165, 0, 0.17, 0.45); });
+  // ---- THE CHEST (the window keeps its beats) ----
+  def('chest', 1, 0.5, 0.7, 0, function (K) {                         // a CHEST (and the chest chime under a reveal)
+    ARP(K, 0, [72, 76, 79, 84], 0.065, 0.18, 'triangle', 0.45);
+    N(K, 0.2, 0.3, 0.08, 'highpass', 6000);
+  });
+  def('chestShake', 1, 0.18, 0.42, 0, function (K) {
+    B(K, 0, 'square', 260, 235, 0.06, 0.45); B(K, 0.08, 'square', 220, 200, 0.07, 0.4);
+    N(K, 0, 0.04, 0.3, 'bandpass', 1400);
+  });
+  def('chestCharge', 1, 0.75, 0.6, 0, function (K) { B(K, 0, 'triangle', 300, 900, 0.7, 0.4); N(K, 0, 0.7, 0.2, 'bandpass', 500, 3000); });
+  def('chestOpen', 1, 0.45, 0.85, 0, function (K) {
+    N(K, 0, 0.12, 0.8, 'highpass', 3000);
+    B(K, 0, 'square', 180, 90, 0.1, 0.6);
+    ARP(K, 0.05, [79, 84, 88], 0.05, 0.25, 'triangle', 0.4);
+  });
+  def('chestRiser', 1, 2.4, 0.42, 0, function (K) { B(K, 0, 'triangle', 150, 1200, 2.3, 0.4); N(K, 0, 2.3, 0.15, 'bandpass', 400, 4000); });
+  def('rollTick', 2, 0.04, 0.4, 0, function (K, v) { B(K, 0, 'square', v ? 1650 : 1500, 0, 0.025, 0.4); });
+  // LOOT by rarity: common a dull tick, uncommon two notes, rare a three-note shimmer, epic the
+  // fanfare (reveal), legendary the big one (revealBig)
+  def('loot0', 1, 0.1, 0.4, 0, function (K) { B(K, 0, 'triangle', 880, 700, 0.07, 0.5); N(K, 0, 0.05, 0.3, 'highpass', 3500); });
+  def('loot1', 1, 0.24, 0.45, 0, function (K) { B(K, 0, 'triangle', midi(83), 0, 0.12, 0.5); B(K, 0.06, 'triangle', midi(88), 0, 0.16, 0.5); });
+  def('loot2', 1, 0.45, 0.5, 0, function (K) {
+    ARP(K, 0, [86, 91, 95], 0.07, 0.2, 'sine', 0.5);
+    N(K, 0.1, 0.3, 0.08, 'highpass', 7000);
+  });
+  def('reveal', 1, 1.1, 0.9, 0, function (K) {                        // EPIC
+    ARP(K, 0, [72, 76, 79, 84, 88], 0.05, 0.22, 'square', 0.3, 7000);
+    CH(K, 0.25, [60, 67, 72, 76], 0.8, 'triangle', 0.25);
+    N(K, 0.1, 0.5, 0.06, 'highpass', 8000);
+  });
+  def('revealBig', 1, 2.0, 0.95, 0, function (K) {                    // LEGENDARY / EVOLVED: a boom, a run, a held chord, sparkles
+    B(K, 0, 'sine', 66, 40, 0.9, 1);
+    N(K, 0, 0.5, 0.6, 'lowpass', 520, 200);
+    ARP(K, 0.1, [72, 76, 79, 84, 88, 91], 0.05, 0.3, 'square', 0.28, 7000);
+    CH(K, 0.42, [60, 64, 67, 72, 76], 1.5, 'triangle', 0.2);
+    for (var i = 0; i < 8; i++) B(K, 0.45 + i * 0.09, 'sine', midi([96, 100, 103, 108][i % 4]), 0, 0.08, 0.12);
+  });
+  def('equip', 1, 0.3, 0.6, 0, function (K) {                         // the prize LANDS in the gear bar: a clunk + a chime
+    B(K, 0, 'sine', 140, 80, 0.12, 0.8);
+    N(K, 0, 0.04, 0.6, 'highpass', 6000);
+    B(K, 0.03, 'square', midi(93), 0, 0.12, 0.2); B(K, 0.08, 'square', midi(100), 0, 0.16, 0.2);
+  });
   // ---- weapons (the gap per key turns every-frame calls into a rhythm) -----
-  var WGAP = { resizer: 0.09, blaster: 0.18, beam: 2.0, espresso: 0.4, whisk: 0.25, lasso: 0.33, salt: 0.13, pineapple: 0.3, seeds: 0.2,
+    var WGAP = { resizer: 0.09, blaster: 0.18, beam: 2.0, espresso: 0.4, whisk: 0.25, lasso: 0.33, salt: 0.13, pineapple: 0.3, seeds: 0.2,
     grease: 0.17, ketchup: 0.25, drone: 0.12, sentry: 0.15, sentrybot: 0.14, strike: 0.16, comet: 0.3, cutter: 0.3, jaw: 0.08, zap: 0.1,
     skillet: 0.16, haymaker: 0.11, freeze: 0.18, fridge: 0.2, vortex: 0.3, sprinkle: 0.13, microwave: 0.22 };
-  def('w_resizer', 3, 0.28, 0.32, 0.03, function (K, v) {            // a ray-gun PEW with a little echo
-    var p = [1, 1.08, 0.93][v], e = K.echo(0.06, 0.2, 0.25);
-    K.tone('square', 1500 * p, 420 * p, 0, 0.11, 0.45, { lp: 4200, sweep: 0.09, to: e });
-    K.tone('sawtooth', 1520 * p, 430 * p, 0, 0.11, 0.22, { lp: 4200, sweep: 0.09, det: 12, to: e });
-    K.tone('sine', 3000 * p, 900, 0, 0.04, 0.15);
+  def('w_resizer', 3, 0.12, 0.32, 0, function (K, v) {                // the RESIZER RAY: pew
+    var p = [1, 1.08, 0.93][v];
+    B(K, 0, 'sine', 1600 * p, 640 * p, 0.09, 0.6); B(K, 0, 'triangle', 800 * p, 400 * p, 0.08, 0.3);
   });
-  def('w_blaster', 3, 0.3, 0.42, 0.04, function (K, v) {             // a chunky scatter BLAM
-    var dz = K.drive(4, null, 5000);
-    K.hiss(0, 0.13, 0.9, 'bandpass', 1500 + v * 200, 600, 0.8, { to: dz, a: 0.001 });
-    K.thump(0, 0.9, 170, 50, 0.12);
-    K.click(0, 0.6, 2500);
+  def('w_blaster', 3, 0.1, 0.3, 0, function (K, v) {
+    var p = [1, 1.06, 0.94][v];
+    B(K, 0, 'square', 900 * p, 315 * p, 0.08, 0.45); N(K, 0, 0.04, 0.3, 'highpass', 4000);
   });
-  def('w_beam', 1, 1.6, 0.6, 0.3, function (K, v, R) {               // charge hum, then the blast
-    K.tone('sawtooth', 120, 640, 0, 0.88, 0.3, { lp: 1800, a: 0.6, vib: [12, 20] });
-    K.tone('sine', 240, 1280, 0, 0.88, 0.2, { a: 0.6 });
-    var dz = K.drive(4, null, 4000);
-    K.tone('sawtooth', 520, 170, 0.9, 0.6, 0.7, { to: dz });
-    K.tone('square', 260, 90, 0.9, 0.6, 0.4, { to: dz });
-    K.hiss(0.9, 0.55, 0.6, 'bandpass', 1800, 600, 1, { to: dz });
-    K.thump(0.9, 0.9, 110, 35, 0.4);
+  def('w_beam', 1, 1.6, 0.6, 0, function (K) { B(K, 0, 'sawtooth', 300, 420, 1.5, 0.4, 1800); N(K, 0, 1.5, 0.25, 'bandpass', 1500, 2400); B(K, 0, 'sine', 600, 840, 1.5, 0.2); });
+  def('w_espresso', 1, 0.4, 0.42, 0, function (K) {                   // the ESPRESSO CANNON: a charged blast
+    B(K, 0, 'square', 200, 600, 0.12, 0.5); N(K, 0.1, 0.25, 0.7, 'lowpass', 1500, 200); B(K, 0.1, 'sine', 110, 45, 0.25, 0.8);
   });
-  def('w_espresso', 1, 0.75, 0.42, 0.1, function (K) {               // steam whistle, then the shot
-    K.hiss(0, 0.48, 0.35, 'highpass', 3000, 5000, 0.7, { a: 0.2 });
-    K.tone('triangle', 320, 980, 0, 0.5, 0.25, { a: 0.3, vib: [9, 20] });
-    K.tone('sine', 950, 600, 0.5, 0.1, 0.6); K.click(0.5, 0.5, 3000); K.thump(0.5, 0.6, 160, 60, 0.1);
+  def('w_whisk', 2, 0.2, 0.28, 0, function (K, v) { N(K, 0, 0.17, 0.6, 'bandpass', v ? 1800 : 2100, 900); B(K, 0, 'triangle', 900, 630, 0.1, 0.25); });
+  def('w_lasso', 2, 0.26, 0.38, 0, function (K, v) { N(K, 0, 0.24, 0.6, 'bandpass', 700, v ? 2000 : 2300); B(K, 0, 'sine', 400, 600, 0.2, 0.3); });
+  def('w_salt', 3, 0.1, 0.22, 0, function (K) { for (var i = 0; i < 3; i++) N(K, i * 0.025, 0.03, 0.6, 'highpass', 5000 + i * 600); });
+  def('w_pineapple', 2, 0.22, 0.42, 0, function (K, v) { B(K, 0, 'triangle', v ? 330 : 300, 180, 0.18, 0.6); N(K, 0, 0.1, 0.4, 'lowpass', 900); });
+  def('w_seeds', 3, 0.08, 0.3, 0, function (K, v) { B(K, 0, 'sine', [900, 980, 840][v], 540, 0.06, 0.6); N(K, 0, 0.02, 0.3, 'highpass', 4500); });
+  def('w_grease', 2, 0.3, 0.26, 0, function (K, v) { N(K, 0, 0.28, 0.5, 'highpass', v ? 2800 : 3200, 2400); B(K, 0, 'sine', 180, 120, 0.12, 0.3); });
+  def('w_ketchup', 2, 0.16, 0.38, 0, function (K, v) { B(K, 0, 'sine', v ? 260 : 240, 120, 0.12, 0.6); N(K, 0.02, 0.1, 0.5, 'bandpass', 900, 400); });
+  def('w_drone', 3, 0.1, 0.24, 0, function (K, v) { B(K, 0, 'square', 1200 + v * 60, 0, 0.035, 0.4); B(K, 0.05, 'square', 1000 + v * 60, 0, 0.035, 0.4); });
+  def('w_sentry', 3, 0.07, 0.3, 0, function (K, v) { B(K, 0, 'square', 1000 + v * 50, 600, 0.05, 0.45); });
+  def('w_strike', 2, 0.85, 0.55, 0, function (K, v) {                 // KEVIN'S STRIKE: a jet pass, then the hit
+    N(K, 0, 0.5, 0.5, 'bandpass', 400, 2400); B(K, 0, 'sawtooth', 220, 440, 0.45, 0.2, 2000);
+    N(K, 0.48, 0.35, 0.8, 'lowpass', 1100, 140); B(K, 0.48, 'sine', 85 + v * 8, 32, 0.35, 0.9);
   });
-  def('w_whisk', 2, 0.26, 0.28, 0.04, function (K, v) {               // a metal swish
-    K.hiss(0, 0.16, 0.6, 'bandpass', 1800 + v * 300, 4800, 3, { a: 0.03 });
-    K.tone('sine', 1040 + v * 120, 0, 0, 0.18, 0.25, { fm: [3.1, 2, 0.1] });
+  def('w_comet', 1, 0.85, 0.5, 0, function (K) {                      // CARLOS'S COMET: a falling star + a hit
+    B(K, 0, 'triangle', 2000, 300, 0.5, 0.45); N(K, 0, 0.5, 0.25, 'highpass', 5000, 1500);
+    N(K, 0.48, 0.35, 0.8, 'lowpass', 1200, 160); B(K, 0.48, 'sine', 95, 35, 0.35, 0.9);
   });
-  def('w_lasso', 2, 0.32, 0.38, 0.04, function (K, v) {               // whoosh ... CRACK
-    K.hiss(0, 0.2, 0.4, 'bandpass', 600, 3500, 2, { a: 0.1 });
-    K.hiss(0.18, 0.025, 1, 'highpass', 2800 + v * 400, 0, 0.7, { a: 0.001 });
-    K.tone('square', 1800, 600, 0.18, 0.02, 0.3);
+  def('w_cutter', 2, 0.14, 0.32, 0, function (K, v) { B(K, 0, 'square', v ? 700 : 760, 1100, 0.1, 0.35); N(K, 0, 0.06, 0.35, 'highpass', 4200); });
+  def('w_jaw', 3, 0.1, 0.36, 0, function (K, v) { N(K, 0, 0.06, 0.7, 'bandpass', [1200, 1350, 1100][v], 600); B(K, 0, 'square', 220, 130, 0.06, 0.35); });
+  def('w_zap', 3, 0.12, 0.32, 0, function (K, v) { B(K, 0, 'sawtooth', [2000, 2200, 1850][v], 600, 0.1, 0.45, 5000); N(K, 0, 0.08, 0.5, 'highpass', 6000); });
+  def('w_skillet', 2, 0.18, 0.45, 0, function (K, v) {                // a SKILLET bonk
+    B(K, 0, 'triangle', v ? 620 : 580, 470, 0.15, 0.6); B(K, 0, 'square', 1250, 0, 0.05, 0.2); N(K, 0, 0.05, 0.4, 'bandpass', 2400);
   });
-  def('w_salt', 3, 0.15, 0.22, 0, function (K, v, R) {                // a crunchy sprinkle
-    for (var i = 0; i < 5; i++) K.hiss(R() * 0.08, 0.012 + R() * 0.012, 0.6 + R() * 0.4, 'bandpass', 5000 + R() * 3500, 0, 3, { off: R() });
-  });
-  def('w_pineapple', 2, 0.4, 0.42, 0.05, function (K, v) {           // a spiky burst
-    var dz = K.drive(5, null, 5000);
-    K.tone('square', 420, 780, 0, 0.12, 0.5, { to: dz });
-    K.hiss(0, 0.16, 0.6, 'bandpass', 2600 + v * 300, 0, 1.5, { to: dz });
-    K.thump(0, 0.6, 150, 60, 0.1);
-  });
-  def('w_seeds', 3, 0.2, 0.3, 0.03, function (K, v) {                // a plink
-    var p = [1, 1.19, 0.89][v];
-    K.tone('sine', 720 * p, 500 * p, 0, 0.09, 0.8);
-    K.tone('triangle', 1440 * p, 0, 0, 0.03, 0.3);
-    K.click(0, 0.25, 4000);
-  });
-  def('w_grease', 2, 0.3, 0.26, 0, function (K, v, R) {              // a sizzle
-    K.hiss(0, 0.26, 0.4, 'highpass', 3000, 0, 0.7, { a: 0.02, off: v });
-    for (var i = 0; i < 6; i++) K.hiss(R() * 0.24, 0.01, 0.7, 'highpass', 5000, 0, 0.7, { off: R() });
-  });
-  def('w_ketchup', 2, 0.36, 0.38, 0.03, function (K, v) {            // a squirt + splut
-    K.hiss(0, 0.16, 0.7, 'bandpass', 900, 2600, 5, { a: 0.02 });
-    K.tone('sine', 300, 500, 0, 0.12, 0.4);
-    K.hiss(0.13, 0.12, 0.6, 'lowpass', 1500, 300, 2);
-    K.thump(0.13, 0.4, 130, 60, 0.08);
-  });
-  def('w_drone', 3, 0.13, 0.24, 0, function (K, v) {
-    var p = [1, 1.12, 0.9][v];
-    K.tone('square', 2100 * p, 900 * p, 0, 0.06, 0.4, { lp: 5000 });
-    K.tone('sine', 4200 * p, 0, 0, 0.02, 0.15);
-  });
-  def('w_sentry', 3, 0.16, 0.3, 0, function (K, v) {                  // robot turret shot
-    var p = [1, 1.1, 0.92][v];
-    K.tone('square', 920 * p, 480 * p, 0, 0.07, 0.4, { lp: 4000 });
-    K.tone('square', 1840 * p, 0, 0, 0.02, 0.2);
-    K.hiss(0, 0.05, 0.4, 'bandpass', 2600, 0, 1.5);
-    K.thump(0, 0.3, 160, 70, 0.05);
-  });
-  def('w_strike', 2, 0.85, 0.55, 0.3, function (K, v, R) {            // lightning crack + rumble
-    var dz = K.drive(5, null, 7000);
-    K.hiss(0, 0.06, 1, 'highpass', 2500, 0, 0.7, { to: dz, a: 0.001 });
-    K.hiss(0.02, 0.45, 0.7, 'bandpass', 3000, 400, 0.9, { to: dz });
-    for (var i = 0; i < 5; i++) K.hiss(0.03 + R() * 0.2, 0.02, 0.5, 'highpass', 4000, 0, 0.7, { off: R() });
-    K.thump(0, 1, 100, 32, 0.5);
-  });
-  def('w_comet', 1, 0.85, 0.5, 0.25, function (K, v, R) {            // a falling whistle, then the hit
-    K.tone('sine', 1900, 300, 0, 0.34, 0.35, { a: 0.05 });
-    K.hiss(0, 0.32, 0.25, 'bandpass', 4000, 800, 3, { a: 0.1 });
-    K.boom(0.32, 0.55, R);
-  });
-  def('w_cutter', 2, 0.32, 0.32, 0.06, function (K, v) {             // a blade SHING
-    K.tone('sine', 2400 + v * 200, 0, 0, 0.28, 0.4, { fm: [1.5, 3, 0.15] });
-    K.hiss(0, 0.12, 0.22, 'highpass', 5000, 0, 0.7);
-    K.hiss(0, 0.15, 0.35, 'bandpass', 1500, 4000, 2, { a: 0.02 });
-  });
-  def('w_jaw', 3, 0.2, 0.36, 0, function (K, v) {                     // CHOMP
-    var p = [1, 1.1, 0.9][v];
-    K.hiss(0, 0.02, 0.7, 'bandpass', 1600 * p, 0, 1.5);
-    K.hiss(0.07, 0.025, 0.9, 'bandpass', 1300 * p, 0, 1.5);
-    K.thump(0.07, 0.8, 230 * p, 100, 0.07);
-  });
-  def('w_zap', 3, 0.2, 0.32, 0.03, function (K, v, R) {               // an electric crackle
-    var o = K.o, T = K.t0, f = o.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2500 + v * 300; f.Q.value = 1.2; f.connect(K.out);
-    K.tone('square', 90 + v * 15, 0, 0, 0.14, 0.8, { fm: [0.53, 30, 0.14], to: f });
-    for (var i = 0; i < 4; i++) K.hiss(R() * 0.12, 0.012, 0.6, 'highpass', 4500, 0, 0.7, { off: R() });
-  });
-  def('w_skillet', 2, 0.5, 0.45, 0.08, function (K, v) {             // BONK
-    K.tone('sine', 420 + v * 40, 0, 0, 0.45, 0.6, { fm: [2.92, 5, 0.3] });
-    K.thump(0, 0.8, 210, 110, 0.1);
-    K.click(0, 0.5, 2500);
-  });
-  def('w_haymaker', 2, 0.3, 0.42, 0, function (K, v) {               // a punch
-    K.hiss(0, 0.06, 0.3, 'bandpass', 900, 2500, 2, { a: 0.02 });
-    K.thump(0.05, 1, 170 - v * 20, 48, 0.13);
-    K.hiss(0.05, 0.1, 0.6, 'lowpass', 2200, 300, 1);
-  });
-  def('w_freeze', 2, 0.6, 0.4, 0.2, function (K, v, R) {              // ice: a crack and glassy bells
-    K.hiss(0, 0.05, 0.8, 'highpass', 4000, 0, 0.7, { a: 0.001 });
-    for (var i = 0; i < 3; i++) K.tone('sine', 2637 * (1 + i * 0.27) * (1 + v * 0.05), 0, i * 0.05, 0.35, 0.3, { fm: [1.73, 3, 0.2] });
-    K.hiss(0, 0.45, 0.2, 'highpass', 7000, 10000, 0.7, { a: 0.05 });
-  });
-  def('w_fridge', 1, 0.5, 0.45, 0.1, function (K) {                  // a heavy door THUNK
-    K.thump(0, 1, 95, 38, 0.3);
-    K.hiss(0, 0.18, 0.5, 'lowpass', 900, 200, 1);
-    K.tone('sine', 140, 0, 0, 0.2, 0.3, { fm: [1.6, 3, 0.1] });
-  });
-  def('w_vortex', 1, 1.0, 0.45, 0.2, function (K) {                  // a swirl
-    var o = K.o, T = K.t0, s = o.createBufferSource(), f = o.createBiquadFilter(), g = o.createGain();
-    s.buffer = K.noise; f.type = 'bandpass'; f.Q.value = 5;
-    f.frequency.setValueAtTime(300, T); f.frequency.exponentialRampToValueAtTime(2400, T + 0.45); f.frequency.exponentialRampToValueAtTime(500, T + 0.95);
-    K.env(g, 0, 0.9, 0.95, 0.15); s.connect(f); f.connect(g); g.connect(K.out); s.start(T); s.stop(T + 1);
-    K.tone('sine', 200, 520, 0, 0.9, 0.25, { vib: [8, 50], a: 0.1 });
-  });
-  def('w_sprinkle', 3, 0.32, 0.26, 0.1, function (K, v, R) {           // magic twinkles
-    var pent = [84, 86, 88, 91, 93, 96];
-    for (var i = 0; i < 3; i++) K.bell(midi(pent[Math.floor(R() * pent.length)]), i * 0.05, 0.2, 0.5, 3);
-  });
-  def('w_microwave', 1, 0.22, 0.28, 0, function (K) {                // a hum-buzz
-    K.tone('sawtooth', 380, 420, 0, 0.17, 0.5, { lp: 900, vib: [30, 30] });
-    K.tone('sine', 760, 0, 0, 0.12, 0.2);
-  });
+  def('w_haymaker', 2, 0.14, 0.42, 0, function (K, v) { N(K, 0, 0.12, 0.7, 'bandpass', v ? 750 : 850, 320); B(K, 0, 'sine', 150, 70, 0.1, 0.6); });
+  def('w_freeze', 2, 0.18, 0.4, 0, function (K, v) { B(K, 0, 'triangle', v ? 1700 : 1850, 1050, 0.15, 0.5); N(K, 0, 0.15, 0.3, 'highpass', 7000); });
+  def('w_fridge', 1, 0.36, 0.45, 0, function (K) { B(K, 0, 'sine', 92, 45, 0.3, 0.9); B(K, 0, 'square', 160, 80, 0.1, 0.4); N(K, 0, 0.25, 0.6, 'lowpass', 900, 200); });
+  def('w_vortex', 1, 1.0, 0.45, 0, function (K) { N(K, 0, 0.95, 0.6, 'bandpass', 300, 1500); B(K, 0, 'sine', 200, 600, 0.95, 0.4); });
+  def('w_sprinkle', 3, 0.08, 0.26, 0, function (K, v) { B(K, 0, 'sine', [2000, 2240, 2520][v], [2400, 2700, 3000][v], 0.05, 0.5); });
+  def('w_microwave', 1, 0.22, 0.28, 0, function (K) { B(K, 0, 'square', 380, 400, 0.17, 0.35, 900); B(K, 0, 'sine', 760, 0, 0.12, 0.25); });
   BANK.w_sentrybot = BANK.w_sentry;
-
-  // ---- v0.99.73 COVERAGE (the PokéBonk sound inventory: an event of ours that had no sound) ----
-  def('crit', 2, 0.3, 0.5, 0.15, function (K, v) {                   // a CRIT: a bright metal ping over the hit
-    var b = v ? 98 : 96;
-    K.bell(midi(b), 0, 0.22, 0.6, 3.5);
-    K.tone('square', midi(b + 7), 0, 0.012, 0.07, 0.22, { lp: 6500 });
-    K.click(0, 0.5, 5000);
-  });
-  def('shrink', 2, 0.2, 0.4, 0.05, function (K, v) {                 // DANNY'S SHRINK RAY: a zip falling away
-    var f = v ? 1500 : 1300;
-    K.tone('sine', f, f * 0.22, 0, 0.15, 0.6, { a: 0.002 });
-    K.tone('square', f / 2, f * 0.1, 0, 0.12, 0.18, { a: 0.002, lp: 2600 });
-  });
-  def('power', 1, 0.8, 0.6, 0.3, function (K) {                      // a BUFF switches on: a riser into a bright chord
-    K.hiss(0, 0.28, 0.25, 'bandpass', 700, 5200, 2, { a: 0.22 });
-    K.tone('triangle', midi(55), midi(67), 0, 0.3, 0.32, { a: 0.03 });
-    K.arp([67, 71, 74, 79], 0.08, 0.05, 0.45, 0.45, 2);
-  });
-  def('equip', 1, 0.65, 0.6, 0.2, function (K) {                     // the prize LANDS in the gear bar: a clunk + a chime
-    K.thump(0, 0.9, 170, 60, 0.12);
-    K.click(0, 0.6, 4200);
-    K.bell(midi(88), 0.04, 0.45, 0.42, 2.76);
-    K.bell(midi(95), 0.1, 0.4, 0.3, 2.76);
-  });
-  // LOOT TIERS by rarity (PokéBonk's rule: the rarer, the longer and louder): 0 common a dull tick,
-  // 1 uncommon a two-note, 2 rare a three-note shimmer; 3 epic = reveal, 4 legendary = revealBig
-  def('loot0', 1, 0.14, 0.4, 0, function (K) {
-    K.tone('triangle', 880, 700, 0, 0.08, 0.5, { a: 0.002 });
-    K.hiss(0, 0.05, 0.3, 'highpass', 3500, 0, 0.7, { a: 0.001 });
-  });
-  def('loot1', 1, 0.36, 0.45, 0.2, function (K) {
-    K.bell(midi(83), 0, 0.2, 0.5, 2); K.bell(midi(88), 0.07, 0.26, 0.5, 2);
-  });
-  def('loot2', 1, 0.6, 0.5, 0.3, function (K) {
-    [86, 91, 95].forEach(function (m, i) { K.bell(midi(m), i * 0.07, 0.34, 0.45, 2); });
-    K.hiss(0.1, 0.4, 0.12, 'highpass', 7000, 0, 0.7, { a: 0.05 });
-  });
-  def('defeat', 1, 2.3, 0.6, 0.4, function (K) {                     // GAME OVER: a falling minor phrase over a low sag
-    var e = K.echo(0.18, 0.3, 0.3);
-    [67, 63, 60, 55].forEach(function (m, i) { K.tone('square', midi(m), 0, i * 0.22, 0.34, 0.24, { lp: 1800, a: 0.01, to: e }); });
-    K.tone('sawtooth', midi(43), midi(40), 0.85, 1.3, 0.22, { lp: 800, a: 0.05 });
-    K.thump(0.85, 0.6, 90, 35, 0.4);
-  });
 
   // ======================= RENDER + PLAY ======================================
   var ctx = null, inBus = null, verbIn = null, buf = {}, ready = false, building = false, vox = 0;
@@ -1023,7 +725,7 @@ window.PC3 = window.PC3 || {};
     names.forEach(function (n) { total += buf[n][0].length + gap; });
     var all = new Float32Array(total), at = 0;
     names.forEach(function (n) {
-      var c = buf[n][0].getChannelData(0), lv = BANK[n].level * 1.2;
+      var c = buf[n][0].getChannelData(0), lv = levelOf(n, null) * 1.5;      // v0.99.74 at its place on the ladder
       list.push([n, +(at / SR).toFixed(2)]);
       for (var j = 0; j < c.length; j++) all[at + j] = c[j] * lv;
       at += c.length + gap;
@@ -1032,7 +734,9 @@ window.PC3 = window.PC3 || {};
     function str(o2, s2) { for (k = 0; k < s2.length; k++) v.setUint8(o2 + k, s2.charCodeAt(k)); }
     str(0, 'RIFF'); v.setUint32(4, 36 + n2 * 2, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
     v.setUint32(24, SR, true); v.setUint32(28, SR * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n2 * 2, true);
-    for (k = 0; k < n2; k++) v.setInt16(44 + k * 2, Math.max(-1, Math.min(1, all[k])) * 32767, true);
+    var pk = 0; for (k = 0; k < n2; k++) pk = Math.max(pk, Math.abs(all[k]));
+    var nk = pk > 0.98 ? 0.98 / pk : 1;                                         // the loudest moment just under full scale, the ratios kept
+    for (k = 0; k < n2; k++) v.setInt16(44 + k * 2, Math.max(-1, Math.min(1, all[k] * nk)) * 32767, true);
     var bin = '', u8 = new Uint8Array(ab);
     for (k = 0; k < u8.length; k += 8192) bin += String.fromCharCode.apply(null, u8.subarray(k, k + 8192));
     return { b64: btoa(bin), list: list };

@@ -12,6 +12,25 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-21 - v0.99.74: OUR SOUNDS IN POKEBONK'S CHARACTER (Mark: "Lets make sure our sound effects are
+  similar to the pokebonk but our own").**
+  - THEIR CHARACTER, measured from 50 of their effects (docs/pokebonk_study/sound_inventory.md): a
+    typical sound is 2 parts and 0.2 s (90% under 0.6 s); plain waves (square 34%, sine 32%,
+    triangle 28%, saw 6%) + filtered noise; a 4 ms attack and a decay to silence; pitch slides;
+    arpeggios 50-90 ms apart over a soft chord for the happy moments; completely DRY.
+  - OURS was the opposite (v0.99.33's layered bank): 4 parts typical (up to 16), 0.33 s, 60% sine +
+    30% saw, a room, echoes and drive in 127 places. ALL 110 sounds are rewritten in sfx3d.js in
+    their character with our own notes and recipes (helpers B note, N noise burst, ARP, CH): bubbly
+    slides for pops and gems, crunchy bites for pots and the jaw, our own jingles in C (the victory
+    jingle G G C, B C E; level up a C-major run over a chord; a three-note cha-ching; a falling
+    minor phrase for game over), a growl and a falling call for a boss arriving. Now: 2 parts
+    typical (5 at p90), 0.24 s, square 41% / triangle 32% / sine 24% / saw 3%, dry. Lengths synced to
+    the visuals kept (the chest riser 2.4 s, the beam, the laser charge, the slurp). Same names and
+    variants; the loudness ladder (LOUD) levels them as before.
+  - `PC3.SFX.board()` now renders every sound at its place on the ladder (a listening WAV).
+  Suite 170/170 (+1: every recipe dry, small, short, plain waves + noise).
+  NEXT: Mark listens; then the boss rulebook.
+
 - **2026-12-21 - v0.99.73 (page Version 89): THE SOUND PASS, BY POKEBONK'S LOUDNESS RULES (Mark: "Lets apply loudness rules
   and make sure we have the same amount of sound effects where applicable to our game"; the study is
   docs/pokebonk_study/sound_inventory.md).**

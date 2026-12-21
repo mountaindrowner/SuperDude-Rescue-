@@ -1836,6 +1836,20 @@ async function startRun(p, hero, stage, mortal) {
     return (!miss.length && wired) || { miss, wired, got: got.slice(0, 20) };
   });
 
+  await test('sound', 'v0.99.74 OUR SOUNDS IN POKEBONK\'S CHARACTER: every recipe is dry (no room, echo or drive), small (a typical sound 1-3 parts, none over 12; the big celebrations up to 48 short notes, like theirs) and short (a typical sound under 0.3 s), made of plain waves + noise', async () => {
+    const vm = require('vm'), src = require('fs').readFileSync(require('path').join(__dirname, '../src3d/sfx3d.js'), 'utf8');
+    const win = { PC: { audio: {} }, PC3: {}, addEventListener() {}, matchMedia: () => ({ matches: false }) }; win.window = win;
+    vm.runInContext(src, vm.createContext(win));
+    const BANK = win.PC3.SFX.bank, parts = [], lens = [], wet = [], big = [], waves = {};
+    for (const n in BANK) { const b = BANK[n]; let cnt = 0, end = 0;
+      const K = { tone(w, f0, f1, t, d) { cnt++; waves[w] = 1; end = Math.max(end, t + d); }, hiss(t, d) { cnt++; end = Math.max(end, t + d); },
+        echo() { wet.push(n); return null; }, drive() { wet.push(n); return null; } };
+      b.fn(K, 0, () => 0.5); if (b.verb) wet.push(n); if (cnt > (/^(evolve|revealBig|bossDie|reveal|levelup|fanfare)$/.test(n) ? 48 : 12)) big.push(n + ':' + cnt); parts.push(cnt); lens.push(end); }
+    const med = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
+    const ok = !wet.length && !big.length && med(parts) <= 3 && med(lens) < 0.3 && Object.keys(waves).every(w => /^(square|sine|triangle|sawtooth)$/.test(w));
+    return ok || { wet: wet.slice(0, 5), big, parts: med(parts), len: med(lens), waves: Object.keys(waves) };
+  });
+
   await test('errors', 'no page errors anywhere in this suite', async () => page._errs.length === 0 || page._errs.slice(0, 5));
 
   // ================= REPORT =================

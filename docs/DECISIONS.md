@@ -202,6 +202,8 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
 - **U2. All new sound effects** (v0.99.33: "a little more cool, a little less
   basic"): 64 layered sounds with pitch jitter, pan, reverb and a limiter
   (`src3d/sfx3d.js`). 3D only.
+  **Replaced by F33 (v0.99.74):** Mark asked for sounds "similar to the pokebonk
+  but our own": the layered, reverbed style gave way to small, dry chip sounds.
 
 ## 10. Menus and flow
 
@@ -374,6 +376,11 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   one loudness ladder (danger > hits > rewards > chatter; the more often, the quieter; your weapons
   over the snacks' shots), cooldowns, thinning, a voice cap, music dips for big moments, and a sound
   for every event of ours that has one in PokéBonk.
+
+- **F33. Our sounds in PokéBonk's character, our own recipes** (Mark, 2026-12-21: "make sure our sound
+  effects are similar to the pokebonk but our own"): small (1-3 parts), short (~0.2 s), plain waves and
+  noise with slides, arpeggios for happy moments, dry; our own notes, jingles and motifs. Replaces U2's
+  layered style.
 
 ## 11. Performance
 
