@@ -208,6 +208,14 @@ layouts (before -> after): fountains 67 -> 1; trees 320 -> about 80; lamps
 square; hydrants 79 -> 12 to 17; props over a cliff edge, dozens -> 0; pots
 or chests inside a prop, 10 to 20 a run -> 0; open walkable ground about 94%.
 
+### v0.99.84 (phase 6): two heights with a reason
+
+- **THE DIG** (`MS.DIG`, construction site): two 1.5 levels down, timber shoring with steel posts, a haul ramp in from
+  the west, a second down from the east, 3 chests on the floor. Its edges sit on the ground mesh's 16 px grid.
+- **TERRACE HILL** (`MS.HILL`, park lawn): two 1.5 terraces behind cut-stone walls, real steps east and west, flower beds.
+- The walls are BUILT (`MS.extras`, one mesh), never painted down a slope; `PC3.makeCliffs` paints only bare earth.
+- **BIG FRANK's RING**: the arena pad is painted as a wrestling mat, eight corner posts; ropes go up in the King fight.
+
 ## 3b. Every other stage, by the same rules (v0.99.43 on)
 
 Mark (2026-12-04), on rebuilding the other four stages to this language: "Do

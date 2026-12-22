@@ -63,6 +63,31 @@ window.PC3 = window.PC3 || {};
   var SPINE = { y: 2150, x0: 1350, x1: 1850, w: 110, h: 1.1 };
   var DECK = { x0: 1180, y0: 1180, x1: 2420, y1: 2420 };
   var LOTPAD = { x: 1792 - 500, y: 256 - 500, w: 1000, h: 1000 };
+  // v0.99.84 (phase 6) heights with a reason:
+  // THE DIG: the hole for the next tower. Two dirt levels (1.5 each), a haul ramp from the west onto the
+  // bench, a second from the east down to the floor, and the best loot at the bottom
+  // (every edge sits on the ground mesh's 16 px grid, so the walls are straight)
+  var DIG = MS.DIG = { x: 1648, y: -1984, w: 800, h: 592, ix: 1840, iy: -1824, iw: 448, ih: 288, d: 1.5, e: 16, ra: { y: -1680, hw: 64, len: 160 }, rb: { y: -1680, hw: 48, len: 160 } };
+  // TERRACE HILL: the park hill as a stepped garden, two stone-walled terraces, stairs up its east and west
+  HILL.steps = [332, 206]; HILL.d = 1.5; HILL.e = 12; HILL.st = { hw: 38, r0: 118, r1: 372 };
+  MS.HILL = HILL; MS.skyline = true;           // sky3d: a city on the horizon
+  function digH(x, y) {
+    if (x <= DIG.x || x >= DIG.x + DIG.w || y <= DIG.y || y >= DIG.y + DIG.h) return 0;
+    var a = Math.min(x - DIG.x, DIG.x + DIG.w - x, y - DIG.y, DIG.y + DIG.h - y), h = -DIG.d * Math.min(1, a / DIG.e), A = DIG.ra, B = DIG.rb;
+    if (Math.abs(y - A.y) < A.hw && x < DIG.x + A.len) h = -DIG.d * (x - DIG.x) / A.len;
+    if (x > DIG.ix && x < DIG.ix + DIG.iw && y > DIG.iy && y < DIG.iy + DIG.ih) {
+      var b = Math.min(x - DIG.ix, DIG.ix + DIG.iw - x, y - DIG.iy, DIG.iy + DIG.ih - y), k = Math.min(1, b / DIG.e);
+      if (Math.abs(y - B.y) < B.hw && x > DIG.ix + DIG.iw - B.len) k = (DIG.ix + DIG.iw - x) / B.len;
+      h -= DIG.d * k;
+    }
+    return h;
+  }
+  function hillH(x, y) {
+    var dx = x - HILL.x, dy = y - HILL.y, d = Math.sqrt(dx * dx + dy * dy), T = HILL.st, h = 0; if (d > T.r1) return 0;
+    for (var i = 0; i < HILL.steps.length; i++) h += HILL.d * Math.max(0, Math.min(1, (HILL.steps[i] - d) / HILL.e));
+    if (Math.abs(dy) < T.hw && Math.abs(dx) > T.r0) h = HILL.d * HILL.steps.length * (T.r1 - Math.abs(dx)) / (T.r1 - T.r0);
+    return h;
+  }
   var PAD_H = 0.2;                             // a slab lip: a step, not a cliff (E5)
 
   // ---- small helpers ----------------------------------------------------------
@@ -74,8 +99,7 @@ window.PC3 = window.PC3 || {};
   // ---- HEIGHT: every height has a reason (E1) ---------------------------------
   MS.h = function (x, y) {
     var h = 0, d, k;
-    d = Math.hypot(x - HILL.x, y - HILL.y);                                   // the park hill (natural, sloped)
-    if (d < HILL.r1) h += HILL.h * (1 - smooth((d - HILL.r0) / (HILL.r1 - HILL.r0)));
+    h += hillH(x, y) + digH(x, y);                                             // v0.99.84 the terrace hill, the dig
     d = Math.hypot(x - BOWL.x, y - BOWL.y);                                   // the skate bowl
     if (d < BOWL.r1) h += BOWL.h * (1 - smooth((d - BOWL.r0) / (BOWL.r1 - BOWL.r0)));
     var ox = Math.max(0, Math.abs(x - FUNBOX.x) - FUNBOX.hx), oy = Math.max(0, Math.abs(y - FUNBOX.y) - FUNBOX.hy);
@@ -161,7 +185,11 @@ window.PC3 = window.PC3 || {};
     if (extra) for (var f in extra) o[f] = extra[f];
     objs.push(o); return o;
   }
-  function tree(x, y, s, pine) { var r = 14; return obj('tree', x - r, y - r, r * 2, r * 2, 2, { s: s, pine: !!pine }); }
+  // v0.99.84 leafy city trees: oaks and elms on the streets, some in blossom in OLD TOWN and the park
+  function tree(x, y, s, pine) {
+    var r = 14, d = MS.district(x, y), q = H(x | 0, y | 0, 77), pb = d === 'oldtown' ? 0.5 : d === 'lawn' || d === 'woods' ? 0.22 : 0.08;
+    return obj('tree', x - r, y - r, r * 2, r * 2, 2, pine ? { s: s, pine: true } : { s: s, pine: false, what: 'oak', v: q < pb ? 2 : q < pb + (1 - pb) * 0.45 ? 1 : 0 });
+  }
   var FH = 1.5;                                  // PC3.FLOOR_H (units a floor)
 
   // ======================= BUILD ===================================================
@@ -214,6 +242,7 @@ window.PC3 = window.PC3 || {};
       var pw = 300 + R() * 180, ph = 260 + R() * 180, px = siteBox.x + R() * (siteBox.w - pw), py = siteBox.y + R() * (siteBox.h - ph);
       var P = { x: px, y: py, w: pw, h: ph };
       if (pads.some(function (q) { return P.x < q.x + q.w + 90 && P.x + P.w + 90 > q.x && P.y < q.y + q.h + 90 && P.y + P.h + 90 > q.y; })) continue;
+      if (P.x < DIG.x + DIG.w + 60 && P.x + P.w + 60 > DIG.x && P.y < DIG.y + DIG.h + 60 && P.y + P.h + 60 > DIG.y) continue;      // v0.99.84 not in the dig
       if (inRect(CR.x, CR.y, P, 120) || streetAt(px + pw / 2, py + ph / 2, ph / 2 + 40)) continue;
       if (MS.SHRINES.some(function (s) { return inRect(s.x, s.y, P, 140); })) continue;
       pads.push(P); k++;
@@ -228,6 +257,7 @@ window.PC3 = window.PC3 || {};
       for (var t = 0; t < 60; t++) {
         var sx = 1100 + R() * 1400, sy = -1990 + R() * 2950;
         if (sy > -560 && sy < -470) continue;
+        if (inRect(sx, sy, DIG, r + 24)) continue;
         if (pads.some(function (q) { return inRect(sx, sy, q, r + 30); })) continue;
         if (streetAt(sx, sy, r + 20)) continue;
         if (clearOf(sx, sy, r, opt)) return { x: sx, y: sy };
@@ -246,6 +276,20 @@ window.PC3 = window.PC3 || {};
       MS.rubble = { x: rb.x, y: rb.y, rx: 170, ry: 120 };
       for (i = 0; i < 9; i++) { var ra = R() * 6.28, rr = R(); var qx = rb.x + Math.cos(ra) * rr * 140, qy = rb.y + Math.sin(ra) * rr * 95; if (clearOf(qx, qy, 18, { flatOk: true, objPad: 6 })) obj('rubble', qx - 18, qy - 18, 36, 36, 0.7 / FH, { yaw: R() * 6.28, s: 0.9 + R() * 0.5 }); }
     } else MS.rubble = null;
+    // v0.99.84 THE DIG: the excavator on the bench, spoil heaps + barriers along the rim (none at the ramp), pipes of light
+    obj('digger', DIG.x + DIG.w - 116, DIG.y + DIG.h - 110, 76, 76, 1.2 / FH, { yaw: -2.2, s: 1.15 });
+    for (i = 0; i < 26; i++) {
+      var per = i / 26 * (DIG.w + DIG.h) * 2, bxr, byr, rot = 0;
+      if (per < DIG.w) { bxr = DIG.x + per; byr = DIG.y - 24; } else if (per < DIG.w + DIG.h) { bxr = DIG.x + DIG.w + 26; byr = DIG.y + per - DIG.w; rot = Math.PI / 2; } else if (per < DIG.w * 2 + DIG.h) { bxr = DIG.x + DIG.w - (per - DIG.w - DIG.h); byr = DIG.y + DIG.h + 26; } else { bxr = DIG.x - 26; byr = DIG.y + DIG.h - (per - DIG.w * 2 - DIG.h); rot = Math.PI / 2; }
+      if (byr < X0 + 34 || (bxr < DIG.x && Math.abs(byr - DIG.ra.y) < DIG.ra.hw + 40)) continue;
+      prop(i % 2 ? 'barrier' : 'cone', bxr, byr, rot);
+    }
+    [[DIG.x + 90, DIG.y + DIG.h + 74], [DIG.x + 210, DIG.y + DIG.h + 84], [DIG.x - 78, DIG.y + 120]].forEach(function (q) { if (MS.flat(q[0], q[1], 26)) obj('rubble', q[0] - 22, q[1] - 22, 44, 44, 0.8 / FH, { yaw: R() * 6.28, s: 1.35 }); });
+    prop('flood', DIG.x + DIG.w - 60, DIG.y + 60, 2.4); prop('flood', DIG.x + 60, DIG.y + DIG.h - 60, -0.8);
+    [[1915, -1755], [1915, -1610], [2050, -1615]].forEach(function (c) { loot.chests.push({ x: c[0], y: c[1], why: 'dig' }); });
+    [[1712, -1896], [2370, -1896], [2060, -1768], [1724, -1464], [2000, -1464]].forEach(function (c) { loot.pots.push({ x: c[0], y: c[1], why: 'dig' }); });
+    // BIG FRANK's RING on the Cleared Lot: eight corner posts round the arena
+    for (i = 0; i < 8; i++) { var ga = (i + 0.5) / 8 * Math.PI * 2; obj('ringpost', MS.ARENA.x + Math.cos(ga) * 462 - 10, MS.ARENA.y + Math.sin(ga) * 462 - 10, 20, 20, 2); }
     // cones round the gates
     [[1060, -1340], [1060, -1220], [1060, 180], [1060, 335]].forEach(function (c) { prop('cone', c[0], c[1], 0); });
     // pads are where a chest is seen (P9)
@@ -361,7 +405,8 @@ window.PC3 = window.PC3 || {};
     });
     (function () { var pts = []; for (i = 0; i <= 14; i++) { var t = i / 14; pts.push({ x: POND.x + 250 + (200 - POND.x - 250) * t, y: POND.y + 40 + Math.sin(t * 3.14) * 160 + (2300 - POND.y - 40) * t * 0.3 }); } wobblePath(pts, 46, 'dirt'); })();
     // the lawn: a paved walk from the promenade up the hill (to the shrine on top), and one to the skate park
-    wobblePath([{ x: 200, y: HILL.y }, { x: 60, y: HILL.y - 10 }, { x: HILL.x + 60, y: HILL.y - 4 }], 56, 'paved');
+    wobblePath([{ x: 200, y: HILL.y }, { x: HILL.x + 110, y: HILL.y }], 60, 'paved');
+    wobblePath([{ x: HILL.x - 110, y: HILL.y }, { x: HILL.x - 420, y: HILL.y }, { x: HILL.x - 560, y: HILL.y + 60 }], 60, 'paved');      // v0.99.84 the west stairs, on to the woods
     wobblePath([{ x: 312, y: 1800 }, { x: 700, y: 1810 }, { x: 1000, y: 1790 }, { x: DECK.x0, y: 1800 }], 56, 'paved');
     wobblePath([{ x: 1792, y: 1024 }, { x: 1792, y: DECK.y0 }], 70, 'paved');
     // TREE CLUSTERS (P6): natural groups of 3-6 at the edges of the woods + lawn, never on the main lawn
@@ -381,6 +426,8 @@ window.PC3 = window.PC3 || {};
       if (cluster(ccx, ccy, 3 + Math.floor(R() * 4), 90, 0.45)) made++;
     }
     [[-420, 1180], [-400, 2420], [880, 2420], [880, 1200], [600, 2200]].forEach(function (c) { cluster(c[0], c[1], 3 + Math.floor(R() * 2), 70, 0.15); });
+    // the terraces' flower gardens: bushes along the walls, benches on the top looking out
+    for (i = 0; i < 18; i++) { var ha = i / 18 * 6.283 + 0.17, hr = i % 2 ? 300 : 176; if (Math.abs(Math.sin(ha)) * hr > 66) prop('bush', HILL.x + Math.cos(ha) * hr, HILL.y + Math.sin(ha) * hr, ha); }
     // park lamps along the main paths (P1), benches facing the path / the pond (P3), bins beside (P4)
     paths.forEach(function (Pth, n) {
       if (Pth.kind !== 'dirt' && Pth.kind !== 'paved') return;
@@ -561,6 +608,50 @@ window.PC3 = window.PC3 || {};
     for (x = sx; x < x0 + w; x += sz) g.fillRect(x, y0, 1, h);
   }
   var _roofCv = null, _roofG = null;
+  // v0.99.84 which wall is where (mapkit3d makeCliffs paints it in courses): packed earth in the DIG (behind its timber)
+  var EARTH = { CLIFF: ['#9c7446', '#8e693e', '#ab8252'], HI: '#c79f68', SEAM: '#5c4126', LIP: ['#a89c88', '#9a8e7a'], TIP: '#6b604e' };
+  var RCC = { CLIFF_MIN: -9, cliffAt: function (x, y) {
+    if (inRect(x, y, DIG, 6)) { if ((Math.abs(y - DIG.ra.y) < DIG.ra.hw - 4 && x < DIG.x + DIG.ra.len) || (Math.abs(y - DIG.rb.y) < DIG.rb.hw - 4 && x > DIG.ix + DIG.iw - DIG.rb.len && x < DIG.ix + DIG.iw + 4)) return null; return EARTH; }
+    return null;                                       // the hill's walls are built (MS.extras)
+  } }, _cliffs = null;
+  function cliffs(g, wx, wy) { if (!_cliffs && PC3.makeCliffs) _cliffs = PC3.makeCliffs(MS, RCC); if (_cliffs) _cliffs(g, wx, wy); }
+  // v0.99.84 BUILT WALLS (district3d hands them to the scene): cut stone round the hill's terraces with real
+  // steps up both sides, and timber shoring with steel posts holding back the DIG
+  MS.extras = function (sc) {
+    if (!PC3.Soup) return [];
+    var S = new PC3.Soup(), U = 32, i, r;
+    function bx(x, y, w, d, y0, h, col, yaw) { S.box(w / U, h, d / U, col, [x / U, y0 + h / 2, -y / U], yaw === undefined ? undefined : [0, yaw, 0]); }
+    var STN = ['#bdb6a6', '#afa797', '#c9c2b3', '#b6ad9b'], CAP = '#e4ddcd', CAP2 = '#d6cebc';
+    HILL.steps.forEach(function (sr, si) {
+      var lo = HILL.d * si, n = Math.round(6.2832 * sr / 46), da = 6.2832 / n, cw = 2 * (sr + 18) * Math.tan(da / 2);
+      for (i = 0; i < n; i++) for (r = 0; r < 2; r++) {                                      // two courses of blocks, staggered
+        var a = (i + (r ? 0.5 : 0)) * da; if (Math.abs(Math.sin(a)) * sr < HILL.st.hw + 24) continue;
+        bx(HILL.x + Math.cos(a) * (sr + 8), HILL.y + Math.sin(a) * (sr + 8), cw - 2.5, 20, lo - 0.25 + r * 0.86, r ? 0.86 : 0.84, STN[(H(i, r, 101 + si) * 4) | 0], a + Math.PI / 2);
+      }
+      for (i = 0; i < n; i++) { a = (i + 0.25) * da; if (Math.abs(Math.sin(a)) * sr < HILL.st.hw + 26) continue; bx(HILL.x + Math.cos(a) * (sr - 1), HILL.y + Math.sin(a) * (sr - 1), cw - 1, 44, lo + HILL.d - 0.05, 0.17, i % 2 ? CAP : CAP2, a + Math.PI / 2); }
+    });
+    var T = HILL.st, nS = 14, run = T.r1 - T.r0, top = HILL.d * HILL.steps.length;
+    for (var sd = -1; sd <= 1; sd += 2) for (i = 0; i < nS; i++) {
+      var xa = T.r1 - run * i / nS, xb = T.r1 - run * (i + 1) / nS, hT = top * (i + 0.6) / nS, cx = HILL.x + sd * (xa + xb) / 2;
+      bx(cx, HILL.y, xa - xb, T.hw * 2 - 4, -0.2, hT + 0.2, i % 2 ? '#d8d1c1' : '#cbc3b1'); bx(HILL.x + sd * (xa - 1.5), HILL.y, 3, T.hw * 2 - 4, hT - 0.02, 0.05, '#f0eadc');
+      for (var sy = -1; sy <= 1; sy += 2) { bx(cx, HILL.y + sy * (T.hw + 7), xa - xb - 1, 16, -0.2, top * (i + 1) / nS + 0.5, STN[(i + (sy > 0 ? 1 : 3)) % 4]); bx(cx, HILL.y + sy * (T.hw + 7), xa - xb, 20, top * (i + 1) / nS + 0.3, 0.1, CAP); }
+    }
+    // the DIG: boards, posts and a cap beam along every wall (nothing across a ramp)
+    var WD = ['#a87a45', '#9a6d3b', '#b5864e', '#8f6435'];
+    [[DIG.x, DIG.y, DIG.w, DIG.h, 0, 'w', DIG.ra], [DIG.ix, DIG.iy, DIG.iw, DIG.ih, -DIG.d, 'e', DIG.rb]].forEach(function (L, li) {
+      var x0 = L[0], y0 = L[1], x1 = x0 + L[2], y1 = y0 + L[3], hi = L[4], lo = hi - DIG.d, off = DIG.e + 1;
+      [['n', x0, x1], ['s', x0, x1], ['w', y0, y1], ['e', y0, y1]].forEach(function (sd2, sn) {
+        var hz = sn < 2, from = sd2[1] + off, to = sd2[2] - off, at = sn === 0 ? y0 + off : sn === 1 ? y1 - off : sn === 2 ? x0 + off : x1 - off, dir = sn % 2 ? -1 : 1, q, w2, m;
+        function gap(p, pad) { return sd2[0] === L[5] && Math.abs(p - L[6].y) < L[6].hw + pad; }
+        for (q = from; q < to; q += 15) { w2 = Math.min(15, to - q); m = q + w2 / 2; if (gap(m, 6)) continue; var up = 0.1 + H(q | 0, sn + li * 7, 103) * 0.14; if (hz) bx(m, at, w2 - 1.2, 4, lo - 0.1, DIG.d + up, WD[(H(q | 0, sn, 104) * 4) | 0]); else bx(at, m, 4, w2 - 1.2, lo - 0.1, DIG.d + up, WD[(H(q | 0, sn, 104) * 4) | 0]); }
+        for (q = from + 24; q < to; q += 96) { if (gap(q, 10)) continue; if (hz) bx(q, at + dir * 5, 8, 7, lo - 0.1, DIG.d + 0.5, '#5d6480'); else bx(at + dir * 5, q, 7, 8, lo - 0.1, DIG.d + 0.5, '#5d6480'); }
+        var parts = sd2[0] === L[5] ? [[from, L[6].y - L[6].hw - 6], [L[6].y + L[6].hw + 6, to]] : [[from, to]];
+        parts.forEach(function (P) { var c = (P[0] + P[1]) / 2, ln = P[1] - P[0]; if (hz) { bx(c, at - dir * 8, ln + 30, 24, hi - 0.04, 0.12, '#7d5a34'); bx(c, at + dir * 4, ln, 5, lo + 0.75, 0.16, '#6d7190'); } else { bx(at - dir * 8, c, 24, ln, hi - 0.04, 0.12, '#7d5a34'); bx(at + dir * 4, c, 5, ln, lo + 0.75, 0.16, '#6d7190'); } });
+      });
+    });
+    var M = PC3.gfx && PC3.gfx.models && PC3.gfx.models.mats;
+    return [S.mesh('streetWalls', M ? M.lit : null)];
+  };
   // two bake steps (one per frame): the ground, then the rooftops (part 'roofs')
   MS.paint = function (g, cx, cy, part) {
     var wx = cx * C, wy = cy * C, sec = MS.section(cx, cy), i, k, x, y;
@@ -654,6 +745,14 @@ window.PC3 = window.PC3 || {};
       for (z = -ah + 6; z < ah - 4; z += 12) { g.fillRect(J.x - av - 20, J.y + z, 14, 8); g.fillRect(J.x + av + 6, J.y + z, 14, 8); }
     });
     // ---- 6. THE SITE: pads, the rubble patch, the haul tracks ----
+    if (overl({ x: DIG.x - 60, y: DIG.y - 60, w: DIG.w + 120, h: DIG.h + 120 }, wx, wy)) {        // v0.99.84 THE DIG: darker earth each level, bucket tooth marks, tyre tracks down the ramps
+      g.fillStyle = 'rgba(120,92,58,0.45)'; g.fillRect(DIG.x - 34, DIG.y - 34, DIG.w + 68, DIG.h + 68);
+      g.fillStyle = '#a8834f'; g.fillRect(DIG.x, DIG.y, DIG.w, DIG.h); speckle(g, Math.max(DIG.x, wx), Math.max(DIG.y, wy), Math.min(DIG.x + DIG.w, wx + C) - Math.max(DIG.x, wx), Math.min(DIG.y + DIG.h, wy + C) - Math.max(DIG.y, wy), 6, 57, 0.2, '#95723f', 3);
+      g.fillStyle = '#8c6a3c'; g.fillRect(DIG.ix, DIG.iy, DIG.iw, DIG.ih); speckle(g, Math.max(DIG.ix, wx), Math.max(DIG.iy, wy), Math.max(0, Math.min(DIG.ix + DIG.iw, wx + C) - Math.max(DIG.ix, wx)), Math.max(0, Math.min(DIG.iy + DIG.ih, wy + C) - Math.max(DIG.iy, wy)), 6, 58, 0.22, '#785830', 3);
+      g.fillStyle = 'rgba(70,46,22,0.28)';
+      for (k = 0; k < 26; k++) { var bmx = DIG.x + 30 + H(k, 7, 91) * (DIG.w - 90), bmy = DIG.y + 24 + H(k, 8, 91) * (DIG.h - 60); for (i = 0; i < 4; i++) g.fillRect(bmx + i * 9, bmy, 4, 20 + H(k, 9, 91) * 12); }
+      [[DIG.x - 90, DIG.ra.y, DIG.x + 330], [DIG.ix + 130, DIG.rb.y, DIG.x + DIG.w - 60]].forEach(function (T) { for (var tl = -1; tl <= 1; tl += 2) for (var tq = T[0]; tq < T[2]; tq += 9) { g.fillStyle = (tq / 9 | 0) % 2 ? 'rgba(74,50,26,0.55)' : 'rgba(98,70,38,0.45)'; g.fillRect(tq, T[1] + tl * 24 - 7, 6, 14); } });
+    }
     pads.forEach(function (P) {
       if (!overl(P, wx, wy)) return;
       g.fillStyle = 'rgba(0,0,0,0.16)'; g.fillRect(P.x + 4, P.y + 6, P.w, P.h);
@@ -664,6 +763,20 @@ window.PC3 = window.PC3 || {};
       speckle(g, Math.max(P.x, wx), Math.max(P.y, wy), Math.min(P.x + P.w, wx + C) - Math.max(P.x, wx), Math.min(P.y + P.h, wy + C) - Math.max(P.y, wy), 4, 51, 0.04, '#b4b2ab', 3);
       g.fillStyle = '#e8e6df'; g.fillRect(P.x, P.y, P.w, 3); g.fillRect(P.x, P.y, 3, P.h);
     });
+    // v0.99.84 BIG FRANK's RING: an eight-sided mat painted on the lot (his arena when the portal takes you there)
+    if (Math.abs(MS.ARENA.x - wx - 256) < 800 && Math.abs(MS.ARENA.y - wy - 256) < 800) {
+      var oct = function (r) { g.beginPath(); for (var o8 = 0; o8 < 8; o8++) { var oa = (o8 + 0.5) / 8 * 6.2832; g.lineTo(MS.ARENA.x + Math.cos(oa) * r, MS.ARENA.y + Math.sin(oa) * r); } g.closePath(); };
+      g.fillStyle = '#24468f'; oct(474); g.fill(); g.fillStyle = '#2f62c8'; oct(462); g.fill(); g.fillStyle = '#d5dae6'; oct(420); g.fill(); g.strokeStyle = '#e2283c'; g.lineWidth = 14; oct(404); g.stroke();
+      g.strokeStyle = 'rgba(120,130,160,0.35)'; g.lineWidth = 2; for (k = -6; k <= 6; k++) { g.beginPath(); g.moveTo(MS.ARENA.x + k * 60, MS.ARENA.y - 380); g.lineTo(MS.ARENA.x + k * 60, MS.ARENA.y + 380); g.stroke(); }
+      g.fillStyle = '#e2283c'; g.beginPath(); g.arc(MS.ARENA.x, MS.ARENA.y, 178, 0, 6.29); g.fill(); g.fillStyle = '#f7f4ef'; g.beginPath(); g.arc(MS.ARENA.x, MS.ARENA.y, 160, 0, 6.29); g.fill();
+      // the badge: a hot dog in its bun with a mustard squiggle, his name round it
+      g.lineCap = 'round'; g.strokeStyle = '#c98236'; g.lineWidth = 78; g.beginPath(); g.moveTo(MS.ARENA.x - 78, MS.ARENA.y - 4); g.lineTo(MS.ARENA.x + 78, MS.ARENA.y - 4); g.stroke(); g.strokeStyle = '#e8b464'; g.lineWidth = 62; g.stroke();
+      g.strokeStyle = '#b5402c'; g.lineWidth = 34; g.beginPath(); g.moveTo(MS.ARENA.x - 98, MS.ARENA.y - 4); g.lineTo(MS.ARENA.x + 98, MS.ARENA.y - 4); g.stroke();
+      g.strokeStyle = '#ffd23c'; g.lineWidth = 8; g.beginPath(); for (k = 0; k <= 12; k++) g.lineTo(MS.ARENA.x - 84 + k * 14, MS.ARENA.y - 4 + (k % 2 ? 8 : -8)); g.stroke();
+      g.fillStyle = '#24468f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 46px sans-serif'; g.fillText('BIG', MS.ARENA.x, MS.ARENA.y - 88); g.fillText('FRANK', MS.ARENA.x, MS.ARENA.y + 88);
+      for (k = 0; k < 8; k++) { var sa = k / 8 * 6.2832; g.fillStyle = k % 2 ? '#e2283c' : '#2f62c8'; g.beginPath(); for (i = 0; i < 10; i++) { var sr = i % 2 ? 13 : 30, st = i / 10 * 6.2832 - 1.571; g.lineTo(MS.ARENA.x + Math.cos(sa) * 290 + Math.cos(st) * sr, MS.ARENA.y + Math.sin(sa) * 290 + Math.sin(st) * sr); } g.closePath(); g.fill(); }
+      g.lineCap = 'butt';
+    }
     if (MS.rubble) {
       var RB = MS.rubble;
       if (RB.x + RB.rx > wx && RB.x - RB.rx < wx + C && RB.y + RB.ry > wy && RB.y - RB.ry < wy + C) {
@@ -713,10 +826,19 @@ window.PC3 = window.PC3 || {};
       }
       // the hill: a lighter crown of grass (it reads as higher), a ring of flowers
       if (Math.hypot(HILL.x - (wx + 256), HILL.y - (wy + 256)) < HILL.r1 + 400) {
-        g.fillStyle = 'rgba(255,255,210,0.10)'; g.beginPath(); g.arc(HILL.x, HILL.y, HILL.r0 + 60, 0, 6.29); g.fill();
-        for (k = 0; k < 60; k++) { var fa = H(k, 5, 81) * 6.29, fr = HILL.r0 + 20 + H(k, 6, 81) * 80; g.fillStyle = ['#ff6fb5', '#f2e66a', '#ffffff', '#ff9d3b'][k % 4]; g.fillRect(HILL.x + Math.cos(fa) * fr, HILL.y + Math.sin(fa) * fr, 4, 4); }
+        // v0.99.84 TERRACE HILL: each terrace a lighter lawn, a flower bed along the top of every wall, stone treads on the stairs
+        HILL.steps.forEach(function (sr, si) {
+          g.fillStyle = si ? 'rgba(255,255,190,0.16)' : 'rgba(255,255,190,0.09)'; g.beginPath(); g.arc(HILL.x, HILL.y, sr, 0, 6.29); g.fill();
+          g.strokeStyle = '#6a4a30'; g.lineWidth = 15; g.beginPath(); g.arc(HILL.x, HILL.y, sr - 38, 0, 6.29); g.stroke();
+          for (k = 0; k < sr * 0.62; k++) { var fb = k / (sr * 0.62) * 6.2832, fq = sr - 38 + (H(k, si, 83) - 0.5) * 11; g.fillStyle = k % 4 === 0 ? '#4f9a3a' : ['#ff6fb5', '#f2e66a', '#ffffff', '#ff9d3b', '#b98cf0'][(H(k, si, 84) * 5) | 0]; g.fillRect(HILL.x + Math.cos(fb) * fq - 2, HILL.y + Math.sin(fb) * fq - 2, 5, 5); }
+        });
+        for (var sw = -1; sw <= 1; sw += 2) for (var tr = HILL.st.r0; tr < HILL.st.r1; tr += 11) {
+          var tx0 = sw > 0 ? HILL.x + tr : HILL.x - tr - 11; g.fillStyle = '#cfc8b8'; g.fillRect(tx0, HILL.y - HILL.st.hw, 11, HILL.st.hw * 2); g.fillStyle = '#e8e2d4'; g.fillRect(sw > 0 ? tx0 : tx0 + 8, HILL.y - HILL.st.hw, 3, HILL.st.hw * 2); g.fillStyle = '#9a9282'; g.fillRect(sw > 0 ? tx0 + 8 : tx0, HILL.y - HILL.st.hw, 3, HILL.st.hw * 2);
+        }
+        for (k = 0; k < 60; k++) { var fa = H(k, 5, 81) * 6.29, fr = 40 + H(k, 6, 81) * 120; g.fillStyle = ['#ff6fb5', '#f2e66a', '#ffffff', '#ff9d3b'][k % 4]; g.fillRect(HILL.x + Math.cos(fa) * fr, HILL.y + Math.sin(fa) * fr, 4, 4); }
       }
     }
+    if (sec === 'site' || sec === 'lawn' || sec === 'woods') cliffs(g, wx, wy);          // v0.99.84 dirt walls in the dig, garden walls on the hill
     // the hedge's soil line + the site fence's foot (painted under the models)
     objs.forEach(function (o) {
       if (!overl(o, wx, wy)) return;
@@ -874,6 +996,8 @@ window.PC3 = window.PC3 || {};
     function R2(r, col) { g.fillStyle = col; g.fillRect((r.x - x0) * k, (r.y - y0) * k, Math.max(1, r.w * k), Math.max(1, r.h * k)); }
     pads.forEach(function (P) { R2(P, '#a8a49a'); });
     R2({ x: DECK.x0, y: DECK.y0, w: DECK.x1 - DECK.x0, h: DECK.y1 - DECK.y0 }, '#9a9ea6');
+    R2(DIG, '#6e5232'); R2({ x: DIG.ix, y: DIG.iy, w: DIG.iw, h: DIG.ih }, '#4e3820'); R2({ x: DIG.x, y: DIG.ra.y - DIG.ra.hw, w: DIG.ra.len, h: DIG.ra.hw * 2 }, '#8a6a42');      // v0.99.84 the dig (darker = deeper)
+    g.fillStyle = '#2f62c8'; g.beginPath(); g.arc((MS.ARENA.x - x0) * k, (MS.ARENA.y - y0) * k, 462 * k, 0, 6.29); g.fill(); g.fillStyle = '#d5dae6'; g.beginPath(); g.arc((MS.ARENA.x - x0) * k, (MS.ARENA.y - y0) * k, 415 * k, 0, 6.29); g.fill(); g.fillStyle = '#e2283c'; g.beginPath(); g.arc((MS.ARENA.x - x0) * k, (MS.ARENA.y - y0) * k, 170 * k, 0, 6.29); g.fill();
     streets.forEach(function (s) {
       var hw = s.w / 2, col = s.kind === 'ped' ? '#b0866a' : s.kind === 'promenade' ? '#c8c0ae' : s.kind === 'site' ? '#8a7e6a' : '#262838';
       R2(s.v ? { x: s.x0 - hw, y: s.y0, w: s.w, h: s.y1 - s.y0 } : { x: s.x0, y: s.y0 - hw, w: s.x1 - s.x0, h: s.w }, col);
@@ -882,7 +1006,7 @@ window.PC3 = window.PC3 || {};
     paths.forEach(function (P) { g.strokeStyle = P.kind === 'dirt' ? '#a07a4a' : '#c8c0ae'; g.lineWidth = Math.max(2, P.w * k); g.beginPath(); g.moveTo((P.pts[0].x - x0) * k, (P.pts[0].y - y0) * k); for (var j = 1; j < P.pts.length; j++) g.lineTo((P.pts[j].x - x0) * k, (P.pts[j].y - y0) * k); g.stroke(); });
     g.restore();
     ponds.forEach(function (pd) { g.fillStyle = '#3a86c0'; g.beginPath(); g.arc((pd.x - x0) * k, (pd.y - y0) * k, pd.r * k, 0, 6.29); g.fill(); });
-    g.fillStyle = 'rgba(205,220,255,0.35)'; g.beginPath(); g.arc((HILL.x - x0) * k, (HILL.y - y0) * k, HILL.r1 * 0.8 * k, 0, 6.29); g.fill();
+    HILL.steps.forEach(function (sr) { g.fillStyle = 'rgba(205,220,255,0.24)'; g.beginPath(); g.arc((HILL.x - x0) * k, (HILL.y - y0) * k, sr * k, 0, 6.29); g.fill(); g.strokeStyle = '#c9c2b3'; g.lineWidth = 1; g.stroke(); });
     g.fillStyle = '#4a5a78'; g.beginPath(); g.arc((BOWL.x - x0) * k, (BOWL.y - y0) * k, BOWL.r1 * k, 0, 6.29); g.fill();
     bldgs.forEach(function (b) { var L = Math.min(86, 52 + b._fl * 6); R2(b, 'hsl(222, 22%, ' + L + '%)'); g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect((b.x - x0) * k, (b.y + b.h - y0) * k, Math.max(1, b.w * k), Math.max(1, 24 * k)); });
     objs.forEach(function (o) {

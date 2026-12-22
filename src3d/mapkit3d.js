@@ -70,6 +70,59 @@ window.PC3 = window.PC3 || {};
   K.STY = STY;
 
   // ======================= A MAP MODULE FROM A RECIPE =====================================
+  // v0.99.84 THE CLIFF PAINTER for any map: M.h gives the height; RC = the colours (or RC.cliffAt(x, y) = the
+  // colours of the wall there, null = leave the ground alone); RC.CLIFF_MIN = how low a wall may start (pits)
+  PC3.makeCliffs = function (M, RC) {
+    var CMIN = RC.CLIFF_MIN === undefined ? 0.2 : RC.CLIFF_MIN;
+    var CL = RC.CLIFF || ['#8a7a66', '#7e6f5c', '#968672'], CL_HI = RC.CLIFF_HI || '#b3a28a', CL_SEAM = RC.CLIFF_SEAM || '#4a3f34',
+      LIP = RC.LIP || ['#5f9f4a', '#6aab51'], LIP_TIP = RC.LIP_TIP || '#2f5a2c';
+    function ch01(a, b, s) { var h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(s | 0, 2246822519); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+    // v0.99.69 PERF (Mark: "it runs a little laggy"): a chunk used to read the height 67,000 times
+    // (every 2 px) for its cliffs, 40 ms a chunk on the island. Now a 16 px look first: only the
+    // blocks where the ground climbs (plus the 32 px the wall search reaches) are read at 2 px, on
+    // demand. A chunk with no wall in it costs ~1,200 reads.
+    var CS = 16, CN = C / CS + 1;
+    M.CLIFF_HOT = 0.06;                                  // the 16 px height change that wakes the 2 px painter (-1: every block, the old full scan)
+    function paintCliffs(g, wx, wy) {
+      var i, j, HC = new Float32Array((CN + 2) * (CN + 2)), CW = CN + 2, hot = new Uint8Array(CW * CW), any = false, CHOT = M.CLIFF_HOT;
+      for (j = 0; j < CW; j++) for (i = 0; i < CW; i++) HC[j * CW + i] = M.h(wx + (i - 1) * CS, wy + (j - 1) * CS);
+      for (j = 0; j < CW; j++) for (i = 0; i < CW; i++) {
+        var oc = j * CW + i, hc = HC[oc];
+        if ((i + 1 < CW && Math.abs(HC[oc + 1] - hc) >= CHOT) || (j + 1 < CW && Math.abs(HC[oc + CW] - hc) >= CHOT)) {
+          for (var bj = Math.max(0, j - 2); bj <= Math.min(CW - 1, j + 3); bj++) for (var bi = Math.max(0, i - 2); bi <= Math.min(CW - 1, i + 3); bi++) hot[bj * CW + bi] = 1;
+          any = true;
+        }
+      }
+      if (!any) return;
+      var ST = 2, N = C / ST + 1, W2 = N + 2, H = new Float32Array(W2 * W2), HAS = new Uint8Array(W2 * W2), RS = CS / ST;
+      function hAt(o) { if (!HAS[o]) { HAS[o] = 1; H[o] = M.h(wx + (o % W2 - 1) * ST, wy + (((o / W2) | 0) - 1) * ST); } return H[o]; }
+      var COURSE = 0.75, U = 32;
+      for (j = 1; j <= N; j++) for (i = 1; i <= N; i++) {
+        if (!hot[(((j - 1) / RS | 0) + 1) * CW + ((i - 1) / RS | 0) + 1]) continue;
+        var o = j * W2 + i, h = hAt(o), gx = (hAt(o + 1) - hAt(o - 1)) / (2 * ST) * U, gy = (hAt(o + W2) - hAt(o - W2)) / (2 * ST) * U, gs = Math.sqrt(gx * gx + gy * gy);
+        if (gs < (RC.CLIFF_SLOPE || 0.55) || h < CMIN) continue;   // flat enough (under ~30 deg): the painted ground stays
+        // the top of this wall: the highest ground a few cells uphill
+        var ux = gx / gs, uy = gy / gs, top = h, bot = h;
+        for (var k = 1; k <= 14; k++) {
+          var si = Math.round(i + ux * k), sj = Math.round(j + uy * k), di = Math.round(i - ux * k), dj = Math.round(j - uy * k);
+          if (si >= 0 && sj >= 0 && si < W2 && sj < W2) top = Math.max(top, hAt(sj * W2 + si));
+          if (di >= 0 && dj >= 0 && di < W2 && dj < W2) bot = Math.min(bot, hAt(dj * W2 + di));
+        }
+        var x = wx + (i - 1) * ST, y = wy + (j - 1) * ST, col;
+        if (RC.cliffAt) { var CA = RC.cliffAt(x, y); if (!CA) continue; CL = CA.CLIFF; CL_HI = CA.HI; CL_SEAM = CA.SEAM; LIP = CA.LIP; LIP_TIP = CA.TIP; }      // v0.99.84 a different wall in each place
+        if (top - h < 0.28 + ch01(x >> 2, 0, 61) * 0.18) {
+          col = top - h > 0.2 + ch01(x >> 2, 0, 61) * 0.18 ? LIP_TIP : LIP[(ch01(x >> 2, y >> 2, 62) * 2) | 0];     // the grass lip, a dark tip at its edge
+        } else {
+          var band = Math.floor((h + ch01(x >> 5, y >> 5, 63) * 0.08) / COURSE), f = (h / COURSE) - Math.floor(h / COURSE);
+          var along = Math.floor(((-uy) * x + ux * y) / (18 + ch01(band, 0, 64) * 16)), seam = ch01(along, band, 65) > 0.86;
+          col = f > 0.84 ? CL_HI : (f < 0.1 || seam) ? CL_SEAM : CL[(ch01(along, band, 66) * 3) | 0];
+          if (h - bot < 0.4) col = CL_SEAM;                                               // the dark foot of every wall
+        }
+        g.fillStyle = col; g.fillRect(x, y, ST, ST);
+      }
+    }
+    return paintCliffs;
+  };
   K.make = function (id, RC) {
     // v0.99.60 a recipe may set its own play area (RC.X0 / RC.X1): the JUNGLE ISLAND is
     // double Main Street's (Mark: "each section double the size"). The 3 x 3 district
@@ -575,52 +628,7 @@ window.PC3 = window.PC3 || {};
     // HEIGHT: stone COURSES (one row of blocks per 0.55 units, each block a lit top edge and dark
     // seams), dark at the FOOT, and a GRASS LIP hanging over the TOP with a dark tip. On the
     // wall the height bands become horizontal rows. Colours: RC.CLIFF / RC.LIP, else stone + grass.
-    var CL = RC.CLIFF || ['#8a7a66', '#7e6f5c', '#968672'], CL_HI = RC.CLIFF_HI || '#b3a28a', CL_SEAM = RC.CLIFF_SEAM || '#4a3f34',
-      LIP = RC.LIP || ['#5f9f4a', '#6aab51'], LIP_TIP = RC.LIP_TIP || '#2f5a2c';
-    function ch01(a, b, s) { var h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(s | 0, 2246822519); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
-    // v0.99.69 PERF (Mark: "it runs a little laggy"): a chunk used to read the height 67,000 times
-    // (every 2 px) for its cliffs, 40 ms a chunk on the island. Now a 16 px look first: only the
-    // blocks where the ground climbs (plus the 32 px the wall search reaches) are read at 2 px, on
-    // demand. A chunk with no wall in it costs ~1,200 reads.
-    var CS = 16, CN = C / CS + 1;
-    M.CLIFF_HOT = 0.06;                                  // the 16 px height change that wakes the 2 px painter (-1: every block, the old full scan)
-    function paintCliffs(g, wx, wy) {
-      var i, j, HC = new Float32Array((CN + 2) * (CN + 2)), CW = CN + 2, hot = new Uint8Array(CW * CW), any = false, CHOT = M.CLIFF_HOT;
-      for (j = 0; j < CW; j++) for (i = 0; i < CW; i++) HC[j * CW + i] = M.h(wx + (i - 1) * CS, wy + (j - 1) * CS);
-      for (j = 0; j < CW; j++) for (i = 0; i < CW; i++) {
-        var oc = j * CW + i, hc = HC[oc];
-        if ((i + 1 < CW && Math.abs(HC[oc + 1] - hc) >= CHOT) || (j + 1 < CW && Math.abs(HC[oc + CW] - hc) >= CHOT)) {
-          for (var bj = Math.max(0, j - 2); bj <= Math.min(CW - 1, j + 3); bj++) for (var bi = Math.max(0, i - 2); bi <= Math.min(CW - 1, i + 3); bi++) hot[bj * CW + bi] = 1;
-          any = true;
-        }
-      }
-      if (!any) return;
-      var ST = 2, N = C / ST + 1, W2 = N + 2, H = new Float32Array(W2 * W2), HAS = new Uint8Array(W2 * W2), RS = CS / ST;
-      function hAt(o) { if (!HAS[o]) { HAS[o] = 1; H[o] = M.h(wx + (o % W2 - 1) * ST, wy + (((o / W2) | 0) - 1) * ST); } return H[o]; }
-      var COURSE = 0.75, U = 32;
-      for (j = 1; j <= N; j++) for (i = 1; i <= N; i++) {
-        if (!hot[(((j - 1) / RS | 0) + 1) * CW + ((i - 1) / RS | 0) + 1]) continue;
-        var o = j * W2 + i, h = hAt(o), gx = (hAt(o + 1) - hAt(o - 1)) / (2 * ST) * U, gy = (hAt(o + W2) - hAt(o - W2)) / (2 * ST) * U, gs = Math.sqrt(gx * gx + gy * gy);
-        if (gs < (RC.CLIFF_SLOPE || 0.55) || h < 0.2) continue;   // flat enough (under ~30 deg): the painted ground stays
-        // the top of this wall: the highest ground a few cells uphill
-        var ux = gx / gs, uy = gy / gs, top = h, bot = h;
-        for (var k = 1; k <= 14; k++) {
-          var si = Math.round(i + ux * k), sj = Math.round(j + uy * k), di = Math.round(i - ux * k), dj = Math.round(j - uy * k);
-          if (si >= 0 && sj >= 0 && si < W2 && sj < W2) top = Math.max(top, hAt(sj * W2 + si));
-          if (di >= 0 && dj >= 0 && di < W2 && dj < W2) bot = Math.min(bot, hAt(dj * W2 + di));
-        }
-        var x = wx + (i - 1) * ST, y = wy + (j - 1) * ST, col;
-        if (top - h < 0.28 + ch01(x >> 2, 0, 61) * 0.18) {
-          col = top - h > 0.2 + ch01(x >> 2, 0, 61) * 0.18 ? LIP_TIP : LIP[(ch01(x >> 2, y >> 2, 62) * 2) | 0];     // the grass lip, a dark tip at its edge
-        } else {
-          var band = Math.floor((h + ch01(x >> 5, y >> 5, 63) * 0.08) / COURSE), f = (h / COURSE) - Math.floor(h / COURSE);
-          var along = Math.floor(((-uy) * x + ux * y) / (18 + ch01(band, 0, 64) * 16)), seam = ch01(along, band, 65) > 0.86;
-          col = f > 0.84 ? CL_HI : (f < 0.1 || seam) ? CL_SEAM : CL[(ch01(along, band, 66) * 3) | 0];
-          if (h - bot < 0.4) col = CL_SEAM;                                               // the dark foot of every wall
-        }
-        g.fillStyle = col; g.fillRect(x, y, ST, ST);
-      }
-    }
+    var paintCliffs = PC3.makeCliffs(M, RC);              // v0.99.84 shared with Main Street
     // two bake steps: 'ground' then 'roofs' (here: no rooftops, just the props)
     M.paint = function (g, cx, cy, part) {
       var wx = cx * C, wy = cy * C, sec = M.section(cx, cy);

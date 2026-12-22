@@ -563,6 +563,48 @@ async function startRun(p, hero, stage, mortal) {
       return !bad.length || bad.slice(0, 8);
     });
   });
+  // ================= PHASE 6: MAIN STREET (v0.99.84) =================
+  await test('main street', 'every HORIZON stands the right way up (solid at the foot, sky at the top): a city skyline here, open sea round the island, hills elsewhere', async () => {
+    return await page.evaluate(async () => {
+      const K = PC3.Sky, R = PC3.game, out = {}, px = async t => { const a = await t.readPixels(), W = t.getSize().width, H = t.getSize().height, row = y => { let n = 0; for (let x = 0; x < W; x += 8) if (a[(y * W + x) * 4 + 3] > 120) n++; return n / (W / 8); }; return [row(1), row(H - 2)]; };   // GL rows: 0 = the foot of the ring
+      const c = await px(K.cityTex), l = await px(K.landTex); out.city = c[0] > 0.98 && c[1] < 0.02 || c; out.land = l[0] > 0.98 && l[1] < 0.02 || l;
+      const s = await K.seaTex.readPixels(), sz = K.seaTex.getSize(), al = y => s[(y * sz.width + 40) * 4 + 3]; out.sea = al(Math.round(sz.height * 0.9)) === 0 && al(Math.round(sz.height * 0.31)) > 150 || [al(Math.round(sz.height * 0.9)), al(Math.round(sz.height * 0.31))];
+      const kind = st => { R.setStage(st); K.frame(PC3.scene); return K.kind; }; out.kinds = kind('jungle') === 'sea' && kind('park') === 'land' && kind('street') === 'city'; R.px = 256; R.py = 330;
+      return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('main street', 'THE DIG and TERRACE HILL are real places: walls stop you, stairs and ramps carry you, snacks follow you in and out, the walls are built (not smeared), loot waits at the bottom', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, MS = PC3.MainStreet, G = PC3.District.groundAt, D = MS.DIG, H = MS.HILL, out = {}, dir = R.director, dr = R.draw, wp = R.weapons, ol = R.openLevelUp; if ((R.stageId || 'street') !== 'street') R.setStage('street'); R.state = 'play'; R.director = () => {}; R.draw = () => {}; R.weapons = []; R.openLevelUp = function () { this.pending = 0; }; R.hp = R.maxHp = 1e9; R.enemies.length = 0; R.boss = null; R.arena = null; R.ultStop(false); R.hitStop = 0;
+      const go = (x, y, yaw, n) => { R.px = x; R.py = y; R.alt = R.floorY = 0; R.vy = 0; R.kvx = R.kvy = 0; for (let i = 0; i < n; i++) { PC3.camState.yaw = yaw; PC3.botStick = { x: 0, y: 1 }; R.hitStop = 0; R.update(0.04); } PC3.botStick = null; return +G(R.px, R.py).toFixed(1); };
+      const v = []; v.push(go(H.x + 440, H.y, -Math.PI / 2, 75), Math.round(R.px), Math.round(R.py), R.state); out.stairsE = v[0] >= 2.7 || v; const v2 = [go(H.x - 430, H.y, Math.PI / 2, 75), Math.round(R.px), Math.round(R.py)]; out.stairsW = v2[0] >= 2.7 || v2; const v3 = [go(H.x, H.y - 420, Math.PI, 60), Math.round(R.px), Math.round(R.py)]; out.wall = v3[0] < 0.5 || v3;
+      out.rampDown = go(D.x - 90, D.ra.y, Math.PI / 2, 62) === -3; out.rampUp = go(D.ix + 40, D.rb.y, Math.PI / 2, 90) > -1.7; out.shored = go(D.ix + 75, D.rb.y, 0, 45) === -3;
+      const E = R.makeDef(0, false, true); E.hp = 1e9; const chase = (sx, sy, hx, hy) => { R.enemies.length = 0; const e = R.addEnemy(E, sx, sy); e.spawnT = 0; let n = 1e9; for (let i = 0; i < 300 && n > 40; i++) { R.px = hx; R.py = hy; R.hitStop = 0; R.update(0.04); n = Math.min(n, Math.hypot(e.x - hx, e.y - hy)); } return n; };
+      out.snackIn = chase(D.x - 80, D.y + 480, D.ix + 110, D.iy + 170) <= 40; out.snackOut = chase(D.ix + 110, D.iy + 170, D.x - 100, D.y + D.h - 30) <= 40; R.enemies.length = 0;
+      out.built = (PC3.District._extra || []).some(m => m.name === 'streetWalls' && m.getTotalVertices() > 5000); const L = MS.layout(); out.loot = L.loot.chests.filter(c => c.why === 'dig').length === 3 && L.loot.chests.filter(c => c.why === 'dig').every(c => G(c.x, c.y) < -2.9);
+      out.trees = L.objects.filter(o => o.kind === 'tree' && !o.pine).every(o => o.what === 'oak') && new Set(L.objects.filter(o => o.what === 'oak').map(o => o.v)).size === 3 && !!PC3.gfx.models.set.oak2;
+      R.director = dir; R.draw = dr; R.weapons = wp; R.openLevelUp = ol; R.px = 256; R.py = 330; R.alt = R.floorY = 0; PC3.camState.yaw = 0; return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('main street', "BIG FRANK'S RING: ropes round his arena (the other Kings keep the hologram); OFF THE ROPES bounces him across and back; the BUNS come back; hug him and a real move follows the shove; he never fills the camera", async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, A = PC3.MainStreet.ARENA, out = {}, k0 = [R.director, R.weapons, R.finalFight]; R.director = () => {}; R.weapons = []; R.state = 'play'; R.hp = R.maxHp = 1e9; R.enemies.length = 0; R.hitStop = R.slowT = 0; R.finalFight = true; R.px = A.x; R.py = A.y + 250; R.arena = { x: A.x, y: A.y, R: 430 }; R.spawnBoss(false, true); const B = R.boss; B.hp = B.maxHp = 1e9;
+      const step = (n, f) => { for (let i = 0; i < n; i++) { R.hitStop = 0; R.slowT = 0; R.hp = R.maxHp; B.hp = B.maxHp; f && f(i); R.update(0.04); } }; B.stT = 99; step(3); out.ropes = R._awall && R._awall.ropes === true && L8(); function L8() { return PC3.MainStreet.layout().objects.filter(o => o.kind === 'ringpost').length === 8; }
+      out.set = PC3.BOSS_MOVES.frank.join() === 'elbow,charge,buns,ropes,spray,hop,summon';
+      B.x = A.x; B.y = A.y; R.px = A.x; R.py = A.y + 260; R.bossDo(B, 'ropes', 0, 1); let runs = 0, was = false, far = 0; step(130, () => { if (B.rrun && !was) runs++; was = B.rrun; far = Math.max(far, Math.hypot(B.x - A.x, B.y - A.y)); }); out.bounce = runs === 2 && far > 300 && far <= 431 && B.st !== 'ropes' || [runs, far, B.st];
+      R.clearMarks(); B.x = A.x; B.y = A.y - 200; R.px = A.x + 300; R.py = A.y; R.bossDo(B, 'buns', 0, 1); const Z = R.zones.length, T = R.zones.map(z => z.T || 0); out.buns = Z === 32 && B.boulders.length === 2 && B.boulders.every(b => b.bun) && Math.max(...T) > 1.8 || [Z, Math.max(...T)]; step(70);
+      const seen = new Set(), bd = R.bossDo; R.bossDo = function (b, m, x, y) { seen.add(m); return bd.call(this, b, m, x, y); }; B.stT = 3; B.nextMove = 0; step(900, () => { R.px = B.x + 8; R.py = B.y + 8; B.fury = false; }); delete R.bossDo; out.hug = seen.has('shove') && seen.size >= 4 || [...seen];
+      B.st = 'chase'; B.stT = 99; B.alt = 0; R.px = A.x; R.py = A.y - 100; PC3.camState.yaw = 0; step(12, () => { B.st = 'chase'; B.stT = 99; B.x = A.x; B.y = A.y - 20; B.hugT = B.farT = 0; }); out.hidden = R._bossHid === true; step(3, () => { B.x = A.x; B.y = A.y - 330; B.stT = 99; R.py = A.y - 100; }); out.shown = R._bossHid === false;
+      R.clearMarks(); R.boss = null; R.hud.boss(null); R.setStage('park'); R.arena = { x: 0, y: 0, R: 430 }; R.arenaWall(); out.holo = R._awall.ropes === false; R.arena = null; R.arenaWall(); R.setStage('street'); R.enemies.length = 0; R.director = k0[0]; R.weapons = k0[1]; R.finalFight = k0[2]; R.px = 256; R.py = 330; R.shake = 0; return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('main street', 'a lamp or floodlight right between the camera and you steps out of the picture, and comes back when you walk on', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, S = PC3.gfx.models.set.lamp, sc = PC3.scene, L = PC3.MainStreet.layout().props.filter(p => p.k === 'lamp' && Math.abs(p.x - 182) < 2)[0], out = {}; if (!L) return 'no lamp'; R.state = 'play'; R.enemies.length = 0; R.director = () => {};
+      const at = dy => { R.px = L.x + 4; R.py = L.y - dy; R.alt = R.floorY = 0; PC3.camState.yaw = 0; for (let i = 0; i < 400 && (i < 12 || PC3.city._job || Object.keys(PC3.city.live).length < 25); i++) PC3.city.update(R.px, R.py, i === 0); PC3.city.buildProps(); for (let i = 0; i < 8; i++) R.update(0.02); PC3.Cull._p = null; sc.render(); let hit = false; for (let i = 0; i < S.vis; i++) if (Math.abs(S.VM[i * 16 + 12] - L.x / 32) < 0.1 && Math.abs(S.VM[i * 16 + 14] + L.y / 32) < 0.1) hit = true; return hit; };
+      out.gone = at(110) === false; let has = 0; for (let i = 0; i < S.n; i++) if (Math.abs(S.M[i * 16 + 12] - L.x / 32) < 0.1 && Math.abs(S.M[i * 16 + 14] + L.y / 32) < 0.1) has++; out.listed = has === 1 || [has, S.n]; out.back = at(-200) === true || [S.vis, S.n]; delete R.director; R.px = 256; R.py = 330; return Object.values(out).every(v => v === true) || out;
+    });
+  });
   // v0.99.43: every other stage is built by the same rules (mapkit3d.js + stages3d.js)
   for (const st of ['jungle', 'park', 'suburbs', 'labs', 'under']) {
     await test('map', st + ': follows the design rules (landmark fountain only, nothing floating, loot never inside things, hosted lamps, open specials + arena, open ground)', async () => {
@@ -634,7 +676,7 @@ async function startRun(p, hero, stage, mortal) {
       PC3.MainStreet.edgeReset(); at(-3000, 0); R.update(0.05); R.hud.toast = t0;
       out.noField = !toasts.some(m => /QUARANTINE/.test(m));                // Main Street's field (2048 out) is not on the island
       R.hp = R.maxHp = 100; R.setStage('street');
-      if (PC3.Sky && PC3.Sky.on) { PC3.Sky.frame(PC3.scene); out.landRing = PC3.Sky.kind === 'land' && PC3.Sky.rm.diffuseTexture === PC3.Sky.landTex; } R.px = 256; R.py = 330; R.alt = 0; R.floorY = 0;
+      if (PC3.Sky && PC3.Sky.on) { PC3.Sky.frame(PC3.scene); out.landRing = PC3.Sky.kind === 'city' && PC3.Sky.rm.diffuseTexture === PC3.Sky.cityTex; }      // v0.99.84 back on Main Street: the skyline R.px = 256; R.py = 330; R.alt = 0; R.floorY = 0;
       return Object.values(out).every(v => v === true) || out;
     });
   });
@@ -667,7 +709,7 @@ async function startRun(p, hero, stage, mortal) {
       PC3.city.buildProps();
       const L = PC3.District.map().layout().objects.filter(o => o.kind === 'tree' && o.what);
       const seen = {}; L.forEach(o => { seen[o.what + (o.v || '')] = 1; }); PC3.District.map().layout().props.forEach(p => { seen[p.k] = 1; });
-      out.used = Object.keys(TV).every(sp => { for (let v = 0; v < TV[sp]; v++) if (!seen[sp + (v || '')]) return false; return true; });
+      out.used = Object.keys(TV).filter(sp => sp !== 'oak').every(sp => {      /* the oak is Main Street's (its own test) */ for (let v = 0; v < TV[sp]; v++) if (!seen[sp + (v || '')]) return false; return true; });
       // the base of the model sits where the picture's foot is: its drop matches the camera tilt (it floated before)
       out.dug = S.giant.foot < -1.0 && S.jtree.foot < -0.6 && S.palm.foot < -0.4;
       // the solid of a fitted tree is a few px inside its trunk + roots

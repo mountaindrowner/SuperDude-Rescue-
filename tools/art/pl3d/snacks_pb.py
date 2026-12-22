@@ -34,6 +34,12 @@ SNACKS = {
     'banana': (56, 'a cheeky curved yellow banana creature standing upright, the brown stem tip on top, ' + FACE + ', brown shoes'),
     'tomato': (52, 'a cheeky round plump red tomato creature with a green star-shaped leafy crown on top, ' + FACE + ', green shoes'),
     'melon':  (64, 'a big chunky round watermelon creature with dark and light green stripes, a huge grin showing pink watermelon flesh and black seeds, angry V-shaped eyebrows, big white eyes, two short thick arms with hands, two short thick legs with knees and dark green shoes'),
+    # v0.99.84 MAIN STREET's five (phase 6)
+    'fry':     (52, 'a cheeky red paper carton of french fries creature, the carton is its body, a bunch of tall golden french fries sticking up out of the top like hair, ' + FACE + ' on the front of the carton, red shoes'),
+    'popcorn': (52, 'a cheeky red and white striped popcorn box creature, the striped box is its body, a big fluffy heap of yellow-white popcorn overflowing on top like hair, ' + FACE + ' on the front of the box, white shoes'),
+    'hotdog':  (56, 'a cheeky hot dog creature standing upright, a tall reddish brown sausage hugged by a golden bread bun on both sides, a yellow mustard zigzag down its front, ' + FACE + ', brown shoes'),
+    'toast':   (52, 'a cheeky thick slice of golden toast bread creature with a brown crust edge, a square yellow pat of melting butter on its head, ' + FACE + ' on the front of the slice, brown shoes'),
+    'pretzel': (64, 'a big chunky brown soft pretzel creature, a thick twisted knot shape with white salt crystals on it, angry V-shaped eyebrows, big white eyes, a wide toothy grin, two thick twisted dough arms with fists, two short legs with brown boots, strong and heavy'),
 }
 SEEDS = {'A': 1201, 'B': 3407}
 

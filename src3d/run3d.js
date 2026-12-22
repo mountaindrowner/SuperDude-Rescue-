@@ -2020,7 +2020,7 @@ window.PC3 = window.PC3 || {};
         B.farT = d > RB.KITE_R ? (B.farT || 0) + dt : 0;
         B.hugT = d < B.r + HERO_R + RB.HUG_R ? (B.hugT || 0) + dt : 0;
         if (B.farT > RB.KITE_SEC) { B.farT = 0; this.bossDo(B, 'leap', dx / d, dy / d); }
-        else if (B.hugT > RB.HUG_SEC) { B.hugT = 0; this.bossDo(B, 'shove', dx / d, dy / d); }
+        else if (B.hugT > RB.HUG_SEC) { B.hugT = 0; this.bossDo(B, 'shove', dx / d, dy / d); B.shoved = true; }
       }
       if (B.king && B.st !== 'phase') {
         var ph = B.hp < B.maxHp * RB.PHASES[1] ? 3 : B.hp < B.maxHp * RB.PHASES[0] ? 2 : 1;
@@ -2071,6 +2071,22 @@ window.PC3 = window.PC3 || {};
           if (PC.audio && PC.audio.clank) PC.audio.clank();
         } else { B.st = 'chase'; B.stT = this.bossGap(B); }
       }
+    } else if (B.st === 'ropes') {                                        // v0.99.84 lean, slingshot, bounce, again
+      if (!B.rrun) {
+        mv = 0; B.flash = 0.05; B.x -= B.cx * 46 * dt; B.y -= B.cy * 46 * dt;
+        if (B.stT <= 0) { B.rrun = true; B.stT = 1.5; this.clearMarks(); this.bsfx('whoosh2', B.x, B.y); }
+      } else {
+        var rsp = B.fury ? 660 : 580, AR = this.arena, rx0 = B.x, ry0 = B.y; B.x += B.cx * rsp * dt; B.y += B.cy * rsp * dt; mv = 1.9;
+        var rw = PC.resolveCircle(B.x, B.y, B.r * 0.7), hitR = Math.abs(rw.x - B.x) + Math.abs(rw.y - B.y) > 2;
+        if (AR) { var rdx = B.x - AR.x, rdy = B.y - AR.y; if (Math.sqrt(rdx * rdx + rdy * rdy) > AR.R - 26 && rdx * B.cx + rdy * B.cy > 0) hitR = true; }
+        else if (B.stT < 0.75) hitR = true;                                // out in the street there are no ropes: he turns after a good run
+        if (hitR || B.stT <= 0) {
+          B.rrun = false; B.legs--; B.x = rx0; B.y = ry0; this.shake = Math.max(this.shake, 0.25);
+          this.gfx.glow.burst(B.x / U, 1.6, -B.y / U, 1, 5, 0.35, PC3.GLOW.ring, B.legs % 2 ? PC3.COL.red : PC3.COL.cyan); this.bsfx('bell', B.x, B.y, 1.2);
+          if (B.legs <= 0) { B.st = 'chase'; B.stT = this.bossGap(B); }
+          else { var rpx = this.px - B.x, rpy = this.py - B.y, rpl = Math.sqrt(rpx * rpx + rpy * rpy) || 1; B.cx = rpx / rpl; B.cy = rpy / rpl; B.stT = B.fury ? 0.6 : 0.75; this.zone({ shape: 'rect', x: B.x, y: B.y, ang: Math.atan2(B.cy, B.cx), len: 900, wid: B.r * 2.2, T: B.stT, noHit: true }); }
+        }
+      }
     } else if (B.st === 'dizzy') {
       mv = 0; B.wob = (B.wob || 0) + dt * 9;
       if (B.stT <= 0) { B.st = 'chase'; B.stT = this.bossGap(B); }
@@ -2090,7 +2106,7 @@ window.PC3 = window.PC3 || {};
     } else if (B.st === 'spray' || B.st === 'whip' || B.st === 'pollen' || B.st === 'popper' || B.st === 'roots') {
       // v0.99.57 he stands and lets his zones land (they live in this.zones)
       mv = 0;
-      if (B.stT <= 0) { B.st = 'chase'; B.stT = this.bossGap(B); }
+      if (B.stT <= 0) { B.st = 'chase'; B.stT = B.shoved ? 0.7 : this.bossGap(B); B.shoved = false; }      // v0.99.84 a shove is followed by a real move (hugging a boss used to stop him using any)
     } else if (B.st === 'elbow') {
       // FLYING ELBOW DROP: up (out of sight), riding above the hunting target, then DOWN
       mv = 0; B.elT += dt;
@@ -2194,13 +2210,13 @@ window.PC3 = window.PC3 || {};
     var p = PC.resolveCircle(B.x, B.y, B.r * 0.7);
     B.x = p.x; B.y = p.y;
     if (B.st === 'laser') B.ang = B.lzA;
-    else if (B.st !== 'charge') B.ang = Math.atan2(dy, dx);
+    else if (B.st !== 'charge' && B.st !== 'ropes') B.ang = Math.atan2(dy, dx);
     else B.ang = Math.atan2(B.cy, B.cx);
     // contact
     if (d < B.r + HERO_R && this.alt < DODGE_ALT * 1.6 && B.alt < 1.2) {
       if (B.super && this.iframes <= 0 && this.state === 'play') {
         if (this.revives > 0) this.down(); else { this.hp = 0; this.end(false); }
-      } else if (B.st === 'charge') this.punish(28, B.x, B.y, 760);          // v0.99.57 a charge THROWS you
+      } else if (B.st === 'charge' || (B.st === 'ropes' && B.rrun)) this.punish(28, B.x, B.y, 760);          // v0.99.57 a charge THROWS you
       else this.hurt(RB ? Math.min(B.dmg, Math.max(1, Math.round(this.maxHp * RB.HIT_CAP))) : B.dmg);
     }
     // v0.99.57 the furious GLOOP KING leaves a trail of slime behind him
@@ -2394,7 +2410,7 @@ window.PC3 = window.PC3 || {};
   // v0.99.57 (Mark: "make each unique boss feel different"): five moves each,
   // every one with its own telegraph, its own impact and its own sound.
   PC3.BOSS_MOVES = {
-    frank: ['elbow', 'charge', 'spray', 'hop', 'summon'],      // the WRESTLER: elbow drop, clothesline, mustard, suplex stomps, tag team
+    frank: ['elbow', 'charge', 'buns', 'ropes', 'spray', 'hop', 'summon'],      // the WRESTLER: elbow drop, clothesline, mustard, suplex stomps, tag team
     broc: ['roots', 'whip', 'pollen', 'spiral', 'summon'],     // NATURE: root eruption, vine whip, pollen blooms, leaf storm, seedlings
     cake: ['barrage', 'triple', 'popper', 'spiral', 'summon'], // THE PARTY: candle barrage, triple stomp, party popper, sprinkle storm
     vending: ['laser', 'fan', 'bounce', 'spiral', 'summon'],   // THE MACHINE: laser sweep, can cannon, pinball charge, soda spiral
@@ -2453,6 +2469,25 @@ window.PC3 = window.PC3 || {};
       B.ez = this.zone({ shape: 'circle', x: this.px, y: this.py, r: 112, T: B.elDur, follow: B.elDur - (F ? 0.65 : 0.8), dmg: 32, kb: 780, fx: 'slam' });
       this.hud.toast('FLYING ELBOW DROP! RUN FROM THE TARGET!', '#ff6b6b');
       this.bsfx('whoosh2', B.x, B.y);
+    } else if (mv === 'ropes') {
+      // v0.99.84 OFF THE ROPES: he leans back, then slingshots across the ring, bounces off the ropes and comes again
+      B.st = 'ropes'; B.legs = F ? 3 : 2; B.rrun = false; B.stT = F ? 0.95 : 1.15; B.cx = ux; B.cy = uy; B.lean0 = 1;
+      this.zone({ shape: 'rect', x: B.x, y: B.y, ang: Math.atan2(uy, ux), len: 900, wid: B.r * 2.2, T: B.stT, noHit: true });
+      this.hud.toast('OFF THE ROPES! HE BOUNCES BACK!', '#ff6b6b');
+    } else if (mv === 'buns') {
+      // v0.99.84 BUN TOSS: buns fly out, turn round, and come back down the same lanes
+      var nb = F ? 3 : 2, bs2 = 62, bn = 8, bt0 = 0.95, dtb = 0.055;
+      B.st = 'roots'; B.stT = 2.3; B.boulders = [];
+      for (var bl = 0; bl < nb; bl++) {
+        var bla = toA + (bl - (nb - 1) / 2) * (F ? 0.42 : 0.5);
+        for (k = 1; k <= bn; k++) {
+          this.zone({ shape: 'circle', x: B.x + Math.cos(bla) * (B.r + k * bs2), y: B.y + Math.sin(bla) * (B.r + k * bs2), r: 42, T: bt0 + k * dtb, dmg: 20, kb: 520, fx: null });
+          this.zone({ shape: 'circle', x: B.x + Math.cos(bla) * (B.r + k * bs2), y: B.y + Math.sin(bla) * (B.r + k * bs2), r: 42, T: bt0 + (bn * 2 + 3 - k) * dtb, dmg: 20, kb: 520, fx: null });
+        }
+        B.boulders.push({ bun: true, x: B.x + Math.cos(bla) * B.r, y: B.y + Math.sin(bla) * B.r, ang: bla, t: 0, t0: bt0, far: bn * bs2, half: (bn + 1) * dtb, T: bt0 + (bn * 2 + 3) * dtb });
+      }
+      this.hud.toast('BUN TOSS! THEY COME BACK!', '#f2c33c');
+      this.later(bt0, function () { if (self.boss === B) self.bsfx('whoosh2', B.x, B.y); });
     } else if (mv === 'spray') {
       // MUSTARD SQUIRT: blobs you can SEE flying in, puddles where they land
       B.st = 'spray'; B.stT = 1.5;
@@ -2588,6 +2623,11 @@ window.PC3 = window.PC3 || {};
     var M = this.models, G = this.gfx, Zs = this.zones || [], i, B = this.boss;
     // v0.99.75 the GUARDIAN's boulders: rising out of the temple floor, then thundering down the lane
     if (B && B.boulders) for (i = 0; i < B.boulders.length; i++) {
+      if (B.boulders[i].bun) {                                            // v0.99.84 the BUN TOSS: out, and back
+        var BN = B.boulders[i], bu = Math.max(0, BN.t - BN.t0) / BN.half, bd = BN.far * (bu < 1 ? Math.sin(bu * 1.571) : Math.max(0, Math.cos((bu - 1) * 1.571))), bnx = (BN.x + Math.cos(BN.ang) * bd) / U, bnz = -(BN.y + Math.sin(BN.ang) * bd) / U;
+        M.draw('bun', bnx, 0.95, bnz, t * 17, 0, 0.2, 1.9 * Math.min(1, BN.t / 0.35), null); G.addShadow(bnx * U, -bnz * U, 0.8); if (bu > 0) G.glow.add(bnx, 0.9, bnz, 2.2, PC3.GLOW.dot, PC3.COL.gold, 0.4);
+        continue;
+      }
       var BB = B.boulders[i], run = Math.max(0, BB.t - BB.t0), bx = BB.x + Math.cos(BB.ang) * run * BB.spd, by = BB.y + Math.sin(BB.ang) * run * BB.spd, bs = 2.4 * Math.min(1, BB.t / 0.4);
       M.draw('boulder', bx / U, 0.9 * bs * 0.42, -by / U, PC3.yawOf(BB.ang), run * 14, 0, bs, null);
       if (run > 0) G.glow.add(bx / U, 0.2, -by / U, 1.4, PC3.GLOW.dot, [0.75, 0.6, 0.45], 0.35);
@@ -2665,7 +2705,8 @@ window.PC3 = window.PC3 || {};
     o.open = 0.1 + Math.max(0, Math.sin(t * 7)) * 0.12; o.lean = undefined; o.roll = 0; o.armP = null;
     o.brow = B.fury ? 0.62 : 0.38; o.browUp = 0;
     if (st === 'windup') { o.open = 0.55; o.lean = -0.24; o.armP = -2.3; o.brow = 0.7; }
-    else if (st === 'charge') { o.open = 0.9; o.lean = 0.32; o.armP = -0.9; o.brow = 0.7; }
+    else if (st === 'ropes' && !B.rrun) { o.open = 0.5; o.lean = -0.3; o.armP = -0.5; o.brow = 0.6; }
+    else if (st === 'charge' || st === 'ropes') { o.open = 0.9; o.lean = 0.32; o.armP = -0.9; o.brow = 0.7; }
     else if (st === 'spray' || st === 'spiral' || st === 'fan') { o.open = 0.72 + Math.sin(t * 14) * 0.25; o.lean = -0.08; o.armP = -1.4; o.roll = Math.sin(t * 22) * 0.025; }
     else if (st === 'summon') { o.open = 1; o.lean = -0.2; o.armP = -2.8; o.browUp = 0.15; o.brow = 0.2; }
     else if (st === 'roots') { o.open = 0.5; o.lean = 0.34; o.armP = -0.35; o.brow = 0.7; }
@@ -3410,6 +3451,8 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.arenaWall = function () {
     var A = this.arena, sc = PC3.scene, W = this._awall;
     if (!A) { if (W) W.mesh.setEnabled(false); return; }
+    var ropes = (this.stageId || 'street') === 'street';                                // v0.99.84 BIG FRANK's arena is a wrestling ring: ropes, not a hologram
+    if (W && W.ropes !== ropes) { W.mesh.dispose(); W.tex.dispose(); W.mat.dispose(); W = this._awall = null; }
     if (!W) {
       var cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
       var g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 128);
@@ -3417,21 +3460,25 @@ window.PC3 = window.PC3 || {};
       g.fillStyle = gr; g.fillRect(0, 0, 512, 128);
       g.strokeStyle = 'rgba(255,160,160,0.35)'; g.lineWidth = 2;
       for (var y = 8; y < 128; y += 18) for (var x = (y / 18 % 2) * 16; x < 512; x += 32) { g.beginPath(); for (var a = 0; a < 6; a++) { var an = a * Math.PI / 3; g.lineTo(x + Math.cos(an) * 8, y + Math.sin(an) * 8); } g.closePath(); g.stroke(); }
+      if (ropes) {
+        g.clearRect(0, 0, 512, 128); var g2 = g.createLinearGradient(0, 40, 0, 128); g2.addColorStop(0, 'rgba(255,120,120,0)'); g2.addColorStop(1, 'rgba(255,150,130,0.35)'); g.fillStyle = g2; g.fillRect(0, 40, 512, 88);
+        [[46, '#2f62c8', '#7fa4f2', '#1c3f8c'], [70, '#f7f4ef', '#ffffff', '#b9bccb'], [94, '#e2283c', '#ff8088', '#96162a']].forEach(function (rp) { g.fillStyle = rp[1]; g.fillRect(0, rp[0], 512, 9); g.fillStyle = rp[2]; g.fillRect(0, rp[0] + 1, 512, 2); g.fillStyle = rp[3]; g.fillRect(0, rp[0] + 7, 512, 2); for (var rq = 0; rq < 512; rq += 16) g.fillRect(rq, rp[0], 2, 9); });
+      }
       g.fillStyle = 'rgba(255,255,255,0.85)'; g.font = 'bold 22px monospace'; g.textBaseline = 'middle';
-      for (var tx = 20; tx < 512; tx += 256) g.fillText('ARENA SEALED', tx, 64);
+      if (!ropes) for (var tx = 20; tx < 512; tx += 256) g.fillText('ARENA SEALED', tx, 64);
       var tex = new BABYLON.DynamicTexture('arenaTex', cv, sc, true); tex.update(true); tex.hasAlpha = true; tex.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
       var mat = new BABYLON.StandardMaterial('arenaMat', sc);
       mat.diffuseTexture = tex; mat.emissiveTexture = tex; mat.opacityTexture = tex; mat.disableLighting = true; mat.backFaceCulling = false; mat.disableDepthWrite = true; mat.alpha = 0.9;
       var R = A.R / U, mesh = BABYLON.MeshBuilder.CreateCylinder('arenaWall', { height: 4, diameter: R * 2, tessellation: 72, cap: BABYLON.Mesh.NO_CAP, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, sc);
       mesh.material = mat; mesh.isPickable = false; mesh.alphaIndex = 999;
       tex.uScale = Math.round(R * 2 * Math.PI / 16);
-      W = this._awall = { mesh: mesh, tex: tex, mat: mat, R: A.R };
+      W = this._awall = { mesh: mesh, tex: tex, mat: mat, R: A.R, ropes: ropes };
     }
     W.mesh.setEnabled(true);
     W.mesh.position.set(A.x / U, 2 + (PC3.groundU ? PC3.groundU(A.x / U, -A.y / U) : 0), -A.y / U);
     var k = A.R / W.R; W.mesh.scaling.set(k, 1, k);
-    W.tex.uOffset = (this.t * 0.03) % 1;
-    W.mat.alpha = 0.75 + Math.sin(this.t * 3) * 0.12;
+    W.tex.uOffset = ropes ? 0 : (this.t * 0.03) % 1;
+    W.mat.alpha = ropes ? 1 : 0.75 + Math.sin(this.t * 3) * 0.12;
   };
   // keep Danny (and the king) inside the arena fence
   PC3.Run.prototype.fence = function () {
@@ -4051,10 +4098,21 @@ window.PC3 = window.PC3 || {};
     }
     var B = this.boss;
     if (B && !B.dead) {
+      // v0.99.84 a boss standing between you and the camera used to fill the whole screen: he turns invisible for
+      // that moment (his shadow and a red ring stay, so you know he is right behind you)
+      var bcp = PC3.cam && PC3.cam.position, bHid = false;
+      if (bcp && B.alt < 6) {
+        var bhx = this.px / U - bcp.x, bhz = -this.py / U - bcp.z, bhl = Math.sqrt(bhx * bhx + bhz * bhz) || 1, bax = B.x / U - bcp.x, baz = -B.y / U - bcp.z, bal = (bax * bhx + baz * bhz) / bhl;
+        bHid = bal < bhl - 0.9 && bal > -B.r / U - 0.5 && Math.abs(bax * bhz - baz * bhx) / bhl < B.r / U + 0.7;
+      }
+      this._bossHid = bHid;
+      if (bHid) { G.addShadow(B.x, B.y, B.r / U * 1.4); G.glow.add(B.x / U, 0.25, -B.y / U, B.r / U * 3.4, PC3.GLOW.ring, PC3.COL.red, 0.9); }
+      else {
       M.snackDraw(B.key, B.x, B.y, B.alt, PC3.yawOf(B.ang), B.sc, B.ph, B.mv === undefined ? 1 : Math.min(1, B.mv),
         B.flash > 0 ? HURT : B.super ? SUPER : B.king ? (B.fury ? [1.5, 0.85, 0.5] : GOLD) : B.fury ? [1.35, 0.8, 0.75] : WHITE, 0, this.bossPose(B, t));
       G.addShadow(B.x, B.y, B.r / U * 1.4);
-      M.draw('crown', B.x / U, B.alt + B.hU + 0.5 + Math.sin(t * 2) * 0.08, -B.y / U, t * 0.8, 0, 0, B.king ? 2.8 : 1.8, null);
+      }
+      if (!bHid) M.draw('crown', B.x / U, B.alt + B.hU + 0.5 + Math.sin(t * 2) * 0.08, -B.y / U, t * 0.8, 0, 0, B.king ? 2.8 : 1.8, null);
       if (B.st === 'dizzy') for (var ds = 0; ds < 4; ds++) {
         var da = t * 5 + ds * Math.PI / 2;
         G.glow.add(B.x / U + Math.cos(da) * 1.1, B.hU + 0.2, -B.y / U + Math.sin(da) * 1.1, 0.7, PC3.GLOW.star, PC3.COL.gold, 1);

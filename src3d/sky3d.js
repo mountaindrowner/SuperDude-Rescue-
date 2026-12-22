@@ -76,6 +76,26 @@ window.PC3 = window.PC3 || {};
     return cv;
   }
 
+  // v0.99.84 A CITY's skyline (M.skyline): three hazy rows of towers with lit windows, standing on the horizon
+  function paintCity(W, H, seed) {
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d'), n = 0;
+    function rnd() { var x = Math.sin((++n) * 127.1 + seed * 31.7) * 43758.5453; return x - Math.floor(x); }
+    [['#b3c6dc', '#c3d3e4', 0.16, 0.50, 26, 0], ['#93abc8', '#a9bdd6', 0.36, 0.60, 34, 0.35], ['#728cac', '#8aa2bf', 0.54, 0.70, 44, 0.5]].forEach(function (L, li) {
+      for (var x = 0; x < W;) {
+        var w = 12 + Math.floor(rnd() * L[4]), top = Math.round(H * (L[2] + rnd() * (L[3] - L[2]))); if (x + w > W - 8) w = W - x;
+        g.fillStyle = L[0]; g.fillRect(x, top, w, H - top); g.fillStyle = L[1]; g.fillRect(x, top, w, 2); g.fillRect(x, top, 2, H - top);
+        var k = rnd(); g.fillStyle = L[0];
+        if (w > 16 && k < 0.22) { g.fillRect(x + 4, top - 5, w - 8, 5); g.fillRect(x + (w >> 1), top - 14, 1, 10); }                       // a stepped top + a mast
+        else if (w > 14 && k < 0.4) { g.fillRect(x + (w >> 1) - 4, top - 8, 8, 5); g.fillRect(x + (w >> 1) - 3, top - 3, 1, 3); g.fillRect(x + (w >> 1) + 2, top - 3, 1, 3); }      // a water tower
+        else if (k < 0.5) for (var s = 0; s < 6; s++) g.fillRect(x + s, top - s - 1, Math.max(1, w - s * 2), 1);                             // a slanted roof
+        if (L[5]) for (var wy = top + 5; wy < H * 0.9; wy += 6) for (var wx = x + 4; wx < x + w - 3; wx += 5) if (rnd() < L[5]) { g.fillStyle = rnd() < 0.18 ? '#ffe9b0' : li === 2 ? '#a3bad4' : '#b6c9de'; g.fillRect(wx, wy, 2, 3); }
+        x += w;
+      }
+    });
+    return cv;
+  }
+
   // the open sea: flat water from the horizon line (eye level: the ring's y 0) down, a pale
   // haze line at the horizon, darker water and thin pixel wave streaks nearer
   var RING_H = 14, RING_Y = 2.5;
@@ -87,8 +107,8 @@ window.PC3 = window.PC3 || {};
     // the far sea: solid at the horizon line, melting into the haze (alpha) toward the near water,
     // so the real sea, the haze and the horizon read as one view (the ring blends, it is not cut)
     for (var y = hy; y < hy + fade; y++) {
-      var k = (y - hy) / fade, a = Math.max(0, 1 - k * k * 1.1);
-      g.fillStyle = 'rgba(' + Math.round(70 + 40 * k) + ',' + Math.round(138 + 34 * k) + ',' + Math.round(196 + 18 * k) + ',' + a.toFixed(3) + ')';
+      var k = (y - hy) / fade, a = Math.max(0, 0.9 - k * 0.95);
+      g.fillStyle = 'rgba(' + Math.round(104 + 30 * k) + ',' + Math.round(172 + 24 * k) + ',' + Math.round(222 + 12 * k) + ',' + a.toFixed(3) + ')';
       g.fillRect(0, y, W, 1);
     }
     g.fillStyle = 'rgba(52,118,182,1)'; g.fillRect(0, hy, W, 1);            // the crisp line where sea meets sky
@@ -113,11 +133,12 @@ window.PC3 = window.PC3 || {};
       // the horizon ring: an open cylinder around the camera, the picture repeated 3 times
       function ringTex(name, cv) {
         var t = new BABYLON.DynamicTexture(name, cv, scene, false, BABYLON.Texture.NEAREST_SAMPLINGMODE);
-        t.hasAlpha = true; t.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE; t.uScale = 3; t.update(false);
+        t.hasAlpha = true; t.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE; t.uScale = 3; t.update(true);      // v0.99.84 FIXED: every horizon was drawn upside down (hills hung from the sky, a strip of sea floated in the clouds)
         return t;
       }
       var tex = this.landTex = ringTex('pcRingTex', paintRing(1024, 128, 7));
       this.seaTex = ringTex('pcRingSeaTex', paintSea(1024, 128, 7));
+      this.cityTex = ringTex('pcRingCityTex', paintCity(1024, 128, 5));
       this.kind = 'land';
       var rm = new BABYLON.StandardMaterial('pcRing', scene);
       rm.diffuseTexture = tex; rm.emissiveTexture = tex; rm.disableLighting = true; rm.useAlphaFromDiffuseTexture = true;
@@ -140,13 +161,13 @@ window.PC3 = window.PC3 || {};
     this.mat.setColor3('cloud', BABYLON.Color3.Lerp(new BABYLON.Color3(1, 1, 1), f, 0.12));
     this.mat.setFloat('time', PC3.now || 0); this.mat.setFloat('cover', this.cover);
     // the ring: land hills, or the open sea round an island (the map in play says which)
-    var MM = PC3.District && PC3.District.map && PC3.District.map(), kind = MM && MM.sea ? 'sea' : 'land';
+    var MM = PC3.District && PC3.District.map && PC3.District.map(), kind = MM && MM.sea ? 'sea' : MM && MM.skyline ? 'city' : 'land';
     if (kind !== this.kind) {
-      this.kind = kind; this.rm.diffuseTexture = this.rm.emissiveTexture = kind === 'sea' ? this.seaTex : this.landTex;
+      this.kind = kind; this.rm.diffuseTexture = this.rm.emissiveTexture = kind === 'sea' ? this.seaTex : kind === 'city' ? this.cityTex : this.landTex;
       this.rm.transparencyMode = kind === 'sea' ? BABYLON.Material.MATERIAL_ALPHABLEND : BABYLON.Material.MATERIAL_ALPHATEST;   // the sea melts into the haze
     }
     // tinted toward the fog (far hills melt in; the sea only a little, it is already sky-pale)
-    this.rm.emissiveColor = BABYLON.Color3.Lerp(new BABYLON.Color3(1, 1, 1), f, kind === 'sea' ? 0.2 : 0.45);
+    this.rm.emissiveColor = BABYLON.Color3.Lerp(new BABYLON.Color3(1, 1, 1), f, kind === 'sea' ? 0.2 : kind === 'city' ? 0.4 : 0.45);
     this.rm.diffuseColor = new BABYLON.Color3(0, 0, 0);
   };
 })();

@@ -432,6 +432,12 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   the slot is free again and every roll is kept. Ours alone: no random "glitch" (all pairs are a food), the
   machine comes to you, level 6 instead of 8. Evolutions stay (this closes the "later" of B4 / decision 11).
 
+- **F41. PHASE 6: MAIN STREET BROUGHT UP** (Mark, 2026-12-25: "Let's move on to phase 6, start with Main Street"):
+  the island's look WITHOUT its random terraces (he turned those down here: "no reason why it's raised"). Every new
+  height is a thing: THE DIG (a foundation pit) and TERRACE HILL (a walled garden). BIG FRANK's lot is his wrestling
+  ring. A painted CITY SKYLINE on the horizon (a picture, nothing built out there: W4 holds). The five street
+  snacks as pixel sprites wait for Mark's pick (F27 approval gate).
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

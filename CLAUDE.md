@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 203/203,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 207/207,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -369,6 +369,13 @@
   parents). A NEW WEAPON needs a recipe (the suite checks). HUD: `fuseWindow`, `blendShow`; the COOKBOOK is `F.cookbook`.
   FILE LIMIT: the claude.ai page holds 512 files and the build is at ~509, so NEW ICONS go in
   `tools/art/pl3d/fusion_icons/` and ship packed in `src3d/icons3d.js` (`pack_icons.py`), not in assets/art.
+- PHASE 6, MAIN STREET (v0.99.84, Mark: "start with Main Street"; MAP_DESIGN section 3): mainstreet3d `digH` / `hillH` +
+  `MS.extras` (built walls; `D.buildExtras`, called again by main3d once the models exist), leafy trees (TREEB `oak`, 3
+  variants, pink blossom in Old Town), `M.skyline` = sky3d's painted city horizon. HORIZON TEXTURES use `update(true)`: they were
+  upside down on every stage from v0.99.67 to .83. BIG FRANK: moves `ropes` + `buns`, the arena wall is ring ropes on
+  Main Street; after a SHOVE every boss follows with a real move (`B.shoved`); a boss between you and the camera is not drawn
+  (`_bossHid`); lamps + floodlights there step aside (`Inst.stepsAside`). NEXT here: the five street snacks as sprites
+  (`snacks_pb.py`, looks A / B made; Mark picks, then `anim` + `pack_snacks.py`).
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

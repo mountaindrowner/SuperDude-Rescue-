@@ -103,5 +103,55 @@
   "job": null,
   "cid": "d94a543e-73f4-41b7-b517-0af37cbcd5bf",
   "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_melon_B.zip"
+ },
+ "fry:A": {
+  "job": null,
+  "cid": "c7df0740-a93c-4a0f-b4a6-4a874198bdc8",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_fry_A.zip"
+ },
+ "fry:B": {
+  "job": null,
+  "cid": "739abcff-1f3b-4d74-87bf-f2c2b121c419",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_fry_B.zip"
+ },
+ "popcorn:A": {
+  "job": null,
+  "cid": "f8ee2d8f-1ab4-40e1-9eb0-1e810beb8bdb",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_popcorn_A.zip"
+ },
+ "popcorn:B": {
+  "job": null,
+  "cid": "278d4cff-419f-48f6-aa8c-1ca58432be3a",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_popcorn_B.zip"
+ },
+ "hotdog:A": {
+  "job": null,
+  "cid": "f9dbfc1f-6225-4251-a619-d1ba7519cc21",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_hotdog_A.zip"
+ },
+ "hotdog:B": {
+  "job": null,
+  "cid": "fc0eef43-feaa-4f5c-b09c-bc859c67c5b0",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_hotdog_B.zip"
+ },
+ "toast:A": {
+  "job": null,
+  "cid": "d0235f8d-e165-473c-bb8d-538ffea13a55",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_toast_A.zip"
+ },
+ "toast:B": {
+  "job": null,
+  "cid": "996fe02b-8ec6-4742-9100-91c2fc6d11a9",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_toast_B.zip"
+ },
+ "pretzel:A": {
+  "job": null,
+  "cid": "ced17150-f0a4-41d8-b611-9855373e04cb",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_pretzel_A.zip"
+ },
+ "pretzel:B": {
+  "job": null,
+  "cid": "26a2b4ce-21cf-41f3-af95-24b52a8d01b3",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_pretzel_B.zip"
  }
 }

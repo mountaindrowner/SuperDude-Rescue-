@@ -10,6 +10,7 @@ window.PC3 = window.PC3 || {};
     if (PC3.District) PC3.District.install();             // v0.88.0: the bounded district with sections
     var city = PC3.city = new PC3.City(scene);
     var gfx = PC3.gfx = new PC3.Gfx(scene);
+    if (PC3.District && PC3.District.buildExtras) PC3.District.buildExtras();      // v0.99.84
     if (PC3.Post && PC3.cam) PC3.Post.init(scene, PC3.cam);  // v0.99.66 the finishing pass (the zone grade first)
     if (PC3.Sky) PC3.Sky.init(scene);                        // v0.99.67 the pixel sky dome + the horizon ring
     if (PC3.SnackSprites) PC3.SnackSprites.init(scene);      // v0.99.66 the snack crowd as PixelLab sprites (DECISIONS F27)

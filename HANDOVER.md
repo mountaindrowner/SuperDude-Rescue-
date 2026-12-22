@@ -12,6 +12,20 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-25 - v0.99.84 (page Version 100): PHASE 6 starts, MAIN STREET (Mark: "start with Main Street").**
+  - No random terraces here (Mark, v0.99.4: "no reason why it's raised"). New heights with a reason: THE DIG (a timbered
+    foundation pit, ramps, 3 chests at the bottom) and TERRACE HILL (stone garden walls, real stairs, flower beds).
+  - BIG FRANK's RING: the Cleared Lot is a painted wrestling mat with corner posts; his King fight puts up ropes. New moves OFF
+    THE ROPES (bounces across, 2-3 times) and BUN TOSS (they come back).
+  - A CITY SKYLINE; leafy oaks, elms and blossom trees; road barriers rebuilt (they were crumpled cones).
+  - FIXED EVERYWHERE: the horizon was upside down since v0.99.67 (hills hung from the sky, a strip of sea in the clouds).
+    Bosses: hugging one stopped him using his moves; a boss could fill the camera. Lamps no longer block the view.
+  - SNACK SPRITES: two looks each of fry, popcorn, hotdog, toast, pretzel are made (`tools/art/pl3d/snacks_pb.py`, state in
+    state_snacks.json, zips in zips/). WAITING FOR MARK'S PICK, then: `anim fry:A ...`, snack_picks.json, pack_snacks.py.
+  - Bot (real health, 2 runs each): 3:09 and 6:08; v0.99.83 6:07 and 6:37 (one early fall is within the usual spread). Frame time unchanged, ~20% more triangles.
+  Suite 207/207.
+  NEXT: Mark picks the snacks' looks; animate + ship them; then ADVENTURE PARK.
+
 - **2026-12-24 - v0.99.83 (page Version 99): WEAPON FUSION, THE BLENDER (Mark: "really work on phase 5, the fusing of the weapons").**
   - `src3d/fusion3d.js`, knobs `FUSE3D`, the why + the full list in `docs/pokebonk_study/fusions.md`. Any two weapons at
     level 6 (or evolved) become ONE of 30: 15 RECIPES, 10 FLAVOR MIXES, 5 SAME-FLAVOR giants. The slot is free

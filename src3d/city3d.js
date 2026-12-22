@@ -501,7 +501,7 @@ window.PC3 = window.PC3 || {};
     var KEYS = ['lamp', 'lampBulb', 'hydrant', 'bin', 'bench', 'planter', 'tree', 'fountain', 'water', 'tower', 'ac', 'scaffold', 'ramp',
       'pine', 'rock', 'bush', 'hedge', 'slide', 'swings', 'pillar', 'pillarB', 'ruinwall', 'houseBody', 'houseRoof', 'bakeryTop', 'lollipop', 'candycane', 'fence', 'labBlock', 'labRoof', 'tank', 'crates', 'reactor', 'coil', 'pipes', 'labwall', 'crystal', 'stalag', 'shroom', 'subcar', 'sewerpipe', 'lantern', 'lanternGlow', 'cavewall',
       'girder', 'frame', 'crane', 'rubble', 'cone', 'barrier', 'flood', 'floodGlow', 'stall', 'container', 'ledge', 'rail', 'bollard', 'sitefence',
-      'giant', 'banana', 'fern', 'jtree', 'palm', 'cacao', 'tent', 'campfire', 'fireGlow', 'radio', 'idolhead', 'brazier', 'totem', 'wreck', 'treedeck', 'bridge', 'hut', 'ballring', 'arch', 'vrock'];   // v0.99.60 the jungle island
+      'oak', 'digger', 'ringpost', 'giant', 'banana', 'fern', 'jtree', 'palm', 'cacao', 'tent', 'campfire', 'fireGlow', 'radio', 'idolhead', 'brazier', 'totem', 'wreck', 'treedeck', 'bridge', 'hut', 'ballring', 'arch', 'vrock'];   // v0.99.60 the jungle island
     var TV = PC3.TREE_VARIANTS || {};
     Object.keys(TV).forEach(function (sp) { for (var vv = 1; vv < TV[sp]; vv++) KEYS.push(sp + vv); });   // v0.99.62 the tree variants
     KEYS.forEach(function (n) { S[n].begin(); });
@@ -521,6 +521,8 @@ window.PC3 = window.PC3 || {};
         }
         // MAIN STREET v2 (v0.99.37): the site, the market, the skate park, the hedges
         if (sf.kind === 'crane') { S.crane.add(SX, 0, SZ, sf.yaw || 0, 0, 0, 1); continue; }
+        if (sf.kind === 'digger') { S.digger.add(SX, 0, SZ, sf.yaw || 0, 0, 0, sf.s || 1); fitTo(sf, 'digger', SX, SZ, sf.yaw || 0, sf.s || 1); continue; }      // v0.99.84 the DIG
+        if (sf.kind === 'ringpost') { S.ringpost.add(SX, 0, SZ, 0, 0, 0, 1.25); continue; }                          // BIG FRANK's ring
         if (sf.kind === 'container') { S.container.add(SX, 0, SZ, sf.horiz ? 0 : Math.PI / 2, 0, 0, [3.6, 1.4, 1.3], CONT_TINT[sf.tint || 0]); continue; }
         if (sf.kind === 'stall') { S.stall.add(SX, 0, SZ, sf.yaw || 0, 0, 0, 1); continue; }
         if (sf.kind === 'girder') { S.girder.add(SX, 0, SZ, sf.horiz ? 0 : Math.PI / 2, 0, 0, [(sf.horiz ? sf.w : sf.h) / U, 1, 1]); continue; }

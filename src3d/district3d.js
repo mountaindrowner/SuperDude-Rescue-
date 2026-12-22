@@ -133,6 +133,12 @@ window.PC3 = window.PC3 || {};
     var tx = fx - i, ty = fy - j, a = grid[j * n + i], b = grid[j * n + i + 1], c = grid[(j + 1) * n + i], d = grid[(j + 1) * n + i + 1];
     return a + (b - a) * tx + (c - a) * ty + (a - b - c + d) * tx * ty;
   };
+  // v0.99.63 a map's built meshes (the temple, v0.99.84 Main Street's walls). The very first stage is installed
+  // before the models exist, so main3d calls this once more when they do
+  D.buildExtras = function () {
+    var ms = D.map();
+    (D._extra || []).forEach(function (m) { m.dispose(); }); D._extra = ms && ms.extras && PC3.scene && PC3.gfx ? ms.extras(PC3.scene) : [];
+  };
   D.install = function (stage) {
     D.stage = stage || D.stage || 'street';
     D.SECTIONS = STREET_SECTIONS;
@@ -148,7 +154,7 @@ window.PC3 = window.PC3 || {};
     PC.chunkSolids = D.solids;
     D.buildTerrain();
     if (PC3.Water && PC3.scene) PC3.Water.build(ms || PC3.MainStreet);   // v0.99.63 the stage's animated water
-    (D._extra || []).forEach(function (m) { m.dispose(); }); D._extra = ms && ms.extras && PC3.scene && PC3.gfx ? ms.extras(PC3.scene) : [];   // v0.99.63 built meshes (the temple)
+    D.buildExtras();
     // render units in, units out (X = x / 32, Z = -y / 32)
     PC3.groundU = function (X, Z) { return D.groundAt(X * 32, -Z * 32); };
   };
