@@ -7,7 +7,7 @@
 // access in try/catch: itch's iframe can throw).
 window.PC3 = window.PC3 || {};
 (function () {
-  function art(k) { return 'assets/art/' + k + '.png?v=' + (window.PC_BUILD || 'dev'); }
+  function art(k) { return PC3.ICONS && PC3.ICONS[k] ? PC3.ICONS[k] : 'assets/art/' + k + '.png?v=' + (window.PC_BUILD || 'dev'); }
   // 3D-only art that replaces the 2D game's (v0.99.18: Danny's portrait from his HD sprite)
   var ART3D_OVER = { portrait_danny: 1, portrait_kevin: 1, portrait_carlos: 1 };   // HD portraits, tools/art/pl3d/portrait3d.py
   function heroArt(k) { return ART3D_OVER[k] ? 'assets/art3d/' + k + '.png?v=' + (window.PC_BUILD || 'dev') : art(k); }
@@ -402,7 +402,7 @@ window.PC3 = window.PC3 || {};
   // ---- v0.99.83 THE COOKBOOK: every recipe's two weapons (its name once you have made it), the rules, the combos
   F.cookbook = function () {
     var self = this, p = this.page('cook', 'COOKBOOK'), d = Rec.get().fusions || {}, FS = PC3.FUSIONS, W = PC3.WEAPONS, FL = PC3.FLAVORS, h = '', K = PC3.FUSION_KIND;
-    function img(k) { return '<img src="assets/art/' + W[k].icon + '.png">'; }
+    function img(k) { return '<img src="' + art(W[k].icon) + '">'; }
     function chip(f) { return '<span class="fv" style="--fv:' + FL[f].col + '">' + FL[f].name + '</span>'; }
     function res(D) { return d[D.id] ? img(D.key) + '<span><b>' + D.name + '</b><small>' + D.line + '</small></span>' : '<i class="q">?</i><span><i>Not made yet</i></span>'; }
     h += '<div>Two LEVEL ' + PC.SNACK.FUSE3D.AT + ' weapons + THE BLENDER = one FUSION. Any two work! You have made <b>' + PC3.fusionsFound() + ' OF ' + PC3.FUSION_IDS.length + '</b>.</div>';

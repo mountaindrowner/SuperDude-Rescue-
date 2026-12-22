@@ -367,6 +367,8 @@
   them). A cast is built from `mover` / `zone` / `drop` / `blow` / `aft` in `run.fz` (cleared on a new zone), hits go through
   `smack` with a flavor. After changing one, measure it and set its `POW` (~1,000 crowd damage a second for two level 8
   parents). A NEW WEAPON needs a recipe (the suite checks). HUD: `fuseWindow`, `blendShow`; the COOKBOOK is `F.cookbook`.
+  FILE LIMIT: the claude.ai page holds 512 files and the build is at ~509, so NEW ICONS go in
+  `tools/art/pl3d/fusion_icons/` and ship packed in `src3d/icons3d.js` (`pack_icons.py`), not in assets/art.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

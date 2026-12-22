@@ -12,7 +12,7 @@ window.PC3 = window.PC3 || {};
     if (parent) parent.appendChild(e);
     return e;
   }
-  function art(k) { return 'assets/art/' + k + '.png?v=' + (window.PC_BUILD || 'dev'); }
+  function art(k) { return PC3.ICONS && PC3.ICONS[k] ? PC3.ICONS[k] : 'assets/art/' + k + '.png?v=' + (window.PC_BUILD || 'dev'); }
   function clock(t) { t = Math.max(0, Math.floor(t)); var m = Math.floor(t / 60), s = t % 60; return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
   PC3.clock = clock;
 

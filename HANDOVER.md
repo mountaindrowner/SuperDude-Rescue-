@@ -22,6 +22,7 @@
     two weapons, the name once you have made it (first time: 40 gold), the flavor rules, the combo book.
   - Fixed: armed snacks were swinging the weapon's rolling pin model (same key); it is `bigpin` now.
   - Bot (real health, 8 runs at level 6): 6 fused (first at 2:26-4:40, two of them twice), falls at 2:48-6:36, about as before.
+  - The claude.ai page holds at most 512 files: the 31 new icons ship packed in `src3d/icons3d.js` (`tools/art/pl3d/pack_icons.py`).
   Suite 203/203.
   NEXT: Mark plays it (COOKBOOK first); then phase 6, Main Street brought up to Jungle Island's look.
 

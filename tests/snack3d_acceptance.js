@@ -1604,6 +1604,7 @@ async function startRun(p, hero, stage, mortal) {
       ids.forEach(k => { const D = F[k]; n[D.kind]++; if (D.kind === 'recipe') D.mix.forEach(m => { used[m] = 1; if (K.indexOf(m) < 0) bad.push(k + ' ' + m); }); if (D.line.length > 46 || /\u2014|rank|DMG|crit|foe/i.test(D.line) || !D.name) bad.push('words ' + D.line); if (K.indexOf(k) >= 0) bad.push('listed ' + k); });
       if (n.recipe !== 15 || n.combo !== 10 || n.flavor !== 5) bad.push(JSON.stringify(n)); K.forEach(k => { if (!used[k]) bad.push(k + ' has no recipe'); });
       for (let i = 0; i < K.length; i++) for (let j = i + 1; j < K.length; j++) { const a = PC3.fusionOf(K[i], K[j]), b = PC3.fusionOf(K[j], K[i]); if (!a || a !== b) { bad.push(K[i] + '+' + K[j]); continue; } made[a.key] = 1; if (a.kind !== 'recipe') { const f = [OF[K[i]], OF[K[j]]].sort().join(), g = a.fls.slice().sort().join(); if (f !== g) bad.push(K[i] + '+' + K[j] + ' is ' + g); } }
+      ids.concat('b').forEach(k => { const i = k === 'b' ? 'icon_blender' : PC3.WEAPONS[k].icon; if (!/^data:image\/png/.test(PC3.ICONS[i] || '')) bad.push('no icon ' + i); });
       ids.forEach(k => { if (!made[k]) bad.push(k + ' cannot be made'); if (PC3.fusionOf(k, 'zap')) bad.push('refuse ' + k); });
       return !bad.length || bad.slice(0, 12);
     });
@@ -1772,7 +1773,7 @@ async function startRun(p, hero, stage, mortal) {
   await test('hit feel', 'KNOCKBACK: a real push (about 0.8 units), at most once every 0.6 s per snack', async () => {
     return await page.evaluate(() => {
       const R = PC3.game; R.enemies.length = 0;
-      const d = R.makeDef(0, false); d.hp = 1e7; const e = R.addEnemy(d, R.px + 60, R.py); e.spawnT = 0;
+      const d = R.makeDef(0, false, true); d.hp = 1e7; const e = R.addEnemy(d, R.px + 60, R.py); e.spawnT = 0;
       R.hit(e, 1, 1, 0); const k1 = e.kx;
       R.hit(e, 1, 1, 0); const k2 = e.kx;
       R.enemies.length = 0;
