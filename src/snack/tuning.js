@@ -376,6 +376,38 @@ PC.SNACK = PC.SNACK || {};
       { name: 'SUNSET',           sky: '#a07ccc', skyMix: 0.65, tint: [0.86, 0.78, 0.98], lift: [0.035, 0.005, 0.045], sat: 0.96, vig: 0.38, key: '#ff9a6a', keyI: 0.75, hemiI: 0.8 },
     ],
   };
+  // MAIN STREET 3D POWERS (v0.99.80, Mark: "see how Pokebonk does their power-ups and the scaling
+  // throughout the game so that we can copy the same kind of like progression and their abilities, like
+  // the average archetypes"; docs/pokebonk_study/combat.md 1-5, progression.md 1.1-1.5). Their RULES with
+  // our own weapons (src3d/powers3d.js does the work; the 2D Snack Attack keeps WEAPON_LEVELS / PASSIVE_TUNE).
+  T.POWERS3D = {
+    // A WEAPON LEVEL: always +8% damage, plus 2 stats rolled from its archetype's list (3 on an EPIC or
+    // LEGENDARY card), each as big as the card's rarity. The whole damage also climbs 4% a level.     vs PB the same
+    LV_DMG: 0.08, CURVE: 0.04, ROLLS: 2, ROLLS_EPIC: 3,
+    UP: { dmg: 0.22, cd: 0.08, count: 1, pierce: 1, bounce: 1, area: 0.15, speed: 0.15, dur: 0.20, crit: 0.05, status: 0.25 },   // vs PB the same
+    CD_MAX: 0.25,                    // one card never cuts more than 25% of the wait                     vs 25%
+    AREA_CAP: 2.4,                   // past 2.4x its size a weapon stops growing: the rest turns into damage (power 0.7)   vs PB the same valve
+    STAR_MAX: 5,                     // an EVOLVED weapon levels on as stars 1-5                          vs PB fusion stars 1-5
+    CRIT: 0.05,                      // everyone's chance to hit twice as hard                            vs 5% x1.75
+    // PASSIVES: 8 levels, each worth its amount x the card's rarity (add up within a passive, multiply
+    // with items / shrines / the shop)                                                                  vs PB 10 levels, 3-5 slots
+    PASSIVE_MAX: 8,
+    // how often a NEW passive of each family may enter a hand                                            vs PB .65 / .45 / .35 / .25
+    FAMILY: { damage: 0.65, style: 0.45, grow: 0.35, tough: 0.25 },
+    PER: { battery: 0.10, fan: 0.08, servo: 0.10, duplicator: 0.5, hawkeye: 0.05, lens: 0.12, slowcooker: 0.10, spicy: 0.12, shoes: 0.06,
+           magnet: 0.20, clover: 0.10, growth: 0.10, greed: 0.15, coat: 5, leftovers: 18, soup: 0.6, lunchbox: 12, peel: 0.035, juice: 0.02 },
+    SPICY_XP: 0.06,                  // EXTRA SPICY: +12% snacks and snack health for +6% XP and coins       vs PB Cursed the same
+    GUARD_K: 45,                     // guard g takes g / (g + 45) off a hit                              vs PB armor / (armor + 45)
+    DODGE_MAX: 0.6,                  //                                                                    vs 60%
+    SHIELD_WAIT: 5, SHIELD_FILL: 0.25, // the lunch box refills 25% a second after 5 s without a hit
+    JUICE_CAP: 5,                    // the juice box heals at most 5 a second
+    // XP to the next level: K x (A + B L + L^P): smooth, no walls at 20 / 40                              vs PB 8 + 5.5 L + L^1.8
+    // K from the bot: a full run used to end near LV 17 (one finished weapon); now LV 8 / 14 / 21 / 26 at 1 / 2 / 3 / 4 minutes
+    XP: { K: 0.55, A: 8, B: 5.5, P: 1.8 },
+    // THE STREAK: snacks stopped in a row, less than WIN s apart; each mark pays once a run: coins, a
+    // gem pull from MAGNET up, a heal from HEAL up                                                        vs PB the same marks
+    STREAK: { WIN: 3, AT: [10, 25, 50, 100, 150, 200, 300, 400, 500, 750, 1000], GOLD: 3, GOLD_K: 0.04, MAGNET: 25, HEAL: 50, HEAL_K: 0.15, SAY: 50 },
+  };
   // MAIN STREET 3D SPAWN DIRECTOR (v0.99.72, Mark: "Lets balance to make it harder" -> "Analyze the
   // balancing done in pokebonk and apply similar logic"; docs/pokebonk_study/enemies.md 1.4-1.5,
   // progression.md 1.1 / 1.4). PokéBonk's rules, in our own numbers: the threat grows with TIME on
@@ -386,8 +418,8 @@ PC.SNACK = PC.SNACK || {};
   // per-zone STAGE_HP. The 2D Snack Attack keeps WAVES. Measured with tools/bot3d.js (MORTAL=1).
   T.DIRECTOR3D = {
     // snack HP x (1 + HP_LIN m + HP_SQ max(0, m - HP_SQ_FROM)^2), m = run minutes   vs PB zone 1: .3 / .15 from 1.5
-    HP_LIN: 0.3, HP_SQ: 0.15, HP_SQ_FROM: 1.5,
-    HP_K: 0.65,                                  // our scale: PokéBonk's curve on OUR weapons' numbers (bot-calibrated)
+    HP_LIN: 0.3, HP_SQ: 0.27, HP_SQ_FROM: 1.5,   // v0.99.80 HP_SQ .15 -> .27, HP_K .65 -> .76: builds grow faster now (POWERS3D), so snacks do too
+    HP_K: 0.76,                                  // our scale: PokéBonk's curve on OUR weapons' numbers (bot-calibrated)
     // the EARLY CHUNK: x(EARLY_END + EARLY_ADD x (1 - m / EARLY_MIN)) HP, its XP up by EARLY_XP of that
     EARLY_END: 1.35, EARLY_ADD: 1.05, EARLY_MIN: 8, EARLY_XP: 0.35,           // vs PB 2.4 -> 1.35 over 8:00, XP +35% of it
     XP_K: 0.8,                                   // a snack's XP x this: the bigger crowd would level you too fast (v0.99.42's pace kept)

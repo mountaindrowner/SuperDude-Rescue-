@@ -12,7 +12,24 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-23 - v0.99.79: THE UPRIGHT-PHONE HUD, DECLUTTERED (Mark: "the in-game UI gets too cluttered on Portrait Mobile").**
+- **2026-12-23 - v0.99.80: THE POWERS, POKEBONK'S BUILD-UP (Mark: "copy the same kind of like progression and their abilities, like the average archetypes").**
+  - The side-by-side tables and what is next: `docs/POWERS.md`. Code `src3d/powers3d.js`, knobs `POWERS3D`.
+  - ROLLED LEVELS: +8% damage + 2 archetype stats (3 on EPIC / LEGENDARY), sized by rarity, on every card in
+    exact numbers with a note (what it evolves with / helps / "None of your weapons use this"). Chests roll too.
+  - EVOLUTIONS keep your rolls (never weaker than what you held) and level on as stars 1-5.
+  - 6 NEW WEAPONS + evolutions (29 weapons in all; Danny can meet 27): POPCORN POPPER, PUDDING WAVE, JELLO TRAPS,
+    SMOOTHIE STRAW, ROLLING PIN, MEGA GUMBALL. POCKET SENTRY, ROPE CYCLONE and THORN SEEDS are open to everyone.
+  - 9 NEW PASSIVES (19): CARROT EYES (double hits), EXTRA SPICY, LUCKY CLOVER, GOLD STAR, COIN SACK, WARM SOUP,
+    LUNCH BOX SHIELD (a cyan strip on the health bar), SLIPPERY BANANA, JUICE BOX. 15 PixelLab icons.
+  - Smooth XP (K 0.55), THE STREAK (coins, a gem pull, a heal at 10 / 25 / 50 ... 1000 in a row), weapons wait
+    when nobody is near, 5% double hits for everyone (x3 past 100%).
+  - BALANCE: snack HP climbs faster (DIRECTOR3D HP_SQ .15 -> .27, HP_K .65 -> .76) to match. Bot: full run LV 17 ->
+    24-27; with real health it lasts about a zone longer.
+  - The bot found a crash (a chest upgrading a new weapon) before it shipped; now a test.
+  Suite 190/190.
+  NEXT: Mark plays it; then flavours + combos (sticky, sizzle, brain freeze) and the big hero move.
+
+- **2026-12-23 - v0.99.79 (page Version 95): THE UPRIGHT-PHONE HUD, DECLUTTERED (Mark: "the in-game UI gets too cluttered on Portrait Mobile").**
   - play3d.html `max-aspect-ratio: 4/5` block rewritten (+ a 385 px one for small phones): one slim top
     row, the boss bar beside the minimap, pause under it, filled slots only, tiny passives, no CAM / KO /
     tier / stage name / items. hud3d: `runSheet` on the pause screen (+ a CAMERA VIEW key) shows those.

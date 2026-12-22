@@ -44,7 +44,8 @@ const URL = 'http://localhost:' + (process.env.PORT || 8765) + '/play3d.html?dev
       let s = 0;
       if (c.kind === 'w') s = 10 + (c.w === R.weapons[0] ? 2 : 0) - c.w.level * 0.2;
       else if (c.kind === 'nw') s = R.weapons.length < 3 ? 11 : 8;
-      else if (c.kind === 'p') s = partner(c.key) ? 9 : ({ battery: 7.5, fan: 7, duplicator: 7.5, servo: 6, magnet: 5, leftovers: 4.5, coat: 4, shoes: 4, lens: 3, slowcooker: 3 }[c.key] || 3);
+      else if (c.kind === 'p') s = partner(c.key) ? 9 : ({ battery: 7.5, fan: 7, duplicator: 7.5, servo: 6, magnet: 5, leftovers: 4.5, coat: 4, shoes: 4, lens: 3, slowcooker: 3, hawkeye: 7, growth: 5.5, soup: 5, lunchbox: 5, peel: 4.5, juice: 4.5, clover: 4, greed: 2, spicy: 2 }[c.key] || 3);
+      if (/^None/.test(c.note || '')) s -= 5;
       else if (c.kind === 'stat') s = { dmg: 8, cd: 7.5, area: 6, xp: 5, hp: 5, mag: 5, arm: 4, spd: 4 }[c.boost.id] || 3;
       if (c.m) s += c.m * 0.6;
       if (useless(c)) s -= 5;
@@ -123,7 +124,7 @@ const URL = 'http://localhost:' + (process.env.PORT || 8765) + '/play3d.html?dev
         R.update(dt);
         if (i % 6 === 0 && PC3.city) PC3.city.update(R.px, R.py, false);
         const T = (R.runT || 0) + R.t;
-        while (B.marksAt.length && T >= B.marksAt[0]) { const m = B.marksAt.shift(); B.marks.push({ at: m, lv: R.level, kills: R.kills, gold: R.gold, live: R.enemies.length, w: R.weapons.map(w => w.key + w.level + (w.evolved ? '*' : '')).join(' '), p: R.passiveOrder.map(k => k + R.passives[k]).join(' '), items: Object.keys(R.items).length }); }
+        while (B.marksAt.length && T >= B.marksAt[0]) { const m = B.marksAt.shift(); B.marks.push({ at: m, lv: R.level, kills: R.kills, gold: R.gold, live: R.enemies.length, w: R.weapons.map(w => w.key + w.level + (w.evolved ? '*' + (w.star || '') : '')).join(' '), p: R.passiveOrder.map(k => k + R.passives[k]).join(' '), items: Object.keys(R.items).length }); }
         if (B.lvLast !== R.level) { B.lvLast = R.level; B.lvT.push([Math.round(T * 10) / 10, R.level]); }
       }
       return R.state + ' t=' + R.t.toFixed(1) + ' lv=' + R.level + ' live=' + R.enemies.length;
@@ -145,7 +146,7 @@ const URL = 'http://localhost:' + (process.env.PORT || 8765) + '/play3d.html?dev
     for (const k in bdmg) bdmg[k] = Math.round(bdmg[k] / 30);
     return { marks: B.marks, hands: B.hands, chests: B.chests, minis: B.minis, bosses: B.bosses, dmgTaken: Math.round(B.dmgTaken), dmgBoss: Math.round(B.dmgBoss),
       dps30: dps, bossDps30: bdmg, minisAll: B.minis, dmgLog: B.dmgLog, maxHpEnd: (PC.PLAYER.HP + (R.stats.bonusHp||0)), armor: R.stats.armor, regen: R.stats.regen, stuck: B.stuck, shrines: B.shrines, portalT: B.portalT, final: { t: R.t, runT: R.runT, level: R.level, kills: R.kills, gold: R.gold, state: R.state, won: R.won, finalFight: R.finalFight, stageI: R.stageI,
-      w: R.weapons.map(w => w.key + w.level + (w.evolved ? '*' : '')).join(' '), p: R.passiveOrder.map(k => k + R.passives[k]).join(' '), items: R.itemOrder.map(k => k + R.items[k]).join(' ') }, lvT: B.lvT };
+      w: R.weapons.map(w => w.key + w.level + (w.evolved ? '*' + (w.star || '') : '')).join(' '), p: R.passiveOrder.map(k => k + R.passives[k]).join(' '), items: R.itemOrder.map(k => k + R.items[k]).join(' ') }, lvT: B.lvT };
   });
   Object.assign(out, await p.evaluate(() => ({ mortal: BOT.mortal, diedAt: BOT.diedAt || null, diedZone: BOT.diedZone, diedLv: BOT.diedLv, minHp: Math.round(BOT.minHp), won: PC3.game.won })));
   out.errs = errs.slice(0, 5);

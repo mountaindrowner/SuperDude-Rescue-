@@ -29,7 +29,7 @@ window.PC3 = window.PC3 || {};
     this.lv = el('div', 'h-lv', medal, 'Lv 1');
     var plate = el('div', 'h-plate', tl);
     this.heroName = el('div', 'h-hname', plate, '');
-    this.hpBar = el('div', 'h-hp', plate); this.hpFill = el('div', 'h-hpfill', this.hpBar); this.hpTxt = el('div', 'h-hptxt', this.hpBar, '100');
+    this.hpBar = el('div', 'h-hp', plate); this.hpFill = el('div', 'h-hpfill', this.hpBar); this.hpSh = el('div', 'h-hpsh', this.hpBar); this.hpTxt = el('div', 'h-hptxt', this.hpBar, '100');
     this.xpBar = el('div', 'h-xp', plate); this.xpFill = el('div', 'h-xpfill', this.xpBar);
     var tc = el('div', 'h-tc', root);
     var zp = el('div', 'h-zplate', tc);
@@ -113,6 +113,7 @@ window.PC3 = window.PC3 || {};
     this.hpFill.style.width = (hf * 100).toFixed(1) + '%';
     this.hpFill.className = 'h-hpfill' + (hf < 0.25 ? ' low' : hf < 0.5 ? ' mid' : '');
     this.hpTxt.textContent = Math.ceil(Math.max(0, R.hp)) + ' / ' + Math.round(R.maxHp);
+    this.hpSh.style.width = R.stats.shield ? Math.max(0, Math.min(1, (R.sh || 0) / R.stats.shield)) * 100 + '%' : '0';      // v0.99.80 the lunch box shield
     // the weapon squares' COOLDOWN CURTAINS (slow weapons only: fast ones would flicker)
     if (this._wslots) for (var ws = 0; ws < this._wslots.length; ws++) {
       var wq = R.weapons[ws], cu = this._wslots[ws];
@@ -320,7 +321,7 @@ window.PC3 = window.PC3 || {};
   };
 
   PC3.Hud.prototype.weapons = function (R) {
-    var key = R.weapons.map(function (w) { return w.key + w.level + (w.evolved ? 'e' : ''); }).join() + '|' + R.passiveOrder.map(function (k) { return k + R.passives[k]; }).join()
+    var key = R.weapons.map(function (w) { return w.key + w.level + (w.evolved ? 'e' + (w.star || 1) : ''); }).join() + '|' + R.passiveOrder.map(function (k) { return k + R.passives[k]; }).join()
       + '|' + (R.itemOrder || []).map(function (k) { return k + R.items[k]; }).join();
     if (key === this._lastGear) return;
     this._lastGear = key;
@@ -334,7 +335,7 @@ window.PC3 = window.PC3 || {};
       var I = PC3.ITEMS[k], c = PC3.ITEM_RAR[I.rar].col;
       hp += '<div class="g i" style="--ec:' + c + '"><img src="' + art(PC3.itemIcon(k)) + '"><b>' + (R.items[k] > 1 ? R.items[k] : '') + '</b></div>';
     });
-    R.weapons.forEach(function (w) { hw += '<div class="g w' + (w.evolved ? ' evo' : '') + '"><img src="' + art(PC3.WEAPONS[w.key].icon) + '"><i class="cu"></i><b>' + (w.evolved ? 'EVO' : w.level === PC.SNACK.WEAPON_MAX ? 'MAX' : w.level) + '</b></div>'; });
+    R.weapons.forEach(function (w) { hw += '<div class="g w' + (w.evolved ? ' evo' : '') + '"><img src="' + art(PC3.WEAPONS[w.key].icon) + '"><i class="cu"></i><b>' + (w.evolved ? '&#9733;' + (w.star || 1) : w.level === PC.SNACK.WEAPON_MAX ? 'MAX' : w.level) + '</b></div>'; });
     for (var we = R.weapons.length; we < nw; we++) hw += '<div class="g w empty"></div>';
     this.gear.innerHTML = '<div class="h-prow">' + hp + '</div><div class="h-wrow">' + hw + '</div>';
     this._wslots = [].slice.call(this.gear.querySelectorAll('.g.w .cu'));
@@ -559,7 +560,7 @@ window.PC3 = window.PC3 || {};
       var b = el('button', 'h-card r-' + rid, list,
         '<div class="cb" style="--rc:' + rcol + '">' + (c.rar ? '<span class="rp" style="color:' + rcol + '">' + c.rar.name + '</span>' : '') +
         '<span class="np">' + (isNew ? 'NEW' : 'UPGRADE') + '</span><img src="' + art(c.icon) + '"></div>' +
-        '<div class="ct"><div class="cn">' + c.title + '</div><div class="cs">' + (c.tag || '') + '</div><div class="cd">' + c.desc + '</div></div><div class="ck">' + (i + 1) + '</div>');
+        '<div class="ct"><div class="cn">' + c.title + '</div><div class="cs">' + (c.tag || '') + '</div><div class="cd">' + c.desc + '</div>' + (c.note ? '<div class="cx' + (/^None/.test(c.note) ? ' off' : '') + '">' + c.note + '</div>' : '') + '</div><div class="ck">' + (i + 1) + '</div>');
       b.style.setProperty('--rc', rcol); b.style.animationDelay = (i * 0.05) + 's';
       if (c.col) b.className += ' rare';
       b.addEventListener('click', function (e) {
@@ -610,7 +611,7 @@ window.PC3 = window.PC3 || {};
     function s(icon, n, ec) { return '<div class="s"' + (ec ? ' style="--ec:' + ec + '"' : '') + '><img src="' + art(icon) + '">' + (n ? '<b>' + n + '</b>' : '') + '</div>'; }
     var h = '<div class="h-sheet"><div class="l1">' + (SD ? SD.name : '') + '</div><div class="l2">' + (ZN3 ? 'ZONE ' + ((R.stageI || 0) + 1) + ' OF ' + ZN3.COUNT + ' &nbsp; ' : '') + (TT ? TT.label : '') +
       '</div><div class="l2">SNACKS STOPPED <b>' + R.kills + '</b> &nbsp; GOLD <b>' + R.gold + '</b></div><div class="set">';
-    R.weapons.forEach(function (w) { h += s(PC3.WEAPONS[w.key].icon, w.evolved ? 'EVO' : w.level === PC.SNACK.WEAPON_MAX ? 'MAX' : w.level, w.evolved ? '#ffc93c' : ''); });
+    R.weapons.forEach(function (w) { h += s(PC3.WEAPONS[w.key].icon, w.evolved ? '&#9733;' + (w.star || 1) : w.level === PC.SNACK.WEAPON_MAX ? 'MAX' : w.level, w.evolved ? '#ffc93c' : ''); });
     h += '</div><div class="set">';
     R.passiveOrder.forEach(function (k) { h += s(PC.SNACK.passive(k).icon, R.passives[k], '#6fd24a'); });
     (R.itemOrder || []).forEach(function (k) { h += s(PC3.itemIcon(k), R.items[k] > 1 ? R.items[k] : '', PC3.ITEM_RAR[PC3.ITEMS[k].rar].col); });

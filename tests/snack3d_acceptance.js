@@ -160,7 +160,9 @@ async function startRun(p, hero, stage, mortal) {
     return await page.evaluate(() => {
       const S = PC.SNACK, lines = [], bad = [];
       for (const k in PC3.WEAPONS) { const W = PC3.WEAPONS[k]; lines.push(W.desc); (W.lvDesc || []).forEach(x => lines.push(x)); }
-      ['battery', 'fan', 'shoes', 'servo', 'lens', 'slowcooker', 'coat', 'magnet', 'leftovers', 'soup', 'duplicator', 'luck', 'growth', 'greed'].forEach(k => { const P = S.passive(k); if (P) lines.push(P.desc); });
+      ['battery', 'fan', 'shoes', 'servo', 'lens', 'slowcooker', 'coat', 'magnet', 'leftovers', 'soup', 'duplicator', 'luck', 'growth', 'greed'].concat(Object.keys(PC3.PASSIVES3D)).forEach(k => { const P = S.passive(k); if (P) lines.push(P.desc); });
+      // v0.99.80 every line a rolled level can say, at every rarity, for every weapon
+      const R9 = PC3.game; for (const k in PC3.ARCH3D) [1, 1.2, 1.45, 1.75, 2.1].forEach(m => { const D = PC3.ARCH3D[k], w = { key: k }; Object.keys(D.f).forEach(st => { const v = st === 'count' ? (m >= 1.6 ? 2 : 1) * (D.step || 1) : /pierce|bounce/.test(st) ? Math.round(m) : S.POWERS3D.UP[st] * m; R9.upLines(w, [{ k: st, v }]).forEach(x => lines.push(x)); }); if (D.perk) lines.push(D.perk.say); });
       (PC.EVOLUTIONS || []).forEach(e => lines.push(e.desc));
       for (const k in PC3.ITEMS) lines.push(PC3.ITEMS[k].desc);
       (S.POWERUPS || []).forEach(p => lines.push(p.desc));
@@ -833,7 +835,7 @@ async function startRun(p, hero, stage, mortal) {
   await test('boss moves', 'DANGER ZONES: they fill, then land; a hit punishes (damage + knockback), a GOLD zone is dodged in the air, lanes + cones hit only inside', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, out = {}; R.state = 'play'; R.enemies.length = 0; R.clearMarks();
-      R.px = 256; R.py = 330; R.alt = 0; R.vy = 0; R.floorY = 0; R.maxHp = R.hp = 100; R.iframes = 0; R.kvx = R.kvy = 0; R.stats.armor = 0;
+      R.px = 256; R.py = 330; R.alt = 0; R.vy = 0; R.floorY = 0; R.maxHp = R.hp = 100; R.iframes = 0; R.kvx = R.kvy = 0; R.stats.armor = 0; R.stats.guard = R.stats.dodge = R.stats.shield = R.sh = 0;
       // a red circle on the hero: it fills, then lands HARD
       const z = R.zone({ shape: 'circle', x: R.px + 20, y: R.py, r: 80, T: 0.5, dmg: 30, kb: 700 });
       R.stepZones(0.25); const half = R.zones.length === 1 && Math.abs(z.dFill.mesh.scaling.x / z.dEdge.mesh.scaling.x - 0.5) < 0.05;
@@ -1409,9 +1411,82 @@ async function startRun(p, hero, stage, mortal) {
       out.lateRare = rare > 40;
       R.level = L0; R.stageI = S0; R.stats.luck = K0;
       const w = R.weapons[0], d0 = w.dmg, lv0 = w.level;
-      R.take({ kind: 'w', w: w, key: w.key, m: Rr[4].m, extra: (Rr[4].m - 1) * PC.SNACK.RAR_WEAPON_DMG });
+      R.take({ kind: 'w', w: w, key: w.key, m: Rr[4].m, ups: [{ k: 'dmg', v: PC.SNACK.POWERS3D.UP.dmg * Rr[4].m }] });      // v0.99.80 a LEGENDARY damage roll
       out.bigger = w.dmg > d0 * 1.2;
       return Object.values(out).every(v => v === true) || Object.assign(out, { hi, rare, d0, d1: w.dmg });
+    });
+  });
+  await test('level-up', 'v0.99.80 ROLLED LEVELS (PokéBonk): +8% damage and 2 stats of the weapon\'s own archetype (3 on an EPIC card); the card\'s lines are exactly what it does; full counts drop out', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, S = PC.SNACK, P = S.POWERS3D, W0 = R.weapons, bad = [], archs = {};
+      R.hud.weapons = function () {};
+      for (const k in PC3.WEAPONS) {
+        const D = PC3.ARCH3D[k]; if (!D) { bad.push(k + ' has no archetype'); continue; } archs[D.arch] = 1;
+        for (const st in D.f) if (D.f[st].length) D.f[st].forEach(f => { if (typeof PC3.WEAPONS[k].base[f] !== 'number') bad.push(k + '.' + f + ' is not a number of the weapon'); });
+        R.weapons = []; const w = R.addWeapon(k), b = Object.assign({}, w.base0);
+        const u1 = R.rollUps(w, 1), u3 = R.rollUps(w, 1.75), n = Object.keys(D.f).length;
+        if (u1.length !== Math.min(2, n) || u3.length !== Math.min(3, n)) bad.push(k + ' rolls ' + u1.length + '/' + u3.length);
+        if (u1.concat(u3).some(u => !D.f[u.k])) bad.push(k + ' rolled a stat it does not have');
+        R.rankWeapon(w, 1, [{ k: 'dmg', v: P.UP.dmg }]);
+        const want = b[D.f.dmg[0]] * (1 + P.LV_DMG + P.UP.dmg) * (1 + P.CURVE); if (Math.abs(w[D.f.dmg[0]] - want) > 1e-6 * want + 1e-9) bad.push(k + ' damage ' + w[D.f.dmg[0]] + ' not ' + want);
+        for (let i = 0; i < 40; i++) R.rankWeapon(w, 2.1);
+        if (w.level !== S.WEAPON_MAX) bad.push(k + ' stopped at ' + w.level);
+        if (D.f.count && w[D.f.count[0]] > D.max) bad.push(k + ' past its most: ' + w[D.f.count[0]]);
+        for (const f in w) if (typeof w[f] === 'number' && !isFinite(w[f])) bad.push(k + '.' + f + ' broke');
+      }
+      delete R.hud.weapons; R.weapons = W0; R.hud._lastGear = ''; R.hud.weapons(R);
+      const need = ['BOLT', 'SPREAD', 'BURST', 'SEEKER', 'BOUNCER', 'BOOMERANG', 'CHARGED', 'CHAIN', 'ORBIT', 'AURA', 'NOVA', 'SWING', 'CONE', 'BEAM', 'WAVE', 'LOB', 'METEOR', 'STRIKE', 'CHARGE', 'TRAP', 'TRAIL', 'VORTEX', 'DRAIN', 'HELPER'];
+      need.forEach(a => { if (!archs[a]) bad.push('no weapon for ' + a); });
+      return !bad.length || bad.slice(0, 8);
+    });
+  });
+  await test('level-up', 'v0.99.80 AN EVOLUTION KEEPS YOUR BUILD: never weaker than what you held, then levels on as stars 1-5; a stronger build makes a stronger evolution', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, S = PC.SNACK, W0 = R.weapons, bad = []; R.hud.weapons = function () {};
+      for (const k in PC3.WEAPONS) {
+        const D = PC3.ARCH3D[k], rec = (R.weapons = [], R.addWeapon(k), R.partnerOf(k)); if (!rec) { bad.push(k + ' cannot evolve'); continue; }
+        const make = up => { R.weapons = []; const w = R.addWeapon(k); while (w.level < S.WEAPON_MAX) R.rankWeapon(w, 1, [{ k: up, v: up === 'dmg' ? 0.4 : 0 }]); return w; };
+        const w = make('dmg'), lazy = make('crit'), f = D.f.dmg[0], pow = x => x[f] * (x.mastery || 1), p0 = pow(w), c0 = D.f.count && w[D.f.count[0]];
+        R.evolveWeapon(w, R.partnerOf(k)); R.evolveWeapon(lazy, R.partnerOf(k));
+        if (!w.evolved || w.star !== 1 || w.title !== rec.name) bad.push(k + ' did not evolve');
+        if (pow(w) < p0 * 1.2) bad.push(k + ' got weaker: ' + p0.toFixed(1) + ' > ' + pow(w).toFixed(1));
+        if (pow(w) <= pow(lazy)) bad.push(k + ' forgot the build');
+        if (c0 && w[D.f.count[0]] < c0) bad.push(k + ' lost shots');
+        const p1 = pow(w); for (let i = 0; i < 9; i++) R.rankWeapon(w, 1); if (w.star !== S.POWERS3D.STAR_MAX || pow(w) <= p1) bad.push(k + ' stars ' + w.star);
+      }
+      delete R.hud.weapons; R.weapons = W0; R.hud._lastGear = ''; R.hud.weapons(R);
+      return !bad.length || bad.slice(0, 8);
+    });
+  });
+  await test('level-up', 'v0.99.80 19 PASSIVES, 8 levels, sized by rarity: points add up inside one passive and multiply with everything else; the shield, banana, coat, soup, juice, crit and duplicator all work', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, S = PC.SNACK, P = S.POWERS3D, out = {}, keep = { st: R.stats, p: R.passives, o: R.passiveOrder, pp: R.ppts, hp: R.hp, mh: R.maxHp, sh: R.sh, w: R.weapons.slice() };
+      const fresh = () => { R._setupStats(); R.passives = {}; R.passiveOrder = []; R.ppts = {}; R.sh = undefined; R.hp = R.maxHp; R.iframes = 0; R.state = 'play'; R.alt = R.floorY; };
+      out.n = Object.keys(PC3.PASSIVES3D).length === 19 && Object.keys(PC3.PASSIVES3D).every(k => PC3.PASSIVE_KEYS.indexOf(k) >= 0 && S.passive(k).max === 8);
+      fresh(); const d0 = R.stats.dmgMult; R.rankPassive('battery', 1); R.rankPassive('battery', 2.1); out.add = Math.abs(R.stats.dmgMult / d0 - (1 + P.PER.battery * 3.1)) < 1e-6;
+      for (let i = 0; i < 12; i++) R.rankPassive('battery', 1); out.max = R.passives.battery === 8;
+      fresh(); const x0 = R.stats.extraProj; R.rankPassive('duplicator', 1); const x1 = R.stats.extraProj; R.stats.extraProj++; R.rankPassive('duplicator', 1); out.dup = x1 === x0 && R.stats.extraProj === x0 + 2;   // half + half = one more; an item's shot stays
+      fresh(); const bare = R.soften(20); R.rankPassive('coat', 1); const g = P.PER.coat; out.coat = bare === 20 && Math.abs(R.soften(20) - 20 * (1 - g / (g + P.GUARD_K))) < 1e-6;
+      fresh(); R.rankPassive('lunchbox', 1); const left = R.soften(20); out.shield = left === 20 - P.PER.lunchbox && R.sh === 0; R._shT = 0; for (let i = 0; i < 60; i++) R.powersTick(0.1); out.refill = Math.abs(R.sh - P.PER.lunchbox) < 0.01;
+      fresh(); R.stats.dodge = 1; out.dodge = R.soften(50) === 0;
+      fresh(); R.hp = 10; R.rankPassive('soup', 1); R.powersTick(10); out.soup = Math.abs(R.hp - 10 - P.PER.soup * 10) < 0.01;
+      fresh(); R.hp = 10; R.stats.juice = 1; R._jT = 0; for (let i = 0; i < 50; i++) R.onHit(); out.juice = R.hp > 10 && R.hp <= 10 + P.JUICE_CAP + 1.01;
+      fresh(); let c = 0; for (let i = 0; i < 4000; i++) if (R.critRoll() > 1) c++; R.stats.critP = 1.5; let m3 = 0; for (let i = 0; i < 500; i++) if (R.critRoll() === 3) m3++; out.crit = c > 110 && c < 300 && m3 > 150;
+      fresh(); R.rankPassive('spicy', 1); out.spicy = R.stats.spicy > 0 && R.stats.spicyXp > 1 && R.dirCrowd(120, 0) > 0;
+      R.weapons = []; R.addWeapon('salt'); out.helps = /None of your weapons/.test(R.helpsLine('lens')) && R.helpsLine('battery') === '';
+      R.stats = keep.st; R.passives = keep.p; R.passiveOrder = keep.o; R.ppts = keep.pp; R.maxHp = keep.mh; R.hp = keep.hp; R.sh = keep.sh; R.weapons = keep.w; R.hud._lastGear = ''; R.hud.weapons(R);
+      return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('level-up', 'v0.99.80 the smooth XP curve (no walls), the STREAK pays each mark once, a weapon with nobody near stays loaded, a chest says what it rolled', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, S = PC.SNACK, out = {}, keep = { w: R.weapons.slice(), g: R.gold, e: R.enemies.slice(), p: R.passives, po: R.passiveOrder };
+      let up = true; for (let L = 2; L < 60; L++) if (R.xpNeed(L) <= R.xpNeed(L - 1) || R.xpNeed(L) > R.xpNeed(L - 1) * 1.6) up = false; out.curve = up;
+      R.streak = 0; R.streakT = 0; R._stI = 0; const g0 = R.gold; for (let i = 0; i < 10; i++) R.streakKill(); const g1 = R.gold; out.streak = R.streak === 10 && g1 > g0; R.powersTick(5); out.over = R.streak === 0; for (let i = 0; i < 12; i++) R.streakKill(); out.once = R.gold === g1; R._stI = 0; R.streak = 0;
+      R.weapons = []; const w = R.addWeapon('resizer'); R.enemies.length = 0; R.shots.length = 0; R.buildHash(); w.cdT = 0; for (let i = 0; i < 20; i++) R.updateWeapons(0.05); out.loaded = R.shots.length === 0 && w.cdT <= 0.2;
+      const said = []; for (const k in PC3.ARCH3D) { R.weapons = []; R.addWeapon(k); R.passives = {}; R.passiveOrder = []; try { R.openChest('normal', false).got.forEach(x => { if (!/harder/.test(x.desc)) said.push(k + ': ' + x.desc); }); } catch (e) { said.push(k + ' threw ' + e.message); } } out.chest = said.length ? said.slice(0, 3) : true;
+      R.weapons = keep.w; R.enemies = keep.e; R.passives = keep.p; R.passiveOrder = keep.po; R.gold = keep.g; R.hud._lastGear = ''; R.hud.weapons(R); R.buildHash();
+      return Object.values(out).every(v => v === true) || out;
     });
   });
   await test('level-up', 'REROLL / SKIP / BANISH buttons on the cards (2 / 2 / 1 a run): reroll redraws, skip pays gold, banish removes a card for the run', async () => {
@@ -1526,13 +1601,14 @@ async function startRun(p, hero, stage, mortal) {
   await test('hit feel', 'BATCHED numbers: many hits on one snack inside 0.1 s show as ONE number with their sum', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, H = PC3.hud, keep = R.stats.critChance;
+      const c5 = PC.SNACK.POWERS3D.CRIT, cp = R.stats.critP; PC.SNACK.POWERS3D.CRIT = 0; R.stats.critP = 0; R._wc = 0;      // no double hits while we count
       R.stats.critChance = 0; R.enemies.length = 0; H.nums.forEach(n => { n.t = 0; });
       const d = R.makeDef(0, false); d.hp = 1e7; const e = R.addEnemy(d, R.px + 60, R.py); e.spawnT = 0;
       for (let i = 0; i < 5; i++) R.hit(e, 7, 0, 0);
       const before = H.nums.filter(n => n.t > 0).length;
       R.numStep(0.2);
       const shown = H.nums.filter(n => n.t > 0).map(n => n.el.textContent);
-      R.stats.critChance = keep; R.enemies.length = 0;
+      R.stats.critChance = keep; R.stats.critP = cp; PC.SNACK.POWERS3D.CRIT = c5; R.enemies.length = 0;
       return (before === 0 && shown.length === 1 && shown[0] === '35') || { before, shown };
     });
   });
@@ -1769,7 +1845,7 @@ async function startRun(p, hero, stage, mortal) {
   await test('step 0', 'boss hits scale with the TIER (all of them, not just HOTPLATE and the CRUSHER); a second miniboss WAITS for the first', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, out = {}, T0 = PC3.tier;
-      R.state = 'play'; R.maxHp = R.hp = 1000; R.stats.armor = 0;
+      R.state = 'play'; R.maxHp = R.hp = 1000; R.stats.armor = 0; R.stats.guard = R.stats.dodge = R.stats.shield = R.sh = 0;
       R.iframes = 0; PC3.tier = 1; R.punish(20, R.px + 50, R.py, 10); const d1 = 1000 - R.hp;
       R.hp = 1000; R.iframes = 0; PC3.tier = 3; R.punish(20, R.px + 50, R.py, 10); const d3 = 1000 - R.hp;
       out.tier = d1 === 20 && d3 === Math.round(20 * PC.SNACK.TIERS3D[2].dmg);

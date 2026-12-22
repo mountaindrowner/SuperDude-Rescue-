@@ -410,6 +410,12 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   map, filled slots only, one notice at a time. The stage name, tier, KO count, items and the camera key
   moved to the pause screen's run sheet. On every screen: one big announcement at a time.
 
+- **F37. PokéBonk's power-up rules with our own weapons** (Mark, 2026-12-23: "copy the same kind of like
+  progression and their abilities, like the average archetypes ... similar abilities, similar build-up"):
+  every weapon has an archetype and levels by ROLLED stats sized by rarity, cards say exact numbers,
+  evolutions keep your build and grow 5 stars, 19 passives in families, a smooth XP curve, streaks. Six new
+  weapons fill the missing archetypes; the resting heroes' weapons are open to everyone. Table: docs/POWERS.md.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

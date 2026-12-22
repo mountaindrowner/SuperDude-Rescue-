@@ -199,6 +199,7 @@ window.PC3 = window.PC3 || {};
   // each hero: their signature weapon (the 3D roster, v0.93.0)
   PC3.HERO_KIT = { danny: 'resizer', victoria: 'sentry', josh: 'lasso', kevin: 'strike', carlos: 'beam', nayah: 'seeds' };
   var PASSIVE_KEYS = ['battery', 'fan', 'shoes', 'servo', 'lens', 'magnet', 'coat', 'leftovers', 'slowcooker', 'duplicator'];
+  PC3.PASSIVE_KEYS = PASSIVE_KEYS;                      // v0.99.80 powers3d.js adds the rest
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
   var CDF = (S.HAND3D && S.HAND3D.CD_FLOOR) || 0.12;
@@ -472,12 +473,12 @@ window.PC3 = window.PC3 || {};
 
   // ---- xp, gold, health ---------------------------------------------
   PC3.Run.prototype.addXp = function (v) {
-    this.xp += v * A3.XP_MULT * (this.stats.growthMult || 1) * (this.wall ? 1 + S.WALL_GROWTH : 1);
+    this.xp += v * A3.XP_MULT * (this.stats.growthMult || 1) * (this.stats.xpP || 1) * (this.stats.spicyXp || 1) * (this.wall ? 1 + S.WALL_GROWTH : 1);
     while (this.xp >= this.xpNext) {
       this.xp -= this.xpNext;
       this.level++;
       this.xpNext = xpToNext(this.level);
-      this.wall = !!S.XP_SPIKES[this.level];
+      this.wall = !this.xpNeed && !!S.XP_SPIKES[this.level];
       this.pending++;
       var self = this;
       S.heroGrow({ hero: { id: this.heroId || 'danny', name: (this.heroId || 'danny').toUpperCase() }, level: this.level, stats: this.stats,
@@ -486,7 +487,7 @@ window.PC3 = window.PC3 || {};
     if (this.pending > 0 && this.state === 'play') this.openLevelUp();
   };
   PC3.Run.prototype.addGold = function (n) {
-    n = Math.max(1, Math.round(n * (this.stats.greedMult || 1) * (this.mods.gold || 1) * TIER().gold));
+    n = Math.max(1, Math.round(n * (this.stats.greedMult || 1) * (this.stats.goldP || 1) * (this.stats.spicyXp || 1) * (this.mods.gold || 1) * TIER().gold));
     this.gold += n;
     try { PC.SnackProfile.addGold(n); } catch (e) {}
     if (PC.audio) PC.audio.coin();
@@ -499,6 +500,7 @@ window.PC3 = window.PC3 || {};
     if (this.iframes <= 0) this.lastHurtT = this.t;
     if (this.iframes > 0 || this.state !== 'play') return;
     dmg = Math.max(1, dmg - (this.stats.armor || 0));
+    if (this.soften) { dmg = this.soften(dmg); if (!(dmg > 0)) return; }      // v0.99.80 banana, coat, lunch box
     this.hp -= dmg;
     this.iframes = PC.PLAYER.IFRAMES; this.hurtFlash = 0.25; this.shake = 0.25;
     if (PC.audio) PC.audio.hurt();
@@ -608,10 +610,10 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.stageK = function () { return DR ? 1 : 1 + (ST ? ST.STAGE_HP : 0) * (this.stageI || 0); };   // v0.99.72: the director's run curve instead
   // ---- v0.99.72 THE DIRECTOR's curves (tuning.js DIRECTOR3D), all on the RUN clock ----
   PC3.Run.prototype.runMin = function () { return ((this.runT || 0) + (this.t || 0)) / 60; };
-  PC3.Run.prototype.dirHp = function (m) { m = m === undefined ? this.runMin() : m; var q = Math.max(0, m - DR.HP_SQ_FROM); return (DR.HP_K || 1) * (1 + DR.HP_LIN * m + DR.HP_SQ * q * q); };
+  PC3.Run.prototype.dirHp = function (m) { m = m === undefined ? this.runMin() : m; var q = Math.max(0, m - DR.HP_SQ_FROM); return (DR.HP_K || 1) * (1 + (this.stats.spicy || 0)) * (1 + DR.HP_LIN * m + DR.HP_SQ * q * q); };
   PC3.Run.prototype.dirEarly = function (m) { m = m === undefined ? this.runMin() : m; return DR.EARLY_END + DR.EARLY_ADD * Math.max(0, 1 - m / DR.EARLY_MIN); };
   PC3.Run.prototype.dirDmg = function (m) { m = m === undefined ? this.runMin() : m; return 1 + DR.DMG_LIN * m; };
-  PC3.Run.prototype.dirCrowd = function (sec, zone) { sec = sec === undefined ? this.runMin() * 60 : sec; zone = zone === undefined ? this.stageI || 0 : zone; return (DR.C0 + DR.C1 * sec + DR.C2 * (sec / 60) * (sec / 60)) * DR.CROWD_K * (1 + (DR.ZONE_CROWD || 0) * zone); };
+  PC3.Run.prototype.dirCrowd = function (sec, zone) { sec = sec === undefined ? this.runMin() * 60 : sec; zone = zone === undefined ? this.stageI || 0 : zone; return (1 + (this.stats.spicy || 0)) * (DR.C0 + DR.C1 * sec + DR.C2 * (sec / 60) * (sec / 60)) * DR.CROWD_K * (1 + (DR.ZONE_CROWD || 0) * zone); };
   PC3.Run.prototype.dirElite = function () {
     var E = DR.ELITE, m = this.runMin();
     if (m * 60 < E.FROM) return 0;
@@ -619,6 +621,7 @@ window.PC3 = window.PC3 || {};
   };
   // Snack Attack's XP curve with the level 20 / 40 walls scaled for the short run
   function xpToNext(level) {
+    if (PC3.Run.prototype.xpNeed) return PC3.Run.prototype.xpNeed(level);      // v0.99.80 the smooth curve (POWERS3D.XP), no walls
     var spike = S.XP_SPIKES[level] || 0;
     return S.xpToNext(level) - spike + Math.round(spike * (A3.SPIKE_MULT === undefined ? 1 : A3.SPIKE_MULT));
   }
@@ -715,13 +718,15 @@ window.PC3 = window.PC3 || {};
     if (e.boss && e.st === 'dizzy') dmg *= 1.5;                // dizzy = damage window
     if (e.shr >= 3) dmg *= 1.2;                                  // v0.99.58 fully SHRUNK by Danny's ray
     // v0.99.2 items: CRITS (double, a big orange number) and the ICE CUBE freeze
-    var crit = this.stats.critChance && Math.random() < this.stats.critChance;
-    if (crit) { dmg *= 2; if (PC3.SFX) PC3.SFX.play('crit', { x: e.x, y: e.y }); }   // v0.99.73 a crit has its own ping
+    var crit = this.critRoll ? this.critRoll() : this.stats.critChance && Math.random() < this.stats.critChance ? 2 : 1;   // v0.99.80 x2, or x3 past 100%
+    crit = crit > 1 ? crit : 0;
+    if (crit) { dmg *= crit; if (PC3.SFX) PC3.SFX.play('crit', { x: e.x, y: e.y }); }   // v0.99.73 a crit has its own ping
     if (this.items.icecube && !e.boss && Math.random() < PC3.itemChance(this, 'icecube', 0.08)) { e.slowT = Math.max(e.slowT || 0, 2); e.iceT = 2; }
     if (e.boss && e.phaseT > 0) { dmg = 0; e.flash = 0.05; }    // v0.99.75 a King CHANGING cannot be hurt
     this.dpsMark(e, dmg);
     if (e.fsec) dmg = this.fairDmg(e, dmg);
     e.hp -= dmg; e.flash = 0.09;
+    if (this.stats.juice) this.onHit();
     if (PC3.sfx) PC3.sfx.hit(e.x, e.y);
     // v0.99.67 KNOCKBACK (PokéBonk): a real push (~0.8 units), at most once every 0.6 s per snack, capped,
     // so a crowd is shoved back instead of juggled
@@ -734,7 +739,7 @@ window.PC3 = window.PC3 || {};
     // v0.99.67 BATCHED NUMBERS (PokéBonk): the hits on one snack add up for a tenth of a second and
     // show as ONE number (most numbers used to be dropped in a crowd)
     if (!(e.nT > 0)) { e.nT = 0.1; e.nAcc = 0; e.nCrit = false; (this.numQ || (this.numQ = [])).push(e); }
-    e.nAcc += dmg; if (crit) e.nCrit = true;
+    e.nAcc += dmg; if (crit) e.nCrit = Math.max(e.nCrit || 0, crit);
     var big = dmg >= 40 || crit;
     // v0.99.50: every hit pops (a flash + a star), bigger on big hits
     this.gfx.glow.burst(e.x / U, e.hU * 0.55, -e.y / U, 0.4, big ? 1.9 : 1.15, 0.13, PC3.GLOW.dot, big ? PC3.COL.gold : PC3.COL.white);
@@ -744,7 +749,7 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.numFlush = function (e) {
     if (!(e.nAcc > 0)) { e.nT = 0; return; }
     var v = e.nAcc, crit = e.nCrit, big = v >= 40 || crit;
-    this.hud.num(e.x, e.y, e.hU + 0.2, v, crit ? '#ff9d3b' : big ? '#f2c33c' : e.boss ? '#ff6b6b' : '#f7f4ef', big);
+    this.hud.num(e.x, e.y, e.hU + 0.2, v, crit > 2 ? '#ff6fd0' : crit ? '#ff9d3b' : big ? '#f2c33c' : e.boss ? '#ff6b6b' : '#f7f4ef', big);
     e.nAcc = 0; e.nT = 0; e.nCrit = false;
   };
   PC3.Run.prototype.numStep = function (dt) {
@@ -802,6 +807,7 @@ window.PC3 = window.PC3 || {};
     e.dead = true;
     if (e.boss) { this.bossDown(e); return; }
     this.kills++;
+    if (this.streakKill) this.streakKill();                         // v0.99.80 THE STREAK
     // v0.99.5 SPLITTERS burst into three fast little ones
     if (e.split && !e.mini) {
       var sd2 = this.makeExtra(e.split);
@@ -967,7 +973,7 @@ window.PC3 = window.PC3 || {};
   // ---- shots ------------------------------------------------------------
   PC3.Run.prototype.shoot = function (kind, x, y, ang, speed, life, dmg, pierce, evo, opt) {
     var s = { kind: kind, x: x, y: y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, sp: speed,
-      life: life, dmg: dmg, pierce: pierce, hits: {}, alt: 0.95, spin: Math.random() * 6, evo: !!evo };
+      life: life, dmg: dmg, pierce: pierce, wc: this._wc || 0, hits: {}, alt: 0.95, spin: Math.random() * 6, evo: !!evo };
     // v0.99.1 behaviours: bounce (retarget), home (turn rate), ret (boomerang),
     // slow (seconds), splash (px), sc (model scale), col (trail colour)
     if (opt) for (var k in opt) s[k] = opt[k];
@@ -1022,6 +1028,7 @@ window.PC3 = window.PC3 || {};
     var self = this;
     for (var i = this.shots.length - 1; i >= 0; i--) {
       var s = this.shots[i];
+      this._wc = s.wc;                                 // v0.99.80 the weapon's own double-hit chance rides on its shots
       if (s.home) {                                    // SPRINKLES: steer at the nearest snack
         var ht = this.nearestTo(s.x, s.y, 320);
         if (ht) {
@@ -1074,14 +1081,22 @@ window.PC3 = window.PC3 || {};
       }
       if (dead) { this.shots[i] = this.shots[this.shots.length - 1]; this.shots.pop(); }
     }
+    this._wc = 0;
   };
 
+  // v0.99.80 NO WASTED SHOTS (PokéBonk): a weapon with nobody in reach stays loaded
+  var HOLD = { resizer: function (w) { return w.range; }, blaster: 260, jaw: 360, cutter: 300, freeze: 380, sprinkle: 400, skillet: function (w, st) { return w.reach * st.areaMult * 1.25 + 40; },
+    salt: function (w, st) { return w.radius * st.areaMult * 1.15 + 30; }, microwave: function (w, st) { return w.range * st.areaMult + 60; }, vortex: 260, ketchup: 320 };
   // ---- weapon behaviours --------------------------------------------
   PC3.Run.prototype.updateWeapons = function (dt) {
     var st = this.stats, self = this;
     if (this.rallyT > 0) dt *= 1.25;                              // v0.99.58 KEVIN's RALLY: everything fires 25% faster
     for (var i = 0; i < this.weapons.length; i++) {
       var w = this.weapons[i], dmgK = st.dmgMult * (w.mastery || 1);
+      this._wc = w.crit || 0;
+      if (w.cd && w.cd * st.cdMult < CDF) dmgK *= CDF / (w.cd * st.cdMult);              // v0.99.80 faster than the floor = harder instead
+      var hr = HOLD[w.key];
+      if (hr && w.cdT - dt <= 0 && !w.v && !this.nearest(typeof hr === 'number' ? hr : hr(w, st))) { w.cdT = 0.15; if (w.flash > 0) w.flash -= dt; continue; }
       if (w.key === 'whisk') { this.whisk(w, dt, dmgK); continue; }
       if (w.key === 'lasso') { this.lasso(w, dt, dmgK); continue; }
       if (w.key === 'sentry') { this.sentry(w, dt, dmgK); continue; }
@@ -1106,7 +1121,7 @@ window.PC3 = window.PC3 || {};
         var pel = w.pellets + (st.extraProj || 0), arc = 40 * Math.PI / 180;
         for (var p = 0; p < pel; p++) {
           var pa = w.ring ? bb + p / pel * Math.PI * 2 : bb + (p / Math.max(1, pel - 1) - 0.5) * arc;   // BUFFET BLASTER: full circle
-          this.shoot('pellet', this.px, this.py, pa, 420 * st.projMult, 0.35, w.dmg * dmgK, 0, w.evolved);
+          this.shoot('pellet', this.px, this.py, pa, 420 * st.projMult, 0.35, w.dmg * dmgK, w.pierce || 0, w.evolved);
         }
         // muzzle puff out of Danny's ray gun; BUFFET BLASTER: a full gold shockwave
         var mz = this.gfx.glow;
@@ -1145,6 +1160,7 @@ window.PC3 = window.PC3 || {};
       }
       if (PC.audio) PC.audio.weaponVoice(w.key);
     }
+    this._wc = 0;
   };
   PC3.Run.prototype.randomTarget = function (range) {
     var list = [], x = this.px, y = this.py;
@@ -1349,7 +1365,7 @@ window.PC3 = window.PC3 || {};
     espresso: function (w, dt, k, st) {                // THE CHARGED SNIPER SHOT
       var moving = this.moveAmt > 0.1;
       w.charge = w.charge || 0;
-      if (w.instant || w.evolved) w.charge = Math.min(1, w.charge + dt / (0.45 * st.cdMult));
+      if (w.instant || w.evolved) w.charge = Math.min(1, w.charge + dt / (0.95 * (w.mods ? w.mods.cd : 1) * st.cdMult));   // v0.99.80 0.45 -> 0.95 s (it carries your build now)
       else if (!moving) w.charge = Math.min(1, w.charge + dt / (w.chargeTime * st.cdMult));
       var release = (w.instant || w.evolved) ? w.charge >= 1 : (moving && w.charge > 0.25) || w.charge >= 1;
       if (!release) return;
@@ -1430,6 +1446,8 @@ window.PC3 = window.PC3 || {};
       }
     },
   };
+
+  PC3.ARSENAL3D = ARSENAL;                              // v0.99.80 powers3d.js adds six more
 
   // ---- THE CREW'S KITS (v0.93.0) ------------------------------------------
   // a per-weapon, per-snack hit cooldown (keyed by snack id, in run seconds)
@@ -1855,6 +1873,7 @@ window.PC3 = window.PC3 || {};
     }
     return null;
   };
+  function lvTag(w) { return w.evolved ? ' STAR ' + (w.star || 1) : ' LV ' + w.level; }
   PC3.Run.prototype.openChest = function (kind, evo) {
     if (kind === 'item' && PC3.ITEMS) {
       // v0.99.2: treasure + challenge chests hold an ITEM (Megabonk); luck = better ones
@@ -1870,22 +1889,20 @@ window.PC3 = window.PC3 || {};
       var ev = (evo && !evolved) ? this.evolvable() : null;
       if (ev) {
         var E3 = PC3.EVO3D[ev.w.key];
-        if (E3) { ev.rec = { name: E3.name, desc: E3.desc, requires: ev.rec.requires }; E3.apply(ev.w); ev.w.name = E3.name; }   // v0.99.58
-        else ev.rec.apply(ev.w);
-        ev.w.evolved = true; ev.w.title = ev.rec.name;
-        ev.w.mastery = (ev.w.mastery || 1) * (S.EVO_MASTERY || 1);
-        ev.w.cdT = 0; evolved = true;
+        if (E3) ev.rec = { name: E3.name, desc: E3.desc, requires: ev.rec.requires, apply: E3.apply };   // v0.99.58
+        this.evolveWeapon(ev.w, ev.rec);                  // v0.99.80 it keeps what you built
+        evolved = true;
         got.push({ icon: W[ev.w.key].icon, title: 'EVOLVED! ' + ev.rec.name, desc: ev.rec.desc, evo: true, name: ev.rec.name, rarName: 'EVOLVED!', col: '#f2c33c' });
         this.hud.weapons(this, true);
         if (PC.audio && PC.audio.evolve) PC.audio.evolve();
         continue;
       }
       var opts = [];
-      this.weapons.forEach(function (w) { if (w.level < S.WEAPON_MAX) opts.push({ w: w }); });
+      this.weapons.forEach(function (w) { if (!self.weaponTopped(w)) opts.push({ w: w }); });
       PASSIVE_KEYS.forEach(function (k) { var P = S.passive(k); if (self.passives[k] && self.passives[k] < P.max) opts.push({ p: k }); });
       if (!opts.length) break;
       var o = opts[(Math.random() * opts.length) | 0];
-      if (o.w) { this.rankWeapon(o.w); got.push({ name: (o.w.title || W[o.w.key].title) + ' LV ' + o.w.level, rarName: 'WEAPON UP!', col: '#35d0ff', icon: W[o.w.key].icon, title: (o.w.title || W[o.w.key].title) + ' LV ' + o.w.level, desc: o.w.level <= 5 ? W[o.w.key].lvDesc[o.w.level - 2] || '' : S.stepDesc(S.WEAPON_LEVELS[o.w.key][o.w.level - 6]) }); }
+      if (o.w) { var ups = this.rollUps(o.w, 1), said = this.upLines(o.w, ups).join(', '); this.rankWeapon(o.w, 1, ups); got.push({ name: (o.w.title || W[o.w.key].title) + lvTag(o.w), rarName: 'WEAPON UP!', col: '#35d0ff', icon: W[o.w.key].icon, title: (o.w.title || W[o.w.key].title) + lvTag(o.w), desc: said }); }        // v0.99.80 a chest rolls like a card
       else { this.rankPassive(o.p); var PP = S.passive(o.p); got.push({ icon: PP.icon, title: PP.name + ' LV ' + this.passives[o.p], desc: PP.desc, name: PP.name + ' LV ' + this.passives[o.p], rarName: 'POWER UP!', col: '#a8e04a' }); }
     }
     var gold = Math.round(rnd(T.gold[0], T.gold[1]));
@@ -3770,6 +3787,7 @@ window.PC3 = window.PC3 || {};
       } else this.alt = this.floorY;
       if (this.iframes > 0) this.iframes -= dt;
       if (this.freezeT > 0) this.freezeT -= dt;
+      if (this.powersTick) this.powersTick(dt);             // v0.99.80 soup, lunch box, streak
       this._regen += dt;
       if (this._regen >= 1) { this._regen -= 1; if (st.regen) this.hp = Math.min(this.maxHp, this.hp + st.regen); }
       this.director(dt);
@@ -4055,6 +4073,7 @@ window.PC3 = window.PC3 || {};
     }
     for (i = 0; i < this.lobs.length; i++) M.draw('shell', this.lobs[i].X, this.lobs[i].Y, this.lobs[i].Z, t * 8, t * 5, 0, 1, null);
     this.drawArsenal(t);
+    if (this.drawPowers) this.drawPowers(t);
     for (i = 0; i < this.weapons.length; i++) {
       var w = this.weapons[i];
       if (w.key !== 'whisk' || !w.pos) continue;

@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 174/174,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 190/190,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -342,6 +342,13 @@
   play3d.html keeps only mid-fight needs; `hud.runSheet` (pause) shows the rest; `hud.toast` queues (one at a
   time) when `hud.upright()`; `hud.banner` shows one at a time everywhere and waits for the boss card. The
   suite checks nothing overlaps at 402 and 360 wide: anything new on the HUD must pass it.
+- THE POWERS (v0.99.80, Mark: "copy the same kind of like progression and their abilities, like the average
+  archetypes"; docs/POWERS.md): `src3d/powers3d.js` (loaded after run3d) + `POWERS3D` in tuning.js OWN weapon
+  levels, passives, cards and XP in 3D. `PC3.ARCH3D[key]` = a weapon's archetype + which of its fields each stat
+  moves; `rollUps` / `upLines` / `rankWeapon(w, m, ups)` / `refit` (always recomputed from `w.base0` + `w.mods`:
+  never edit a weapon's numbers directly); `evolveWeapon` keeps the build, stars to 5; `PC3.PASSIVES3D` (19, points =
+  levels x rarity). WEAPONS' `lv` / `lvDesc`, WEAPON_LEVELS and PASSIVE_TUNE are now the 2D game's only. A NEW
+  WEAPON: base in `nw(...)`, an ARCH3D row, `ARS.<key>`, a look in `drawPowers`, a sound `w_<key>` + LOUD, an icon.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

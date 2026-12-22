@@ -446,6 +446,13 @@ window.PC3 = window.PC3 || {};
   def('w_lasso', 2, 0.26, 0.38, 0, function (K, v) { N(K, 0, 0.24, 0.6, 'bandpass', 700, v ? 2000 : 2300); B(K, 0, 'sine', 400, 600, 0.2, 0.3); });
   def('w_salt', 3, 0.1, 0.22, 0, function (K) { for (var i = 0; i < 3; i++) N(K, i * 0.025, 0.03, 0.6, 'highpass', 5000 + i * 600); });
   def('w_pineapple', 2, 0.22, 0.42, 0, function (K, v) { B(K, 0, 'triangle', v ? 330 : 300, 180, 0.18, 0.6); N(K, 0, 0.1, 0.4, 'lowpass', 900); });
+  // v0.99.80 the six new weapons
+  def('w_popper', 4, 0.07, 0.3, 0, function (K, v) { B(K, 0, 'square', [620, 700, 560, 780][v], 260, 0.04, 0.4); N(K, 0, 0.025, 0.5, 'highpass', 3600); });      // POP
+  def('w_pudding', 2, 0.34, 0.4, 0, function (K, v) { N(K, 0, 0.32, 0.5, 'lowpass', 300, v ? 1000 : 1150); B(K, 0, 'sine', 170, v ? 90 : 80, 0.26, 0.5); });       // a gloopy swell
+  def('w_mines', 2, 0.16, 0.32, 0, function (K, v) { B(K, 0, 'sine', v ? 330 : 300, 520, 0.07, 0.5); B(K, 0.06, 'sine', 520, 300, 0.09, 0.4); });                    // a jello wobble
+  def('w_straw', 2, 0.18, 0.34, 0, function (K, v) { N(K, 0, 0.16, 0.5, 'bandpass', 500, v ? 1600 : 1800, 3); B(K, 0.02, 'sine', 300, 640, 0.13, 0.3); });          // a slurp
+  def('w_pin', 2, 0.26, 0.4, 0, function (K, v) { N(K, 0, 0.24, 0.6, 'lowpass', v ? 420 : 480, 240); B(K, 0, 'triangle', 130, 90, 0.2, 0.4); });                     // a wooden rumble
+  def('w_gumdrop', 2, 0.3, 0.5, 0, function (K, v) { B(K, 0, 'sine', v ? 190 : 210, 55, 0.24, 0.8); N(K, 0, 0.12, 0.6, 'lowpass', 1400, 300); B(K, 0.03, 'square', 420, 180, 0.08, 0.2); });   // a bouncy boom
   def('w_seeds', 3, 0.08, 0.3, 0, function (K, v) { B(K, 0, 'sine', [900, 980, 840][v], 540, 0.06, 0.6); N(K, 0, 0.02, 0.3, 'highpass', 4500); });
   def('w_grease', 2, 0.3, 0.26, 0, function (K, v) { N(K, 0, 0.28, 0.5, 'highpass', v ? 2800 : 3200, 2400); B(K, 0, 'sine', 180, 120, 0.12, 0.3); });
   def('w_ketchup', 2, 0.16, 0.38, 0, function (K, v) { B(K, 0, 'sine', v ? 260 : 240, 120, 0.12, 0.6); N(K, 0.02, 0.1, 0.5, 'bandpass', 900, 400); });
@@ -579,11 +586,12 @@ window.PC3 = window.PC3 || {};
     // YOUR weapons: the rapid ones at 50 (over the snacks' shots at 35), the big ones like an impact
     w_resizer: 50, w_blaster: 50, w_whisk: 50, w_lasso: 50, w_salt: 50, w_pineapple: 50, w_seeds: 50, w_grease: 50,
     w_ketchup: 50, w_drone: 50, w_sentry: 50, w_sentrybot: 50, w_cutter: 50, w_jaw: 50, w_zap: 50, w_sprinkle: 50,
+    w_popper: 45, w_pudding: 56, w_mines: 45, w_straw: 45, w_pin: 56, w_gumdrop: 150,
     w_microwave: 50, w_freeze: 50, w_haymaker: 56, w_skillet: 56,
     w_espresso: 100, w_fridge: 120, w_strike: 150, w_comet: 150, w_beam: 150, w_vortex: 150,
   };
   var KIT = { w_resizer: 1, w_blaster: 1, w_whisk: 1, w_lasso: 1, w_salt: 1, w_pineapple: 1, w_seeds: 1, w_grease: 1, w_ketchup: 1,
-    w_drone: 1, w_sentry: 1, w_sentrybot: 1, w_cutter: 1, w_jaw: 1, w_zap: 1, w_sprinkle: 1, w_microwave: 1, w_freeze: 1, w_haymaker: 1, w_skillet: 1 };
+    w_drone: 1, w_sentry: 1, w_sentrybot: 1, w_cutter: 1, w_jaw: 1, w_zap: 1, w_sprinkle: 1, w_microwave: 1, w_freeze: 1, w_haymaker: 1, w_skillet: 1, w_popper: 1, w_pudding: 1, w_mines: 1, w_straw: 1, w_pin: 1 };
   // per-sound COOLDOWNS (s): asked again sooner, it is skipped            vs PB hit 35 ms, xp 35, pop 30, coin 50 ...
   var COOL = { hit: 0.035, crit: 0.09, bossHit: 0.035, pop: 0.03, gem: 0.035, coin: 0.05, heal: 0.1, bshot: 0.07, eshot: 0.05, eaim: 0.05,
     boom: 0.06, impact: 0.06, crash: 0.06, slam: 0.15, hurt: 0.1, land: 0.1, hop: 0.05, hop2: 0.05, slide: 0.2, whoosh: 0.08, whoosh2: 0.08,
