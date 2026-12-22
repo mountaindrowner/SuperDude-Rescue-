@@ -12,7 +12,7 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-22 - v0.99.75: THE BOSS RULEBOOK, THE TEMPLE GUARDIAN FIRST (Mark: "Do it. Make it happen.").**
+- **2026-12-22 - v0.99.75 (page Version 91): THE BOSS RULEBOOK, THE TEMPLE GUARDIAN FIRST (Mark: "Do it. Make it happen.").**
   - tuning.js `BOSSRULES3D` + run3d (every boss, `RB`):
     - NO KITING: farther than KITE_R (520 px) for KITE_SEC (3 s) and it LEAPS onto you (`bossDo 'leap'`:
       the flop machinery with `B.leap`, a 120 px red circle, a slam, no goo).
