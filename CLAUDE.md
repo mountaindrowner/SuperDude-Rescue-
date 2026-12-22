@@ -332,6 +332,9 @@
   `UI.logo` the wordmark, `UI.panel` a white card with a striped ribbon; pill keys on a hard edge; the
   HUD by corners (medal + XP ring, name plate, stage plate + pill timer, round minimap, weapon squares +
   item tiles with cooldown curtains); level-up cards in a row with a rarity band. DECISIONS F35.
+  BUT THE TITLE / MAIN MENU stays the v0.99.47 console (v0.99.77, Mark): `f-classic` on the menu root
+  for the 'main' page; new-look rules carry `:not(.f-classic *)`; `UI.logo` = the pixel logo,
+  `UI.wordmark` = the rounded one (loading screen only).
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

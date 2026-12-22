@@ -145,6 +145,7 @@ window.PC3 = window.PC3 || {};
     this.screen = name;
     this._arrow = null;
     this.root.classList.toggle('f-labmode', name === 'lab');
+    this.root.classList.toggle('f-classic', name === 'main');     // v0.99.77 the title / main menu keeps the v0.99.47 console look
     var p = el('div', 'f-page f-' + name, this.root);
     // v0.99.54 the main menu + shop dock aside so DANNY'S LAB shows (landscape: left, portrait: bottom)
     this.docked = !!PC3.lab && (name === 'main' || name === 'shop');
@@ -408,7 +409,7 @@ window.PC3 = window.PC3 || {};
     var SD = PC3.STAGE_DEF && PC3.STAGE_DEF[d.stage];
     var ld = el('div', 'f-load', fade);
     if (PC3.UI) {
-      PC3.UI.logo(ld, true);
+      (PC3.UI.wordmark || PC3.UI.logo)(ld, true);          // v0.99.77 the loading screen keeps the new wordmark
       PC3.UI.title(el('div', 'f-title', ld), SD ? SD.name : 'MAIN STREET', { col: 'white', scale: 6, max: Math.min(560, (window.innerWidth || 600) * 0.86) });
       el('div', 'f-small', ld, (T ? 'TIER ' + d.tier + ': ' + T.label : '') + ' &nbsp; <span class="ui-blink">TELEPORTING...</span>');
       el('div', 'ui-bar', ld, '<i></i>');

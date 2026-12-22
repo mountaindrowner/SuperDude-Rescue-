@@ -110,14 +110,16 @@ async function startRun(p, hero, stage, mortal) {
   });
 
   // ================= CONSOLE UI (v0.99.47) =================
-  await test('ui', 'the main menu leads with the PORTION CONTROL wordmark in the rounded font, and every page is a paper panel with a rounded title (v0.99.76)', async () => {
+  await test('ui', 'the TITLE keeps the v0.99.47 console (pixel logo, LEDs, hazard bars; Mark v0.99.77); every other page is a paper panel with a rounded title (v0.99.76)', async () => {
     return await page.evaluate(async () => {
       PC3.front.main();
       try { await document.fonts.load('900 20px "PC Rounded"'); await document.fonts.load('700 14px "PC Text"'); } catch (e) {}
-      const logo = document.querySelector('.f-root .ui-logo'), word = logo && logo.querySelector('.ui-word');
-      const r = { logo: !!logo, word: !!word, text: !!logo && logo.textContent.replace(/\s+/g, ' ').indexOf('PORTION CONTROL') >= 0,
-        font: document.fonts.check('900 20px "PC Rounded"') && document.fonts.check('700 14px "PC Text"'),
-        family: word ? /PC Rounded/.test(getComputedStyle(word).fontFamily) : false, pages: {} };
+      const logo = document.querySelector('.f-root .ui-logo'), cv = logo ? logo.querySelectorAll('.ui-loglines canvas.ui-px, .ui-logosub canvas.ui-px') : [];
+      const mp = document.querySelector('.f-root.f-classic .ui-panel'), mb = document.querySelector('.f-root.f-classic .f-btn');
+      const r = { logo: !!logo, text: !!logo && logo.textContent.indexOf('PORTION CONTROL') >= 0, canvases: cv.length >= 3 && cv[0].width > 20,
+        consolePanel: !!(mp && mp.querySelector('.ui-leds') && getComputedStyle(mp.querySelector('.ui-leds')).display !== 'none' && getComputedStyle(mp).borderTopLeftRadius === '0px'),
+        consoleKey: !!mb && parseFloat(getComputedStyle(mb).borderTopLeftRadius) < 4 && /Courier/.test(getComputedStyle(mb).fontFamily),
+        font: document.fonts.check('900 20px "PC Rounded"') && document.fonts.check('700 14px "PC Text"'), pages: {} };
       ['heroes', 'stages', 'shop', 'settings', 'howto'].forEach(n => {
         PC3.front[n]();
         const t = document.querySelector('.f-root .f-title'), pan = document.querySelector('.f-root .ui-panel');
@@ -130,10 +132,12 @@ async function startRun(p, hero, stage, mortal) {
       const c = PC3.UI.pixText('A', { scale: 3, depth: 0, outline: false }), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
       let ink = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) ink++;
       r.glyphA = ink;
-      // a key is a pill on a hard bottom edge
+      // off the title, a key is a pill on a hard bottom edge
+      PC3.front.settings();
       const btn = document.querySelector('.f-root .f-btn'), bs = btn && getComputedStyle(btn);
       r.pill = !!bs && parseFloat(bs.borderTopLeftRadius) > 100 && /0px 4px 0px|0px 5px 0px/.test(bs.boxShadow);
-      return (r.logo && r.word && r.text && r.font && r.family && Object.values(r.pages).every(Boolean) && r.tx && ink === 18 && r.pill) || r;
+      PC3.front.main();
+      return (r.logo && r.text && r.canvases && r.consolePanel && r.consoleKey && r.font && Object.values(r.pages).every(Boolean) && r.tx && ink === 18 && r.pill) || r;
     });
   });
   await test('ui', 'the console has its own sounds, and every menu press makes one', async () => {

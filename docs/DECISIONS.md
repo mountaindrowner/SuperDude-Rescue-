@@ -396,6 +396,10 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   ring, name plate, stage plate + pill timer, a round minimap, weapon squares over item tiles), and
   level-up cards with a rarity band. Our name, logo beakers, palette and pixel icons stay ours. The pixel
   console look of v0.99.47 is replaced on screens; the pixel font stays for signs inside the world.
+  AMENDED v0.99.77 (Mark, 2026-12-22: "Return the intro screen back to normal, the way we had it
+  before, but everything else is good"): the TITLE / MAIN MENU keeps the v0.99.47 console (the pixel
+  PORTION CONTROL logo, the riveted panel with LEDs + hazard bars, console keys, the green readout,
+  scanlines, the boot title). Every other screen keeps the PokéBonk-style look.
 
 ## 11. Performance
 

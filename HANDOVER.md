@@ -12,6 +12,16 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-22 - v0.99.77: THE TITLE GOES BACK TO THE CONSOLE (Mark: "Return the intro screen back to normal, the way we had it before, but everything else is good"; he picked the title / main menu).**
+  - front3d `F.page` toggles `f-classic` on the menu root for the 'main' page only; every v0.99.76 rule
+    that touched the title (panels, header, LEDs / hazard hiding, keys, readout, scanlines, the backdrop,
+    the logo sizing) carries `:not(.f-classic *)` (or `:not(.f-classic)` on the root), and `.f-classic`
+    brings back Courier type. The boot title's font is back too.
+  - ui3d: `UI.logo` is the v0.99.47 pixel logo again (on `UI.pixText`); the rounded wordmark is
+    `UI.wordmark`, used only by the teleport loading screen.
+  - Everything else (other menus, HUD, cards, chest, intro ribbon, boss plate) stays v0.99.76.
+  Suite 172/172 (the ui test now checks the title is the console and the other pages are paper).
+
 - **2026-12-22 - v0.99.76 (page Version 92): THE POKEBONK-STYLE UI (Mark: "I wouldn't mind if our UI very closely matched Pokebonk ... icon size and font and look").**
   - FONTS: `assets/fonts` (OFL, fontsource): M PLUS Rounded 1c 700-900 as 'PC Rounded' (titles, keys,
     numbers, HUD) and Nunito 600-900 as 'PC Text' (body); weight 700 default, tabular numbers. CREDITS.txt.

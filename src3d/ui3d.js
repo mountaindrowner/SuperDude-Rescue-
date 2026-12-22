@@ -163,7 +163,48 @@ window.PC3 = window.PC3 || {};
     cv.className = 'ui-px ui-beaker';
     return cv;
   }
+  // v0.99.77 (Mark: "Return the intro screen back to normal, the way we had it before"): the TITLE keeps
+  // the pixel logo of v0.99.47 (two lines in the pixel font, glints, bubbling beakers)
   UI.logo = function (parent, small) {
+    var vw = Math.min(window.innerWidth || 800, 1000) / (PC3.uiZ || 1);
+    var wrap = document.createElement('div'); wrap.className = 'ui-logo' + (small ? ' small' : '');
+    var maxW = small ? Math.min(vw * 0.8, 360) : Math.min(vw * 0.86, 620);
+    var vh = (window.innerHeight || 700) / (PC3.uiZ || 1), sH = Math.max(2, Math.floor((vh * (small ? 0.16 : 0.3) - 6) / 24));   // two 12-px lines must fit the height too
+    var sW = Math.max(2, Math.floor((Math.min(vw * 0.94, 700) - 30) / (45 + 2 * 12 * 0.6)));   // the lettering plus a beaker either side must fit the width
+    var l1 = UI.pixText('PORTION', { col: 'gold', depth: 3, scale: Math.min(10, sH, sW), max: maxW });
+    var l2 = UI.pixText('CONTROL', { col: 'cyan', depth: 3, scale: l1._s, max: maxW });
+    var row = document.createElement('div'); row.className = 'ui-logorow';
+    var b1 = beaker('#7fd04a', '#d8ffa8'), b2 = beaker('#ff6fb5', '#ffd0ea');
+    var lines = document.createElement('div'); lines.className = 'ui-loglines';
+    lines.appendChild(l1); lines.appendChild(l2);
+    // the glint: a bright band masked by the lettering's own shape
+    [l1, l2].forEach(function (c, n) {
+      var sh = document.createElement('div'); sh.className = 'ui-glint' + (n ? ' g2' : '');
+      var url = 'url(' + c.toDataURL() + ')';
+      sh.style.webkitMaskImage = url; sh.style.maskImage = url;
+      sh.style.width = c.style.width; sh.style.height = c.style.height; sh.style.top = (n ? c.offsetTop : 0) + 'px';
+      c._glint = sh;
+    });
+    row.appendChild(b1); row.appendChild(lines); row.appendChild(b2);
+    var bs = Math.max(2, Math.round(l1._s * 0.6));
+    [b1, b2].forEach(function (b) { b.style.width = 12 * bs + 'px'; b.style.height = 12 * bs + 'px'; });
+    wrap.appendChild(row);
+    var sub = document.createElement('div'); sub.className = 'ui-logosub';
+    sub.appendChild(UI.pixText('A SUPER DUDE DANNY ADVENTURE', { col: 'white', depth: 1, scale: Math.max(2, Math.round(l1._s / 3)), max: maxW }));
+    wrap.appendChild(sub);
+    var sr = document.createElement('span'); sr.className = 'ui-sr'; sr.textContent = 'PORTION CONTROL'; wrap.appendChild(sr);
+    parent.appendChild(wrap);
+    // place the glints once laid out
+    [l1, l2].forEach(function (c) { var sh = c._glint; sh.style.left = c.offsetLeft + 'px'; sh.style.top = c.offsetTop + 'px'; lines.appendChild(sh); });
+    // bubbles in the beakers
+    [b1, b2].forEach(function (b, n) {
+      for (var k = 0; k < 3; k++) { var bb = document.createElement('i'); bb.className = 'ui-bub'; bb.style.left = (b.offsetLeft + bs * (4 + k * 2)) + 'px'; bb.style.top = (b.offsetTop + bs * 6) + 'px';
+        bb.style.width = bb.style.height = bs + 'px'; bb.style.animationDelay = (k * 0.45 + n * 0.2) + 's'; bb.style.background = n ? '#ffd0ea' : '#d8ffa8'; row.appendChild(bb); }
+    });
+    return wrap;
+  };
+
+  UI.wordmark = function (parent, small) {
     // v0.99.76 THE WORDMARK (PokéBonk's logo treatment, our name + our beakers): two words in the heavy
     // rounded font, a thick navy outline behind the fill, a solid drop, tilted, a glint sweeping across
     var vw = Math.min(window.innerWidth || 800, 1000) / (PC3.uiZ || 1), vh = (window.innerHeight || 700) / (PC3.uiZ || 1);
