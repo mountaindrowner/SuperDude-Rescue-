@@ -12,7 +12,7 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-22 - v0.99.78: THE LAB'S COLOURS INSTEAD OF WHITE (Mark: "return the coloring to the same lab color instead of white. The white is kind of jarring").**
+- **2026-12-22 - v0.99.78 (page Version 94): THE LAB'S COLOURS INSTEAD OF WHITE (Mark: "return the coloring to the same lab color instead of white. The white is kind of jarring").**
   - COLOUR ONLY: font, sizes, shapes, layout and the title are as in v0.99.77. In play3d.html's last
     style block the tokens changed: --paper #323b5c (raised), --paper2 #1c2238 (inset), --paper3 #121828
     (tracks), --edge #0e1220, --steel #5a6688, --ink #eaf1ff / --ink2 / --mute (LIGHT words now), and
