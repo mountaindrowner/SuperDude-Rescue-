@@ -12,7 +12,7 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-22 - v0.99.77: THE TITLE GOES BACK TO THE CONSOLE (Mark: "Return the intro screen back to normal, the way we had it before, but everything else is good"; he picked the title / main menu).**
+- **2026-12-22 - v0.99.77 (page Version 93): THE TITLE GOES BACK TO THE CONSOLE (Mark: "Return the intro screen back to normal, the way we had it before, but everything else is good"; he picked the title / main menu).**
   - front3d `F.page` toggles `f-classic` on the menu root for the 'main' page only; every v0.99.76 rule
     that touched the title (panels, header, LEDs / hazard hiding, keys, readout, scanlines, the backdrop,
     the logo sizing) carries `:not(.f-classic *)` (or `:not(.f-classic)` on the root), and `.f-classic`
