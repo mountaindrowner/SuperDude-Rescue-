@@ -429,6 +429,26 @@ PC.SNACK = PC.SNACK || {};
     KEVIN:  { WAVES: 3, JETS: 3, GAP: 0.75, LANE: 118, LEN: 1080, SPEED: 1250, EVERY: 92, R: 80, K: 1.2, MEDKITS: 1 },
     CARLOS: { COMETS: 12, COMETS_RANK: 6, R: 72, K: 0.8, MOON_AT: 2.9, MOON_R: 350, MOON_R_RANK: 70, MOON_K: 5, PULL: 150 },
   };
+  // THE BLENDER: WEAPON FUSION (v0.99.83; PokéBonk's fusion machine, docs/pokebonk_study/fusions.md; the
+  // work is in src3d/fusion3d.js). Two finished weapons become one; the slot is free again.
+  T.FUSE3D = {
+    AT: 6,                           // both weapons need this level (or be evolved)                           vs PB 8, its top; but one of its zones is as long as our whole run
+    DMG: 12,                         // one hit of a fusion, x its POW                                        vs PB 17 x 1.3
+    POW: { pizza: 0.43, boba: 0.84, airdrop: 0.7, mocha: 1.08, patch: 0.48, c_shatter: 0.32, c_caramel: 0.71, m_pop: 0.73, m_nacho: 0.57, f_frosty: 0.44, popcorn: 0.87, robots: 1.22, galaxy: 0.52, homerun: 0.64, confetti: 0.76, c_sugar: 0.72, c_boom: 0.29, m_slush: 0.67, f_spicy: 0.55, f_fizzy: 0.86, roller: 0.27, hole: 0.68, lasso: 0.86, globe: 0.34, dinner: 0.59, c_steam: 0.67, c_icecream: 0.48, m_bar: 0.78, f_sticky: 0.55, f_crunchy: 0.8 },                         // each fusion's own size, from the damage audit (a 1-star fusion of two level 8s ~ both of them, and a quarter more)
+    EVO_PARENT: 1.35,                // each EVOLVED parent makes it this much stronger, for good             (PB has no evolutions)
+    EVO_STARS: 1, STAR_KEEP: 0.5,    // ... and starts it a star higher, plus half the stars it had
+    COUNT_KEEP: 0.5,                 // "1 more" rolls of both parents: this share carries over (x how many the fusion makes / 4)
+    CD_MIN: 0.55,                    // both parents' speed rolls multiply, but never under this              vs PB cooldown floor
+    BIG: 1.7,                        // a fusion never draws wider than this; more size turns into damage     vs PB 3.4 cap, ^0.7
+    RANGE: 400,                      // it waits until a snack is this close
+    STICK: 0.5,                      // the chance its hits leave their flavor
+    SIP_MAX: 0.05,                   // BUBBLE TEA heals at most this much of your health a sip
+    NEAR: [150, 260],                // where the machine stands when a zone starts
+    COMES: 520, AGAIN: 14,           // farther than this when a fusion is ready: it comes to you (and again after so long)
+    HAND_K: 1.25,                    // cards that lead to a fusion turn up a little more often
+    NEW_GOLD: 40,                    // the first time you ever make one
+    MAX_LIVE: 150,                   // the most moving pieces at once
+  };
   // SNACK FLAVORS + COMBOS (v0.99.82; PokéBonk's statuses and reactions, docs/pokebonk_study/combat.md 3; the
   // work is in src3d/flavor3d.js). Every weapon has a flavor; a hit can leave it on a snack; the right SECOND
   // flavor sets off a named combo.

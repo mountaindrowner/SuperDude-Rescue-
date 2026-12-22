@@ -150,6 +150,14 @@ window.PC3 = window.PC3 || {};
       var col = sh.used ? '#5a5678' : sh.type === 'challenge' ? '#b45ce8' : sh.gold ? '#f2c33c' : '#4fe06a';
       diamond(g, sp[0], sp[1], s * 1.1, col, sh.used ? null : '#0b1a10');
     }
+    // v0.99.83 THE BLENDER: a pink jar, pulsing when two weapons can fuse
+    var BL = R.blender;
+    if (BL && inView(BL.x, BL.y, 10)) {
+      var bq = P(BL.x, BL.y), bz = s * (BL.ready ? 1.35 + Math.sin(PC3.now * 7) * 0.25 : 1);
+      g.fillStyle = BL.used ? '#5a5678' : '#ff8fe0'; g.strokeStyle = '#2a0614'; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(bq[0] - bz, bq[1] - bz * 1.2); g.lineTo(bq[0] + bz, bq[1] - bz * 1.2); g.lineTo(bq[0] + bz * 0.6, bq[1] + bz * 0.5); g.lineTo(bq[0] - bz * 0.6, bq[1] + bz * 0.5); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = BL.used ? '#3a3850' : '#d93a4e'; g.fillRect(bq[0] - bz * 0.7, bq[1] + bz * 0.5, bz * 1.4, bz * 0.7); g.strokeRect(bq[0] - bz * 0.7, bq[1] + bz * 0.5, bz * 1.4, bz * 0.7);
+    }
     // the boss portal (a pink-red square diamond), the arena ring, the boss
     if (R.portal && !R.finalFight) {
       var po = P(R.portal.x, R.portal.y), pulse = 1 + Math.sin(PC3.now * 6) * 0.15;

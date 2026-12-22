@@ -96,7 +96,7 @@ window.PC3 = window.PC3 || {};
     } else if (c === 'steam') {
       e.hotT = e.chillT = e.frzT = e.icyT = 0; e.chill = 0;
       around(C.r, function (o) { if (!big(o)) o.holdT = Math.max(o.holdT || 0, C.stun); o.slowT = Math.max(o.slowT || 0, 1.5); });
-      for (n = 0; n < 7; n++) { var b = Math.random() * 6.283, q = Math.random() * C.r / U; gl.burst(x / U + Math.cos(b) * q, 0.5 + Math.random() * 0.8, -y / U + Math.sin(b) * q, 0.8, 2.6, 0.75, PC3.GLOW.dot, [0.75, 0.82, 0.9]); }
+      for (n = 0; n < (this._cbN > 1 ? 2 : 6); n++) { var b = Math.random() * 6.283, q = Math.random() * C.r / U; gl.burst(x / U + Math.cos(b) * q, 0.5 + Math.random() * 0.8, -y / U + Math.sin(b) * q, 0.8, 2.4, 0.6, PC3.GLOW.dot, [0.42, 0.48, 0.55]); }
     } else if (c === 'caramel') {
       around(C.r, function (o) { self.flavorSet(o, 'spicy', dmg); self.flavorSet(o, 'sticky', dmg); o.cbT = self.t + X.REST; });
     } else if (c === 'boom') {
@@ -183,14 +183,14 @@ window.PC3 = window.PC3 || {};
     }
     for (i = 0; i < L.length && n < 70; i++) if (L[i].fl && !L[i].dead && !(L[i].spawnT > 0)) one(L[i]);
     if (this.boss && this.boss.fl && !this.boss.dead) one(this.boss);
-    if (this.jolts) for (i = 0; i < this.jolts.length; i++) { var j = this.jolts[i]; this.boltLine(j.a, j.b, j.s + Math.floor(t * 15), 1, 0.09, FL.sticky.rgb, 1.0, 1); }
+    if (this.jolts) for (i = 0; i < this.jolts.length; i++) { var j = this.jolts[i]; this.boltLine(j.a, j.b, j.s + Math.floor(t * 15), 1, 0.09, j.col || FL.sticky.rgb, 1.0, 1); }
   };
 
   // ---- words for the cards ---------------------------------------------------------------------
   // the combos this weapon would make with what you hold
   Run.comboLine = function (key) {
-    var f = OF[key], got = {}, L = [];
-    this.weapons.forEach(function (w) { if (w.key === key) return; var c = pair(f, OF[w.key]); if (c && !got[c]) { got[c] = 1; L.push(CB[c].name.replace('!', '')); } });
+    var f = OF[key], got = {}, L = [], FU = PC3.FUSIONS || {};
+    this.weapons.forEach(function (w) { if (w.key === key) return; var c = pair(f, OF[w.key]) || (FU[w.key] && (pair(f, FU[w.key].fls[0]) || pair(f, FU[w.key].fls[1]))); if (c && !got[c]) { got[c] = 1; L.push(CB[c].name.replace('!', '')); } });
     return L.length ? 'Combo: ' + L.slice(0, 2).join(', ') : '';
   };
   PC3.combosFound = function () { var d = {}, n = 0; try { d = PC3.Rec.get().combos || {}; } catch (e) {} for (var k in CB) if (d[k]) n++; return n; };

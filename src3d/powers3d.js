@@ -541,7 +541,7 @@ window.PC3 = window.PC3 || {};
       }
       if (w.p) for (k = 0; k < w.p.length; k++) {
         var p = w.p[k], pw = w.width * st.areaMult / U / 1.44;
-        M.draw('rollpin', p.x / U, 0.34 * (ev ? 1.4 : 1), -p.y / U, PC3.yawOf(p.a), p.rot, 0, [pw, ev ? 1.5 : 1.1, ev ? 1.5 : 1.1], null);
+        M.draw('bigpin', p.x / U, 0.34 * (ev ? 1.4 : 1), -p.y / U, PC3.yawOf(p.a), p.rot, 0, [pw, ev ? 1.5 : 1.1, ev ? 1.5 : 1.1], null);
         G.glow.add(p.x / U - p.cx * 0.6, 0.2, -p.y / U + p.sy * 0.6, pw * 1.4, PC3.GLOW.dot, [1, 0.9, 0.7], 0.3); G.addShadow(p.x, p.y, pw * 0.5);
       }
       if (w.g) for (k = 0; k < w.g.length; k++) {

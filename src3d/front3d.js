@@ -138,7 +138,7 @@ window.PC3 = window.PC3 || {};
   };
   // v0.99.47 (Mark: "a mad scientist science console"): every page is a console
   // panel (riveted frame, LEDs, a hazard-striped header) with a pixel title
-  var LABELS = { lab: 'LAB CONTROL', heroes: 'HERO SELECTOR', stages: 'TELEPORT TARGET', shop: 'UPGRADE LAB', settings: 'CONSOLE SETTINGS', howto: 'FIELD MANUAL', main: 'SNACK LAB CONSOLE MK.3' };
+  var LABELS = { lab: 'LAB CONTROL', heroes: 'HERO SELECTOR', stages: 'TELEPORT TARGET', shop: 'UPGRADE LAB', settings: 'CONSOLE SETTINGS', howto: 'FIELD MANUAL', cook: 'THE BLENDER', main: 'SNACK LAB CONSOLE MK.3' };
   F.page = function (name, title) {
     var first = !this.screen;
     this.root.innerHTML = '';
@@ -393,10 +393,28 @@ window.PC3 = window.PC3 || {};
       '<div>Blue JUMP PADS launch you up high (rooftops, treetop decks). Smash POTS for coins and spend gold on TREASURE CHESTS.</div>' +
       '<div>Stand in a green SHRINE for a boost. Touch a purple one to call a challenge.</div>' +
       '<div>Every run is THREE ZONES, from morning to sunset, with MINIBOSSES, a GIANT snack and a STAMPEDE along the way. When a zone\'s PORTAL opens, step in for the next zone (you keep your build). After the third, the portal takes you to the KING!</div>' +
-      '<div>Pick your POWERS at each level up: REROLL, SKIP or BANISH the cards you do not want. TIER 2 and TIER 3 make the snacks tougher.</div>' + (PC3.comboBook ? PC3.comboBook() : ''));      // v0.99.82 the combo book
+      '<div>Pick your POWERS at each level up: REROLL, SKIP or BANISH the cards you do not want. TIER 2 and TIER 3 make the snacks tougher.</div>' + (PC3.FUSIONS ? '<div>Get 2 weapons to LEVEL ' + PC.SNACK.FUSE3D.AT + ' and take them to THE BLENDER. It FUSES them into one, and you get a weapon slot back! The COOKBOOK shows what goes together.</div>' : ''));
     var b = el('div', 'f-btns', p);
-    this.btn(b, 'BACK', function () { self.main(); }, true);
+    if (PC3.FUSIONS) this.btn(b, 'COOKBOOK', function () { self.cookbook(); }, true);
+    this.btn(b, 'BACK', function () { self.main(); }, !PC3.FUSIONS);
     this._back = function () { self.main(); };
+  };
+  // ---- v0.99.83 THE COOKBOOK: every recipe's two weapons (its name once you have made it), the rules, the combos
+  F.cookbook = function () {
+    var self = this, p = this.page('cook', 'COOKBOOK'), d = Rec.get().fusions || {}, FS = PC3.FUSIONS, W = PC3.WEAPONS, FL = PC3.FLAVORS, h = '', K = PC3.FUSION_KIND;
+    function img(k) { return '<img src="assets/art/' + W[k].icon + '.png">'; }
+    function chip(f) { return '<span class="fv" style="--fv:' + FL[f].col + '">' + FL[f].name + '</span>'; }
+    function res(D) { return d[D.id] ? img(D.key) + '<span><b>' + D.name + '</b><small>' + D.line + '</small></span>' : '<i class="q">?</i><span><i>Not made yet</i></span>'; }
+    h += '<div>Two LEVEL ' + PC.SNACK.FUSE3D.AT + ' weapons + THE BLENDER = one FUSION. Any two work! You have made <b>' + PC3.fusionsFound() + ' OF ' + PC3.FUSION_IDS.length + '</b>.</div>';
+    h += '<div class="bt" style="color:' + K.recipe[1] + '">1. RECIPES: these two weapons</div>';
+    PC3.FUSION_IDS.forEach(function (k) { var D = FS[k]; if (D.kind === 'recipe') h += '<div class="rw" title="' + W[D.mix[0]].title + ' + ' + W[D.mix[1]].title + '">' + img(D.mix[0]) + '<em>+</em>' + img(D.mix[1]) + '<em>=</em>' + res(D) + '</div>'; });
+    h += '<div class="bt" style="color:' + K.combo[1] + '">2. FLAVOR MIXES: no recipe? Their flavors mix</div>';
+    PC3.FUSION_IDS.forEach(function (k) { var D = FS[k]; if (D.kind === 'combo') h += '<div class="rw">' + chip(D.fls[0]) + '<em>+</em>' + chip(D.fls[1]) + '<em>=</em>' + res(D) + '</div>'; });
+    h += '<div class="bt" style="color:' + K.flavor[1] + '">3. SAME FLAVOR: a giant one</div>';
+    PC3.FUSION_IDS.forEach(function (k) { var D = FS[k]; if (D.kind === 'flavor') h += '<div class="rw">' + chip(D.fls[0]) + '<em>+</em>' + chip(D.fls[0]) + '<em>=</em>' + res(D) + '</div>'; });
+    el('div', 'f-how f-cook ui-screen', p, h + (PC3.comboBook ? PC3.comboBook() : ''));
+    this.btn(el('div', 'f-btns', p), 'BACK', function () { self.howto(); }, true);
+    this._back = function () { self.howto(); };
   };
 
   // ---- GO: fade, a loading card, then Danny teleports in -----------------------

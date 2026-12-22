@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 199/199,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 203/203,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -360,6 +360,13 @@
   weapon's step must carry it (`s.fw`). `hit` -> `flavorHit` (extra damage, starts a `combo`, may `flavorSet`); `e.holdT` =
   stands still; `drawFlavors` shows it. `PC3.COMBOS` (6), found ones in `pc3d.rec` `.combos` (the book: HOW TO PLAY).
   A NEW WEAPON also needs a FLAVOR_OF row (else crunchy) and, if slow or rapid, a CHANCE.
+- WEAPON FUSION, THE BLENDER (v0.99.83, Mark: "the fusing of the weapons ... make sense the same way they do in"
+  PokéBonk; docs/pokebonk_study/fusions.md): `src3d/fusion3d.js` + `FUSE3D` in tuning.js. `PC3.FUSIONS` (30, keys `fu_*`):
+  `rcp` recipe / `cmb` + `mix` flavor mix / `flv` same flavor; `PC3.fusionOf(a, b)`; `run.fusePairs` / `fuse(p)` /
+  `openBlender` / `blenderTick`. `W['fu_*']` and `ARCH3D['fu_*']` are NON-ENUMERABLE (loops over weapons never see
+  them). A cast is built from `mover` / `zone` / `drop` / `blow` / `aft` in `run.fz` (cleared on a new zone), hits go through
+  `smack` with a flavor. After changing one, measure it and set its `POW` (~1,000 crowd damage a second for two level 8
+  parents). A NEW WEAPON needs a recipe (the suite checks). HUD: `fuseWindow`, `blendShow`; the COOKBOOK is `F.cookbook`.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

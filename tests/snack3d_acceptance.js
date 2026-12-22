@@ -1597,6 +1597,64 @@ async function startRun(p, hero, stage, mortal) {
     return Object.values(out).every(v => v === true) || out;
   });
 
+  // ================= THE BLENDER: FUSION (v0.99.83) =================
+  await test('fusion', 'ANY two weapons make something that fits: 15 recipes (every weapon in at least one), 10 flavor mixes, 5 same-flavor giants; the recipe wins, order never matters, a fusion cannot fuse again; lines are short and plain', async () => {
+    return await page.evaluate(() => {
+      const F = PC3.FUSIONS, ids = PC3.FUSION_IDS, K = Object.keys(PC3.WEAPONS), OF = PC3.FLAVOR_OF, bad = [], n = { recipe: 0, combo: 0, flavor: 0 }, used = {}, made = {};
+      ids.forEach(k => { const D = F[k]; n[D.kind]++; if (D.kind === 'recipe') D.mix.forEach(m => { used[m] = 1; if (K.indexOf(m) < 0) bad.push(k + ' ' + m); }); if (D.line.length > 46 || /\u2014|rank|DMG|crit|foe/i.test(D.line) || !D.name) bad.push('words ' + D.line); if (K.indexOf(k) >= 0) bad.push('listed ' + k); });
+      if (n.recipe !== 15 || n.combo !== 10 || n.flavor !== 5) bad.push(JSON.stringify(n)); K.forEach(k => { if (!used[k]) bad.push(k + ' has no recipe'); });
+      for (let i = 0; i < K.length; i++) for (let j = i + 1; j < K.length; j++) { const a = PC3.fusionOf(K[i], K[j]), b = PC3.fusionOf(K[j], K[i]); if (!a || a !== b) { bad.push(K[i] + '+' + K[j]); continue; } made[a.key] = 1; if (a.kind !== 'recipe') { const f = [OF[K[i]], OF[K[j]]].sort().join(), g = a.fls.slice().sort().join(); if (f !== g) bad.push(K[i] + '+' + K[j] + ' is ' + g); } }
+      ids.forEach(k => { if (!made[k]) bad.push(k + ' cannot be made'); if (PC3.fusionOf(k, 'zap')) bad.push('refuse ' + k); });
+      return !bad.length || bad.slice(0, 12);
+    });
+  });
+  await test('fusion', 'the two become ONE: a slot is free, everything rolled on both is kept (what it cannot use turns into damage), an evolved parent makes it stronger and starts it with more stars; it levels on to 5 stars', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, X = PC.SNACK.FUSE3D, out = {}, keep = R.weapons, d = PC3.Rec.get(), was = d.fusions; d.fusions = {}; R.state = 'play';
+      const up = (k, l) => { const w = R.addWeapon(k); while (w.level < l) R.rankWeapon(w, 1); return w; }, two = (e) => { R.weapons = []; const a = up('cutter', 8), b = up('ketchup', 8); up('zap', X.AT - 1); if (e) { R.evolveWeapon(a, R.partnerOf('cutter')); R.rankWeapon(a, 1); R.rankWeapon(a, 1); } a.mods = { dmg: 0.4, cd: 0.9, count: 2, pierce: 1, bounce: 0, area: 0.3, speed: 0.15, dur: 0, crit: 0.05, status: 0 }; b.mods = { dmg: 0.2, cd: 0.8, count: 1, pierce: 0, bounce: 0, area: 0.15, speed: 0, dur: 0.4, crit: 0.1, status: 0 }; return R.fusePairs(); };
+      let P = two(false); out.pairs = P.length === 1 && P[0].D.id === 'pizza'; const g = R.gold, w = R.fuse(P[0]), m = w.mods;
+      out.slot = R.weapons.length === 2 && R.weapons[0] === w && w.title === 'PIZZA PARTY'; out.kept = Math.abs(m.cd - 0.72) < 1e-6 && Math.abs(m.area - 0.45) < 1e-6 && Math.abs(m.crit - 0.15) < 1e-6 && Math.abs(m.dmg - (0.6 + 0.08 + 0.06)) < 1e-6 && w.n > 3;
+      out.once = R.fusePairs().length === 0 && R.fuse(P[0]) === null; out.isNew = P[0].isNew === true && d.fusions.pizza === 1 && R.gold > g;
+      const d1 = w.dmg; for (let i = 0; i < 9; i++) R.rankWeapon(w, 1); out.stars = w.star === 5 && w.dmg > d1 && R.weaponTopped(w);
+      P = two(true); const w2 = R.fuse(P[0]); out.evo = w2.star > 1 && w2.dmg > d1 * X.EVO_PARENT * 0.99 && P[0].isNew === false;
+      R.weapons = []; up('cutter', X.AT - 1); up('ketchup', 8); out.level = R.fusePairs().length === 0; out.needs = /LV 5/.test(R.fuseNeeds()[0]) && /PIZZA PARTY/.test(R.fuseNeeds()[0]);
+      const c = { kind: 'w', key: 'cutter', w: R.weapons[0] }; out.card = R.fuseLine(c) === 'Ready to FUSE: PIZZA PARTY!' && R.fuseLine({ kind: 'nw', key: 'grease' }) === '' && /POPCORN|BUTTER/.test((R.weapons = [], up('popper', 1), R.fuseLine({ kind: 'nw', key: 'grease' })));
+      R.weapons = keep; d.fusions = was; PC3.Rec.save(); R.hud._lastGear = null; R.hud.weapons(R); return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('fusion', 'all 30 FUSIONS fire: each hurts a crowd with only its own flavors, both parents are heard, it cleans up after itself, and they are all about as strong', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, bad = [], keep = [R.weapons, R.director, R.openLevelUp, R.px, R.py], M = PC3.District.map(), A0 = PC.audio, v0 = A0 && A0.weaponVoice; R.ultStop(false); R.director = function () {}; R.openLevelUp = function () { this.pending = 0; }; R.state = 'play'; R.blenderTick = () => {}; R.blender = null; if (M && M.START) { R.px = M.START.x; R.py = M.START.y; }
+      let heard = {}, fl = {}, dmg = 0; if (A0) A0.weaponVoice = k => { heard[k] = 1; }; const h0 = PC3.Run.prototype.hit; R.hit = function (e, d) { const a = e.hp; if (this._fw) fl[this._fw] = 1; h0.apply(this, arguments); dmg += a - e.hp; }; const K = Object.keys(PC3.WEAPONS), OF = PC3.FLAVOR_OF, D0 = [];
+      PC3.FUSION_IDS.forEach(k => { const D = PC3.FUSIONS[k]; let pa = null; if (D.kind === 'recipe') pa = D.mix; else for (let i = 0; i < K.length && !pa; i++) for (let j = 0; j < K.length && !pa; j++) if (i !== j && PC3.fusionOf(K[i], K[j]) === D) pa = [K[i], K[j]];
+        R.weapons = []; R.fz = []; R.shots.length = 0; R.jolts = []; pa.forEach(x => { const w = R.addWeapon(x); w.level = 8; R.refit(w); }); R.fuse(R.fusePairs()[0]); if (R.weapons[0].key !== k) bad.push(k + ' made ' + R.weapons[0].key); heard = {}; fl = {}; dmg = 0; let mx = 0;
+        for (let t = 0; t < 180; t++) { if (t % 30 === 0) { R.enemies.length = 0; for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283, r = 50 + (i % 6) * 36, E = R.makeDef(0, false, true); E.spd = 5; E.dmg = 0; const e = R.addEnemy(E, R.px + Math.cos(a) * r, R.py + Math.sin(a) * r); e.hp = e.maxHp = 1e8; e.spawnT = 0; } R.buildHash(); } R.hitStop = 0; R.slowT = 0; R.pending = 0; R.hp = R.maxHp; R.update(0.05); mx = Math.max(mx, R.fz.length); }
+        const F = Object.keys(fl).map(q => q.slice(3)); if (!F.length || F.some(q => D.fls.indexOf(q) < 0)) bad.push(k + ' flavors ' + F); if (dmg < 900) bad.push(k + ' weak ' + Math.round(dmg)); if (mx > 200) bad.push(k + ' pieces ' + mx); if (A0 && pa.some(x => !heard[x])) bad.push(k + ' silent ' + pa.filter(x => !heard[x])); D0.push(dmg);
+        R.weapons = []; R.enemies.length = 0; for (let t = 0; t < 130 && R.fz.length; t++) { R.hitStop = 0; R.update(0.05); } if (R.fz.length) bad.push(k + ' leaves ' + R.fz.length); });
+      delete R.hit; delete R.blenderTick; if (A0) A0.weaponVoice = v0; R.weapons = keep[0]; R.director = keep[1]; R.openLevelUp = keep[2]; R.px = keep[3]; R.py = keep[4]; R.enemies.length = 0; R.jolts = []; R.sparks.length = 0; R.shots.length = 0; D0.sort((a, b) => a - b); if (D0[29] > D0[0] * 6) bad.push('uneven ' + Math.round(D0[0]) + ' to ' + Math.round(D0[29])); if (R._fw) bad.push('left ' + R._fw);
+      return !bad.length || bad;
+    });
+  });
+  await test('fusion', 'THE BLENDER stands near the start of a zone, comes to you when two weapons are ready, opens a choice (NOT NOW leaves it for later), plays its show, rests until the next zone, and is never in the King\'s arena', async () => {
+    const out = {};
+    Object.assign(out, await page.evaluate(() => {
+      const R = PC3.game, M = PC3.District.map(), o = {}, X = PC.SNACK.FUSE3D; window._fu = [R.weapons, R.director, R.arena, R.finalFight, R.px, R.py, R.update]; R.ultStop(false); R.director = function () {}; R.enemies.length = 0; R.state = 'play'; R.arena = null; R.finalFight = false; R.blender = null; R.pending = 0; R.px = M.START.x; R.py = M.START.y; R.weapons = []; R.fz = [];
+      for (let i = 0; i < 20 && !R.blender; i++) R.blenderTick(0.05); const B = R.blender; o.near = !!B && Math.hypot(B.x - R.px, B.y - R.py) < 320 && !B.ready; B.said = false; const x0 = B.x;
+      ['skillet', 'jaw'].forEach(k => { const w = R.addWeapon(k); w.level = X.AT; }); R.px += 900; for (let i = 0; i < 30; i++) R.blenderTick(0.05); o.comes = B.ready && B.x !== x0 && Math.hypot(B.x - R.px, B.y - R.py) < 260 && !B.fly;
+      R.update = function () {}; R.px = B.x + 10; R.py = B.y; B.out = true; R.blenderTick(0.05); o.opens = R.state === 'cards' && document.querySelectorAll('.h-card.fz').length === 1 && /HOME RUN/.test(document.querySelector('.h-card.fz').textContent); PC3.hud._pick && PC3.hud.key('Digit1'); o.locked = R.weapons.length === 2; return o; }));
+    // with every pair it could ever offer, NOT NOW stays on the screen: laptop, small laptop, phone, small phone
+    const vp = page.viewportSize(); out.fits = await (async () => { const bad = []; await page.evaluate(() => { const R = PC3.game, X = PC.SNACK.FUSE3D; window._w2 = R.weapons; R.weapons = []; ['skillet', 'jaw', 'zap', 'freeze', 'ketchup'].forEach(k => { R.addWeapon(k).level = X.AT; }); });
+      for (const [w, h] of [[1280, 720], [1024, 600], [402, 874], [360, 640], [844, 390]]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(120); const q = await page.evaluate(() => { PC3.hud.fuseWindow(PC3.game.fusePairs(), PC3.game, () => 0, () => 0); const b = document.querySelector('.h-tool.t-skip').getBoundingClientRect(), l = document.querySelector('.h-fuse').getBoundingClientRect(); return b.bottom <= innerHeight + 1 && b.top > 0 && l.height > 90 && document.querySelectorAll('.h-card.fz').length === 10; }); if (!q) bad.push(w + 'x' + h); }
+      await page.setViewportSize(vp); await page.waitForTimeout(120); await page.evaluate(() => { const R = PC3.game, B = R.blender; R.weapons = window._w2; R.state = 'play'; PC3.hud.closeCards(); B.out = true; R.blenderTick(0.05); }); return bad.length ? bad.join() : true; })();
+    await page.waitForTimeout(560); await page.evaluate(() => document.querySelector('.h-tool.t-skip').click());
+    Object.assign(out, await page.evaluate(() => { const R = PC3.game, B = R.blender, o = {}; o.later = R.state === 'play' && R.weapons.length === 2 && !B.used; R.blenderTick(0.05); o.stays = R.state === 'play'; R.px = B.x + 120; R.blenderTick(0.05); R.px = B.x + 10; R.blenderTick(0.05); o.again = R.state === 'cards'; return o; }));
+    await page.waitForTimeout(560); await page.keyboard.press('Digit1'); await page.waitForTimeout(150); out.show = await page.evaluate(() => !!document.querySelector('.h-blend') && PC3.game.weapons.length === 1);
+    await page.waitForFunction(() => document.querySelector('.h-blend .h-btn'), null, { timeout: 8000 }); await page.evaluate(() => document.querySelector('.h-blend .h-btn').click());
+    Object.assign(out, await page.evaluate(() => { const R = PC3.game, o = {}, B = R.blender; o.back = R.state === 'play' && R.weapons[0].title === 'HOME RUN' && B.used && PC3.hud.overlay.style.display === 'none'; ['cutter', 'ketchup'].forEach(k => { R.addWeapon(k).level = 8; }); B.out = true; R.blenderTick(0.6); o.rest = R.state === 'play' && !B.ready; R._zoneRun = (R._zoneRun || 0) + 1; R.blenderTick(0.05); o.next = R.blender !== B && !R.blender.used; R.arena = { x: 0, y: 0, R: 300 }; R.blenderTick(0.05); o.arena = R.blender === null;
+      const f = window._fu; R.weapons = f[0]; R.director = f[1]; R.arena = f[2]; R.finalFight = f[3]; R.px = f[4]; R.py = f[5]; delete R.update; R.slowT = 0; R.shake = 0; R.fz = []; R.hud._lastGear = null; R.hud.weapons(R); return o; }));
+    return Object.values(out).every(v => v === true) || out;
+  });
+
   // ================= FLAVORS + COMBOS (v0.99.82) =================
   await test('flavors', 'every weapon has a flavor, all five are used, and fired ALONE it leaves only its own flavor (no leaks between weapons)', async () => {
     return await page.evaluate(() => {

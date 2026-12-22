@@ -426,6 +426,12 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   named combos, collected in a combo book. The method is PokéBonk's statuses + reactions, the flavors are ours.
   The burning one is SIZZLY, not spicy: SPICY is the red-hot snack rank.
 
+- **F40. WEAPON FUSION, THE BLENDER** (Mark, 2026-12-24: "really work on phase 5, the fusing of the weapons ... make
+  sure that they make sense the same way they do in" PokéBonk): any two weapons at level 6 (or evolved) fuse into one at
+  a machine once a zone; recipe, else flavor mix, else same-flavor giant; both parents show, set-up then pay-off;
+  the slot is free again and every roll is kept. Ours alone: no random "glitch" (all pairs are a food), the
+  machine comes to you, level 6 instead of 8. Evolutions stay (this closes the "later" of B4 / decision 11).
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

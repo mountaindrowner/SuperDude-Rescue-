@@ -1368,6 +1368,41 @@ window.PC3 = window.PC3 || {};
     icebolt: function (S) { S.gem(0.16, '#9fe8ff', [0, 0, 0], [0.8, 0.8, 1.8]); S.gem(0.08, '#ffffff', [0, 0, 0.12], [1, 1, 1.5]); },
     spike: function (S) { S.cyl(0, 0.12, 0.42, 5, '#a8e04a', [0, 0, 0], [Math.PI / 2, 0, 0]); S.cyl(0.12, 0.12, 0.06, 5, '#f2c33c', [0, 0, -0.2], [Math.PI / 2, 0, 0]); },
     coffee: function (S) { S.ball(0.2, '#6e3f1e', [0, 0, 0]); S.ball(0.12, '#e0b07a', [0, 0.05, 0.08]); },
+    // v0.99.83 THE BLENDER + what the fusions throw (fusion3d.js)
+    blender: function (S) {                      // the machine: a steel base with buttons, a jar of rainbow smoothie, a lid
+      S.cyl(1.1, 1.3, 0.16, 8, '#2b3350', [0, 0.08, 0]); S.box(0.95, 0.62, 0.95, '#d93a4e', [0, 0.46, 0]); S.box(1.0, 0.08, 1.0, '#8f2638', [0, 0.18, 0]); S.box(0.72, 0.1, 0.72, '#cfd4e8', [0, 0.81, 0]);
+      S.box(0.6, 0.3, 0.04, '#2b3350', [0, 0.48, 0.48]); S.box(0.12, 0.12, 0.05, '#a8e04a', [-0.18, 0.5, 0.51]); S.box(0.12, 0.12, 0.05, '#ffc93c', [0, 0.5, 0.51]); S.box(0.12, 0.12, 0.05, '#35d0ff', [0.18, 0.5, 0.51]);
+      S.cyl(0.74, 0.58, 0.34, 8, '#ff6fb5', [0, 1.05, 0]); S.cyl(0.82, 0.74, 0.32, 8, '#ffc93c', [0, 1.38, 0]); S.cyl(0.9, 0.82, 0.3, 8, '#5ad0ff', [0, 1.69, 0]);
+      for (var k = 0; k < 4; k++) { var a = k / 4 * Math.PI * 2 + 0.78; S.box(0.09, 1.1, 0.09, '#f4fbff', [Math.cos(a) * 0.46, 1.42, Math.sin(a) * 0.46]); }
+      S.cyl(1.02, 1.02, 0.12, 8, '#f4fbff', [0, 1.94, 0]); S.cyl(0.9, 1.0, 0.16, 8, '#2b3350', [0, 2.08, 0]); S.ball(0.14, '#ffc93c', [0, 2.24, 0]);
+      S.box(0.1, 0.62, 0.14, '#2b3350', [0.68, 1.48, 0]); S.box(0.2, 0.1, 0.14, '#2b3350', [0.6, 1.8, 0]); S.box(0.2, 0.1, 0.14, '#2b3350', [0.6, 1.2, 0]);
+    },
+    pizza: function (S) {                        // it faces +Z, so it can spin while its top looks at you
+      var q = [Math.PI / 2, 0, 0]; S.cyl(1.2, 1.2, 0.1, 12, '#d99a4a', [0, 0, 0], q); S.cyl(1.0, 1.0, 0.06, 12, '#ffcf4a', [0, 0, 0.06], q);
+      for (var k = 0; k < 6; k++) { var a = k / 6 * Math.PI * 2, r = k % 2 ? 0.36 : 0.24; S.cyl(0.24, 0.24, 0.06, 7, '#c8322a', [Math.cos(a) * r, Math.sin(a) * r, 0.1], q); }
+      S.box(0.08, 0.18, 0.06, '#4f9a3a', [0.08, 0.05, 0.11]); S.box(0.18, 0.08, 0.06, '#4f9a3a', [-0.2, 0.42, 0.11]); S.box(0.1, 0.14, 0.06, '#4f9a3a', [0.3, -0.38, 0.11]);
+    },
+    batpan: function (S) { S.box(0.12, 0.12, 0.7, '#5a3a22', [0, 0, 0.1]); S.cyl(1.0, 0.86, 0.16, 10, '#2f3244', [0, 0, 0.92], [0, 0, Math.PI / 2]); S.cyl(0.8, 0.8, 0.18, 10, '#4a4f68', [0, 0, 0.92], [0, 0, Math.PI / 2]); },
+    goodisc: function (S) { S.cyl(2, 2, 0.05, 14, '#ffffff', [0, 0.02, 0]); S.cyl(0.5, 0.5, 0.07, 8, '#ffffff', [0.7, 0.03, 0.9]); S.cyl(0.4, 0.4, 0.07, 8, '#ffffff', [-0.95, 0.03, 0.5]); S.cyl(0.36, 0.36, 0.07, 8, '#ffffff', [-0.3, 0.03, -1.0]); },
+    icewall: function (S) { S.box(1, 1.1, 0.24, '#bfeaff', [0, 0.55, 0]); S.box(1.02, 0.12, 0.28, '#ffffff', [0, 1.12, 0]); S.box(0.3, 0.3, 0.26, '#8fdcff', [-0.24, 0.42, 0.01]); S.box(0.2, 0.2, 0.26, '#e8f9ff', [0.26, 0.76, 0.01]); },
+    pineapple: function (S) { S.ball(0.3, '#f2b63c', [0, 0.36, 0], [1, 1.3, 1]); for (var k = 0; k < 5; k++) { var a = k / 5 * Math.PI * 2; S.cyl(0, 0.12, 0.42, 4, '#4f9a3a', [Math.cos(a) * 0.1, 0.92, Math.sin(a) * 0.1], [Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5]); } },
+    snowball: function (S) { S.ball(0.5, '#f4fbff', [0, 0, 0]); S.ball(0.16, '#cfeeff', [0.28, 0.2, 0.3]); S.ball(0.13, '#cfeeff', [-0.32, -0.1, 0.32]); S.ball(0.14, '#dff4ff', [0.05, 0.42, -0.18]); },
+    puff: function (S) { S.ball(0.4, '#eef5ff', [0, 0, 0]); S.ball(0.26, '#ffffff', [0.26, 0.14, 0.05]); S.ball(0.22, '#dfe9f8', [-0.26, 0.08, -0.05]); },
+    volcano: function (S) { S.cyl(1.0, 2.3, 0.6, 9, '#7a4a30', [0, 0.3, 0]); S.cyl(0.62, 1.05, 0.55, 9, '#8f5836', [0, 0.85, 0]); S.cyl(0.56, 0.56, 0.1, 9, '#ffb43a', [0, 1.13, 0]); S.box(0.16, 0.7, 0.08, '#ffb43a', [0.12, 0.76, 0.5], [-0.45, 0, 0]); S.box(0.12, 0.5, 0.08, '#ffb43a', [-0.5, 0.7, 0.06], [0, 1.57, 0.45]); },
+    goo: function (S) { S.ball(0.26, '#ffa52e', [0, 0, 0], [1, 1.15, 1]); S.ball(0.09, '#fff0c0', [-0.08, 0.14, 0.14]); },
+    soda: function (S) { S.cyl(0.36, 0.36, 0.66, 10, '#e23b4e', [0, 0, 0], [Math.PI / 2, 0, 0]); S.cyl(0.37, 0.37, 0.16, 10, '#ffffff', [0, 0, 0.02], [Math.PI / 2, 0, 0]); S.cyl(0.24, 0.34, 0.1, 10, '#cfd4e8', [0, 0, 0.37], [Math.PI / 2, 0, 0]); S.cyl(0.3, 0.3, 0.06, 10, '#cfd4e8', [0, 0, -0.35], [Math.PI / 2, 0, 0]); },
+    sundae: function (S) { S.ball(0.44, '#ffb3d1', [0, 0.36, 0]); S.ball(0.36, '#fff3dc', [0.02, 0.82, 0]); S.ball(0.28, '#8a5230', [0, 1.18, 0]); S.cyl(0.36, 0.62, 0.1, 9, '#8a5230', [0, 0.98, 0]); S.ball(0.1, '#e2283c', [0, 1.48, 0]); S.box(0.03, 0.16, 0.03, '#4f9a3a', [0.03, 1.6, 0]); for (var k = 0; k < 7; k++) { var a = k * 0.9; S.box(0.06, 0.06, 0.14, ['#35d0ff', '#ffc93c', '#a8e04a'][k % 3], [Math.cos(a) * 0.4, 0.42 + (k % 3) * 0.12, Math.sin(a) * 0.4], [0, a, 0.5]); } },
+    bubble: function (S) { S.ball(0.5, '#ff9ed2', [0, 0, 0]); S.ball(0.15, '#ffffff', [-0.2, 0.28, 0.3], [1.3, 0.8, 0.6]); S.ball(0.07, '#ffffff', [0.02, 0.4, 0.24]); },
+    popcandy: function (S) { S.gem(0.2, '#ff5fb0', [0, 0, 0]); S.gem(0.14, '#5ad0ff', [0.18, 0.08, 0.05]); S.gem(0.13, '#ffe14d', [-0.12, -0.1, 0.14]); },
+    candybar: function (S) {                     // 3 long (Z), chunks of chocolate, bitten caramel ends
+      S.box(0.9, 0.42, 2.9, '#5a3218', [0, 0.24, 0]); for (var k = 0; k < 5; k++) S.box(0.74, 0.16, 0.44, '#7a4624', [0, 0.5, -1.12 + k * 0.56]);
+      S.box(0.8, 0.12, 0.08, '#ffb43a', [0, 0.2, 1.47]); S.box(0.8, 0.12, 0.08, '#ffb43a', [0, 0.2, -1.47]); S.box(0.95, 0.3, 0.5, '#e2283c', [0, 0.2, -1.3]); S.box(0.97, 0.08, 0.5, '#ffffff', [0, 0.24, -1.3]);
+    },
+    nacho: function (S) { var q = [Math.PI / 2, 0, 0]; S.cyl(1.0, 1.0, 0.08, 3, '#ffb93a', [0, 0, 0], q); S.cyl(0.72, 0.72, 0.1, 3, '#ffd46a', [0, 0, 0.01], q); S.cyl(0.16, 0.16, 0.05, 6, '#d2332a', [0.1, 0.05, 0.08], q); S.cyl(0.12, 0.12, 0.05, 6, '#4f9a3a', [-0.12, -0.08, 0.08], q); },
+    cookie: function (S) {                       // it stands on its edge and rolls (X = its thickness)
+      S.cyl(1.2, 1.2, 0.24, 12, '#d79a55', [0, 0, 0], [0, 0, Math.PI / 2]); S.cyl(1.0, 1.0, 0.27, 12, '#e6b36e', [0, 0, 0], [0, 0, Math.PI / 2]);
+      for (var k = 0; k < 7; k++) { var a = k * 0.898, r = k % 2 ? 0.36 : 0.18 + k * 0.03; S.box(0.32, 0.14, 0.14, '#4a2814', [0, Math.sin(a) * r, Math.cos(a) * r], [a, 0, 0]); }
+    },
     // v0.99.82 ice round a frozen snack (unit wide, unit tall): shards, so you still see who is in there
     iceblock: function (S) {
       for (var k = 0; k < 6; k++) { var a = k / 6 * Math.PI * 2, h = [0.8, 0.5, 0.68, 0.44, 0.74, 0.56][k]; S.cyl(0.02, 0.24, h, 4, k % 2 ? '#bfefff' : '#8fdcff', [Math.cos(a) * 0.44, h / 2, Math.sin(a) * 0.44], [Math.sin(a) * 0.22, a, -Math.cos(a) * 0.22]); }
@@ -1389,7 +1424,7 @@ window.PC3 = window.PC3 || {};
       S.ball(0.2, '#fff3dc', [0, 0.82, 0.26], [1.2, 0.6, 0.8]); S.ball(0.1, '#fff3dc', [0.2, 0.62, 0.36]); S.ball(0.08, '#fff3dc', [-0.22, 0.56, 0.34]);
     },
     jellomine: function (S) { S.box(0.56, 0.46, 0.56, '#56c94a', [0, 0.25, 0]); S.box(0.44, 0.08, 0.44, '#8ff07e', [0, 0.51, 0]); S.box(0.14, 0.1, 0.05, '#c8ffc0', [-0.14, 0.36, 0.29]); S.ball(0.1, '#ff3b3b', [0, 0.62, 0]); },
-    rollpin: function (S) {                      // it lies across its path (X = its length) and rolls over X
+    bigpin: function (S) {                       // it lies across its path (X = its length) and rolls over X
       S.cyl(0.44, 0.44, 0.96, 10, '#d9a05b', [0, 0, 0], [0, 0, Math.PI / 2]); S.cyl(0.46, 0.46, 0.08, 10, '#b97c3a', [0.44, 0, 0], [0, 0, Math.PI / 2]); S.cyl(0.46, 0.46, 0.08, 10, '#b97c3a', [-0.44, 0, 0], [0, 0, Math.PI / 2]);
       S.cyl(0.16, 0.16, 0.24, 8, '#d93a3a', [0.6, 0, 0], [0, 0, Math.PI / 2]); S.cyl(0.16, 0.16, 0.24, 8, '#d93a3a', [-0.6, 0, 0], [0, 0, Math.PI / 2]);
       S.box(0.8, 0.05, 0.05, '#f0c78a', [0, 0.21, 0.06]);
@@ -1432,7 +1467,7 @@ window.PC3 = window.PC3 || {};
     },
     ac: function (S) { S.box(0.55, 0.36, 0.42, '#6d6a8e', [0, 0.18, 0]); S.cyl(0.3, 0.3, 0.04, 8, '#191627', [0, 0.37, 0]); S.box(0.57, 0.05, 0.44, '#8b879f', [0, 0.36, 0]); },
   };
-  var GLOWY = { iceblock: 1, kernel: 1, zapseg: 1, fireGlow: 1, bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1, beamcore: 1, eblob: 1, bshot: 1, candy: 1, sprinkle: 1, icebolt: 1, spike: 1, flame: 1, lanternGlow: 1, floodGlow: 1, holoGlow: 1 };
+  var GLOWY = { goo: 1, goodisc: 1, puff: 1, bubble: 1, iceblock: 1, kernel: 1, zapseg: 1, fireGlow: 1, bolt: 1, pellet: 1, spark: 1, lampBulb: 1, water: 1, pad: 1, beamcore: 1, eblob: 1, bshot: 1, candy: 1, sprinkle: 1, icebolt: 1, spike: 1, flame: 1, lanternGlow: 1, floodGlow: 1, holoGlow: 1 };
   var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1, shrineC: 1, shrineX: 1, portal: 1, arenaPost: 1, coffee: 1, crystal: 1 };
   // v0.99.39: a STATIC set is only refilled when the street changes (city3d buildProps); anything run3d
   // draws every frame must NOT be here or it piles up (pots did: thousands of copies after a minute)

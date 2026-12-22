@@ -65,4 +65,5 @@ it too easy: DIRECTOR3D.HP_K up (0.85-1.0 were tried: the opening drags) or DMG_
 
 1. DONE in v0.99.82: FLAVORS + COMBOS (their types, statuses, reactions): src3d/flavor3d.js, FLAVOR3D.
 2. DONE in v0.99.81: the BIG MOVES (their ultimate): src3d/ult3d.js, ULT3D.
-3. "Boost" powers (their buff / weather).
+3. DONE in v0.99.83: FUSION (their machine): src3d/fusion3d.js, FUSE3D, pokebonk_study/fusions.md.
+4. "Boost" powers (their buff / weather).

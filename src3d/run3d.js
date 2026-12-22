@@ -4084,6 +4084,7 @@ window.PC3 = window.PC3 || {};
     this.drawArsenal(t);
     if (this.drawPowers) this.drawPowers(t);
     if (this.drawFlavors) this.drawFlavors(t);             // v0.99.82
+    if (this.drawFusions) this.drawFusions(t);             // v0.99.83 the blender + what the fusions do
     for (i = 0; i < this.weapons.length; i++) {
       var w = this.weapons[i];
       if (w.key !== 'whisk' || !w.pos) continue;

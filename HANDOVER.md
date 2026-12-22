@@ -12,6 +12,19 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-24 - v0.99.83 (page Version 99): WEAPON FUSION, THE BLENDER (Mark: "really work on phase 5, the fusing of the weapons").**
+  - `src3d/fusion3d.js`, knobs `FUSE3D`, the why + the full list in `docs/pokebonk_study/fusions.md`. Any two weapons at
+    level 6 (or evolved) become ONE of 30: 15 RECIPES, 10 FLAVOR MIXES, 5 SAME-FLAVOR giants. The slot is free
+    again, every roll of both is kept, it levels on to 5 stars; evolved parents make it stronger.
+  - THE BLENDER: a machine near the start of each zone (all 6 stages checked), a pink jar on the map; it comes to you when
+    a pair is ready; NOT NOW keeps it; once a zone; then the show (jar, whirr, reveal) and FUSED!
+  - Cards: "Ready to FUSE: X!" / "Fuses with Y: X". Pause: what is ready or closest. HOW TO PLAY > COOKBOOK: every recipe's
+    two weapons, the name once you have made it (first time: 40 gold), the flavor rules, the combo book.
+  - Fixed: armed snacks were swinging the weapon's rolling pin model (same key); it is `bigpin` now.
+  - Bot (real health, 8 runs at level 6): 6 fused (first at 2:26-4:40, two of them twice), falls at 2:48-6:36, about as before.
+  Suite 203/203.
+  NEXT: Mark plays it (COOKBOOK first); then phase 6, Main Street brought up to Jungle Island's look.
+
 - **2026-12-24 - v0.99.82 (page Version 98): FLAVORS + COMBOS (Mark: "keep going. Wherever we're at").**
   - `src3d/flavor3d.js`, knobs `FLAVOR3D`. Every weapon has a flavor; a hit can leave it on a snack, and it shows on it:
     SIZZLY (burns), STICKY (slow), FROSTY (3 chills = frozen solid), FIZZY (little stops), CRUNCHY (takes 15% more).

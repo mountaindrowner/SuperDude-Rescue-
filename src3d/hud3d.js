@@ -561,8 +561,54 @@ window.PC3 = window.PC3 || {};
     if (list) { list.classList.add('h-lock'); setTimeout(function () { list.classList.remove('h-lock'); }, again ? LOCK_AGAIN_MS : LOCK_MS); }
   };
   PC3.Hud.prototype.locked = function () { return performance.now() < (this._lockUntil || 0); };
+  // ---- v0.99.83 THE BLENDER (fusion3d.js) ------------------------------------------------------
+  PC3.fuseChips = function (D) {
+    var F = PC3.FLAVORS, h = '', two = D.fls.length && D.fls[0] !== D.fls[1] ? D.fls : D.fls.slice(0, 1);
+    two.forEach(function (f) { h += ' <span class="fv" style="--fv:' + F[f].col + '">' + F[f].name + '</span>'; });
+    return h;
+  };
+  // pick what to make: both weapons, what they become and why it fits
+  PC3.Hud.prototype.fuseWindow = function (P, R, pick, no) {
+    var o = this.overlay, self = this, W = PC3.WEAPONS; o.innerHTML = ''; o.style.display = 'flex';
+    var body = panelIn(o, 'THE BLENDER: PICK A FUSION', 'min(96vw, 1060px)'); if (body._panel) body._panel.classList.add('ui-open');
+    titleOf(body, 'FUSE 2 WEAPONS!', 'white').classList.add('rib');
+    var list = el('div', 'h-cards h-fuse', body); if (PC3.UI) PC3.UI.sfx('uiOpen');
+    this._pick = function (i) { if (P[i]) { self._pick = null; if (PC3.UI) PC3.UI.sfx('uiClick'); pick(P[i]); } };
+    P.forEach(function (p, i) {
+      var K = PC3.FUSION_KIND[p.D.kind], n = R.fuseStars(p.a, p.b), st = ''; for (var s = 0; s < 5; s++) st += s < n ? '&#9733;' : '<i>&#9733;</i>';
+      var b = el('button', 'h-card fz', list, '<div class="cb" style="--rc:' + K[1] + '"><span class="rp" style="color:' + K[1] + '">' + K[0] + '</span><span class="mx"><img src="' + art(W[p.a.key].icon) + '"><em>+</em><img src="' + art(W[p.b.key].icon) + '"></span><img class="to" src="' + art(W[p.D.key].icon) + '"></div>' +
+        '<div class="ct"><div class="cn">' + p.D.name + '</div><div class="cs"><span class="st">' + st + '</span>' + PC3.fuseChips(p.D) + '</div><div class="cd">' + p.D.line + '</div><div class="cx">' + (p.a.title || W[p.a.key].title) + ' + ' + (p.b.title || W[p.b.key].title) + '</div></div>' + (i < 4 ? '<div class="ck">' + (i + 1) + '</div>' : ''));
+      b.style.setProperty('--rc', K[1]); b.style.animationDelay = (i * 0.05) + 's';
+      b.addEventListener('click', function (e) { e.stopPropagation(); if (!self.locked() && self._pick) self._pick(i); });
+    });
+    el('div', 'h-fnote', body, 'The two become one and keep all their upgrades. You get a weapon slot back!');
+    var row = el('div', 'h-tools', body), bt = el('button', 'h-tool t-skip', row, 'NOT NOW');
+    bt.addEventListener('click', function (e) { e.stopPropagation(); if (self.locked()) return; if (PC3.UI) PC3.UI.sfx('uiBack'); no(); });
+    this.lockInput(list);
+  };
+  // the show: both go in the jar, it whirrs, out comes the new one
+  PC3.Hud.prototype.blendShow = function (p, icons, w, done) {
+    var o = this.overlay, self = this, D = p.D, T = [], over = false, ended = false, col = PC3.FUSION_KIND[D.kind][1]; o.innerHTML = ''; o.style.display = 'flex'; this._pick = null;
+    var box = el('div', 'h-blend', o), F = PC3.FLAVORS, c1 = D.fls[0] ? F[D.fls[0]].col : '#ff8fe0', c2 = D.fls[1] ? F[D.fls[1]].col : '#5ad0ff'; box.style.setProperty('--c1', c1); box.style.setProperty('--c2', c2); box.style.setProperty('--rc', col);
+    el('div', 'rays', box); el('div', 'sw', box); el('img', 'jar', box).src = art('icon_blender'); el('img', 'in a', box).src = art(icons[0]); el('img', 'in b', box).src = art(icons[1]);
+    var res = el('img', 'res', box), nm = el('div', 'nm', box), ds = el('div', 'ds', box); res.src = art(PC3.WEAPONS[D.key].icon);
+    function sfx(n) { if (PC3.UI) PC3.UI.sfx(n); }
+    function at(ms, fn) { T.push(setTimeout(fn, ms)); }
+    function show() {
+      if (over) return; over = true; T.forEach(clearTimeout); box.classList.add('go', 'out'); sfx('fused');
+      if (PC3.UI) PC3.UI.title(nm, D.name, { col: 'gold', scale: 5, max: Math.min(560, (window.innerWidth || 600) / (PC3.uiZ || 1) - 40) }); else nm.textContent = D.name;
+      ds.innerHTML = (p.isNew ? '<b class="nw">NEW FUSION! ' + PC3.fusionsFound() + ' OF ' + PC3.FUSION_IDS.length + '</b>' : '') + '<div>' + D.line + '</div><div class="ch">' + PC3.fuseChips(D) + '</div>';
+      setTimeout(function () { if (ended) return; var b = el('button', 'h-btn main', box, "LET'S GO!"); b.addEventListener('click', function (e) { e.stopPropagation(); if (PC3.UI) PC3.UI.sfx('uiClick'); fin(); }); }, 450);
+      setTimeout(function () { self._pick = function () { fin(); }; }, 700);
+    }
+    function fin() { if (ended) return; ended = true; self.closeCards(); done(); }
+    at(60, function () { box.classList.add('go'); sfx('whoosh'); }); at(560, function () { box.classList.add('whir'); sfx('blend'); }); at(1600, show);
+    box.addEventListener('click', function (e) { e.stopPropagation(); if (!over && !self.locked()) show(); });
+    this.lockInput(null); this._blend = { show: show, fin: fin };
+  };
   // v0.99.82 the weapon's FLAVOR on its card
   function flavChip(c) {
+    if (PC3.FUSIONS && PC3.FUSIONS[c.key]) return PC3.fuseChips(PC3.FUSIONS[c.key]);      // v0.99.83 both of its flavors
     var F = c.kind !== 'p' && PC3.FLAVOR_OF && PC3.FLAVORS[PC3.FLAVOR_OF[c.key]];
     return F ? ' <span class="fv" style="--fv:' + F.col + '">' + F.name + '</span>' : '';
   }
@@ -666,6 +712,8 @@ window.PC3 = window.PC3 || {};
     h += '</div>';
     var BM = PC3.BIG_MOVES && (PC3.BIG_MOVES[R.heroId] || PC3.BIG_MOVES.danny);
     if (BM && R.ultName) h += '<div class="l2">BIG MOVE: <b>' + R.ultName() + '</b> &nbsp; ' + (R.ult >= 2 ? 'SUPER!' : R.ult >= 1 ? 'READY!' : Math.floor((R.ult || 0) * 100) + '%') + '</div>';
+    var FN = R.fuseNeeds ? R.fuseNeeds() : [];                    // v0.99.83 what can fuse, or what is closest
+    if (FN.length) h += '<div class="l2 fz">' + (R.fusePairs().length ? 'READY FOR THE BLENDER: ' : 'NEXT FUSION: ') + FN.join('<br>') + '</div>';
     if (PC3.COMBOS) h += '<div class="l2">COMBOS THIS RUN: <b>' + (R.combos || 0) + '</b> &nbsp; FOUND <b>' + PC3.combosFound() + ' OF 6</b></div>';
     return h + '</div>';
   };
