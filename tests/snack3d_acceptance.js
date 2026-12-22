@@ -810,7 +810,7 @@ async function startRun(p, hero, stage, mortal) {
         R.addShock = add0; R.boss = null; R.hud.boss(null); R.clearShocks(); R.clearMarks(); R.eshots = []; R.enemies.length = 0;
         const bad = Object.keys(out).filter(k => out[k] !== true);
         R.maxHp = R.hp = 100;
-        return (set.length === 5 && !bad.length) || { key: B.key, out };
+        return (set.length >= 5 && !bad.length) || { key: B.key, out };   // v0.99.75 the GUARDIAN has six
       }, st);
     });
   }
@@ -1848,6 +1848,50 @@ async function startRun(p, hero, stage, mortal) {
     const med = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
     const ok = !wet.length && !big.length && med(parts) <= 3 && med(lens) < 0.3 && Object.keys(waves).every(w => /^(square|sine|triangle|sawtooth)$/.test(w));
     return ok || { wet: wet.slice(0, 5), big, parts: med(parts), len: med(lens), waves: Object.keys(waves) };
+  });
+
+  await test('bosses', 'v0.99.75 THE BOSS RULEBOOK: the TEMPLE GUARDIAN\'s stone pillars / idol beam / rolling boulder; keep away too long and it LEAPS, hug it and it SHOVES, it grows IMPATIENT, a King CHANGES at 66% and 33% (untouchable while it does, stones rain in the final phase), and no boss hit takes over 35% of your health', async () => {
+    await page.calm();
+    return await page.evaluate(() => {
+      const R = PC3.game, RB = PC.SNACK.BOSSRULES3D, out = {}, keep = { hp: R.hp, maxHp: R.maxHp, px: R.px, py: R.py };
+      const step = (sec) => { for (let i = 0; i < sec * 30; i++) { R.iframes = 0; R.hp = R.maxHp; R.updateBoss(1 / 30); R.updateZones && R.updateZones(1 / 30); } };
+      try {
+        R.enemies.length = 0; R.spawnBoss(false, true); R.state = 'play';
+        const B = R.boss; B.key = 'guardian'; B.x = R.px + 200; B.y = R.py;
+        out.set = PC3.BOSS_MOVES.guardian.join(',') === 'pillars,hop,idolbeam,boulder,spiral,summon';
+        // the three signatures
+        R.clearMarks(); R.bossDo(B, 'pillars', -1, 0); out.pillars = R.zones.length >= 9 && B.st === 'roots';
+        R.clearMarks(); R.bossDo(B, 'idolbeam', -1, 0); out.idolbeam = B.st === 'laser' && R.zones.some(z => z.jump);
+        R.clearMarks(); R.bossDo(B, 'boulder', -1, 0); out.boulder = R.zones.length >= 13 && B.boulders && B.boulders.length >= 1;
+        step(0.6); out.rolling = !!(B.boulders && B.boulders.length);
+        // keep away too long: the LEAP
+        R.clearMarks(); B.boulders = null; B.st = 'chase'; B.stT = 99; B.farT = 0; B.x = R.px + RB.KITE_R + 200; B.y = R.py;
+        step(RB.KITE_SEC + 0.3); out.leap = B.st === 'flop' && B.leap === true;
+        // hug it: the SHOVE
+        R.clearMarks(); B.st = 'chase'; B.stT = 99; B.leap = false; B.hugT = 0; B.alt = 0;
+        for (let i = 0; i < (RB.HUG_SEC + 0.3) * 30; i++) { B.x = R.px + B.r * 0.5; B.y = R.py; R.updateBoss(1 / 30); if (B.st !== 'chase') break; }
+        out.shove = B.st === 'roots' && R.zones.some(z => Math.abs(z.r - (B.r + 120)) < 1);
+        // impatience
+        const g0 = R.bossImp(B); B.age = RB.IMPATIENT_AFTER + 20; out.impatient = g0 === 0 && Math.abs(R.bossImp(B) - 20 * RB.IMPATIENT_RATE) < 1e-6;
+        B.age = 0;
+        // the King's PHASES
+        R.clearMarks(); B.st = 'chase'; B.stT = 99; B.x = R.px + 200; B.y = R.py;
+        B.hp = B.maxHp * 0.6; R.updateBoss(1 / 30);
+        out.phase2 = B.phase === 2 && B.st === 'phase' && B.fury;
+        const hp0 = B.hp; R.hit(B, 500, 0, 0); out.untouchable = B.hp === hp0;
+        step(RB.PHASE_SEC + 0.2); out.back = B.st !== 'phase';
+        B.hp = B.maxHp * 0.3; B.st = 'chase'; B.stT = 99; R.updateBoss(1 / 30); out.phase3 = B.phase === 3;
+        step(RB.PHASE_SEC + 0.2); R.clearMarks(); B.st = 'chase'; B.stT = 99; B.rainT = 0.01; B.x = R.px + 200; B.y = R.py; R.updateBoss(1 / 30);
+        out.rain = R.zones.length >= RB.RAIN_N;
+        // the HIT CAP
+        R.maxHp = 100; R.hp = 100; R.iframes = 0; R.punish(999, R.px + 10, R.py, 100);
+        out.cap = R.hp >= 100 - Math.round(100 * RB.HIT_CAP) && R.hp < 100;
+      } finally {
+        R.clearMarks(); R.clearShocks(); if (R.boss) { R.boss = null; R.hud.boss(null); } R.finalFight = false;
+        R.maxHp = keep.maxHp; R.hp = keep.hp; R.px = keep.px; R.py = keep.py; R.state = 'play'; R.slowT = 0; R.hitStop = 0; R.kvx = R.kvy = 0;
+      }
+      return Object.values(out).every(Boolean) || out;
+    });
   });
 
   await test('errors', 'no page errors anywhere in this suite', async () => page._errs.length === 0 || page._errs.slice(0, 5));

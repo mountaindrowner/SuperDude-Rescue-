@@ -426,6 +426,20 @@ PC.SNACK = PC.SNACK || {};
     GEM_PULL_R: 700,             // only gems this near (px) fly to you at the portal; coins all come
     RESUME_SAFE: 0.5,            // seconds of safety after a window closes            vs PB 0.4-0.6 s input lock
   };
+  // MAIN STREET 3D BOSS RULEBOOK (v0.99.75, Mark: "Do it. Make it happen." -> the boss rulebook; the
+  // PokéBonk study's boss rules, our own moves): every boss keeps you in the fight and gets harder the
+  // longer it runs; a King changes at two health marks; no single hit can take most of your health.
+  T.BOSSRULES3D = {
+    KITE_R: 520, KITE_SEC: 3.0,      // farther than this for this long: it LEAPS onto you        vs PB anti-kite gap closers
+    HUG_R: 40, HUG_SEC: 1.6,         // hugging it (its body + this) this long: it SHOVES you off
+    IMPATIENT_AFTER: 30,             // seconds into a fight before it grows IMPATIENT              vs PB impatience
+    IMPATIENT_RATE: 0.012,           // then +1.2% chase speed and -1.2% rest between moves a second
+    IMPATIENT_MAX: 0.4,              // up to 40%
+    PHASES: [0.66, 0.33],            // a KING changes at 66% and 33% of its health                 vs PB king phases
+    PHASE_SEC: 1.8,                  // the change: it cannot be hurt this long (a ring rolls out: hop it)
+    RAIN_EVERY: 3.2, RAIN_N: 3,      // the FINAL PHASE: stones rain on the arena every 3.2 s, 3 at a time
+    HIT_CAP: 0.35,                   // one boss hit never takes more than 35% of your max health  vs PB sized hits
+  };
   // MAIN STREET 3D snack RANKS (v0.99.53, Phase 2, the playtest: "later
   // minutes bring bigger, stronger kinds, not only the same small ones made
   // tougher"). From `at` (a part of the stage) a share of the walking snacks

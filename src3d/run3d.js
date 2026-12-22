@@ -203,7 +203,8 @@ window.PC3 = window.PC3 || {};
   function rnd(a, b) { return a + Math.random() * (b - a); }
   var CDF = (S.HAND3D && S.HAND3D.CD_FLOOR) || 0.12;
   var L3 = S.LOOT3D || {}, P3 = S.PORTAL3D || {}, ST = S.STAGE3D || null, RK = S.RANKS3D || null, FA = S.FAIR3D || {}, ZN = S.ZONES3D || null;
-  var DR = ZN && S.DIRECTOR3D ? S.DIRECTOR3D : null;     // v0.99.72 the spawn DIRECTOR (PokéBonk's balance curves)
+  var DR = ZN && S.DIRECTOR3D ? S.DIRECTOR3D : null;
+  var RB = S.BOSSRULES3D || null;                       // v0.99.75 the boss rulebook     // v0.99.72 the spawn DIRECTOR (PokéBonk's balance curves)
   var S3_RESUME_SAFE = FA.RESUME_SAFE || 0.5;
   var WPNS = ['fork', 'wspoon', 'spatula', 'rollpin'];   // v0.99.53 what an ARMED snack grabs
   function TIER() { var T = S.TIERS3D; return (T && T[(PC3.tier || 1) - 1]) || { hp: 1, dmg: 1, spawn: 1, gold: 1 }; }
@@ -717,6 +718,7 @@ window.PC3 = window.PC3 || {};
     var crit = this.stats.critChance && Math.random() < this.stats.critChance;
     if (crit) { dmg *= 2; if (PC3.SFX) PC3.SFX.play('crit', { x: e.x, y: e.y }); }   // v0.99.73 a crit has its own ping
     if (this.items.icecube && !e.boss && Math.random() < PC3.itemChance(this, 'icecube', 0.08)) { e.slowT = Math.max(e.slowT || 0, 2); e.iceT = 2; }
+    if (e.boss && e.phaseT > 0) { dmg = 0; e.flash = 0.05; }    // v0.99.75 a King CHANGING cannot be hurt
     this.dpsMark(e, dmg);
     if (e.fsec) dmg = this.fairDmg(e, dmg);
     e.hp -= dmg; e.flash = 0.09;
@@ -1985,6 +1987,31 @@ window.PC3 = window.PC3 || {};
     if (!B || B.dead) return;
     var dx = this.px - B.x, dy = this.py - B.y, d = Math.sqrt(dx * dx + dy * dy) || 1, sp = B.spd, mv = 1;
     B.stT -= dt;
+    // v0.99.75 THE RULEBOOK: no kiting it forever, no hugging it, it grows impatient, a King has phases
+    if (RB && !B.super) {
+      B.age = (B.age || 0) + dt;
+      if (B.phaseT > 0) B.phaseT -= dt;
+      var imp = this.bossImp(B);
+      sp *= 1 + imp;
+      if (imp >= 0.1 && !B.impTold) { B.impTold = true; this.hud.toast(B.name + ' GROWS IMPATIENT!', '#ff9d3b'); }
+      if (B.st === 'chase' && this.state === 'play') {
+        B.farT = d > RB.KITE_R ? (B.farT || 0) + dt : 0;
+        B.hugT = d < B.r + HERO_R + RB.HUG_R ? (B.hugT || 0) + dt : 0;
+        if (B.farT > RB.KITE_SEC) { B.farT = 0; this.bossDo(B, 'leap', dx / d, dy / d); }
+        else if (B.hugT > RB.HUG_SEC) { B.hugT = 0; this.bossDo(B, 'shove', dx / d, dy / d); }
+      }
+      if (B.king && B.st !== 'phase') {
+        var ph = B.hp < B.maxHp * RB.PHASES[1] ? 3 : B.hp < B.maxHp * RB.PHASES[0] ? 2 : 1;
+        if (ph > (B.phase || 1)) this.bossPhase(B, ph);
+      }
+      if (B.phase >= 3 && B.st !== 'phase') {                         // the FINAL PHASE: stones rain on the arena
+        B.rainT = (B.rainT === undefined ? 1 : B.rainT) - dt;
+        if (B.rainT <= 0) {
+          B.rainT = RB.RAIN_EVERY * (B.key === 'guardian' ? 0.9 : 1);
+          for (var rq = 0; rq < RB.RAIN_N; rq++) { var ra = Math.random() * Math.PI * 2, rr = rq ? rnd(70, 220) : rnd(0, 40); this.zone({ shape: 'circle', x: this.px + Math.cos(ra) * rr, y: this.py + Math.sin(ra) * rr, r: 48, T: 1.05 + rq * 0.12, dmg: 14, kb: 380, fx: 'slam' }); }
+        }
+      }
+    }
     if (B.super) {
       // OVERTIME: relentless, a little faster every few seconds
       var OT = S.OVERTIME;
@@ -2097,16 +2124,20 @@ window.PC3 = window.PC3 || {};
       if (fk >= 1) {
         B.alt = 0; this.shake = 0.5;
         this.addShock(B.tx, B.ty, B.fury ? 400 : 330);                       // (the circle's own zone dealt the flop)
-        for (var gp = 0; gp < 6; gp++) {
+        if (!B.leap) for (var gp = 0; gp < 6; gp++) {
           var ga = gp / 6 * Math.PI * 2 + Math.random() * 0.5, gdm = this.gfx.decal('mustard'), gx = B.tx + Math.cos(ga) * 130, gy = B.ty + Math.sin(ga) * 130;
           gdm.mat.emissiveColor.set(0.55, 1, 0.45); this.gfx.placeDecal(gdm, gx, gy, 50, 0.85);
           this.hazards.push({ d: gdm, x: gx, y: gy, r: 42, t: 5, dmg: 6 });
         }
         this.gfx.glow.burst(B.tx / U, 0.2, -B.ty / U, 1, 10, 0.6, PC3.GLOW.ring, PC3.COL.green);
-        if (PC.audio && PC.audio.splat) PC.audio.splat();
+        if (B.leap) this.bsfx('slam', B.tx, B.ty); else if (PC.audio && PC.audio.splat) PC.audio.splat();
         if (PC.audio && PC.audio.bossHit) PC.audio.bossHit();
-        B.st = 'chase'; B.stT = this.bossGap(B);
+        B.leap = false; B.st = 'chase'; B.stT = this.bossGap(B);
       }
+    } else if (B.st === 'phase') {
+      // v0.99.75 A KING CHANGES: it roars and shakes in place, untouchable, then comes back harder
+      mv = 0; B.flash = 0.04;
+      if (B.stT <= 0) { B.st = 'chase'; B.stT = 1.0; }
     } else if (B.st === 'summon') {
       mv = 0;
       if (B.stT <= 0) {
@@ -2119,7 +2150,7 @@ window.PC3 = window.PC3 || {};
       }
     }
     // PHASE 2 at half health: FURIOUS (faster, shorter gaps, red)
-    if (!B.super && !B.fury && B.hp < B.maxHp * 0.5) {
+    if (!B.super && !B.fury && !(B.king && RB) && B.hp < B.maxHp * 0.5) {
       B.fury = true; this.shake = 0.4;
       this.hud.toast(B.name + ' IS FURIOUS!', '#ff6b6b');
       this.gfx.glow.burst(B.x / U, 2.5, -B.y / U, 1, 9, 0.6, PC3.GLOW.ring, PC3.COL.red);
@@ -2148,7 +2179,7 @@ window.PC3 = window.PC3 || {};
       if (B.super && this.iframes <= 0 && this.state === 'play') {
         if (this.revives > 0) this.down(); else { this.hp = 0; this.end(false); }
       } else if (B.st === 'charge') this.punish(28, B.x, B.y, 760);          // v0.99.57 a charge THROWS you
-      else this.hurt(B.dmg);
+      else this.hurt(RB ? Math.min(B.dmg, Math.max(1, Math.round(this.maxHp * RB.HIT_CAP))) : B.dmg);
     }
     // v0.99.57 the furious GLOOP KING leaves a trail of slime behind him
     if (B.key === 'gloop' && B.fury && B.st === 'chase') {
@@ -2164,10 +2195,30 @@ window.PC3 = window.PC3 || {};
       if (!sk.hit && Math.abs(pd - sk.r) < 20 && this.alt < DODGE_ALT) { sk.hit = true; this.punish(18, sk.x, sk.y, 460); }
       if (sk.r >= sk.R) { this.gfx.freeDecal(sk.d); this.shocks.splice(si2, 1); }
     }
+    // v0.99.75 the GUARDIAN's rolling boulders (their lanes of zones deal the hits; this is the stone you see)
+    if (B.boulders) for (var bo = B.boulders.length - 1; bo >= 0; bo--) { var BB = B.boulders[bo]; BB.t += dt; if (BB.t > BB.T) B.boulders.splice(bo, 1); }
     this.hud.boss(B.name, B.hp / B.maxHp, B.hp, B.maxHp);
   };
   // Big Frank's move rotation: hop-stomp, charge, mustard spray, summon
-  PC3.Run.prototype.bossGap = function (B) { return rnd(3.5, 5) * (B.fury ? 0.7 : 1); };
+  PC3.Run.prototype.bossGap = function (B) { return rnd(3.5, 5) * (B.fury ? 0.7 : 1) * (1 - this.bossImp(B)); };
+  // v0.99.75 IMPATIENCE: 0 for the first IMPATIENT_AFTER s of a fight, then +RATE a second, up to MAX
+  PC3.Run.prototype.bossImp = function (B) { return RB && !B.super ? Math.min(RB.IMPATIENT_MAX, Math.max(0, ((B.age || 0) - RB.IMPATIENT_AFTER) * RB.IMPATIENT_RATE)) : 0; };
+  // v0.99.75 A KING CHANGES (66% and 33%): a staged moment, untouchable, then harder (FURIOUS; the final
+  // phase rains stones on the arena)
+  PC3.Run.prototype.bossPhase = function (B, ph) {
+    var X = B.x / U, Z = -B.y / U, gl = this.gfx.glow;
+    this.clearMarks(); B.boulders = null; B.ez = null; B.alt = 0; B.leap = false;
+    B.phase = ph; B.st = 'phase'; B.stT = RB.PHASE_SEC; B.phaseT = RB.PHASE_SEC; B.fury = true; B.farT = B.hugT = 0;
+    this.slowT = Math.max(this.slowT || 0, 0.6); this.shake = Math.max(this.shake, 0.6);
+    this.addShock(B.x, B.y, 360);                                            // the change rolls a ring out: hop it
+    for (var r = 0; r < 3; r++) gl.burst(X, 0.2 + r * 0.05, Z, 0.9, 9 + r * 4, 0.7 + r * 0.15, PC3.GLOW.ring, r === 1 ? PC3.COL.gold : PC3.COL.red);
+    gl.burst(X, 6, Z, 2.5, 0.4, 1.2, PC3.GLOW.pillar, ph >= 3 ? PC3.COL.red : PC3.COL.gold, 14);
+    var GN = B.key === 'guardian';
+    this.hud.banner(B.name, ph >= 3 ? (GN ? 'THE TEMPLE CRUMBLES! WATCH FOR FALLING STONES!' : 'FINAL PHASE! WATCH FOR FALLING STONES!') : (GN ? 'THE TEMPLE AWAKENS! IT GETS ANGRY!' : 'PHASE 2! IT GETS ANGRY!'), ph >= 3 ? '#ff6b6b' : '#ff9d3b');
+    if (PC.audio && PC.audio.roar) PC.audio.roar();
+    this.bsfx('impact', B.x, B.y, 1);
+    this.later(0.5, function () { this.bsfx('crash', B.x, B.y, 1); });
+  };
   PC3.Run.prototype.clearMarks = function () {
     var self = this;
     this.marks.forEach(function (m) { self.gfx.freeDecal(m.d); });
@@ -2247,7 +2298,9 @@ window.PC3 = window.PC3 || {};
     if (this.iframes > 0 || this.state !== 'play') return false;
     var hp0 = this.hp;
     // v0.99.65: every boss hit scales with the tier's damage (only HOTPLATE and the CRUSHER did before)
-    this.hurt(Math.round(dmg * TIER().dmg * (this.boss && this.boss.fury ? 1.15 : 1)));
+    var hd = Math.round(dmg * TIER().dmg * (this.boss && this.boss.fury ? 1.15 : 1));
+    if (RB) hd = Math.min(hd, Math.max(1, Math.round(this.maxHp * RB.HIT_CAP)));   // v0.99.75 no single boss hit takes most of your health
+    this.hurt(hd);
     if (this.hp >= hp0) return false;
     var dx = this.px - fx, dy = this.py - fy, l = Math.sqrt(dx * dx + dy * dy);
     if (z && z.shape === 'rect') {                                   // out of a lane: sideways, the near way
@@ -2324,7 +2377,7 @@ window.PC3 = window.PC3 || {};
     cake: ['barrage', 'triple', 'popper', 'spiral', 'summon'], // THE PARTY: candle barrage, triple stomp, party popper, sprinkle storm
     vending: ['laser', 'fan', 'bounce', 'spiral', 'summon'],   // THE MACHINE: laser sweep, can cannon, pinball charge, soda spiral
     gloop: ['flop', 'slurp', 'goorain', 'spiral', 'summon'],   // THE SLIME: belly flop, slurp, goo rain, goo spiral
-    guardian: ['hop', 'roots', 'charge', 'spiral', 'summon'],   // v0.99.60 THE TEMPLE GUARDIAN (first version: its own moves next)
+    guardian: ['pillars', 'hop', 'idolbeam', 'boulder', 'spiral', 'summon'],   // v0.99.75 THE TEMPLE GUARDIAN: stone pillars, stomps, the idol beam, the rolling boulder
   };
   var SPIRAL = { guardian: ['STONE STORM', PC3.COL.gold, [1, 0.8, 0.4]], broc: ['LEAF STORM', PC3.COL.green, [0.55, 1, 0.3]], cake: ['SPRINKLE STORM', PC3.COL.pink, [1, 0.55, 0.85]],
     vending: ['SODA SPIRAL', PC3.COL.cyan, [0.25, 0.85, 1]], gloop: ['GOO SPIRAL', PC3.COL.purple, [0.75, 0.4, 1]], frank: ['MUSTARD SPIRAL', PC3.COL.gold, [1, 0.8, 0.25]] };
@@ -2463,6 +2516,45 @@ window.PC3 = window.PC3 || {};
       this.zone({ shape: 'circle', x: B.x, y: B.y, r: 105, T: B.stT, dmg: 34, kb: 950, fx: 'gulp' });
       this.hud.toast('SLURP! RUN AWAY OR GET CHOMPED!', '#a8e04a');
       this.bsfx('slurp', B.x, B.y);
+    } else if (mv === 'leap') {
+      // v0.99.75 THE RULEBOOK's GAP CLOSER (you kept away too long): a leap onto the circle under you
+      B.st = 'flop'; B.leap = true; B.flT = 0; B.flDur = F ? 1.05 : 1.25; B.fx0 = B.x; B.fy0 = B.y; B.tx = this.px; B.ty = this.py;
+      this.zone({ shape: 'circle', x: B.tx, y: B.ty, r: 120, T: B.flDur, dmg: 26, kb: 720, fx: 'slam' });
+      this.hud.toast(B.key === 'guardian' ? 'THE GUARDIAN LEAPS! GET OUT OF THE CIRCLE!' : 'IT LEAPS AT YOU! GET OUT OF THE CIRCLE!', '#ff6b6b');
+      this.bsfx('whoosh2', B.x, B.y);
+    } else if (mv === 'shove') {
+      // v0.99.75 THE RULEBOOK's SHOVE (you hugged it too long): a ring of force around it
+      B.st = 'roots'; B.stT = 0.95;
+      this.zone({ shape: 'circle', x: B.x, y: B.y, r: B.r + 120, T: 0.7, dmg: 14, kb: 900, fx: 'slam' });
+      this.hud.toast('TOO CLOSE! IT SHOVES YOU OFF!', '#ff6b6b');
+    } else if (mv === 'pillars') {
+      // STONE PILLARS (the GUARDIAN): a ring of pillars erupts around you, then one right where you stand:
+      // wait for the ring, then step out through it
+      B.st = 'roots'; B.stT = 2.3;
+      var pn = F ? 10 : 8, pr = 165, pa = Math.random() * 6.28, cx0 = this.px, cy0 = this.py;
+      for (k = 0; k < pn; k++) this.zone({ shape: 'circle', x: cx0 + Math.cos(pa + k * Math.PI * 2 / pn) * pr, y: cy0 + Math.sin(pa + k * Math.PI * 2 / pn) * pr, r: 46, T: 1.1 + k * 0.03, dmg: 24, kb: 520, fx: 'spike' });
+      this.zone({ shape: 'circle', x: cx0, y: cy0, r: 95, T: F ? 1.75 : 1.95, dmg: 26, kb: 640, fx: 'spike' });
+      this.hud.toast('STONE PILLARS! WAIT FOR THE RING, THEN STEP OUT!', '#f2c33c');
+      this.bsfx('creak', B.x, B.y);
+    } else if (mv === 'idolbeam') {
+      // THE IDOL BEAM (the GUARDIAN): its eyes charge, then a beam sweeps the fan in front: hop it
+      var side2 = Math.random() < 0.5 ? -1 : 1;
+      B.st = 'laser'; B.lzT = 0; B.lzOn = false; B.lzCharge = F ? 0.9 : 1.1; B.lzDur = F ? 1.0 : 1.25;
+      B.lzA0 = toA - 1.2 * side2; B.lzA1 = toA + 1.2 * side2; B.lzA = B.lzA0;
+      this.zone({ shape: 'cone', x: B.x, y: B.y, r: 470, arc: 2.4, ang: toA, T: B.lzCharge, jump: true, noHit: true });
+      this.hud.toast('THE IDOL BEAM! HOP IT!', '#f2c33c');
+      this.bsfx('lasercharge', B.x, B.y);
+    } else if (mv === 'boulder') {
+      // THE ROLLING BOULDER (the GUARDIAN): a lane lights up, then a boulder thunders down it
+      var lanes2 = F ? 2 : 1;
+      B.st = 'roots'; B.stT = 2.0; B.boulders = [];
+      for (var lb = 0; lb < lanes2; lb++) {
+        var ba = toA + (lanes2 > 1 ? (lb ? 0.3 : -0.3) : 0), step = 52, nst = 13, t0 = 0.95;
+        for (k = 1; k <= nst; k++) this.zone({ shape: 'circle', x: B.x + Math.cos(ba) * (B.r + k * step), y: B.y + Math.sin(ba) * (B.r + k * step), r: 50, T: t0 + k * 0.06, dmg: 26, kb: 700, fx: k % 3 ? null : 'slam' });
+        B.boulders.push({ x: B.x + Math.cos(ba) * B.r, y: B.y + Math.sin(ba) * B.r, ang: ba, t: 0, t0: t0, spd: step / 0.06, T: t0 + nst * 0.06 + 0.15 });
+      }
+      this.hud.toast('ROLLING BOULDER! GET OUT OF THE LANE!', '#ff6b6b');
+      this.later(0.9, function () { if (self.boss === B) self.bsfx('crash', B.x, B.y, 0.8); });
     } else {
       B.st = 'hop'; B.stT = 0.8; B.vy = 9; B.hopsLeft = 0;
     }
@@ -2472,6 +2564,12 @@ window.PC3 = window.PC3 || {};
   var LOBCOL = [1, 0.85, 0.2], GOOCOL = [0.5, 1, 0.4];
   PC3.Run.prototype.drawBossFx = function (dt, t) {
     var M = this.models, G = this.gfx, Zs = this.zones || [], i, B = this.boss;
+    // v0.99.75 the GUARDIAN's boulders: rising out of the temple floor, then thundering down the lane
+    if (B && B.boulders) for (i = 0; i < B.boulders.length; i++) {
+      var BB = B.boulders[i], run = Math.max(0, BB.t - BB.t0), bx = BB.x + Math.cos(BB.ang) * run * BB.spd, by = BB.y + Math.sin(BB.ang) * run * BB.spd, bs = 2.4 * Math.min(1, BB.t / 0.4);
+      M.draw('boulder', bx / U, 0.9 * bs * 0.42, -by / U, PC3.yawOf(BB.ang), run * 14, 0, bs, null);
+      if (run > 0) G.glow.add(bx / U, 0.2, -by / U, 1.4, PC3.GLOW.dot, [0.75, 0.6, 0.45], 0.35);
+    }
     // v0.99.58 the heroes' abilities you can see: CARLOS's moons, KEVIN's rally
     if (this.moonN) for (i = 0; i < this.moonN; i++) {
       var ma = this.moonA + i * Math.PI * 2 / this.moonN, mR = 62 * Math.sqrt(this.stats.areaMult), mx = this.px + Math.cos(ma) * mR, my = this.py + Math.sin(ma) * mR;
@@ -2558,6 +2656,7 @@ window.PC3 = window.PC3 || {};
     else if (st === 'popper') { o.open = 1; o.armP = -1.7; o.lean = B.stT > 0.45 ? -0.26 : 0.32; o.brow = 0.6; }
     else if (st === 'laser') { o.open = B.lzOn ? 0.55 : 0.1; o.brow = 0.85; o.lean = -0.06; o.armP = -1.0; if (B.lzOn) o.roll = Math.sin(t * 40) * 0.02; }
     else if (st === 'slurp') { o.open = 1; o.lean = 0.22; o.armP = -1.3; o.brow = 0.5; o.roll = Math.sin(t * 18) * 0.02; }
+    else if (st === 'phase') { o.open = 1; o.armP = -2.9; o.lean = -0.28; o.brow = 0.95; o.roll = Math.sin(t * 34) * 0.05; }   // v0.99.75 a King changing: a roar to the sky
     if (B.fury && st === 'chase') o.roll += Math.sin(t * 31) * 0.015;               // shaking with rage
     if (o.squint) o.open = Math.max(o.open, 0.35);
     // look at the hero: how far off to the side of where the boss faces

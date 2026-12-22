@@ -382,6 +382,11 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   noise with slides, arpeggios for happy moments, dry; our own notes, jingles and motifs. Replaces U2's
   layered style.
 
+- **F34. The boss rulebook** (Mark, 2026-12-22: "Do it. Make it happen."): every boss closes the gap if
+  you keep away, shoves you off if you hug it, and grows impatient; a King changes at 66% and 33% (a
+  staged, untouchable moment, then harder; the final phase rains stones); no single boss hit takes over
+  35% of your health. The Temple Guardian has its own pillars, idol beam and rolling boulder.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

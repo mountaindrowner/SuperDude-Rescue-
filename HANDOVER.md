@@ -12,6 +12,27 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-22 - v0.99.75: THE BOSS RULEBOOK, THE TEMPLE GUARDIAN FIRST (Mark: "Do it. Make it happen.").**
+  - tuning.js `BOSSRULES3D` + run3d (every boss, `RB`):
+    - NO KITING: farther than KITE_R (520 px) for KITE_SEC (3 s) and it LEAPS onto you (`bossDo 'leap'`:
+      the flop machinery with `B.leap`, a 120 px red circle, a slam, no goo).
+    - NO HUGGING: within its body + HUG_R (40) for HUG_SEC (1.6 s) and it SHOVES you off (`'shove'`: a
+      ring of force around it, big knockback).
+    - IMPATIENCE (`bossImp`): after 30 s of a fight, +1.2% chase speed and -1.2% rest between moves a
+      second, up to 40% (a toast at 10%).
+    - A KING CHANGES at 66% and 33% (`bossPhase`): untouchable for 1.8 s (`B.phaseT`; hits do 0), slow
+      motion, a roar + impact + crash, rings, a sky pillar, a hop-it ring rolling out, a banner (the
+      Guardian's: THE TEMPLE AWAKENS / THE TEMPLE CRUMBLES), then FURIOUS; the FINAL PHASE rains stones
+      on the arena (3 red circles every ~3 s). Kings no longer use the old 50% fury.
+    - SIZED HITS: no single boss hit (punish or contact) takes more than 35% of your max health.
+  - THE TEMPLE GUARDIAN's own set: STONE PILLARS (a ring of pillars around you, then one under you:
+    wait for the ring, then step out), stomps, the IDOL BEAM (a gold sweep: hop it), the ROLLING
+    BOULDER (a lane lights up, then a boulder thunders down it; two lanes when furious; drawn as the
+    `boulder` model rolling, `B.boulders`), the stone storm, summons.
+  Suite 171/171 (+1 rulebook test; the per-stage move test now allows 5+ moves).
+  NEXT: Mark fights the Guardian on the itch build; then the same rulebook's signatures for the
+  other Kings (Frank, Broc, Cake, Vending, Gloop already have five each; they get the rules now).
+
 - **2026-12-21 - v0.99.74 (page Version 90): OUR SOUNDS IN POKEBONK'S CHARACTER (Mark: "Lets make sure our sound effects are
   similar to the pokebonk but our own").**
   - THEIR CHARACTER, measured from 50 of their effects (docs/pokebonk_study/sound_inventory.md): a
