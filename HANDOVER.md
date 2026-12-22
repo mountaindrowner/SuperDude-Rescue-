@@ -12,7 +12,7 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-22 - v0.99.76: THE POKEBONK-STYLE UI (Mark: "I wouldn't mind if our UI very closely matched Pokebonk ... icon size and font and look").**
+- **2026-12-22 - v0.99.76 (page Version 92): THE POKEBONK-STYLE UI (Mark: "I wouldn't mind if our UI very closely matched Pokebonk ... icon size and font and look").**
   - FONTS: `assets/fonts` (OFL, fontsource): M PLUS Rounded 1c 700-900 as 'PC Rounded' (titles, keys,
     numbers, HUD) and Nunito 600-900 as 'PC Text' (body); weight 700 default, tabular numbers. CREDITS.txt.
   - TOKENS (play3d.html, the v0.99.76 block at the end of the styles): --ft / --fb, ink #2b2140 family,
