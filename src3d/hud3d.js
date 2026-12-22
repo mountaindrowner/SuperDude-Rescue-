@@ -572,10 +572,10 @@ window.PC3 = window.PC3 || {};
       '<div>GOLD <b>' + r.gold + '</b></div>' +
       '<div class="note">Spend your gold in the SHOP on the main menu.</div>' +
       '<div class="note">BEST ' + clock(r.best) + '</div></div>';
-    if (r.king) sub = sub.replace('<div class="res">', '<div class="res"><div style="color:#dd6f17">YOU BEAT <b>' + (r.kingName || 'KING FRANK') + '</b>!</div>');
+    if (r.king) sub = sub.replace('<div class="res">', '<div class="res"><div style="color:#f2c33c">YOU BEAT <b>' + (r.kingName || 'KING FRANK') + '</b>!</div>');
     var TD = PC.SNACK.TIERS3D && PC.SNACK.TIERS3D[(r.tier || 1) - 1];
     if (TD) sub = sub.replace('<div class="res">', '<div class="res"><div style="color:' + TD.col + '">TIER ' + r.tier + ': ' + TD.label + '</div>');
-    if (r.opened) sub = sub.replace('<div class="note">BEST', '<div style="color:#43a52a">TIER ' + r.opened + ' UNLOCKED!</div><div class="note">BEST');
+    if (r.opened) sub = sub.replace('<div class="note">BEST', '<div style="color:#a8e04a">TIER ' + r.opened + ' UNLOCKED!</div><div class="note">BEST');
     this.menu(r.king ? 'YOU WON!' : r.cleared ? 'YOU SURVIVED!' : 'LUNCH IS OVER!', sub, [
       { label: 'PLAY AGAIN', main: true, fn: function () { location.reload(); } },
       { label: 'MAIN MENU', fn: function () { try { sessionStorage.removeItem('pc3d.quick'); } catch (e) {} location.reload(); } },

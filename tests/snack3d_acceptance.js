@@ -1457,6 +1457,29 @@ async function startRun(p, hero, stage, mortal) {
     });
   });
 
+  await test('ui', 'NO WHITE SURFACES: panels, keys, HUD plates, slots, toasts and cards are the lab navy with light words on them (v0.99.78, Mark: "the white is kind of jarring")', async () => {
+    return await page.evaluate(async () => {
+      const R = PC3.game, H = PC3.hud, bad = [], seen = {};
+      const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+      const cols = t => (String(t).match(/rgba?\([^)]*\)/g) || []).map(x => x.match(/[\d.]+/g).map(Number)).filter(c => c.length < 4 || c[3] >= 0.4);
+      const look = (sel, words) => {
+        const e = document.querySelector(sel); if (!e) { bad.push('missing ' + sel); return; }
+        const cs = getComputedStyle(e), bg = cols(cs.backgroundColor).concat(cols(cs.backgroundImage)); seen[sel] = bg.length;
+        if (!bg.length) bad.push(sel + ' has no surface');
+        bg.forEach(c => { if (lum(c) > 0.3) bad.push(sel + ' is light: ' + c); });
+        if (words) { const L = lum(cols(cs.color)[0]), D = Math.max.apply(null, bg.map(lum)); if ((L + 0.05) / (D + 0.05) < 4) bad.push(sel + ' words too faint'); }
+      };
+      R.state = 'play'; H._lastGear = ''; H.weapons(R); H.frame(R, 0.016); H.toast('HELLO', '#f2c33c');
+      ['.h-plate', '.h-zplate', '.h-time', '.h-gold', '.h-toast', '.h-pause', '.h-cam', '.h-boss'].forEach(s => look(s, true));
+      look('.h-wrow .g.w'); look('.h-gear .g.p');
+      R.pending = 1; R.openLevelUp(); look('.h-card', true); look('.h-tool.t-skip', true); H.closeCards();
+      H.menu('PAUSED', '<div class="res">x</div>', [{ label: 'GO', main: true, fn: function () {} }, { label: 'MENU', fn: function () {} }]);
+      look('.h-over .ui-panel', true); look('.h-over .h-btn:not(.main)', true); look('.h-over .ui-screen', true);
+      H.closeCards(); R.state = 'play'; R.pending = 0;
+      return !bad.length || bad;
+    });
+  });
+
   // ================= STEP 1 PART 2: HIT FEEL + THE LOOK (v0.99.67) =================
   await test('hit feel', 'BATCHED numbers: many hits on one snack inside 0.1 s show as ONE number with their sum', async () => {
     return await page.evaluate(() => {

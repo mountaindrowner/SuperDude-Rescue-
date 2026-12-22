@@ -12,6 +12,19 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-22 - v0.99.78: THE LAB'S COLOURS INSTEAD OF WHITE (Mark: "return the coloring to the same lab color instead of white. The white is kind of jarring").**
+  - COLOUR ONLY: font, sizes, shapes, layout and the title are as in v0.99.77. In play3d.html's last
+    style block the tokens changed: --paper #323b5c (raised), --paper2 #1c2238 (inset), --paper3 #121828
+    (tracks), --edge #0e1220, --steel #5a6688, --ink #eaf1ff / --ink2 / --mute (LIGHT words now), and
+    every hard-coded white surface uses them. Use the tokens for anything new.
+  - Panel headers are the console's steel with a cyan label; the main key is gold (was green); panels,
+    keys, HUD plates, slots, toasts, cards, the boss plate, the hero card and the map window are navy.
+    The orange ribbons stay. Tier pills carry dark words.
+  - Slots + shop / kit icons sit on a lighter steel tile (dark icons vanished on navy); a brighter epic
+    purple; a softer card flash; the chest title is drawn over its glow (it looked washed out).
+  Suite 173/173 (+1: no white surfaces, words readable).
+  NEXT: Mark looks it over; then PokéBonk-style menu tiles on the inner menus if wanted.
+
 - **2026-12-22 - v0.99.77 (page Version 93): THE TITLE GOES BACK TO THE CONSOLE (Mark: "Return the intro screen back to normal, the way we had it before, but everything else is good"; he picked the title / main menu).**
   - front3d `F.page` toggles `f-classic` on the menu root for the 'main' page only; every v0.99.76 rule
     that touched the title (panels, header, LEDs / hazard hiding, keys, readout, scanlines, the backdrop,

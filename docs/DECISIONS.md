@@ -400,6 +400,10 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   before, but everything else is good"): the TITLE / MAIN MENU keeps the v0.99.47 console (the pixel
   PORTION CONTROL logo, the riveted panel with LEDs + hazard bars, console keys, the green readout,
   scanlines, the boot title). Every other screen keeps the PokéBonk-style look.
+  AMENDED v0.99.78 (Mark, 2026-12-22: "return the coloring to the same lab color instead of white. The
+  white is kind of jarring"): NO WHITE SURFACES. PokéBonk's font, sizes, shapes and layout, in the LAB's
+  colours: navy steel panels, keys, plates, slots and cards, near-black edges, light words, cyan + gold
+  accents, a gold main key. The orange ribbons (level-up, banners, stage intro) stay.
 
 ## 11. Performance
 
