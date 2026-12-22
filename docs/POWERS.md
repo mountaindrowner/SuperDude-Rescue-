@@ -57,8 +57,9 @@ Code: `src3d/powers3d.js`; every number: `POWERS3D` in `src/snack/tuning.js`.
 | snack HP by the minute | +30% a minute + 15% of its square | the same x 0.65 | +30% + 27% of its square, x 0.76 |
 
 Bot, a full Jungle Island run (cannot be knocked out): before, LV 17, one weapon done, 1 passive; now LV 24-27, an
-evolved weapon with stars, a second near the top, 2-3 more growing, 2-3 passives. Playing for real it is knocked
-out about a zone later than before, with more damage taken.
+evolved weapon with stars, a second near the top, 2-3 more growing, 2-3 passives. With real health (3 runs each):
+before, knocked out at 2:10-2:55 in zone 1-2; now at 4:00-6:15, always in zone 3, nobody beat the King. If Mark finds
+it too easy: DIRECTOR3D.HP_K up (0.85-1.0 were tried: the opening drags) or DMG_LIN / CROWD_K up.
 
 ## Next in this system
 

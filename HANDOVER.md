@@ -12,7 +12,7 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-23 - v0.99.80: THE POWERS, POKEBONK'S BUILD-UP (Mark: "copy the same kind of like progression and their abilities, like the average archetypes").**
+- **2026-12-23 - v0.99.80 (page Version 96): THE POWERS, POKEBONK'S BUILD-UP (Mark: "copy the same kind of like progression and their abilities, like the average archetypes").**
   - The side-by-side tables and what is next: `docs/POWERS.md`. Code `src3d/powers3d.js`, knobs `POWERS3D`.
   - ROLLED LEVELS: +8% damage + 2 archetype stats (3 on EPIC / LEGENDARY), sized by rarity, on every card in
     exact numbers with a note (what it evolves with / helps / "None of your weapons use this"). Chests roll too.
@@ -24,7 +24,7 @@
   - Smooth XP (K 0.55), THE STREAK (coins, a gem pull, a heal at 10 / 25 / 50 ... 1000 in a row), weapons wait
     when nobody is near, 5% double hits for everyone (x3 past 100%).
   - BALANCE: snack HP climbs faster (DIRECTOR3D HP_SQ .15 -> .27, HP_K .65 -> .76) to match. Bot: full run LV 17 ->
-    24-27; with real health it lasts about a zone longer.
+    24-27; with real health it falls at 4:00-6:15 in zone 3 (before: 2:10-2:55). ASK Mark if that is too easy.
   - The bot found a crash (a chest upgrading a new weapon) before it shipped; now a test.
   Suite 190/190.
   NEXT: Mark plays it; then flavours + combos (sticky, sizzle, brain freeze) and the big hero move.
