@@ -52,6 +52,10 @@ window.PC3 = window.PC3 || {};
     this.camBtn = el('button', 'h-cam', root, 'CAM');     // v0.88.1: cycles camera presets
     this.jumpBtn = el('button', 'h-jump', root, 'HOP');
     this.slideBtn = el('button', 'h-jump h-slide', root, 'SLIDE');
+    // v0.99.81 THE BIG MOVE: a round key in a ring that fills (cyan), then fills again (pink = SUPER)
+    this.ultBtn = el('button', 'h-ult', root, '<i class="rg"></i><img alt="big move"><b>R</b><span></span>');
+    this.ultImg = this.ultBtn.querySelector('img'); this.ultLbl = this.ultBtn.querySelector('span');
+    this.ultBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); if (PC3.game && PC3.game.state === 'play') PC3.input.ult = true; });
     this.statusEl = el('div', 'h-status', root);
     this.stamBar = el('div', 'h-stam', root); this.stamFill = el('div', 'h-stamfill', this.stamBar);
     this.stick = el('div', 'h-stick', root); this.knob = el('div', 'h-knob', this.stick);
@@ -65,7 +69,7 @@ window.PC3 = window.PC3 || {};
     // as DOUBLE-TAP ZOOM, which cancels every finger on the screen - including
     // the thumb on the stick. These buttons act on pointerdown, so the browser's
     // own touch handling can be switched off for them.
-    [this.jumpBtn, this.slideBtn, this.camBtn, this.pauseBtn].forEach(function (bt) {
+    [this.jumpBtn, this.slideBtn, this.camBtn, this.pauseBtn, this.ultBtn].forEach(function (bt) {
       ['touchstart', 'touchend', 'touchmove'].forEach(function (ev) { bt.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
     });
     this._v = new BABYLON.Vector3();
@@ -140,6 +144,17 @@ window.PC3 = window.PC3 || {};
       if (d > 40) { dx *= m; dy *= m; }
       this.knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
     } else this.stick.style.display = 'none';
+    // the BIG MOVE's ring
+    var BMs = PC3.BIG_MOVES, bm = BMs && (BMs[R.heroId] || BMs.danny);
+    if (bm) {
+      var uv = R.ult || 0, on = !!R.ultA, cls = 'h-ult' + (on ? ' on' : uv >= 2 ? ' super' : uv >= 1 ? ' ready' : '') + (I.touch ? ' touch' : '');
+      if (this._ultC !== cls) { this._ultC = cls; this.ultBtn.className = cls; }
+      if (this._ultI !== bm.icon) { this._ultI = bm.icon; this.ultImg.src = art(bm.icon); }
+      this.ultBtn.style.setProperty('--u', on ? Math.max(0, 1 - R.ultA.t / R.ultA.dur).toFixed(3) : Math.min(1, uv).toFixed(3));
+      this.ultBtn.style.setProperty('--o', on ? 0 : Math.max(0, uv - 1).toFixed(3));
+      var ul = on || uv >= 1 ? (uv >= 2 || (on && R.ultA.sup) ? 'SUPER ' : '') + R.ultName() : '';
+      if (this._ultL !== ul) { this._ultL = ul; this.ultLbl.textContent = ul; }
+    } else this.ultBtn.style.display = 'none';
     // damage numbers
     for (var i = 0; i < this.nums.length; i++) {
       var n = this.nums[i];
@@ -605,6 +620,19 @@ window.PC3 = window.PC3 || {};
       e.addEventListener('click', function (ev) { ev.stopPropagation(); if (PC3.UI) PC3.UI.sfx(/BACK|MENU|QUIT/.test(b.label) ? 'uiBack' : 'uiClick'); b.fn(); });
     });
   };
+  // v0.99.81 the big move's CUT-IN: a slanted band races across with the hero's portrait and the move's name
+  PC3.Hud.prototype.ultCut = function (id, name, col, sup) {
+    if (this._cut && this._cut.parentNode) this._cut.parentNode.removeChild(this._cut);
+    if (this._ban && this._ban.parentNode) this._ban.parentNode.removeChild(this._ban);
+    this._banT = Date.now() + 1200;                                              // notices wait for it
+    var up = this.upright(), c = this._cut = el('div', 'h-ultcut' + (sup ? ' super' : ''), this.root, '<div class="band"><i></i></div><img src="assets/art3d/portrait_' + id + '.png?v=' + (window.PC_BUILD || 'dev') + '"><div class="tx">' + (sup ? '<b>SUPER</b>' : '') + '<div class="nm"></div></div>');
+    c.style.setProperty('--uc', col);
+    if (PC3.UI) PC3.UI.title(c.querySelector('.nm'), name + '!', { col: 'white', scale: up ? 6 : 9, max: Math.min(620, (window.innerWidth || 600) / (PC3.uiZ || 1) * (up ? 0.44 : 0.52)) }); else c.querySelector('.nm').textContent = name + '!';
+    setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 1150);
+  };
+  PC3.Hud.prototype.ultNo = function () {                                          // not full yet: a shake and a soft no
+    var b = this.ultBtn; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); this._ultC = null; if (PC3.UI) PC3.UI.sfx('uiDeny');
+  };
   // v0.99.79 YOUR RUN, on the pause screen: where you are and everything you carry
   PC3.Hud.prototype.runSheet = function (R) {
     var SD = R.sdef ? R.sdef() : null, ZN3 = PC.SNACK.ZONES3D, TT = (PC.SNACK.TIERS3D || [])[(PC3.tier || 1) - 1];
@@ -615,7 +643,10 @@ window.PC3 = window.PC3 || {};
     h += '</div><div class="set">';
     R.passiveOrder.forEach(function (k) { h += s(PC.SNACK.passive(k).icon, R.passives[k], '#6fd24a'); });
     (R.itemOrder || []).forEach(function (k) { h += s(PC3.itemIcon(k), R.items[k] > 1 ? R.items[k] : '', PC3.ITEM_RAR[PC3.ITEMS[k].rar].col); });
-    return h + '</div></div>';
+    h += '</div>';
+    var BM = PC3.BIG_MOVES && (PC3.BIG_MOVES[R.heroId] || PC3.BIG_MOVES.danny);
+    if (BM && R.ultName) h += '<div class="l2">BIG MOVE: <b>' + R.ultName() + '</b> &nbsp; ' + (R.ult >= 2 ? 'SUPER!' : R.ult >= 1 ? 'READY!' : Math.floor((R.ult || 0) * 100) + '%') + '</div>';
+    return h + '</div>';
   };
   PC3.Hud.prototype.results = function (r) {
     var sub = '<div class="res">' +

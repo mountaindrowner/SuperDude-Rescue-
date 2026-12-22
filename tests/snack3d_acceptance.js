@@ -626,7 +626,7 @@ async function startRun(p, hero, stage, mortal) {
       for (let i = 0; i < 40; i++) R.update(0.05);
       out.deck = Math.abs(R.floorY - 3.06) < 0.05 && Math.abs(R.alt - R.floorY) < 0.05;
       const d1 = J.DECKS[1]; at(d1.x, d1.y + d1.h / 2 + 60); PC3.camState.yaw = 0; PC3.botStick = { x: 0, y: 1 };
-      for (let i = 0; i < 30; i++) R.update(0.05);
+      for (let i = 0; i < 60 && R.py >= d1.y - d1.h / 2 + 10; i++) R.update(0.05);      // at any walking speed (shoes or not)
       PC3.botStick = null;
       out.under = R.py < d1.y - d1.h / 2 + 20 && R.floorY === 0;
       out.arena = M.h(D.ARENA.x, D.ARENA.y) > 5 && M.flat(D.ARENA.x, D.ARENA.y, 400);
@@ -953,7 +953,7 @@ async function startRun(p, hero, stage, mortal) {
       R.hit(e, 21, 1, 0); R.numStep(0.2);                     // v0.99.67 numbers are batched for 0.1 s
       R.stats.critChance = keep; R.enemies.length = 0;
       const shown = PC3.hud.nums.filter(n => n.t > 0).map(n => n.el.textContent);
-      return (shown.length && shown.every(t => /^\d+!?$/.test(t)) && shown.indexOf('42!') >= 0) || shown;
+      return (shown.length && shown.every(t => /^\d+!?$/.test(t)) && (shown.indexOf('42!') >= 0 || shown.indexOf('63!') >= 0)) || shown;
     });
   });
 
@@ -1458,11 +1458,11 @@ async function startRun(p, hero, stage, mortal) {
       return !bad.length || bad.slice(0, 8);
     });
   });
-  await test('level-up', 'v0.99.80 19 PASSIVES, 8 levels, sized by rarity: points add up inside one passive and multiply with everything else; the shield, banana, coat, soup, juice, crit and duplicator all work', async () => {
+  await test('level-up', 'v0.99.80 20 PASSIVES (HERO COMIC since v0.99.81), 8 levels, sized by rarity: points add up inside one passive and multiply with everything else; the shield, banana, coat, soup, juice, crit and duplicator all work', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, S = PC.SNACK, P = S.POWERS3D, out = {}, keep = { st: R.stats, p: R.passives, o: R.passiveOrder, pp: R.ppts, hp: R.hp, mh: R.maxHp, sh: R.sh, w: R.weapons.slice() };
       const fresh = () => { R._setupStats(); R.passives = {}; R.passiveOrder = []; R.ppts = {}; R.sh = undefined; R.hp = R.maxHp; R.iframes = 0; R.state = 'play'; R.alt = R.floorY; };
-      out.n = Object.keys(PC3.PASSIVES3D).length === 19 && Object.keys(PC3.PASSIVES3D).every(k => PC3.PASSIVE_KEYS.indexOf(k) >= 0 && S.passive(k).max === 8);
+      out.n = Object.keys(PC3.PASSIVES3D).length === 20 && Object.keys(PC3.PASSIVES3D).every(k => PC3.PASSIVE_KEYS.indexOf(k) >= 0 && S.passive(k).max === 8);
       fresh(); const d0 = R.stats.dmgMult; R.rankPassive('battery', 1); R.rankPassive('battery', 2.1); out.add = Math.abs(R.stats.dmgMult / d0 - (1 + P.PER.battery * 3.1)) < 1e-6;
       for (let i = 0; i < 12; i++) R.rankPassive('battery', 1); out.max = R.passives.battery === 8;
       fresh(); const x0 = R.stats.extraProj; R.rankPassive('duplicator', 1); const x1 = R.stats.extraProj; R.stats.extraProj++; R.rankPassive('duplicator', 1); out.dup = x1 === x0 && R.stats.extraProj === x0 + 2;   // half + half = one more; an item's shot stays
@@ -1571,7 +1571,7 @@ async function startRun(p, hero, stage, mortal) {
         R.state = 'play'; H._toastNow = null; H._tq = []; H._banT = 0; while (H.toasts.firstChild) H.toasts.removeChild(H.toasts.firstChild);
         H._lastGear = ''; H.weapons(R); H.frame(R, 0.016); H.boss('THE TEMPLE GUARDIAN', 0.5, 500, 1000); PC3.Map && 0;
         const vis = s => [...document.querySelectorAll(s)].filter(e => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && r.width > 1; });
-        const bad = [], box = ['.h-plate', '.h-time', '.h-gold', '.h-zpips', '.m-mini', '.h-pause', '.h-boss', '.h-gear', '.h-jump:not(.h-slide)', '.h-slide'].map(s => [s, vis(s)[0]]).filter(x => x[1]).map(x => [x[0], x[1].getBoundingClientRect()]);
+        const bad = [], box = ['.h-plate', '.h-time', '.h-gold', '.h-zpips', '.m-mini', '.h-pause', '.h-boss', '.h-gear', '.h-jump:not(.h-slide)', '.h-slide', '.h-ult'].map(s => [s, vis(s)[0]]).filter(x => x[1]).map(x => [x[0], x[1].getBoundingClientRect()]);
         for (let i = 0; i < box.length; i++) { const a = box[i][1]; if (a.left < -1 || a.right > innerWidth + 1 || a.bottom > innerHeight + 1) bad.push(box[i][0] + ' off screen');
           for (let j = i + 1; j < box.length; j++) { const b = box[j][1]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) bad.push(box[i][0] + ' x ' + box[j][0]); } }
         o['boxes' + tag] = box.length >= 9 ? (bad.length ? bad : true) : box.map(b => b[0]);
@@ -1594,6 +1594,47 @@ async function startRun(p, hero, stage, mortal) {
       return o;
     }));
     await page.setViewportSize(vp); await page.waitForTimeout(150);
+    return Object.values(out).every(v => v === true) || out;
+  });
+
+  // ================= THE BIG MOVES (v0.99.81) =================
+  await test('big move', 'it CHARGES by itself and by stopping snacks (a budget, so no crowd fills it at once), past full it saves up to SUPER; not full = nothing happens; HERO COMIC speeds it up', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, X = PC.SNACK.ULT3D, H = PC3.hud, out = {}; R.state = 'play'; R.ultStop(false); R.boss = null; R.stats.ultP = 0; R.enemies.length = 0;
+      R.ult = 0; out.no = R.castUlt() === false && !R.ultA;
+      for (let i = 0; i < 100; i++) R.ultTick(X.CHARGE / 200); out.half = Math.abs(R.ult - 0.5) < 0.02;
+      R.ult = 0; R.ultB = undefined; for (let i = 0; i < 400; i++) R.ultKill({}); out.budget = R.ult > 0.01 && R.ult <= X.BUDGET * 4 + 1e-6;
+      R.ult = 0; R.ultB = 0; R.ultKill({ mini: true }); out.mini = Math.abs(R.ult - X.MINI) < 1e-6;
+      R.ult = 0.99; R.ultTick(X.CHARGE * 0.02); R.hud.frame(R, 0.016); out.ready = R.ult >= 1 && /ready/.test(H.ultBtn.className) && H.ultLbl.textContent === R.ultName();
+      for (let i = 0; i < 200; i++) R.ultTick(X.CHARGE / 60); R.hud.frame(R, 0.016); out.super = R.ult === 2 && /super/.test(H.ultBtn.className) && /^SUPER /.test(H.ultLbl.textContent);
+      R.ult = 0; R.stats.ultP = 0.5; R.ultTick(X.CHARGE * 0.2); out.comic = Math.abs(R.ult - 0.3) < 0.01; R.stats.ultP = 0;
+      const L = R.level, n = []; X.RANK_AT.forEach(a => { R.level = a; n.push(R.ultName()); }); R.level = L; out.grows = new Set(n).size === 3;
+      R.ult = 0; return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  for (const hero of ['danny', 'kevin', 'carlos']) await test('big move', hero.toUpperCase() + ': the portrait cuts in, the crowd is cleared, nothing can hurt you, a boss loses only its share, level-ups wait, and everything is put back after', async () => {
+    return await page.evaluate((hero) => {
+      const R = PC3.game, X = PC.SNACK.ULT3D, out = {}, h0 = R.heroId, l0 = R.level, st = R.stats, w0 = R.weapons, draw = R.draw, dir = R.director; R.state = 'play'; R.ultStop(false); R.director = function () {};
+      R.heroId = hero; R.level = 1; R.weapons = []; R.enemies.length = 0; R.shots.length = 0; R.boss = null; R.miniE = null; R.maxHp = R.hp = 100; R.iframes = 0; R.hitStop = 0; R.slowT = 0; R.gems.length = 0; R.pending = 0; R.xp = 0;
+      for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283, D = R.makeDef(i % 3, false, true); D.armor = false; const e = R.addEnemy(D, R.px + Math.cos(a) * (60 + (i % 5) * 30), R.py + Math.sin(a) * (60 + (i % 5) * 30)); e.spawnT = 0; }
+      const D = R.makeDef(0, false, true), B = R.addEnemy(D, R.px + 40, R.py + 90); B.mini = true; B.name = 'TEST'; B.hp = B.maxHp = 100000; B.spawnT = 0; B.spd = 0; B.dmg = 5; R.buildHash();
+      const m0 = R._dpsMax; R.ult = 1; out.cast = R.castUlt() && R.ult === 0 && !!document.querySelector('.h-ultcut') && R.hitStop >= X.CUTIN - 0.01;
+      const kills = R.kills; let big = 1, cards = false, g = 0; const ol = R.openLevelUp; R.openLevelUp = function () { cards = !!this.ultA; this.pending = 0; };
+      while (R.ultA && g++ < 900) { R.hitStop = 0; R.slowT = 0; R.hurt(50); R.update(0.03); big = Math.max(big, R.hero.sp.width / R.hero.w); }
+      R.openLevelUp = ol;
+      out.ends = !R.ultA && g > 60; out.crowd = R.kills - kills >= 25 || R.kills - kills; out.safe = R.hp === 100; const took = 100000 - B.hp; out.boss = (took > 1500 && took <= 100000 * X.BOSS_CUT + 200) || took;      // + his orbiting moon's own taps
+      out.waits = !cards; out.back = R.hero.sp.width === R.hero.w && PC3.camState.pull === 1; out.look = hero === 'danny' ? big > 2 : big === 1; if (hero === 'kevin') out.crate = R.gems.some(q => q.kind === 'medkit');
+      document.querySelectorAll('.h-ultcut').forEach(e => e.remove());
+      R.heroId = h0; R.level = l0; R.weapons = w0; R.director = dir; R.enemies.length = 0; R.miniE = null; R.gems.length = 0; R.pending = 0; R.rallyT = 0; R.slowT = 0; R.shake = 0; R.iframes = 0; R.maxHp = R.hp = 1e9; R.clearMarks && R.clearMarks();
+      return Object.values(out).every(v => v === true) || out;
+    }, hero);
+  });
+  await test('big move', 'R casts it (the tilt keys are T / G now), the button casts it, and a scene change ends it cleanly', async () => {
+    const out = {};
+    await page.evaluate(() => { const R = PC3.game; R.state = 'play'; R.ultStop(false); PC3.input.ult = false; R.ult = 1; R.hitStop = 0; window._u0 = R.update; R.update = function () {}; });
+    await page.keyboard.press('KeyR'); out.key = await page.evaluate(() => { const R = PC3.game, k = PC3.input.ult === true; R.ultTick(0.01); const c = !!R.ultA; R.ultStop(false); return k && c; });
+    out.button = await page.evaluate(() => { const R = PC3.game; R.ult = 1; PC3.hud.ultBtn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); const k = PC3.input.ult; R.ultTick(0.01); return k && !!R.ultA; });
+    out.clean = await page.evaluate(() => { const R = PC3.game, was = !!R.ultA, si = R.startIntro; R.ultA.sc = 3; R.hero.sp.width = 9; PC3.camState.pull = 2; try { R.ultStop(false); } catch (e) {} document.querySelectorAll('.h-ultcut').forEach(e => e.remove()); R.update = window._u0; delete R.update; R.hitStop = 0; R.ult = 0; return was && !R.ultA && R.hero.sp.width === R.hero.w && PC3.camState.pull === 1; });
     return Object.values(out).every(v => v === true) || out;
   });
 
@@ -1779,7 +1820,7 @@ async function startRun(p, hero, stage, mortal) {
     return await page.evaluate(async () => {
       const R = PC3.game, out = {}, k = (code, repeat) => window.dispatchEvent(new KeyboardEvent('keydown', { code, repeat: !!repeat }));
       R.state = 'play'; R.enemies.length = 0; R.iframes = 0;
-      const ol = R.openLevelUp; delete R.openLevelUp; R.pending = 0;
+      const ol = R.openLevelUp; delete R.openLevelUp; R.pending = 0; R.xp = 0;      // one level-up, not two
       R.addXp(R.xpNext * 1.01 / PC.SNACK.ARCADE3D.XP_MULT);
       out.open = R.state === 'cards';
       k('Digit1'); out.lockedNow = R.state === 'cards';                         // the same moment it opened

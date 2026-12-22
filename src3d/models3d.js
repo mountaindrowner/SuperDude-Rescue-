@@ -1368,6 +1368,15 @@ window.PC3 = window.PC3 || {};
     icebolt: function (S) { S.gem(0.16, '#9fe8ff', [0, 0, 0], [0.8, 0.8, 1.8]); S.gem(0.08, '#ffffff', [0, 0, 0.12], [1, 1, 1.5]); },
     spike: function (S) { S.cyl(0, 0.12, 0.42, 5, '#a8e04a', [0, 0, 0], [Math.PI / 2, 0, 0]); S.cyl(0.12, 0.12, 0.06, 5, '#f2c33c', [0, 0, -0.2], [Math.PI / 2, 0, 0]); },
     coffee: function (S) { S.ball(0.2, '#6e3f1e', [0, 0, 0]); S.ball(0.12, '#e0b07a', [0, 0.05, 0.08]); },
+    // v0.99.81 CARLOS's moon (radius 1): craters, sleepy-angry brows, rosy cheeks (+Z = its face)
+    bigmoon: function (S) {
+      S.ball(1, mottle('#ffd45c', 0.06), [0, 0, 0]);
+      S.ball(0.2, '#e8b43e', [0.62, 0.5, 0.52], [1, 1, 0.5]); S.ball(0.15, '#e8b43e', [-0.7, -0.35, 0.52], [1, 1, 0.5]); S.ball(0.12, '#e8b43e', [-0.45, 0.75, 0.4], [1, 1, 0.5]); S.ball(0.13, '#e8b43e', [0.5, -0.72, 0.4], [1, 1, 0.5]);
+      S.box(0.13, 0.22, 0.08, '#241a12', [-0.3, 0.1, 0.95]); S.box(0.13, 0.22, 0.08, '#241a12', [0.3, 0.1, 0.95]);
+      S.box(0.36, 0.09, 0.09, '#241a12', [-0.31, 0.32, 0.93], [0, 0, -0.42]); S.box(0.36, 0.09, 0.09, '#241a12', [0.31, 0.32, 0.93], [0, 0, 0.42]);
+      S.box(0.34, 0.08, 0.08, '#241a12', [0, -0.3, 0.95]); S.box(0.09, 0.09, 0.08, '#241a12', [-0.2, -0.35, 0.92]); S.box(0.09, 0.09, 0.08, '#241a12', [0.2, -0.35, 0.92]);
+      S.ball(0.13, '#ff8f7a', [-0.55, -0.12, 0.8], [1, 0.7, 0.4]); S.ball(0.13, '#ff8f7a', [0.55, -0.12, 0.8], [1, 0.7, 0.4]);
+    },
     // v0.99.80 the six new weapons (powers3d.js)
     kernel: function (S) { S.ball(0.13, '#fff3c4', [0, 0, 0]); S.ball(0.1, '#ffffff', [0.09, 0.06, 0]); S.ball(0.1, '#ffe08a', [-0.08, 0.05, 0.05]); S.ball(0.07, '#f2b43c', [0, -0.08, 0.03]); },
     puddingblob: function (S) {                  // one lump of the wave: a curl of pudding with cream on its lip (+Z = forward)

@@ -395,7 +395,7 @@ PC.SNACK = PC.SNACK || {};
     // how often a NEW passive of each family may enter a hand                                            vs PB .65 / .45 / .35 / .25
     FAMILY: { damage: 0.65, style: 0.45, grow: 0.35, tough: 0.25 },
     PER: { battery: 0.10, fan: 0.08, servo: 0.10, duplicator: 0.5, hawkeye: 0.05, lens: 0.12, slowcooker: 0.10, spicy: 0.12, shoes: 0.06,
-           magnet: 0.20, clover: 0.10, growth: 0.10, greed: 0.15, coat: 5, leftovers: 18, soup: 0.6, lunchbox: 12, peel: 0.035, juice: 0.02 },
+           magnet: 0.20, clover: 0.10, growth: 0.10, greed: 0.15, coat: 5, leftovers: 18, soup: 0.6, lunchbox: 12, peel: 0.035, juice: 0.02, comic: 0.12 },
     SPICY_XP: 0.06,                  // EXTRA SPICY: +12% snacks and snack health for +6% XP and coins       vs PB Cursed the same
     GUARD_K: 45,                     // guard g takes g / (g + 45) off a hit                              vs PB armor / (armor + 45)
     DODGE_MAX: 0.6,                  //                                                                    vs 60%
@@ -407,6 +407,27 @@ PC.SNACK = PC.SNACK || {};
     // THE STREAK: snacks stopped in a row, less than WIN s apart; each mark pays once a run: coins, a
     // gem pull from MAGNET up, a heal from HEAL up                                                        vs PB the same marks
     STREAK: { WIN: 3, AT: [10, 25, 50, 100, 150, 200, 300, 400, 500, 750, 1000], GOLD: 3, GOLD_K: 0.04, MAGNET: 25, HEAL: 50, HEAL_K: 0.15, SAY: 50 },
+  };
+  // THE BIG MOVES (v0.99.81, Mark: "let's work on ultimate moves. Building them up and stuff"; PokéBonk's
+  // ultimate, docs/pokebonk_study/combat.md 6; src3d/ult3d.js does the work). One per hero. It charges by
+  // itself and faster the more snacks you stop; full = use it, or keep saving for the SUPER version; it
+  // grows with your level.
+  T.ULT3D = {
+    CHARGE: 95,                      // seconds to fill with nothing else going on                           vs PB 95
+    KILL: 0.004, BUDGET: 0.018,      // each snack stopped, and the most that can add a second: ~35-45 s in a crowd   vs .004 / .024
+    ELITE: 0.03, MINI: 0.10, GIANT: 0.08, BOSS: 0.2,   // tougher ones, on top                                vs .03 / .08 / .2
+    BOSS_RATE: 1.6,                  // it fills faster while a boss is up (there are few snacks to stop)
+    OVER: 0.6,                       // past full it keeps filling at this speed, up to a second full bar = SUPER
+    SUPER: 1.6,                      // a SUPER big move is this much stronger (and longer / wider)
+    RANK_AT: [1, 10, 20], RANK: 0.3, // it grows at these levels, +30% each                                   vs +15% per evolution
+    // its damage is counted in "ordinary snacks of right now", so it always clears a crowd, early or late
+    TOUGH: 2.5,                      // elites and giants take up to this much more of it
+    BOSS_CUT: 0.10,                  // the whole move takes about this much off a boss (x rank, x SUPER)
+    CUTIN: 0.5,                      // the freeze while the portrait flies by                                vs .32
+    SAFE: 0.8,                       // nothing hurts you during it, and this long after                      vs .6
+    DANNY:  { SEC: 5.0, SEC_RANK: 1.0, SCALE: 2.3, SCALE_RANK: 0.35, STOMP: 0.36, R: 105, K: 1.3, SLAM_K: 2.6, SPEED: 1.2, WAVE_R: 760 },
+    KEVIN:  { WAVES: 3, JETS: 3, GAP: 0.75, LANE: 118, LEN: 1080, SPEED: 1250, EVERY: 92, R: 80, K: 1.2, MEDKITS: 1 },
+    CARLOS: { COMETS: 12, COMETS_RANK: 6, R: 72, K: 0.8, MOON_AT: 2.9, MOON_R: 350, MOON_R_RANK: 70, MOON_K: 5, PULL: 150 },
   };
   // MAIN STREET 3D SPAWN DIRECTOR (v0.99.72, Mark: "Lets balance to make it harder" -> "Analyze the
   // balancing done in pokebonk and apply similar logic"; docs/pokebonk_study/enemies.md 1.4-1.5,

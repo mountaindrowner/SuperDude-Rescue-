@@ -484,7 +484,7 @@ window.PC3 = window.PC3 || {};
       S.heroGrow({ hero: { id: this.heroId || 'danny', name: (this.heroId || 'danny').toUpperCase() }, level: this.level, stats: this.stats,
         floatText: function (t) { self.hud.toast(t, '#a8e04a'); } });
     }
-    if (this.pending > 0 && this.state === 'play') this.openLevelUp();
+    if (this.pending > 0 && this.state === 'play' && !this.ultA) this.openLevelUp();      // v0.99.81 the show is not interrupted
   };
   PC3.Run.prototype.addGold = function (n) {
     n = Math.max(1, Math.round(n * (this.stats.greedMult || 1) * (this.stats.goldP || 1) * (this.stats.spicyXp || 1) * (this.mods.gold || 1) * TIER().gold));
@@ -498,7 +498,7 @@ window.PC3 = window.PC3 || {};
   };
   PC3.Run.prototype.hurt = function (dmg) {
     if (this.iframes <= 0) this.lastHurtT = this.t;
-    if (this.iframes > 0 || this.state !== 'play') return;
+    if (this.iframes > 0 || this.state !== 'play' || this.ultA) return;      // v0.99.81 nothing hurts you during a big move
     dmg = Math.max(1, dmg - (this.stats.armor || 0));
     if (this.soften) { dmg = this.soften(dmg); if (!(dmg > 0)) return; }      // v0.99.80 banana, coat, lunch box
     this.hp -= dmg;
@@ -723,7 +723,7 @@ window.PC3 = window.PC3 || {};
     if (crit) { dmg *= crit; if (PC3.SFX) PC3.SFX.play('crit', { x: e.x, y: e.y }); }   // v0.99.73 a crit has its own ping
     if (this.items.icecube && !e.boss && Math.random() < PC3.itemChance(this, 'icecube', 0.08)) { e.slowT = Math.max(e.slowT || 0, 2); e.iceT = 2; }
     if (e.boss && e.phaseT > 0) { dmg = 0; e.flash = 0.05; }    // v0.99.75 a King CHANGING cannot be hurt
-    this.dpsMark(e, dmg);
+    if (!this._noMeter) this.dpsMark(e, dmg);                      // v0.99.81 a big move does not size the next boss
     if (e.fsec) dmg = this.fairDmg(e, dmg);
     e.hp -= dmg; e.flash = 0.09;
     if (this.stats.juice) this.onHit();
@@ -747,7 +747,7 @@ window.PC3 = window.PC3 || {};
     if (e.hp <= 0) { this.numFlush(e); this.kill(e); }
   };
   PC3.Run.prototype.numFlush = function (e) {
-    if (!(e.nAcc > 0)) { e.nT = 0; return; }
+    if (!(e.nAcc > 0) || (this._noMeter && !e.boss && !e.mini && Math.random() < 0.75)) { e.nT = 0; e.nAcc = 0; return; }      // v0.99.81 a big move: a few numbers, not a wall
     var v = e.nAcc, crit = e.nCrit, big = v >= 40 || crit;
     this.hud.num(e.x, e.y, e.hU + 0.2, v, crit > 2 ? '#ff6fd0' : crit ? '#ff9d3b' : big ? '#f2c33c' : e.boss ? '#ff6b6b' : '#f7f4ef', big);
     e.nAcc = 0; e.nT = 0; e.nCrit = false;
@@ -805,6 +805,7 @@ window.PC3 = window.PC3 || {};
   };
   PC3.Run.prototype.kill = function (e) {
     e.dead = true;
+    if (this.ultKill) this.ultKill(e);                              // v0.99.81 the BIG MOVE charges
     if (e.boss) { this.bossDown(e); return; }
     this.kills++;
     if (this.streakKill) this.streakKill();                         // v0.99.80 THE STREAK
@@ -3651,6 +3652,7 @@ window.PC3 = window.PC3 || {};
       var F = PC3.camFwd, Rt = PC3.camRight;
       var wx = Rt.x * mv.x + F.x * mv.y, wz = Rt.z * mv.x + F.z * mv.y;
       var spd = PC.PLAYER.SPEED * (A3.MOVE_MULT || 1) * st.spdMult;
+      if (this.ultA && this.ultA.hero === 'danny') spd *= S.ULT3D.DANNY.SPEED;      // v0.99.81 giant steps
       if (this.rallyT > 0) { this.rallyT -= dt; spd *= 1.25; }                 // v0.99.58 KEVIN's RALLY
       if (this.stickyT > 0) { this.stickyT -= dt; spd *= 0.7; }                // gummy STICKY
       var GMM = PC3.District && PC3.District.map && PC3.District.map();
@@ -3787,6 +3789,7 @@ window.PC3 = window.PC3 || {};
       } else this.alt = this.floorY;
       if (this.iframes > 0) this.iframes -= dt;
       if (this.freezeT > 0) this.freezeT -= dt;
+      if (this.ultTick) this.ultTick(dt);                   // v0.99.81 THE BIG MOVES (ult3d.js)
       if (this.powersTick) this.powersTick(dt);             // v0.99.80 soup, lunch box, streak
       this._regen += dt;
       if (this._regen >= 1) { this._regen -= 1; if (st.regen) this.hp = Math.min(this.maxHp, this.hp + st.regen); }
@@ -4232,6 +4235,7 @@ window.PC3 = window.PC3 || {};
       if ((this.heroId || 'danny') === 'danny' && PC3._heroLook === '3d') { this.hero.sp.isVisible = false; HM.place(this, dt); }
       else HM.hide();
     }
+    if (this.drawUlt) this.drawUlt(t);                      // v0.99.81
     // v0.99.27 (Mark: "get rid of the main character shadow"): no blob shadow under the hero
     // SHRINES: a tall light pillar each (seen from afar), the zone ring, charge glow
     for (var shi = 0; shi < this.shrines.length; shi++) {

@@ -446,6 +446,11 @@ window.PC3 = window.PC3 || {};
   def('w_lasso', 2, 0.26, 0.38, 0, function (K, v) { N(K, 0, 0.24, 0.6, 'bandpass', 700, v ? 2000 : 2300); B(K, 0, 'sine', 400, 600, 0.2, 0.3); });
   def('w_salt', 3, 0.1, 0.22, 0, function (K) { for (var i = 0; i < 3; i++) N(K, i * 0.025, 0.03, 0.6, 'highpass', 5000 + i * 600); });
   def('w_pineapple', 2, 0.22, 0.42, 0, function (K, v) { B(K, 0, 'triangle', v ? 330 : 300, 180, 0.18, 0.6); N(K, 0, 0.1, 0.4, 'lowpass', 900); });
+  // v0.99.81 the BIG MOVES
+  def('ultReady', 1, 0.5, 0.5, 0, function (K) { ARP(K, 0, [67, 71, 74, 79], 0.06, 0.12, 'square', 0.35); B(K, 0.24, 'triangle', midi(83), 0, 0.22, 0.4); });      // it is full
+  def('ultGo', 1, 0.7, 0.8, 0, function (K) { B(K, 0, 'sawtooth', 110, 660, 0.42, 0.45, 2600); N(K, 0, 0.42, 0.4, 'bandpass', 400, 3200); CH(K, 0.42, [55, 62, 67, 71], 0.26, 'square', 0.3); });   // the wind-up, then TA-DAA
+  def('ultGrow', 1, 0.5, 0.6, 0, function (K) { B(K, 0, 'square', 90, 360, 0.42, 0.45, 1500); B(K, 0, 'sine', 60, 180, 0.45, 0.7); });                       // growing
+  def('stomp', 3, 0.22, 0.8, 0, function (K, v) { B(K, 0, 'sine', [120, 132, 112][v], 38, 0.2, 0.95); N(K, 0, 0.09, 0.6, 'lowpass', 900, 200); });          // a giant foot
   // v0.99.80 the six new weapons
   def('w_popper', 4, 0.07, 0.3, 0, function (K, v) { B(K, 0, 'square', [620, 700, 560, 780][v], 260, 0.04, 0.4); N(K, 0, 0.025, 0.5, 'highpass', 3600); });      // POP
   def('w_pudding', 2, 0.34, 0.4, 0, function (K, v) { N(K, 0, 0.32, 0.5, 'lowpass', 300, v ? 1000 : 1150); B(K, 0, 'sine', 170, v ? 90 : 80, 0.26, 0.5); });       // a gloopy swell
@@ -586,6 +591,7 @@ window.PC3 = window.PC3 || {};
     // YOUR weapons: the rapid ones at 50 (over the snacks' shots at 35), the big ones like an impact
     w_resizer: 50, w_blaster: 50, w_whisk: 50, w_lasso: 50, w_salt: 50, w_pineapple: 50, w_seeds: 50, w_grease: 50,
     w_ketchup: 50, w_drone: 50, w_sentry: 50, w_sentrybot: 50, w_cutter: 50, w_jaw: 50, w_zap: 50, w_sprinkle: 50,
+    ultReady: 95, ultGo: 190, ultGrow: 130, stomp: 150,
     w_popper: 45, w_pudding: 56, w_mines: 45, w_straw: 45, w_pin: 56, w_gumdrop: 150,
     w_microwave: 50, w_freeze: 50, w_haymaker: 56, w_skillet: 56,
     w_espresso: 100, w_fridge: 120, w_strike: 150, w_comet: 150, w_beam: 150, w_vortex: 150,
@@ -602,7 +608,7 @@ window.PC3 = window.PC3 || {};
   var DENSE = { pop: 1, gem: 1, bshot: 1, eshot: 1, eaim: 1, step: 1, splat: 1 };
   for (var kn in KIT) DENSE[kn] = 1;
   // big moments DIP the music: [depth, seconds]                         vs PB evolution 20% for 4.8 s, shiny 25% 2.2 s
-  var DUCK = { evolve: [0.2, 3.5], revealBig: [0.25, 2.2], reveal: [0.5, 1.2], chestOpen: [0.55, 0.6], bossDie: [0.3, 2.0],
+  var DUCK = { ultGo: [0.25, 1.6], evolve: [0.2, 3.5], revealBig: [0.25, 2.2], reveal: [0.5, 1.2], chestOpen: [0.55, 0.6], bossDie: [0.3, 2.0],
     defeat: [0.3, 2.5], levelup: [0.7, 0.6], fanfare: [0.5, 1.5], revive: [0.4, 1.2], roar: [0.6, 1.0], chest: [0.7, 0.4] };
   var lastT = {}, dens = {};
   var TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches), VMAX = TOUCH ? 26 : 56;   // vs PB 26 / 56 (+16 short)

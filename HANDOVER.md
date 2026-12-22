@@ -12,6 +12,21 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-23 - v0.99.81: THE BIG MOVES (Mark: "let's work on ultimate moves. Building them up and stuff").**
+  - `src3d/ult3d.js`, knobs `ULT3D`. DANNY: every snack shrinks, he grows GIANT (2.3-3x) and stomps for 5-7 s, a hop
+    lands like a wrecking ball. KEVIN: 3-5 waves of 3-5 jets carpet the area, everyone fires faster, a health
+    crate at the end. CARLOS: comets while the moon comes down, pulls the crowd in and lands.
+  - BUILD-UP: fills in 95 s alone, ~35-45 s in a crowd (kills have a budget; minis, giants, bosses pay extra; x1.6 in a
+    boss fight). Past full it saves up to a SUPER one (x1.6, longer / wider). It grows (+30%, new name) at
+    levels 10 and 20. New passive HERO COMIC: charges 12% faster a level (20 passives now).
+  - CAST: R or the round key (beside the slots; above SLIDE on phones). A 0.5 s freeze, a slanted portrait band
+    (`hud.ultCut`), TA-DAA, nothing can hurt you, level-ups wait for the end. Camera tilt keys moved R / F -> T / G.
+  - Damage is counted in ordinary snacks of right now, so it always clears a crowd; bosses lose ~10% a move.
+  - Hero page, HOW TO PLAY, the pause sheet all show it. Bot (real health): 4-10 a run, falls at 3:35-6:15 like
+    v0.99.80 (measured at BUDGET .024; shipped .018, a little slower). `NOULT=1` turns it off in tools/bot3d.js.
+  Suite 195/195.
+  NEXT: Mark plays it; then snack flavours + combos (docs/POWERS.md, next 1).
+
 - **2026-12-23 - v0.99.80 (page Version 96): THE POWERS, POKEBONK'S BUILD-UP (Mark: "copy the same kind of like progression and their abilities, like the average archetypes").**
   - The side-by-side tables and what is next: `docs/POWERS.md`. Code `src3d/powers3d.js`, knobs `POWERS3D`.
   - ROLLED LEVELS: +8% damage + 2 archetype stats (3 on EPIC / LEGENDARY), sized by rarity, on every card in

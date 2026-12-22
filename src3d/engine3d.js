@@ -294,12 +294,12 @@ window.PC3 = window.PC3 || {};
     if (I.keys.KeyQ) { C.yaw -= 2.2 * dt; I.lastCam = PC3.now; }
     if (I.keys.KeyE) { C.yaw += 2.2 * dt; I.lastCam = PC3.now; }
     if (I.camTilt) { PC3.camTiltBy(I.camTilt * 0.004); I.camTilt = 0; }
-    if (I.keys.KeyR) PC3.camTiltBy(1.0 * dt);
-    if (I.keys.KeyF) PC3.camTiltBy(-1.0 * dt);
+    if (I.keys.KeyT) PC3.camTiltBy(1.0 * dt);       // v0.99.81: R is the BIG MOVE now, the tilt keys are T / G
+    if (I.keys.KeyG) PC3.camTiltBy(-1.0 * dt);
     if (I.keys.KeyZ) PC3.camZoom(1 - 1.2 * dt);
     if (I.keys.KeyX) PC3.camZoom(1 + 1.2 * dt);
     if (_saveT > 0 && (_saveT -= dt) <= 0) PC3.camSave();
-    if (!C.cine) { C.max = C.user.dist; C.base = C.user.pitch; }
+    if (!C.cine) { C.max = C.user.dist * (C.pull || 1); C.base = C.user.pitch; }      // pull: a giant hero needs a step back (ult3d)
     // a farther camera sees farther: push the fog back with it
     var sc = PC3.scene;
     if (sc) { var far = Math.max(0, C.dist - 8.6) * 1.6; sc.fogStart = 24 + far; sc.fogEnd = 56 + far; cam.maxZ = 64 + far; }

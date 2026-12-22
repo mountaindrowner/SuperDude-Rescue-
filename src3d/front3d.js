@@ -301,6 +301,8 @@ window.PC3 = window.PC3 || {};
       if (WD) el('div', 'f-kit', info, '<img src="' + art(WD.icon) + '"><div><b>START: ' + WD.title + '</b><br>' + WD.desc + '</div>');
       var AB = PC3.HERO_ABILITY && PC3.HERO_ABILITY[H.id];
       if (AB) el('div', 'f-kit f-ability', info, '<div class="f-pass">*</div><div><b>ABILITY: ' + AB.name + '</b><br>' + AB.line + '</div>');   // v0.99.58
+      var BM = PC3.BIG_MOVES && PC3.BIG_MOVES[H.id];
+      if (BM) el('div', 'f-kit f-bigmove', info, '<img src="' + art(BM.icon) + '"><div><b>BIG MOVE: ' + BM.names[0] + '</b><br>' + BM.line + '</div>');   // v0.99.81
       if (G) el('div', 'f-kit', info, '<div class="f-pass">+</div><div><b>PASSIVE</b><br>' + G.label + '</div>');
       el('div', 'f-skins', info, 'SKINS <span class="f-skin on">CLASSIC</span>');
     } else el('div', 'f-stats', info, 'Joins the 3D crew in a future update!');
@@ -386,6 +388,7 @@ window.PC3 = window.PC3 || {};
       '<div><b>HOP</b> SPACE or HOP (tap again in the air to DOUBLE HOP)</div>' +
       '<div><b>SPRINT</b> hold SHIFT, or push the stick all the way</div>' +
       '<div><b>SLIDE</b> C or SLIDE (zip right through the snacks)</div>' +
+      '<div><b>BIG MOVE</b> R, or tap its button when it is full. Stopping snacks fills it. Save it up past full for a SUPER one!</div>' +
       '<div><b>MAP</b> M, or tap the minimap in the corner</div>' +
       '<div>Blue JUMP PADS launch you up high (rooftops, treetop decks). Smash POTS for coins and spend gold on TREASURE CHESTS.</div>' +
       '<div>Stand in a green SHRINE for a boost. Touch a purple one to call a challenge.</div>' +

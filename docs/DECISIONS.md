@@ -416,6 +416,11 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   evolutions keep your build and grow 5 stars, 19 passives in families, a smooth XP curve, streaks. Six new
   weapons fill the missing archetypes; the resting heroes' weapons are open to everyone. Table: docs/POWERS.md.
 
+- **F38. BIG MOVES** (Mark, 2026-12-23: "let's work on ultimate moves. Building them up and stuff. I think
+  that'd be great"): one a hero (GIANT DANNY, RESCUE SQUADRON, SUPER MOON), charged by time and by the
+  snacks you stop; past full it saves up to a SUPER version; it grows at levels 10 and 20. R / its own round
+  key (camera tilt moved to T / G). The method is PokéBonk's ultimate, the moves are ours.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

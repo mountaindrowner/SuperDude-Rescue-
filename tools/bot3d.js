@@ -17,7 +17,7 @@ const URL = 'http://localhost:' + (process.env.PORT || 8765) + '/play3d.html?dev
   await p.evaluate(([h, s, t]) => { const d = PC3.Rec.get(); d.hero = h; d.stage = s; d.tier = t; const c = PC3.Rec.cur(s); c.tierOpen = 3; PC3.front.go(); }, [hero, stage, tier]);
   await p.waitForFunction(() => PC3.game && (PC3.game.state === 'intro' || PC3.game.state === 'play'), null, { timeout: 60000 });
   await p.waitForTimeout(800);
-  await p.evaluate(([portalAt, policy, mortal]) => {
+  await p.evaluate(([portalAt, policy, mortal, noUlt]) => {
     const R = PC3.game, B = window.BOT = { hands: [], chests: [], minis: [], bosses: [], marks: [], dmgTaken: 0, dmgBoss: 0, hits: [], deaths: 0, stuck: 0, dmgLog: [], portalAt, policy, shrines: 0, paid: 0, lvT: [] };
     PC3.engine.stopRenderLoop();
     if (R.state === 'intro' && R.skipIntro) R.skipIntro();
@@ -121,6 +121,8 @@ const URL = 'http://localhost:' + (process.env.PORT || 8765) + '/play3d.html?dev
         if (B.mortal && R.hp < B.minHp) B.minHp = R.hp;
         if (R.t > 470 && !R.finalFight) return 'over';
         if (R.state === 'play') B.think(dt);
+        // v0.99.81 the BIG MOVE: used when full and there is something worth it (NOULT=1 turns it off)
+        if (R.castUlt && !B.noUlt && R.ult >= 1 && !R.ultA && i % 10 === 0) { let nr = 0; R.enemies.forEach(e => { if (Math.hypot(e.x - R.px, e.y - R.py) < 260) nr++; }); if (nr >= 14 || R.boss || R.miniE || R.hp < R.maxHp * 0.4) { const k0 = R.kills, sup = R.ult >= 2; if (R.castUlt()) (B.ults = B.ults || []).push([Math.round((R.runT || 0) + R.t), sup ? 1 : 0, nr]); } }
         R.update(dt);
         if (i % 6 === 0 && PC3.city) PC3.city.update(R.px, R.py, false);
         const T = (R.runT || 0) + R.t;
@@ -129,7 +131,8 @@ const URL = 'http://localhost:' + (process.env.PORT || 8765) + '/play3d.html?dev
       }
       return R.state + ' t=' + R.t.toFixed(1) + ' lv=' + R.level + ' live=' + R.enemies.length;
     };
-  }, [portalAt, policy, !!process.env.MORTAL]);
+    window.BOT.noUlt = noUlt;
+  }, [portalAt, policy, !!process.env.MORTAL, !!process.env.NOULT]);
   const t0 = Date.now();
   let st = '';
   for (let k = 0; k < 400; k++) {
@@ -144,7 +147,7 @@ const URL = 'http://localhost:' + (process.env.PORT || 8765) + '/play3d.html?dev
     for (const k in dps) dps[k] = Math.round(dps[k] / 30);
     const bdmg = {}; B.hits.forEach(h => { if (h[2]) { const k = (h[2] === 1 ? 'b' : 'm') + (Math.floor(h[0] / 30) * 30); bdmg[k] = (bdmg[k] || 0) + h[1]; } });
     for (const k in bdmg) bdmg[k] = Math.round(bdmg[k] / 30);
-    return { marks: B.marks, hands: B.hands, chests: B.chests, minis: B.minis, bosses: B.bosses, dmgTaken: Math.round(B.dmgTaken), dmgBoss: Math.round(B.dmgBoss),
+    return { ults: B.ults || [], marks: B.marks, hands: B.hands, chests: B.chests, minis: B.minis, bosses: B.bosses, dmgTaken: Math.round(B.dmgTaken), dmgBoss: Math.round(B.dmgBoss),
       dps30: dps, bossDps30: bdmg, minisAll: B.minis, dmgLog: B.dmgLog, maxHpEnd: (PC.PLAYER.HP + (R.stats.bonusHp||0)), armor: R.stats.armor, regen: R.stats.regen, stuck: B.stuck, shrines: B.shrines, portalT: B.portalT, final: { t: R.t, runT: R.runT, level: R.level, kills: R.kills, gold: R.gold, state: R.state, won: R.won, finalFight: R.finalFight, stageI: R.stageI,
       w: R.weapons.map(w => w.key + w.level + (w.evolved ? '*' + (w.star || '') : '')).join(' '), p: R.passiveOrder.map(k => k + R.passives[k]).join(' '), items: R.itemOrder.map(k => k + R.items[k]).join(' ') }, lvT: B.lvT };
   });

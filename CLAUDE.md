@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 190/190,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 195/195,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -349,6 +349,11 @@
   never edit a weapon's numbers directly); `evolveWeapon` keeps the build, stars to 5; `PC3.PASSIVES3D` (19, points =
   levels x rarity). WEAPONS' `lv` / `lvDesc`, WEAPON_LEVELS and PASSIVE_TUNE are now the 2D game's only. A NEW
   WEAPON: base in `nw(...)`, an ARCH3D row, `ARS.<key>`, a look in `drawPowers`, a sound `w_<key>` + LOUD, an icon.
+- THE BIG MOVES (v0.99.81, Mark: "ultimate moves. Building them up"): `src3d/ult3d.js` + `ULT3D` in tuning.js.
+  `run.ult` 0..1 = charging, 1..2 = saving for SUPER; `ultAdd` / `ultKill` (a budget) / `ultTick`; `castUlt` starts
+  `run.ultA`, `STEP.<hero>` runs it, `drawUlt` draws it, `ultStop` puts size + camera back. Damage goes through
+  `ultHit` (counted in ORDINARY SNACKS OF RIGHT NOW; bosses lose at most BOSS_CUT), never `hit`. HUD: `h-ult`, `ultCut`.
+  R casts it; camera tilt keys are T / G. Names + lines: `PC3.BIG_MOVES`.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

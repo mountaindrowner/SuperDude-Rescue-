@@ -77,7 +77,7 @@ window.PC3 = window.PC3 || {};
         function viewLabel() { return 'CAMERA VIEW: ' + PC3.CAM_PRESETS[PC3.camState.user.preset || 0].name; }
         hud.menu('PAUSED', hud.runSheet(run) + '<div class="res">' +
           '<div class="note">CAMERA: drag to turn and tilt, ' + (PC3.input.touch ? 'pinch to zoom</div></div>' : 'wheel to zoom</div>' +
-          '<div class="note">Keys: Q E turn, R F tilt, Z X zoom, V presets</div></div>'), [
+          '<div class="note">Keys: R big move, Q E turn, T G tilt, Z X zoom, V presets</div></div>'), [
           { label: 'KEEP GOING', main: true, fn: function () { hud.closeCards(); run.state = 'play'; } },
           { label: autoLabel(), id: 'autoBtn', fn: function () { PC3.camAuto(!PC3.camAuto()); var b = document.getElementById('autoBtn'); if (b) b.textContent = autoLabel(); } },
           { label: viewLabel(), id: 'viewBtn', fn: function () { PC3.camPreset(); PC3.camSave(); var b = document.getElementById('viewBtn'); if (b) b.textContent = viewLabel(); } },
@@ -101,6 +101,7 @@ window.PC3 = window.PC3 || {};
       if (map.open) { if (code === 'Escape' || code === 'KeyM' || code === 'Tab') map.close(); return; }
       if (code === 'KeyM' || code === 'Tab') { map.toggle(); return; }
       if (code === 'Escape' || code === 'KeyP') PC3.togglePause();
+      if (code === 'KeyR' && !repeat && run.state === 'play') PC3.input.ult = true;      // v0.99.81 the BIG MOVE
       if (code === 'KeyV' && run.state === 'play') hud.camCycle();
       hud.key(code);
     };

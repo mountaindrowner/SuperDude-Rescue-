@@ -206,6 +206,7 @@ window.PC3 = window.PC3 || {};
     slowcooker: { fam: 'style', helps: 'dur', line: function (v) { return 'Slows and burns last ' + pct(v) + '% longer'; }, set: function (st, v) { st.durMult = (st.metaDur || 1) * (1 + v); } },
     spicy:      { fam: 'grow', name: 'EXTRA SPICY', line: function (v) { return pct(v) + '% more snacks, ' + pct(v / PER.spicy * P3.SPICY_XP) + '% more XP and coins'; },
       set: function (st, v) { st.spicy = v; st.spicyXp = 1 + v / PER.spicy * P3.SPICY_XP; } },
+    comic:      { fam: 'style', name: 'HERO COMIC', line: function (v) { return 'Big move charges ' + pct(v) + '% faster'; }, set: function (st, v) { st.ultP = v; } },      // v0.99.81
     shoes:      { fam: 'grow', line: function (v) { return 'Run ' + pct(v) + '% faster'; }, set: function (st, v) { st.spdMult = (st.heroSpd || 1) * (1 + v); } },
     magnet:     { fam: 'grow', line: function (v) { return 'Grab from ' + pct(v) + '% farther'; }, set: function (st, v) { st.pickupMult = (st.metaPickup || 1) * (1 + v); } },
     clover:     { fam: 'grow', name: 'LUCKY CLOVER', line: function () { return 'Better cards and chests'; }, set: function (st, v) { st.luck = (st.luck || 0) + v - (st.cloverV || 0); st.cloverV = v; } },
