@@ -446,6 +446,9 @@ window.PC3 = window.PC3 || {};
   def('w_lasso', 2, 0.26, 0.38, 0, function (K, v) { N(K, 0, 0.24, 0.6, 'bandpass', 700, v ? 2000 : 2300); B(K, 0, 'sine', 400, 600, 0.2, 0.3); });
   def('w_salt', 3, 0.1, 0.22, 0, function (K) { for (var i = 0; i < 3; i++) N(K, i * 0.025, 0.03, 0.6, 'highpass', 5000 + i * 600); });
   def('w_pineapple', 2, 0.22, 0.42, 0, function (K, v) { B(K, 0, 'triangle', v ? 330 : 300, 180, 0.18, 0.6); N(K, 0, 0.1, 0.4, 'lowpass', 900); });
+  // v0.99.82 COMBOS: a bright two-note sparkle (pitched per combo); BRAIN FREEZE is breaking ice
+  def('combo', 1, 0.24, 0.5, 0, function (K) { B(K, 0, 'triangle', midi(76), midi(79), 0.07, 0.45); B(K, 0.06, 'triangle', midi(83), midi(88), 0.15, 0.45); N(K, 0, 0.05, 0.25, 'highpass', 5000); });
+  def('shatter', 2, 0.26, 0.55, 0, function (K, v) { N(K, 0, 0.16, 0.7, 'highpass', v ? 3600 : 4200, 6500); ARP(K, 0, [96, 91, 98], 0.035, 0.08, 'triangle', 0.35); });
   // v0.99.81 the BIG MOVES
   def('ultReady', 1, 0.5, 0.5, 0, function (K) { ARP(K, 0, [67, 71, 74, 79], 0.06, 0.12, 'square', 0.35); B(K, 0.24, 'triangle', midi(83), 0, 0.22, 0.4); });      // it is full
   def('ultGo', 1, 0.7, 0.8, 0, function (K) { B(K, 0, 'sawtooth', 110, 660, 0.42, 0.45, 2600); N(K, 0, 0.42, 0.4, 'bandpass', 400, 3200); CH(K, 0.42, [55, 62, 67, 71], 0.26, 'square', 0.3); });   // the wind-up, then TA-DAA
@@ -591,7 +594,7 @@ window.PC3 = window.PC3 || {};
     // YOUR weapons: the rapid ones at 50 (over the snacks' shots at 35), the big ones like an impact
     w_resizer: 50, w_blaster: 50, w_whisk: 50, w_lasso: 50, w_salt: 50, w_pineapple: 50, w_seeds: 50, w_grease: 50,
     w_ketchup: 50, w_drone: 50, w_sentry: 50, w_sentrybot: 50, w_cutter: 50, w_jaw: 50, w_zap: 50, w_sprinkle: 50,
-    ultReady: 95, ultGo: 190, ultGrow: 130, stomp: 150,
+    combo: 70, shatter: 95, ultReady: 95, ultGo: 190, ultGrow: 130, stomp: 150,
     w_popper: 45, w_pudding: 56, w_mines: 45, w_straw: 45, w_pin: 56, w_gumdrop: 150,
     w_microwave: 50, w_freeze: 50, w_haymaker: 56, w_skillet: 56,
     w_espresso: 100, w_fridge: 120, w_strike: 150, w_comet: 150, w_beam: 150, w_vortex: 150,
@@ -600,7 +603,7 @@ window.PC3 = window.PC3 || {};
     w_drone: 1, w_sentry: 1, w_sentrybot: 1, w_cutter: 1, w_jaw: 1, w_zap: 1, w_sprinkle: 1, w_microwave: 1, w_freeze: 1, w_haymaker: 1, w_skillet: 1, w_popper: 1, w_pudding: 1, w_mines: 1, w_straw: 1, w_pin: 1 };
   // per-sound COOLDOWNS (s): asked again sooner, it is skipped            vs PB hit 35 ms, xp 35, pop 30, coin 50 ...
   var COOL = { hit: 0.035, crit: 0.09, bossHit: 0.035, pop: 0.03, gem: 0.035, coin: 0.05, heal: 0.1, bshot: 0.07, eshot: 0.05, eaim: 0.05,
-    boom: 0.06, impact: 0.06, crash: 0.06, slam: 0.15, hurt: 0.1, land: 0.1, hop: 0.05, hop2: 0.05, slide: 0.2, whoosh: 0.08, whoosh2: 0.08,
+    boom: 0.06, impact: 0.06, crash: 0.06, slam: 0.15, combo: 0.12, shatter: 0.08, hurt: 0.1, land: 0.1, hop: 0.05, hop2: 0.05, slide: 0.2, whoosh: 0.08, whoosh2: 0.08,
     charge: 0.22, pot: 0.05, clank: 0.05, splat: 0.05, lob: 0.05, hiss: 0.1, step: 0.06, wade: 0.1, uiHover: 0.04, uiClick: 0.03,
     rollTick: 0.05, notify: 0.1, alert: 0.1, shrink: 0.06, cardSelect: 0.05, power: 0.15, equip: 0.1, telegraph: 0.1, horn: 0.3,
     whip: 0.05, poof: 0.05, loot0: 0.08, loot1: 0.08, loot2: 0.08 };

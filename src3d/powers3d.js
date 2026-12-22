@@ -206,6 +206,7 @@ window.PC3 = window.PC3 || {};
     slowcooker: { fam: 'style', helps: 'dur', line: function (v) { return 'Slows and burns last ' + pct(v) + '% longer'; }, set: function (st, v) { st.durMult = (st.metaDur || 1) * (1 + v); } },
     spicy:      { fam: 'grow', name: 'EXTRA SPICY', line: function (v) { return pct(v) + '% more snacks, ' + pct(v / PER.spicy * P3.SPICY_XP) + '% more XP and coins'; },
       set: function (st, v) { st.spicy = v; st.spicyXp = 1 + v / PER.spicy * P3.SPICY_XP; } },
+    spicerack:  { fam: 'style', name: 'SPICE RACK', line: function (v) { return 'Flavors stick ' + pct(v) + '% more often'; }, set: function (st, v) { st.flavP = v; } },      // v0.99.82
     comic:      { fam: 'style', name: 'HERO COMIC', line: function (v) { return 'Big move charges ' + pct(v) + '% faster'; }, set: function (st, v) { st.ultP = v; } },      // v0.99.81
     shoes:      { fam: 'grow', line: function (v) { return 'Run ' + pct(v) + '% faster'; }, set: function (st, v) { st.spdMult = (st.heroSpd || 1) * (1 + v); } },
     magnet:     { fam: 'grow', line: function (v) { return 'Grab from ' + pct(v) + '% farther'; }, set: function (st, v) { st.pickupMult = (st.metaPickup || 1) * (1 + v); } },
@@ -268,7 +269,7 @@ window.PC3 = window.PC3 || {};
     this.weapons.forEach(function (w) {
       if (topped(w) || ban[w.key]) return;
       pool.push({ kind: 'w', key: w.key, w: w, title: w.title || W[w.key].title, icon: W[w.key].icon, tag: w.evolved ? 'STAR ' + ((w.star || 1) + 1) + ' OF ' + P3.STAR_MAX : 'LV ' + (w.level + 1) + ' OF ' + S.WEAPON_MAX,
-        desc: '', note: self.evoLine(w), wt: W[w.key].hero ? (H.SIGNATURE || 3) : (H.OWNED || 2) });
+        desc: '', note: self.evoLine(w), note2: self.comboLine ? self.comboLine(w.key) : '', wt: W[w.key].hero ? (H.SIGNATURE || 3) : (H.OWNED || 2) });
     });
     if (this.weapons.length < wS) {
       var fresh = [];
@@ -280,7 +281,7 @@ window.PC3 = window.PC3 || {};
         if (!sig && on >= (H.NEW_WEAPONS_OFFERED || 3)) return;
         if (!sig) on++;
         var rec = self.partnerOf(k2), P = rec && S.passive(rec.requires);
-        pool.push({ kind: 'nw', key: k2, title: W[k2].title, icon: W[k2].icon, tag: 'NEW!', desc: W[k2].desc, note: P ? 'Evolves with ' + P.name : '', wt: sig ? (H.SIGNATURE || 3) : (H.NEW_WEAPON || 1) });
+        pool.push({ kind: 'nw', key: k2, title: W[k2].title, icon: W[k2].icon, tag: 'NEW!', desc: W[k2].desc, note: P ? 'Evolves with ' + P.name : '', note2: self.comboLine ? self.comboLine(k2) : '', wt: sig ? (H.SIGNATURE || 3) : (H.NEW_WEAPON || 1) });
       });
     }
     var room = this.passiveOrder.length < pS;

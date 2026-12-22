@@ -147,7 +147,7 @@ const URL = 'http://localhost:' + (process.env.PORT || 8765) + '/play3d.html?dev
     for (const k in dps) dps[k] = Math.round(dps[k] / 30);
     const bdmg = {}; B.hits.forEach(h => { if (h[2]) { const k = (h[2] === 1 ? 'b' : 'm') + (Math.floor(h[0] / 30) * 30); bdmg[k] = (bdmg[k] || 0) + h[1]; } });
     for (const k in bdmg) bdmg[k] = Math.round(bdmg[k] / 30);
-    return { ults: B.ults || [], marks: B.marks, hands: B.hands, chests: B.chests, minis: B.minis, bosses: B.bosses, dmgTaken: Math.round(B.dmgTaken), dmgBoss: Math.round(B.dmgBoss),
+    return { combos: R.combos || 0, ults: B.ults || [], marks: B.marks, hands: B.hands, chests: B.chests, minis: B.minis, bosses: B.bosses, dmgTaken: Math.round(B.dmgTaken), dmgBoss: Math.round(B.dmgBoss),
       dps30: dps, bossDps30: bdmg, minisAll: B.minis, dmgLog: B.dmgLog, maxHpEnd: (PC.PLAYER.HP + (R.stats.bonusHp||0)), armor: R.stats.armor, regen: R.stats.regen, stuck: B.stuck, shrines: B.shrines, portalT: B.portalT, final: { t: R.t, runT: R.runT, level: R.level, kills: R.kills, gold: R.gold, state: R.state, won: R.won, finalFight: R.finalFight, stageI: R.stageI,
       w: R.weapons.map(w => w.key + w.level + (w.evolved ? '*' + (w.star || '') : '')).join(' '), p: R.passiveOrder.map(k => k + R.passives[k]).join(' '), items: R.itemOrder.map(k => k + R.items[k]).join(' ') }, lvT: B.lvT };
   });

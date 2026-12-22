@@ -12,6 +12,20 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-24 - v0.99.82 (page Version 98): FLAVORS + COMBOS (Mark: "keep going. Wherever we're at").**
+  - `src3d/flavor3d.js`, knobs `FLAVOR3D`. Every weapon has a flavor; a hit can leave it on a snack, and it shows on it:
+    SIZZLY (burns), STICKY (slow), FROSTY (3 chills = frozen solid), FIZZY (little stops), CRUNCHY (takes 15% more).
+  - SIX COMBOS: BRAIN FREEZE (frozen + crunchy, shatters), SUGAR RUSH (sticky + fizzy, sparks jump), STEAM (sizzly +
+    frosty, stops everyone near), CARAMEL (sizzly + sticky, spreads both), FIZZ BOOM (sizzly + fizzy, a blast), ICE
+    CREAM (sticky + frosty, frozen at once). The name pops up; at most 5 start a frame; a snack rests 0.9 s.
+  - THE COMBO BOOK (HOW TO PLAY; the count on the pause sheet): the first time ever pays 15 gold; unfound ones are ???.
+  - Cards show the flavor + the combos it makes with what you hold. New passive SPICE RACK (21 now). Bosses: flavors
+    wear off sooner, never frozen.
+  - Bot (real health, 7 runs): falls at 2:40-6:30, middle ~4:30 (v0.99.81: 4:20-6:30, 3 runs), one reached the King; a combo build
+    ends stronger (LV 30-34 at 5:00, was ~26). A build whose flavors do not pair gets 0 combos (the cards say which do).
+  Suite 199/199.
+  NEXT: phase 6, Main Street brought up to Jungle Island's look (terraces, cliffs, snack sprites, its King).
+
 - **2026-12-23 - v0.99.81 (page Version 97): THE BIG MOVES (Mark: "let's work on ultimate moves. Building them up and stuff").**
   - `src3d/ult3d.js`, knobs `ULT3D`. DANNY: every snack shrinks, he grows GIANT (2.3-3x) and stomps for 5-7 s, a hop
     lands like a wrecking ball. KEVIN: 3-5 waves of 3-5 jets carpet the area, everyone fires faster, a health

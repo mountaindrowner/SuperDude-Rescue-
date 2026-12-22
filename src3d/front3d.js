@@ -393,7 +393,7 @@ window.PC3 = window.PC3 || {};
       '<div>Blue JUMP PADS launch you up high (rooftops, treetop decks). Smash POTS for coins and spend gold on TREASURE CHESTS.</div>' +
       '<div>Stand in a green SHRINE for a boost. Touch a purple one to call a challenge.</div>' +
       '<div>Every run is THREE ZONES, from morning to sunset, with MINIBOSSES, a GIANT snack and a STAMPEDE along the way. When a zone\'s PORTAL opens, step in for the next zone (you keep your build). After the third, the portal takes you to the KING!</div>' +
-      '<div>Pick your POWERS at each level up: REROLL, SKIP or BANISH the cards you do not want. TIER 2 and TIER 3 make the snacks tougher.</div>');
+      '<div>Pick your POWERS at each level up: REROLL, SKIP or BANISH the cards you do not want. TIER 2 and TIER 3 make the snacks tougher.</div>' + (PC3.comboBook ? PC3.comboBook() : ''));      // v0.99.82 the combo book
     var b = el('div', 'f-btns', p);
     this.btn(b, 'BACK', function () { self.main(); }, true);
     this._back = function () { self.main(); };

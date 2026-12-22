@@ -1458,11 +1458,11 @@ async function startRun(p, hero, stage, mortal) {
       return !bad.length || bad.slice(0, 8);
     });
   });
-  await test('level-up', 'v0.99.80 20 PASSIVES (HERO COMIC since v0.99.81), 8 levels, sized by rarity: points add up inside one passive and multiply with everything else; the shield, banana, coat, soup, juice, crit and duplicator all work', async () => {
+  await test('level-up', 'v0.99.80 21 PASSIVES (HERO COMIC since v0.99.81, SPICE RACK since v0.99.82), 8 levels, sized by rarity: points add up inside one passive and multiply with everything else; the shield, banana, coat, soup, juice, crit and duplicator all work', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, S = PC.SNACK, P = S.POWERS3D, out = {}, keep = { st: R.stats, p: R.passives, o: R.passiveOrder, pp: R.ppts, hp: R.hp, mh: R.maxHp, sh: R.sh, w: R.weapons.slice() };
       const fresh = () => { R._setupStats(); R.passives = {}; R.passiveOrder = []; R.ppts = {}; R.sh = undefined; R.hp = R.maxHp; R.iframes = 0; R.state = 'play'; R.alt = R.floorY; };
-      out.n = Object.keys(PC3.PASSIVES3D).length === 20 && Object.keys(PC3.PASSIVES3D).every(k => PC3.PASSIVE_KEYS.indexOf(k) >= 0 && S.passive(k).max === 8);
+      out.n = Object.keys(PC3.PASSIVES3D).length === 21 && Object.keys(PC3.PASSIVES3D).every(k => PC3.PASSIVE_KEYS.indexOf(k) >= 0 && S.passive(k).max === 8);
       fresh(); const d0 = R.stats.dmgMult; R.rankPassive('battery', 1); R.rankPassive('battery', 2.1); out.add = Math.abs(R.stats.dmgMult / d0 - (1 + P.PER.battery * 3.1)) < 1e-6;
       for (let i = 0; i < 12; i++) R.rankPassive('battery', 1); out.max = R.passives.battery === 8;
       fresh(); const x0 = R.stats.extraProj; R.rankPassive('duplicator', 1); const x1 = R.stats.extraProj; R.stats.extraProj++; R.rankPassive('duplicator', 1); out.dup = x1 === x0 && R.stats.extraProj === x0 + 2;   // half + half = one more; an item's shot stays
@@ -1595,6 +1595,64 @@ async function startRun(p, hero, stage, mortal) {
     }));
     await page.setViewportSize(vp); await page.waitForTimeout(150);
     return Object.values(out).every(v => v === true) || out;
+  });
+
+  // ================= FLAVORS + COMBOS (v0.99.82) =================
+  await test('flavors', 'every weapon has a flavor, all five are used, and fired ALONE it leaves only its own flavor (no leaks between weapons)', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, X = PC.SNACK.FLAVOR3D, keep = [X.CHANCE, X.CHANCE_OTHER, R.weapons, R.director, R.openLevelUp], bad = [], F = {}; X.CHANCE = {}; X.CHANCE_OTHER = 1; R.director = function () {}; R.openLevelUp = function () { this.pending = 0; }; R.ultStop(false);
+      const M = PC3.District.map(), pos = [R.px, R.py], at0 = [R.px, R.py, R.alt, R.floorY, PC3.heightAt(R.px, R.py)].map(v => Math.round(v * 100) / 100); if (M && M.START) { R.px = M.START.x; R.py = M.START.y; R.alt = R.floorY = 0; R.kvx = R.kvy = 0; }      // open ground: a shot dies on anything taller than it is
+      const set = PC3.Run.prototype.flavorSet; let seen = {}; R.flavorSet = function (e, f, d) { seen[f] = (seen[f] || 0) + 1; return set.call(this, e, f, d); };
+      for (const k in PC3.WEAPONS) {
+        F[PC3.FLAVOR_OF[k]] = 1; if (!PC3.FLAVORS[PC3.FLAVOR_OF[k]]) { bad.push(k + ' none'); continue; }
+        R.state = 'play'; R.weapons = []; R.shots.length = 0; R.enemies.length = 0; R.lobs.length = 0; R.puddles.forEach(q => R.gfx.freeDecal(q.d)); R.puddles.length = 0; R.addWeapon(k); seen = {};
+        for (let t = 0; t < 160 && !(t > 40 && Object.keys(seen).length); t++) {
+          if (t % 20 === 0) { R.enemies.length = 0; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283, r = 16 + (i % 6) * 38, D = R.makeDef(0, false, true); D.hp = 1e7; D.spd = 1; D.dmg = 0; const e = R.addEnemy(D, R.px + Math.cos(a) * r, R.py + Math.sin(a) * r); e.spawnT = 0; } R.buildHash(); }
+          R.hitStop = 0; R.pending = 0; R.hp = R.maxHp; R.update(0.05);
+        }
+        const g = Object.keys(seen); if (g.length !== 1 || g[0] !== PC3.FLAVOR_OF[k]) bad.push(k + ' wants ' + PC3.FLAVOR_OF[k] + ' got ' + g.join('+'));
+      }
+      delete R.flavorSet; R.weapons = keep[2]; X.CHANCE = keep[0]; X.CHANCE_OTHER = keep[1]; R.director = keep[3]; R.openLevelUp = keep[4]; R.enemies.length = 0; R.shots.length = 0;
+      R.px = pos[0]; R.py = pos[1]; return (!bad.length && Object.keys(F).length === 5 && !R._fw) || [at0, M && M.START, bad];
+    });
+  });
+  await test('flavors', 'SIZZLY burns, STICKY slows, 3 FROSTY chills freeze solid (and it wears off), FIZZY stops them, CRUNCHY takes more; a boss is never frozen; no weapon = no flavor', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, X = PC.SNACK.FLAVOR3D, out = {}, dir = R.director; R.director = function () {}; R.state = 'play'; R.weapons = R.weapons || [];
+      const mk = () => { const D = R.makeDef(0, false, true); D.hp = 1e6; D.spd = 60; const e = R.addEnemy(D, R.px + 260, R.py); e.spawnT = 0; e.hp = e.maxHp = 1e6; return e; }, step = (e, s) => { for (let t = 0; t < s; t += 0.05) R.flavorTick(0.05); };
+      R.enemies.length = 0; let e = mk(); R.flavorSet(e, 'spicy', 100); step(e, X.SPICY * (R.stats.durMult || 1) + 0.5); const burn = 1e6 - e.hp; out.burn = Math.abs(burn - 100 * X.BURN * X.SPICY * (R.stats.durMult || 1)) < 100 * X.BURN * 0.8 || burn; out.off = e.fl === false;
+      e = mk(); R.flavorSet(e, 'sticky', 1); out.slow = e.slowT >= X.STICKY * 0.99;
+      e = mk(); R.flavorSet(e, 'frosty', 1); R.flavorSet(e, 'frosty', 1); out.two = !(e.frzT > 0); R.flavorSet(e, 'frosty', 1); out.frozen = e.frzT > 0 && e.holdT > 0;
+      R.enemies = [e]; const x0 = e.x; R.updateEnemies(0.05); out.still = e.x === x0; for (let i = 0; i < 60; i++) { R.flavorTick(0.05); R.updateEnemies(0.05); } out.thaws = !(e.frzT > 0) && !(e.holdT > 0) && e.x !== x0;
+      e = mk(); R.flavorSet(e, 'fizzy', 1); let held = false; for (let i = 0; i < 40; i++) { R.flavorTick(0.05); held = held || e.holdT > 0; } out.fizz = held;
+      e = mk(); e.crkT = 3; R._fw = 'pin'; out.crack = Math.abs(R.flavorHit(e, 100) - 100 * X.CRACK_X) < 0.01; R._fw = '';
+      e = mk(); e.boss = true; for (let i = 0; i < 9; i++) R.flavorSet(e, 'frosty', 1); out.boss = !(e.frzT > 0) && !(e.holdT > 0) && e.icyT > 0; R.flavorSet(e, 'sticky', 1); out.short = e.gooT <= X.STICKY * X.BOSS_TIME * (R.stats.durMult || 1) + 0.01;
+      e = mk(); R._fw = ''; const h = e.hp; R.hit(e, 10, 0, 0); out.none = !e.fl && e.hp < h;
+      R.enemies = []; R.director = dir; return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('flavors', 'the six COMBOS: each pair sets off its own, with its effect on the snacks around it; a rest between, a cap a frame, and they never set each other off', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, X = PC.SNACK.FLAVOR3D, out = {}, d = PC3.Rec.get(), was = d.combos, dir = R.director; d.combos = {}; R.director = function () {}; R.state = 'play'; const cr = R.critRoll; R.critRoll = () => 1;
+      const field = () => { R.enemies.length = 0; for (let i = 0; i < 9; i++) { const D = R.makeDef(0, false, true); D.spd = 1; const e = R.addEnemy(D, R.px + 200 + (i % 3) * 40, R.py + Math.floor(i / 3) * 40); e.spawnT = 0; e.hp = e.maxHp = 1e6; } R.buildHash(); return R.enemies[4]; };
+      const C = { shatter: ['frosty', 'pin', 3], sugar: ['sticky', 'zap', 1], steam: ['spicy', 'freeze', 1], caramel: ['spicy', 'pudding', 1], boom: ['fizzy', 'ketchup', 1], icecream: ['sticky', 'freeze', 1] };
+      for (const c in C) {
+        const e = field(), [a, wk, n] = C[c]; for (let i = 0; i < n; i++) R.flavorSet(e, a, 100); R._cbN = 0; const n0 = R.combos || 0; R._fw = wk; R.hit(e, 100, 0, 0); R._fw = '';
+        const near = R.enemies.filter(o => o !== e), hurt = near.filter(o => o.hp < 1e6).length;
+        out[c] = R.combos === n0 + 1 && !!d.combos[c] && 1e6 - e.hp >= 100 * X.COMBO[c].x - 1 && (c === 'steam' ? near.some(o => o.holdT > 0) : c === 'caramel' ? near.some(o => o.hotT > 0 && o.gooT > 0) : c === 'icecream' ? e.frzT > 0 : hurt >= 3) || [R.combos - n0, hurt, 1e6 - e.hp];
+        if (c === 'caramel') { const n1 = R.combos; R._fw = 'pudding'; R.hit(e, 10, 0, 0); R._fw = ''; out.rest = R.combos === n1; }
+      }
+      field(); R._cbN = 0; const n2 = R.combos; R.enemies.forEach(e => { e.gooT = 3; e.fl = true; e.cbT = 0; }); R._fw = 'zap'; R.enemies.slice().forEach(e => { e.gooT = 3; R.hit(e, 1, 0, 0); }); R._fw = ''; out.cap = R.combos - n2 <= X.PER_FRAME;
+      out.book = PC3.combosFound() === 6 && (PC3.comboBook().match(/!<\/b>/g) || []).length === 6; d.combos = {}; out.secret = /keep mixing/.test(PC3.comboBook()) && !/STEAM/.test(PC3.comboBook());
+      d.combos = was; PC3.Rec.save(); R.critRoll = cr; R.enemies.length = 0; R.jolts = []; R.director = dir; R.weapons.forEach(() => 0); return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('flavors', 'level-up cards name the weapon\'s flavor and the combos it would make with what you hold', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, w = R.weapons; R.weapons = [{ key: 'pudding' }, { key: 'ketchup' }]; const a = R.comboLine('zap'), b = R.comboLine('pudding'); R.weapons = [{ key: 'pin' }]; const c = R.comboLine('pin'); R.weapons = w;
+      PC3.hud.cards('TEST', [{ kind: 'nw', key: 'zap', name: 'ZAP', tag: 'NEW!', desc: 'x', note: '', note2: a }], () => 0); const h = document.querySelector('.h-card'), ok = /FIZZY/.test(h.querySelector('.fv').textContent) && /SUGAR RUSH, FIZZ BOOM/.test(h.querySelector('.cx.co').textContent); PC3.hud.closeCards();
+      return (ok && /CARAMEL/.test(b) && c === '') || [a, b, c, ok];
+    });
   });
 
   // ================= THE BIG MOVES (v0.99.81) =================

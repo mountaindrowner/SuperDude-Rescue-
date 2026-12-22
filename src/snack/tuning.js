@@ -395,7 +395,7 @@ PC.SNACK = PC.SNACK || {};
     // how often a NEW passive of each family may enter a hand                                            vs PB .65 / .45 / .35 / .25
     FAMILY: { damage: 0.65, style: 0.45, grow: 0.35, tough: 0.25 },
     PER: { battery: 0.10, fan: 0.08, servo: 0.10, duplicator: 0.5, hawkeye: 0.05, lens: 0.12, slowcooker: 0.10, spicy: 0.12, shoes: 0.06,
-           magnet: 0.20, clover: 0.10, growth: 0.10, greed: 0.15, coat: 5, leftovers: 18, soup: 0.6, lunchbox: 12, peel: 0.035, juice: 0.02, comic: 0.12 },
+           magnet: 0.20, clover: 0.10, growth: 0.10, greed: 0.15, coat: 5, leftovers: 18, soup: 0.6, lunchbox: 12, peel: 0.035, juice: 0.02, comic: 0.12, spicerack: 0.15 },
     SPICY_XP: 0.06,                  // EXTRA SPICY: +12% snacks and snack health for +6% XP and coins       vs PB Cursed the same
     GUARD_K: 45,                     // guard g takes g / (g + 45) off a hit                              vs PB armor / (armor + 45)
     DODGE_MAX: 0.6,                  //                                                                    vs 60%
@@ -428,6 +428,29 @@ PC.SNACK = PC.SNACK || {};
     DANNY:  { SEC: 5.0, SEC_RANK: 1.0, SCALE: 2.3, SCALE_RANK: 0.35, STOMP: 0.36, R: 105, K: 1.3, SLAM_K: 2.6, SPEED: 1.2, WAVE_R: 760 },
     KEVIN:  { WAVES: 3, JETS: 3, GAP: 0.75, LANE: 118, LEN: 1080, SPEED: 1250, EVERY: 92, R: 80, K: 1.2, MEDKITS: 1 },
     CARLOS: { COMETS: 12, COMETS_RANK: 6, R: 72, K: 0.8, MOON_AT: 2.9, MOON_R: 350, MOON_R_RANK: 70, MOON_K: 5, PULL: 150 },
+  };
+  // SNACK FLAVORS + COMBOS (v0.99.82; PokéBonk's statuses and reactions, docs/pokebonk_study/combat.md 3; the
+  // work is in src3d/flavor3d.js). Every weapon has a flavor; a hit can leave it on a snack; the right SECOND
+  // flavor sets off a named combo.
+  T.FLAVOR3D = {
+    // seconds each lasts (x your "lasts longer")                                                         vs PB burn 3, wet 5, chill, paralysis 3
+    SPICY: 3, STICKY: 4, FROSTY: 4, FIZZY: 3, CRUNCHY: 4,
+    BURN: 0.30, BURN_TICK: 0.5,      // sizzling: 30% of the hit every second                               vs 30%
+    CHILLS: 3, FREEZE: 1.6, FROZEN_X: 1.2,   // 3 chills = frozen solid 1.6 s, and it takes 20% more        vs the same
+    STUN: 0.4, STUN_EVERY: 1.1,      // tingling: a little stop every so often                              vs random 0.4 s stuns
+    CRACK_X: 1.15,                   // cracked: takes 15% more                                             vs curse x1.25
+    BOSS_TIME: 0.35, BIG_TIME: 0.6,  // it wears off bosses and big ones faster; neither can be frozen      vs the same
+    // the chance a hit leaves its flavor (slow, heavy weapons often; rapid ones now and then)              vs 12% - 80%
+    CHANCE: { ketchup: 0.6, espresso: 0.8, microwave: 0.25, grease: 0.25, strike: 0.5, pudding: 0.7, gumdrop: 0.9, sprinkle: 0.25, mines: 0.8, seeds: 0.4,
+              freeze: 1, fridge: 0.6, straw: 0.6, beam: 0.35, resizer: 0.3, zap: 0.35, drone: 0.2, sentry: 0.2, vortex: 0.15 },
+    CHANCE_OTHER: 0.18,
+    // the combos: x = this hit, splash = share of it to everyone within r                                  vs shatter 2.6 + 70%, electrocuted 1.5 + 80% x12, steam 1.4, inferno 1.3
+    COMBO: { shatter: { x: 2.6, splash: 0.7, r: 105 }, sugar: { x: 1.5, splash: 0.8, r: 190, n: 8 }, steam: { x: 1.4, r: 115, stun: 0.7 },
+             caramel: { x: 1.3, r: 120 }, boom: { x: 1.4, splash: 0.6, r: 90 }, icecream: { x: 1.2 } },
+    REST: 0.9,                       // the same snack rests this long between combos
+    PER_FRAME: 5,                    // no more than this many combos start in one frame
+    SAY_GAP: 0.5,                    // each combo's name pops up at most this often                        vs 0.25 s
+    NEW_GOLD: 15,                    // gold the first time you ever find a combo
   };
   // MAIN STREET 3D SPAWN DIRECTOR (v0.99.72, Mark: "Lets balance to make it harder" -> "Analyze the
   // balancing done in pokebonk and apply similar logic"; docs/pokebonk_study/enemies.md 1.4-1.5,

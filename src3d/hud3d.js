@@ -144,6 +144,15 @@ window.PC3 = window.PC3 || {};
       if (d > 40) { dx *= m; dy *= m; }
       this.knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
     } else this.stick.style.display = 'none';
+    // v0.99.82 combo names, floating where they went off
+    if (this.cbs) for (var cbi = 0; cbi < this.cbs.length; cbi++) {
+      var cb = this.cbs[cbi]; if (cb.t <= 0) continue;
+      cb.t -= dt; cb.alt += dt * 0.9; var cp = cb.t > 0 ? this.project(cb.x, cb.y, cb.alt) : null;
+      if (!cp) { cb.el.style.display = 'none'; continue; }
+      var ca = 1.0 - cb.t, cs = ca < 0.1 ? 0.4 + ca * 9 : ca < 0.18 ? 1.3 - (ca - 0.1) * 3.75 : 1;
+      cb.el.style.display = 'block'; cb.el.style.opacity = Math.min(1, cb.t * 4).toFixed(2);
+      cb.el.style.transform = 'translate(' + (cp.x | 0) + 'px,' + (cp.y | 0) + 'px) translate(-50%,-50%) rotate(-5deg) scale(' + cs.toFixed(2) + ')';
+    }
     // the BIG MOVE's ring
     var BMs = PC3.BIG_MOVES, bm = BMs && (BMs[R.heroId] || BMs.danny);
     if (bm) {
@@ -350,7 +359,7 @@ window.PC3 = window.PC3 || {};
       var I = PC3.ITEMS[k], c = PC3.ITEM_RAR[I.rar].col;
       hp += '<div class="g i" style="--ec:' + c + '"><img src="' + art(PC3.itemIcon(k)) + '"><b>' + (R.items[k] > 1 ? R.items[k] : '') + '</b></div>';
     });
-    R.weapons.forEach(function (w) { hw += '<div class="g w' + (w.evolved ? ' evo' : '') + '"><img src="' + art(PC3.WEAPONS[w.key].icon) + '"><i class="cu"></i><b>' + (w.evolved ? '&#9733;' + (w.star || 1) : w.level === PC.SNACK.WEAPON_MAX ? 'MAX' : w.level) + '</b></div>'; });
+    R.weapons.forEach(function (w) { hw += '<div class="g w' + (w.evolved ? ' evo' : '') + '"><img src="' + art(PC3.WEAPONS[w.key].icon) + '"><i class="cu"></i><b>' + (w.evolved ? '&#9733;' + (w.star || 1) : w.level === PC.SNACK.WEAPON_MAX ? 'MAX' : w.level) + '</b>' + (PC3.FLAVOR_OF && PC3.FLAVORS[PC3.FLAVOR_OF[w.key]] ? '<i class="fd" style="background:' + PC3.FLAVORS[PC3.FLAVOR_OF[w.key]].col + '"></i>' : '') + '</div>'; });
     for (var we = R.weapons.length; we < nw; we++) hw += '<div class="g w empty"></div>';
     this.gear.innerHTML = '<div class="h-prow">' + hp + '</div><div class="h-wrow">' + hw + '</div>';
     this._wslots = [].slice.call(this.gear.querySelectorAll('.g.w .cu'));
@@ -552,6 +561,11 @@ window.PC3 = window.PC3 || {};
     if (list) { list.classList.add('h-lock'); setTimeout(function () { list.classList.remove('h-lock'); }, again ? LOCK_AGAIN_MS : LOCK_MS); }
   };
   PC3.Hud.prototype.locked = function () { return performance.now() < (this._lockUntil || 0); };
+  // v0.99.82 the weapon's FLAVOR on its card
+  function flavChip(c) {
+    var F = c.kind !== 'p' && PC3.FLAVOR_OF && PC3.FLAVORS[PC3.FLAVOR_OF[c.key]];
+    return F ? ' <span class="fv" style="--fv:' + F.col + '">' + F.name + '</span>' : '';
+  }
   PC3.Hud.prototype.cards = function (title, opts, pick, tools) {
     var o = this.overlay, self = this;
     this._banish = false;
@@ -575,7 +589,7 @@ window.PC3 = window.PC3 || {};
       var b = el('button', 'h-card r-' + rid, list,
         '<div class="cb" style="--rc:' + rcol + '">' + (c.rar ? '<span class="rp" style="color:' + rcol + '">' + c.rar.name + '</span>' : '') +
         '<span class="np">' + (isNew ? 'NEW' : 'UPGRADE') + '</span><img src="' + art(c.icon) + '"></div>' +
-        '<div class="ct"><div class="cn">' + c.title + '</div><div class="cs">' + (c.tag || '') + '</div><div class="cd">' + c.desc + '</div>' + (c.note ? '<div class="cx' + (/^None/.test(c.note) ? ' off' : '') + '">' + c.note + '</div>' : '') + '</div><div class="ck">' + (i + 1) + '</div>');
+        '<div class="ct"><div class="cn">' + c.title + '</div><div class="cs">' + (c.tag || '') + flavChip(c) + '</div><div class="cd">' + c.desc + '</div>' + (c.note ? '<div class="cx' + (/^None/.test(c.note) ? ' off' : '') + '">' + c.note + '</div>' : '') + (c.note2 ? '<div class="cx co">' + c.note2 + '</div>' : '') + '</div><div class="ck">' + (i + 1) + '</div>');
       b.style.setProperty('--rc', rcol); b.style.animationDelay = (i * 0.05) + 's';
       if (c.col) b.className += ' rare';
       b.addEventListener('click', function (e) {
@@ -620,6 +634,12 @@ window.PC3 = window.PC3 || {};
       e.addEventListener('click', function (ev) { ev.stopPropagation(); if (PC3.UI) PC3.UI.sfx(/BACK|MENU|QUIT/.test(b.label) ? 'uiBack' : 'uiClick'); b.fn(); });
     });
   };
+  // v0.99.82 a combo's name (6 at once at most: the oldest gives way)
+  PC3.Hud.prototype.combo = function (x, y, alt, name, col) {
+    if (!this.cbs) { this.cbs = []; for (var i = 0; i < 6; i++) { var e = el('div', 'h-combo', this.numLayer); e.style.display = 'none'; this.cbs.push({ el: e, t: 0 }); } }
+    var b = this.cbs[0]; for (var j = 1; j < 6; j++) if (this.cbs[j].t < b.t) b = this.cbs[j];
+    b.x = x; b.y = y; b.alt = alt; b.t = 1.0; b.el.textContent = name; b.el.style.color = col;
+  };
   // v0.99.81 the big move's CUT-IN: a slanted band races across with the hero's portrait and the move's name
   PC3.Hud.prototype.ultCut = function (id, name, col, sup) {
     if (this._cut && this._cut.parentNode) this._cut.parentNode.removeChild(this._cut);
@@ -646,6 +666,7 @@ window.PC3 = window.PC3 || {};
     h += '</div>';
     var BM = PC3.BIG_MOVES && (PC3.BIG_MOVES[R.heroId] || PC3.BIG_MOVES.danny);
     if (BM && R.ultName) h += '<div class="l2">BIG MOVE: <b>' + R.ultName() + '</b> &nbsp; ' + (R.ult >= 2 ? 'SUPER!' : R.ult >= 1 ? 'READY!' : Math.floor((R.ult || 0) * 100) + '%') + '</div>';
+    if (PC3.COMBOS) h += '<div class="l2">COMBOS THIS RUN: <b>' + (R.combos || 0) + '</b> &nbsp; FOUND <b>' + PC3.combosFound() + ' OF 6</b></div>';
     return h + '</div>';
   };
   PC3.Hud.prototype.results = function (r) {

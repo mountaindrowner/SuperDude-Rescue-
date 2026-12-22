@@ -717,6 +717,7 @@ window.PC3 = window.PC3 || {};
     if (e.dead) return;
     if (e.boss && e.st === 'dizzy') dmg *= 1.5;                // dizzy = damage window
     if (e.shr >= 3) dmg *= 1.2;                                  // v0.99.58 fully SHRUNK by Danny's ray
+    if (this._fw && !this._noMeter && this.flavorHit) dmg = this.flavorHit(e, dmg);      // v0.99.82 FLAVORS + COMBOS (flavor3d.js)
     // v0.99.2 items: CRITS (double, a big orange number) and the ICE CUBE freeze
     var crit = this.critRoll ? this.critRoll() : this.stats.critChance && Math.random() < this.stats.critChance ? 2 : 1;   // v0.99.80 x2, or x3 past 100%
     crit = crit > 1 ? crit : 0;
@@ -749,8 +750,8 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.numFlush = function (e) {
     if (!(e.nAcc > 0) || (this._noMeter && !e.boss && !e.mini && Math.random() < 0.75)) { e.nT = 0; e.nAcc = 0; return; }      // v0.99.81 a big move: a few numbers, not a wall
     var v = e.nAcc, crit = e.nCrit, big = v >= 40 || crit;
-    this.hud.num(e.x, e.y, e.hU + 0.2, v, crit > 2 ? '#ff6fd0' : crit ? '#ff9d3b' : big ? '#f2c33c' : e.boss ? '#ff6b6b' : '#f7f4ef', big);
-    e.nAcc = 0; e.nT = 0; e.nCrit = false;
+    this.hud.num(e.x, e.y, e.hU + 0.2, v, crit > 2 ? '#ff6fd0' : crit ? '#ff9d3b' : e.nHot && !big ? '#ffa65c' : big ? '#f2c33c' : e.boss ? '#ff6b6b' : '#f7f4ef', big);
+    e.nAcc = 0; e.nT = 0; e.nCrit = false; e.nHot = false;
   };
   PC3.Run.prototype.numStep = function (dt) {
     var Q = this.numQ; if (!Q) return;
@@ -974,7 +975,7 @@ window.PC3 = window.PC3 || {};
   // ---- shots ------------------------------------------------------------
   PC3.Run.prototype.shoot = function (kind, x, y, ang, speed, life, dmg, pierce, evo, opt) {
     var s = { kind: kind, x: x, y: y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, sp: speed,
-      life: life, dmg: dmg, pierce: pierce, wc: this._wc || 0, hits: {}, alt: 0.95, spin: Math.random() * 6, evo: !!evo };
+      life: life, dmg: dmg, pierce: pierce, wc: this._wc || 0, fw: this._fw || '', hits: {}, alt: 0.95, spin: Math.random() * 6, evo: !!evo };
     // v0.99.1 behaviours: bounce (retarget), home (turn rate), ret (boomerang),
     // slow (seconds), splash (px), sc (model scale), col (trail colour)
     if (opt) for (var k in opt) s[k] = opt[k];
@@ -1029,7 +1030,7 @@ window.PC3 = window.PC3 || {};
     var self = this;
     for (var i = this.shots.length - 1; i >= 0; i--) {
       var s = this.shots[i];
-      this._wc = s.wc;                                 // v0.99.80 the weapon's own double-hit chance rides on its shots
+      this._wc = s.wc; this._fw = s.fw;                                 // v0.99.80 the weapon's own double-hit chance rides on its shots
       if (s.home) {                                    // SPRINKLES: steer at the nearest snack
         var ht = this.nearestTo(s.x, s.y, 320);
         if (ht) {
@@ -1082,7 +1083,7 @@ window.PC3 = window.PC3 || {};
       }
       if (dead) { this.shots[i] = this.shots[this.shots.length - 1]; this.shots.pop(); }
     }
-    this._wc = 0;
+    this._wc = 0; this._fw = '';
   };
 
   // v0.99.80 NO WASTED SHOTS (PokéBonk): a weapon with nobody in reach stays loaded
@@ -1094,7 +1095,7 @@ window.PC3 = window.PC3 || {};
     if (this.rallyT > 0) dt *= 1.25;                              // v0.99.58 KEVIN's RALLY: everything fires 25% faster
     for (var i = 0; i < this.weapons.length; i++) {
       var w = this.weapons[i], dmgK = st.dmgMult * (w.mastery || 1);
-      this._wc = w.crit || 0;
+      this._wc = w.crit || 0; this._fw = w.key;
       if (w.cd && w.cd * st.cdMult < CDF) dmgK *= CDF / (w.cd * st.cdMult);              // v0.99.80 faster than the floor = harder instead
       var hr = HOLD[w.key];
       if (hr && w.cdT - dt <= 0 && !w.v && !this.nearest(typeof hr === 'number' ? hr : hr(w, st))) { w.cdT = 0.15; if (w.flash > 0) w.flash -= dt; continue; }
@@ -1161,7 +1162,7 @@ window.PC3 = window.PC3 || {};
       }
       if (PC.audio) PC.audio.weaponVoice(w.key);
     }
-    this._wc = 0;
+    this._wc = 0; this._fw = '';
   };
   PC3.Run.prototype.randomTarget = function (range) {
     var list = [], x = this.px, y = this.py;
@@ -1652,6 +1653,9 @@ window.PC3 = window.PC3 || {};
     }
   };
   PC3.Run.prototype.updateLobs = function (dt) {
+    this._fw = 'ketchup'; this.stepLobs(dt); this._fw = '';                  // v0.99.82 its splats and puddles are spicy
+  };
+  PC3.Run.prototype.stepLobs = function (dt) {
     var self = this;
     for (var i = this.lobs.length - 1; i >= 0; i--) {
       var L = this.lobs[i];
@@ -3790,6 +3794,7 @@ window.PC3 = window.PC3 || {};
       if (this.iframes > 0) this.iframes -= dt;
       if (this.freezeT > 0) this.freezeT -= dt;
       if (this.ultTick) this.ultTick(dt);                   // v0.99.81 THE BIG MOVES (ult3d.js)
+      if (this.flavorTick) this.flavorTick(dt);             // v0.99.82 what is on the snacks wears on
       if (this.powersTick) this.powersTick(dt);             // v0.99.80 soup, lunch box, streak
       this._regen += dt;
       if (this._regen >= 1) { this._regen -= 1; if (st.regen) this.hp = Math.min(this.maxHp, this.hp + st.regen); }
@@ -3975,6 +3980,7 @@ window.PC3 = window.PC3 || {};
         var hf = Math.min(1, e.heat / (e.heatMax || 3)); HEATC[0] = 1 + 0.45 * hf; HEATC[1] = 1 - 0.35 * hf; HEATC[2] = 1 - 0.5 * hf; col = HEATC;
       }
       var rise = e.spawnT > 0 ? -e.hU * (e.spawnT / RISE_T) : 0;
+      if (e.fl && col === WHITE && this.flavorTint) col = this.flavorTint(e) || WHITE;      // v0.99.82 its flavor shows
       if (e.shockT > 0) {                                     // v0.99.50 ZAPPED: an electric flicker and a jitter
         e.shockT -= dt;
         if (Math.floor(t * 30) % 2) col = ZAPT;
@@ -4021,11 +4027,11 @@ window.PC3 = window.PC3 || {};
         e.sph = (e.sph === undefined ? Math.random() * 5 : e.sph) + dt * (0.6 + (e.spd || 80) / 160);
         e.hitT = e.flash > 0 ? 1 : Math.max(0, (e.hitT || 0) - dt * 6);
         var tintC = col === FLASH || col === WHITE ? null : col;
-        SS.add(e.mk || e.key, { x: e.x, y: e.y, alt: rise + fly, ang: e.ang, sc: e.sc, ph: e.sph, moving: frozen || e.spawnT > 0 ? 0 : 1,
+        SS.add(e.mk || e.key, { x: e.x, y: e.y, alt: rise + fly, ang: e.ang, sc: e.sc, ph: e.sph, moving: frozen || e.spawnT > 0 || e.holdT > 0 ? 0 : 1,
           col: e.armor && !tintC ? [0.85, 0.85, 0.9] : tintC, flash: e.hitT, squash: e.hitT * 0.6 + (e.shrinkT > 0 ? e.shrinkT * 1.1 : 0),
           outline: e.giant || e.mini ? 2 : e.elite ? 1 : 0 });
       } else
-      M.snackDraw(e.mk || e.key, e.x, e.y, rise + fly, PC3.yawOf(e.ang), e.sc, e.beh === 'fly' ? t * 30 + e.id : e.ph, frozen || e.spawnT > 0 ? 0 : 1, e.armor && col === WHITE ? [0.85, 0.85, 0.9] : col, e.shrinkT > 0 ? e.shrinkT * 1.1 : 0, ro);
+      M.snackDraw(e.mk || e.key, e.x, e.y, rise + fly, PC3.yawOf(e.ang), e.sc, e.beh === 'fly' ? t * 30 + e.id : e.ph, frozen || e.spawnT > 0 || e.holdT > 0 ? 0 : 1, e.armor && col === WHITE ? [0.85, 0.85, 0.9] : col, e.shrinkT > 0 ? e.shrinkT * 1.1 : 0, ro);
       if (e.armor) M.draw('helmet', e.x / U, rise + e.hU * 0.92, -e.y / U, PC3.yawOf(e.ang), 0, 0, e.sc * 0.8, null);
       if (e.aim) G.glow.add(e.x / U, e.hU * 0.8, -e.y / U, 1.2 + Math.sin(t * 25) * 0.3, PC3.GLOW.dot, PC3.COL.gold, 0.7);
       if (e.elite || e.mini) M.draw('crown', e.x / U, rise + e.hU + 0.3 + Math.sin(t * 3 + e.id) * 0.05, -e.y / U, t * 1.2, 0, 0, 0.9, null);
@@ -4077,6 +4083,7 @@ window.PC3 = window.PC3 || {};
     for (i = 0; i < this.lobs.length; i++) M.draw('shell', this.lobs[i].X, this.lobs[i].Y, this.lobs[i].Z, t * 8, t * 5, 0, 1, null);
     this.drawArsenal(t);
     if (this.drawPowers) this.drawPowers(t);
+    if (this.drawFlavors) this.drawFlavors(t);             // v0.99.82
     for (i = 0; i < this.weapons.length; i++) {
       var w = this.weapons[i];
       if (w.key !== 'whisk' || !w.pos) continue;
@@ -4349,6 +4356,11 @@ window.PC3 = window.PC3 || {};
         var a = Math.atan2(dy, dx) + rnd(-0.8, 0.8);
         var nx = px + Math.cos(a) * SPAWN_R1, ny = py + Math.sin(a) * SPAWN_R1;
         if (this.validSpot(nx, ny, e.r)) { e.x = nx; e.y = ny; }
+        continue;
+      }
+      if (e.holdT > 0 && !frozen) {                        // v0.99.82 frozen solid, tingling or steamed: it stands there
+        e.holdT -= dt; if (e.slowT > 0) e.slowT -= dt; if (e.flash > 0) e.flash -= dt;
+        if (e.kx || e.ky) { var hr2 = PC.resolveCircle(e.x + e.kx * dt, e.y + e.ky * dt, e.r * 0.8); e.x = hr2.x; e.y = hr2.y; e.kx *= Math.max(0, 1 - dt * 9); e.ky *= Math.max(0, 1 - dt * 9); }
         continue;
       }
       if (e.key === 'fizz' && !frozen && this.fizzStep(e, d, dt)) continue;

@@ -63,6 +63,6 @@ it too easy: DIRECTOR3D.HP_K up (0.85-1.0 were tried: the opening drags) or DMG_
 
 ## Next in this system
 
-1. FLAVOURS (their types + statuses): sticky, sizzle, brain freeze ... and combos between two weapons.
+1. DONE in v0.99.82: FLAVORS + COMBOS (their types, statuses, reactions): src3d/flavor3d.js, FLAVOR3D.
 2. DONE in v0.99.81: the BIG MOVES (their ultimate): src3d/ult3d.js, ULT3D.
 3. "Boost" powers (their buff / weather).

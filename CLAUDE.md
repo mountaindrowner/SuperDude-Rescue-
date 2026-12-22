@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 195/195,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 199/199,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -354,6 +354,12 @@
   `run.ultA`, `STEP.<hero>` runs it, `drawUlt` draws it, `ultStop` puts size + camera back. Damage goes through
   `ultHit` (counted in ORDINARY SNACKS OF RIGHT NOW; bosses lose at most BOSS_CUT), never `hit`. HUD: `h-ult`, `ultCut`.
   R casts it; camera tilt keys are T / G. Names + lines: `PC3.BIG_MOVES`.
+- FLAVORS + COMBOS (v0.99.82, Mark: "keep going"): `src3d/flavor3d.js` + `FLAVOR3D` in tuning.js. `PC3.FLAVOR_OF[weapon]`
+  = spicy (shown as SIZZLY; SPICY is the snack RANK) / sticky / frosty / fizzy / crunchy. `run._fw` = the weapon a hit
+  comes from (set in updateWeapons, updateShots, updateLobs; '' = no flavor): anything new that hits LATER than its
+  weapon's step must carry it (`s.fw`). `hit` -> `flavorHit` (extra damage, starts a `combo`, may `flavorSet`); `e.holdT` =
+  stands still; `drawFlavors` shows it. `PC3.COMBOS` (6), found ones in `pc3d.rec` `.combos` (the book: HOW TO PLAY).
+  A NEW WEAPON also needs a FLAVOR_OF row (else crunchy) and, if slow or rapid, a CHANCE.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

@@ -421,6 +421,11 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   snacks you stop; past full it saves up to a SUPER version; it grows at levels 10 and 20. R / its own round
   key (camera tilt moved to T / G). The method is PokéBonk's ultimate, the moves are ours.
 
+- **F39. FLAVORS + COMBOS** (Mark, 2026-12-24: "keep going. Wherever we're at", phase 5): every weapon has one of
+  five flavors (SIZZLY, STICKY, FROSTY, FIZZY, CRUNCHY); the right second flavor on a snack sets off one of six
+  named combos, collected in a combo book. The method is PokéBonk's statuses + reactions, the flavors are ours.
+  The burning one is SIZZLY, not spicy: SPICY is the red-hot snack rank.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds
