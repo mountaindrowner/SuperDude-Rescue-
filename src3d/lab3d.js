@@ -250,8 +250,8 @@
 
   // "DANNY'S LAB" in the pixel font, on a plate over the monitors
   LAB.prototype.sign = function () {
-    if (!PC3.UI || !PC3.UI.text) return;
-    var cv = PC3.UI.text("DANNY'S LAB", { col: 'gold', scale: 4, depth: 2 });
+    if (!PC3.UI || !PC3.UI.pixText) return;
+    var cv = PC3.UI.pixText("DANNY'S LAB", { col: 'gold', scale: 4, depth: 2 });   // v0.99.76 a sign IN the pixel world keeps the pixel font
     var tx = new BABYLON.DynamicTexture('labSignTx', { width: cv.width, height: cv.height }, this.sc, false, BABYLON.Texture.NEAREST_SAMPLINGMODE);
     tx.getContext().drawImage(cv, 0, 0); tx.update(); tx.hasAlpha = true;
     var mat = new BABYLON.StandardMaterial('labSign', this.sc);

@@ -12,6 +12,38 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-22 - v0.99.76: THE POKEBONK-STYLE UI (Mark: "I wouldn't mind if our UI very closely matched Pokebonk ... icon size and font and look").**
+  - FONTS: `assets/fonts` (OFL, fontsource): M PLUS Rounded 1c 700-900 as 'PC Rounded' (titles, keys,
+    numbers, HUD) and Nunito 600-900 as 'PC Text' (body); weight 700 default, tabular numbers. CREDITS.txt.
+  - TOKENS (play3d.html, the v0.99.76 block at the end of the styles): --ft / --fb, ink #2b2140 family,
+    paper #fff / #f4f1fa / #e7e2f2, our palette each with a -d edge shade, rarity --r0..r4, --stripes.
+  - ui3d.js: `UI.text` / `UI.title` are REAL TEXT now (a span, `.ui-tx tx-<col>`, a thick ink outline +
+    a solid drop, size = scale x 7 px, shrunk to fit `max`); the old pixel renderer is `UI.pixText` (the
+    lab's DANNY'S LAB sign keeps it). `UI.logo` is a WORDMARK (two words in the heavy rounded font, navy
+    outline, -3 deg tilt, glint) between our bubbling beakers. `UI.panel` = a white card (radius 22) with
+    a striped orange-red ribbon header; the LEDs + hazard bars are hidden.
+  - KEYS: pills (12 x 26, 17 px / 900), a 4 px hard bottom edge, hover up 2 px, press down 2 px; the main
+    key is striped green. Front pages (hero, stages, shop, settings, how to play, lab card, map window) on paper.
+  - THE HUD BY CORNERS (hud3d.js constructor + frame + weapons): TOP-LEFT a 90 px portrait MEDAL in a
+    conic XP ring with a Lv badge that pops, a white NAME PLATE (name, HP bar green / gold / red pulsing,
+    a sliding XP bar); TOP-CENTRE a stage PLATE (name, zone pips done / now, the tier pill) over a big
+    PILL TIMER (25 px / 900) and gold + KO pills; TOP-RIGHT a 176 px ROUND minimap (white ring, red outer
+    ring) with CAM + pause pills; BOTTOM-LEFT passive / item tiles (34 px, a coloured bottom edge, a count
+    bubble) over WEAPON squares (54 px, level badge, a COOLDOWN CURTAIN for weapons slower than 0.8 s),
+    empty slots shown. Toasts = white pills with a colour dot; banners = a skewed striped ribbon + a dark
+    pill; the boss bar = a white plate under the timer. Damage numbers in the rounded font. Upright
+    phones get a tighter, smaller layout (max-aspect-ratio 4/5).
+  - LEVEL-UP (hud3d cards): no box; a skewed striped ribbon "LEVEL N!", CARDS IN A ROW (210 x 284, radius
+    22): a band in the rarity colour (stripes, a shine sweep on rare+) with the 64 px icon, a rarity pill +
+    NEW / UPGRADE pill, the title, the level line, the lines (bonus with a rarity dot), a key hint; rise in
+    50 ms apart with a white flash; hover lifts with a rarity ring; on narrow screens the cards lie
+    sideways. REROLL (blue) / SKIP (white) / BANISH (red) pills with count bubbles.
+  - THE STAGE INTRO is a striped orange ribbon with pills; the BOSS card is a skewed white name plate
+    flying in with a red edge between dark WARNING bars; the hero card is a white pill.
+  Suite 172/172 (the ui test rewritten for the new look, +1 HUD-by-corners test).
+  NEXT: Mark looks it over on itch; then PokéBonk's main-menu tiles (big PLAY tile, skewed menu tiles
+  with icons) and the HUD editor / scale setting if wanted.
+
 - **2026-12-22 - v0.99.75 (page Version 91): THE BOSS RULEBOOK, THE TEMPLE GUARDIAN FIRST (Mark: "Do it. Make it happen.").**
   - tuning.js `BOSSRULES3D` + run3d (every boss, `RB`):
     - NO KITING: farther than KITE_R (520 px) for KITE_SEC (3 s) and it LEAPS onto you (`bossDo 'leap'`:

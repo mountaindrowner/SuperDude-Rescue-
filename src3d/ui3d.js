@@ -69,7 +69,8 @@ window.PC3 = window.PC3 || {};
     return { face: face, ext: 'rgb(' + (c[0] * 0.3 | 0) + ',' + (c[1] * 0.3 | 0) + ',' + (c[2] * 0.3 | 0) + ')' };
   }
   // draw text into a canvas at FONT-PIXEL resolution; o = { col, depth, outline, scale, max (css px) }
-  UI.text = function (str, o) {
+  // v0.99.76: kept as UI.pixText for signs IN the pixel world (DANNY'S LAB); the screens use UI.text below
+  UI.pixText = function (str, o) {
     o = o || {};
     str = String(str).toUpperCase().replace(/<[^>]*>/g, '');
     var gl = [], w = 0, i, j, k;
@@ -123,14 +124,32 @@ window.PC3 = window.PC3 || {};
     cv._s = s;
     return cv;
   };
-  // a heading in pixel lettering; the words stay in the element for tests and screen readers
+  // v0.99.76 THE POKEBONK-STYLE UI (Mark: "I wouldn't mind if our UI very closely matched Pokebonk ...
+  // icon size and font and look"): real lettering in a heavy ROUNDED font (M PLUS Rounded 1c 900, the
+  // same open font family PokéBonk uses), a thick ink outline and a solid drop under it. The size
+  // follows the old pixel scale (7 rows a letter), shrunk to fit `max`. Returns a span; `_s` = scale.
+  var TXCOL = { gold: 1, cyan: 1, white: 1, lime: 1, red: 1, pink: 1, purple: 1, orange: 1, blue: 1 };
+  UI.text = function (str, o) {
+    o = o || {};
+    var txt = String(str).replace(/<[^>]*>/g, ''), s = document.createElement('span');
+    var named = TXCOL[o.col] ? o.col : (o.col && o.col.charAt(0) === '#' ? 'custom' : 'gold');
+    s.className = 'ui-tx tx-' + named;
+    if (named === 'custom') s.style.setProperty('--fc', o.col);
+    s.textContent = txt;
+    var px = (o.scale || 3) * 7;
+    if (o.max) px = Math.min(px, o.max / Math.max(1, txt.length * 0.66));
+    px = Math.max(11, Math.round(px));
+    s.style.fontSize = px + 'px';
+    s.style.setProperty('--sw', Math.max(1.5, Math.min(5, px * 0.075)).toFixed(1) + 'px');
+    s._s = px / 7;
+    return s;
+  };
+  // a heading in the rounded lettering (the words are the element's own text)
   UI.title = function (el, str, o) {
     o = o || {};
     el.innerHTML = '';
     var vw = Math.min(window.innerWidth || 800, 900) / (PC3.uiZ || 1);
-    el.appendChild(UI.text(str, { col: o.col || 'gold', scale: o.scale || 4, max: o.max || vw * 0.9, depth: o.depth }));
-    var sr = document.createElement('span'); sr.className = 'ui-sr'; sr.textContent = String(str).replace(/<[^>]*>/g, '');
-    el.appendChild(sr);
+    el.appendChild(UI.text(str, { col: o.col || 'gold', scale: o.scale || 4, max: o.max || vw * 0.9 }));
     return el;
   };
 
@@ -145,36 +164,23 @@ window.PC3 = window.PC3 || {};
     return cv;
   }
   UI.logo = function (parent, small) {
-    var vw = Math.min(window.innerWidth || 800, 1000) / (PC3.uiZ || 1);
+    // v0.99.76 THE WORDMARK (PokéBonk's logo treatment, our name + our beakers): two words in the heavy
+    // rounded font, a thick navy outline behind the fill, a solid drop, tilted, a glint sweeping across
+    var vw = Math.min(window.innerWidth || 800, 1000) / (PC3.uiZ || 1), vh = (window.innerHeight || 700) / (PC3.uiZ || 1);
+    var px = Math.round(Math.max(30, Math.min(small ? 46 : 92, vw * (small ? 0.09 : 0.13), vh * (small ? 0.07 : 0.11))));
     var wrap = document.createElement('div'); wrap.className = 'ui-logo' + (small ? ' small' : '');
-    var maxW = small ? Math.min(vw * 0.8, 360) : Math.min(vw * 0.86, 620);
-    var vh = (window.innerHeight || 700) / (PC3.uiZ || 1), sH = Math.max(2, Math.floor((vh * (small ? 0.16 : 0.3) - 6) / 24));   // two 12-px lines must fit the height too
-    var sW = Math.max(2, Math.floor((Math.min(vw * 0.94, 700) - 30) / (45 + 2 * 12 * 0.6)));   // the lettering plus a beaker either side must fit the width
-    var l1 = UI.text('PORTION', { col: 'gold', depth: 3, scale: Math.min(10, sH, sW), max: maxW });
-    var l2 = UI.text('CONTROL', { col: 'cyan', depth: 3, scale: l1._s, max: maxW });
     var row = document.createElement('div'); row.className = 'ui-logorow';
+    var bs = Math.max(2, Math.round(px / 16));
     var b1 = beaker('#7fd04a', '#d8ffa8'), b2 = beaker('#ff6fb5', '#ffd0ea');
-    var lines = document.createElement('div'); lines.className = 'ui-loglines';
-    lines.appendChild(l1); lines.appendChild(l2);
-    // the glint: a bright band masked by the lettering's own shape
-    [l1, l2].forEach(function (c, n) {
-      var sh = document.createElement('div'); sh.className = 'ui-glint' + (n ? ' g2' : '');
-      var url = 'url(' + c.toDataURL() + ')';
-      sh.style.webkitMaskImage = url; sh.style.maskImage = url;
-      sh.style.width = c.style.width; sh.style.height = c.style.height; sh.style.top = (n ? c.offsetTop : 0) + 'px';
-      c._glint = sh;
-    });
-    row.appendChild(b1); row.appendChild(lines); row.appendChild(b2);
-    var bs = Math.max(2, Math.round(l1._s * 0.6));
     [b1, b2].forEach(function (b) { b.style.width = 12 * bs + 'px'; b.style.height = 12 * bs + 'px'; });
+    var word = document.createElement('div'); word.className = 'ui-word'; word.style.fontSize = px + 'px';
+    word.innerHTML = '<span class="w1">PORTION</span> <span class="w2">CONTROL</span>';
+    row.appendChild(b1); row.appendChild(word); row.appendChild(b2);
     wrap.appendChild(row);
-    var sub = document.createElement('div'); sub.className = 'ui-logosub';
-    sub.appendChild(UI.text('A SUPER DUDE DANNY ADVENTURE', { col: 'white', depth: 1, scale: Math.max(2, Math.round(l1._s / 3)), max: maxW }));
+    var sub = document.createElement('div'); sub.className = 'ui-logosub'; sub.textContent = 'A SUPER DUDE DANNY ADVENTURE';
+    sub.style.fontSize = Math.max(11, Math.round(px * 0.2)) + 'px';
     wrap.appendChild(sub);
-    var sr = document.createElement('span'); sr.className = 'ui-sr'; sr.textContent = 'PORTION CONTROL'; wrap.appendChild(sr);
     parent.appendChild(wrap);
-    // place the glints once laid out
-    [l1, l2].forEach(function (c) { var sh = c._glint; sh.style.left = c.offsetLeft + 'px'; sh.style.top = c.offsetTop + 'px'; lines.appendChild(sh); });
     // bubbles in the beakers
     [b1, b2].forEach(function (b, n) {
       for (var k = 0; k < 3; k++) { var bb = document.createElement('i'); bb.className = 'ui-bub'; bb.style.left = (b.offsetLeft + bs * (4 + k * 2)) + 'px'; bb.style.top = (b.offsetTop + bs * 6) + 'px';

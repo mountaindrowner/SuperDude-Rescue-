@@ -43,3 +43,8 @@ https://www.babylonjs.com
 Copyright (c) Microsoft Corporation and the Babylon.js contributors.
 Licensed under the Apache License, Version 2.0:
 https://www.apache.org/licenses/LICENSE-2.0
+
+Fonts (assets/fonts, v0.99.76)
+M PLUS Rounded 1c - Copyright 2016 The M+ Project Authors. Nunito - Copyright 2014 The Nunito
+Project Authors. Both under the SIL Open Font License 1.1 (assets/fonts/OFL-*.txt), from the
+fontsource packages (https://fontsource.org).

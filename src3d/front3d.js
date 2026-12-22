@@ -323,7 +323,7 @@ window.PC3 = window.PC3 || {};
       var picked = s.open && d.stage === s.id;
       var c = el('div', 'f-stage' + (s.open ? ' on' : ' locked') + (picked ? ' picked' : ''), list);
       c.style.borderColor = s.col;
-      el('div', 'f-sname', c, s.name + (s.open ? (picked ? '' : ' <span class="f-soon" style="color:#cfd4e8">TAP TO PICK</span>') : ' <span class="f-soon">COMING SOON</span>')).style.color = s.col;
+      el('div', 'f-sname', c, s.name + (s.open ? (picked ? '' : ' <span class="f-soon f-tap">TAP TO PICK</span>') : ' <span class="f-soon">COMING SOON</span>')).style.color = s.col;
       if (!s.open) return;
       if (!picked) {
         c.addEventListener('click', function (e) { e.stopPropagation(); if (PC3.UI) PC3.UI.sfx('uiToggle'); d.stage = s.id; d.tier = Math.min(d.tier, Rec.cur(s.id).tierOpen); Rec.save(); self.stages(); });

@@ -110,22 +110,30 @@ async function startRun(p, hero, stage, mortal) {
   });
 
   // ================= CONSOLE UI (v0.99.47) =================
-  await test('ui', 'the main menu leads with the PORTION CONTROL pixel logo, and every page is a console panel with a pixel title', async () => {
-    return await page.evaluate(() => {
+  await test('ui', 'the main menu leads with the PORTION CONTROL wordmark in the rounded font, and every page is a paper panel with a rounded title (v0.99.76)', async () => {
+    return await page.evaluate(async () => {
       PC3.front.main();
-      const logo = document.querySelector('.f-root .ui-logo'), cv = logo ? logo.querySelectorAll('.ui-loglines canvas.ui-px, .ui-logosub canvas.ui-px') : [];
-      const r = { logo: !!logo, text: logo && logo.textContent.indexOf('PORTION CONTROL') >= 0, canvases: cv.length, drawn: cv.length && cv[0].width > 20 && cv[0].height >= 9, pages: {} };
+      try { await document.fonts.load('900 20px "PC Rounded"'); await document.fonts.load('700 14px "PC Text"'); } catch (e) {}
+      const logo = document.querySelector('.f-root .ui-logo'), word = logo && logo.querySelector('.ui-word');
+      const r = { logo: !!logo, word: !!word, text: !!logo && logo.textContent.replace(/\s+/g, ' ').indexOf('PORTION CONTROL') >= 0,
+        font: document.fonts.check('900 20px "PC Rounded"') && document.fonts.check('700 14px "PC Text"'),
+        family: word ? /PC Rounded/.test(getComputedStyle(word).fontFamily) : false, pages: {} };
       ['heroes', 'stages', 'shop', 'settings', 'howto'].forEach(n => {
         PC3.front[n]();
-        const t = document.querySelector('.f-root .f-title');
-        r.pages[n] = !!document.querySelector('.f-root .ui-panel .ui-head .ui-leds') && !!(t && t.querySelector('canvas.ui-px') && t.textContent.length > 2);
+        const t = document.querySelector('.f-root .f-title'), pan = document.querySelector('.f-root .ui-panel');
+        r.pages[n] = !!(pan && pan.querySelector('.ui-head') && getComputedStyle(pan).borderTopLeftRadius === '22px' && t && t.querySelector('.ui-tx') && t.textContent.length > 2);
       });
       PC3.front.main();
-      // the font draws what it is asked (a known glyph's pixels) and a whole-number scale
-      const c = PC3.UI.text('A', { scale: 3, depth: 0, outline: false }), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      // UI.text is real lettering (the words are its text), sized by the scale; the pixel font stays for in-world signs
+      const tx = PC3.UI.text('Hello', { scale: 4 });
+      r.tx = tx.textContent === 'Hello' && tx.style.fontSize === '28px';
+      const c = PC3.UI.pixText('A', { scale: 3, depth: 0, outline: false }), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
       let ink = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) ink++;
-      r.glyphA = ink; r.scale = c.style.width;
-      return (r.logo && r.text && r.canvases >= 3 && r.drawn && Object.values(r.pages).every(Boolean) && ink === 18 && r.scale === c.width * 3 + 'px') || r;
+      r.glyphA = ink;
+      // a key is a pill on a hard bottom edge
+      const btn = document.querySelector('.f-root .f-btn'), bs = btn && getComputedStyle(btn);
+      r.pill = !!bs && parseFloat(bs.borderTopLeftRadius) > 100 && /0px 4px 0px|0px 5px 0px/.test(bs.boxShadow);
+      return (r.logo && r.word && r.text && r.font && r.family && Object.values(r.pages).every(Boolean) && r.tx && ink === 18 && r.pill) || r;
     });
   });
   await test('ui', 'the console has its own sounds, and every menu press makes one', async () => {
@@ -966,7 +974,7 @@ async function startRun(p, hero, stage, mortal) {
         if (now !== seen[seen.length - 1]) seen.push(now);
         const take = [...ov.querySelectorAll('button')].find(b => b.textContent === 'TAKE IT!');
         if (take || Date.now() - t0 > 15000) {
-          const name = !!ov.querySelector('.cw-name canvas'), got = (R.itemOrder || []).length > n0 || (R.itemOrder || []).length > 0;
+          const name = !!ov.querySelector('.cw-name .ui-tx'), got = (R.itemOrder || []).length > n0 || (R.itemOrder || []).length > 0;
           if (take) take.click();
           res({ seen, name, take: !!take, state: R.state, got });
           return;
@@ -1269,7 +1277,7 @@ async function startRun(p, hero, stage, mortal) {
     return await page.evaluate(() => {
       const R = PC3.game; R.state = 'play'; R.enemies.length = 0;
       R.spawnBoss(false);
-      const card = document.querySelector('.h-bosscard'), name = card && card.querySelector('.nm canvas');
+      const card = document.querySelector('.h-bosscard'), name = card && card.querySelector('.nm .ui-tx');
       R.update(0.02);
       const hp = document.querySelector('.h-bosshp'), txt = hp ? hp.textContent : '';
       R.boss = null; PC3.hud.boss(null); R.clearShocks && R.clearShocks();
@@ -1416,6 +1424,32 @@ async function startRun(p, hero, stage, mortal) {
       const g0 = R.gold; btns()[1].click(); out.skip = R.tools.skip === 1 && R.gold > g0 && R.state === 'play';
       R.openLevelUp = ol; R.banished = {}; if (R.state !== 'play') { R.state = 'play'; H.closeCards(); }
       return Object.values(out).every(v => v === true) || Object.assign(out, { t0, tools: R.tools });
+    });
+  });
+
+  await test('ui', 'the HUD by corners at PokéBonk sizes: portrait medal + XP ring + level, name plate (HP + XP), stage plate (zone pips, tier) + pill timer, a round minimap, 5 weapon squares + 5 passive tiles, cooldown curtains, cards with a rarity band (v0.99.76)', async () => {
+    return await page.evaluate(async () => {
+      const R = PC3.game, H = PC3.hud, out = {}, q = s => document.querySelector(s), cs = s => getComputedStyle(q(s));
+      R.state = 'play'; H._lastGear = ''; H.weapons(R); H.frame(R, 0.016);
+      out.medal = !!q('.h-medal .h-ring') && !!q('.h-medal .h-port') && /^Lv \d+$/.test(q('.h-lv').textContent) && q('.h-ring').style.getPropertyValue('--xp') !== '';
+      out.plate = !!q('.h-plate .h-hname') && q('.h-hname').textContent.length > 1 && !!q('.h-plate .h-hp') && !!q('.h-plate .h-xp');
+      out.stage = q('.h-zname').textContent.length > 2 && document.querySelectorAll('.h-zpips i').length === (PC.SNACK.ZONES3D ? PC.SNACK.ZONES3D.COUNT : 1) && !!q('.h-zpips i.now') && q('.h-ztier').textContent.length > 2;
+      out.timer = /^\d\d:\d\d$/.test(q('.h-time').textContent) && parseFloat(cs('.h-time').borderTopLeftRadius) > 100;
+      out.mini = cs('.m-mini').borderTopLeftRadius === '50%';
+      const sl = PC.SNACK.SLOTS3D;
+      out.slots = document.querySelectorAll('.h-wrow .g.w').length === sl.WEAPONS && document.querySelectorAll('.h-prow .g.p').length >= sl.PASSIVES;
+      const ww = q('.h-wrow .g.w').getBoundingClientRect().width / (PC3.uiZ || 1), pw = q('.h-prow .g.p').getBoundingClientRect().width / (PC3.uiZ || 1);
+      out.sizes = ww > pw && ww >= 36 && pw >= 26;
+      // a slow weapon's curtain drops after it fires
+      const w = R.weapons[0]; w.cdT = 2; H.frame(R, 0.016); w.cdT = 1; H.frame(R, 0.016);
+      const cu = q('.h-wrow .g.w .cu'); out.curtain = !!cu && /scaleY\(0\.5/.test(cu.style.transform);
+      // the level-up: a ribbon title, cards in a row with a rarity band holding a 64 px icon + pills + a key hint
+      R.pending = 1; R.openLevelUp();
+      const card = q('.h-card');
+      out.card = !!card && !!card.querySelector('.cb img') && !!card.querySelector('.np') && !!card.querySelector('.ck') && card.querySelector('.cb img').getBoundingClientRect().width / (PC3.uiZ || 1) >= 40
+        && !!q('.h-ctitle.rib, .h-ctitle.rib-lime');
+      H.closeCards(); R.state = 'play'; R.pending = 0;
+      return Object.values(out).every(v => v === true) || out;
     });
   });
 

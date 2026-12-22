@@ -387,6 +387,16 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   staged, untouchable moment, then harder; the final phase rains stones); no single boss hit takes over
   35% of your health. The Temple Guardian has its own pillars, idol beam and rolling boulder.
 
+- **F35. A PokéBonk-style UI, our own colours and art** (Mark, 2026-12-22: "I wouldn't mind if our UI
+  very closely matched Pokebonk ... we still want to go with our own look, but in terms of like icon
+  size and font and look"): heavy ROUNDED type (M PLUS Rounded 1c for titles and numbers, Nunito for
+  text: the same open-licence families PokéBonk uses, our own copies in assets/fonts), white paper cards
+  with violet-tinted ink, pill keys on a hard darker edge, diagonal stripes on coloured fills, skewed
+  striped ribbons for titles and banners, the HUD by corners at PokéBonk's sizes (portrait medal + XP
+  ring, name plate, stage plate + pill timer, a round minimap, weapon squares over item tiles), and
+  level-up cards with a rarity band. Our name, logo beakers, palette and pixel icons stay ours. The pixel
+  console look of v0.99.47 is replaced on screens; the pixel font stays for signs inside the world.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

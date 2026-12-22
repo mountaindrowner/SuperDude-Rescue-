@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 171/171,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 172/172,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -325,6 +325,13 @@
   keep away (KITE), SHOVES you off if you hug it, grows IMPATIENT (`bossImp`); a King CHANGES at 66% / 33%
   (`bossPhase`: untouchable 1.8 s, then furious; the final phase rains stones); no boss hit over 35% of
   your max health. The TEMPLE GUARDIAN's set: pillars, hop, idolbeam, boulder, spiral, summon.
+- THE POKEBONK-STYLE UI (v0.99.76, Mark: "very closely matched Pokebonk ... icon size and font and look"):
+  rounded fonts in `assets/fonts` ('PC Rounded' = M PLUS Rounded 1c, 'PC Text' = Nunito, OFL), tokens
+  in the last style block of play3d.html (--ft / --fb, ink, paper, palette + -d edges, --stripes);
+  `UI.text` / `UI.title` are real text (`UI.pixText` = the old pixel font, for in-world signs only),
+  `UI.logo` the wordmark, `UI.panel` a white card with a striped ribbon; pill keys on a hard edge; the
+  HUD by corners (medal + XP ring, name plate, stage plate + pill timer, round minimap, weapon squares +
+  item tiles with cooldown curtains); level-up cards in a row with a rarity band. DECISIONS F35.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

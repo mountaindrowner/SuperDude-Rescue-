@@ -18,15 +18,30 @@ window.PC3 = window.PC3 || {};
 
   PC3.Hud = function (root) {
     this.root = root;
-    var top = el('div', 'h-top', root);
-    this.xpBar = el('div', 'h-xp', top); this.xpFill = el('div', 'h-xpfill', this.xpBar);
-    this.lv = el('div', 'h-lv', top, 'LV 1');
-    this.time = el('div', 'h-time', top, '00:00');
-    this.goldEl = el('div', 'h-gold', top, '<img src="' + art('pickup_coin') + '"> <span>0</span>');
+    // v0.99.76 THE HUD BY CORNERS (PokéBonk's layout + sizes, docs/pokebonk_study/ui_sound.md 1.5):
+    // TOP-LEFT a portrait MEDAL in an XP ring + a level badge, a white NAME PLATE (name, HP, XP);
+    // TOP-CENTRE a stage PLATE (name, zone pips, tier) over a big PILL TIMER, gold + KO pills;
+    // TOP-RIGHT the round minimap (map3d); BOTTOM-LEFT the weapon squares + the item tiles
+    var tl = el('div', 'h-tl', root);
+    var medal = el('div', 'h-medal', tl);
+    this.ring = el('div', 'h-ring', medal);
+    this.port = el('img', 'h-port', medal);
+    this.lv = el('div', 'h-lv', medal, 'Lv 1');
+    var plate = el('div', 'h-plate', tl);
+    this.heroName = el('div', 'h-hname', plate, '');
+    this.hpBar = el('div', 'h-hp', plate); this.hpFill = el('div', 'h-hpfill', this.hpBar); this.hpTxt = el('div', 'h-hptxt', this.hpBar, '100');
+    this.xpBar = el('div', 'h-xp', plate); this.xpFill = el('div', 'h-xpfill', this.xpBar);
+    var tc = el('div', 'h-tc', root);
+    var zp = el('div', 'h-zplate', tc);
+    this.zName = el('div', 'h-zname', zp, '');
+    var zrow = el('div', 'h-zrow', zp);
+    this.zPips = el('div', 'h-zpips', zrow); this.zTier = el('div', 'h-ztier', zrow);
+    this.time = el('div', 'h-time', tc, '00:00');
+    var cnt = el('div', 'h-cnt', tc);
+    this.goldEl = el('div', 'h-gold', cnt, '<img src="' + art('pickup_coin') + '"> <span>0</span>');
     this.goldN = this.goldEl.querySelector('span');
-    this.killEl = el('div', 'h-kills', top, 'KO 0');
-    this.hpBar = el('div', 'h-hp', top); this.hpFill = el('div', 'h-hpfill', this.hpBar); this.hpTxt = el('div', 'h-hptxt', this.hpBar, '100');
-    this.gear = el('div', 'h-gear', top);
+    this.killEl = el('div', 'h-kills', cnt, 'KO 0');
+    this.gear = el('div', 'h-gear', root);
     this.bossEl = el('div', 'h-boss', root); this.bossName = el('div', 'h-bossname', this.bossEl); this.bossBar = el('div', 'h-bossbar', this.bossEl); this.bossFill = el('div', 'h-bossfill', this.bossBar);
     this.toasts = el('div', 'h-toasts', root);
     this.nums = []; this.numLayer = el('div', 'h-nums', root);
@@ -70,18 +85,43 @@ window.PC3 = window.PC3 || {};
   };
 
   PC3.Hud.prototype.frame = function (R, dt) {
-    this.xpFill.style.width = Math.min(100, R.xp / R.xpNext * 100).toFixed(1) + '%';
+    var xf = Math.min(1, R.xp / R.xpNext);
+    this.xpFill.style.width = (xf * 100).toFixed(1) + '%';
     this.xpFill.className = 'h-xpfill' + (R.wall ? ' wall' : '');
-    this.lv.textContent = 'LV ' + R.level;
-    var shown = R.cleared && R.overtime ? 'OT ' + clock(R.otT) : clock(R.t);
-    if (PC.SNACK.ZONES3D) shown = 'ZONE ' + ((R.stageI || 0) + 1) + '/' + PC.SNACK.ZONES3D.COUNT + '  ' + shown;   // v0.99.66 zones
-    else if (R.stageI) shown = 'STAGE ' + (R.stageI + 1) + '  ' + shown;          // v0.98.0
-    this.time.textContent = shown;
+    this.ring.style.setProperty('--xp', xf.toFixed(3));
+    if (this._lvN !== R.level) { if (this._lvN) { this.lv.classList.remove('pop'); void this.lv.offsetWidth; this.lv.classList.add('pop'); } this._lvN = R.level; this.lv.textContent = 'Lv ' + R.level; }
+    if (this._hero !== R.heroId) {
+      this._hero = R.heroId;
+      this.port.src = 'assets/art3d/portrait_' + R.heroId + '.png?v=' + (window.PC_BUILD || 'dev');
+      var HD = PC.heroById ? PC.heroById(R.heroId) : null; this.heroName.textContent = HD && HD.name ? HD.name : String(R.heroId || '').toUpperCase();
+    }
+    // the stage plate: name, zone pips (done green, now red), the tier pill
+    var ZN3 = PC.SNACK.ZONES3D, nz = ZN3 ? ZN3.COUNT : 1, zi = R.stageI || 0, zkey = (R.stageId || '') + zi + (PC3.tier || 1);
+    if (this._zk !== zkey) {
+      this._zk = zkey;
+      var SD = R.sdef ? R.sdef() : null, TT = PC.SNACK.TIERS3D && PC.SNACK.TIERS3D[(PC3.tier || 1) - 1];
+      this.zName.textContent = SD && SD.name ? SD.name : '';
+      var ph = ''; for (var zq = 0; zq < nz; zq++) ph += '<i class="' + (zq < zi ? 'done' : zq === zi ? 'now' : '') + '"></i>';
+      this.zPips.innerHTML = ph + '<span>ZONE ' + (zi + 1) + '/' + nz + '</span>';
+      this.zTier.textContent = TT ? TT.label : ''; this.zTier.style.background = TT ? TT.col : '';
+    }
+    this.time.textContent = R.cleared && R.overtime ? 'OT ' + clock(R.otT) : clock(R.t);
     this.time.className = 'h-time' + (R.overtime ? ' ot' : '');
     this.goldN.textContent = R.gold;
     this.killEl.textContent = 'KO ' + R.kills;
-    this.hpFill.style.width = Math.max(0, R.hp / R.maxHp * 100).toFixed(1) + '%';
+    var hf = Math.max(0, R.hp / R.maxHp);
+    this.hpFill.style.width = (hf * 100).toFixed(1) + '%';
+    this.hpFill.className = 'h-hpfill' + (hf < 0.25 ? ' low' : hf < 0.5 ? ' mid' : '');
     this.hpTxt.textContent = Math.ceil(Math.max(0, R.hp)) + ' / ' + Math.round(R.maxHp);
+    // the weapon squares' COOLDOWN CURTAINS (slow weapons only: fast ones would flicker)
+    if (this._wslots) for (var ws = 0; ws < this._wslots.length; ws++) {
+      var wq = R.weapons[ws], cu = this._wslots[ws];
+      if (!wq || !cu) continue;
+      if (wq.cdT > (cu._last || 0) + 0.05) cu._max = wq.cdT;
+      cu._last = wq.cdT;
+      var cf = cu._max >= 0.8 && wq.cdT > 0 ? Math.min(1, wq.cdT / cu._max) : 0;
+      cu.style.transform = 'scaleY(' + cf.toFixed(3) + ')';
+    }
     // touch controls
     var I = PC3.input;
     this.jumpBtn.style.display = I.touch ? 'block' : 'none';
@@ -284,15 +324,20 @@ window.PC3 = window.PC3 || {};
       + '|' + (R.itemOrder || []).map(function (k) { return k + R.items[k]; }).join();
     if (key === this._lastGear) return;
     this._lastGear = key;
-    var h = '';
-    R.weapons.forEach(function (w) { h += '<div class="g w' + (w.evolved ? ' evo' : '') + '"><img src="' + art(PC3.WEAPONS[w.key].icon) + '"><b>' + (w.evolved ? 'EVO' : w.level === PC.SNACK.WEAPON_MAX ? 'MAX' : w.level) + '</b></div>'; });
-    R.passiveOrder.forEach(function (k) { var P = PC.SNACK.passive(k); h += '<div class="g p"><img src="' + art(P.icon) + '"><b>' + R.passives[k] + '</b></div>'; });
-    // v0.99.2 ITEMS: their icon, a rarity-coloured frame, the stack count
+    // v0.99.76 PokéBonk's slots: the PASSIVES + ITEMS as small tiles (a coloured bottom edge, a count
+    // bubble) over the WEAPON squares (white, a key edge, a level badge, a cooldown curtain)
+    var hp = '', hw = '', SL = PC.SNACK.SLOTS3D || {}, nw = SL.WEAPONS || 5, np = SL.PASSIVES || 5;
+    R.passiveOrder.forEach(function (k) { var P = PC.SNACK.passive(k); hp += '<div class="g p"><img src="' + art(P.icon) + '"><b>' + R.passives[k] + '</b></div>'; });
+    for (var pe = R.passiveOrder.length; pe < np; pe++) hp += '<div class="g p empty"></div>';
+    // v0.99.2 ITEMS: their icon, a rarity-coloured edge, the stack count
     (R.itemOrder || []).forEach(function (k) {
       var I = PC3.ITEMS[k], c = PC3.ITEM_RAR[I.rar].col;
-      h += '<div class="g i" style="border-color:' + c + '"><img src="' + art(PC3.itemIcon(k)) + '"><b>' + (R.items[k] > 1 ? R.items[k] : '') + '</b></div>';
+      hp += '<div class="g i" style="--ec:' + c + '"><img src="' + art(PC3.itemIcon(k)) + '"><b>' + (R.items[k] > 1 ? R.items[k] : '') + '</b></div>';
     });
-    this.gear.innerHTML = h;
+    R.weapons.forEach(function (w) { hw += '<div class="g w' + (w.evolved ? ' evo' : '') + '"><img src="' + art(PC3.WEAPONS[w.key].icon) + '"><i class="cu"></i><b>' + (w.evolved ? 'EVO' : w.level === PC.SNACK.WEAPON_MAX ? 'MAX' : w.level) + '</b></div>'; });
+    for (var we = R.weapons.length; we < nw; we++) hw += '<div class="g w empty"></div>';
+    this.gear.innerHTML = '<div class="h-prow">' + hp + '</div><div class="h-wrow">' + hw + '</div>';
+    this._wslots = [].slice.call(this.gear.querySelectorAll('.g.w .cu'));
   };
 
   PC3.Hud.prototype.camCycle = function () {
@@ -335,7 +380,7 @@ window.PC3 = window.PC3 || {};
     var now = Date.now();
     if (now - toastSndT > 600 && PC3.UI && !(PC3.game && PC3.game.state === 'intro')) { toastSndT = now; PC3.UI.sfx(/^#(ff6b6b|ff9d3b|d93a3a)/i.test(col || '') ? 'alert' : 'notify'); }
     var t = el('div', 'h-toast', this.toasts, text);
-    t.style.color = col || '#f7f4ef';
+    t.style.setProperty('--tc', col || '#9a6bff');                    // v0.99.76 a white pill, the colour as its dot
     while (this.toasts.children.length > 3) this.toasts.removeChild(this.toasts.firstChild);
     setTimeout(function () { t.className += ' out'; }, 1600);
     setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2100);
@@ -454,8 +499,10 @@ window.PC3 = window.PC3 || {};
     this._banish = false;
     o.innerHTML = '';
     o.style.display = 'flex';
-    var body = panelIn(o, /SHRINE/.test(title) ? 'SHRINE CONSOLE: PICK A BOOST' : 'UPGRADE MATRIX: PICK ONE');
-    titleOf(body, title, /SHRINE/.test(title) ? 'lime' : 'cyan');
+    // v0.99.76 PokéBonk's level-up: no box; a skewed striped RIBBON for the title, the CARDS in a row
+    var body = panelIn(o, /SHRINE/.test(title) ? 'SHRINE CONSOLE: PICK A BOOST' : 'UPGRADE MATRIX: PICK ONE', 'min(96vw, 1060px)');
+    if (body._panel) body._panel.classList.add('ui-open');
+    titleOf(body, title, 'white').classList.add(/SHRINE/.test(title) ? 'rib-lime' : 'rib');
     var list = el('div', 'h-cards', body);
     if (PC3.UI) PC3.UI.sfx('uiOpen');
     // v0.99.73 a hand with a RARE card or better rings its tier as it opens (the loot ladder)
@@ -464,9 +511,15 @@ window.PC3 = window.PC3 || {};
     if (bestR >= 2 && PC3.UI) setTimeout(function () { PC3.UI.sfx(['', '', 'loot2', 'reveal', 'revealBig'][bestR]); }, 180);
     this._pick = function (i) { if (opts[i]) { self._pick = null; if (PC3.UI) PC3.UI.sfx('uiClick'); pick(opts[i]); } };
     opts.forEach(function (c, i) {
-      var b = el('button', 'h-card', list,
-        '<img src="' + art(c.icon) + '"><div class="ct"><div class="cn">' + c.title + ' <span class="tag">' + c.tag + '</span></div><div class="cd">' + c.desc + '</div></div><div class="ck">' + (i + 1) + '</div>');
-      if (c.col) { b.style.boxShadow = 'inset 0 0 0 3px ' + c.col + ', 0 0 12px ' + c.col; b.className += ' rare'; }
+      // v0.99.76 THE CARD (PokéBonk's anatomy): a band in the rarity colour holding the 64 px icon, a rarity
+      // pill + a NEW / UPGRADE pill on it, then the title, its level line, the lines, the key hint
+      var rid = c.rar ? c.rar.id : 'common', rcol = c.rar ? c.rar.col : '#a2abc0', isNew = /NEW/.test(c.tag || '');
+      var b = el('button', 'h-card r-' + rid, list,
+        '<div class="cb" style="--rc:' + rcol + '">' + (c.rar ? '<span class="rp" style="color:' + rcol + '">' + c.rar.name + '</span>' : '') +
+        '<span class="np">' + (isNew ? 'NEW' : 'UPGRADE') + '</span><img src="' + art(c.icon) + '"></div>' +
+        '<div class="ct"><div class="cn">' + c.title + '</div><div class="cs">' + (c.tag || '') + '</div><div class="cd">' + c.desc + '</div></div><div class="ck">' + (i + 1) + '</div>');
+      b.style.setProperty('--rc', rcol); b.style.animationDelay = (i * 0.05) + 's';
+      if (c.col) b.className += ' rare';
       b.addEventListener('click', function (e) {
         e.stopPropagation(); if (self.locked()) return;
         if (self._banish && tools && tools.onBanish) { self._banish = false; if (PC3.UI) PC3.UI.sfx('uiBack'); tools.onBanish(opts[i]); return; }
@@ -519,10 +572,10 @@ window.PC3 = window.PC3 || {};
       '<div>GOLD <b>' + r.gold + '</b></div>' +
       '<div class="note">Spend your gold in the SHOP on the main menu.</div>' +
       '<div class="note">BEST ' + clock(r.best) + '</div></div>';
-    if (r.king) sub = sub.replace('<div class="res">', '<div class="res"><div style="color:#f2c33c">YOU BEAT <b>' + (r.kingName || 'KING FRANK') + '</b>!</div>');
+    if (r.king) sub = sub.replace('<div class="res">', '<div class="res"><div style="color:#dd6f17">YOU BEAT <b>' + (r.kingName || 'KING FRANK') + '</b>!</div>');
     var TD = PC.SNACK.TIERS3D && PC.SNACK.TIERS3D[(r.tier || 1) - 1];
     if (TD) sub = sub.replace('<div class="res">', '<div class="res"><div style="color:' + TD.col + '">TIER ' + r.tier + ': ' + TD.label + '</div>');
-    if (r.opened) sub = sub.replace('<div class="note">BEST', '<div style="color:#a8e04a">TIER ' + r.opened + ' UNLOCKED!</div><div class="note">BEST');
+    if (r.opened) sub = sub.replace('<div class="note">BEST', '<div style="color:#43a52a">TIER ' + r.opened + ' UNLOCKED!</div><div class="note">BEST');
     this.menu(r.king ? 'YOU WON!' : r.cleared ? 'YOU SURVIVED!' : 'LUNCH IS OVER!', sub, [
       { label: 'PLAY AGAIN', main: true, fn: function () { location.reload(); } },
       { label: 'MAIN MENU', fn: function () { try { sessionStorage.removeItem('pc3d.quick'); } catch (e) {} location.reload(); } },
