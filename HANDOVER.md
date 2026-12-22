@@ -12,6 +12,15 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-23 - v0.99.79: THE UPRIGHT-PHONE HUD, DECLUTTERED (Mark: "the in-game UI gets too cluttered on Portrait Mobile").**
+  - play3d.html `max-aspect-ratio: 4/5` block rewritten (+ a 385 px one for small phones): one slim top
+    row, the boss bar beside the minimap, pause under it, filled slots only, tiny passives, no CAM / KO /
+    tier / stage name / items. hud3d: `runSheet` on the pause screen (+ a CAMERA VIEW key) shows those.
+  - ONE THING AT A TIME: notices queue on upright phones; on every screen a new banner replaces the old
+    one and banners wait for a boss's WARNING card.
+  Suite 174/174 (+1: overlaps at 402 x 874 and 360 x 640).
+  NEXT: PokéBonk's power-ups and progression (docs/pokebonk_study/combat.md + progression.md).
+
 - **2026-12-22 - v0.99.78 (page Version 94): THE LAB'S COLOURS INSTEAD OF WHITE (Mark: "return the coloring to the same lab color instead of white. The white is kind of jarring").**
   - COLOUR ONLY: font, sizes, shapes, layout and the title are as in v0.99.77. In play3d.html's last
     style block the tokens changed: --paper #323b5c (raised), --paper2 #1c2238 (inset), --paper3 #121828

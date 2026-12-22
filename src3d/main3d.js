@@ -74,11 +74,13 @@ window.PC3 = window.PC3 || {};
       if (run.state === 'play') {
         run.state = 'paused';
         function autoLabel() { return 'CAMERA AUTO-TURN: ' + (PC3.camAuto() ? 'ON' : 'OFF'); }
-        hud.menu('PAUSED', '<div class="res">' +
-          '<div class="note">CAMERA: drag to turn and tilt, wheel or pinch to zoom</div>' +
-          '<div class="note">Keys: Q E turn, R F tilt, Z X zoom, V presets</div></div>', [
+        function viewLabel() { return 'CAMERA VIEW: ' + PC3.CAM_PRESETS[PC3.camState.user.preset || 0].name; }
+        hud.menu('PAUSED', hud.runSheet(run) + '<div class="res">' +
+          '<div class="note">CAMERA: drag to turn and tilt, ' + (PC3.input.touch ? 'pinch to zoom</div></div>' : 'wheel to zoom</div>' +
+          '<div class="note">Keys: Q E turn, R F tilt, Z X zoom, V presets</div></div>'), [
           { label: 'KEEP GOING', main: true, fn: function () { hud.closeCards(); run.state = 'play'; } },
           { label: autoLabel(), id: 'autoBtn', fn: function () { PC3.camAuto(!PC3.camAuto()); var b = document.getElementById('autoBtn'); if (b) b.textContent = autoLabel(); } },
+          { label: viewLabel(), id: 'viewBtn', fn: function () { PC3.camPreset(); PC3.camSave(); var b = document.getElementById('viewBtn'); if (b) b.textContent = viewLabel(); } },
           { label: 'RESET CAMERA', fn: function () { PC3.camPreset(1); PC3.camSave(); } },   // v0.99.19: CLOSE is the default
           { label: 'START OVER', fn: function () { location.reload(); } },
           { label: 'MAIN MENU', fn: function () { try { PC.SnackProfile.save(); } catch (e) {} try { sessionStorage.removeItem('pc3d.quick'); } catch (e) {} location.reload(); } },

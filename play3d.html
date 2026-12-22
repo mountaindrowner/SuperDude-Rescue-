@@ -744,29 +744,66 @@
   .h-status { font-family: var(--ft); color: #fff; text-shadow: 0 3px 0 #0b0d18, 2px 0 0 #0b0d18, -2px 0 0 #0b0d18, 0 -2px 0 #0b0d18; }
   .h-stick { border-color: rgba(255,255,255,0.55); background: rgba(11,13,24,0.18); }
   .h-knob { background: rgba(255,255,255,0.85); box-shadow: 0 3px 0 rgba(0,0,0,0.2); }
-  /* phones held upright: a tighter top + smaller slots (clear of HOP / SLIDE) */
+  /* v0.99.79 PHONES HELD UPRIGHT (Mark: "the in-game UI gets too cluttered on Portrait Mobile"): only what you
+     need mid-fight. ONE slim row on top: health, the timer over zone dots + gold, a small minimap with pause
+     under it; the boss bar slots in beside the minimap; only FILLED slots show. The stage name, tier, KOs,
+     items and the camera key live on the pause screen (hud3d runSheet). */
   @media (max-aspect-ratio: 4/5) {
-    .h-medal { width: 64px; height: 64px; }
-    .h-port { inset: 7px; width: 50px; height: 50px; }
-    .h-ring::after { inset: 5px; }
-    .h-lv { font-size: 11px; bottom: -7px; }
-    .h-plate { width: 128px; padding: 4px 10px 6px 24px; margin-top: 4px; }
-    .h-hname { font-size: 13px; }
-    .h-tc { top: calc(env(safe-area-inset-top) + 128px); }
-    .h-zplate { border-radius: 16px; min-width: 0; max-width: 200px; padding: 3px 12px 4px; }
-    .h-zname { font-size: 13px; }
-    .h-time { font-size: 20px; padding: 1px 16px; margin-top: 4px; }
-    .m-mini { width: 112px; height: 112px; border-width: 4px; }
-    .h-pause { top: calc(env(safe-area-inset-top) + 82px); right: calc(env(safe-area-inset-right) + 122px); }
-    .h-cam { top: calc(env(safe-area-inset-top) + 82px); right: calc(env(safe-area-inset-right) + 168px); }
-    .h-toasts { top: calc(env(safe-area-inset-top) + 262px); }
-    .h-boss { top: calc(env(safe-area-inset-top) + 232px); }
-    .h-gear .g.w { width: 38px; height: 38px; border-radius: 12px; }
-    .h-gear .g.w img { width: 28px; height: 28px; margin-top: 5px; }
-    .h-gear .g.p, .h-gear .g.i { width: 28px; height: 28px; border-radius: 9px; }
-    .h-gear .g.p img, .h-gear .g.i img { width: 21px; height: 21px; margin-top: 2px; }
-    .h-wrow { gap: 5px; } .h-prow { gap: 4px; max-width: 220px; }
+    .h-tl { left: calc(env(safe-area-inset-left) + 6px); top: calc(env(safe-area-inset-top) + 6px); }
+    .h-medal { width: 50px; height: 50px; }
+    .h-port { inset: 5px; width: 40px; height: 40px; }
+    .h-ring::after { inset: 4px; }
+    .h-lv { font-size: 10px; bottom: -6px; padding: 1px 7px; }
+    .h-plate { box-sizing: border-box; width: 124px; padding: 6px 9px 6px 20px; margin: 8px 0 0 -14px; border-radius: 0 13px 13px 0; }
+    .h-hname { display: none; }
+    .h-xp { height: 5px; margin-top: 3px; }
+    .h-tc { top: calc(env(safe-area-inset-top) + 8px); left: calc(50% + 34px); display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 7px; row-gap: 5px; }
+    .h-time { order: 1; grid-column: 1 / 3; margin: 0; font-size: 19px; padding: 0 14px; justify-self: center; }
+    .h-zplate { order: 2; min-width: 0; padding: 0; border: none; background: none; box-shadow: none; }
+    .h-zname, .h-ztier, .h-zpips span, .h-kills { display: none; }
+    .h-zrow { margin: 0; }
+    .h-zpips { gap: 3px; } .h-zpips i { width: 9px; height: 9px; background: rgba(18,24,40,0.75); }
+    .h-zpips i.done { background: var(--lime); } .h-zpips i.now { background: var(--red); }
+    .h-cnt { order: 3; margin: 0; }
+    .h-gold { font-size: 11px; padding: 1px 8px; }
+    .m-mini { width: 88px; height: 88px; border-width: 3px; right: calc(env(safe-area-inset-right) + 8px); top: calc(env(safe-area-inset-top) + 8px); box-shadow: 0 0 0 2px var(--red), 0 4px 10px rgba(5,6,14,0.35); }
+    .h-pause { top: calc(env(safe-area-inset-top) + 104px); right: calc(env(safe-area-inset-right) + 32px); height: 32px; }
+    .h-cam { display: none; }
+    .h-boss { left: calc(env(safe-area-inset-left) + 6px); transform: none; top: calc(env(safe-area-inset-top) + 72px); width: calc(100% - 122px); max-width: 330px; box-sizing: border-box; padding: 4px 10px 6px; border-radius: 12px; border-bottom-width: 3px; }
+    .h-bossname { font-size: 12px; margin-bottom: 2px; }
+    .h-bossbar { height: 12px; } .h-bosshp { line-height: 12px; font-size: 9px; }
+    .h-toasts { top: calc(env(safe-area-inset-top) + 124px); padding: 0 80px 0 12px; align-items: flex-start; }
+    .h-toast { font-size: 12px; padding: 3px 11px 3px 8px; text-align: left; }
+    .h-banning .h-toasts { visibility: hidden; }
+    .h-banner { top: 21%; }
+    .h-banner .big { padding: 3px 20px 5px; }
+    .h-banner .small { font-size: 12px; margin-top: 6px; max-width: 86vw; box-sizing: border-box; }
+    .h-status { bottom: calc(env(safe-area-inset-bottom) + 172px); font-size: 14px; padding: 0 16px; }
+    .h-gear { left: calc(env(safe-area-inset-left) + 8px); bottom: calc(env(safe-area-inset-bottom) + 8px); gap: 4px; opacity: 0.92; }
+    .h-gear .g.empty, .h-gear .g.i { display: none; }
+    .h-gear .g.w { width: 34px; height: 34px; border-radius: 10px; }
+    .h-gear .g.w img { width: 26px; height: 26px; margin-top: 3px; }
+    .h-gear .g.w b { right: 1px; bottom: 1px; min-width: 13px; height: 13px; line-height: 13px; font-size: 8px; }
+    .h-gear .g.p { width: 22px; height: 22px; border-radius: 7px; border-bottom-width: 2px; }
+    .h-gear .g.p img { width: 17px; height: 17px; margin-top: 1px; }
+    .h-gear .g.p b { display: none; }
+    .h-wrow { gap: 4px; } .h-prow { gap: 4px; max-width: 190px; }
+    .h-jump { width: 68px; height: 68px; font-size: 15px; bottom: calc(env(safe-area-inset-bottom) + 60px); right: calc(env(safe-area-inset-right) + 16px); }
+    .h-slide { width: 56px; height: 56px; font-size: 11px; bottom: calc(env(safe-area-inset-bottom) + 30px); right: calc(env(safe-area-inset-right) + 94px); }
   }
+  @media (max-aspect-ratio: 4/5) and (max-width: 385px) {
+    .h-plate { width: 100px; } .h-tc { left: calc(50% + 28px); column-gap: 5px; } .h-time { font-size: 16px; padding: 0 11px; }
+    .m-mini { width: 80px; height: 80px; } .h-pause { top: calc(env(safe-area-inset-top) + 95px); right: calc(env(safe-area-inset-right) + 28px); }
+    .h-boss { width: calc(100% - 112px); }
+  }
+  /* the pause screen's run sheet: what the small HUD leaves out */
+  .h-sheet { box-sizing: border-box; width: 100%; margin-bottom: 12px; padding: 10px 12px; border-radius: 16px; background: var(--paper2); text-align: center; font-family: var(--ft); font-weight: 800; font-size: 13px; }
+  .h-sheet .l1 { font-size: 15px; font-weight: 900; } .h-sheet .l2 { margin-top: 3px; color: var(--ink2); }
+  .h-sheet .l2 b { color: var(--gold); }
+  .h-sheet .set { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 9px; }
+  .h-sheet .s { position: relative; width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(#7886b4, #525f8c); border-bottom: 3px solid var(--ec, #323b5c); }
+  .h-sheet .s img { display: block; width: 26px; height: 26px; margin: 3px auto 0; image-rendering: pixelated; }
+  .h-sheet .s b { position: absolute; right: -4px; bottom: -5px; min-width: 14px; height: 14px; padding: 0 3px; box-sizing: border-box; border-radius: 999px; background: #0b0d18; color: #fff; font-size: 9px; line-height: 14px; }
   /* ---- v0.99.76 THE LEVEL-UP: a ribbon title, cards in a row (PokéBonk's card anatomy) ---- */
   .ui-panel.ui-open { background: none; box-shadow: none; padding: 0; }
   .ui-panel.ui-open > .ui-head { display: none; }
@@ -885,7 +922,7 @@
 <canvas id="c3d"></canvas>
 <div id="hud"></div>
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
-<script>window.PC_BUILD = '0.99.78';</script>
+<script>window.PC_BUILD = '0.99.79';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {

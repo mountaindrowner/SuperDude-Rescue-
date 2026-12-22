@@ -364,6 +364,7 @@ window.PC3 = window.PC3 || {};
   // a boss ARRIVES: hazard bands slide in, WARNING scrolls, the name slams in red pixel letters
   PC3.Hud.prototype.bossIntro = function (tag, name, sub) {
     if (this.bossCard && this.bossCard.parentNode) this.bossCard.parentNode.removeChild(this.bossCard);
+    if (this._ban && this._ban.parentNode) this._ban.parentNode.removeChild(this._ban);        // v0.99.79 the boss card has the screen
     var c = el('div', 'h-bosscard', this.root, '<div class="haz t"><span>WARNING &nbsp; WARNING &nbsp; WARNING &nbsp; WARNING &nbsp; WARNING &nbsp; WARNING &nbsp; WARNING</span></div>' +
       '<div class="mid"><div class="tag">' + tag + '</div><div class="nm"></div><div class="sub">' + (sub || '') + '</div></div><div class="haz b"><span>WARNING &nbsp; WARNING &nbsp; WARNING &nbsp; WARNING &nbsp; WARNING &nbsp; WARNING &nbsp; WARNING</span></div>');
     var nm = c.querySelector('.nm');
@@ -374,7 +375,31 @@ window.PC3 = window.PC3 || {};
   };
 
   var toastSndT = 0;
+  // v0.99.79 a phone held upright has room for ONE notice: the rest wait their turn (3 at most, never the
+  // same one twice), and none show while a banner is up
+  PC3.Hud.prototype.upright = function () { return (window.innerWidth || 1) / (window.innerHeight || 1) <= 0.8; };
   PC3.Hud.prototype.toast = function (text, col) {
+    if (this.upright()) {
+      var q = this._tq = this._tq || [];
+      if (this._toastNow === text || q.some(function (x) { return x[0] === text; })) return;
+      if (this._toastNow || Date.now() < (this._banT || 0)) { q.push([text, col]); while (q.length > 3) q.shift(); this._toastWait(); return; }
+      this._toastNow = text; this._toastWait();
+    }
+    this._toast(text, col);
+  };
+  PC3.Hud.prototype._toastWait = function () {
+    var self = this;
+    if (this._tqT) return;
+    this._tqT = setTimeout(function () {
+      self._tqT = 0;
+      if (Date.now() < (self._banT || 0)) { self._toastWait(); return; }
+      self._toastNow = null;
+      while (self.toasts.firstChild) self.toasts.removeChild(self.toasts.firstChild);
+      var n = (self._tq || []).shift();
+      if (n) self.toast(n[0], n[1]);
+    }, Math.max(1500, (this._banT || 0) - Date.now()));
+  };
+  PC3.Hud.prototype._toast = function (text, col) {
     // v0.99.50 (playtest: "notifications should be a little more sound effect intentional"):
     // a chime with every notice, a warning tone for the red / orange ones (never two in 0.6 s)
     var now = Date.now();
@@ -434,9 +459,26 @@ window.PC3 = window.PC3 || {};
     ['lboxEl', 'heroCard', 'skipEl'].forEach(function (k) { if (this[k]) { if (this[k].className.indexOf(' out') < 0) this[k].className += ' out'; gone(this[k], 500); this[k] = null; } }, this);
     if (R.classList.contains('intro')) { R.classList.remove('intro'); R.classList.add('intro-out'); setTimeout(function () { R.classList.remove('intro-out'); }, 600); }
   };
+  // v0.99.79 ONE BIG ANNOUNCEMENT AT A TIME: a new banner takes the old one's place, and a banner waits for
+  // a boss's WARNING card to leave (they used to pile up on top of each other)
   PC3.Hud.prototype.banner = function (big, small, col) {
-    var b = el('div', 'h-banner', this.root, '<div class="big">' + big + '</div><div class="small">' + (small || '') + '</div>');
-    if (PC3.UI) PC3.UI.title(b.querySelector('.big'), big, { col: col || 'gold', scale: 8, depth: 3, max: Math.min(760, (window.innerWidth || 600) / (PC3.uiZ || 1) - 30) });   // v0.99.50 pixel lettering
+    var self = this, up = this.upright();
+    if (this.bossCard && this.bossCard.parentNode) {
+      var bq = this._bq = this._bq || [];
+      bq.push([big, small, col]); while (bq.length > 2) bq.shift();
+      if (!this._bqT) this._bqT = setTimeout(function tick() {
+        if (self.bossCard && self.bossCard.parentNode) { self._bqT = setTimeout(tick, 250); return; }
+        var n = self._bq.shift();
+        if (n) self.banner(n[0], n[1], n[2]);
+        self._bqT = self._bq.length ? setTimeout(tick, 2500) : 0;
+      }, 250);
+      return;
+    }
+    if (this._ban && this._ban.parentNode) this._ban.parentNode.removeChild(this._ban);
+    this._banT = Date.now() + 2400; this.root.classList.add('h-banning');
+    setTimeout(function () { if (Date.now() >= self._banT) self.root.classList.remove('h-banning'); }, 2450);
+    var b = this._ban = el('div', 'h-banner', this.root, '<div class="big">' + big + '</div><div class="small">' + (small || '') + '</div>');
+    if (PC3.UI) PC3.UI.title(b.querySelector('.big'), big, { col: col || 'gold', scale: up ? 5 : 8, depth: 3, max: Math.min(760, (window.innerWidth || 600) / (PC3.uiZ || 1) - (up ? 84 : 30)) });
     setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 2600);
   };
   PC3.Hud.prototype.chest = function (got, gold) {
@@ -561,6 +603,18 @@ window.PC3 = window.PC3 || {};
       if (b.id) e.id = b.id;
       e.addEventListener('click', function (ev) { ev.stopPropagation(); if (PC3.UI) PC3.UI.sfx(/BACK|MENU|QUIT/.test(b.label) ? 'uiBack' : 'uiClick'); b.fn(); });
     });
+  };
+  // v0.99.79 YOUR RUN, on the pause screen: where you are and everything you carry
+  PC3.Hud.prototype.runSheet = function (R) {
+    var SD = R.sdef ? R.sdef() : null, ZN3 = PC.SNACK.ZONES3D, TT = (PC.SNACK.TIERS3D || [])[(PC3.tier || 1) - 1];
+    function s(icon, n, ec) { return '<div class="s"' + (ec ? ' style="--ec:' + ec + '"' : '') + '><img src="' + art(icon) + '">' + (n ? '<b>' + n + '</b>' : '') + '</div>'; }
+    var h = '<div class="h-sheet"><div class="l1">' + (SD ? SD.name : '') + '</div><div class="l2">' + (ZN3 ? 'ZONE ' + ((R.stageI || 0) + 1) + ' OF ' + ZN3.COUNT + ' &nbsp; ' : '') + (TT ? TT.label : '') +
+      '</div><div class="l2">SNACKS STOPPED <b>' + R.kills + '</b> &nbsp; GOLD <b>' + R.gold + '</b></div><div class="set">';
+    R.weapons.forEach(function (w) { h += s(PC3.WEAPONS[w.key].icon, w.evolved ? 'EVO' : w.level === PC.SNACK.WEAPON_MAX ? 'MAX' : w.level, w.evolved ? '#ffc93c' : ''); });
+    h += '</div><div class="set">';
+    R.passiveOrder.forEach(function (k) { h += s(PC.SNACK.passive(k).icon, R.passives[k], '#6fd24a'); });
+    (R.itemOrder || []).forEach(function (k) { h += s(PC3.itemIcon(k), R.items[k] > 1 ? R.items[k] : '', PC3.ITEM_RAR[PC3.ITEMS[k].rar].col); });
+    return h + '</div></div>';
   };
   PC3.Hud.prototype.results = function (r) {
     var sub = '<div class="res">' +

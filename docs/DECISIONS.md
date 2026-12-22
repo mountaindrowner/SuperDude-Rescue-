@@ -405,6 +405,11 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   colours: navy steel panels, keys, plates, slots and cards, near-black edges, light words, cyan + gold
   accents, a gold main key. The orange ribbons (level-up, banners, stage intro) stay.
 
+- **F36. The upright-phone HUD is minimal** (Mark, 2026-12-23: "the in-game UI gets too cluttered on
+  Portrait Mobile"): one slim top row (health, timer, zone dots, gold, a small minimap), pause under the
+  map, filled slots only, one notice at a time. The stage name, tier, KO count, items and the camera key
+  moved to the pause screen's run sheet. On every screen: one big announcement at a time.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

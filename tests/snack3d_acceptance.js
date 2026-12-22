@@ -25,7 +25,10 @@ const results = [];
 const ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'];
 const URL3 = 'http://localhost:' + PORT + '/play3d.html?dev=1&q=retro&autores=0';
 
+// ONLY='regex' node tests/snack3d_acceptance.js runs just the matching tests (while working; a ship runs them all)
+const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null;
 async function test(section, name, fn) {
+  if (ONLY && !ONLY.test(section + ' ' + name)) return;
   try {
     const out = await fn();
     if (out === true || out === undefined) results.push({ ok: true, section, name });
@@ -1420,7 +1423,7 @@ async function startRun(p, hero, stage, mortal) {
       out.buttons = btns().length === 3 && /REROLL 2/.test(btns()[0].textContent) && /SKIP 2/.test(btns()[1].textContent) && /BANISH 1/.test(btns()[2].textContent);
       await new Promise(r => setTimeout(r, 520));                                  // past the input lock
       btns()[0].click(); out.reroll = R.tools.reroll === 1 && R.state === 'cards';
-      await new Promise(r => setTimeout(r, 300));
+      await new Promise(r => setTimeout(r, 520));                                  // a new hand locks for 0.45 s too
       btns()[2].click(); const c0 = document.querySelector('.h-card');
       const t0 = c0 && c0.querySelector('.cn').textContent;
       c0.click(); out.banish = R.tools.banish === 0 && Object.keys(R.banished).length === 1;
@@ -1469,7 +1472,8 @@ async function startRun(p, hero, stage, mortal) {
         bg.forEach(c => { if (lum(c) > 0.3) bad.push(sel + ' is light: ' + c); });
         if (words) { const L = lum(cols(cs.color)[0]), D = Math.max.apply(null, bg.map(lum)); if ((L + 0.05) / (D + 0.05) < 4) bad.push(sel + ' words too faint'); }
       };
-      R.state = 'play'; H._lastGear = ''; H.weapons(R); H.frame(R, 0.016); H.toast('HELLO', '#f2c33c');
+      if (R.state === 'intro') R.skipIntro(); H.closeCards(); H._lockUntil = 0; R.state = 'play'; R.weapons.length = 1; R.weapons[0].level = Math.min(R.weapons[0].level, 7);
+      H._lastGear = ''; H.weapons(R); H.frame(R, 0.016); H.toast('HELLO', '#f2c33c');
       ['.h-plate', '.h-zplate', '.h-time', '.h-gold', '.h-toast', '.h-pause', '.h-cam', '.h-boss'].forEach(s => look(s, true));
       look('.h-wrow .g.w'); look('.h-gear .g.p');
       R.pending = 1; R.openLevelUp(); look('.h-card', true); look('.h-tool.t-skip', true); H.closeCards();
@@ -1478,6 +1482,44 @@ async function startRun(p, hero, stage, mortal) {
       H.closeCards(); R.state = 'play'; R.pending = 0;
       return !bad.length || bad;
     });
+  });
+
+  // a clean screen: no intro, banners, boss card or waiting notices left over
+  await page.evaluate(() => { const R = PC3.game, H = PC3.hud; if (R.state === 'intro') R.skipIntro(); H.closeCards(); R.state = 'play'; R.pending = 0; R.enemies.length = 0; R.miniE = null; R.boss = null; H.boss(null);
+    document.querySelectorAll('.h-banner, .h-bosscard').forEach(e => e.parentNode.removeChild(e)); H.bossCard = null; H._ban = null; H._bq = []; H._tq = []; H._toastNow = null; H._banT = 0; H.root.classList.remove('h-banning'); });
+  await test('ui', 'A PHONE HELD UPRIGHT stays uncluttered (v0.99.79): one slim top row, no overlaps, only filled slots, one notice at a time; the pause sheet shows the rest', async () => {
+    const vp = page.viewportSize(), out = {};
+    for (const [w, h] of [[402, 874], [360, 640]]) {
+      await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(250);
+      Object.assign(out, await page.evaluate(async (tag) => {
+        const R = PC3.game, H = PC3.hud, o = {}, t0 = PC3.input.touch; PC3.input.touch = true;
+        R.state = 'play'; H._toastNow = null; H._tq = []; H._banT = 0; while (H.toasts.firstChild) H.toasts.removeChild(H.toasts.firstChild);
+        H._lastGear = ''; H.weapons(R); H.frame(R, 0.016); H.boss('THE TEMPLE GUARDIAN', 0.5, 500, 1000); PC3.Map && 0;
+        const vis = s => [...document.querySelectorAll(s)].filter(e => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && r.width > 1; });
+        const bad = [], box = ['.h-plate', '.h-time', '.h-gold', '.h-zpips', '.m-mini', '.h-pause', '.h-boss', '.h-gear', '.h-jump:not(.h-slide)', '.h-slide'].map(s => [s, vis(s)[0]]).filter(x => x[1]).map(x => [x[0], x[1].getBoundingClientRect()]);
+        for (let i = 0; i < box.length; i++) { const a = box[i][1]; if (a.left < -1 || a.right > innerWidth + 1 || a.bottom > innerHeight + 1) bad.push(box[i][0] + ' off screen');
+          for (let j = i + 1; j < box.length; j++) { const b = box[j][1]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) bad.push(box[i][0] + ' x ' + box[j][0]); } }
+        o['boxes' + tag] = box.length >= 9 ? (bad.length ? bad : true) : box.map(b => b[0]);
+        o['quiet' + tag] = !vis('.h-kills, .h-cam, .h-ztier, .h-zname, .h-hname, .h-gear .empty, .h-gear .g.i').length;
+        o['row' + tag] = Math.max.apply(null, box.filter(b => /plate|time|gold|pips/.test(b[0])).map(b => b[1].bottom)) < 72 * (PC3.uiZ || 1);
+        H.toast('ONE', '#fff'); H.toast('TWO', '#fff'); H.toast('TWO', '#fff'); H.toast('THREE', '#fff');
+        o['one' + tag] = vis('.h-toast').length === 1 && H._tq.length === 2;
+        H.boss(null); H._tq = []; PC3.input.touch = t0;
+        return o;
+      }, w));
+    }
+    Object.assign(out, await page.evaluate(() => {
+      const R = PC3.game, H = PC3.hud, o = {};
+      H.banner('A'); H.banner('B'); o.oneBanner = document.querySelectorAll('.h-banner').length === 1;
+      H.bossIntro('MINIBOSS', 'X', ''); H.banner('C'); o.bossFirst = !document.querySelector('.h-banner') && !!document.querySelector('.h-bosscard');
+      H.bossCard.parentNode.removeChild(H.bossCard); H._bq = []; clearTimeout(H._bqT); H._bqT = 0;
+      R.state = 'play'; PC3.togglePause(); const sh = document.querySelector('.h-sheet');
+      o.sheet = !!sh && /ZONE \d OF 3/.test(sh.textContent) && /SNACKS STOPPED/.test(sh.textContent) && sh.querySelectorAll('.s').length >= R.weapons.length;
+      PC3.togglePause(); o.back = R.state === 'play';
+      return o;
+    }));
+    await page.setViewportSize(vp); await page.waitForTimeout(150);
+    return Object.values(out).every(v => v === true) || out;
   });
 
   // ================= STEP 1 PART 2: HIT FEEL + THE LOOK (v0.99.67) =================

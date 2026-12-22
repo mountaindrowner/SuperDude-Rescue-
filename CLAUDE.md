@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 173/173,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 174/174,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -338,6 +338,10 @@
   AND NO WHITE SURFACES (v0.99.78, Mark: "the white is kind of jarring"): the lab's navy steel through the
   tokens (--paper / --paper2 / --paper3 / --edge / --steel, --ink = light words), a gold main key; dark
   icons get a lighter steel tile. The suite checks it.
+- UPRIGHT PHONES (v0.99.79, Mark: "too cluttered on Portrait Mobile"): the `max-aspect-ratio: 4/5` block in
+  play3d.html keeps only mid-fight needs; `hud.runSheet` (pause) shows the rest; `hud.toast` queues (one at a
+  time) when `hud.upright()`; `hud.banner` shows one at a time everywhere and waits for the boss card. The
+  suite checks nothing overlaps at 402 and 360 wide: anything new on the HUD must pass it.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage
