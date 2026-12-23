@@ -558,6 +558,17 @@
  "banana3:B": {
   "job": null,
   "cid": "7743fa03-c92a-4729-bb88-3a4b75772ce6",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_banana3_B.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_banana3_B.zip",
+  "walk_jobs": [
+   "0578c64a-df10-40e8-a0a1-953752bcce8a",
+   "134e111b-1519-413b-9aab-fcb0dc1a1d16",
+   "72f7bf6d-17b5-4caf-b280-366c2959e7ea",
+   "fc959147-18cc-4261-9787-48e05f46657d",
+   "85f1c5a9-3402-427e-a215-1a356c7a9ee4",
+   "cdbcd49f-58c9-4692-a19c-7e58151f0606",
+   "a4626ab8-21d0-4efe-8a89-2b4d1f660cef",
+   "fe74222f-14d1-44f6-b80a-a18ac97d176a"
+  ],
+  "walk": true
  }
 }
