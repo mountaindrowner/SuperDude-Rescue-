@@ -63,8 +63,35 @@ def frames_raw(z, key=None):
     return out
 
 # ---- HD animation SETS (v0.99.19): walk / run / jump rows, groups picked by id
-BASE = {'walk': 'walking', 'walk2': 'walking', 'run': 'running', 'jump': 'jumping', 'slide': 'running_slide'}
+BASE = {'walk': 'walking', 'walk2': 'walking', 'run': 'running', 'jump': 'jumping', 'jump2': 'jumping', 'slide': 'running_slide', 'slide2': 'running_slide'}
 JUMP_PICK = [2, 4, 5, 5, 6, 7]          # of the 9-frame template: crouch, rise, rise, apex, fall, land (skips the smeared take-off frame)
+# v0.99.92 PixelLab sometimes sends a frame back with bits EATEN AWAY (holes, broken arms). ragged() = outline length per
+# body pixel: a clean figure is ~0.13-0.2, an eaten one much more. A redone direction ('jump2' / 'slide2' groups) is used
+# only when its worst frame is cleaner, and a frame that is still eaten gives way to its cleanest neighbour (HEAL: frame -> stand-ins).
+def ragged(im):
+    a = im.getchannel('A').point(lambda v: 1 if v >= 128 else 0); w, h = a.size; p = a.tobytes(); n = sum(p); e = 0
+    if not n: return 9.0
+    for y in range(1, h - 1):
+        r = y * w
+        for x in range(1, w - 1):
+            if p[r + x]: e += 4 - p[r + x - 1] - p[r + x + 1] - p[r + x - w] - p[r + x + w]
+    return e / float(n)
+HEALED = ('mark',)                        # the other heroes' sheets were approved as they are
+EATEN = 1.22                              # this many times raggeder than the direction's middle frame = eaten
+HEAL = {'jump': {4: (3,), 5: (4, 3, 6), 6: (7,), 7: (6,), 2: (7,)}, 'slide': {1: (0,), 2: (3,), 3: (2,), 4: (1, 5), 5: (0, 4)}}
+# frames swapped by hand: a pose that looked wrong (DECISIONS F51: here his hand landed in front of his waist)
+SWAP = {('mark', 'slide', 'south'): {4: 1, 5: 0}}
+def heal(key, name, d, lst):
+    R = [ragged(im) for im in lst]; mid = sorted(R)[len(R) // 2]; out = list(lst)
+    for i, subs in HEAL[name].items():
+        if i < len(lst) and R[i] > mid * EATEN:
+            best = min([j for j in subs if j < len(lst)] or [i], key=lambda j: R[j])
+            if R[best] < R[i] * 0.92: out[i] = lst[best]; print('  healed', key, name, d, 'frame', i, '<-', best, '%.2f -> %.2f' % (R[i], R[best]))
+    for i, j in SWAP.get((key, name, d), {}).items(): out[i] = lst[j]
+    return out
+def cleaner(a, b):                        # two takes of one direction: the one whose worst frame is cleaner
+    if not b: return a
+    return b if max(ragged(i) for i in b) < max(ragged(i) for i in a) else a
 def hd_sets(z, key):
     try: A = json.load(open(os.path.join(HERE, 'state_hd2.json'))).get(key, {}).get('anims', {})
     except Exception: A = {}
@@ -95,6 +122,7 @@ def hd_sets(z, key):
         out['jump'] = {}
         for d in DIRS8:
             lst = [img(p) for p in jump[d]] if d in jump else [img(rot[d])] * 9
+            if key in HEALED: lst = heal(key, 'jump', d, cleaner(lst, [img(p) for p in (group('jump2') or {}).get(d, [])]))
             pick = [lst[min(i, len(lst) - 1)] for i in JUMP_PICK]
             fr = []
             for im in pick:
@@ -108,8 +136,10 @@ def hd_sets(z, key):
         out['slide'] = {}
         for d in DIRS8:
             fr = []
-            for p in slide[d][:NF]:
-                im = img(p); bb = im.getbbox(); c = Image.new('RGBA', im.size)
+            sl = [img(p) for p in slide[d][:NF]]
+            if key in HEALED: sl = heal(key, 'slide', d, cleaner(sl, [img(p) for p in (group('slide2') or {}).get(d, [])[:NF]]))
+            for im in sl:
+                bb = im.getbbox(); c = Image.new('RGBA', im.size)
                 if bb: c.alpha_composite(im, (0, base_y - bb[3]))      # on the ground line
                 fr.append(c)
             out['slide'][d] = fr

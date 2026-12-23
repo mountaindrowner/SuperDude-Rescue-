@@ -287,3 +287,9 @@ them). Reference/style/init images are sent as
 
 Kid-safe silhouettes: look at the front and back views of every character. Nothing may hang or stick out between the legs
 (a tail fin, a stub, a drip). Ask for tails at the BACK, or leave them out. If it could be read as rude, redraw it.
+
+## Eaten frames (v0.99.92)
+
+skeleton-v3 jump and slide frames sometimes come back with holes and broken arms, fully opaque, so no alpha trick helps. Redo only
+the bad directions as a second group (`hero_hd.py anim <hero> jump2 jumping-1 south-east,north`), add the hero to HEALED in
+pack3d.py and it keeps the cleaner take. Always look at all 8 directions of jump and slide before shipping a hero.

@@ -16,8 +16,18 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-23 - v0.99.92 (page Version 108): SUPER DUDE MARK'S REAL LOOK, from Mark's own picture (F55).**
+  - PixelLab, the same way as Danny: 3 front options, B picked by us (sheet sent to him), 8 directions, walk / run / jump / slide.
+    Swapping to A or C = `hero_hd.py turn mark 0|2`, the 4 anims, pack3d, portrait3d, the big move icon.
+  - PixelLab sent some jump / slide frames back with bits eaten away (the placeholder had it too). pack3d.py now measures it
+    (`ragged`), takes the cleaner of two takes (`jump2` / `slide2`) and swaps what is left for a clean neighbour (`heal`, HEALED heroes).
+    Danny's own jump has two mildly ragged frames (south, south-east): left as Mark approved them.
+  - Same kit and numbers as v0.99.91. New portrait and MINI MARKS icon.
+  Suite 236/236.
+  NEXT: PHASE 7 PART 2, GROWING YOUR HEROES (hero levels + suit upgrades). OPEN: does his kit fit him; earning stages (F53).
+
 - **2026-12-23 - v0.99.91 (page Version 107): SUPER DUDE MARK, the fourth hero (Mark: "build another hero ... the other side of the coin").**
-  - Placeholder art (PixelLab, Danny's sprite lent only the style). ASK MARK FOR A CONCEPT PICTURE like the other three had.
+  - Placeholder art (PixelLab, Danny's sprite lent only the style). REPLACED in v0.99.92.
   - GROW RAY, CHAIN REACTION, MINI MARKS, fires faster every 10 levels, 12% shorter than Danny; fusion BALLOON PARADE.
   - Measured alone vs a crowd: level 1 15-37 a second (Danny 18-21), level 8 838-1,456 (Danny 604-807, Kevin 642,
     Carlos 1,260).

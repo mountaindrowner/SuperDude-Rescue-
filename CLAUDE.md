@@ -425,8 +425,8 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
   3 JOBS a day dealt from the date (`G.deal`; unclaimed ones are paid the next day; no streaks), MEDALS (`G.win`, `cur().fast` / `.medal`).
   The Run is only listened to (`after('kill', ...)` wraps); something new to count = `run.goal('name', n)`. `run.noGoals` turns it off. A
   new weapon / stage / hero needs nothing here; a new GOAL needs a LIST row + STEPS + an icon, a new JOB a J row + a JOBS entry.
-- SUPER DUDE MARK (v0.99.91, DECISIONS F54; PLACEHOLDER ART: `hero_hd.py` key 'mark', STYLE_FROM danny; swap = a picture in `concepts/`, a CONCEPT
-  row, then fronts / turn / anim x4 / `pack3d.py mark=hd` / `portrait3d.py mark`). Weapon `grower` (powers3d `ARS.grower`, `growSnack(e, d, r, n, link, kb)`, `popSoon`,
+- SUPER DUDE MARK (v0.99.91, DECISIONS F54; F55; his picture = `concepts/mark_concept_sheet.png`; art: `hero_hd.py` fronts / turn / anim x4
+  -> `pack3d.py mark=hd` -> `portrait3d.py mark`). Weapon `grower` (powers3d `ARS.grower`, `growSnack(e, d, r, n, link, kb)`, `popSoon`,
   `popStep`; `e.grw` = steps grown), trait = `heroId === 'mark'` in popStep + the kill wrap, big move `STEP.mark` + `gfx.miniBills`, height
   `PC3.HERO_SIZE`, fusion `balloon`. A pop never pops another by itself (it ran away to 6,000 damage a second). He is in PC.ROSTER only on the 3D page.
   A NEW HERO needs: art + portrait, front3d ALL_HEROES + ART3D_OVER, HERO_KIT / HERO_ABILITY / BIG_MOVES + STEP / HERO_GROWTH, heroCol, a weapon, the suite's hero lists.

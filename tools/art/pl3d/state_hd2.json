@@ -301,7 +301,7 @@
   ],
   "walk_done": true
  },
- "mark": {
+ "mark_placeholder": {
   "fronts": {
    "2": {
     "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/mk/mark_front2.png",
@@ -377,6 +377,108 @@
      "north-west",
      "west",
      "south-west"
+    ]
+   }
+  }
+ },
+ "mark": {
+  "fronts": {
+   "1": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/mk2/mark_front1.png",
+    "source_image_id": "dc25b1bc-457b-58fa-99f7-be69e1ad78bf"
+   },
+   "2": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/mk2/mark_front2.png",
+    "source_image_id": "8baac237-fd4d-52b8-a760-b720a5dc0fa3"
+   },
+   "0": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/mk2/mark_front0.png",
+    "source_image_id": "bcd6d2d9-fe67-55f9-92a2-42f486e88db4"
+   }
+  },
+  "char": "5baeb679-ca38-4832-9f4f-3c338240f9f0",
+  "pick": 1,
+  "anims": {
+   "walk": {
+    "template": "walk",
+    "group": "c2f82036-8565-43eb-b87a-eb7a77b5d079",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "run": {
+    "template": "running-6-frames",
+    "group": "fe585511-6f40-4195-a7b1-80103a7f32dd",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "jump": {
+    "template": "jumping-1",
+    "group": "a6cb453f-6b15-40a4-ac91-6f4f3ab178df",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "slide": {
+    "template": "running-slide",
+    "group": "4f38f921-d2f4-48f4-a629-a9bbaa5a87e2",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "jump2": {
+    "template": "jumping-1",
+    "group": "abe49bd9-6cc6-437f-9aaf-dc09202638f2",
+    "sliders": null,
+    "dirs": [
+     "south-east",
+     "north",
+     "west",
+     "north-east"
+    ]
+   },
+   "slide2": {
+    "template": "running-slide",
+    "group": "854395aa-9c76-4c19-848a-433356dc76b0",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "south-west",
+     "west"
     ]
    }
   }

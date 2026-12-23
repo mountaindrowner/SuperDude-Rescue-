@@ -47,8 +47,9 @@ Card identity: scientist-adventurer, FAITH OVER FEAR, time device.
 ---
 
 ## MARK: "The Other Super Dude" (v0.99.91, the 3D game only; DECISIONS F54)
-A mad scientist too, the other side of Danny's coin. Brown skin, a side part haircut that is a little wild, a simple mustache, a
-little shorter than Danny. Dark blue lab coat, orange shirt and shoes (placeholder outfit until there is a concept picture).
+A mad scientist too, the other side of Danny's coin, a little shorter than Danny. Brown skin, big wavy swept-back black hair, black
+glasses, a simple mustache, a white lab coat with pens in the pocket, a black t-shirt with a gold lightning bolt, blue jeans,
+black and white sneakers (Mark's own picture, DECISIONS F55).
 
 - Weapon: GROW RAY, snacks swell up until they pop (Danny's ray shrinks them). Evolves with GOLD STAR into BALLOON PARTY.
 - Ability: CHAIN REACTION, a grown snack goes off when it is beaten and gets the others ready.
