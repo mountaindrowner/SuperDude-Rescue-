@@ -715,6 +715,7 @@ window.PC3 = window.PC3 || {};
     var FN = R.fuseNeeds ? R.fuseNeeds() : [];                    // v0.99.83 what can fuse, or what is closest
     if (FN.length) h += '<div class="l2 fz">' + (R.fusePairs().length ? 'READY FOR THE BLENDER: ' : 'NEXT FUSION: ') + FN.join('<br>') + '</div>';
     if (PC3.COMBOS) h += '<div class="l2">COMBOS THIS RUN: <b>' + (R.combos || 0) + '</b> &nbsp; FOUND <b>' + PC3.combosFound() + ' OF 6</b></div>';
+    if (PC3.Goals && !R.noGoals) h += PC3.Goals.jobLines();         // v0.99.90 today's three
     return h + '</div>';
   };
   PC3.Hud.prototype.results = function (r) {
@@ -731,9 +732,22 @@ window.PC3 = window.PC3 || {};
     var TD = PC.SNACK.TIERS3D && PC.SNACK.TIERS3D[(r.tier || 1) - 1];
     if (TD) sub = sub.replace('<div class="res">', '<div class="res"><div style="color:' + TD.col + '">TIER ' + r.tier + ': ' + TD.label + '</div>');
     if (r.opened) sub = sub.replace('<div class="note">BEST', '<div style="color:#a8e04a">TIER ' + r.opened + ' UNLOCKED!</div><div class="note">BEST');
+    // v0.99.90 (phase 7) what this run did for you: a medal, goals, jobs, gold to claim
+    var P = r.rep, GO = PC3.Goals, h = '', gb = null;
+    if (P && GO) {
+      if (P.medal) h += '<div class="g-won">' + GO.medalIcon(P.medal.m) + '<span style="color:' + GO.MEDALS[P.medal.m].col + '">' + GO.MEDALS[P.medal.m].name + ' MEDAL!</span></div>' +
+        '<div class="note">' + (P.medal.newFast ? (P.medal.was ? 'NEW FASTEST WIN! (WAS ' + clock(P.medal.was) + ')' : 'YOUR FIRST WIN HERE!') : 'FASTEST WIN ' + clock(P.medal.fast)) + '</div>';
+      var did = P.jobs.map(function (j) { return ['JOB DONE', GO.JOB[j.id].how(j), j.gold]; }).concat(P.goals.map(function (g) { return ['GOAL DONE', g.how, g.gold]; }));
+      did.slice(0, 4).forEach(function (q) { h += '<div class="g-did"><i>' + q[0] + '</i><span>' + q[1] + '</span><b>+' + q[2] + '</b></div>'; });
+      if (did.length > 4) h += '<div class="note">AND ' + (did.length - 4) + ' MORE!</div>';
+      if (P.waiting) gb = { label: 'CLAIM YOUR GOLD (' + P.waiting + ')', fn: function () { try { sessionStorage.removeItem('pc3d.quick'); sessionStorage.setItem('pc3d.page', 'goals'); } catch (e) {} location.reload(); } };
+      if (h) sub = sub.replace('<div class="note">Spend your gold', h + '<div class="note">Spend your gold');
+      if (gb) sub = sub.replace('<div class="note">Spend your gold in the SHOP on the main menu.</div>', '');
+    }
     this.menu(r.king ? 'YOU WON!' : r.cleared ? 'YOU SURVIVED!' : 'LUNCH IS OVER!', sub, [
       { label: 'PLAY AGAIN', main: true, fn: function () { location.reload(); } },
+    ].concat(gb ? [gb] : []).concat([
       { label: 'MAIN MENU', fn: function () { try { sessionStorage.removeItem('pc3d.quick'); } catch (e) {} location.reload(); } },
-    ]);
+    ]));
   };
 })();

@@ -69,7 +69,10 @@ window.PC3 = window.PC3 || {};
         { label: 'GO!', main: true, fn: function () { hud.closeCards(); go(); front.teleportIn(); } },
         { label: 'MAIN MENU', fn: function () { hud.closeCards(); front.open(); } },
       ]);
-    } else front.open();
+    } else {
+      front.open();
+      try { if (sessionStorage.getItem('pc3d.page') === 'goals' && front.goals) front.goals(); sessionStorage.removeItem('pc3d.page'); } catch (e) {}      // v0.99.90 straight from the results
+    }
 
     PC3.togglePause = function () {
       if (run.state === 'play') {

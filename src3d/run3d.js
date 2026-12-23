@@ -3425,10 +3425,11 @@ window.PC3 = window.PC3 || {};
     try { PC.SnackProfile.save(); } catch (e2) {}
     if (PC.audio) PC.audio.startMusic(won ? 'results' : 'gameover');
     var king = won && this.finalFight, opened = 0, tier = PC3.tier || 1, total = this.runT + this.t;
-    if (PC3.Rec) { opened = PC3.Rec.commit(tier, total, king); best = PC3.Rec.get().best[tier - 1]; }
+    if (PC3.Rec) { opened = PC3.Rec.commit(tier, total, king); best = PC3.Rec.cur().best[tier - 1]; }      // v0.99.90 this stage's own best (it read MAIN STREET's)
+    var rep = null; try { rep = this.goalReport ? this.goalReport() : null; } catch (e3) {}
     this.hud.results({ won: won, t: total, level: this.level, kills: this.kills, gold: this.gold,
       best: Math.max(best, total), cleared: this.cleared, ot: this.otT, king: king, tier: tier, opened: opened,
-      stage: this.stageI + 1, stages: this.zoneCount(), kingName: 'KING ' + this.sdef().boss.short, stageName: this.sdef().name });
+      stage: this.stageI + 1, stages: this.zoneCount(), kingName: 'KING ' + this.sdef().boss.short, stageName: this.sdef().name, rep: rep });
   };
 
   // ---- LOOT (v0.89.0, Megabonk): clay POTS to smash for coins, and

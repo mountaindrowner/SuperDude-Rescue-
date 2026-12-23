@@ -138,7 +138,7 @@ window.PC3 = window.PC3 || {};
   };
   // v0.99.47 (Mark: "a mad scientist science console"): every page is a console
   // panel (riveted frame, LEDs, a hazard-striped header) with a pixel title
-  var LABELS = { lab: 'LAB CONTROL', heroes: 'HERO SELECTOR', stages: 'TELEPORT TARGET', shop: 'UPGRADE LAB', settings: 'CONSOLE SETTINGS', howto: 'FIELD MANUAL', cook: 'THE BLENDER', main: 'SNACK LAB CONSOLE MK.3' };
+  var LABELS = { lab: 'LAB CONTROL', heroes: 'HERO SELECTOR', stages: 'TELEPORT TARGET', shop: 'UPGRADE LAB', settings: 'CONSOLE SETTINGS', howto: 'FIELD MANUAL', cook: 'THE BLENDER', goals: 'MISSION BOARD', main: 'SNACK LAB CONSOLE MK.3' };
   F.page = function (name, title) {
     var first = !this.screen;
     this.root.innerHTML = '';
@@ -179,6 +179,11 @@ window.PC3 = window.PC3 || {};
     body._panel && (body._panel.style.width = 'min(86vw, 340px)');
     var b = el('div', 'f-btns', body);
     this.btn(b, 'PLAY', function () { self.heroes(); }, true);
+    if (PC3.Goals) {                                          // v0.99.90 what to aim for; the number = things to claim
+      PC3.Goals.roll();
+      var gw = PC3.Goals.waiting();
+      this.btn(b, 'GOALS' + (gw ? ' <i class="g-badge">' + gw + '</i>' : ''), function () { self.goals(); });
+    }
     if (PC3.lab) this.btn(b, 'LAB', function () { self.lab(); });       // v0.99.55: walk into Danny's Lab
     this.btn(b, 'SHOP', function () { self.shop(); });
     this.btn(b, 'SETTINGS', function () { self.settings(); });
@@ -285,6 +290,36 @@ window.PC3 = window.PC3 || {};
     this._back = function () { self.main(); };
   };
 
+  // ---- GOALS (v0.99.90, phase 7: goals3d.js) -----------------------------------
+  F.goals = function () {
+    var self = this, G = PC3.Goals; G.roll();
+    var p = this.page('goals', 'GOALS'), sub = el('div', 'f-shopsub', p), list = el('div', 'f-shoplist g-list', p), b = el('div', 'f-btns wide', p), allB, keep = 0;
+    function row(o) {
+      var r = el('button', 'f-shoprow g-row' + (o.ready ? ' afford' : o.done ? ' maxed' : ''), list, '<img src="' + art(o.icon) + '"><div class="t"><div class="n">' + o.name + '</div>' + (o.how ? '<div class="d">' + o.how + '</div>' : '') + (o.done ? '' : G.bar(o.n, o.need)) + '</div><div class="c">' + (o.done ? 'DONE!' : o.ready ? '<span class="g-claim">CLAIM</span>' : '') + (o.done ? '' : '<div>' + G.num(o.gold) + ' GOLD</div>') + '</div>');
+      r.addEventListener('click', function (e) { e.stopPropagation(); if (!o.ready) { if (PC3.UI) PC3.UI.sfx('uiDeny'); return; } o.claim(); if (PC3.UI) PC3.UI.sfx('uiBuy'); build(); });
+    }
+    function build() {
+      keep = list.scrollTop; list.innerHTML = '';
+      var n = G.waiting(), day = G.data().day;
+      sub.innerHTML = 'GOLD <b>' + G.num(wallet()) + '</b>' + (G.owed ? ' &nbsp; PAID FROM LAST TIME: <b>' + G.owed + '</b>' : '');
+      el('div', 'g-head', list, 'TODAY\'S JOBS <small>New ones every day. Miss a day? You lose nothing!</small>');
+      day.jobs.forEach(function (j, i) { row({ icon: G.JOB[j.id].icon, name: G.JOB[j.id].how(j), n: j.n, need: j.need, gold: j.gold, ready: j.st === 1, done: j.st === 2, claim: function () { G.claimJob(i); } }); });
+      var did = day.jobs.filter(function (j) { return j.st; }).length;
+      row({ icon: 'pickup_chest_1', name: 'Finish all three', n: did, need: 3, gold: PC.SNACK.GOALS3D.JOB_BONUS, ready: G.bonusReady(), done: !!day.bonus, claim: function () { G.claimBonus(); } });
+      // ready first, then the closest, then the finished
+      var A = G.LIST.map(G.at); A.forEach(function (a, i) { a.o = a.ready ? 0 : a.done ? 3 : 2 - a.n / a.need; a.k = i; });
+      A.sort(function (x, y) { return x.o - y.o || x.k - y.k; });
+      el('div', 'g-head', list, 'GOALS <small>' + A.reduce(function (s, a) { return s + a.i; }, 0) + ' OF ' + A.reduce(function (s, a) { return s + a.of; }, 0) + ' DONE</small>');
+      A.forEach(function (a) { var pips = ''; for (var i = 0; i < a.of; i++) pips += '<i class="' + (i < a.i ? 'on' : '') + '"></i>'; row({ icon: a.D.icon, name: a.D.name + '<span class="g-pips">' + pips + '</span>', how: a.D.how(a.need), n: a.n, need: a.need, gold: a.gold, ready: a.ready, done: a.done, claim: function () { G.claim(a.D.id); } }); });
+      list.scrollTop = keep;
+      if (allB) { allB.innerHTML = 'CLAIM ALL'; allB.className = 'f-btn' + (n ? ' main' : ' off'); }
+    }
+    allB = this.btn(b, 'CLAIM ALL', function () { if (PC3.Goals.claimAll()) { if (PC3.UI) PC3.UI.sfx('uiBuy'); } list.scrollTop = 0; build(); });
+    this.btn(b, 'BACK', function () { G.owed = 0; self.main(); });
+    this._main = this._back = function () { G.owed = 0; self.main(); };
+    build();
+  };
+
   // ---- HERO SELECT ----------------------------------------------------------
   F.heroes = function () {
     var self = this, p = this.page('heroes', 'CHOOSE YOUR HERO'), d = Rec.get();
@@ -335,11 +370,15 @@ window.PC3 = window.PC3 || {};
       var rc = Rec.cur(s.id);
       el('div', 'f-line', c, s.line);
       el('div', 'f-stats', c, 'BEST <b>' + clock(rc.best[d.tier - 1] || 0) + '</b> &nbsp; WINS <b>' + (rc.wins[d.tier - 1] || 0) + '</b> (TIER ' + d.tier + ')');
+      if (PC3.Goals) {                                          // v0.99.90 the medal + the time to beat for the next one
+        var GM = PC3.Goals, md = (rc.medal || [])[d.tier - 1] | 0, ft = (rc.fast || [])[d.tier - 1] || 0;
+        el('div', 'g-line', c, GM.medalIcon(md) + '<span>' + (ft ? 'FASTEST WIN <b>' + clock(ft) + '</b>. ' : '') + (md >= 4 ? 'The top medal is yours!' : md ? 'Win in ' + clock(GM.medalTime(s.id, md + 1)) + ' for ' + GM.MEDALS[md + 1].name + '.' : 'Beat the King for a medal. Faster wins earn better ones!') + '</span>');
+      }
       var tiers = el('div', 'f-tiers', c);
       T.forEach(function (t, i) {
         var open = i + 1 <= rc.tierOpen;
         var b = el('button', 'f-tier' + (d.tier === i + 1 ? ' on' : '') + (open ? '' : ' locked'), tiers,
-          '<b>TIER ' + (i + 1) + '</b><br>' + t.label + (open ? '' : '<br><small>WIN TIER ' + i + '</small>'));
+          '<b>TIER ' + (i + 1) + '</b>' + (PC3.Goals && ((rc.medal || [])[i] | 0) ? PC3.Goals.medalIcon(rc.medal[i]) : '') + '<br>' + t.label + (open ? '' : '<br><small>WIN TIER ' + i + '</small>'));
         b.style.setProperty('--tc', t.col);
         b.addEventListener('click', function (e) { e.stopPropagation(); if (PC3.UI) PC3.UI.sfx(open ? 'uiToggle' : 'uiDeny'); if (!open) return; d.tier = i + 1; Rec.save(); self.stages(); });
       });
@@ -393,6 +432,7 @@ window.PC3 = window.PC3 || {};
       '<div>Blue JUMP PADS launch you up high (rooftops, treetop decks). Smash POTS for coins and spend gold on TREASURE CHESTS.</div>' +
       '<div>Stand in a green SHRINE for a boost. Touch a purple one to call a challenge.</div>' +
       '<div>Every run is THREE ZONES, from morning to sunset, with MINIBOSSES, a GIANT snack and a STAMPEDE along the way. When a zone\'s PORTAL opens, step in for the next zone (you keep your build). After the third, the portal takes you to the KING!</div>' +
+      (PC3.Goals ? '<div><b>GOALS</b> pay gold for the SHOP: long ones to work on, plus 3 small jobs every day. Beat a King fast for a better MEDAL!</div>' : '') +
       '<div>Pick your POWERS at each level up: REROLL, SKIP or BANISH the cards you do not want. TIER 2 and TIER 3 make the snacks tougher.</div>' + (PC3.FUSIONS ? '<div>Get 2 weapons to LEVEL ' + PC.SNACK.FUSE3D.AT + ' and take them to THE BLENDER. It FUSES them into one, and you get a weapon slot back! The COOKBOOK shows what goes together.</div>' : ''));
     var b = el('div', 'f-btns', p);
     if (PC3.FUSIONS) this.btn(b, 'COOKBOOK', function () { self.cookbook(); }, true);
@@ -447,7 +487,7 @@ window.PC3 = window.PC3 || {};
     setTimeout(function () { self.close(); }, 1900);
   };
   PC3.Front.tip = function () {
-    var tips = ['Hop over Big Frank\'s stomp ring!', 'Slide right through a crowd of snacks.', 'Golden shrines only offer LEGENDARY boosts.',
+    var tips = ['Finish GOALS and daily jobs for gold to spend in the SHOP.', 'Beat a King fast to win a GOLD medal.', 'Hop over Big Frank\'s stomp ring!', 'Slide right through a crowd of snacks.', 'Golden shrines only offer LEGENDARY boosts.',
       'A weapon at max level plus its partner evolves in a chest.', 'Gold chests get pricier each time you open one.',
       'Rare cards carry a bonus boost.', 'Jump pads reach the rooftops, where most snacks cannot follow.'];
     return tips[(Math.random() * tips.length) | 0];

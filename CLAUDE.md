@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 225/225,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 230/230,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -403,6 +403,11 @@
   (`B.blobs`, `B.under` while split), arena wall `_awall.slime`. ITS SNACKS
   are sprites since v0.99.89 (F49, F50): `drip` = THE GNAWED DRUMSTICK, `stinky` = the cheese shooter (its `eshots` carry `stink`), `core` = the
   apple core pack; snack_picks.json takes 'drumstick:A' = another drawing under a game key. Every look must pass F51 (nothing suggestive).
+- PHASE 7 PART 1, REASONS TO COME BACK (v0.99.90, DECISIONS F53): `src3d/goals3d.js` (PC3.Goals, loaded after front3d) + `GOALS3D` in
+  tuning.js. Counters in `pc3d.rec` under `.g` (life, snk = pops by kind, evo, hero, done, day). GOALS (steps, claimed on `F.goals`),
+  3 JOBS a day dealt from the date (`G.deal`; unclaimed ones are paid the next day; no streaks), MEDALS (`G.win`, `cur().fast` / `.medal`).
+  The Run is only listened to (`after('kill', ...)` wraps); something new to count = `run.goal('name', n)`. `run.noGoals` turns it off. A
+  new weapon / stage / hero needs nothing here; a new GOAL needs a LIST row + STEPS + an icon, a new JOB a J row + a JOBS entry.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

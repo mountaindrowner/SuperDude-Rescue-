@@ -470,6 +470,14 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   suggestive"). It is a kids' game: no tail, stub or drip hanging between the legs; check the front AND the back view before showing
   him a look. The fish bones drawing was deleted.
 
+- **F52. THE BIG GRIN BANANA** (Mark, 2026-12-23: "Go with the big grin banana"): look B of `banana3`, a plain round bottom. It
+  replaces the old banana (F51) in JUNGLE ISLAND and ADVENTURE PARK, so the itch zip is rebuilt too.
+- **F53. PHASE 7 HAS STARTED, part 1: GOALS, TODAY'S JOBS, MEDALS** (same message: "then start phase 7"). Built from the biggest gaps in
+  docs/pb_compare/07_meta.md (META-6, META-8). Our choices, open to his say: gold only as the prize (nothing that was free got
+  locked); NO STREAKS and nothing ever lost for missing a day; no prize wheels, no season pass, nothing to buy with real money.
+  Later parts: growing your heroes, helpers, new modes. Ask him first: goals that UNLOCK weapons or stages, and bringing
+  Victoria, Josh and Nayah back as things to earn (section 14.4).
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

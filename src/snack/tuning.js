@@ -563,6 +563,36 @@ PC.SNACK = PC.SNACK || {};
     { label: 'HARD',   col: '#f2c33c', hp: 1.4, dmg: 1.42, spawn: 1.3, spd: 1.08, elite: 0.04, gold: 1.4, desc: 'Tougher snacks, bigger crowds, more gold.' },
     { label: 'SUPER',  col: '#ff6b6b', hp: 1.9, dmg: 1.96, spawn: 1.6, spd: 1.16, elite: 0.08, gold: 1.8, desc: 'Only for true Super Dudes. Lots of gold!' },
   ];
+  // REASONS TO COME BACK (v0.99.90, phase 7; src3d/goals3d.js; docs/pb_compare/07_meta.md). Measured with
+  // the bot: a great run banks 900-1,600 gold, a short one 5-300. A first step pays about a first SHOP upgrade.
+  T.GOALS3D = {
+    // each goal's steps: [how many, gold]                                   vs PB 80-6,000 dust at ~900 a run
+    STEPS: {
+      runs: [[1, 60], [10, 200], [50, 700]],            lv: [[10, 60], [20, 120], [30, 250], [40, 600]],
+      zone: [[2, 80], [3, 160]],                        pops: [[500, 60], [5000, 200], [25000, 600], [100000, 1500]],
+      elites: [[50, 60], [500, 200], [3000, 700]],     giants: [[1, 60], [10, 200], [50, 600]],
+      minis: [[1, 60], [10, 200], [50, 600]],           kings: [[1, 300], [5, 600], [25, 1500]],
+      realms: [[2, 300], [4, 600], [6, 1500]],          tier: [[2, 400], [3, 800]],
+      golds: [[1, 300], [3, 700]],                      pots: [[50, 60], [500, 200], [2500, 600]],
+      chests: [[10, 60], [100, 250], [500, 700]],       gold: [[1000, 60], [10000, 250], [50000, 900]],
+      evo: [[1, 80], [5, 250], [15, 800]],              fuse: [[1, 100], [10, 400], [30, 1500]],
+      combos: [[3, 80], [6, 200]],                      bigs: [[1, 40], [25, 150], [150, 500]],
+      supers: [[1, 60], [20, 300]],                     heroes: [[2, 300], [3, 600]],
+      jobs: [[3, 80], [30, 400], [100, 1200]],
+    },
+    // TODAY'S JOBS: one from each row, [what, how many]; easy = any run, hard = a good run   vs PB 3 a day, 60 / 100 / 160 + 50
+    JOBS: [
+      [['pops', 200], ['pots', 12], ['chests', 3], ['gold', 100], ['bigs', 2]],
+      [['pops', 800], ['lv', 15], ['giants', 1], ['minis', 1], ['elites', 40], ['combos', 40], ['stage', 300], ['hero', 300]],
+      [['zone', 3], ['lv', 25], ['evos', 1], ['fuses', 1], ['kings', 1], ['minis', 3], ['chests', 20]],
+    ],
+    JOB_GOLD: [60, 100, 160], JOB_BONUS: 80,
+    // MEDALS: beat the King in this many seconds. [_, bronze = any win, silver, gold, champion]. The portals open
+    // at 1:48 of each zone: a bot that never waits wins in about 6:30, staying to the end of each zone takes 10:00+.   vs PB 21:00 / 15:00 / 10:30
+    MEDAL: [0, 1e9, 570, 480, 420],
+    MEDAL_BIG: { jungle: 30 },          // a map twice the size: longer walks to the portals     vs PB +180 s
+    SAVE_SEC: 8,                        // write the counters this often in a run
+  };
   // MAIN STREET 3D run ending (v0.90.0, the Megabonk homage): a BOSS PORTAL
   // opens mid-run; step in to fight KING FRANK for the win. Wait until the
   // clock runs out and the FINAL SWARM comes (the portal stays open).

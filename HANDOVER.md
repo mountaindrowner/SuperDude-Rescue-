@@ -12,6 +12,20 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-23 - v0.99.90 (page Version 106): the BIG GRIN BANANA + PHASE 7 PART 1: GOALS, TODAY'S JOBS, MEDALS (Mark: "Go with the big grin
+  banana, then start phase 7").**
+  - The banana is `banana3:B`, clean from every side. JUNGLE EDITION zip rebuilt: Mark uploads it to itch.
+  - GOALS: 21 of them, 59 steps, paid in gold when claimed. A red number on the main menu's GOALS key says how many wait.
+  - TODAY'S JOBS: 3 a day by the date + a bonus. No streaks; a finished job you forgot is paid the next day.
+  - MEDALS: bronze any win, silver 9:30, gold 8:00, champion 7:00 (JUNGLE ISLAND +0:30), per stage and tier, on the stage card.
+  - The results show the medal, goals and jobs done, and CLAIM YOUR GOLD; the pause screen shows today's jobs.
+  - FIXED: the results' BEST always read MAIN STREET's record, whatever stage you played.
+  - Bot (real health, tier 1): JUNGLE ISLAND won in 6:30, MAIN STREET lost to the King at 387 and 397 s of 3 runs. A run that far banks
+    900-1,600 gold, stops 3,300-5,100 snacks (130-190 golden), opens ~27 chests, and finishes about 10 first goals.
+  - 2D suite: 'a piercing bolt ... hits it ONCE' failed 1 time in 5 (hits 0; passes on v0.99.89 and .90 alike): a flaky old test.
+  Suite 230/230.
+  NEXT: PHASE 7 PART 2, GROWING YOUR HEROES (hero levels + small perks, META-4), then helpers and new modes.
+
 - **2026-12-23 - v0.99.89 (page Version 105): PHASE 6 IS DONE. The Underground's snacks as sprites (Mark: "the gnawed drumstick is the
   move"; "Ditch the fish bones, and use the rest of your ideas").**
   - Blob, GNAWED DRUMSTICK (Drip is gone), rotten egg, moldy sandwich, garbage heap; plus the STINKY CHEESE (shooter, stink clouds)

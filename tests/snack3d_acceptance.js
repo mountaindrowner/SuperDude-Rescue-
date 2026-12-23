@@ -1299,6 +1299,62 @@ async function startRun(p, hero, stage, mortal) {
   await test('map', 'no jump pad on any stage is ever buried (five fresh layouts each; v0.99.88: trampolines and steam vents ended up under houses, tanks and bin bags)', async () => {
     return await page.evaluate(() => { const D = PC3.District, st0 = D.stage, bad = []; for (const st of ['jungle', 'park', 'suburbs', 'labs', 'under']) for (let i = 0; i < 5; i++) { D.install(st); const S = D.map().S; Object.values(S.jump).forEach(j => { const o = S.objs.find(q => !q.float && j.x > q.x - 20 && j.x < q.x + q.w + 20 && j.y > q.y - 20 && j.y < q.y + q.h + 20); if (o) bad.push(st + ' ' + (o.what || o.kind)); }); } PC3.game.setStage('street'); PC3.game.px = 256; PC3.game.py = 330; return !bad.length || bad.slice(0, 8); });
   });
+  // ---- v0.99.90 PHASE 7: goals, jobs, medals (goals3d.js) ----
+  await test('goals', 'GOALS: every goal has a picture, plain words and growing steps; a finished step waits, pays ONCE, then the next step is up; a broken save is mended', async () => {
+    return await page.evaluate(() => {
+      const G = PC3.Goals, P = PC.SnackProfile, REC = PC3.Rec, keep = JSON.stringify(REC.get()), w0 = P.get().wallet, out = {}, bad = [], X = PC.SNACK.GOALS3D;
+      G.LIST.forEach(D => { const st = X.STEPS[D.id]; st.forEach((q, i) => { const t = D.how(q[0]); if (t.length > 46 || /\u2014|undefined|NaN|\b1 (snacks|pots|chests|Kings|weapons)/.test(t)) bad.push(t); if (i && (q[0] <= st[i - 1][0] || q[1] <= st[i - 1][1])) bad.push(D.id + ' step ' + i); }); }); out.words = !bad.length || bad; out.many = G.LIST.length >= 20;
+      REC.get().g = null; REC.get().fusions = {}; const g = G.data(); g.life.pops = 499; const D = G.LIST.find(q => q.id === 'pops'); out.notYet = !G.at(D).ready && G.claim('pops') === 0; g.life.pops = 5200;
+      P.get().wallet = 0; out.pays = G.claim('pops') === 60 && P.get().wallet === 60 && G.at(D).need === 5000 && G.at(D).ready; out.second = G.claim('pops') === 200 && G.claim('pops') === 0 && P.get().wallet === 260;
+      out.saved = JSON.parse(localStorage.getItem('pc3d.rec')).g.done.pops === 2;
+      REC.get().g = { life: 7, snk: null, done: [], day: { d: 3, jobs: 'x' } }; const m = G.data(); out.mended = m.life.pops === 0 && Array.isArray(m.day.jobs) && G.waiting() >= 0 && typeof m.done === 'object';
+      REC.data = JSON.parse(keep); REC.save(); P.get().wallet = w0; P.save(); return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('goals', "TODAY'S JOBS: three a day, the same for everyone, every one doable; a new day pays what you forgot to claim, and missing days costs nothing", async () => {
+    return await page.evaluate(() => {
+      const G = PC3.Goals, P = PC.SnackProfile, REC = PC3.Rec, keep = JSON.stringify(REC.get()), w0 = P.get().wallet, out = {}, bad = [], seen = {}, days = {};
+      for (let i = 0; i < 400; i++) { const d = new Date(2026, 0, 1 + i, 12), k = d.toISOString().slice(0, 10), a = G.deal(k), b = G.deal(k); if (JSON.stringify(a) !== JSON.stringify(b) || a.length !== 3 || new Set(a.map(j => j.id)).size !== 3) bad.push(k); a.forEach(j => { seen[j.id] = 1; const t = G.JOB[j.id].how(j); if (t.length > 46 || /\u2014|undefined|NaN/.test(t) || (G.JOB[j.id].full && !j.on)) bad.push(t); }); days[a.map(j => j.id + (j.on || '')).join()] = 1; }
+      out.deal = !bad.length || bad.slice(0, 4); out.all = Object.keys(G.JOB).every(k => seen[k]) || Object.keys(G.JOB).filter(k => !seen[k]); out.varied = Object.keys(days).length > 60;
+      REC.get().g = null; G._now = new Date(2026, 5, 1, 12).getTime(); G.roll(); const g = G.data(); P.get().wallet = 0; g.day.jobs[0].st = 1; g.day.jobs[1].st = 2; G._now = new Date(2026, 5, 9, 12).getTime(); const JG = PC.SNACK.GOALS3D.JOB_GOLD, all = JG[0] + JG[1] + JG[2] + PC.SNACK.GOALS3D.JOB_BONUS; g.day.jobs[0].gold = JG[0]; out.forgot = G.roll() === JG[0] && P.get().wallet === JG[0] && G.data().day.jobs.every(j => !j.st && !j.n) && G.roll() === 0;
+      const dj = G.data().day.jobs; dj.forEach(j => { j.st = 1; }); out.claimAll = !G.bonusReady() && G.claimAll() === all && G.claimAll() === 0 && P.get().wallet === all + JG[0];
+      delete G._now; G.owed = 0; REC.data = JSON.parse(keep); REC.save(); P.get().wallet = w0; P.save(); return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('goals', 'A RUN counts for them: snacks, giants, minibosses, Kings, pots, chests, gold, evolutions, fusions, combos, BIG MOVES, levels and zones; each says so once, and the numbers are on the disk', async () => {
+    return await page.evaluate(() => {
+      const G = PC3.Goals, P = PC.SnackProfile, REC = PC3.Rec, R = PC3.game, keep = JSON.stringify(REC.get()), w0 = P.get().wallet, out = {}, said = [], T = R.hud.toast, d0 = R.director; REC.get().g = null; REC.get().fusions = {}; G.roll(); const g = G.data();
+      g.day.jobs = [{ id: 'pops', need: 3, n: 0, gold: 40, st: 0 }, { id: 'hero', on: 'nobody', need: 1, n: 0, gold: 70, st: 0 }, { id: 'zone', need: 3, n: 0, gold: 120, st: 0 }]; R.director = () => {}; R.hud.toast = t => said.push(t); R.setStage('street'); R.state = 'play'; R._gHad = null; R._gT = 0; R._gLv = 0; R.newGoals = []; R.newJobs = []; R.enemies.length = 0; R.pending = 0; R.goalTick(1);
+      const pop = f => { const e = R.addEnemy(R.makeDef(0, false, true), R.px + 300, R.py); Object.assign(e, f || {}); R.kill(e); }; for (let i = 0; i < 9; i++) pop(); pop({ giant: true }); pop({ elite: true, dElite: true }); R.breakPot({ x: R.px + 200, y: R.py }); R.openChest('item'); const g1 = R.gold; R.addGold(5); out.gold = g.life.gold >= R.gold - g1 && g.life.gold > 0;
+      const w = R.weapons.find(q => !q.evolved && !q.fused) || R.addWeapon('salt'); if (w) R.evolveWeapon(w, { name: 'X', requires: '', apply: () => {} }); out.evo = Object.keys(g.evo).length === 1; R.goal('zone', 2);
+      out.count = g.life.pops === 11 && g.life.giants === 1 && g.life.elites === 1 && g.life.pots === 1 && g.life.chests === 1 && g.life.zone === 2; out.book = Object.values(g.snk).reduce((a, b) => a + b, 0) === 11;
+      out.job = g.day.jobs[0].st === 1 && g.day.jobs[0].n === 3 && !g.day.jobs[1].st && g.day.jobs[2].n === 2; R._gT = 0; R.goalTick(1); R._gT = 0; R.goalTick(1); const c = s => said.filter(t => t === s).length; out.said = c('JOB DONE: STOP 3 SNACKS') === 1 && c('GOAL DONE: GIANT TROUBLE') === 1 && c('GOAL DONE: MAD SCIENTIST') === 1 && c('GOAL DONE: EXPLORER') === 1 || said.slice(0, 9);
+      const rep = R.goalReport(); out.report = rep.goals.length >= 3 && rep.jobs.length === 1 && rep.waiting >= 4; out.disk = JSON.parse(localStorage.getItem('pc3d.rec')).g.life.pops === 11; out.sheet = /TODAY'S JOBS/.test(R.hud.runSheet(R));
+      R.hud.toast = T; R.director = d0; R.enemies.length = 0; R._gHad = null; R.newGoals = []; R.newJobs = []; REC.data = JSON.parse(keep); REC.save(); P.get().wallet = w0; P.save(); return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('goals', 'MEDALS: a faster win is a better medal, a slower one never takes it away; each stage and tier keeps its own, and the stage card and results show it', async () => {
+    return await page.evaluate(() => {
+      const G = PC3.Goals, REC = PC3.Rec, keep = JSON.stringify(REC.get()), out = {}, M = PC.SNACK.GOALS3D.MEDAL; REC.get().by = {}; REC.get().stage = 'street'; REC.get().tier = 1;
+      out.times = G.medalFor('street', M[4]) === 4 && G.medalFor('street', M[4] + 1) === 3 && G.medalFor('street', M[2] + 1) === 1 && G.medalFor('jungle', M[4] + 25) === 4 && M[4] > 3 * 0.6 * PC.SNACK.ZONES3D.LENGTH + 60;
+      const a = G.win('street', 1, 560), b = G.win('street', 1, 700), c = G.win('street', 1, 470), r = REC.cur('street'); out.keep = a.m === 2 && a.newFast && b.m === 1 && !b.newFast && !b.newMedal && c.m === 3 && c.was === 560 && r.fast[0] === 470 && r.medal[0] === 3 && r.medal[1] === 0 && !(REC.cur('park').medal || [])[0]; REC.cur('street').wins[0] = 3;
+      PC3.front.open(); PC3.front.stages(); const card = PC3.front.root.querySelector('.f-stage.picked .g-line'); out.card = !!card && /07:50/.test(card.textContent) && /07:00/.test(card.textContent) && /CHAMPION/.test(card.textContent) || (card && card.textContent); PC3.front.close();
+      PC3.hud.results({ won: true, t: 470, level: 9, kills: 9, gold: 9, best: 700, king: true, tier: 1, stage: 3, stages: 3, rep: { medal: c, jobs: [], goals: [{ how: 'Beat a King', gold: 300 }], waiting: 1 } }); const o = PC3.hud.overlay.textContent; out.results = /GOLD MEDAL!/.test(o) && /NEW FASTEST WIN! \(WAS 09:20\)/.test(o) && /Beat a King/.test(o) && /CLAIM YOUR GOLD \(1\)/.test(o) || o; PC3.hud.closeCards();
+      REC.data = JSON.parse(keep); REC.save(); return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('goals', 'THE GOALS PAGE: a number on the main menu key, CLAIM pays and moves on, nothing sticks out sideways on a phone (402 and 360 wide), and its keys stay on the screen held sideways', async () => {
+    const out = await page.evaluate(() => {
+      const G = PC3.Goals, P = PC.SnackProfile, REC = PC3.Rec, F = PC3.front, out = {}; window._gk = [JSON.stringify(REC.get()), P.get().wallet]; REC.get().g = null; REC.get().by = {}; REC.get().fusions = {}; REC.get().combos = {}; REC.get().runs = 0; G.roll(); const g = G.data(); F.open(); out.none = !F.root.querySelector('.g-badge'); g.life.pops = 700; g.life.pots = 60; F.main(); const bd = F.root.querySelector('.g-badge'); out.badge = !!bd && bd.textContent === '2'; P.get().wallet = 0;
+      F.goals(); const rows = () => [...F.root.querySelectorAll('.g-row')]; out.rows = rows().length === 4 + G.LIST.length; const r = rows().filter(q => q.classList.contains('afford')); out.ready = r.length === 2; r[0].click(); out.paid = P.get().wallet === 60 && rows().filter(q => q.classList.contains('afford')).length === 1; return out;
+    });
+    const vp = page.viewportSize(), wide = [];
+    for (const [w, h] of [[402, 874], [360, 740], [874, 402]]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(250); const q = await page.evaluate(() => { PC3.front.goals(); const b = [...PC3.front.root.querySelectorAll('.f-goals *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).length; const k = [...PC3.front.root.querySelectorAll('.f-goals .f-btns .f-btn')].every(e => e.getBoundingClientRect().bottom <= innerHeight + 1); return [b, k]; }); if (q[0] || !q[1]) wide.push([w, h, q]); }
+    for (const [w, h] of [[402, 874], [874, 402], [1280, 720], [1366, 650]]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(250); const k = await page.evaluate(() => { PC3.front.main(); return [...PC3.front.root.querySelectorAll('.f-main .f-btn')].filter(e => e.getBoundingClientRect().bottom > innerHeight + 1).map(e => e.textContent); }); if (k.length) wide.push(['menu', w, h, k]); }
+    await page.setViewportSize(vp); out.fits = !wide.length || wide;
+    await page.evaluate(() => { PC3.front.close(); PC3.Rec.data = JSON.parse(window._gk[0]); PC3.Rec.save(); PC.SnackProfile.get().wallet = window._gk[1]; PC.SnackProfile.save(); });
+    return Object.values(out).every(v => v === true) || out;
+  });
   await test('map', 'no two stage recipes share a top-level name (v0.99.63: the Underground\'s MOUND overwrote the park\'s and put its mound + pillars in the lake)', async () => {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src3d', 'stages3d.js'), 'utf8'), seen = {}, dup = [];
     src.split('\n').forEach(l => { const m = /^  var (.*);/.exec(l); if (!m) return; (m[1].match(/(?:^|,\s*)([A-Z][A-Z0-9_]*)\s*=/g) || []).forEach(t => { const n = t.replace(/[,\s=]/g, ''); if (seen[n]) dup.push(n); seen[n] = 1; }); });
