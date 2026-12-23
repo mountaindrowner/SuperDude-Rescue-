@@ -1062,6 +1062,7 @@ window.PC3 = window.PC3 || {};
           if (dx * dx + dy * dy > rr * rr) return;
           s.hits[e.id] = 1;
           var sl = Math.sqrt(s.vx * s.vx + s.vy * s.vy) || 1;
+          if (s.kind === 'grow') self.growSnack(e, s.gd, s.gr, s.gn, 0, s.gk);                    // v0.99.91 MARK's GROW RAY (first, so a snack it beats goes off too)
           self.hit(e, s.dmg, s.vx / sl, s.vy / sl);
           if (s.kind === 'bolt') {                                   // the RESIZER: a shrink ring, the target squashes
             e.shrinkT = 0.22;
@@ -2268,8 +2269,9 @@ window.PC3 = window.PC3 || {};
     if (B.st === 'laser') B.ang = B.lzA;
     else if (B.st !== 'charge' && B.st !== 'ropes') B.ang = Math.atan2(dy, dx);
     else B.ang = Math.atan2(B.cy, B.cx);
-    // contact
-    if (d < B.r + HERO_R && this.alt < DODGE_ALT * 1.6 && B.alt < 1.2 && B.alt > -0.4 && !B.under) {
+    // contact (v0.99.91: where you are NOW. `d` is from before he moved, so a boss sliding to the middle nudged you aside and hurt you anyway)
+    var dc = Math.sqrt((this.px - B.x) * (this.px - B.x) + (this.py - B.y) * (this.py - B.y));
+    if (dc < B.r + HERO_R && this.alt < DODGE_ALT * 1.6 && B.alt < 1.2 && B.alt > -0.4 && !B.under) {
       if (B.super && this.iframes <= 0 && this.state === 'play') {
         if (this.revives > 0) this.down(); else { this.hp = 0; this.end(false); }
       } else if (B.st === 'charge' || (B.st === 'ropes' && B.rrun)) this.punish(28, B.x, B.y, 760);          // v0.99.57 a charge THROWS you
@@ -3254,7 +3256,7 @@ window.PC3 = window.PC3 || {};
   };
   PC3.Run.prototype.heroCol = function () {
     var id = this.heroId || 'danny';
-    return id === 'kevin' ? [1, 0.62, 0.23] : id === 'carlos' ? PC3.COL.purple : PC3.COL.cyan;
+    return id === 'mark' ? [1, 0.62, 0.16] : id === 'kevin' ? [1, 0.62, 0.23] : id === 'carlos' ? PC3.COL.purple : PC3.COL.cyan;
   };
   PC3.Run.prototype.introStep = function (dt) {
     var C = PC3.camState, t0 = this.introT, t = this.introT = t0 + dt, cam = PC3.cam;
@@ -3906,6 +3908,7 @@ window.PC3 = window.PC3 || {};
       var wx = Rt.x * mv.x + F.x * mv.y, wz = Rt.z * mv.x + F.z * mv.y;
       var spd = PC.PLAYER.SPEED * (A3.MOVE_MULT || 1) * st.spdMult;
       if (this.ultA && this.ultA.hero === 'danny') spd *= S.ULT3D.DANNY.SPEED;      // v0.99.81 giant steps
+      if (this.ultA && this.ultA.hero === 'mark') spd *= S.ULT3D.MARK.SPEED;        // v0.99.91 tiny and quick
       if (this.rallyT > 0) { this.rallyT -= dt; spd *= 1.25; }                 // v0.99.58 KEVIN's RALLY
       if (this.stickyT > 0) { this.stickyT -= dt; spd *= 0.7; }                // gummy STICKY
       var GMM = PC3.District && PC3.District.map && PC3.District.map();
@@ -4094,6 +4097,7 @@ window.PC3 = window.PC3 || {};
   var WHITE = null, FLASH = [2.2, 2.2, 2.2], GOLD = [1.3, 1.05, 0.45], ICE = [0.6, 0.9, 1.5], HURT = [1.8, 0.7, 0.7], ZAPT = [0.8, 1.9, 2.4];
   var SUPER = [0.85, 0.65, 1.2], GOLDCHEST = [1.4, 1.15, 0.5];
   var HEATC = [1, 1, 1];
+  var GROWN = [1.18, 0.98, 0.72], GROWN2 = [1.5, 1.15, 0.6];
   var STINKS = [[0.42, 0.78, 0.24], [0.62, 0.92, 0.34], [0.34, 0.62, 0.3]], STINKC = [0.5, 0.85, 0.32], STINKG = [0.5, 1, 0.3];
   var SPICYC = [1.2, 0.62, 0.5], FLAME = [1, 0.5, 0.12], RO = { rank: 0, wpn: null, swing: 0, wcol: null };   // v0.99.53 ranks
   var ITEM_MODEL = { medkit: 'medkit', vacuum: 'vacuum', bomb: 'bomb', freeze: 'freeze', coinbag: 'coinbag' };
@@ -4237,6 +4241,8 @@ window.PC3 = window.PC3 || {};
         rise += (Math.random() - 0.5) * 0.12;
       }
       if (e.shrinkT > 0) e.shrinkT -= dt;
+      if (e.growT > 0) e.growT -= dt;
+      if (e.grw > 0 && col === WHITE) col = e.grw >= (e.grwN || 3) - 1 && Math.floor(t * 12) % 2 ? GROWN2 : GROWN;       // v0.99.91 GROWN: warm, and it blinks when the next hit pops it
       // v0.99.5 roles: rollers tumble, flyers hover at head height, tanks wear a helmet, shooters glow before they fire
       if (e.beh === 'roll') {
         M.draw(e.key, e.x / U, 0.42, -e.y / U, PC3.yawOf(Math.atan2(e.rvy, e.rvx)), e.spin || 0, 0, 1.25, col);
@@ -4277,7 +4283,7 @@ window.PC3 = window.PC3 || {};
         e.sph = (e.sph === undefined ? Math.random() * 5 : e.sph) + dt * (0.6 + (e.spd || 80) / 160);
         e.hitT = e.flash > 0 ? 1 : Math.max(0, (e.hitT || 0) - dt * 6);
         var tintC = col === FLASH || col === WHITE ? null : col;
-        SS.add(e.mk || e.key, { x: e.x, y: e.y, alt: rise + fly, ang: e.ang, sc: e.sc, ph: e.sph, moving: frozen || e.spawnT > 0 || e.holdT > 0 ? 0 : 1,
+        SS.add(e.mk || e.key, { x: e.x, y: e.y, alt: rise + fly, ang: e.ang, sc: e.sc * (e.growT > 0 ? 1 + e.growT * 0.9 : 1), ph: e.sph, moving: frozen || e.spawnT > 0 || e.holdT > 0 ? 0 : 1,
           col: e.armor && !tintC ? [0.85, 0.85, 0.9] : tintC, flash: e.hitT, squash: e.hitT * 0.6 + (e.shrinkT > 0 ? e.shrinkT * 1.1 : 0),
           outline: e.giant || e.mini ? 2 : e.elite ? 1 : 0 });
         // v0.99.87 THE BIG GUMMY WORM: a sprite head with its striped body slithering behind it (Mark: it slithers)
@@ -4347,7 +4353,8 @@ window.PC3 = window.PC3 || {};
       var s = this.shots[i], sl2 = Math.sqrt(s.vx * s.vx + s.vy * s.vy) || 1;
       var ssc = (s.sc || (s.evo ? 1.8 : 1)) * 1.3, dirY = PC3.yawOf(Math.atan2(s.vy, s.vx));   // v0.99.50: player shots 30% bigger
       // v0.99.1: pointy shots fly nose-first, the cutter spins flat, candies tumble
-      if (s.kind === 'cutter') M.draw('cutter', s.x / U, s.alt, -s.y / U, s.spin * 2.5, 0, 0, ssc, null);
+      if (s.kind === 'grow') M.draw('growball', s.x / U, s.alt, -s.y / U, s.spin, s.spin * 0.7, 0, ssc * (1 + Math.sin(t * 22 + s.spin) * 0.12), null);
+      else if (s.kind === 'cutter') M.draw('cutter', s.x / U, s.alt, -s.y / U, s.spin * 2.5, 0, 0, ssc, null);
       else if (s.kind === 'sprinkle' || s.kind === 'icebolt' || s.kind === 'spike' || s.kind === 'coffee') M.draw(s.kind, s.x / U, s.alt, -s.y / U, dirY, 0, s.spin, ssc, null);
       else M.draw(s.kind, s.x / U, s.alt, -s.y / U, s.spin, s.spin * 0.7, 0, ssc, null);
       // glowing trail behind every shot (MEGA RESIZER: thick purple-cyan)

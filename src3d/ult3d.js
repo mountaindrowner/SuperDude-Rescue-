@@ -3,6 +3,7 @@
 // by time and by the snacks you stop; full = use it, or save on for SUPER.
 //   DANNY   shrinks every snack tiny, then grows GIANT and stomps about
 //   KEVIN   calls in a squadron: waves of jets, then a health crate
+//   MARK    shrinks tiny and calls a crew of little Marks: they grow snacks till they pop, then one big pop
 //   CARLOS  rains comets while the moon comes down, then drops it
 // The method is PokéBonk's ultimate (docs/pokebonk_study/combat.md 6): the
 // freeze, the portrait, nothing can hurt you, the big finish. The moves, art and
@@ -14,9 +15,11 @@ window.PC3 = window.PC3 || {};
   var MOVES = PC3.BIG_MOVES = {
     danny:  { names: ['BIG DANNY', 'GIANT DANNY', 'MEGA DANNY'], line: 'Grow giant and stomp every snack!', icon: 'icon_ult_danny', col: '#33c3ff', share: 13 },
     kevin:  { names: ['RESCUE SQUAD', 'RESCUE SQUADRON', 'THE WHOLE AIR FORCE'], line: 'Jets blast everything, then drop health', icon: 'icon_ult_kevin', col: '#ff5a4e', share: 8 },
+    mark:   { names: ['MINI MARKS', 'MARK ARMY', 'TOO MANY MARKS'], line: 'Shrink tiny and call a crew of mini Marks!', icon: 'icon_ult_mark', col: '#ffa63c', share: 10 },
     carlos: { names: ['FALLING MOON', 'SUPER MOON', 'MOONQUAKE'], line: 'Comets rain, then the moon drops!', icon: 'icon_ult_carlos', col: '#ffc93c', share: 7 },
   };
   function move(R) { return MOVES[R.heroId] || MOVES.danny; }
+  var MINI_MAX = 22;
   function sfx(n, o) { if (PC3.SFX) PC3.SFX.play(n, o || null); }
   function ease(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
 
@@ -45,10 +48,11 @@ window.PC3 = window.PC3 || {};
   Run.castUlt = function () {
     if (this.state !== 'play' || this.ultA || this.won) return false;
     if (!((this.ult || 0) >= 1)) { this.hud.ultNo(); return false; }
-    var sup = this.ult >= 1.999, r = this.ultRank(), M = move(this), k = this.heroId === 'kevin' || this.heroId === 'carlos' ? this.heroId : 'danny';
+    var sup = this.ult >= 1.999, r = this.ultRank(), M = move(this), k = STEP[this.heroId] ? this.heroId : 'danny';
     this.ult = 0;
     var A = this.ultA = { hero: k, t: 0, r: r, sup: sup, pow: (1 + X.RANK * (r - 1)) * (sup ? X.SUPER : 1), ref: this.ultRef(), left: {}, x: this.px, y: this.py, share: M.share };
     if (k === 'danny') { var D = X.DANNY; A.dur = D.SEC + D.SEC_RANK * (r - 1) + (sup ? 1.5 : 0); A.big = D.SCALE + D.SCALE_RANK * (r - 1) + (sup ? 0.5 : 0); A.stT = 0.75; A.foot = 1; }
+    else if (k === 'mark') { var MK = X.MARK; A.dur = MK.SEC + MK.SEC_RANK * (r - 1) + (sup ? 1.2 : 0); A.n = Math.min(MINI_MAX, MK.N + MK.N_RANK * (r - 1) + (sup ? 6 : 0)); A.m = []; }
     else if (k === 'kevin') { var K = X.KEVIN; A.waves = K.WAVES + r - 1 + (sup ? 2 : 0); A.jets = K.JETS + r - 1; A.dur = A.waves * K.GAP + 0.75; A.jet = []; A.sent = 0; A.a0 = Math.atan2(-PC3.camFwd.z, PC3.camFwd.x); }
     else { var C = X.CARLOS; A.n = C.COMETS + C.COMETS_RANK * (r - 1) + (sup ? 8 : 0); A.fell = 0; A.c = []; A.R = (C.MOON_R + C.MOON_R_RANK * (r - 1) + (sup ? 90 : 0)) * Math.sqrt(this.stats.areaMult || 1); A.dur = C.MOON_AT + 0.7; this.moonSpot(A); }
     // the beat: freeze, the portrait flies by, everything leans in
@@ -116,6 +120,7 @@ window.PC3 = window.PC3 || {};
     var A = this.ultA; if (!A) return;
     this.ultA = null; this.iframes = Math.max(this.iframes, X.SAFE);
     if (PC3.camState) PC3.camState.pull = 1;
+    if (A.hero === 'mark' && this.gfx._minis && this.gfx._minis.mark) this.gfx._minis.mark.forEach(function (b) { b.sp.isVisible = false; });
     if (this.hero && this.hero.sp) { this.hero.sp.width = this.hero.w; this.hero.sp.height = this.hero.h; }
     if (done && this.pending > 0 && this.state === 'play') this.openLevelUp();       // the level-ups it earned waited for the show to end
   };
@@ -144,6 +149,40 @@ window.PC3 = window.PC3 || {};
         A.stT = D.STOMP; A.foot = -A.foot;
         var mv = this.moveAmt > 0.05 ? 24 : 0, fx = Math.cos(this.face), fy = Math.sin(this.face);
         this.stomp(this.px + fx * mv - fy * 14 * A.foot, this.py + fy * mv + fx * 14 * A.foot, R, D.K, false);
+      }
+    },
+    // v0.99.91 the other side of Danny's coin: Danny gets giant, Mark gets tiny and there are LOTS of him
+    mark: function (A, dt) {
+      var K = X.MARK, i, m, self = this, home = A.t > A.dur - 0.85;
+      if (!A.out) {
+        A.out = true; sfx('shrink', { rate: 0.8, exact: true }); sfx('ultGrow', { rate: 1.5, gain: 0.6 });
+        for (i = 0; i < A.n; i++) { var a = i / A.n * 6.283; A.m.push({ x: this.px + Math.cos(a) * 10, y: this.py + Math.sin(a) * 10, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, cd: 0.3 + (i % 4) * 0.08, hop: 0.35, a: a, e: null, r: Math.random() }); }
+        for (i = 0; i < 3; i++) this.gfx.glow.burst(this.px / U, 0.3 + i * 0.3, -this.py / U, 0.6, 9 + i * 4, 0.5 + i * 0.1, PC3.GLOW.ring, i % 2 ? PC3.COL.white : [1, 0.62, 0.16]);
+      }
+      A.sc = 1 - (1 - K.SCALE) * ease((A.t - 0.1) / 0.35) * (1 - ease((A.t - A.dur + 0.3) / 0.22)); if (A.t > A.dur - 0.2) A.sc *= 1 + 0.25 * Math.sin((A.t - A.dur + 0.2) / 0.2 * Math.PI);
+      if (PC3.camState) PC3.camState.pull = 1 + 0.18 * ease(A.t / 0.6) * (1 - ease((A.t - A.dur + 0.4) / 0.4));
+      var B = this.boss && !this.boss.dead ? this.boss : this.miniE && !this.miniE.dead ? this.miniE : null;
+      for (i = 0; i < A.m.length; i++) {
+        m = A.m[i]; m.cd -= dt; if (m.hop > 0) m.hop -= dt;
+        var tx, ty, sp = K.RUN;
+        if (home) { tx = this.px; ty = this.py; sp = 640; }
+        else {
+          if (!m.e || m.e.dead) { m.e = B && i % 2 === 0 && Math.hypot(B.x - this.px, B.y - this.py) < 560 ? B : this.randomTarget(430); }
+          if (m.e) { tx = m.e.x; ty = m.e.y; } else { m.a += dt * 2; tx = this.px + Math.cos(m.a) * 90; ty = this.py + Math.sin(m.a) * 90; }
+        }
+        var dx = tx - m.x, dy = ty - m.y, d = Math.sqrt(dx * dx + dy * dy) || 1, near = m.e && !home ? m.e.r + 16 : 14;
+        if (d > near) { var q = Math.min(1, dt * 9); m.vx += (dx / d * sp - m.vx) * q; m.vy += (dy / d * sp - m.vy) * q; } else { m.vx *= 1 - Math.min(1, dt * 10); m.vy *= 1 - Math.min(1, dt * 10); }
+        m.x += m.vx * dt; m.y += m.vy * dt;
+        if (m.e && !home && d < near + 10 && m.cd <= 0) {                                  // hop on it, puff it up, POP
+          m.cd = K.EVERY; m.hop = 0.3; var e = m.e; e.growT = 0.24;
+          this.ultBlast(e.x, e.y, K.R, K.K, [1, 0.62, 0.16], i % 3 !== 0); if (i % 2 === 0) sfx('gpop', { x: e.x, y: e.y }); this.shake = Math.max(this.shake, 0.12);
+          if (Math.random() < 0.5) m.e = null;
+        }
+      }
+      if (!A.boom && A.t > A.dur - 0.16) {                                               // everybody jumps back in: he is big again, with a POP
+        A.boom = true; this.ultBlast(this.px, this.py, K.BOOM_R, K.BOOM_K, PC3.COL.gold); this.crumbs(this.px, this.py, 0.6, 'pot', 12);
+        for (i = 0; i < 3; i++) this.gfx.glow.burst(this.px / U, 0.3 + i * 0.2, -this.py / U, 0.8, 16 + i * 6, 0.45 + i * 0.12, PC3.GLOW.ring, i % 2 ? PC3.COL.white : [1, 0.62, 0.16]);
+        this.hud.introFlash(0.35); this.shake = 0.6; this.hitStop = Math.max(this.hitStop || 0, 0.08); sfx('slam'); sfx('gpop', { rate: 0.6, exact: true });
       }
     },
     kevin: function (A, dt) {
@@ -213,6 +252,17 @@ window.PC3 = window.PC3 || {};
       var hb = this.hero; hb.sp.width = hb.w * A.sc; hb.sp.height = hb.h * A.sc; hb.sp.position.y += hb.h * (A.sc - 1) * 0.5;
       G.addShadow(this.px, this.py, 0.42 * A.sc); G.glow.add(x, 0.1, z, A.sc * 1.7, PC3.GLOW.ring, PC3.COL.cyan, 0.4 + 0.2 * Math.sin(t * 9));
       for (i = 0; i < 5; i++) { var q = (t * 0.7 + i / 5) % 1, sa = i * 2.4 + t; G.glow.add(x + Math.cos(sa) * A.sc * 0.6, this.alt + q * A.sc * 1.5, z + Math.sin(sa) * A.sc * 0.6, 0.5, PC3.GLOW.star, PC3.COL.cyan, 1 - q); }
+    }
+    if (A.hero === 'mark' && A.sc) {
+      var mh = this.hero, L = G.miniBills('mark', MINI_MAX, 0.62), fdt = Math.min(0.05, Math.max(0, t - (A.dt0 === undefined ? t : A.dt0))); A.dt0 = t;
+      mh.sp.width = mh.w * A.sc; mh.sp.height = mh.h * A.sc; mh.sp.position.y += mh.h * (A.sc - 1) * 0.5; G.glow.add(x, 0.1, z, 1.5, PC3.GLOW.ring, PC3.COL.gold, 0.4 + 0.2 * Math.sin(t * 9));
+      for (i = 0; i < L.length; i++) {
+        var mm = A.m && A.m[i], b = L[i], gone = !mm || (A.boom && Math.hypot(mm.x - this.px, mm.y - this.py) < 70);
+        b.sp.isVisible = !gone; if (gone) continue;
+        var ms = Math.sqrt(mm.vx * mm.vx + mm.vy * mm.vy), hop = mm.hop > 0 ? Math.sin(mm.hop / 0.35 * Math.PI) * 0.75 : 0;
+        G.place(b, mm.x, mm.y, hop, ms > 20 ? Math.atan2(mm.vy, mm.vx) : null, ms > 20 ? 1 : 0, fdt, 14, { air: hop > 0.05, vy: 0, run: ms > 120, spd: ms / U });
+        G.addShadow(mm.x, mm.y, 0.26);
+      }
     }
     if (A.jet) for (k = 0; k < A.jet.length; k++) {
       var J = A.jet[k], jx = (J.x + J.ca * J.d - J.sa * J.off) / U, jz = -(J.y + J.sa * J.d + J.ca * J.off) / U;

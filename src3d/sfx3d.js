@@ -427,12 +427,20 @@ window.PC3 = window.PC3 || {};
     B(K, 0.03, 'square', midi(93), 0, 0.12, 0.2); B(K, 0.08, 'square', midi(100), 0, 0.16, 0.2);
   });
   // ---- weapons (the gap per key turns every-frame calls into a rhythm) -----
-    var WGAP = { resizer: 0.09, blaster: 0.18, beam: 2.0, espresso: 0.4, whisk: 0.25, lasso: 0.33, salt: 0.13, pineapple: 0.3, seeds: 0.2,
+    var WGAP = { grower: 0.1, resizer: 0.09, blaster: 0.18, beam: 2.0, espresso: 0.4, whisk: 0.25, lasso: 0.33, salt: 0.13, pineapple: 0.3, seeds: 0.2,
     grease: 0.17, ketchup: 0.25, drone: 0.12, sentry: 0.15, sentrybot: 0.14, strike: 0.16, comet: 0.3, cutter: 0.3, jaw: 0.08, zap: 0.1,
     skillet: 0.16, haymaker: 0.11, freeze: 0.18, fridge: 0.2, vortex: 0.3, sprinkle: 0.13, microwave: 0.22 };
   def('w_resizer', 3, 0.12, 0.32, 0, function (K, v) {                // the RESIZER RAY: pew
     var p = [1, 1.08, 0.93][v];
     B(K, 0, 'sine', 1600 * p, 640 * p, 0.09, 0.6); B(K, 0, 'triangle', 800 * p, 400 * p, 0.08, 0.3);
+  });
+  def('w_grower', 3, 0.14, 0.32, 0, function (K, v) {                 // the GROW RAY: Danny's pew turned around, it swells UP
+    var p = [1, 1.08, 0.93][v];
+    B(K, 0, 'sine', 420 * p, 1250 * p, 0.12, 0.6); B(K, 0.02, 'triangle', 210 * p, 620 * p, 0.1, 0.3);
+  });
+  def('gpop', 3, 0.14, 0.3, 0, function (K, v) {                      // a grown snack goes POP: a balloon
+    var p = [1, 1.12, 0.9][v];
+    N(K, 0, 0.035, 0.8, 'highpass', 2600); B(K, 0, 'sine', 320 * p, 980 * p, 0.06, 0.7); B(K, 0.03, 'triangle', 700 * p, 260 * p, 0.09, 0.3);
   });
   def('w_blaster', 3, 0.1, 0.3, 0, function (K, v) {
     var p = [1, 1.06, 0.94][v];
@@ -595,17 +603,17 @@ window.PC3 = window.PC3 || {};
     // menus: the more often, the quieter; a "no" is louder than a click on purpose
     ui: 36, uiClick: 36, uiBack: 36, uiToggle: 30, uiOpen: 40, uiHover: 14, uiBuy: 80, uiDeny: 82,
     // YOUR weapons: the rapid ones at 50 (over the snacks' shots at 35), the big ones like an impact
-    w_resizer: 50, w_blaster: 50, w_whisk: 50, w_lasso: 50, w_salt: 50, w_pineapple: 50, w_seeds: 50, w_grease: 50,
+    w_grower: 50, gpop: 60, w_resizer: 50, w_blaster: 50, w_whisk: 50, w_lasso: 50, w_salt: 50, w_pineapple: 50, w_seeds: 50, w_grease: 50,
     w_ketchup: 50, w_drone: 50, w_sentry: 50, w_sentrybot: 50, w_cutter: 50, w_jaw: 50, w_zap: 50, w_sprinkle: 50,
     blend: 80, fused: 160, combo: 70, shatter: 95, ultReady: 95, ultGo: 190, ultGrow: 130, stomp: 150,
     w_popper: 45, w_pudding: 56, w_mines: 45, w_straw: 45, w_pin: 56, w_gumdrop: 150,
     w_microwave: 50, w_freeze: 50, w_haymaker: 56, w_skillet: 56,
     w_espresso: 100, w_fridge: 120, w_strike: 150, w_comet: 150, w_beam: 150, w_vortex: 150,
   };
-  var KIT = { w_resizer: 1, w_blaster: 1, w_whisk: 1, w_lasso: 1, w_salt: 1, w_pineapple: 1, w_seeds: 1, w_grease: 1, w_ketchup: 1,
+  var KIT = { w_grower: 1, w_resizer: 1, w_blaster: 1, w_whisk: 1, w_lasso: 1, w_salt: 1, w_pineapple: 1, w_seeds: 1, w_grease: 1, w_ketchup: 1,
     w_drone: 1, w_sentry: 1, w_sentrybot: 1, w_cutter: 1, w_jaw: 1, w_zap: 1, w_sprinkle: 1, w_microwave: 1, w_freeze: 1, w_haymaker: 1, w_skillet: 1, w_popper: 1, w_pudding: 1, w_mines: 1, w_straw: 1, w_pin: 1 };
   // per-sound COOLDOWNS (s): asked again sooner, it is skipped            vs PB hit 35 ms, xp 35, pop 30, coin 50 ...
-  var COOL = { hit: 0.035, crit: 0.09, bossHit: 0.035, pop: 0.03, gem: 0.035, coin: 0.05, heal: 0.1, bshot: 0.07, eshot: 0.05, eaim: 0.05,
+  var COOL = { gpop: 0.045, hit: 0.035, crit: 0.09, bossHit: 0.035, pop: 0.03, gem: 0.035, coin: 0.05, heal: 0.1, bshot: 0.07, eshot: 0.05, eaim: 0.05,
     boom: 0.06, impact: 0.06, crash: 0.06, slam: 0.15, combo: 0.12, shatter: 0.08, hurt: 0.1, land: 0.1, hop: 0.05, hop2: 0.05, slide: 0.2, whoosh: 0.08, whoosh2: 0.08,
     charge: 0.22, pot: 0.05, clank: 0.05, splat: 0.05, lob: 0.05, hiss: 0.1, step: 0.06, wade: 0.1, uiHover: 0.04, uiClick: 0.03,
     rollTick: 0.05, notify: 0.1, alert: 0.1, shrink: 0.06, cardSelect: 0.05, power: 0.15, equip: 0.1, telegraph: 0.1, horn: 0.3,

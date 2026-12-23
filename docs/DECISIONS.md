@@ -492,6 +492,20 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   Later parts: growing your heroes, helpers, new modes. Ask him first: goals that UNLOCK weapons or stages, and bringing
   Victoria, Josh and Nayah back as things to earn (section 14.4).
 
+- **F54. SUPER DUDE MARK, THE FOURTH HERO** (Mark, 2026-12-23: "For now, the 3 heroes are good. I'd actually want you to build another
+  hero ... he's another mad scientist, but he's brown skinned. He's got a side part, nice looking haircut, a little wild ... just a
+  simple mustache. He's a little smaller, a little shorter than Super Dude Danny ... not opposite, but he's the complementary ... the
+  other side of the coin"). So Victoria, Josh and Nayah stay hidden. HIS LOOK IS A PLACEHOLDER ("just something simple") until Mark
+  sends a concept like the others had. The kit is our proposal, each part the flip side of Danny's:
+
+  | | Danny | Mark |
+  | --- | --- | --- |
+  | Ray | shrinks snacks | GROW RAY: grows them until they pop |
+  | Trait | tiny snacks get hurt more | CHAIN REACTION: a beaten grown snack goes off and gets others ready |
+  | Levels | hits harder | fires faster |
+  | Big move | one giant Danny | a crowd of MINI MARKS |
+  | Colours | white coat, cyan | dark blue coat, orange |
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

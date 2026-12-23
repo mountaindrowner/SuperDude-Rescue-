@@ -8,7 +8,7 @@ Writes assets/art3d/portrait_<hero>.png (front3d.js heroArt() uses it).
 import sys, json, random
 from PIL import Image, ImageDraw
 REPO = '/home/user/SuperDude-Rescue-/'
-GLOW = {'danny': (53, 208, 255), 'kevin': (255, 157, 59), 'carlos': (180, 92, 232)}   # science cyan, rescue orange, galaxy purple
+GLOW = {'danny': (53, 208, 255), 'kevin': (255, 157, 59), 'carlos': (180, 92, 232), 'mark': (255, 166, 60)}   # science cyan, rescue orange, galaxy purple
 SKY = (28, 40, 92)
 
 def portrait(key):

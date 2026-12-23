@@ -9,7 +9,7 @@ window.PC3 = window.PC3 || {};
 (function () {
   function art(k) { return PC3.ICONS && PC3.ICONS[k] ? PC3.ICONS[k] : 'assets/art/' + k + '.png?v=' + (window.PC_BUILD || 'dev'); }
   // 3D-only art that replaces the 2D game's (v0.99.18: Danny's portrait from his HD sprite)
-  var ART3D_OVER = { portrait_danny: 1, portrait_kevin: 1, portrait_carlos: 1 };   // HD portraits, tools/art/pl3d/portrait3d.py
+  var ART3D_OVER = { portrait_danny: 1, portrait_kevin: 1, portrait_carlos: 1, portrait_mark: 1 };   // HD portraits, tools/art/pl3d/portrait3d.py
   function heroArt(k) { return ART3D_OVER[k] ? 'assets/art3d/' + k + '.png?v=' + (window.PC_BUILD || 'dev') : art(k); }
   function el(tag, cls, parent, html) {
     var e = document.createElement(tag);
@@ -79,6 +79,7 @@ window.PC3 = window.PC3 || {};
   // HIDDEN from the picker (drop `hidden` to bring one back)
   var ALL_HEROES = [
     { id: 'danny', line: 'The hero of Adventure City. Big heart, bigger ray gun.', weapon: 'resizer', open: true },
+    { id: 'mark', line: 'Danny makes things tiny. Mark makes them HUGE. Two sides of one big brain.', weapon: 'grower', open: true },      // v0.99.91 SUPER DUDE MARK (placeholder art)
     { id: 'victoria', line: 'Time tech with a pocket full of sentry turrets.', weapon: 'sentry', open: true, hidden: true },
     { id: 'josh', line: 'Zookeeper with a spinning rope and a soft spot for critters.', weapon: 'lasso', open: true, hidden: true },
     { id: 'kevin', line: 'Captain who calls a rescue jet down on the biggest crowd.', weapon: 'strike', open: true },

@@ -23,6 +23,7 @@ window.PC3 = window.PC3 || {};
   // of what it shoots; max: the most it may ever have; perk: what level 5 adds
   var A = PC3.ARCH3D = {
     resizer:   { arch: 'BOLT',      f: { dmg: ['dmg'], cd: ['cd'], count: ['amount'], pierce: ['pierce'], speed: ['speed'], crit: 1 }, n: 'ray', max: 8 },
+    grower:    { arch: 'SWELL',     f: { dmg: ['dmg', 'popDmg'], cd: ['cd'], count: ['amount'], area: ['popR'], speed: ['speed'], crit: 1 }, n: 'ray', max: 7, perk: { set: { shove: 2.4 }, say: 'Pops send snacks flying!' } },
     blaster:   { arch: 'SPREAD',    f: { dmg: ['dmg'], cd: ['cd'], count: ['pellets'], pierce: ['pierce'], crit: 1 }, n: 'pellet', max: 18, step: 2 },
     popper:    { arch: 'BURST',     f: { dmg: ['dmg'], cd: ['cd'], count: ['kernels'], pierce: ['pierce'], speed: ['speed'], crit: 1 }, n: 'kernel', max: 14 },
     sprinkle:  { arch: 'SEEKER',    f: { dmg: ['dmg'], cd: ['cd'], count: ['count'], speed: ['seek'], crit: 1 }, n: 'sprinkle', max: 14 },
@@ -71,6 +72,13 @@ window.PC3 = window.PC3 || {};
     ['shoes', 'STEAMROLLER', 'Giant pins flatten everything!', function (w) { w.pins = 3; w.dmg = 52; w.width = 80; w.cd = 1.5; }]);
   nw('gumdrop', 'MEGA GUMBALL', 'Drops a giant gumball on snacks', { cd: 4, dmg: 40, count: 1, radius: 74 },
     ['battery', 'GUMBALL STORM', 'Gumballs rain everywhere!', function (w) { w.count = 4; w.dmg = 66; w.radius = 92; w.cd = 2.8; }]);
+  // v0.99.91 SUPER DUDE MARK's GROW RAY (Mark: "he's just the other side of the coin"): Danny's ray shrinks, his grows
+  nw('grower', 'GROW RAY', 'Grows snacks until they pop like balloons', { cd: 0.74, dmg: 10, amount: 1, speed: 500, range: 420, popAt: 3, popDmg: 12, popR: 62 },
+    ['growth', 'BALLOON PARTY', 'Every snack is a balloon!', function (w) { w.amount = 3; w.dmg = 24; w.popDmg = 34; w.popR = 86; w.cd = 0.58; w.popAt = 2; }]);
+  W.grower.hero = 'mark';
+  PC3.HERO_KIT.mark = 'grower';
+  PC3.HERO_ABILITY.mark = { name: 'CHAIN REACTION', line: 'Grown snacks pop, and the pop grows others.' };
+  if (PC.ROSTER && !PC.ROSTER.some(function (h) { return h.id === 'mark'; })) PC.ROSTER.push({ id: 'mark', name: 'MARK', role: 'THE OTHER SUPER DUDE', art: 'char_danny', scale: 1.0 });     // the 3D page only: the 2D game has no art of him
   // the resting heroes' weapons (they are not in the picker) join everybody's pool
   ['sentry', 'lasso', 'seeds'].forEach(function (k) { if (W[k]) W[k].hero = null; });
   W.blaster.base.pierce = 0;
@@ -413,6 +421,58 @@ window.PC3 = window.PC3 || {};
     var tg = this.nearest(330); if (!tg) { hold(w); return; }
     w.tg = tg; w.a = Math.atan2(tg.y - this.py, tg.x - this.px); w.q = w.kernels + (st.extraProj || 0); w.qT = 0; reload(w, st);
   };
+  // SWELL (v0.99.91): an orange ray that makes a snack bigger; at popAt it bursts and hurts everybody near it
+  // the CHAIN fades: each link is LINK as strong as the one before, it stops after LINKS, and a pop alone never pops
+  // another (without that a crowd at level 8 popped itself for ever: 6,000 damage a second, ten times any other weapon)
+  var ORANGE = [1, 0.62, 0.16], PUFF = 1.2, LINK = 0.5, LINKS = 2;
+  ARS.grower = function (w, dt, k, st) {
+    if (!cool(this, w, dt, st)) return;
+    var t = this.nearest(w.range); if (!t) { hold(w); return; }
+    var a = Math.atan2(t.y - this.py, t.x - this.px), n = w.amount + (st.extraProj || 0);
+    for (var i = 0; i < n; i++) this.shoot('grow', this.px, this.py, a + (i - (n - 1) / 2) * 0.13, w.speed * st.projMult, w.range / w.speed + 0.15, w.dmg * k, 0, w.evolved,
+      { col: ORANGE, sc: 1.05, gd: w.popDmg * k, gr: w.popR * st.areaMult, gn: w.popAt, gk: w.shove || 1 });
+    voice('grower'); reload(w, st);
+  };
+  // one step bigger (bosses, minibosses and giants only count the steps, they keep their size)
+  Run.growSnack = function (e, d, r, n, link, kb) {
+    if (e.dead || (link && (e.grwAt > this.t || (e.grw || 0) >= 1))) return;           // a pop gets others READY; it takes a hit (or beating them) to set them off
+    e.grwL = link || 0; e.grwF = kb || 1;
+    e.grw = (e.grw || 0) + 1; e.grwAt = this.t + 0.9; e.growT = 0.24; e.grwD = d; e.grwR = r; e.grwN = n;
+    if (!(e.boss || e.mini || e.giant) && (e.grwK || 0) < 4) { e.grwK = (e.grwK || 0) + 1; e.sc *= PUFF; e.hU *= PUFF; e.r *= 1.07; e.spd *= 0.92; }
+    if (PC3.SFX) PC3.SFX.play('shrink', { x: e.x, y: e.y, low: true, rate: 1.5 + e.grw * 0.18, exact: true });
+    this.gfx.glow.burst(e.x / U, e.hU * 0.5, -e.y / U, 0.3, 1.3 + e.grw * 0.35, 0.2, PC3.GLOW.ring, ORANGE);
+    if (e.grw >= n) { e.grw = 0; this.popSoon(e, 0.07 + Math.random() * 0.06, 1); }
+  };
+  Run.popSoon = function (e, t, k) {
+    var Q = this.popQ = this.popQ || []; if (Q.length > 40) return;
+    Q.push({ e: e, x: e.x, y: e.y, h: e.hU, t: t, d: (e.grwD || 10) * k * Math.pow(LINK, e.grwL || 0), d0: e.grwD || 10, l: e.grwL || 0, r: e.grwR || 60, n: e.grwN || 3, f: e.grwF || 1, wc: this._wc || 0 });
+  };
+  Run.popStep = function (dt) {
+    var Q = this.popQ, self = this, left = 7; if (!Q || !Q.length) return;
+    for (var i = Q.length - 1; i >= 0; i--) {
+      var q = Q[i]; q.t -= dt; if (q.t > 0 || left-- <= 0) continue;
+      Q.splice(i, 1);
+      var e = q.e, x = e.dead ? q.x : e.x, y = e.dead ? q.y : e.y, h = q.h * 0.55, gl = this.gfx.glow, chain = this.heroId === 'mark', fw = this._fw, wc = this._wc;
+      if (!e.dead && e.grwK) { var b = Math.pow(PUFF, e.grwK); e.sc /= b; e.hU /= b; e.r /= Math.pow(1.07, e.grwK); e.spd /= Math.pow(0.92, e.grwK); e.grwK = 0; }        // it survived: back to its own size
+      gl.burst(x / U, h, -y / U, 0.6, q.r * 2.1 / U, 0.26, PC3.GLOW.ring, ORANGE); gl.burst(x / U, h, -y / U, 0.9, Math.min(4.5, q.r * 1.4 / U), 0.16, PC3.GLOW.dot, PC3.COL.white);
+      for (var s = 0; s < 6 && this.sparks.length < 240; s++) { var a = s / 6 * 6.283 + q.r; this.sparks.push({ kind: 'crumb', X: x / U, Y: h + 0.2, Z: -y / U, vx: Math.cos(a) * 5, vy: 3 + Math.random() * 2, vz: Math.sin(a) * 5, t: 0.5, s: 0.9, col: s % 2 ? [1.6, 0.9, 0.3] : [1.5, 1.4, 1.1] }); }
+      if (PC3.SFX) PC3.SFX.play('gpop', { x: x, y: y });
+      this._fw = 'grower'; this._wc = q.wc;
+      this.near(x, y, q.r, function (o) {
+        if (o.dead) return; var dx = o.x - x, dy = o.y - y, d = Math.sqrt(dx * dx + dy * dy) || 1; if (d > q.r + o.r) return;
+        if (chain && o !== e && q.l < LINKS) self.growSnack(o, q.d0, q.r, q.n, q.l + 1, q.f);                     // CHAIN REACTION
+        self.hit(o, q.d * (o === e ? 1.4 : 1), o === e ? 0 : dx / d * q.f, o === e ? 0 : dy / d * q.f);
+      });
+      this._fw = fw; this._wc = wc;
+    }
+  };
+  (function () {
+    var up = Run.updateWeapons, kl = Run.kill;
+    Run.updateWeapons = function (dt) { up.call(this, dt); this.popStep(dt); };
+    // whatever beats a grown snack, it goes off (Mark's trait: his whole build feeds it)
+    Run.kill = function (e) { if (e.grw > 0 && this.heroId === 'mark' && !e.boss) { this.popSoon(e, 0.05, 0.8); e.grw = 0; } return kl.apply(this, arguments); };
+    ['nextStage', 'end', 'startIntro'].forEach(function (n) { var f = Run[n]; if (f) Run[n] = function () { this.popQ = []; return f.apply(this, arguments); }; });
+  })();
   // WAVE: a wall of pudding rolls out and through everybody
   ARS.pudding = function (w, dt, k, st) {
     var self = this, i; w.wv = w.wv || [];

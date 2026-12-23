@@ -24,7 +24,7 @@ window.PC3 = window.PC3 || {};
   };
   var OF = PC3.FLAVOR_OF = {
     ketchup: 'spicy', espresso: 'spicy', microwave: 'spicy', grease: 'spicy', strike: 'spicy',
-    pudding: 'sticky', gumdrop: 'sticky', sprinkle: 'sticky', mines: 'sticky', seeds: 'sticky',
+    grower: 'sticky', pudding: 'sticky', gumdrop: 'sticky', sprinkle: 'sticky', mines: 'sticky', seeds: 'sticky',
     freeze: 'frosty', fridge: 'frosty', straw: 'frosty', beam: 'frosty',
     resizer: 'fizzy', zap: 'fizzy', drone: 'fizzy', sentry: 'fizzy', vortex: 'fizzy',
     blaster: 'crunchy', popper: 'crunchy', jaw: 'crunchy', cutter: 'crunchy', whisk: 'crunchy', salt: 'crunchy', pineapple: 'crunchy', skillet: 'crunchy', pin: 'crunchy', lasso: 'crunchy',

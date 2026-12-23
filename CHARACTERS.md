@@ -46,6 +46,15 @@ Card identity: scientist-adventurer, FAITH OVER FEAR, time device.
 
 ---
 
+## MARK: "The Other Super Dude" (v0.99.91, the 3D game only; DECISIONS F54)
+A mad scientist too, the other side of Danny's coin. Brown skin, a side part haircut that is a little wild, a simple mustache, a
+little shorter than Danny. Dark blue lab coat, orange shirt and shoes (placeholder outfit until there is a concept picture).
+
+- Weapon: GROW RAY, snacks swell up until they pop (Danny's ray shrinks them). Evolves with GOLD STAR into BALLOON PARTY.
+- Ability: CHAIN REACTION, a grown snack goes off when it is beaten and gets the others ready.
+- Passive: fires 5% faster every 10 levels (Danny hits 10% harder).
+- Big move: MINI MARKS / MARK ARMY / TOO MANY MARKS (Danny: one giant Danny).
+
 ## VICTORIA — "Time Tech" (the fixer; burst + utility)
 Card identity: jumpsuit mechanic, tool belt, wrench, keeps the time
 machine running. Fantasy: gadgets fight FOR you.

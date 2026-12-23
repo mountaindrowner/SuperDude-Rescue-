@@ -95,6 +95,35 @@
   "hd": 1,
   "rows": 32
  },
+ "mark": {
+  "anims": {
+   "jump": {
+    "n": 6,
+    "row": 16
+   },
+   "run": {
+    "cyc": 0.76,
+    "n": 6,
+    "row": 8
+   },
+   "slide": {
+    "n": 6,
+    "row": 24
+   },
+   "walk": {
+    "cyc": 0.527,
+    "n": 6,
+    "row": 0
+   }
+  },
+  "ch": 129,
+  "cols": 6,
+  "cw": 118,
+  "fig": 0.907,
+  "file": "assets/art3d/mark.png",
+  "hd": 1,
+  "rows": 32
+ },
  "nayah": {
   "ch": 50,
   "cols": 6,

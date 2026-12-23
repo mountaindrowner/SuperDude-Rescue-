@@ -142,10 +142,22 @@ window.PC3 = window.PC3 || {};
     // the sprite by its BODY (A.fig = the share of the cell the body fills) so
     // every hero stands as tall as Danny's 3D model (HERO_H * 1.02)
     // v0.99.19 (Mark: "another 10% bigger"): x1.1 over the 3D-model height
-    if (A.fig) hU = (PC3.HERO_H || hU) * 1.02 * 1.1 / A.fig;
+    if (A.fig) hU = (PC3.HERO_H || hU) * 1.02 * 1.1 / A.fig * ((PC3.HERO_SIZE || {})[id] || 1);
     var b = { sp: sp, cols: A.cols, h: hU, w: hU * A.cw / A.ch, t: 0, row: 0, anims: A.anims || null, airT: 0 };
     sp.width = b.w; sp.height = b.h;
     return b;
+  };
+  PC3.HERO_SIZE = { mark: 0.88 };                       // v0.99.91 (Mark: "a little shorter than Super Dude Danny")
+  // v0.99.91 a pool of little copies of a hero (MARK's big move): made once, hidden until used
+  PC3.Gfx.prototype.miniBills = function (id, n, sc) {
+    var P = this._minis = this._minis || {}, A = PC.ART3D[id];
+    if (P[id]) return P[id];
+    var mgr = new BABYLON.SpriteManager('smini_' + id, v(A.file), n, { width: A.cw, height: A.ch }, this.scene, 0.01, NEAREST), L = []; mgr.isPickable = false;
+    for (var i = 0; i < n; i++) {
+      var sp = new BABYLON.Sprite(id + 'mini' + i, mgr), h = (PC3.HERO_H || 1.45) * 1.02 * 1.1 / (A.fig || 1) * sc; sp.isPickable = false; sp.isVisible = false;
+      var b = { sp: sp, cols: A.cols, h: h, w: h * A.cw / A.ch, t: i * 1.7, row: 0, anims: A.anims || null, airT: 0 }; sp.width = b.w; sp.height = b.h; L.push(b);
+    }
+    return (P[id] = L);
   };
   // st (v0.99.19, the HD heroes' animation sets): { air, vy, run }. In the air
   // the JUMP row shows by vertical speed (crouch, rise, apex, fall); sprinting

@@ -16,6 +16,19 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-23 - v0.99.91 (page Version 107): SUPER DUDE MARK, the fourth hero (Mark: "build another hero ... the other side of the coin").**
+  - Placeholder art (PixelLab, Danny's sprite lent only the style). ASK MARK FOR A CONCEPT PICTURE like the other three had.
+  - GROW RAY, CHAIN REACTION, MINI MARKS, fires faster every 10 levels, 12% shorter than Danny; fusion BALLOON PARADE.
+  - Measured alone vs a crowd: level 1 15-37 a second (Danny 18-21), level 8 838-1,456 (Danny 604-807, Kevin 642,
+    Carlos 1,260).
+  - Bot (real health, tier 1, Main Street): Mark 298 and 379 s, Danny 377 s.
+  - Known: two frames of his sideways jump are patchy (placeholder art).
+  - FIXED: a King sliding to the middle nudged you aside but still hurt you (contact used the distance from before he moved).
+  - FIXED: in 1 Labs layout of 4 a toxic barrel stood inside the bio dome's garden.
+  - He is NOT in the Jungle Edition (Danny only), so no new itch zip.
+  Suite 236/236 (four flaky tests fixed: leftover XP, a random armored snack, a lucky double hit, a boss blinking).
+  NEXT: PHASE 7 PART 2, GROWING YOUR HEROES (hero levels + suit upgrades). OPEN: his yes / no on earning stages (F53).
+
 - **2026-12-23 - v0.99.90 (page Version 106): the BIG GRIN BANANA + PHASE 7 PART 1: GOALS, TODAY'S JOBS, MEDALS (Mark: "Go with the big grin
   banana, then start phase 7").**
   - The banana is `banana3:B`, clean from every side. JUNGLE EDITION zip rebuilt: Mark uploads it to itch.

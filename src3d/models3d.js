@@ -1540,6 +1540,8 @@ window.PC3 = window.PC3 || {};
       S.ball(0.13, '#ff8f7a', [-0.55, -0.12, 0.8], [1, 0.7, 0.4]); S.ball(0.13, '#ff8f7a', [0.55, -0.12, 0.8], [1, 0.7, 0.4]);
     },
     // v0.99.80 the six new weapons (powers3d.js)
+    growball: function (S) { S.ball(0.17, '#ffa63c', [0, 0, 0]); S.ball(0.1, '#fff2c8', [0.05, 0.06, 0.06]); S.torus(0.46, 0.05, 10, '#fff0b8', [0, 0, 0], [Math.PI / 2, 0, 0]); },      // v0.99.91 the GROW RAY
+    balloon: function (S) { S.ball(0.5, '#ff8a3c', [0, 0.62, 0], [1, 1.18, 1]); S.ball(0.13, '#fff0d8', [-0.2, 0.9, 0.3]); S.cyl(0.02, 0.16, 0.14, 6, '#e06a1e', [0, 0.02, 0]); S.cyl(0.025, 0.025, 0.5, 4, '#f7f0e0', [0, -0.28, 0]); },
     kernel: function (S) { S.ball(0.13, '#fff3c4', [0, 0, 0]); S.ball(0.1, '#ffffff', [0.09, 0.06, 0]); S.ball(0.1, '#ffe08a', [-0.08, 0.05, 0.05]); S.ball(0.07, '#f2b43c', [0, -0.08, 0.03]); },
     puddingblob: function (S) {                  // one lump of the wave: a curl of pudding with cream on its lip (+Z = forward)
       S.ball(0.42, '#6b3a1e', [0, 0.3, -0.08], [1.05, 0.95, 0.9]); S.ball(0.3, '#7d4726', [0, 0.62, 0.12], [1, 0.8, 0.9]);

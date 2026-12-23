@@ -34,6 +34,8 @@ os.makedirs(OUT, exist_ok=True); os.makedirs(os.path.join(HERE, 'zips'), exist_o
 DIRS8 = P.DIRS8
 # what each ORIGINAL sprite visibly shows (no names, no personality words)
 LOOK = {
+    # SUPER DUDE MARK (Mark, 2026-12-23), a PLACEHOLDER: no concept yet, so Danny's sprite only lends the STYLE (STYLE_FROM)
+    'mark':     'a short friendly mad scientist man, warm brown skin, black hair with a neat side part swept over and a few wild messy strands sticking up, a simple trimmed black mustache, clean chin, no glasses, no hat, dark eyes, confident happy grin, a long dark navy blue lab coat open over a bright orange t-shirt, dark grey trousers, orange sneakers',
     'danny':    'the same young man as the style image: spiky brown hair under a red baseball cap worn backwards, black rectangular glasses, light stubble, big excited grin, a long white lab coat, black t-shirt with a white atom symbol with a yellow centre, red and blue pens in the chest pocket, cuffed blue jeans, black and white high-top sneakers',
     'josh':     'the same young man as the style image: brown wide-brim hat with a dark band, brown hair, olive-khaki shirt with rolled sleeves, olive-khaki trousers, dark brown belt, brown boots, a coiled brown rope at his hip',
     'kevin':    'the same young man as the style image: tan skin, wavy shoulder-length brown hair, big friendly smile, black t-shirt with a white winged star emblem, olive green harness straps with pouches on the chest, grey belt buckle, olive cargo pants with grey knee pads, black fingerless gloves, grey-brown combat boots, a small orange tag on his belt',
@@ -44,6 +46,8 @@ TAIL = '; full body, front view, standing'
 # Mark's CONCEPT art: when a hero has one, it leads instead of the old sprite
 CONCEPT = {'danny': os.path.join(HERE, 'concepts', 'danny_concept.png'), 'kevin': os.path.join(HERE, 'concepts', 'kevin_concept.png'), 'carlos': os.path.join(HERE, 'concepts', 'carlos_concept.png')}
 CONCEPT_TAIL = '; a pixel art game sprite with a dark outline, full body, front view, standing naturally with both arms relaxed down at his sides'
+
+STYLE_FROM = {'mark': 'danny'}               # a new hero with no picture of his own: another hero's sprite lends only the style + scale
 
 def concept_ref(key):
     im = Image.open(CONCEPT[key]).convert('RGBA'); bg = im.getpixel((10, 10)); px = im.load()
@@ -83,6 +87,10 @@ def fronts(key, n=3):
         ref = concept_ref(key); ref.save(os.path.join(OUT, '%s_concept_ref.png' % key))
         usage = 'This IS the character design: a 3D model shown in a T-pose. Keep the face, hair, skin tone, outfit, every piece of gear and the colours exactly; redraw him as a pixel art sprite with arms relaxed at his sides.'
         desc = LOOK[key] + CONCEPT_TAIL
+    elif key in STYLE_FROM:
+        f2 = front(STYLE_FROM[key]); f2 = f2.resize((f2.width, f2.height), Image.NEAREST); ref = pad(f2, (f2.width + 11) // 4 * 4, (f2.height + 9) // 4 * 4)
+        usage = 'ART STYLE ONLY: match the pixel size, outline, shading, head-to-body proportions and pose. This is a DIFFERENT person: do not copy the face, hair, cap, glasses, skin tone, clothes or colours.'
+        desc = LOOK[key] + CONCEPT_TAIL
     else:
         f2 = front(key); f2 = f2.resize((f2.width * 2, f2.height * 2), Image.NEAREST)
         ref = pad(f2, ((f2.width + 8) + 3) // 4 * 4, ((f2.height + 6) + 3) // 4 * 4)
@@ -105,7 +113,7 @@ def fronts(key, n=3):
 
 def sheet(key, s):
     F = ImageFont.load_default(size=22)
-    first = ('CONCEPT', concept_ref(key)) if key in CONCEPT else ('ORIGINAL', front(key))
+    first = ('CONCEPT', concept_ref(key)) if key in CONCEPT else ('ORIGINAL', front(STYLE_FROM.get(key, key)))
     ims = [first] + [('#%s' % i, crop(Image.open(v['png']))) for i, v in sorted(s['fronts'].items())]
     k = 3; W = sum(max(i.width, 40) * k + 40 for _, i in ims) + 40; H = max(i.height for n, i in ims if n != 'CONCEPT') * k + 70
     sh = Image.new('RGBA', (W, H), (58, 62, 84, 255)); d = ImageDraw.Draw(sh); x = 30

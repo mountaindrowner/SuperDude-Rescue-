@@ -35,6 +35,7 @@ window.PC3 = window.PC3 || {};
     R._fw = fl ? 'fu_' + fl : ''; R._wc = F.w.crit || 0;
     R.hit(e, F.d * k, nx || 0, ny || 0);
     R._fw = ''; R._wc = 0;
+    if (F.w.parents && F.w.parents.indexOf('grower') >= 0 && R.growSnack && R.heroId === 'mark') R.growSnack(e, F.d * 0.5, 60, 3, 1);      // v0.99.91 and so does the grow ray
     if (F.shr && !e.dead) R.shrinkSnack(e, true);                                      // the shrink ray lives on in its fusions
   }
   function around(R, x, y, r, fn) { R.near(x, y, r, function (e) { var dx = e.x - x, dy = e.y - y, d = Math.sqrt(dx * dx + dy * dy) || 1; if (d < r + e.r) fn(e, dx / d, dy / d, d); }); }
@@ -149,6 +150,15 @@ window.PC3 = window.PC3 || {};
       zone(R, F, { x: x, y: y, t: 1.15, r: r, tick: 0.25, k: 0.16, fl: 'fizzy', pull: 210, each: function (e) { e.shrinkT = 0.3; }, end: function () { blow(R, F, x, y, r * 0.8, 2.2, 'fizzy', { rgb: C.purple, kb: 1.8 }); voice(F.pb); bits(R, x, y, 0.8, 14, [[0.7, 0.4, 1.4], [0.4, 1.2, 1.5]], 8); }, look: function (it, M, G, t) {
         var g = Math.min(1, it.age * 5), sc = r / U * 1.1 * g * (it.t < 0.2 ? it.t * 5 : 1); M.draw('goodisc', x / U, 0.06, -y / U, -t * 7, 0, 0, [sc * 0.5, 1, sc * 0.5], [0.1, 0.05, 0.2]); M.draw('goodisc', x / U, 0.02, -y / U, t * 4, 0, 0, [sc * 0.68, 1, sc * 0.68], [0.55, 0.25, 0.95]); M.draw('vortex', x / U, 0.35, -y / U, -t * 9, 0.12, 0, [sc * 0.72, sc * 0.3, sc * 0.72], null);
         for (var j = 0; j < 8; j++) { var u = 1 - ((it.age * 1.6 + j / 8) % 1), a = j * 2.1 + it.age * 7; G.glow.add((x + Math.cos(a) * r * u) / U, 0.3 + u * 0.5, -(y + Math.sin(a) * r * u) / U, 0.6, GK.star, j % 2 ? C.cyan : C.purple, 1); } } }); });
+  });
+  // v0.99.91 MARK's recipe, the mirror of the SHRINK HOLE: a straw blows, the grow ray grows
+  rcp('balloon', 'BALLOON PARADE', 'Blows up giant balloons that burst on snacks', 'straw', 'grower', { cd: 3.2, n: 3, noun: 'balloon', max: 9 }, function (R, F) {
+    var L = [{ x: F.tx, y: F.ty }].concat(some(F.n - 1)), TINT = [null, [1.1, 0.75, 1.3], [0.7, 1.2, 1.3]];
+    while (L.length < F.n) L.push(spot(R, F.tx, F.ty, 120));
+    L.forEach(function (q, i) { var r = 92 * F.s, x = q.x, y = q.y;
+      zone(R, F, { x: x, y: y, t: 0.85 + i * 0.16, r: r, tick: 0.3, k: 0.12, fl: 'frosty', pull: 70, end: function () { blow(R, F, x, y, r, 1.5, 'sticky', { rgb: C.pink, kb: 1.5 }); sfx('gpop', x, y, 0.8); voice(F.pb); bits(R, x, y, 1.6, 9, [[1.6, 0.8, 0.3], [1.5, 1.3, 1.2]], 6); }, look: function (it, M, G, t) {
+        var g = Math.min(1, it.age / it.T), sc = (0.25 + 0.95 * g) * r / 62 * (1 + Math.sin(t * 26) * 0.05 * g * g); M.draw('balloon', x / U, 0.35 + g * 0.5, -y / U, t + i, 0, Math.sin(t * 3 + i) * 0.12, sc, TINT[i % 3]); G.addShadow(x, y, sc * 0.4); G.glow.add(x / U, 0.1, -y / U, r * 2 / U, GK.ring, C.pink, 0.25 + 0.3 * g); } }); });
+    voice(F.pa);
   });
   rcp('airdrop', 'JELLO AIR DROP', 'Planes drop jello, then it all goes boom', 'mines', 'strike', { cd: 3.6, n: 6, noun: 'jello', max: 14 }, function (R, F) {
     var ca = Math.cos(F.a), sa = Math.sin(F.a), n = F.n, lanes = 2;

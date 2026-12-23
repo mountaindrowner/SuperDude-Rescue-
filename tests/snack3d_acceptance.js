@@ -91,15 +91,15 @@ async function startRun(p, hero, stage, mortal) {
     await p2.waitForURL(/play3d\.html/, { timeout: 15000 });
     await p2.close();
   });
-  await test('boot', 'the hero picker holds exactly Danny, Kevin and Carlos', async () => {
+  await test('boot', 'the hero picker holds exactly Danny, Mark, Kevin and Carlos (v0.99.91 SUPER DUDE MARK; Mark: "For now, the 3 heroes are good. I\'d actually want you to build another hero")', async () => {
     const ids = await page.evaluate(() => PC3.HERO_IDS);
-    return JSON.stringify(ids) === JSON.stringify(['danny', 'kevin', 'carlos']) || ids;
+    return JSON.stringify(ids) === JSON.stringify(['danny', 'mark', 'kevin', 'carlos']) || ids;
   });
-  await test('boot', 'the picker shows the HD portraits for all three heroes, and they load', async () => {
+  await test('boot', 'the picker shows the HD portraits for all four heroes, and they load', async () => {
     const r = await page.evaluate(() => new Promise(res => {
       PC3.front.heroes();
       const srcs = [...document.querySelectorAll('.f-tile img')].map(x => x.getAttribute('src'));
-      const ok = srcs.length === 3 && ['danny', 'kevin', 'carlos'].every((h, i) => srcs[i].indexOf('assets/art3d/portrait_' + h + '.png') === 0);
+      const ok = srcs.length === 4 && ['danny', 'mark', 'kevin', 'carlos'].every((h, i) => srcs[i].indexOf('assets/art3d/portrait_' + h + '.png') === 0);
       let left = srcs.length, bad = [];
       srcs.forEach(s => { const im = new Image(); im.onload = () => { if (im.width !== 128) bad.push(s); if (!--left) done(); }; im.onerror = () => { bad.push(s); if (!--left) done(); }; im.src = s; });
       function done() { PC3.front.main(); res((ok && !bad.length) || { srcs, bad }); }
@@ -369,7 +369,7 @@ async function startRun(p, hero, stage, mortal) {
   });
 
   // ================= HEROES =================
-  for (const h of ['danny', 'kevin', 'carlos']) {
+  for (const h of ['danny', 'mark', 'kevin', 'carlos']) {
     await test('heroes', h + ': sheet fits a 4096 GPU and has walk / run / jump / slide', async () => {
       return await page.evaluate((h) => new Promise(res => {
         const A = PC.ART3D[h], im = new Image();
@@ -1077,7 +1077,7 @@ async function startRun(p, hero, stage, mortal) {
       // DANNY: ray hits shrink (3 times), then the snack takes +20%
       R.heroId = 'danny'; const e = dummy(R.px + 100, R.py), sc0 = e.sc;
       for (let i = 0; i < 4; i++) R.shrinkSnack(e);
-      const h0 = e.hp; R.hit(e, 10, 0, 0);
+      const h0 = e.hp; R.critRoll = () => 1; R.hit(e, 10, 0, 0); delete R.critRoll;      // no lucky double hit while we measure
       out.danny = e.shr === 3 && e.sc < sc0 * 0.7 && Math.abs((h0 - e.hp) - 12) < 0.01;
       R.heroId = 'kevin'; const e2 = dummy(R.px + 120, R.py); R.shrinkSnack(e2); out.dannyOnly = !e2.shr;
       // KEVIN: the jet's last bomb starts a RALLY (faster running + weapons)
@@ -1095,7 +1095,7 @@ async function startRun(p, hero, stage, mortal) {
       R.level = 10; R.moons(0.01); out.carlos10 = R.moonN === 2;
       R.level = 1; out.beam = PC3.WEAPONS.beam.base.cd <= 5 && PC3.WEAPONS.beam.base.charge < 0.9;
       // the picker names each hero's ability
-      out.picker = ['danny', 'kevin', 'carlos'].every(h => PC3.HERO_ABILITY[h] && PC3.HERO_ABILITY[h].name);
+      out.picker = ['danny', 'mark', 'kevin', 'carlos'].every(h => PC3.HERO_ABILITY[h] && PC3.HERO_ABILITY[h].name);
       R.heroId = 'danny'; R.moonN = 0; R.enemies.length = 0; R.weapons = []; R.addWeapon('resizer'); R.maxHp = R.hp = 100;
       R.gems.length = 0; R.pending = 0; R.xp = 0; if (R.hud.closeCards) R.hud.closeCards(); R.state = 'play';
       PC3.hud.nums.forEach(n => { n.t = 0; });                          // free the damage-number pool
@@ -1165,8 +1165,8 @@ async function startRun(p, hero, stage, mortal) {
   await test('flow', 'a level-up opens cards and picking one resumes play', async () => {
     const r = await page.evaluate(() => {
       const R = PC3.game; delete R.openLevelUp;               // the real one
-      R.setStage('street'); R.state = 'play'; R.pending = 0;
-      R.addXp(R.xpNext * 1.01 / PC.SNACK.ARCADE3D.XP_MULT); R.update(0.05);
+      R.setStage('street'); R.state = 'play'; R.pending = 0; R.enemies.length = 0; R.gems.length = 0;
+      R.xp = R.xpNext - 0.01; R.addXp(0.1); R.update(0.05);      // v0.99.91 exactly ONE level (XP left from the tests before sometimes made it two)
       const s1 = R.state, w0 = R.weapons.length + R.passiveOrder.length;
       if (PC3.hud._pick) PC3.hud._pick(0);
       return { s1, s2: R.state, gotSomething: R.weapons.length + R.passiveOrder.length >= w0 };
@@ -1525,9 +1525,8 @@ async function startRun(p, hero, stage, mortal) {
       out.look = Math.abs(R.bossPose(B, 1).look) > 0.5;                       // the hero is off to its side: the eyes go there
       // drawn: a real boss in the run gets its face parts every frame
       R.spawnBoss(false); PC3.camState.yaw = 0; R.boss.x = R.px; R.boss.y = R.py - 300;   // in front of the camera (it spawns at a random angle)
-      for (let i = 0; i < 3; i++) { R.boss.x = R.px; R.boss.y = R.py - 300; R.update(0.016); }
-      const F = M.facep;
-      out.drawn = !!R.boss && F.white.n >= 2 && F.pupil.n >= 2 && F.brow.n >= 2 && F.mouth.n >= 1 && F.tooth.n >= 4;
+      const F = M.facep; out.drawn = false;                                    // he blinks (no eyes for a moment): any frame of the first second will do
+      for (let i = 0; i < 60 && R.boss && !out.drawn; i++) { R.boss.x = R.px; R.boss.y = R.py - 300; R.hitStop = 0; R.update(0.016); out.drawn = i > 1 && !!R.boss && F.white.n >= 2 && F.pupil.n >= 2 && F.brow.n >= 2 && F.mouth.n >= 1 && F.tooth.n >= 4; }
       if (R.boss) { R.boss = null; R.hud.boss(null); }
       R.clearMarks(); R.clearShocks(); (R.hazards || []).forEach(H => PC3.gfx.freeDecal(H.d)); R.hazards = []; R.enemies.length = 0;
       document.querySelectorAll('.h-bosscard').forEach(c => c.remove());
@@ -1863,11 +1862,11 @@ async function startRun(p, hero, stage, mortal) {
   });
 
   // ================= THE BLENDER: FUSION (v0.99.83) =================
-  await test('fusion', 'ANY two weapons make something that fits: 15 recipes (every weapon in at least one), 10 flavor mixes, 5 same-flavor giants; the recipe wins, order never matters, a fusion cannot fuse again; lines are short and plain', async () => {
+  await test('fusion', 'ANY two weapons make something that fits: 16 recipes (every weapon in at least one), 10 flavor mixes, 5 same-flavor giants; the recipe wins, order never matters, a fusion cannot fuse again; lines are short and plain', async () => {
     return await page.evaluate(() => {
       const F = PC3.FUSIONS, ids = PC3.FUSION_IDS, K = Object.keys(PC3.WEAPONS), OF = PC3.FLAVOR_OF, bad = [], n = { recipe: 0, combo: 0, flavor: 0 }, used = {}, made = {};
       ids.forEach(k => { const D = F[k]; n[D.kind]++; if (D.kind === 'recipe') D.mix.forEach(m => { used[m] = 1; if (K.indexOf(m) < 0) bad.push(k + ' ' + m); }); if (D.line.length > 46 || /\u2014|rank|DMG|crit|foe/i.test(D.line) || !D.name) bad.push('words ' + D.line); if (K.indexOf(k) >= 0) bad.push('listed ' + k); });
-      if (n.recipe !== 15 || n.combo !== 10 || n.flavor !== 5) bad.push(JSON.stringify(n)); K.forEach(k => { if (!used[k]) bad.push(k + ' has no recipe'); });
+      if (n.recipe !== 16 || n.combo !== 10 || n.flavor !== 5) bad.push(JSON.stringify(n)); K.forEach(k => { if (!used[k]) bad.push(k + ' has no recipe'); });
       for (let i = 0; i < K.length; i++) for (let j = i + 1; j < K.length; j++) { const a = PC3.fusionOf(K[i], K[j]), b = PC3.fusionOf(K[j], K[i]); if (!a || a !== b) { bad.push(K[i] + '+' + K[j]); continue; } made[a.key] = 1; if (a.kind !== 'recipe') { const f = [OF[K[i]], OF[K[j]]].sort().join(), g = a.fls.slice().sort().join(); if (f !== g) bad.push(K[i] + '+' + K[j] + ' is ' + g); } }
       ids.concat('b').forEach(k => { const i = k === 'b' ? 'icon_blender' : PC3.WEAPONS[k].icon; if (!/^data:image\/png/.test(PC3.ICONS[i] || '')) bad.push('no icon ' + i); });
       ids.forEach(k => { if (!made[k]) bad.push(k + ' cannot be made'); if (PC3.fusionOf(k, 'zap')) bad.push('refuse ' + k); });
@@ -1888,7 +1887,7 @@ async function startRun(p, hero, stage, mortal) {
       R.weapons = keep; d.fusions = was; PC3.Rec.save(); R.hud._lastGear = null; R.hud.weapons(R); return Object.values(out).every(v => v === true) || out;
     });
   });
-  await test('fusion', 'all 30 FUSIONS fire: each hurts a crowd with only its own flavors, both parents are heard, it cleans up after itself, and they are all about as strong', async () => {
+  await test('fusion', 'all 31 FUSIONS fire: each hurts a crowd with only its own flavors, both parents are heard, it cleans up after itself, and they are all about as strong', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, bad = [], keep = [R.weapons, R.director, R.openLevelUp, R.px, R.py], M = PC3.District.map(), A0 = PC.audio, v0 = A0 && A0.weaponVoice; R.ultStop(false); R.director = function () {}; R.openLevelUp = function () { this.pending = 0; }; R.state = 'play'; R.blenderTick = () => {}; R.blender = null; if (M && M.START) { R.px = M.START.x; R.py = M.START.y; }
       let heard = {}, fl = {}, dmg = 0; if (A0) A0.weaponVoice = k => { heard[k] = 1; }; const h0 = PC3.Run.prototype.hit; R.hit = function (e, d) { const a = e.hp; if (this._fw) fl[this._fw] = 1; h0.apply(this, arguments); dmg += a - e.hp; }; const K = Object.keys(PC3.WEAPONS), OF = PC3.FLAVOR_OF, D0 = [];
@@ -1897,7 +1896,7 @@ async function startRun(p, hero, stage, mortal) {
         for (let t = 0; t < 180; t++) { if (t % 30 === 0) { R.enemies.length = 0; for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283, r = 50 + (i % 6) * 36, E = R.makeDef(0, false, true); E.spd = 5; E.dmg = 0; const e = R.addEnemy(E, R.px + Math.cos(a) * r, R.py + Math.sin(a) * r); e.hp = e.maxHp = 1e8; e.spawnT = 0; } R.buildHash(); } R.hitStop = 0; R.slowT = 0; R.pending = 0; R.hp = R.maxHp; R.update(0.05); mx = Math.max(mx, R.fz.length); }
         const F = Object.keys(fl).map(q => q.slice(3)); if (!F.length || F.some(q => D.fls.indexOf(q) < 0)) bad.push(k + ' flavors ' + F); if (dmg < 900) bad.push(k + ' weak ' + Math.round(dmg)); if (mx > 200) bad.push(k + ' pieces ' + mx); if (A0 && pa.some(x => !heard[x])) bad.push(k + ' silent ' + pa.filter(x => !heard[x])); D0.push(dmg);
         R.weapons = []; R.enemies.length = 0; for (let t = 0; t < 130 && R.fz.length; t++) { R.hitStop = 0; R.update(0.05); } if (R.fz.length) bad.push(k + ' leaves ' + R.fz.length); });
-      delete R.hit; delete R.blenderTick; if (A0) A0.weaponVoice = v0; R.weapons = keep[0]; R.director = keep[1]; R.openLevelUp = keep[2]; R.px = keep[3]; R.py = keep[4]; R.enemies.length = 0; R.jolts = []; R.sparks.length = 0; R.shots.length = 0; D0.sort((a, b) => a - b); if (D0[29] > D0[0] * 6) bad.push('uneven ' + Math.round(D0[0]) + ' to ' + Math.round(D0[29])); if (R._fw) bad.push('left ' + R._fw);
+      delete R.hit; delete R.blenderTick; if (A0) A0.weaponVoice = v0; R.weapons = keep[0]; R.director = keep[1]; R.openLevelUp = keep[2]; R.px = keep[3]; R.py = keep[4]; R.enemies.length = 0; R.jolts = []; R.sparks.length = 0; R.shots.length = 0; D0.sort((a, b) => a - b); if (D0[30] > D0[0] * 6) bad.push('uneven ' + Math.round(D0[0]) + ' to ' + Math.round(D0[30])); if (R._fw) bad.push('left ' + R._fw);
       return !bad.length || bad;
     });
   });
@@ -1994,22 +1993,43 @@ async function startRun(p, hero, stage, mortal) {
       R.ult = 0; return Object.values(out).every(v => v === true) || out;
     });
   });
-  for (const hero of ['danny', 'kevin', 'carlos']) await test('big move', hero.toUpperCase() + ': the portrait cuts in, the crowd is cleared, nothing can hurt you, a boss loses only its share, level-ups wait, and everything is put back after', async () => {
+  for (const hero of ['danny', 'mark', 'kevin', 'carlos']) await test('big move', hero.toUpperCase() + ': the portrait cuts in, the crowd is cleared, nothing can hurt you, a boss loses only its share, level-ups wait, and everything is put back after', async () => {
     return await page.evaluate((hero) => {
       const R = PC3.game, X = PC.SNACK.ULT3D, out = {}, h0 = R.heroId, l0 = R.level, st = R.stats, w0 = R.weapons, draw = R.draw, dir = R.director; R.state = 'play'; R.ultStop(false); R.director = function () {};
       R.heroId = hero; R.level = 1; R.weapons = []; R.enemies.length = 0; R.shots.length = 0; R.boss = null; R.miniE = null; R.maxHp = R.hp = 100; R.iframes = 0; R.hitStop = 0; R.slowT = 0; R.gems.length = 0; R.pending = 0; R.xp = 0;
       for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283, D = R.makeDef(i % 3, false, true); D.armor = false; const e = R.addEnemy(D, R.px + Math.cos(a) * (60 + (i % 5) * 30), R.py + Math.sin(a) * (60 + (i % 5) * 30)); e.spawnT = 0; }
       const D = R.makeDef(0, false, true), B = R.addEnemy(D, R.px + 40, R.py + 90); B.mini = true; B.name = 'TEST'; B.hp = B.maxHp = 100000; B.spawnT = 0; B.spd = 0; B.dmg = 5; R.buildHash();
       const m0 = R._dpsMax; R.ult = 1; out.cast = R.castUlt() && R.ult === 0 && !!document.querySelector('.h-ultcut') && R.hitStop >= X.CUTIN - 0.01;
-      const kills = R.kills; let big = 1, cards = false, g = 0; const ol = R.openLevelUp; R.openLevelUp = function () { cards = !!this.ultA; this.pending = 0; };
-      while (R.ultA && g++ < 900) { R.hitStop = 0; R.slowT = 0; R.hurt(50); R.update(0.03); big = Math.max(big, R.hero.sp.width / R.hero.w); }
+      const kills = R.kills; let big = 1, tiny = 1, cards = false, g = 0; const ol = R.openLevelUp; R.openLevelUp = function () { cards = !!this.ultA; this.pending = 0; };
+      while (R.ultA && g++ < 900) { R.hitStop = 0; R.slowT = 0; R.hurt(50); R.update(0.03); big = Math.max(big, R.hero.sp.width / R.hero.w); tiny = Math.min(tiny, R.hero.sp.width / R.hero.w); }
       R.openLevelUp = ol;
       out.ends = !R.ultA && g > 60; out.crowd = R.kills - kills >= 25 || R.kills - kills; out.safe = R.hp === 100; const took = 100000 - B.hp; out.boss = (took > 1500 && took <= 100000 * X.BOSS_CUT + 200) || took;      // + his orbiting moon's own taps
-      out.waits = !cards; out.back = R.hero.sp.width === R.hero.w && PC3.camState.pull === 1; out.look = hero === 'danny' ? big > 2 : big === 1; if (hero === 'kevin') out.crate = R.gems.some(q => q.kind === 'medkit');
+      out.waits = !cards; out.back = R.hero.sp.width === R.hero.w && PC3.camState.pull === 1; out.look = hero === 'danny' ? big > 2 : hero === 'mark' ? tiny < 0.6 : big === 1; if (hero === 'kevin') out.crate = R.gems.some(q => q.kind === 'medkit');
       document.querySelectorAll('.h-ultcut').forEach(e => e.remove());
       R.heroId = h0; R.level = l0; R.weapons = w0; R.director = dir; R.enemies.length = 0; R.miniE = null; R.gems.length = 0; R.pending = 0; R.rallyT = 0; R.slowT = 0; R.shake = 0; R.iframes = 0; R.maxHp = R.hp = 1e9; R.clearMarks && R.clearMarks();
       return Object.values(out).every(v => v === true) || out;
     }, hero);
+  });
+  // ---- v0.99.91 SUPER DUDE MARK, the other side of Danny's coin ----
+  await test('mark', 'GROW RAY: each hit makes a snack bigger, the third pops it and hurts the snacks around it; a survivor is its own size again; bosses count but never grow', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, out = {}, k = [R.weapons, R.director, R.heroId, R.critRoll]; R.weapons = []; R.director = () => {}; R.critRoll = () => 1; R.state = 'play'; R.enemies.length = 0; R.popQ = [];
+      const mk = (x, y) => { const D = R.makeDef(0, false, true), e = R.addEnemy(D, R.px + x, R.py + y); e.hp = e.maxHp = 1e5; e.spawnT = 0; e.spd = 40; return e; }; const run = s => { for (let t = 0; t < s; t += 0.03) R.popStep(0.03); };
+      for (const hero of ['danny', 'mark']) { R.heroId = hero; R.enemies.length = 0; const a = mk(200, 0), b = mk(230, 0), c = mk(500, 0), s0 = a.sc, r0 = a.r, v0 = a.spd; R.buildHash(); R.growSnack(a, 50, 70, 3); out[hero + 'Big'] = a.sc > s0 * 1.1 && a.hp === 1e5; R.growSnack(a, 50, 70, 3); const s2 = a.sc; R.growSnack(a, 50, 70, 3); run(0.3);
+        out[hero + 'Pop'] = s2 > s0 * 1.25 && a.hp < 1e5 && b.hp < 1e5 && c.hp === 1e5; out[hero + 'Back'] = Math.abs(a.sc - s0) < 1e-6 && Math.abs(a.r - r0) < 1e-6 && Math.abs(a.spd - v0) < 1e-6 && a.grw === 0; out[hero + 'Chain'] = hero === 'mark' ? b.grw === 1 : !b.grw; }
+      const B = mk(200, 0); B.boss = true; B.under = false; const bs = B.sc; for (let i = 0; i < 3; i++) R.growSnack(B, 50, 70, 3); out.boss = B.sc === bs && R.popQ.length === 1; run(0.3); B.boss = false;
+      R.enemies.length = 0; R.heroId = 'mark'; const d = mk(200, 0), n = mk(225, 0); R.buildHash(); R.growSnack(d, 50, 70, 3); d.hp = 1; R.hit(d, 5, 0, 0); out.beaten = d.dead && R.popQ.length === 1; run(0.3); out.goesOff = n.hp < 1e5 && n.grw === 1;
+      R.enemies.length = 0; for (let i = 0; i < 90; i++) { const e = mk((i % 10) * 14 + 60, Math.floor(i / 10) * 14); e.hp = 9; } R.buildHash(); for (let i = 0; i < 3; i++) R.growSnack(R.enemies[45], 60, 70, 3); let g = 0; while (R.popQ.length && g++ < 400) { R.popStep(0.03); if (R.popQ.length > 41) out.flood = false; } out.stops = g < 400; out.wave = R.enemies.filter(e => e.dead).length > 20;
+      R.enemies.length = 0; R.popQ = []; R.weapons = k[0]; R.director = k[1]; R.heroId = k[2]; delete R.critRoll; R.gems.length = 0; R.pending = 0; R._fw = ''; return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('mark', 'his kit is his own: starts with the GROW RAY (nobody else is offered it), a little shorter than Danny, fires faster as he levels, MINI MARKS are hidden again after the show', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, G = PC3.gfx, out = {}, A = PC.ART3D, W = PC3.WEAPONS; const tall = id => { const b = G.heroBill(PC3.HERO_H, id), h = b.h * A[id].fig; b.sp.dispose(); return h; }; const q = tall('mark') / tall('danny'); out.short = q > 0.82 && q < 0.95 || q;
+      out.kit = PC3.HERO_KIT.mark === 'grower' && W.grower.hero === 'mark' && PC.heroById('mark').name === 'MARK' && !!PC3.BIG_MOVES.mark && !!PC3.HERO_ABILITY.mark; const h0 = R.heroId, w0 = R.weapons; R.weapons = []; R.heroId = 'danny'; let n = 0, m = 0; for (let i = 0; i < 40; i++) n += R.handPool().filter(c => c.key === 'grower').length; R.heroId = 'mark'; for (let i = 0; i < 40; i++) m += R.handPool().filter(c => c.key === 'grower').length; out.only = n === 0 && m > 0; R.heroId = h0; R.weapons = w0;
+      const st = { heroCd: 1, cdMult: 1 }; PC.SNACK.HERO_GROWTH.mark.grow(st, 1); out.faster = st.cdMult < 1; const L = G._minis && G._minis.mark; out.minis = !!L && L.length >= 22 && L.every(b => !b.sp.isVisible); out.evo = PC.EVOLUTIONS.some(e => e.base === 'grower' && !!PC.SNACK.passive(e.requires));
+      return Object.values(out).every(v => v === true) || out;
+    });
   });
   await test('big move', 'R casts it (the tilt keys are T / G now), the button casts it, and a scene change ends it cleanly', async () => {
     const out = {};
@@ -2038,7 +2058,7 @@ async function startRun(p, hero, stage, mortal) {
   await test('hit feel', 'KNOCKBACK: a real push (about 0.8 units), at most once every 0.6 s per snack', async () => {
     return await page.evaluate(() => {
       const R = PC3.game; R.enemies.length = 0;
-      const d = R.makeDef(0, false, true); d.hp = 1e7; const e = R.addEnemy(d, R.px + 60, R.py); e.spawnT = 0;
+      const d = R.makeDef(0, false, true); d.hp = 1e7; d.kb = 1; const e = R.addEnemy(d, R.px + 60, R.py); e.spawnT = 0;      // kb 1: late in a run one in 17 is an ARMORED one, hard to shove
       R.hit(e, 1, 1, 0); const k1 = e.kx;
       R.hit(e, 1, 1, 0); const k2 = e.kx;
       R.enemies.length = 0;

@@ -78,7 +78,7 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 230/230,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 236/236,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -92,7 +92,7 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
   3D menu's SHOP (v0.99.30, front3d.js F.shop: the Snack PowerUps minus
   reroll/skip/banish, which the 3D level-up does not have yet).
 - Look (v0.84.1, Mark's call): the HEROES are pixel art (8-direction sprites,
-  `assets/art3d/<hero>.png`; since v0.99.16 only DANNY, KEVIN and CARLOS are in the picker, HD from Mark's concepts in `tools/art/pl3d/concepts/`; the other three are `hidden` in front3d.js); the snacks, Big Frank, pickups, shots and street
+  `assets/art3d/<hero>.png`; since v0.99.16 only DANNY, KEVIN and CARLOS (and SUPER DUDE MARK since v0.99.91) are in the picker, HD from Mark's concepts in `tools/art/pl3d/concepts/`; the other three are `hidden` in front3d.js); the snacks, Big Frank, pickups, shots and street
   props are low-poly models built in code (`src3d/models3d.js`, thin
   instances, every face with a 16-texels-a-unit pixel grain since v0.99.32;
   each stage's generator places the props). The ground is painted pixel
@@ -425,6 +425,11 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
   3 JOBS a day dealt from the date (`G.deal`; unclaimed ones are paid the next day; no streaks), MEDALS (`G.win`, `cur().fast` / `.medal`).
   The Run is only listened to (`after('kill', ...)` wraps); something new to count = `run.goal('name', n)`. `run.noGoals` turns it off. A
   new weapon / stage / hero needs nothing here; a new GOAL needs a LIST row + STEPS + an icon, a new JOB a J row + a JOBS entry.
+- SUPER DUDE MARK (v0.99.91, DECISIONS F54; PLACEHOLDER ART: `hero_hd.py` key 'mark', STYLE_FROM danny; swap = a picture in `concepts/`, a CONCEPT
+  row, then fronts / turn / anim x4 / `pack3d.py mark=hd` / `portrait3d.py mark`). Weapon `grower` (powers3d `ARS.grower`, `growSnack(e, d, r, n, link, kb)`, `popSoon`,
+  `popStep`; `e.grw` = steps grown), trait = `heroId === 'mark'` in popStep + the kill wrap, big move `STEP.mark` + `gfx.miniBills`, height
+  `PC3.HERO_SIZE`, fusion `balloon`. A pop never pops another by itself (it ran away to 6,000 damage a second). He is in PC.ROSTER only on the 3D page.
+  A NEW HERO needs: art + portrait, front3d ALL_HEROES + ART3D_OVER, HERO_KIT / HERO_ABILITY / BIG_MOVES + STEP / HERO_GROWTH, heroCol, a weapon, the suite's hero lists.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

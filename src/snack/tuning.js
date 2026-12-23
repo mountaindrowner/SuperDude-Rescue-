@@ -427,6 +427,7 @@ PC.SNACK = PC.SNACK || {};
     SAFE: 0.8,                       // nothing hurts you during it, and this long after                      vs .6
     DANNY:  { SEC: 5.0, SEC_RANK: 1.0, SCALE: 2.3, SCALE_RANK: 0.35, STOMP: 0.36, R: 105, K: 1.3, SLAM_K: 2.6, SPEED: 1.2, WAVE_R: 760 },
     KEVIN:  { WAVES: 3, JETS: 3, GAP: 0.75, LANE: 118, LEN: 1080, SPEED: 1250, EVERY: 92, R: 80, K: 1.2, MEDKITS: 1 },
+    MARK:   { SEC: 4.8, SEC_RANK: 0.6, N: 8, N_RANK: 3, RUN: 350, R: 60, K: 0.8, EVERY: 0.34, SCALE: 0.5, SPEED: 1.35, BOOM_R: 290, BOOM_K: 3 },   // v0.99.91
     CARLOS: { COMETS: 12, COMETS_RANK: 6, R: 72, K: 0.8, MOON_AT: 2.9, MOON_R: 350, MOON_R_RANK: 70, MOON_K: 5, PULL: 150 },
   };
   // THE BLENDER: WEAPON FUSION (v0.99.83; PokéBonk's fusion machine, docs/pokebonk_study/fusions.md; the
@@ -434,7 +435,7 @@ PC.SNACK = PC.SNACK || {};
   T.FUSE3D = {
     AT: 6,                           // both weapons need this level (or be evolved)                           vs PB 8, its top; but one of its zones is as long as our whole run
     DMG: 12,                         // one hit of a fusion, x its POW                                        vs PB 17 x 1.3
-    POW: { pizza: 0.43, boba: 0.84, airdrop: 0.7, mocha: 1.08, patch: 0.48, c_shatter: 0.32, c_caramel: 0.71, m_pop: 0.73, m_nacho: 0.57, f_frosty: 0.44, popcorn: 0.87, robots: 1.22, galaxy: 0.52, homerun: 0.64, confetti: 0.76, c_sugar: 0.72, c_boom: 0.29, m_slush: 0.67, f_spicy: 0.55, f_fizzy: 0.86, roller: 0.27, hole: 0.68, lasso: 0.86, globe: 0.34, dinner: 0.59, c_steam: 0.67, c_icecream: 0.48, m_bar: 0.78, f_sticky: 0.55, f_crunchy: 0.8 },                         // each fusion's own size, from the damage audit (a 1-star fusion of two level 8s ~ both of them, and a quarter more)
+    POW: { balloon: 0.7, pizza: 0.43, boba: 0.84, airdrop: 0.7, mocha: 1.08, patch: 0.48, c_shatter: 0.32, c_caramel: 0.71, m_pop: 0.73, m_nacho: 0.57, f_frosty: 0.44, popcorn: 0.87, robots: 1.22, galaxy: 0.52, homerun: 0.64, confetti: 0.76, c_sugar: 0.72, c_boom: 0.29, m_slush: 0.67, f_spicy: 0.55, f_fizzy: 0.86, roller: 0.27, hole: 0.68, lasso: 0.86, globe: 0.34, dinner: 0.59, c_steam: 0.67, c_icecream: 0.48, m_bar: 0.78, f_sticky: 0.55, f_crunchy: 0.8 },                         // each fusion's own size, from the damage audit (a 1-star fusion of two level 8s ~ both of them, and a quarter more)
     EVO_PARENT: 1.35,                // each EVOLVED parent makes it this much stronger, for good             (PB has no evolutions)
     EVO_STARS: 1, STAR_KEEP: 0.5,    // ... and starts it a star higher, plus half the stars it had
     COUNT_KEEP: 0.5,                 // "1 more" rolls of both parents: this share carries over (x how many the fusion makes / 4)
@@ -461,7 +462,7 @@ PC.SNACK = PC.SNACK || {};
     CRACK_X: 1.15,                   // cracked: takes 15% more                                             vs curse x1.25
     BOSS_TIME: 0.35, BIG_TIME: 0.6,  // it wears off bosses and big ones faster; neither can be frozen      vs the same
     // the chance a hit leaves its flavor (slow, heavy weapons often; rapid ones now and then)              vs 12% - 80%
-    CHANCE: { ketchup: 0.6, espresso: 0.8, microwave: 0.25, grease: 0.25, strike: 0.5, pudding: 0.7, gumdrop: 0.9, sprinkle: 0.25, mines: 0.8, seeds: 0.4,
+    CHANCE: { grower: 0.3, ketchup: 0.6, espresso: 0.8, microwave: 0.25, grease: 0.25, strike: 0.5, pudding: 0.7, gumdrop: 0.9, sprinkle: 0.25, mines: 0.8, seeds: 0.4,
               freeze: 1, fridge: 0.6, straw: 0.6, beam: 0.35, resizer: 0.3, zap: 0.35, drone: 0.2, sentry: 0.2, vortex: 0.15 },
     CHANCE_OTHER: 0.18,
     // the combos: x = this hit, splash = share of it to everyone within r                                  vs shatter 2.6 + 70%, electrocuted 1.5 + 80% x12, steam 1.4, inferno 1.3
@@ -577,7 +578,7 @@ PC.SNACK = PC.SNACK || {};
       chests: [[10, 60], [100, 250], [500, 700]],       gold: [[1000, 60], [10000, 250], [50000, 900]],
       evo: [[1, 80], [5, 250], [15, 800]],              fuse: [[1, 100], [10, 400], [30, 1500]],
       combos: [[3, 80], [6, 200]],                      bigs: [[1, 40], [25, 150], [150, 500]],
-      supers: [[1, 60], [20, 300]],                     heroes: [[2, 300], [3, 600]],
+      supers: [[1, 60], [20, 300]],                     heroes: [[2, 300], [3, 600], [4, 1000]],
       jobs: [[3, 80], [30, 400], [100, 1200]],
     },
     // TODAY'S JOBS: one from each row, [what, how many]; easy = any run, hard = a good run   vs PB 3 a day, 60 / 100 / 160 + 50
@@ -654,6 +655,9 @@ PC.SNACK = PC.SNACK || {};
     nayah:    { every: 10, max: 4, label: 'Heals more every 10 levels',
                 call: 'HEALS MORE!', grow: function (st) { st.metaRegen = (st.metaRegen || 0) + 0.3; st.regen = (st.regen || 0) + 0.3; } },
   };
+  // (v0.99.91 SUPER DUDE MARK, 3D only: Danny hits harder, Mark fires faster)
+  T.HERO_GROWTH.mark = { every: 10, max: 5, label: 'Fires 5% faster every 10 levels',
+    call: 'FIRES FASTER!', grow: function (st, n) { var f = ratio(0.05, n, -1); st.heroCd *= f; st.cdMult *= f; } };
   // a hero's starting weapon begins above level 1 (Snack only). Victoria's
   // Sentry Bot was the weakest opener (careers: deaths at 1-4 min)
   // vs: some VS characters start with a bonus (+1 Amount, +10% Speed)
