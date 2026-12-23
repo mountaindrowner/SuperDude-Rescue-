@@ -79,7 +79,7 @@ def ragged(im):
 HEALED = ('mark',)                        # the other heroes' sheets were approved as they are
 EATEN = 1.22                              # this many times raggeder than the direction's middle frame = eaten
 HEAL = {'jump': {4: (3,), 5: (4, 3, 6), 6: (7,), 7: (6,), 2: (7,)}, 'slide': {1: (0,), 2: (3,), 3: (2,), 4: (1, 5), 5: (0, 4)}}
-# frames swapped by hand: a pose that looked wrong (DECISIONS F51: here his hand landed in front of his waist)
+# frames swapped by hand, for a pose that looks wrong (DECISIONS F51), e.g. ('mark', 'slide', 'south'): {4: 1, 5: 0}
 SWAP = {('mark', 'slide', 'south'): {4: 1, 5: 0}}
 def heal(key, name, d, lst):
     R = [ragged(im) for im in lst]; mid = sorted(R)[len(R) // 2]; out = list(lst)

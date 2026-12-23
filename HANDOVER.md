@@ -16,6 +16,13 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-23 - v0.99.93 (page Version 109): SUPER DUDE MARK again (F56): Danny's height, a Hispanic face, faded sides + a messy comb over
+  with a part, everything redrawn.**
+  - Six fronts (tools/art/pl3d/concepts/mark_fronts), option 2 used; 8 directions; walk / run / jump / slide, jump and slide drawn twice and the cleaner take kept.
+  - Same kit. New portrait and MINI MARKS icon.
+  Suite 236/236.
+  NEXT: PHASE 7 PART 2, GROWING YOUR HEROES (hero levels + suit upgrades). OPEN: electricity in his pops? earning stages (F53).
+
 - **2026-12-23 - v0.99.92 (page Version 108): SUPER DUDE MARK'S REAL LOOK, from Mark's own picture (F55).**
   - PixelLab, the same way as Danny: 3 front options, B picked by us (sheet sent to him), 8 directions, walk / run / jump / slide.
     Swapping to A or C = `hero_hd.py turn mark 0|2`, the 4 anims, pack3d, portrait3d, the big move icon.

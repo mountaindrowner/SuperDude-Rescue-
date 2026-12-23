@@ -35,7 +35,7 @@ DIRS8 = P.DIRS8
 # what each ORIGINAL sprite visibly shows (no names, no personality words)
 LOOK = {
     # SUPER DUDE MARK, from Mark's own picture (2026-12-23; the whole sheet is concepts/mark_concept_sheet.png)
-    'mark':     'the same man as the style image: warm brown skin, big wavy swept-back black hair with blue-grey shine, thick black eyebrows, black rectangular glasses, a simple thin black mustache, calm confident smile, an open long white lab coat with red and blue pens in the chest pocket, a black t-shirt with a yellow lightning bolt, blue jeans with rolled cuffs, black and white sneakers',
+    'mark':     'a friendly Hispanic Latino man in his thirties, light brown tan skin, short dark brown-black hair: a clean skin fade on both sides and back, longer on top with a clear side part line on one side and a slightly messy comb over swept across to the other side, a few loose strands, normal dark eyebrows, black rectangular glasses, a neat simple short mustache, light stubble, warm smile, an open long white lab coat with red and blue pens in the chest pocket, a black t-shirt with a yellow lightning bolt, blue jeans with rolled cuffs, black and white sneakers',
     'danny':    'the same young man as the style image: spiky brown hair under a red baseball cap worn backwards, black rectangular glasses, light stubble, big excited grin, a long white lab coat, black t-shirt with a white atom symbol with a yellow centre, red and blue pens in the chest pocket, cuffed blue jeans, black and white high-top sneakers',
     'josh':     'the same young man as the style image: brown wide-brim hat with a dark band, brown hair, olive-khaki shirt with rolled sleeves, olive-khaki trousers, dark brown belt, brown boots, a coiled brown rope at his hip',
     'kevin':    'the same young man as the style image: tan skin, wavy shoulder-length brown hair, big friendly smile, black t-shirt with a white winged star emblem, olive green harness straps with pouches on the chest, grey belt buckle, olive cargo pants with grey knee pads, black fingerless gloves, grey-brown combat boots, a small orange tag on his belt',
@@ -85,7 +85,7 @@ def fronts(key, n=3):
     st = P.load(); s = st.setdefault(key, {}); s.setdefault('fronts', {})
     if key in CONCEPT:
         ref = concept_ref(key); ref.save(os.path.join(OUT, '%s_concept_ref.png' % key))
-        usage = 'This IS the character design. Keep the exact face, glasses, mustache, hair, skin tone, outfit and colours; redraw him as a clean pixel art game sprite in the same pose.' if key == 'mark' else 'This IS the character design: a 3D model shown in a T-pose. Keep the face, hair, skin tone, outfit, every piece of gear and the colours exactly; redraw him as a pixel art sprite with arms relaxed at his sides.'
+        usage = 'Keep the OUTFIT, glasses, body, pose, size and pixel art style exactly. CHANGE the head: a NEW haircut (short faded sides, a side part, a messy comb over on top, NOT a tall wavy pompadour) and a Hispanic Latino face, as described.' if key == 'mark' else 'This IS the character design: a 3D model shown in a T-pose. Keep the face, hair, skin tone, outfit, every piece of gear and the colours exactly; redraw him as a pixel art sprite with arms relaxed at his sides.'
         desc = LOOK[key] + CONCEPT_TAIL
     elif key in STYLE_FROM:
         f2 = front(STYLE_FROM[key]); f2 = f2.resize((f2.width, f2.height), Image.NEAREST); ref = pad(f2, (f2.width + 11) // 4 * 4, (f2.height + 9) // 4 * 4)
@@ -171,7 +171,7 @@ if __name__ == '__main__':
     cmd, key = sys.argv[1], sys.argv[2]
     KEY = key
     P.log('balance', P.call('GET', '/balance').get('subscription', {}).get('generations'))
-    if cmd == 'fronts': fronts(key)
+    if cmd == 'fronts': fronts(key, int(sys.argv[3]) if len(sys.argv) > 3 else 3)
     elif cmd == 'turn': turn(key, int(sys.argv[3]))
     elif cmd == 'walk': walk(key)
     elif cmd == 'anim':      # anim <hero> <purpose> <template> <dir,dir|all> [sliders json]

@@ -2023,9 +2023,9 @@ async function startRun(p, hero, stage, mortal) {
       R.enemies.length = 0; R.popQ = []; R.weapons = k[0]; R.director = k[1]; R.heroId = k[2]; delete R.critRoll; R.gems.length = 0; R.pending = 0; R._fw = ''; return Object.values(out).every(v => v === true) || out;
     });
   });
-  await test('mark', 'his kit is his own: starts with the GROW RAY (nobody else is offered it), a little shorter than Danny, fires faster as he levels, MINI MARKS are hidden again after the show', async () => {
+  await test('mark', 'his kit is his own: starts with the GROW RAY (nobody else is offered it), the same height as Danny (v0.99.93), fires faster as he levels, MINI MARKS are hidden again after the show', async () => {
     return await page.evaluate(() => {
-      const R = PC3.game, G = PC3.gfx, out = {}, A = PC.ART3D, W = PC3.WEAPONS; const tall = id => { const b = G.heroBill(PC3.HERO_H, id), h = b.h * A[id].fig; b.sp.dispose(); return h; }; const q = tall('mark') / tall('danny'); out.short = q > 0.82 && q < 0.95 || q;
+      const R = PC3.game, G = PC3.gfx, out = {}, A = PC.ART3D, W = PC3.WEAPONS; const tall = id => { const b = G.heroBill(PC3.HERO_H, id), h = b.h * A[id].fig; b.sp.dispose(); return h; }; const q = tall('mark') / tall('danny'); out.sameHeight = q > 0.96 && q < 1.04 || q;
       out.kit = PC3.HERO_KIT.mark === 'grower' && W.grower.hero === 'mark' && PC.heroById('mark').name === 'MARK' && !!PC3.BIG_MOVES.mark && !!PC3.HERO_ABILITY.mark; const h0 = R.heroId, w0 = R.weapons; R.weapons = []; R.heroId = 'danny'; let n = 0, m = 0; for (let i = 0; i < 40; i++) n += R.handPool().filter(c => c.key === 'grower').length; R.heroId = 'mark'; for (let i = 0; i < 40; i++) m += R.handPool().filter(c => c.key === 'grower').length; out.only = n === 0 && m > 0; R.heroId = h0; R.weapons = w0;
       const st = { heroCd: 1, cdMult: 1 }; PC.SNACK.HERO_GROWTH.mark.grow(st, 1); out.faster = st.cdMult < 1; const L = G._minis && G._minis.mark; out.minis = !!L && L.length >= 22 && L.every(b => !b.sp.isVisible); out.evo = PC.EVOLUTIONS.some(e => e.base === 'grower' && !!PC.SNACK.passive(e.requires));
       return Object.values(out).every(v => v === true) || out;

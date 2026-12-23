@@ -381,7 +381,7 @@
    }
   }
  },
- "mark": {
+ "mark_v2": {
   "fronts": {
    "1": {
     "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/mk2/mark_front1.png",
@@ -479,6 +479,128 @@
      "south-east",
      "south-west",
      "west"
+    ]
+   }
+  }
+ },
+ "mark": {
+  "fronts": {
+   "1": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/mk3/mark_final.png",
+    "source_image_id": null
+   },
+   "0": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/mk3/mark_front0.png",
+    "source_image_id": "aa16bda3-a62a-5679-8e97-09e8fa7a8e9f"
+   },
+   "4": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/mk3/mark_front4.png",
+    "source_image_id": "0d7208f0-e29c-515c-9526-8c8de0e7cfbb"
+   },
+   "3": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/mk3/mark_front3.png",
+    "source_image_id": "b98cf8f2-ab21-5d0c-9968-0ba697ccd04c"
+   },
+   "5": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/mk3/mark_front5.png",
+    "source_image_id": "7c836946-e6b8-50a5-9d62-8a3c7cdeb6ec"
+   },
+   "2": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/mk3/mark_front2.png",
+    "source_image_id": "cf619ff2-9d52-5d41-ac50-a317e5ae7a8b"
+   }
+  },
+  "char": "1a1cd343-719f-495d-bdb5-c284e02347ca",
+  "pick": 1,
+  "anims": {
+   "walk": {
+    "template": "walk",
+    "group": "6b668b52-fe30-4b77-b78e-7b22612cc6df",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "run": {
+    "template": "running-6-frames",
+    "group": "c7d7e2e4-52ef-468e-b83a-7a6a9e09adf0",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "jump": {
+    "template": "jumping-1",
+    "group": "d44a0b53-0fa2-43fa-8e03-412e91428eff",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "slide": {
+    "template": "running-slide",
+    "group": "c36e1611-1854-4b3b-9b0c-c3a560ba0282",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "jump2": {
+    "template": "jumping-1",
+    "group": "2c24e10c-1e50-40a2-9065-398e6d29acec",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "slide2": {
+    "template": "running-slide",
+    "group": "bfded98a-abc8-4b75-9a17-841b308c7d14",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
     ]
    }
   }

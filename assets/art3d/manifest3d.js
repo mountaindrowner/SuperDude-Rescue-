@@ -105,7 +105,7 @@ PC.ART3D = {
     "row": 16
    },
    "run": {
-    "cyc": 0.881,
+    "cyc": 0.804,
     "n": 6,
     "row": 8
    },
@@ -114,15 +114,15 @@ PC.ART3D = {
     "row": 24
    },
    "walk": {
-    "cyc": 0.493,
+    "cyc": 0.507,
     "n": 6,
     "row": 0
    }
   },
-  "ch": 134,
+  "ch": 138,
   "cols": 6,
-  "cw": 124,
-  "fig": 0.963,
+  "cw": 126,
+  "fig": 0.906,
   "file": "assets/art3d/mark.png",
   "hd": 1,
   "rows": 32

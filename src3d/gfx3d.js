@@ -147,7 +147,9 @@ window.PC3 = window.PC3 || {};
     sp.width = b.w; sp.height = b.h;
     return b;
   };
-  PC3.HERO_SIZE = { mark: 0.88 };                       // v0.99.91 (Mark: "a little shorter than Super Dude Danny")
+  // a hero's size on top of `fig` (the tallest WALK frame). Mark's walk bobs less than Danny's, so equal figs stood him 2% taller:
+  // measured from behind, standing, both are now 1.58 units.
+  PC3.HERO_SIZE = { mark: 0.98 };                        // v0.99.93 Mark: "make SuperDude mark the same height as SuperDude Danny"
   // v0.99.91 a pool of little copies of a hero (MARK's big move): made once, hidden until used
   PC3.Gfx.prototype.miniBills = function (id, n, sc) {
     var P = this._minis = this._minis || {}, A = PC.ART3D[id];

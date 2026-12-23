@@ -510,6 +510,11 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   swept-back black hair, thick brows, black rectangular glasses, thin mustache, open white lab coat with red + blue pens, black
   t-shirt with a gold LIGHTNING BOLT, blue jeans with rolled cuffs, black and white sneakers. The picture is
   `tools/art/pl3d/concepts/mark_concept_sheet.png`; front option B of three was used (our pick, shown to him).
+- **F56. SUPER DUDE MARK, THE HAIR, THE FACE AND THE HEIGHT** (Mark, 2026-12-23: "make SuperDude mark the same height as SuperDude Danny
+  ... he looks a little Indian when he should look Hispanic. Can we make his hair part too? So he's got like a fade on the side, but on
+  top it's ... a messy comb over with a part"). It replaces F55's hair and face and F54's "a little shorter"; the outfit, glasses and
+  bolt of his picture stay. CANON HEAD: Hispanic, light brown skin, faded sides and back, a visible part line, a messy comb over,
+  black glasses, a neat mustache with light stubble. Six fronts were drawn (`concepts/mark_fronts/`); option 2 was used (our pick, shown to him).
 
 ## 11. Performance
 
