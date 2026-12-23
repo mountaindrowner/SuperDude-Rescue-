@@ -23,6 +23,7 @@ window.PC3 = window.PC3 || {};
   var LOOKS = {
     stone: { b: ['#bdb6a6', '#afa797', '#c9c2b3', '#b6ad9b'], cap: ['#e4ddcd', '#d6cebc'], step: ['#d8d1c1', '#cbc3b1'], nose: '#f0eadc' },
     rock:  { b: ['#8f8778', '#7f7768', '#9c9484', '#877e6c'], cap: ['#7fae52', '#74a24a'], step: ['#a9784a', '#9b6b3f'], nose: '#c99a64' },
+    cake:  { b: ['#e2a866', '#fff1e2', '#eab878', '#ffe6ee'], cap: ['#ff9ecb', '#ffb0d5'], step: ['#d99a52', '#c98a44'], nose: '#fff6fa' },      // v0.99.86 a giant layer cake: sponge, cream, dripping icing, wafer stairs
   };
   // a chunky 20-sided boulder (a ball is 80: a whole ledge of them cost more than the rest of the park)
   function boulder(S, r, col, p, s) { S.add(BABYLON.MeshBuilder.CreateIcoSphere('b', { radius: r, subdivisions: 1, flat: true }, PC3.scene), col, { p: p, s: s, r: [p[0] * 3.1, p[2] * 2.3, 0] }); }
@@ -34,7 +35,8 @@ window.PC3 = window.PC3 || {};
       for (i = 0; i < n; i++) for (r = 0; r < 2; r++) {
         a = (i + (r ? 0.5 : 0)) * da; if (gap(a, sr, 24)) continue; var q = H(i, r, 101 + si), x = Q.x + Math.cos(a) * (sr + 8), y = Q.y + Math.sin(a) * (sr + 8);
         if (rock) { var o = 6 + H(i, r, 107 + si) * 12 - r * 5; boulder(S, 0.92 + q * 0.2, L.b[(q * 4) | 0], [(Q.x + Math.cos(a) * (sr + o)) / U, lo + 0.2 + r * 0.78, -(Q.y + Math.sin(a) * (sr + o)) / U], [1, 0.72 + q * 0.2, 0.9]); }
-        else box(S, x, y, cw - 2.5, 20, lo - 0.25 + r * 0.86, r ? 0.86 : 0.84, L.b[(q * 4) | 0], a + Math.PI / 2);
+        else box(S, x, y, cw - 2.5, 20, lo - 0.25 + r * 0.86, r ? 0.86 : 0.84, L.b[look === 'cake' ? r + (i % 2) * 2 : (q * 4) | 0], a + Math.PI / 2);
+        if (look === 'cake' && r) { var dl = 0.25 + H(i, si, 131) * 0.75; box(S, Q.x + Math.cos(a) * (sr + 19), Q.y + Math.sin(a) * (sr + 19), cw * 0.52, 7, lo + Q.d - dl, dl, L.cap[i % 2], a + Math.PI / 2); }
       }
       for (i = 0; i < n; i++) { a = (i + 0.25) * da; if (gap(a, sr, 26)) continue; box(S, Q.x + Math.cos(a) * (sr - 1), Q.y + Math.sin(a) * (sr - 1), cw - 1 + (rock ? 6 : 0), rock ? 40 : 44, lo + Q.d - 0.05, rock ? 0.14 + H(i, si, 109) * 0.08 : 0.17, L.cap[i % 2], a + Math.PI / 2); }
     });
@@ -148,4 +150,99 @@ window.PC3 = window.PC3 || {};
     out.forEach(function (m) { m.isPickable = false; if (m.pcTick) m.pcTick(0, 0.016); });
     return out;
   };
+
+  // ======================= SWEET SUBURBS (v0.99.86) =======================================================
+  var SB = B.SUB = {
+    CUP: { x: 490, y: -1760 }, TOWER: { x: -900, y: -1280 }, GREEN: { x: 256, y: 256, r: 300 }, LOLLY: { x: 1792, y: -1280 },
+    CAKE: { x: -1300, y: 1900, steps: [300, 196], d: 1.5, e: 12, st: { hw: 36, r0: 112, r1: 352, side: 1 } },
+    BOWL: { x: 1900, y: 1900 }, WHISK: { x: 2080, y: 1960 }, BUS: { x: 560, y: 1160 }, FLAG: { x: 26, y: 1072 }, SCHOOL: { x: 256, y: 1185 },
+    BURIED: [{ x: 1360, y: 1560, c: '#e0708c' }, { x: 2330, y: 1560, c: '#6f86cf' }, { x: 1500, y: 2250, c: '#6fae7c' }],
+    HOOPS: [{ x: 1792, y: -640, s: -1 }, { x: 1400, y: -250, s: 1 }, { x: 2100, y: -250, s: 1 }, { x: 1400, y: 760, s: -1 }, { x: 2100, y: 760, s: -1 }],
+    GIFTS: [[60, 520], [122, 516], [238, 520], [300, 518]],
+  };
+  SB.hoop = function (q) { return { x: q.x + 84, y: q.y - q.s * 84 }; };
+  B.suburb = function (sc, K) {
+    var S = new PC3.Soup(), M = lit(), out = [], i, k, a, sd, SP = ['#ff5fa8', '#35c0ff', '#ffd23c', '#8ad85a', '#b45ce8'];
+    function flush(name) { out.push(S.mesh('sub_' + name, M)); S = new PC3.Soup(); }
+    function own(name, fn, x, y, z) { var T = new PC3.Soup(); fn(T); var m = T.mesh('sub_' + name, M); m.position.set(x / U, y, -z / U); out.push(m); return m; }
+    // ---- THE GIANT CUPCAKE: a bakery you can see from anywhere (its solid is the shop's own) ----
+    var X = SB.CUP.x / U, Z = -SB.CUP.y / U;
+    for (i = 0; i < 24; i++) { a = i / 24 * TAU; S.box(0.98, 3.9, 0.34, i % 2 ? '#ff8fbf' : '#fff0f6', [X + Math.sin(a) * 3.35, 1.95, Z + Math.cos(a) * 3.35], [-0.12, a, 0]); }
+    S.cyl(6.4, 5.4, 3.8, 12, '#ff9ecb', [X, 1.9, Z]);
+    [[7.9, 3.9, 1.1], [6.7, 4.8, 1.1], [5.2, 5.7, 1.1], [3.6, 6.6, 1.0], [2.0, 7.4, 0.9]].forEach(function (q, n) { S.cyl(q[0] * 0.86, q[0], q[2] * 0.6, 14, n % 2 ? '#fff6ec' : '#fffdf8', [X, q[1], Z]); S.cyl(q[0] * 0.62, q[0] * 0.86, q[2] * 0.4, 14, n % 2 ? '#fbeadb' : '#fff2e4', [X, q[1] + q[2] * 0.5, Z]); });
+    for (i = 0; i < 46; i++) { a = H(i, 1, 141) * TAU; k = H(i, 2, 141); var sr = 3.75 - k * 2.6, shy = 4.05 + k * 3.2; S.box(0.46, 0.13, 0.13, SP[i % 5], [X + Math.cos(a) * sr, shy, Z + Math.sin(a) * sr], [H(i, 3, 141) * 2, a, 0.5]); }
+    S.ball(0.8, '#e2283c', [X, 8.5, Z]); S.ball(0.22, '#ffb0b8', [X - 0.35, 8.85, Z + 0.5]); S.box(0.1, 1.1, 0.1, '#5a8f3a', [X + 0.12, 9.5, Z], [0, 0, -0.25]);
+    S.box(0.24, 2.1, 1.5, '#7a4a28', [X - 3.42, 1.0, Z]); S.box(0.3, 0.5, 1.9, '#fff6fa', [X - 3.5, 2.25, Z]); S.box(0.16, 0.16, 0.16, '#ffd23c', [X - 3.6, 1.0, Z + 0.45]);
+    for (sd = -1; sd <= 1; sd += 2) { S.box(0.24, 1.0, 1.0, '#8fd8ff', [X - 3.1, 1.75, Z + sd * 1.75], [0, sd * 0.45, 0]); S.box(0.3, 0.12, 1.2, '#fff6fa', [X - 3.14, 1.2, Z + sd * 1.75], [0, sd * 0.45, 0]); }
+    for (k = 0; k < 6; k++) S.box(1.0, 0.1, 0.4, k % 2 ? '#fff6fa' : '#ff5fa8', [X - 3.95, 2.62, Z - 1.0 + k * 0.4], [0, 0, 0.35]);
+    flush('cupcake'); var cpm = out[out.length - 1];
+    // the camera is in it, or it stands between the camera and you: see through it
+    cpm.pcTick = function (t, dt) { var cm = PC3.cam && PC3.cam.position, R = PC3.game, op = 1; if (cm && R && R.px !== undefined) { var ux = R.px / U - cm.x, uz = -R.py / U - cm.z, ul = Math.sqrt(ux * ux + uz * uz) || 1, vx = X - cm.x, vz = Z - cm.z, va = (vx * ux + vz * uz) / ul; if (vx * vx + vz * vz < 21 || (va > 0 && va < ul && Math.abs(vx * uz - vz * ux) / ul < 4)) op = 0.25; } cpm.visibility += (op - cpm.visibility) * Math.min(1, (dt || 0.016) * 10); };
+    // ---- THE DONUT TOWER over the pocket park: four legs you walk between ----
+    var T0 = SB.TOWER, tx = T0.x / U, tz = -T0.y / U;
+    for (i = 0; i < 4; i++) { var lx = (i & 1 ? 1 : -1), lz = (i & 2 ? 1 : -1); S.box(0.3, 6.5, 0.3, '#eef2f8', [tx + lx * 2.05, 3.2, tz + lz * 2.05], [-lz * 0.1, 0, lx * 0.1]); S.box(0.8, 0.3, 0.8, '#8f98ac', [tx + lx * 2.35, 0.15, tz + lz * 2.35]); }
+    for (k = 0; k < 2; k++) { var bw = 4.0 - k * 0.7, bh = 2.7 + k * 2.1; for (sd = -1; sd <= 1; sd += 2) { S.box(bw, 0.16, 0.16, '#c9d2e2', [tx, bh, tz + sd * bw / 2]); S.box(0.16, 0.16, bw, '#c9d2e2', [tx + sd * bw / 2, bh, tz]); } }
+    S.cyl(3.6, 3.6, 1.7, 12, '#8fd8ff', [tx, 7.2, tz]); S.cyl(3.75, 3.75, 0.3, 12, '#fff6fa', [tx, 6.5, tz]); S.cyl(3.75, 3.75, 0.3, 12, '#fff6fa', [tx, 7.9, tz]); S.cyl(0.6, 3.6, 0.9, 12, '#ff9ecb', [tx, 8.45, tz]);
+    flush('tower');
+    var dm = own('donut', function (T) { for (var q = 0; q < 18; q++) { var g = q / 18 * TAU, cg = Math.cos(g) * 1.8, sg0 = Math.sin(g) * 1.8; T.box(1.3, 0.78, 0.86, '#d9a05a', [cg, sg0, 0], [0, 0, g]); T.box(0.9, 0.7, 1.0, '#d9a05a', [cg, sg0, 0], [0, 0, g]); T.box(1.12, 0.74, 1.1, '#ff8fc4', [cg * 0.985, sg0 * 0.985, 0], [0, 0, g]); T.box(0.76, 0.68, 1.36, '#ff9ecb', [cg, sg0, 0], [0, 0, g]); } for (q = 0; q < 34; q++) { var b = H(q, 1, 143) * TAU, r = 1.45 + H(q, 2, 143) * 0.75, sg = q % 2 ? 1 : -1; T.box(0.4, 0.12, 0.12, SP[q % 5], [Math.cos(b) * r, Math.sin(b) * r, sg * 0.71], [0, 0, H(q, 3, 143) * 3]); } }, T0.x, 11.0, T0.y);
+    dm.pcTick = function (t) { dm.rotation.y = t * 0.4; };
+    // ---- THE BIG LAYER CAKE (SPRINKLE PARK): three-unit cake with wafer stairs, candles round the top ----
+    B.terrace(S, SB.CAKE, 'cake'); var CK = SB.CAKE;
+    for (i = 0; i < 90; i++) { a = H(i, 4, 145) * TAU; k = i % 2; var cr = CK.steps[k] - 12 - H(i, 5, 145) * 26; if (Math.abs(Math.sin(a)) * cr < 50 && Math.cos(a) > 0) continue; S.box(0.34, 0.08, 0.1, SP[i % 5], [(CK.x + Math.cos(a) * cr) / U, CK.d * (k + 1) + 0.14, -(CK.y + Math.sin(a) * cr) / U], [0, H(i, 6, 145) * 3, 0]); }
+    SB.candles().forEach(function (c, n) { var cx = c[0] / U, cz = -c[1] / U; for (var b = 0; b < 5; b++) S.box(0.36, 0.42, 0.36, b % 2 ? '#ffffff' : SP[n % 5], [cx, 3.2 + b * 0.42, cz], [0, 0.4 * b, 0]); S.box(0.06, 0.2, 0.06, '#3a2a1a', [cx, 5.2, cz]); S.ball(0.2, '#ffb02e', [cx, 5.45, cz], [1, 1.6, 1]); S.ball(0.1, '#fff2a8', [cx, 5.42, cz], [1, 1.6, 1]); });
+    flush('cake');
+    // ---- THE MIXING BOWL: where the FROSTING FLOOD came from. Tipped over, still pouring toward the town ----
+    var BW = SB.BOWL, h0 = K.M.h(BW.x, BW.y), bx = BW.x / U, bz = -BW.y / U, tl = 0.86, cs = Math.cos(tl), sn = Math.sin(tl);
+    function on(u, r, an) { return [bx + Math.cos(an) * r, h0 + 2.0 + u * cs - Math.sin(an) * r * sn, bz + u * sn + Math.sin(an) * r * cs]; }        // a spot in the tipped bowl's own frame (u along its axis)
+    S.cyl(6.6, 3.2, 2.7, 16, '#3f97dc', on(0, 0, 0), [tl, 0, 0]); S.cyl(7.3, 7.0, 0.5, 16, '#2f7cc0', on(1.3, 0, 0), [tl, 0, 0]); S.cyl(5.9, 5.0, 0.7, 16, '#fff2f6', on(-0.3, 0, 0), [tl, 0, 0]); S.cyl(5.7, 5.7, 0.2, 16, '#ffb9d8', on(1.52, 0, 0), [tl, 0, 0]); S.cyl(3.4, 4.6, 0.3, 14, '#fff2f6', on(1.68, 0, 0), [tl, 0, 0]); S.cyl(1.2, 2.6, 0.4, 12, '#ffd6e6', on(1.95, 0, 0), [tl, 0, 0]); S.cyl(5.45, 4.35, 0.5, 16, '#ffffff', on(-0.7, 0, 0), [tl, 0, 0]);
+    for (i = 0; i < 16; i++) { a = i / 16 * TAU; var p0 = on(-0.35, 2.55, a); S.box(0.5, 0.5, 0.2, i % 2 ? '#ffffff' : '#ff9ecb', p0, [0, -a + Math.PI / 2, 0]); }
+    for (i = 0; i < 17; i++) { var fy = BW.y - 96 - i * 24, fw = 2.6 + i * 0.12 + Math.sin(i * 1.3) * 0.35, fh = K.M.h(BW.x, fy); S.cyl(fw * 0.9, fw, 0.34, 10, i % 3 ? '#ffd6e6' : '#fff2f6', [bx + Math.sin(i * 0.8) * 0.35, fh + 0.13 + (i < 2 ? 0.7 - i * 0.3 : 0), -fy / U], undefined, [1, 1, 0.62]); }
+    for (i = 0; i < 26; i++) { fy = BW.y - 110 - H(i, 7, 147) * 390; S.box(0.34, 0.1, 0.1, SP[i % 5], [bx + (H(i, 8, 147) - 0.5) * 2.4, K.M.h(BW.x, fy) + 0.34, -fy / U], [0, H(i, 9, 147) * 3, 0]); }
+    flush('bowl');
+    var blobs = []; for (i = 0; i < 5; i++) blobs.push(own('blob' + i, function (T) { T.ball(0.75, i % 2 ? '#fff2f6' : '#ffb9d8', [0, 0, 0], [1.25, 0.5, 1]); T.box(0.3, 0.1, 0.1, SP[i], [0.1, 0.36, 0.1], [0, i, 0]); }, BW.x, 0, BW.y));
+    blobs[0].pcTick = function (t) { for (var n = 0; n < 5; n++) { var u = (t * 0.07 + n / 5) % 1, y = BW.y - 90 - u * 400, s = Math.min(1, u * 8) * Math.min(1, (1 - u) * 6); blobs[n].position.set(bx + Math.sin(u * 9 + n) * 0.6, K.M.h(BW.x, y) + 0.3 + (u < 0.08 ? (0.08 - u) * 12 : 0), -y / U); blobs[n].scaling.set(s, s * (1 + Math.sin(t * 4 + n) * 0.12), s); } };
+    var WK = SB.WHISK, wx = WK.x / U, wz = -WK.y / U, wh = K.M.h(WK.x, WK.y); S.cyl(0.5, 0.6, 2.6, 8, '#e2452e', [wx + 1.5, wh + 4.2, wz], [0, 0, -0.42]); for (i = 0; i < 3; i++) S.torus(2.5, 0.16, 12, '#dfe6f0', [wx + 0.35, wh + 1.7, wz], [Math.PI / 2, i * 1.047, 0], [1, 1, 1.45]);
+    flush('whisk');
+    // ---- the houses the flood buried on FROSTING ROW: only their roofs stick out ----
+    SB.BURIED.forEach(function (b, n) { var h = K.M.h(b.x, b.y), x = b.x / U, z = -b.y / U; for (sd = -1; sd <= 1; sd += 2) { S.box(3.6, 0.2, 2.3, b.c, [x, h + 0.62, z + sd * 0.86], [sd * 0.62, 0, 0]); S.box(3.7, 0.16, 0.9, '#fff6fa', [x, h + 1.18, z + sd * 0.38], [sd * 0.62, 0, 0]); for (k = 0; k < 5; k++) S.box(0.4, 0.14, 0.6 + H(k, n, 149) * 0.5, '#fff6fa', [x - 1.5 + k * 0.75, h + 0.86, z + sd * 0.8], [sd * 0.62, 0, 0]); } S.box(3.2, 1.0, 1.4, '#ffeede', [x, h + 0.35, z]); S.box(0.5, 1.5, 0.5, '#c0564a', [x + 1.0, h + 1.2, z - 0.4]); S.cyl(0.85, 0.7, 0.24, 8, '#fff6fa', [x + 1.0, h + 2.0, z - 0.4]); for (k = 0; k < 9; k++) S.ball(0.6, k % 2 ? '#ffd6e6' : '#fff2f6', [x + Math.cos(k * 0.7) * 1.9, h + 0.08, z + Math.sin(k * 0.7) * 1.7], [1.2, 0.5, 1]); });
+    flush('buried');
+    // ---- THE SCHOOL: a clock tower, a flag, the yellow bus ----
+    var SC = SB.SCHOOL, sx = SC.x / U, sz = -SC.y / U; S.box(2.2, 3.6, 2.2, '#f4f7ff', [sx, 4.6, sz]); S.box(2.5, 0.24, 2.5, '#5f78c8', [sx, 6.4, sz]); S.cyl(0, 3.3, 1.9, 4, '#5f78c8', [sx, 7.45, sz], [0, Math.PI / 4, 0]); S.ball(0.22, '#ffd23c', [sx, 8.5, sz]);
+    for (sd = -1; sd <= 1; sd += 2) { S.cyl(1.5, 1.5, 0.12, 14, '#ffd23c', [sx, 5.35, sz + sd * 1.12], [Math.PI / 2, 0, 0]); S.cyl(1.24, 1.24, 0.14, 14, '#ffffff', [sx, 5.35, sz + sd * 1.14], [Math.PI / 2, 0, 0]); S.box(0.1, 0.5, 0.08, '#2b2e40', [sx, 5.55, sz + sd * 1.24]); S.box(0.36, 0.1, 0.08, '#2b2e40', [sx + 0.15, 5.35, sz + sd * 1.24]); }
+    var fx = SB.FLAG.x / U, fz = -SB.FLAG.y / U; S.cyl(0.1, 0.14, 5.6, 6, '#dfe6f0', [fx, 2.8, fz]); S.ball(0.16, '#ffd23c', [fx, 5.7, fz]);
+    var bs = SB.BUS, gx = bs.x / U, gz = -bs.y / U; S.box(1.7, 1.5, 4.8, '#ffc62e', [gx, 1.25, gz]); S.box(1.74, 0.16, 4.84, '#2b2e40', [gx, 1.0, gz]); S.box(1.5, 0.2, 4.4, '#fff3c8', [gx, 2.08, gz]); S.box(1.6, 0.8, 0.9, '#ffb61e', [gx, 0.85, gz + 2.7]); S.box(1.4, 0.7, 0.1, '#8fd8ff', [gx, 1.6, gz + 2.42]); for (sd = -1; sd <= 1; sd += 2) { for (k = 0; k < 5; k++) S.box(0.06, 0.5, 0.62, '#8fd8ff', [gx + sd * 0.86, 1.6, gz - 1.8 + k * 0.85]); for (k = -1; k <= 1; k += 2) S.cyl(0.8, 0.8, 0.3, 10, '#2b2e40', [gx + sd * 0.75, 0.4, gz + k * 1.6], [0, 0, Math.PI / 2]); S.box(0.24, 0.2, 0.08, '#fff6d8', [gx + sd * 0.5, 0.8, gz + 3.17]); }
+    flush('school');
+    var fl = own('flag', function (T) { for (var q = 0; q < 5; q++) T.box(0.36, 1.1, 0.05, q % 2 ? '#fff6fa' : '#ff5fa8', [0.24 + q * 0.34, 0, Math.sin(q * 1.2) * 0.12]); }, SB.FLAG.x, 4.95, SB.FLAG.y); fl.pcTick = function (t) { fl.rotation.y = Math.sin(t * 1.3) * 0.35; };
+    // ---- the CUL-DE-SACS' basketball hoops, and the birthday presents round the school field ----
+    SB.HOOPS.forEach(function (q) { var p = SB.hoop(q), x = p.x / U, z = -p.y / U, ya = Math.atan2(q.x - p.x, -(q.y - p.y)), c = Math.sin(ya), n = Math.cos(ya); S.box(0.2, 3.1, 0.2, '#5a6480', [x, 1.55, z]); S.box(1.7, 1.15, 0.1, '#ffffff', [x + c * 0.45, 3.2, z + n * 0.45], [0, ya, 0]); S.box(0.7, 0.5, 0.12, '#e2452e', [x + c * 0.46, 3.05, z + n * 0.46], [0, ya, 0]); S.box(0.5, 0.36, 0.14, '#ffffff', [x + c * 0.47, 3.05, z + n * 0.47], [0, ya, 0]); S.cyl(0.84, 0.84, 0.09, 8, '#ff7a2e', [x + c * 0.92, 2.8, z + n * 0.92]); S.cyl(0.7, 0.44, 0.5, 8, '#eef2f8', [x + c * 0.92, 2.52, z + n * 0.92]); });
+    flush('hoops');
+    SB.gifts().forEach(function (g, n) { var x = g[0] / U, z = -g[1] / U, c1 = SP[n % 5], c2 = SP[(n + 2) % 5]; S.box(1.5, 1.2, 1.5, c1, [x, 0.6, z]); S.box(0.3, 1.24, 1.54, '#fff6fa', [x, 0.61, z]); S.box(1.54, 1.24, 0.3, '#fff6fa', [x, 0.61, z]); S.box(1.0, 0.8, 1.0, c2, [x + 0.15, 1.6, z - 0.1], [0, 0.4, 0]); S.box(0.22, 0.84, 1.04, '#ffd23c', [x + 0.15, 1.6, z - 0.1], [0, 0.4, 0]); for (sd = -1; sd <= 1; sd += 2) S.ball(0.26, '#ffd23c', [x + 0.15 + sd * 0.24, 2.1, z - 0.1], [1.3, 0.7, 0.8]); });
+    flush('gifts');
+    SB.gifts().forEach(function (g, n) { var bm = own('balloons' + n, function (T) { for (var q = 0; q < 4; q++) { var qx = (q % 2 ? 0.55 : -0.5), qy = 3.2 + (q * 0.55), qz = (q > 1 ? 0.45 : -0.4); T.ball(0.56, SP[(q + n) % 5], [qx, qy, qz], [1, 1.2, 1]); T.box(0.04, qy - 0.5, 0.04, '#eef2f8', [qx * 0.5, qy / 2 - 0.3, qz * 0.5], [0, 0, -qx / qy]); } }, g[0], 1.2, g[1]); bm.pcTick = function (t) { bm.rotation.x = Math.sin(t * 0.9 + n) * 0.07; bm.rotation.z = Math.cos(t * 0.7 + n) * 0.07; }; });
+    // ---- THE GIANT LOLLIPOP over the CANDY PLAZA, slowly turning ----
+    var LP = SB.LOLLY; S.cyl(0.42, 0.5, 6.4, 8, '#ffffff', [LP.x / U, 3.2, -LP.y / U]); S.cyl(2.4, 2.9, 0.5, 12, '#ff9ecb', [LP.x / U, 0.25, -LP.y / U]); flush('lollyStick');
+    var lm = own('lolly', function (T) { var N2 = 20; T.cyl(5.0, 5.0, 0.6, 20, '#ff6fb5', [0, 0, 0], [Math.PI / 2, 0, 0]); for (var ar = 0; ar < 3; ar++) for (var q = 0; q < N2; q++) { var u = q / N2, r = 0.25 + u * 2.05, b = u * 5.2 + ar * TAU / 3; for (var f = -1; f <= 1; f += 2) T.box(0.36 + u * 0.3, 0.36 + u * 0.36, 0.12, ar === 2 ? '#8fe0ff' : '#ffffff', [Math.cos(b) * r, Math.sin(b) * r, f * 0.31], [0, 0, b]); } }, LP.x, 8.2, LP.y);
+    lm.pcTick = function (t) { lm.rotation.y = t * 0.5; };
+    // ---- THE ICE CREAM TRUCK: round and round the TOWN GREEN. It brakes for you, and bowls over snacks ----
+    var tr = own('truck', function (T) { T.box(1.5, 1.35, 2.5, '#fff2f6', [0, 1.15, -0.35]); T.box(1.52, 0.3, 2.52, '#ff8fbf', [0, 0.62, -0.35]); T.box(1.4, 0.75, 0.9, '#ff8fbf', [0, 0.85, 1.25]); T.box(1.3, 0.5, 0.1, '#8fd8ff', [0, 1.45, 0.93]); T.box(1.44, 0.1, 1.0, '#ffffff', [0, 1.86, 0.4]); for (var q = -1; q <= 1; q += 2) { for (var w = -1; w <= 1; w += 2) T.cyl(0.66, 0.66, 0.26, 10, '#2b2e40', [q * 0.68, 0.33, w * 1.05 + 0.1], [0, 0, Math.PI / 2]); T.box(0.08, 0.62, 1.2, '#8fd8ff', [q * 0.77, 1.3, -0.5]); for (var s = 0; s < 4; s++) T.box(0.5, 0.06, 0.32, s % 2 ? '#ffffff' : '#35c0ff', [q * 0.98, 1.72, -0.98 + s * 0.32], [0, 0, -q * 0.4]); T.box(0.24, 0.2, 0.08, '#fff2a8', [q * 0.45, 0.85, 1.72]); } T.cyl(0.62, 0, 1.1, 8, '#d99a52', [0, 2.4, -0.5]); T.ball(0.52, '#ff9ecb', [0, 3.1, -0.5]); T.ball(0.4, '#fff6ec', [0, 3.6, -0.5]); T.ball(0.14, '#e2283c', [0, 4.0, -0.5]); }, 0, 0, 0);
+    SB.truck = { a: 0.4, v: 0, m: tr, hk: 0, hits: SB.truck ? SB.truck.hits : undefined };
+    tr.pcTick = function (t, dt) {
+      var Q = SB.truck, G = SB.GREEN, R = PC3.game, live = R && R.state === 'play' && R.stageId === 'suburbs'; dt = Math.min(0.05, dt || 0); if (R && !live && R.state !== 'title') dt = 0;
+      var ca = Math.cos(Q.a), sa = Math.sin(Q.a), x = G.x + ca * G.r, y = G.y + sa * G.r, fx2 = -sa, fy2 = ca, want = 135, hx, hy, al, ac;
+      if (live) {
+        hx = R.px - x; hy = R.py - y; al = hx * fx2 + hy * fy2; ac = -hx * fy2 + hy * fx2; Q.hk -= dt;
+        if (al > 0 && al < 150 && Math.abs(ac) < 46 && R.alt < 1.6) { want = 0; if (Q.hk <= 0) { Q.hk = 5; R.esfx('partyhorn', x, y); } }        // it brakes for you, with a toot
+        if (Math.abs(al) < 62 && Math.abs(ac) < 34 && R.alt < 1.6) { var ps = ac >= 0 ? 34 - ac : -34 - ac; if (al > 44) { R.px += fx2 * (62 - al); R.py += fy2 * (62 - al); } else { R.px += -fy2 * ps; R.py += fx2 * ps; } }
+        if (Q.v > 40 && Q.hits !== false) for (var n = 0; n < R.enemies.length; n++) { var e = R.enemies[n]; if (e.dead || e.boss || e.mini || e.mech || e.spawnT > 0 || (e.trkT || 0) > R.t) continue; var ex = e.x - x, ey = e.y - y, el = ex * fx2 + ey * fy2, ec = -ex * fy2 + ey * fx2; if (Math.abs(el) < 58 && Math.abs(ec) < 30 + e.r * 0.5) { e.trkT = R.t + 0.6; var f0 = R._fw; R._fw = ''; R.hit(e, e.maxHp * (e.elite ? 0.15 : 0.6), fx2 + (ec > 0 ? -fy2 : fy2), fy2 + (ec > 0 ? fx2 : -fx2)); R._fw = f0; Q.n = (Q.n || 0) + 1; R.esfx('w_skillet', e.x, e.y); } }
+      }
+      Q.v += (want - Q.v) * Math.min(1, dt * (want ? 1.6 : 9)); Q.a += Q.v * dt / G.r; ca = Math.cos(Q.a); sa = Math.sin(Q.a);
+      // between the camera and you: see through it
+      var cm = PC3.cam && PC3.cam.position, op = 1; if (cm && R) { var ux = R.px / U - cm.x, uz = -R.py / U - cm.z, ul = Math.sqrt(ux * ux + uz * uz) || 1, vx = (G.x + ca * G.r) / U - cm.x, vz = -(G.y + sa * G.r) / U - cm.z, va = (vx * ux + vz * uz) / ul; if (va > -1 && va < ul && Math.abs(vx * uz - vz * ux) / ul < 2.2) op = 0.3; } tr.visibility += (op - tr.visibility) * Math.min(1, dt * 10);
+      tr.position.set((G.x + ca * G.r) / U, Math.abs(Math.sin(t * 9)) * 0.03 * Math.min(1, Q.v / 60), -(G.y + sa * G.r) / U); tr.rotation.y = Math.atan2(-sa, -ca);
+    };
+    out.forEach(function (m) { m.isPickable = false; if (m.pcTick) m.pcTick(0, 0.016); });
+    return out;
+  };
+  SB.candles = function () { var C = SB.CAKE, o = []; for (var i = 0; i < 7; i++) { var a = (i + 1) / 8 * TAU; o.push([C.x + Math.cos(a) * 166, C.y + Math.sin(a) * 166]); } return o; };
+  SB.gifts = function () { return SB.GIFTS.map(function (g) { var a = g[0] * Math.PI / 180; return [256 + Math.cos(a) * g[1], 1900 + Math.sin(a) * g[1]]; }); };
 })();

@@ -1288,20 +1288,50 @@ window.PC3 = window.PC3 || {};
     eblob: function (S) { S.ball(0.18, '#ffd24a', [0, 0, 0]); S.ball(0.1, '#fff6c8', [0.05, 0.05, 0.08]); },
     // SWEET SUBURBS (v0.99.6): a house (body + roof, tinted per house), the
     // bakery's giant cupcake sign, lollipops, candy canes, a picket fence
+    // v0.99.86 a real little house: gable ends, framed windows with shutters and flower boxes, a porch. The
+    // walls + roof are tinted per house; the icing (the flood got everywhere) is its own white set
     houseBody: function (S) {
-      S.box(1, 0.62, 1, '#ffffff', [0, 0.31, 0]);
-      S.box(0.18, 0.34, 0.03, '#7a4a28', [0, 0.17, 0.51]); S.box(0.04, 0.04, 0.03, '#f2c33c', [0.05, 0.17, 0.53]);
-      for (var sd = -1; sd <= 1; sd += 2) { S.box(0.2, 0.18, 0.03, '#8fd0f0', [sd * 0.3, 0.38, 0.51]); S.box(0.24, 0.03, 0.04, '#ffffff', [sd * 0.3, 0.28, 0.52]); }
-      S.box(0.03, 0.18, 0.2, '#8fd0f0', [0.51, 0.38, 0]); S.box(0.03, 0.18, 0.2, '#8fd0f0', [-0.51, 0.38, 0]);
+      var k, sd;
+      S.box(1, 0.64, 1, '#ffffff', [0, 0.32, 0]); S.box(1.02, 0.08, 1.02, '#c9bfc4', [0, 0.04, 0]);
+      for (k = 0; k < 4; k++) S.box(1.0, 0.09, 0.9 - k * 0.25, k % 2 ? '#f4ecee' : '#ffffff', [0, 0.68 + k * 0.085, 0]);                      // the gable ends
+      S.box(0.24, 0.42, 0.03, '#ffffff', [0, 0.23, 0.505]); S.box(0.18, 0.37, 0.03, '#8a5230', [0, 0.205, 0.52]); S.box(0.1, 0.09, 0.03, '#ffe9a8', [0, 0.31, 0.53]); S.box(0.03, 0.03, 0.03, '#f2c33c', [0.06, 0.19, 0.54]);
+      S.box(0.36, 0.045, 0.16, '#e6dcd8', [0, 0.022, 0.58]); S.box(0.4, 0.035, 0.17, '#d98a9c', [0, 0.485, 0.57], [0.18, 0, 0]);
+      for (sd = -1; sd <= 1; sd += 2) {
+        S.box(0.026, 0.44, 0.03, '#ffffff', [sd * 0.165, 0.25, 0.635]);
+        S.box(0.25, 0.27, 0.03, '#ffffff', [sd * 0.325, 0.37, 0.5]); S.box(0.19, 0.21, 0.03, '#7cc8f0', [sd * 0.325, 0.37, 0.512]);
+        S.box(0.045, 0.27, 0.03, '#a78fb0', [sd * 0.325 - 0.14, 0.37, 0.515]); S.box(0.045, 0.27, 0.03, '#a78fb0', [sd * 0.325 + 0.14, 0.37, 0.515]);
+        S.box(0.25, 0.05, 0.07, '#9a6a44', [sd * 0.325, 0.215, 0.54]); for (k = 0; k < 3; k++) S.box(0.066, 0.045, 0.05, ['#ff5f8c', '#ffd84a', '#ff8fd0'][k], [sd * 0.325 - 0.075 + k * 0.075, 0.255, 0.54]);
+        S.box(0.03, 0.2, 0.2, '#7cc8f0', [sd * 0.512, 0.37, 0]); S.box(0.03, 0.12, 0.12, '#7cc8f0', [sd * 0.502, 0.76, 0]);
+      }
     },
     houseRoof: function (S) {
-      S.cyl(0, 1.0, 0.42, 4, '#e8e8e8', [0, 0.83, 0], [0, Math.PI / 4, 0], [1.08 * Math.SQRT2, 1, 1.08 * Math.SQRT2]);
-      S.box(0.12, 0.3, 0.12, '#b0564a', [0.28, 0.95, -0.18]);
+      for (var sd = -1; sd <= 1; sd += 2) { S.box(1.14, 0.05, 0.74, '#e8e8e8', [0, 0.785, sd * 0.29], [sd * 0.6, 0, 0]); for (var k = 0; k < 2; k++) S.box(1.15, 0.022, 0.05, k % 2 ? '#d2d2d6' : '#c8c8cc', [0, 0.72 + k * 0.12, sd * (0.43 - k * 0.175)], [sd * 0.6, 0, 0]); }
+      S.box(1.16, 0.05, 0.08, '#ffffff', [0, 1.0, 0]); S.box(0.13, 0.34, 0.14, '#b8a0a0', [0.3, 0.97, -0.2]); S.box(0.17, 0.05, 0.18, '#e0d0d0', [0.3, 1.15, -0.2]);
+    },
+    houseIcing: function (S) {                     // frosting poured over the ridge, dripping off the eaves, with sprinkles
+      for (var sd = -1; sd <= 1; sd += 2) {
+        S.box(1.17, 0.06, 0.34, '#fff6fa', [0, 0.93, sd * 0.135], [sd * 0.6, 0, 0]);
+        for (var k = 0; k < 5; k++) { var w = 0.12 + hash(k, 151 + sd) * 0.07, l = 0.1 + hash(k, 153 + sd) * 0.3, x = -0.47 + k * 0.232; S.box(w, 0.055, l, '#fff6fa', [x, 0.9 - (0.12 + l / 2) * 0.565 + 0.03, sd * (0.23 + (l / 2) * 0.825)], [sd * 0.6, 0, 0]); var d = 0.05 + hash(k, 155 + sd) * 0.12; S.box(0.06, d, 0.03, k % 3 ? '#fff6fa' : '#ffd6e6', [x + 0.03, 0.59 - d / 2, sd * 0.6]); }
+        S.box(1.15, 0.035, 0.035, '#fff6fa', [0, 0.595, sd * 0.6]);
+        for (k = 0; k < 4; k++) S.box(0.06, 0.02, 0.022, ['#ff5fa8', '#35c0ff', '#ffd23c', '#8ad85a'][k % 4], [-0.4 + k * 0.26, 0.965 - (k % 2) * 0.06, sd * (0.12 + (k % 2) * 0.09)], [sd * 0.6, k, 0]);
+      }
+    },
+    shopFront: function (S) {                      // a bakery's face (unit house frame): a striped awning over a big window of cakes, a sign board
+      for (var sd = -1; sd <= 1; sd += 2) { S.box(0.33, 0.3, 0.03, '#ffffff', [sd * 0.31, 0.27, 0.535]); S.box(0.29, 0.25, 0.03, '#fff0c8', [sd * 0.31, 0.27, 0.545]); for (var k = 0; k < 3; k++) { S.box(0.07, 0.07, 0.03, ['#ff9ecb', '#8a4a2e', '#f2c05a'][k], [sd * 0.31 - 0.09 + k * 0.09, 0.205, 0.56]); if (k % 2 === 0) S.box(0.06, 0.05, 0.03, ['#d99a52', '#ffd6e6', '#b45ce8'][k], [sd * 0.31 - 0.09 + k * 0.09, 0.325, 0.56]); } }
+      for (k = 0; k < 7; k++) S.box(0.143, 0.03, 0.2, k % 2 ? '#ffffff' : '#ff5fa8', [-0.429 + k * 0.143, 0.47, 0.6], [0.45, 0, 0]);
+      S.box(0.62, 0.11, 0.04, '#7a3f5a', [0, 0.58, 0.53]); for (k = 0; k < 4; k++) S.box(0.08, 0.05, 0.03, ['#ffffff', '#ffd23c'][k % 2], [-0.21 + k * 0.14, 0.58, 0.555]);
     },
     bakeryTop: function (S) {
-      S.cyl(0.5, 0.38, 0.32, 8, '#f2c8a0', [0, 0.16, 0]); S.ball(0.36, '#ff9ecb', [0, 0.42, 0], [1, 0.7, 1]); S.ball(0.22, '#ffc2dc', [0, 0.62, 0]);
-      S.ball(0.1, '#d93a3a', [0, 0.82, 0]);
+      for (var k = 0; k < 10; k++) { var a = k / 10 * 6.283; S.box(0.165, 0.36, 0.07, k % 2 ? '#ff8fbf' : '#fff0f6', [Math.sin(a) * 0.24, 0.18, Math.cos(a) * 0.24], [-0.16, a, 0]); }
+      S.cyl(0.52, 0.66, 0.16, 12, '#fffaf4', [0, 0.42, 0]); S.cyl(0.36, 0.52, 0.15, 12, '#ffeef4', [0, 0.56, 0]); S.cyl(0.14, 0.34, 0.16, 12, '#fffaf4', [0, 0.7, 0]); S.ball(0.09, '#e2283c', [0, 0.84, 0]);
+      for (k = 0; k < 9; k++) S.box(0.07, 0.025, 0.025, ['#ff5fa8', '#35c0ff', '#ffd23c'][k % 3], [Math.cos(k * 2.1) * 0.27, 0.45 + (k % 3) * 0.1, Math.sin(k * 2.1) * (0.27 - (k % 3) * 0.05)], [0, k, 0.5]);
     },
+    donutTop: function (S) { S.box(0.06, 0.2, 0.06, '#8f98ac', [0, 0.1, 0]); for (var k = 0; k < 10; k++) { var b = k / 10 * 6.283; S.box(0.19, 0.2, 0.17, '#d9a05a', [Math.cos(b) * 0.28, 0.52 + Math.sin(b) * 0.28, 0], [0, 0, b]); S.box(0.15, 0.185, 0.23, '#8a4a2e', [Math.cos(b) * 0.265, 0.52 + Math.sin(b) * 0.265, 0], [0, 0, b]); } for (k = 0; k < 10; k++) { var a = k / 10 * 6.283 + 0.3; S.box(0.07, 0.025, 0.025, ['#ff5fa8', '#35c0ff', '#ffd23c', '#ffffff'][k % 4], [Math.cos(a) * 0.26, 0.52 + Math.sin(a) * 0.26, k % 2 ? 0.135 : -0.135], [0, 0, k]); } },
+    cakeTop: function (S) { S.cyl(0.74, 0.7, 0.05, 12, '#dfe6f0', [0, 0.03, 0]); S.cyl(0.6, 0.6, 0.22, 12, '#e2a866', [0, 0.16, 0]); S.cyl(0.63, 0.63, 0.06, 12, '#ff9ecb', [0, 0.28, 0]); S.cyl(0.4, 0.4, 0.2, 12, '#fff1e2', [0, 0.41, 0]); S.cyl(0.43, 0.43, 0.05, 12, '#ff6fb5', [0, 0.52, 0]); for (var k = 0; k < 5; k++) { var a = k * 1.257; S.box(0.035, 0.14, 0.035, ['#35c0ff', '#ffd23c'][k % 2], [Math.cos(a) * 0.13, 0.61, Math.sin(a) * 0.13]); S.ball(0.03, '#ffb02e', [Math.cos(a) * 0.13, 0.71, Math.sin(a) * 0.13]); } },
+    // a backyard TRAMPOLINE (SWEET SUBURBS' jump pad), a giant birthday CANDLE, the COLOSSUS's sliding cake LAYER
+    tramp: function (S) { for (var k = 0; k < 8; k++) { var a = k * 0.785; if (k % 2) S.box(0.09, 0.42, 0.09, '#8f98ac', [Math.cos(a) * 1.05, 0.2, Math.sin(a) * 1.05]); } S.torus(2.2, 0.18, 16, '#35a0ff', [0, 0.44, 0]); S.cyl(2.0, 2.0, 0.05, 16, '#2b2e40', [0, 0.42, 0]); S.cyl(0.7, 0.7, 0.03, 12, '#ffd23c', [0, 0.46, 0]); S.cyl(0.42, 0.42, 0.03, 12, '#2b2e40', [0, 0.475, 0]); },
+    gcandle: function (S) { S.cyl(1.5, 1.8, 0.4, 10, '#ff9ecb', [0, 0.2, 0]); S.cyl(1.2, 1.4, 0.2, 10, '#fff6fa', [0, 0.46, 0]); for (var k = 0; k < 7; k++) S.box(0.62, 0.52, 0.62, k % 2 ? '#ffffff' : '#ff5fa8', [0, 0.8 + k * 0.5, 0], [0, k * 0.35, 0]); S.cyl(0.8, 0.7, 0.16, 8, '#fff6fa', [0, 4.1, 0]); S.box(0.08, 0.3, 0.08, '#3a2a1a', [0, 4.3, 0]); S.ball(0.3, '#ff9a2e', [0, 4.72, 0], [1, 1.7, 1]); S.ball(0.17, '#fff2a8', [0, 4.66, 0.12], [1, 1.7, 1]); },
+    cakelayer: function (S) { S.cyl(1.0, 1.0, 0.18, 14, mottle('#e2a866', 0.06), [0, 0.09, 0]); S.cyl(1.02, 1.02, 0.07, 14, '#fff1e2', [0, 0.2, 0]); S.cyl(1.0, 1.0, 0.16, 14, mottle('#8a4a2e', 0.06), [0, 0.3, 0]); S.cyl(1.06, 1.06, 0.1, 14, '#ff9ecb', [0, 0.42, 0]); for (var k = 0; k < 12; k++) { var a = k * 0.524; S.box(0.1, 0.1 + (k % 3) * 0.07, 0.05, '#ff9ecb', [Math.sin(a) * 0.52, 0.34 - (k % 3) * 0.03, Math.cos(a) * 0.52], [0, a, 0]); S.box(0.09, 0.04, 0.04, ['#35c0ff', '#ffd23c', '#8ad85a', '#ffffff'][k % 4], [Math.cos(k * 1.9) * 0.34, 0.48, Math.sin(k * 1.9) * 0.34], [0, k, 0]); } },
     lollipop: function (S) { S.cyl(0.06, 0.06, 1.6, 6, '#f7f4ef', [0, 0.8, 0]); S.cyl(0.9, 0.9, 0.14, 12, function (x, y, z) { return Math.floor((Math.atan2(x, y - 1.75) + Math.PI) * 2) % 2 ? '#ff6fb5' : '#ffffff'; }, [0, 1.75, 0], [Math.PI / 2, 0, 0]); },
     candycane: function (S) {
       for (var k = 0; k < 6; k++) S.box(0.16, 0.3, 0.16, k % 2 ? '#d93a3a' : '#ffffff', [0, 0.15 + k * 0.3, 0]);
@@ -1516,7 +1546,7 @@ window.PC3 = window.PC3 || {};
   var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1, shrineC: 1, shrineX: 1, portal: 1, arenaPost: 1, coffee: 1, crystal: 1 };
   // v0.99.39: a STATIC set is only refilled when the street changes (city3d buildProps); anything run3d
   // draws every frame must NOT be here or it piles up (pots did: thousands of copies after a minute)
-  var STATIC = { strut: 1, fruit: 1, sprout: 1, oak: 1, digger: 1, ringpost: 1, giant: 1, banana: 1, fern: 1, jtree: 1, palm: 1, cacao: 1, tent: 1, campfire: 1, fireGlow: 1, radio: 1, idolhead: 1, brazier: 1, totem: 1, wreck: 1, treedeck: 1, bridge: 1, hut: 1, ballring: 1, arch: 1, vrock: 1, lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1, houseBody: 1, houseRoof: 1, bakeryTop: 1, lollipop: 1, candycane: 1, fence: 1, crystal: 1, stalag: 1, shroom: 1, subcar: 1, sewerpipe: 1, lantern: 1, lanternGlow: 1, cavewall: 1, labBlock: 1, labRoof: 1, tank: 1, crates: 1, reactor: 1, coil: 1, pipes: 1, labwall: 1,
+  var STATIC = { houseIcing: 1, shopFront: 1, donutTop: 1, cakeTop: 1, gcandle: 1, strut: 1, fruit: 1, sprout: 1, oak: 1, digger: 1, ringpost: 1, giant: 1, banana: 1, fern: 1, jtree: 1, palm: 1, cacao: 1, tent: 1, campfire: 1, fireGlow: 1, radio: 1, idolhead: 1, brazier: 1, totem: 1, wreck: 1, treedeck: 1, bridge: 1, hut: 1, ballring: 1, arch: 1, vrock: 1, lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1, houseBody: 1, houseRoof: 1, bakeryTop: 1, lollipop: 1, candycane: 1, fence: 1, crystal: 1, stalag: 1, shroom: 1, subcar: 1, sewerpipe: 1, lantern: 1, lanternGlow: 1, cavewall: 1, labBlock: 1, labRoof: 1, tank: 1, crates: 1, reactor: 1, coil: 1, pipes: 1, labwall: 1,
     girder: 1, frame: 1, crane: 1, rubble: 1, cone: 1, barrier: 1, flood: 1, floodGlow: 1, stall: 1, container: 1, ledge: 1, rail: 1, bollard: 1, sitefence: 1, holoPost: 1, holoGlow: 1 };
 
 
@@ -1623,7 +1653,7 @@ window.PC3 = window.PC3 || {};
       SIMPLE[s](S);
       var inst = new PC3.Inst(S.mesh('m_' + s, GLOWY[s] ? M.glow : GEMMY[s] ? M.gem : M.lit), STATIC[s] ? 256 : 64);
       if (STATIC[s]) inst.static = true;
-      if (s === 'lamp' || s === 'lampBulb' || s === 'flood' || s === 'floodGlow' || s === 'lantern' || s === 'lanternGlow' || s === 'strut' || s === 'sprout' || s === 'ringpost') inst.stepsAside = true;
+      if (s === 'lamp' || s === 'lampBulb' || s === 'flood' || s === 'floodGlow' || s === 'lantern' || s === 'lanternGlow' || s === 'strut' || s === 'sprout' || s === 'gcandle' || s === 'bakeryTop' || s === 'donutTop' || s === 'cakeTop' || s === 'ringpost') inst.stepsAside = true;
       this.set[s] = inst;
       // v0.99.40 FLAT (Mark: "flatten what we can flatten"): round props that never
       // move are drawn as one upright picture of themselves (2 triangles, not

@@ -96,6 +96,26 @@ window.PC3 = window.PC3 || {};
     return cv;
   }
 
+  // v0.99.86 A NEIGHBORHOOD on the horizon (recipe skyline 'roofs'): hazy rows of gabled houses, trees, a water tower
+  function paintRoofs(W, H, seed) {
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var g = cv.getContext('2d'), n = 0;
+    function rnd() { var x = Math.sin((++n) * 127.1 + seed * 31.7) * 43758.5453; return x - Math.floor(x); }
+    [['#b9c9dd', '#c8d5e5', '#b3c9c4', 0.50, 20], ['#a3b4cf', '#b9a9c6', '#93b3a6', 0.60, 26], ['#8c9dbd', '#a98fb0', '#7ba08e', 0.70, 32]].forEach(function (L, li) {
+      var base = H * L[3]; g.fillStyle = L[2]; g.fillRect(0, base + 12, W, H); 
+      for (var x = 4; x < W - L[4] - 6;) {
+        var w = L[4] * (0.7 + rnd() * 0.6) | 0, k = rnd(), hh = w * 0.45 | 0;
+        if (k < 0.32) { g.fillStyle = L[2]; for (var b = 0; b < 3; b++) { g.beginPath(); g.arc(x + w * (0.25 + b * 0.25), base + 6 - (b === 1 ? 7 : 0), w * 0.3, 0, 6.29); g.fill(); } }
+        else {
+          g.fillStyle = L[0]; g.fillRect(x + 2, base + 12 - hh, w - 4, hh + 4); g.fillStyle = L[1]; for (var s = 0; s < w / 2; s++) g.fillRect(x + s, base + 12 - hh - s * 0.6, w - s * 2, 1); g.fillRect(x + w * 0.68, base + 12 - hh - w * 0.3, 3, w * 0.2);
+          if (li) { g.fillStyle = '#ffe9b0'; g.fillRect(x + w * 0.3 | 0, base + 16 - hh, 3, 3); g.fillStyle = '#d3e2f2'; g.fillRect(x + w * 0.6 | 0, base + 16 - hh, 3, 3); }
+        }
+        x += w + 2 + rnd() * 7;
+      }
+      if (li === 1) [0.21, 0.68].forEach(function (f) { var tx = W * f; g.fillStyle = L[0]; g.fillRect(tx - 9, base - 30, 18, 12); g.fillStyle = L[1]; g.beginPath(); g.moveTo(tx - 11, base - 30); g.lineTo(tx, base - 38); g.lineTo(tx + 11, base - 30); g.fill(); g.fillStyle = L[0]; g.fillRect(tx - 7, base - 18, 2, 30); g.fillRect(tx + 5, base - 18, 2, 30); });
+    });
+    return cv;
+  }
+
   // the open sea: flat water from the horizon line (eye level: the ring's y 0) down, a pale
   // haze line at the horizon, darker water and thin pixel wave streaks nearer
   var RING_H = 14, RING_Y = 2.5;
@@ -139,6 +159,7 @@ window.PC3 = window.PC3 || {};
       var tex = this.landTex = ringTex('pcRingTex', paintRing(1024, 128, 7));
       this.seaTex = ringTex('pcRingSeaTex', paintSea(1024, 128, 7));
       this.cityTex = ringTex('pcRingCityTex', paintCity(1024, 128, 5));
+      this.roofTex = ringTex('pcRingRoofTex', paintRoofs(1024, 128, 9));
       this.kind = 'land';
       var rm = new BABYLON.StandardMaterial('pcRing', scene);
       rm.diffuseTexture = tex; rm.emissiveTexture = tex; rm.disableLighting = true; rm.useAlphaFromDiffuseTexture = true;
@@ -161,13 +182,13 @@ window.PC3 = window.PC3 || {};
     this.mat.setColor3('cloud', BABYLON.Color3.Lerp(new BABYLON.Color3(1, 1, 1), f, 0.12));
     this.mat.setFloat('time', PC3.now || 0); this.mat.setFloat('cover', this.cover);
     // the ring: land hills, or the open sea round an island (the map in play says which)
-    var MM = PC3.District && PC3.District.map && PC3.District.map(), kind = MM && MM.sea ? 'sea' : MM && MM.skyline ? 'city' : 'land';
+    var MM = PC3.District && PC3.District.map && PC3.District.map(), kind = MM && MM.sea ? 'sea' : MM && MM.skyline ? 'city' : MM && MM.RC && MM.RC.skyline === 'roofs' ? 'roofs' : 'land';
     if (kind !== this.kind) {
-      this.kind = kind; this.rm.diffuseTexture = this.rm.emissiveTexture = kind === 'sea' ? this.seaTex : kind === 'city' ? this.cityTex : this.landTex;
+      this.kind = kind; this.rm.diffuseTexture = this.rm.emissiveTexture = kind === 'sea' ? this.seaTex : kind === 'city' ? this.cityTex : kind === 'roofs' ? this.roofTex : this.landTex;
       this.rm.transparencyMode = kind === 'sea' ? BABYLON.Material.MATERIAL_ALPHABLEND : BABYLON.Material.MATERIAL_ALPHATEST;   // the sea melts into the haze
     }
     // tinted toward the fog (far hills melt in; the sea only a little, it is already sky-pale)
-    this.rm.emissiveColor = BABYLON.Color3.Lerp(new BABYLON.Color3(1, 1, 1), f, kind === 'sea' ? 0.2 : kind === 'city' ? 0.4 : 0.45);
+    this.rm.emissiveColor = BABYLON.Color3.Lerp(new BABYLON.Color3(1, 1, 1), f, kind === 'sea' ? 0.2 : kind === 'city' || kind === 'roofs' ? 0.4 : 0.45);
     this.rm.diffuseColor = new BABYLON.Color3(0, 0, 0);
   };
 })();

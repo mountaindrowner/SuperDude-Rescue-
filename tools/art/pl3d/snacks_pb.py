@@ -40,6 +40,12 @@ SNACKS = {
     'hotdog':  (56, 'a cheeky hot dog creature standing upright, a tall reddish brown sausage hugged by a golden bread bun on both sides, a yellow mustard zigzag down its front, ' + FACE + ', brown shoes'),
     'toast':   (52, 'a cheeky thick slice of golden toast bread creature with a brown crust edge, a square yellow pat of melting butter on its head, ' + FACE + ' on the front of the slice, brown shoes'),
     'pretzel': (64, 'a big chunky brown soft pretzel creature, a thick twisted knot shape with white salt crystals on it, angry V-shaped eyebrows, big white eyes, a wide toothy grin, two thick twisted dough arms with fists, two short legs with brown boots, strong and heavy'),
+    # v0.99.86 SWEET SUBURBS' five (phase 6)
+    'chipbit':  (56, 'a cheeky gingerbread man cookie creature, flat golden brown cookie body with a round head, full long cookie arms and legs, white icing cuffs and icing outline, three colorful gumdrop buttons down its front, big white cartoon eyes with angry V-shaped eyebrows, a wide mischievous toothy grin'),
+    'donut':    (52, 'a cheeky pink frosted donut creature, a thick ring shape with a clear round hole in the middle, shiny pink icing with colorful sprinkles, ' + FACE + ' on the icing above the hole, brown shoes'),
+    'cupcake':  (56, 'a cheeky cupcake creature, a pink and white striped paper cup is its body, a tall swirl of creamy white frosting with sprinkles and one red cherry on top like hair, ' + FACE + ' on the front of the paper cup, brown shoes'),
+    'frosting': (48, 'the round head of a big glossy gummy worm candy creature, one single translucent hot pink jelly ball covered in white sugar crystals, no arms, no legs, no body, big white cartoon eyes with angry V-shaped eyebrows, a very wide mischievous toothy grin'),
+    'golemite': (72, 'a big heavy gingerbread house golem creature, a hulking body built of thick brown gingerbread slabs glued with white icing, a small snowy icing roof on its head like a hat, gumdrops and candy buttons on its chest, angry V-shaped eyebrows, big white eyes, a wide toothy grin, two huge thick gingerbread arms with fists, two short thick legs, strong and heavy'),
 }
 SEEDS = {'A': 1201, 'B': 3407}
 

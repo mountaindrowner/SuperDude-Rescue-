@@ -12,6 +12,18 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-23 - v0.99.86 (page Version 102): SWEET SUBURBS' makeover (Mark: "Go for it").**
+  - A landmark in every district (MAP_DESIGN has the list), new house / shop models, rooftops on the horizon.
+  - LAYER CAKE COLOSSUS: a birthday party arena; new moves CUT THE CAKE (run to the green slice) and LAYER SLIDE.
+  - The five suburb snacks: looks A and B drawn, NOT in the game yet: waiting for Mark's picks (approval gate F27).
+  - FIXED: your view ended up INSIDE the bakeries (3.4 tall, the camera is at 3.0; 12 of 16 spots, since the stage was built):
+    shops + the school are 2.85 now, the roof signs step aside, the GIANT CUPCAKE and the truck go see-through.
+  - Bot (real health, tier 1): new 340 / 231 / 262 s; v0.99.85 135 / 375 / 401 s and two runs it never died in. It varies so much
+    that this shows no clear change (the truck's hits on or off: no clear change either). bot.js's 4th number is the TIER.
+  - Cost: about JUNGLE ISLAND's (green 99,000, Sugar Street 114,000 triangles, outline pass included; it was about 42,000).
+  Suite 214/214.
+  NEXT: animate the picked suburb snacks, then SUPER DUDE LABS.
+
 - **2026-12-23 - v0.99.85 (page Version 101): the STREET SNACKS as sprites + ADVENTURE PARK (Mark: "Go with yours, then move on to Adventure Park").**
   - MAIN STREET's fry, popcorn, hotdog, toast and pretzel are walking pixel sprites. All ten sheets now travel inside
     `src3d/snacksheets3d.js` (the page's file limit); the PNGs to look at are in tools/art/pl3d/snack_sheets.

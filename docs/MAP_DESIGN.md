@@ -294,6 +294,15 @@ SOUTH   SPRINKLE PARK        THE SCHOOL FIELD       THE FROSTING FLOOD
   ground, about 50 trees, about 160 houses, 94 lamps, 160 pot and 44 chest
   spots.
 
+**SWEET SUBURBS, phase 6 (v0.99.86)**: landmarks in `src3d/builds3d.js` (`PC3.Builds.SUB` holds every spot): THE GIANT
+CUPCAKE bakery, THE DONUT TOWER over the pocket park (walk under it), THE GIANT LOLLIPOP (turns), THE ICE CREAM TRUCK
+(laps the green's ring road, brakes for you, bowls over snacks), backyard TRAMPOLINES (jump pads: half the fenced yards,
+the others have the pool), basketball hoops + chalk on the turning circles, THE SCHOOL's clock tower, flag and bus, THE BIG
+LAYER CAKE (FROSTING HILL as two cake tiers, wafer stairs on the east), THE MIXING BOWL still pouring on FROSTING
+MOUNTAIN, three buried roofs, the BIRTHDAY PARTY (the arena: a round soft blue tablecloth, 8 giant candles, presents).
+Houses have gables, porches, flower boxes and (most of Candy Lane and the flood) dripping icing; shops have awnings and
+three kinds of sign; a row of rooftops on the horizon.
+
 **SUPER DUDE LABS (v0.99.45)**
 
 ```

@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 211/211,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 214/214,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -384,6 +384,13 @@
   faces; a `ball` is 80). An ARMED sprite snack holds its weapon model (run3d draw). Recipe hook `RC.treeOf(x, y, s, pine, district)` = what grows where (TREEB `oak`, `fruit`). BROCCOLISK: moves
   `burrow` (`B.under` = untouchable, harmless, drawn as `dirtmound`) + `gust` (wind via kvx; the vine wall pricks), vine arena
   wall (`_awall.vines`). The arena wall goes see-through when the camera is behind it.
+- PHASE 6, SWEET SUBURBS (v0.99.86): builds3d `suburb` + `SUB` (spots), the 'cake' look of `terrace`; `SUB.truck` (moved in its
+  `pcTick`, which also brakes for / pushes the hero and hits snacks); models `houseBody` / `houseRoof` / `houseIcing` (house.ice) /
+  `shopFront` / `bakeryTop` / `donutTop` / `cakeTop` (house.kind), `tramp` (the pads there), `gcandle`, `cakelayer`; `house.built` = drawn
+  by builds3d. Recipe `skyline: 'roofs'` = sky3d's neighborhood horizon. COLOSSUS: moves `slices` (8 cones, `z.safe` green, never
+  hits) + `layers`, party arena wall (`_awall.party`). An arena floor must keep red / gold / green zones readable. ITS FIVE SNACKS
+  are still 3D: looks A / B are made (state_snacks.json), waiting for Mark's picks; `frosting` is drawn as a HEAD only, its
+  striped body must keep slithering behind it (Mark's big gummy worm).
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

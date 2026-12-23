@@ -443,6 +443,10 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   district (coaster + lookout hill, big wheel, treetop course, windmill + fruit trees, balloon, stone terraces), the
   BROCCOLISK's lawn is his veggie patch. Every height is still a thing; no random terraces.
 
+- **F44. SWEET SUBURBS is the neighborhood the flood hit** (Mark, 2026-12-23: "Go for it", after v0.99.85): a landmark per
+  district, each with a reason (the tipped MIXING BOWL is where the frosting came from; FROSTING HILL is a layer cake), the
+  COLOSSUS's arena is a birthday party. Danger zones must read on an arena's floor: pink was tried and dropped for soft blue.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

@@ -343,7 +343,7 @@ window.PC3 = window.PC3 || {};
     var r = vert ? { x: cx - depth / 2, y: cy - along / 2, w: depth, h: along } : { x: cx - along / 2, y: cy - depth / 2, w: along, h: depth };
     if (!K.rectClear(r, o.pad === undefined ? 14 : o.pad)) return null;
     var hs = { x: r.x, y: r.y, w: r.w, h: r.h, face: face, tint: o.tint !== undefined ? o.tint : Math.floor(R() * 5), roof: o.roof !== undefined ? o.roof : Math.floor(R() * 4), bakery: !!o.bakery, tall: !!o.tall, top: o.top };
-    K.obj('house', r.x, r.y, r.w, r.h, o.bakery || o.tall ? 2 : 1, { house: hs });
+    K.obj('house', r.x, r.y, r.w, r.h, o.bakery || o.tall ? 1.42 : 1.2, { house: hs });
     var fx = cx + ux * depth / 2, fy = cy + uy * depth / 2, px = -uy, py = ux;
     if (o.edge !== undefined) K.S.marks.push({ k: 'drive', x0: fx, y0: fy, x1: vert ? o.edge : fx, y1: vert ? fy : o.edge, w: o.bakery ? 44 : 24 });
     K.pot(fx + ux * 20 + px * (along / 2 - 12), fy + uy * 20 + py * (along / 2 - 12), o.bakery ? 'shop' : 'porch');
@@ -353,6 +353,7 @@ window.PC3 = window.PC3 || {};
       for (var t = -half; t < half - 8; t += 64) { var L = Math.min(64, half - t); K.prop('fence', bx + px * (t + L / 2), by + py * (t + L / 2), vert ? Math.PI / 2 : 0, { len: L }); }
       [-1, 1].forEach(function (sd) { var sx0 = cx - ux * (depth / 2 + 75) + px * sd * half, sy0 = cy - uy * (depth / 2 + 75) + py * sd * half; K.prop('fence', sx0, sy0, vert ? 0 : Math.PI / 2, { len: 150 }); });
       if (R() < 0.55) { var qx = cx - ux * (depth / 2 + 78), qy = cy - uy * (depth / 2 + 78); if (K.clearOf(qx, qy, 46, { objPad: 6 })) K.pond({ x: qx, y: qy, r: 40, look: 'pool' }); }
+      else { var ux2 = cx - ux * (depth / 2 + 78), uy2 = cy - uy * (depth / 2 + 78); if (K.clearOf(ux2, uy2, 34, { objPad: 6 })) { K.jump(ux2, uy2); K.reserve({ x: ux2 - 40, y: uy2 - 40, w: 80, h: 80 }); } }      // v0.99.86 the other half have a TRAMPOLINE: bounce up onto the roofs
       K.pot(bx + ux * 22 + px * (half - 20), by + uy * 22 + py * (half - 20), 'backyard');
     }
     return hs;
@@ -435,6 +436,12 @@ window.PC3 = window.PC3 || {};
     EDGE: 'rgba(150,200,130,0.8)',
   };
   var GREEN = { x: 256, y: 256, r: 300 }, CANDY = { x: 1792, y: -1280, r: 170 };
+  var SU = PC3.Builds.SUB;                               // v0.99.86 the built landmarks (builds3d.js)
+  SB.skyline = 'roofs';
+  SB.treeOf = function (x, y, s, pine, d) { if (pine) return null; var q = H(x | 0, y | 0, 79), pk = d === 'candy' || d === 'bakery' ? 0.75 : d === 'green' ? 0.5 : 0.18; return { what: 'oak', v: q < pk ? 2 : q < pk + (1 - pk) / 2 ? 1 : 0, s: s * 1.05 }; };
+  SB.hExtra = function (x, y) { return PC3.Builds.terraceH(SU.CAKE, x, y); };
+  SB.meshes = function (sc, K) { return PC3.Builds.suburb(sc, K); };
+  SB.CLIFFS = false;                                     // the cake's walls are built, not painted
   var FMT = { x: 1900, y: 1900, r0: 140, r1: 420, h: 1.5 }, FHILL = { x: -1300, y: 1900, r0: 120, r1: 340, h: 1.5 };
   var MPARK = { x: -1180, y: -1440, w: 560, h: 320 }, BSQ = { x: -440, y: -1440, w: 440, h: 320 };   // the pocket park, the bakery square (kept open, O2)
   var SCHOOL = { x: 66, y: 1110, w: 380, h: 150 }, FIELD = { x: 256, y: 1900, rx: 420, ry: 340 }, SAND = { x: -200, y: 1240, w: 300, h: 190 };
@@ -442,11 +449,19 @@ window.PC3 = window.PC3 || {};
     var i, k, x, y, M = K.M, RD = [], rd, SK = PC3.StageKit;
     // ---- heights: the frosting drifts (the flood), Frosting Hill (the park) ----
     K.hill({ x: FMT.x, y: FMT.y, r0: FMT.r0, r1: FMT.r1, h: FMT.h });
-    K.hill({ x: FHILL.x, y: FHILL.y, r0: FHILL.r0, r1: FHILL.r1, h: FHILL.h });
+    // v0.99.86 FROSTING HILL is THE BIG LAYER CAKE now: two cake tiers with wafer stairs (SB.hExtra)
     K.hill({ x: 1360, y: 1560, r0: 40, r1: 230, h: 0.6, sx: 1.5, sy: 0.8, frost: true });
     K.hill({ x: 2330, y: 1560, r0: 40, r1: 200, h: 0.5, frost: true });
     K.hill({ x: 1500, y: 2250, r0: 30, r1: 200, h: 0.6, sx: 0.8, sy: 1.4, frost: true });
     FMT.frost = true;
+    // ---- v0.99.86 the landmarks' solids (builds3d.js draws them) ----
+    [[-75, -75], [75, -75], [-75, 75], [75, 75]].forEach(function (o) { K.obj('post', SU.TOWER.x + o[0] - 11, SU.TOWER.y + o[1] - 11, 22, 22, 5); });
+    SU.candles().forEach(function (c) { K.obj('post', c[0] - 7, c[1] - 7, 14, 14, 2); });
+    K.obj('post', SU.BOWL.x - 80, SU.BOWL.y - 70, 160, 140, 3); K.obj('post', SU.WHISK.x - 20, SU.WHISK.y - 20, 40, 40, 2);
+    SU.BURIED.forEach(function (b) { K.obj('post', b.x - 56, b.y - 48, 112, 96, 0.7); });
+    K.obj('post', SU.BUS.x - 28, SU.BUS.y - 100, 56, 180, 1.2); K.obj('post', SU.FLAG.x - 5, SU.FLAG.y - 5, 10, 10, 3);
+    SU.gifts().forEach(function (g) { K.obj('post', g[0] - 25, g[1] - 25, 50, 50, 1.1); });
+    for (k = 0; k < 8; k++) { var gca = (k + 0.5) / 8 * Math.PI * 2; K.obj('gcandle', M.ARENA.x + Math.cos(gca) * 468 - 23, M.ARENA.y + Math.sin(gca) * 468 - 23, 46, 46, 2, { yaw: k }); }
     // ---- the roads (S2, S3) ----
     var ring = K.loop('road', GREEN.x, GREEN.y, GREEN.r, GREEN.r, 112, 56, 0, 0, { side: 22 });
     var sugarN = road(K, true, 256, -2048, GREEN.y - GREEN.r, 128, 24, RD), sugarS = road(K, true, 256, GREEN.y + GREEN.r, 1040, 128, 24, RD);
@@ -477,11 +492,12 @@ window.PC3 = window.PC3 || {};
     for (k = 0; k < 8; k++) { var ta = (22.5 + k * 45) * Math.PI / 180; x = 256 + Math.cos(ta) * 470; y = 256 + Math.sin(ta) * 470; if (K.clearOf(x, y, 16)) K.tree(x, y, 1.0); }
     // ---- THE BAKERY DISTRICT: THE GIANT CUPCAKE first, then shops down Sugar Street ----
     SK.house(K, R, 490, -1760, 210, 220, Math.PI, { bakery: true, top: 4.4, edge: 256 + 64, noTree: true });
+    K.S.objs[K.S.objs.length - 1].house.built = true; K.S.objs[K.S.objs.length - 1]._fl = 2;                    // THE GIANT CUPCAKE (builds3d.js)
     houseRow(K, R, sugarN, -1, { bakery: true, wMin: 130, wMax: 160, dMin: 100, dMax: 120, set: 40, noTree: true, ok: function (x, y) { return y < -150; } });
     houseRow(K, R, sugarN, 1, { bakery: true, wMin: 130, wMax: 160, dMin: 100, dMax: 120, set: 40, noTree: true, ok: function (x, y) { return y < -150; } });
     for (y = -1950; y < -600; y += 190) [-1, 1].forEach(function (sd) { var px = 256 + sd * 52; if (!nearJ(J, px, y, 50) && K.clearOf(px, y, 16, { laneOk: true })) K.prop('planter', px, y, 0); });
     // ---- CANDY LANE: giant sweets along the verge, candy shops behind, THE CANDY PLAZA ----
-    K.obj('candy', CANDY.x - 30, CANDY.y - 30, 60, 60, 4, { what: 'lollipop', s: 4.6, tint: 0 });
+    K.obj('post', CANDY.x - 40, CANDY.y - 40, 80, 80, 1);                // THE GIANT LOLLIPOP (it turns: builds3d.js)
     for (k = 0; k < 6; k++) { var ca = k / 6 * 6.2832 + 0.5; x = CANDY.x + Math.cos(ca) * 120; y = CANDY.y + Math.sin(ca) * 120; if (K.clearOf(x, y, 16, { special: true })) K.obj('candy', x - 12, y - 12, 24, 24, 2, { what: k % 2 ? 'candycane' : 'lollipop', s: 1.4, tint: k % 4 }); }
     RD.forEach(function (r2) {
       if (r2.v || r2.c !== -1280) return;
@@ -503,8 +519,9 @@ window.PC3 = window.PC3 || {};
       SK.house(K, R, c.x, c.y - fromS * (125 + 45), 110, 90, fromS > 0 ? Math.PI / 2 : Math.PI * 1.5, {});
       SK.house(K, R, c.x - 125 - 45, c.y, 110, 90, 0, {}); SK.house(K, R, c.x + 125 + 45, c.y, 110, 90, Math.PI, {});
     });
+    SU.HOOPS.forEach(function (q) { var hp = SU.hoop(q); K.obj('post', hp.x - 5, hp.y - 5, 10, 10, 2); });   // v0.99.86 a basketball hoop by every turning circle
     // ---- THE SCHOOL: the school, the playground, the field (the king's arena) ----
-    K.obj('house', SCHOOL.x, SCHOOL.y, SCHOOL.w, SCHOOL.h, 2, { house: { x: SCHOOL.x, y: SCHOOL.y, w: SCHOOL.w, h: SCHOOL.h, face: Math.PI * 1.5, tint: 1, roof: 1, tall: true } });
+    K.obj('house', SCHOOL.x, SCHOOL.y, SCHOOL.w, SCHOOL.h, 1.42, { house: { x: SCHOOL.x, y: SCHOOL.y, w: SCHOOL.w, h: SCHOOL.h, face: Math.PI * 1.5, tint: 1, roof: 1, tall: true } });
     [[-90, -40, 'slide'], [90, -40, 'swings'], [0, 55, 'slide']].forEach(function (s2) { K.obj('play', SAND.x + s2[0] - 40, SAND.y + s2[1] - 22, 80, 44, 1, { what: s2[2] }); });
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) { K.prop('flood', FIELD.x + c[0] * 520, FIELD.y + c[1] * 330, Math.atan2(-c[1], -c[0]) - Math.PI / 2); });
     [-1, 1].forEach(function (sd) { [-120, 0, 120].forEach(function (oy) { var bx2 = FIELD.x + sd * 545; if (K.clearOf(bx2, FIELD.y + oy, 22, { arenaOk: true })) K.prop('bench', bx2, FIELD.y + oy, sd < 0 ? Math.PI / 2 : -Math.PI / 2); K.pot(bx2 + sd * 46, FIELD.y + oy + 30, 'bleachers'); }); });
@@ -517,17 +534,18 @@ window.PC3 = window.PC3 || {};
     var gateP = K.wobble('paved', { x: -1280, y: 1030 }, { x: -1300, y: FHILL.y - 400 }, 52, 6, 20, 0.3);
     var eastP = K.wobble('paved', { x: FHILL.x + 440, y: FHILL.y - 60 }, { x: -512, y: 1650 }, 52, 8, 30, 1.2);
     var schoolP = K.wobble('paved', { x: -512, y: 1650 }, { x: SAND.x, y: SAND.y + SAND.h / 2 + 20 }, 52, 8, 30, 2.2);
-    var hillUp = K.line('paved', FHILL.x + 30, FHILL.y - 400, FHILL.x + 10, FHILL.y - 110, 48);
+    var hillUp = K.line('paved', FHILL.x + 430, FHILL.y, FHILL.x + 345, FHILL.y, 60);      // to the cake's wafer stairs
     [[-1700, 1300, 'slide'], [-1590, 1300, 'swings'], [-1650, 1400, 'slide']].forEach(function (s2) { if (K.clearOf(s2[0], s2[1], 40, { objPad: 16 })) K.obj('play', s2[0] - 40, s2[1] - 22, 80, 44, 1, { what: s2[2] }); });
     [[-1950, 1150], [-1950, 2450], [-650, 2450], [-700, 1150]].forEach(function (c) { K.cluster(c[0], c[1], 3, 70, 0.1, R); });
     [hillLoop, gateP, eastP, schoolP].forEach(function (Wy) { K.lampsAlong(Wy, 300, 'lamp'); K.benchesAlong(Wy, 260, R, 0.55); });
     // ---- THE FROSTING FLOOD: Frosting Mountain + its giant candy cane, the frost trail ----
-    K.obj('candy', FMT.x - 20, FMT.y - 20, 40, 40, 5, { what: 'candycane', s: 4.2, tint: 0 });
     var frostLoop = K.loop('frost', FMT.x, FMT.y, 520, 480, 44, 44, 0.04, 2.4);
     K.wobble('frost', { x: 1792, y: 1320 }, { x: 1850, y: FMT.y - 470 }, 44, 4, 10, 0.2);
     K.benchesAlong(frostLoop, 340, R, 0.4);
     for (k = 0; k < 14; k++) { var fa2 = R() * 6.28, fr = 560 + R() * 250; K.S.marks.push({ k: 'puddle', x: FMT.x + Math.cos(fa2) * fr, y: FMT.y + Math.sin(fa2) * fr, r: 24 + R() * 30, c: k % 3 }); }
     for (k = 0; k < 10; k++) K.S.marks.push({ k: 'puddle', x: -1900 + R() * 4300, y: -1900 + R() * 4300, r: 16 + R() * 20, c: k % 3 });
+    // v0.99.86 whose roof got frosted: all of CANDY LANE, most near the flood, some elsewhere; three kinds of shop sign
+    K.S.objs.forEach(function (o, n) { if (o.kind !== 'house') return; var d2 = M.district(o.x, o.y), q = H(o.x | 0, o.y | 0, 157); o.house.ice = q < (d2 === 'candy' ? 1 : d2 === 'culdesac' || d2 === 'flood' ? 0.7 : d2 === 'bakery' ? 0.6 : 0.3) && !o.house.tall; o.house.kind = n % 3; });
     // ---- the street furniture (P1, P2, P3): lamps on the sidewalks, hydrants at junctions, bus stops ----
     RD.forEach(function (r2) { K.lampsAlong(r2.way, 224, 'lamp', { skip: function (lx, ly) { return nearJ(J, lx, ly, 46) || CIRC.some(function (c) { return Math.hypot(c.x - lx, c.y - ly) < 190; }); } }); });
     K.lampsAlong(ring, 200, 'lamp', { skip: function (lx, ly) { return Math.abs(lx - 256) < 90 || Math.abs(ly - 256) < 90; } });
@@ -564,10 +582,15 @@ window.PC3 = window.PC3 || {};
       g.fillStyle = '#c8574a'; g.beginPath(); g.ellipse(FIELD.x, FIELD.y, FIELD.rx + 40, FIELD.ry + 40, 0, 0, 6.29); g.fill();
       g.fillStyle = '#5aa83e'; g.beginPath(); g.ellipse(FIELD.x, FIELD.y, FIELD.rx, FIELD.ry, 0, 0, 6.29); g.fill();
       for (var s = -FIELD.rx; s < FIELD.rx; s += 48) { g.fillStyle = (s / 48) & 1 ? 'rgba(255,255,255,0.06)' : 'rgba(0,40,0,0.05)'; g.fillRect(FIELD.x + s, FIELD.y - FIELD.ry, 48, FIELD.ry * 2); }
-      g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 4;
-      g.strokeRect(FIELD.x - 300, FIELD.y - 200, 600, 400); g.beginPath(); g.moveTo(FIELD.x, FIELD.y - 200); g.lineTo(FIELD.x, FIELD.y + 200); g.stroke();
-      g.beginPath(); g.arc(FIELD.x, FIELD.y, 60, 0, 6.29); g.stroke();
-      g.strokeRect(FIELD.x - 300, FIELD.y - 80, 70, 160); g.strokeRect(FIELD.x + 230, FIELD.y - 80, 70, 160);
+      // v0.99.86 THE BIRTHDAY PARTY (the COLOSSUS's arena): a giant round tablecloth, a doily edge, eight slices
+      var AX = FIELD.x, AY = FIELD.y, ck;
+      for (ck = 0; ck < 40; ck++) { g.fillStyle = '#fffafc'; g.beginPath(); g.arc(AX + Math.cos(ck / 40 * 6.2832) * 436, AY + Math.sin(ck / 40 * 6.2832) * 436, 32, 0, 6.29); g.fill(); g.fillStyle = '#ffc2dc'; g.beginPath(); g.arc(AX + Math.cos(ck / 40 * 6.2832) * 446, AY + Math.sin(ck / 40 * 6.2832) * 446, 9, 0, 6.29); g.fill(); }
+      g.save(); g.beginPath(); g.arc(AX, AY, 434, 0, 6.29); g.clip(); g.fillStyle = '#b4cdec'; g.fillRect(AX - 440, AY - 440, 880, 880);      // soft blue: red, gold and green danger zones all read on it
+      for (ck = -440; ck < 440; ck += 80) { g.fillStyle = 'rgba(70,112,184,0.27)'; g.fillRect(AX + ck, AY - 440, 40, 880); g.fillRect(AX - 440, AY + ck, 880, 40); } g.restore();
+      g.strokeStyle = '#ff8fbf'; g.lineWidth = 7; g.beginPath(); g.arc(AX, AY, 425, 0, 6.29); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 5; for (ck = 0; ck < 8; ck++) { var ca3 = ck / 8 * 6.2832 - 1.571; g.beginPath(); g.moveTo(AX + Math.cos(ca3) * 126, AY + Math.sin(ca3) * 126); g.lineTo(AX + Math.cos(ca3) * 420, AY + Math.sin(ca3) * 420); g.stroke(); }
+      [[128, '#ffffff'], [118, '#e2a866'], [104, '#ff9ecb'], [80, '#fff6fa'], [62, '#ffb9d8']].forEach(function (c4) { g.fillStyle = c4[1]; g.beginPath(); g.arc(AX, AY, c4[0], 0, 6.29); g.fill(); });
+      for (ck = 0; ck < 150; ck++) { var ra4 = H(ck, 1, 159) * 6.2832, rr4 = 140 + H(ck, 2, 159) * 280; g.fillStyle = ['#ff5fa8', '#35c0ff', '#ffd23c', '#8ad85a', '#b45ce8'][ck % 5]; g.fillRect(AX + Math.cos(ra4) * rr4, AY + Math.sin(ra4) * rr4, 9, 4); }
       g.lineWidth = 2; g.beginPath(); g.ellipse(FIELD.x, FIELD.y, FIELD.rx + 20, FIELD.ry + 20, 0, 0, 6.29); g.stroke();
     }
     if (BSQ.x < wx + C && BSQ.x + BSQ.w > wx && BSQ.y < wy + C && BSQ.y + BSQ.h > wy) fx.slabs(g, Math.max(BSQ.x, wx), Math.max(BSQ.y, wy), Math.min(BSQ.x + BSQ.w, wx + C) - Math.max(BSQ.x, wx), Math.min(BSQ.y + BSQ.h, wy + C) - Math.max(BSQ.y, wy), 32, ['#f0d8e0', '#e8ccd6', '#f6e2ea'], '#c9a8b4', 23);
@@ -578,7 +601,18 @@ window.PC3 = window.PC3 || {};
     var J = null;
     K.S.marks.forEach(function (m) { if (m.k === 'juncs') J = m.J; });
     if (J) paintJunctions(g, wx, wy, J, '#6e6f7a');
-    // frosting on the drifts + Frosting Hill: white caps with pink drips, sprinkles
+    // v0.99.86 the BIG LAYER CAKE's icing tops, chalk drawings on the turning circles
+    var CK = SU.CAKE; if (Math.abs(CK.x - wx - 256) < 256 + CK.st.r1 + 20 && Math.abs(CK.y - wy - 256) < 256 + CK.st.r1 + 20) {
+      CK.steps.forEach(function (sr, si) { g.fillStyle = si ? '#fff0f6' : '#ffd9e8'; g.beginPath(); g.arc(CK.x, CK.y, sr + 4, 0, 6.29); g.fill(); g.strokeStyle = si ? '#ffb9d8' : '#fff6fa'; g.lineWidth = 10; g.beginPath(); g.arc(CK.x, CK.y, sr - 30, 0, 6.29); g.stroke(); for (var k = 0; k < sr * 0.4; k++) { g.fillStyle = ['#ff5fa8', '#35c0ff', '#ffd23c', '#8ad85a', '#b45ce8'][k % 5]; var ka = H(k, si, 161) * 6.29, kr = Math.sqrt(H(si, k, 162)) * (sr - 8); g.fillRect(CK.x + Math.cos(ka) * kr, CK.y + Math.sin(ka) * kr, 8, 3); } });
+      for (var tr2 = CK.st.r0 - 6; tr2 < CK.st.r1 + 8; tr2 += 9) { g.fillStyle = (tr2 / 9 | 0) % 2 ? '#d99a52' : '#c98a44'; g.fillRect(CK.x + tr2, CK.y - CK.st.hw, 9, CK.st.hw * 2); }
+    }
+    SU.HOOPS.forEach(function (q, n) {
+      if (Math.abs(q.x - wx - 256) > 400 || Math.abs(q.y - wy - 256) > 400) return; var C4 = ['#ff9ecb', '#8fe0ff', '#fff2a8', '#b8f0a0'], hp = SU.hoop(q), han = Math.atan2(q.y - hp.y, q.x - hp.x);
+      g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 3; g.beginPath(); g.arc(hp.x, hp.y, 88, han - 0.75, han + 0.75); g.stroke();
+      g.strokeStyle = C4[n % 4]; g.lineWidth = 3; g.beginPath(); g.arc(q.x - 40, q.y + 20, 14, 0, 6.29); g.stroke(); for (var k = 0; k < 8; k++) { var sa5 = k * 0.785; g.beginPath(); g.moveTo(q.x - 40 + Math.cos(sa5) * 19, q.y + 20 + Math.sin(sa5) * 19); g.lineTo(q.x - 40 + Math.cos(sa5) * 27, q.y + 20 + Math.sin(sa5) * 27); g.stroke(); }
+      for (k = 0; k < 5; k++) { g.strokeStyle = C4[(k + n) % 4]; g.strokeRect(q.x - 6 + (k % 2 ? 0 : 9), q.y - 66 + k * 20, k % 2 ? 36 : 18, 18); }
+    });
+    // frosting on the drifts: white caps with pink drips, sprinkles
     K.S.hills.forEach(function (q, n) {
       if (q.x + q.r1 < wx || q.x - q.r1 > wx + C || q.y + q.r1 < wy || q.y - q.r1 > wy + C) return;
       var rx = (q.r0 + (q.r1 - q.r0) * 0.55) * (q.sx || 1), ry = (q.r0 + (q.r1 - q.r0) * 0.55) * (q.sy || 1);
@@ -600,6 +634,9 @@ window.PC3 = window.PC3 || {};
     g.fillStyle = '#c8574a'; g.beginPath(); g.ellipse((FIELD.x - x0) * k, (FIELD.y - y0) * k, (FIELD.rx + 40) * k, (FIELD.ry + 40) * k, 0, 0, 6.29); g.fill();
     g.fillStyle = '#5aa83e'; g.beginPath(); g.ellipse((FIELD.x - x0) * k, (FIELD.y - y0) * k, FIELD.rx * k, FIELD.ry * k, 0, 0, 6.29); g.fill();
     g.fillStyle = '#ffc2dc'; g.beginPath(); g.arc((CANDY.x - x0) * k, (CANDY.y - y0) * k, CANDY.r * k, 0, 6.29); g.fill();
+    // v0.99.86 the landmarks
+    var disc = function (x, y, r, col) { g.fillStyle = col; g.beginPath(); g.arc((x - x0) * k, (y - y0) * k, Math.max(2, r * k), 0, 6.29); g.fill(); };
+    disc(SU.CAKE.x, SU.CAKE.y, 310, '#ff9ecb'); disc(SU.CAKE.x, SU.CAKE.y, 200, '#fff0f6'); disc(FIELD.x, FIELD.y, 436, '#b4cdec'); disc(FIELD.x, FIELD.y, 118, '#ff9ecb'); disc(SU.BOWL.x, SU.BOWL.y, 105, '#5ab4e8'); disc(SU.TOWER.x, SU.TOWER.y, 80, '#ff8fc4'); disc(SU.CUP.x, SU.CUP.y, 110, '#fffaf4'); disc(SU.CUP.x, SU.CUP.y, 34, '#e2283c');
   };
   SB.OBJCOL = function (o) { return o.kind === 'house' ? (o.house.bakery ? '#ff9ecb' : o.house.tall ? '#9fc4ff' : '#e8d8c8') : null; };
   SB.WAYCOL = { frost: '#ffd6e6' };

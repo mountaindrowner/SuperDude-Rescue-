@@ -501,7 +501,7 @@ window.PC3 = window.PC3 || {};
     var KEYS = ['lamp', 'lampBulb', 'hydrant', 'bin', 'bench', 'planter', 'tree', 'fountain', 'water', 'tower', 'ac', 'scaffold', 'ramp',
       'pine', 'rock', 'bush', 'hedge', 'slide', 'swings', 'pillar', 'pillarB', 'ruinwall', 'houseBody', 'houseRoof', 'bakeryTop', 'lollipop', 'candycane', 'fence', 'labBlock', 'labRoof', 'tank', 'crates', 'reactor', 'coil', 'pipes', 'labwall', 'crystal', 'stalag', 'shroom', 'subcar', 'sewerpipe', 'lantern', 'lanternGlow', 'cavewall',
       'girder', 'frame', 'crane', 'rubble', 'cone', 'barrier', 'flood', 'floodGlow', 'stall', 'container', 'ledge', 'rail', 'bollard', 'sitefence',
-      'oak', 'fruit', 'sprout', 'strut', 'digger', 'ringpost', 'giant', 'banana', 'fern', 'jtree', 'palm', 'cacao', 'tent', 'campfire', 'fireGlow', 'radio', 'idolhead', 'brazier', 'totem', 'wreck', 'treedeck', 'bridge', 'hut', 'ballring', 'arch', 'vrock'];   // v0.99.60 the jungle island
+      'oak', 'fruit', 'sprout', 'strut', 'houseIcing', 'shopFront', 'donutTop', 'cakeTop', 'gcandle', 'digger', 'ringpost', 'giant', 'banana', 'fern', 'jtree', 'palm', 'cacao', 'tent', 'campfire', 'fireGlow', 'radio', 'idolhead', 'brazier', 'totem', 'wreck', 'treedeck', 'bridge', 'hut', 'ballring', 'arch', 'vrock'];   // v0.99.60 the jungle island
     var TV = PC3.TREE_VARIANTS || {};
     Object.keys(TV).forEach(function (sp) { for (var vv = 1; vv < TV[sp]; vv++) KEYS.push(sp + vv); });   // v0.99.62 the tree variants
     KEYS.forEach(function (n) { S[n].begin(); });
@@ -522,6 +522,7 @@ window.PC3 = window.PC3 || {};
         // MAIN STREET v2 (v0.99.37): the site, the market, the skate park, the hedges
         if (sf.kind === 'crane') { S.crane.add(SX, 0, SZ, sf.yaw || 0, 0, 0, 1); continue; }
         if (sf.kind === 'digger') { S.digger.add(SX, 0, SZ, sf.yaw || 0, 0, 0, sf.s || 1); fitTo(sf, 'digger', SX, SZ, sf.yaw || 0, sf.s || 1); continue; }      // v0.99.84 the DIG
+        if (sf.kind === 'gcandle') { S.gcandle.add(SX, 0, SZ, sf.yaw || 0, 0, 0, 1); continue; }                     // v0.99.86 the birthday candles round the school field
         if (sf.kind === 'strut') { var sy0 = sf.y0 || 0; S.strut.add(SX, sy0, SZ, 0, 0, 0, [1, PC3.bldgFloors(sf) * FH - sy0, 1]); continue; }      // v0.99.85 the coaster's legs
         if (sf.kind === 'sprout') { S.sprout.add(SX, 0, SZ, sf.yaw || 0, 0, 0, 1.25); continue; }                    // the VEGGIE PATCH (v0.99.85)
         if (sf.kind === 'ringpost') { S.ringpost.add(SX, 0, SZ, 0, 0, 0, 1.25); continue; }                          // BIG FRANK's ring
@@ -565,10 +566,12 @@ window.PC3 = window.PC3 || {};
         if (sf.kind === 'house') {
           // SWEET SUBURBS houses: pastel walls, a contrasting roof, door to the road
           var hs = sf.house, HX = (sf.x + sf.w / 2) / U, HZ = -(sf.y + sf.h / 2) / U, yawH = PC3.yawOf(hs.face || 0);
-          var side = Math.abs(Math.sin(hs.face || 0)) < 0.5,       /* v0.99.44: facing east or west (no exact-float test) */ dW = (side ? sf.h : sf.w) / U, dD = (side ? sf.w : sf.h) / U, hgt = hs.bakery || hs.tall ? 3.4 : 2.4;
+          var side = Math.abs(Math.sin(hs.face || 0)) < 0.5,       /* v0.99.44: facing east or west (no exact-float test) */ dW = (side ? sf.h : sf.w) / U, dD = (side ? sf.w : sf.h) / U, hgt = hs.bakery || hs.tall ? 2.85 : 2.4;      // v0.99.86 shops + the school stay under the camera (3.0): at 3.4 your view ended up inside them
+          if (hs.built) continue;                                  // v0.99.86 THE GIANT CUPCAKE is its own mesh (builds3d.js)
           S.houseBody.add(HX, 0, HZ, yawH, 0, 0, [dW, hgt, dD], HOUSE_TINT[hs.bakery ? 5 : hs.tint]);
           S.houseRoof.add(HX, 0, HZ, yawH, 0, 0, [dW, hgt, dD], ROOF_TINT[hs.bakery ? 0 : hs.roof]);
-          if (hs.bakery) S.bakeryTop.add(HX, hgt * 1.2, HZ, 0, 0, 0, hs.top || 2.4);
+          if (hs.ice) S.houseIcing.add(HX, 0, HZ, yawH, 0, 0, [dW, hgt, dD]);
+          if (hs.bakery) { S.shopFront.add(HX, 0, HZ, yawH, 0, 0, [dW, hgt, dD]); S[['bakeryTop', 'donutTop', 'cakeTop'][(hs.kind || 0) % 3]].add(HX, hgt * 0.98, HZ, yawH, 0, 0, hs.top || 2.4); }
           continue;
         }
         // v0.99.43 the map kit: any model by key (a landmark at any size), refit to its mesh
