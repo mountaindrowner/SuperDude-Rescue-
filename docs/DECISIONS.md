@@ -246,7 +246,7 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   go from afar), now upright beams rooted on their spot that lean with the
   perspective like everything else.
 
-- **F11. The Underground is on pause** (playtest 2026-12-04: "the
+- **F11 (LIFTED 2026-12-23, see F48). The Underground is on pause** (playtest 2026-12-04: "the
   underground needs to be put on pause for now, 'cause I don't know what the
   map concept is"). It stays in the code; it leaves the picker until it has a
   concept.
@@ -453,6 +453,13 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   reactor deck; the arena is a pinball table (deep blue, so danger zones read). THE LABS' SNACKS: F24 painted the soda can, chip
   bag and microwave as pixel mechs (12-12), F27 (12-15) made snacks 2D: 2D looks A / B were drawn for all five, and Mark is shown
   today's painted ones too, so he chooses.
+
+- **F47. THE LABS SNACKS' LOOKS** (Mark, 2026-12-23: "Do it", to "go with yours"): snack bag A, soda can B, chip bag A, microwave B,
+  burger A. The three painted mech versions (F24) leave the crowd; HOTPLATE stays a mech.
+- **F48. THE UNDERGROUND HAS A CONCEPT: THE KINGDOM OF LEFTOVERS** (same message, to "then The Underground, the last stage to get its
+  makeover"; it answers F11's "I don't know what the map concept is"): everything the city throws away lands down here, and the
+  leftovers built a kingdom out of it. So: a real cave overhead (never a sky), light only through street grates, everything made
+  of rubbish. The concept is OURS, waiting for Mark's yes.
 
 ## 11. Performance
 

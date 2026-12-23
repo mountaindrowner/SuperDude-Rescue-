@@ -52,6 +52,12 @@ SNACKS = {
     'chipbag': (56, 'a cheeky puffy red potato chip bag creature, a shiny crinkled foil bag body torn open at the top with golden potato chips sticking out like hair, ' + FACE + ' on the front of the bag, dark boots'),
     'menace':  (60, 'a cheeky boxy microwave oven robot creature, a dark steel microwave body with a glowing green glass door that is its face, angry glowing green V-shaped eyes and a toothy green grin on the glass door, a row of small buttons on the right side, two mechanical arms with claw hands, two short robot legs'),
     'burger':  (68, 'a big heavy cheeseburger creature, a huge round golden sesame bun, melting yellow cheese, green lettuce and a thick brown patty, angry V-shaped eyebrows, big white eyes, a wide toothy grin in the top bun, two thick strong arms with fists, two short thick legs with brown boots, strong and heavy'),
+    # v0.99.88 THE UNDERGROUND's five (phase 6)
+    'blob':    (48, 'a cheeky bright green slime blob creature, a wobbly shiny round jelly body with a glossy highlight, small slime drips at the bottom, a bottle cap stuck inside the jelly, ' + FACE + ', green slime feet'),
+    'drip':    (44, 'a cheeky teal water drop creature, a shiny teardrop shaped body with a pointed curled tip on top and a glossy highlight, ' + FACE + ', small teal feet'),
+    'eggy':    (56, 'a cheeky cracked old egg creature, a tall off-white egg body with a zigzag crack across the top and a bit of yellow yolk dripping out of the crack, a small chipped eggshell cap on its head, ' + FACE + ', yellow boots'),
+    'moldy':   (56, 'a cheeky moldy sandwich creature, a thick square sandwich standing upright made of two slices of brown bread with green lettuce, cheese and tomato between them, fuzzy green mold spots on the bread, ' + FACE + ' on the front slice of bread, brown shoes'),
+    'heap':    (68, 'a big heavy garbage heap creature, a huge lumpy pile of old leftovers and trash as its body, a banana peel on its head like hair, a fish bone, a dented tin can, an apple core and a pizza slice sticking out, angry V-shaped eyebrows, big white eyes, a wide toothy grin, two thick strong arms with fists, two short thick legs, strong and heavy'),
 }
 SEEDS = {'A': 1201, 'B': 3407}
 

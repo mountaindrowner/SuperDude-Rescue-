@@ -82,7 +82,7 @@ window.PC3 = window.PC3 || {};
       crusher: 'BURGER CRUSHER', helpers: 'CHIP BAG HELPERS!', name: 'SUPER DUDE LABS',
       ex: { dasher: 'gummy', flyer: 'cola', shooter: 'squirt', splitter: 'nuggetbox', roller: 'meatball' } },
     under: { roster: ['blob', 'drip', 'eggy', 'moldy', 'heap'], boss: { key: 'gloop', name: 'THE GLOOP KING', short: 'GLOOP', hp: 5600, spd: 90, contact: 24, sc: 2.8, h: 1.6 },
-      crusher: 'HEAP CRUSHER', helpers: 'BLOB HELPERS!', name: 'THE UNDERGROUND', sky: '#8a82b8',
+      crusher: 'HEAP CRUSHER', helpers: 'BLOB HELPERS!', name: 'THE UNDERGROUND', sky: '#7d74a8',
       ex: { dasher: 'gummy', flyer: 'gloopbat', shooter: 'puff', splitter: 'slimeball', roller: 'boulder' } },
   };
   PC3.STAGE_DEF = STAGE_DEF;
@@ -2129,6 +2129,22 @@ window.PC3 = window.PC3 || {};
         if (PC.audio && PC.audio.bossHit) PC.audio.bossHit();
         if (B.st === 'chase') B.hopsLeft = undefined;
       }
+    } else if (B.st === 'tide') {                                          // v0.99.88 he sits in the middle of his plate
+      mv = 0; B.x += (B.sx - B.x) * Math.min(1, dt * 6); B.y += (B.sy - B.y) * Math.min(1, dt * 6);
+      if (B.stT <= 0) { B.st = 'chase'; B.stT = B.shoved ? 0.7 : this.bossGap(B); B.shoved = false; }
+    } else if (B.st === 'split') {                                         // v0.99.88 three little kings, hop by hop
+      mv = 0; B.spT += dt; var hd = B.hopN ? B.hopD : 0.5, hu = Math.min(1, B.spT / hd), bq;
+      for (bq = 0; bq < B.blobs.length; bq++) { var bb = B.blobs[bq]; bb.x = bb.fx + (bb.tx - bb.fx) * hu; bb.y = bb.fy + (bb.ty - bb.fy) * hu; bb.alt = Math.sin(hu * Math.PI) * (B.hopN ? 2.6 : 1.6); }
+      B.x += ((B.blobs[0].x + B.blobs[1].x + B.blobs[2].x) / 3 - B.x) * Math.min(1, dt * 8); B.y += ((B.blobs[0].y + B.blobs[1].y + B.blobs[2].y) / 3 - B.y) * Math.min(1, dt * 8);
+      if (hu >= 1) {
+        B.hopN++; B.spT = 0; this.bsfx('splat', this.px, this.py, 0.6); this.shake = Math.max(this.shake, 0.16);
+        if (B.hopN > B.hopsN) { B.under = false; B.blobs = null; B.st = 'chase'; B.stT = B.shoved ? 0.7 : this.bossGap(B); B.shoved = false; this.crumbs(B.x, B.y, 1.0, 'gloop', 14); this.bsfx('gulp', B.x, B.y); }
+        else {
+          var last = B.hopN === B.hopsN, ARs = this.arena, mx3 = B.x, my3 = B.y, bA = Math.atan2(this.py - my3, this.px - mx3);
+          if (last && Math.hypot(this.px - mx3, this.py - my3) < 150) { mx3 = this.px - Math.cos(bA) * 170; my3 = this.py - Math.sin(bA) * 170; }      // they squish together beside you, never on you
+          for (bq = 0; bq < 3; bq++) { var b4 = B.blobs[bq], sa4 = B.hopN * 1.3 + bq * 2.09, sr4 = bq ? 120 : 0; b4.fx = b4.x; b4.fy = b4.y; b4.tx = last ? mx3 : this.px + Math.cos(sa4) * sr4; b4.ty = last ? my3 : this.py + Math.sin(sa4) * sr4; if (ARs) { var ad = Math.hypot(b4.tx - ARs.x, b4.ty - ARs.y); if (ad > ARs.R - 30) { b4.tx = ARs.x + (b4.tx - ARs.x) / ad * (ARs.R - 30); b4.ty = ARs.y + (b4.ty - ARs.y) / ad * (ARs.R - 30); } } if (!last) this.zone({ shape: 'circle', x: b4.tx, y: b4.ty, r: 62, T: B.hopD, dmg: 20, kb: 380 }); }
+        }
+      }
     } else if (B.st === 'jets') {                                          // v0.99.87 SHAKEN SODA
       mv = 0; B.jT += dt; B.x += (B.sx - B.x) * Math.min(1, dt * 6); B.y += (B.sy - B.y) * Math.min(1, dt * 6);
       if (B.jT >= B.jC) {
@@ -2283,7 +2299,7 @@ window.PC3 = window.PC3 || {};
   // phase rains stones on the arena)
   PC3.Run.prototype.bossPhase = function (B, ph) {
     var X = B.x / U, Z = -B.y / U, gl = this.gfx.glow;
-    this.clearMarks(); B.boulders = null; B.ez = null; B.alt = 0; B.leap = false; B.under = false; B.lock = null; B.blow = 0; B.jOn = false; B.rrun = false;
+    this.clearMarks(); B.boulders = null; B.blobs = null; B.ez = null; B.alt = 0; B.leap = false; B.under = false; B.lock = null; B.blow = 0; B.jOn = false; B.rrun = false;
     B.phase = ph; B.st = 'phase'; B.stT = RB.PHASE_SEC; B.phaseT = RB.PHASE_SEC; B.fury = true; B.farT = B.hugT = 0;
     this.slowT = Math.max(this.slowT || 0, 0.6); this.shake = Math.max(this.shake, 0.6);
     this.addShock(B.x, B.y, 360);                                            // the change rolls a ring out: hop it
@@ -2436,6 +2452,9 @@ window.PC3 = window.PC3 || {};
       }
       this.shake = Math.max(this.shake, 0.35);
       this.bsfx(conf ? 'boom' : 'whip', z.x, z.y);
+    } else if (z.fx === 'tide') {                                         // v0.99.88 the slime comes up over the whole plate
+      for (var tq = 0; tq < 26; tq++) { var ta4 = Math.random() * 6.28, td = Math.sqrt(Math.random()) * z.r; G.burst((z.x + Math.cos(ta4) * td) / U, 0.4, -(z.y + Math.sin(ta4) * td) / U, 0.8, 3.4, 0.5, tq % 3 ? PC3.GLOW.dot : PC3.GLOW.ring, tq % 2 ? [0.6, 1, 0.3] : [0.75, 0.5, 1]); }
+      this.shake = Math.max(this.shake, 0.4); this.bsfx('splat', z.x, z.y); this.bsfx('gulp', z.x, z.y, 0.6);
     } else if (z.fx === 'candles') {                                      // v0.99.86 a slice of the table goes up in candle fire
       for (var cq = 0; cq < 7; cq++) { var ca = z.ang + (Math.random() - 0.5) * z.arc * 0.8, cd = (0.25 + cq * 0.11) * z.r; G.burst((z.x + Math.cos(ca) * cd) / U, 0.9, -(z.y + Math.sin(ca) * cd) / U, 0.7, 3.0, 0.45, cq % 2 ? PC3.GLOW.star : PC3.GLOW.dot, cq % 2 ? [1, 0.55, 0.2] : [1, 0.8, 0.35]); }
       this.shake = Math.max(this.shake, 0.35);
@@ -2456,7 +2475,7 @@ window.PC3 = window.PC3 || {};
     broc: ['roots', 'burrow', 'whip', 'pollen', 'gust', 'spiral', 'summon'],     // NATURE: root eruption, vine whip, pollen blooms, leaf storm, seedlings
     cake: ['barrage', 'slices', 'triple', 'layers', 'popper', 'spiral', 'summon'], // THE PARTY: candle barrage, triple stomp, party popper, sprinkle storm
     vending: ['laser', 'rows', 'fan', 'jets', 'bounce', 'spiral', 'summon'],   // THE MACHINE: laser sweep, can cannon, pinball charge, soda spiral
-    gloop: ['flop', 'slurp', 'goorain', 'spiral', 'summon'],   // THE SLIME: belly flop, slurp, goo rain, goo spiral
+    gloop: ['flop', 'tide', 'slurp', 'split', 'goorain', 'spiral', 'summon'],   // THE SLIME: belly flop, slurp, goo rain, goo spiral
     guardian: ['pillars', 'hop', 'idolbeam', 'boulder', 'spiral', 'summon'],   // v0.99.75 THE TEMPLE GUARDIAN: stone pillars, stomps, the idol beam, the rolling boulder
   };
   var SPIRAL = { guardian: ['STONE STORM', PC3.COL.gold, [1, 0.8, 0.4]], broc: ['LEAF STORM', PC3.COL.green, [0.55, 1, 0.3]], cake: ['SPRINKLE STORM', PC3.COL.pink, [1, 0.55, 0.85]],
@@ -2593,6 +2612,28 @@ window.PC3 = window.PC3 || {};
         self.bsfx('whistle', self.px, self.py, 0.7);
       });
       this.hud.toast('CANDLE BARRAGE! WATCH THE SKY!', '#ff9ecb');
+    } else if (mv === 'tide') {
+      // v0.99.88 SLIME TIDE: the whole plate floods; a few clean dinner plates float up: get onto one
+      var AT = this.arena || { x: B.x, y: B.y, R: 430 }, rds = F ? 2 : 1, tT = F ? 1.9 : 2.2;
+      B.st = 'tide'; B.stT = rds * (tT + 0.5) + 0.3; B.sx = AT.x; B.sy = AT.y;
+      var flood = function () {
+        if (self.boss !== B || B.dead || B.st !== 'tide') return;
+        var P3 = [], a4 = Math.random() * 6.28, d4, x4, y4, q; for (q = 0; q < 24; q++) { a4 += 0.7; d4 = 130 + Math.random() * 70; x4 = self.px + Math.cos(a4) * d4; y4 = self.py + Math.sin(a4) * d4; if (Math.hypot(x4 - AT.x, y4 - AT.y) < AT.R - 75 && Math.hypot(x4 - AT.x, y4 - AT.y) > B.r + 70) break; }       // the first is always near you, never under him
+        if (q === 24) { a4 = Math.atan2(self.py - AT.y, self.px - AT.x) + 0.55; x4 = AT.x + Math.cos(a4) * 260; y4 = AT.y + Math.sin(a4) * 260; }
+        P3.push([x4, y4]); for (q = 0; q < 2; q++) { a4 = Math.atan2(y4 - AT.y, x4 - AT.x) + 2.1 * (q + 1); P3.push([AT.x + Math.cos(a4) * 270, AT.y + Math.sin(a4) * 270]); }
+        var sf = P3.map(function (p) { return self.zone({ shape: 'circle', x: p[0], y: p[1], r: 66, T: tT, noHit: true, safe: true, dish: true, col: [0.25, 1.1, 0.4] }); });
+        self.zone({ shape: 'circle', x: AT.x, y: AT.y, r: AT.R + 8, T: tT, noHit: true, tide: true, fx: 'tide', done: function (z) { if (this.state !== 'play') return; var ok = P3.some(function (p) { return Math.hypot(this.px - p[0], this.py - p[1]) < 74; }, this); if (!ok) this.punish(26, AT.x, AT.y, 420, null); } });
+        sf.forEach(function (z) { z.dEdge.mesh.position.y += 0.03; z.lift = 0.03; });
+        self.bsfx('slurp', B.x, B.y, 0.8);
+      };
+      flood(); if (rds > 1) this.later(tT + 0.5, flood);
+      this.hud.toast('SLIME TIDE! GET ON A PLATE!', '#8ad85a');
+    } else if (mv === 'split') {
+      // v0.99.88 SPLIT: he bursts into three little kings who hop after you, then squish back together
+      B.st = 'split'; B.spT = 0; B.hopN = 0; B.hopsN = F ? 6 : 5; B.hopD = F ? 0.78 : 0.95; B.under = true; B.blobs = [];
+      for (k = 0; k < 3; k++) B.blobs.push({ x: B.x, y: B.y, fx: B.x, fy: B.y, tx: B.x + Math.cos(toA + (k - 1) * 1.1) * 120, ty: B.y + Math.sin(toA + (k - 1) * 1.1) * 120 });
+      B.spT = 0; this.shake = Math.max(this.shake, 0.3); this.crumbs(B.x, B.y, 1.0, 'gloop', 18); this.bsfx('splat', B.x, B.y);
+      this.hud.toast('HE SPLIT UP! WATCH THE CIRCLES!', '#c98af4');
     } else if (mv === 'rows') {
       // v0.99.87 SNACK ROWS: every other row of the table lights up, giant cans roll down them; then the OTHER rows do
       var AR3 = this.arena || { x: B.x, y: B.y, R: 430 }, rA = Math.abs(ux) > Math.abs(uy) ? (ux > 0 ? 0 : Math.PI) : (uy > 0 ? Math.PI / 2 : -Math.PI / 2), waves3 = F ? 3 : 2, rT = F ? 1.0 : 1.2, first = Math.random() < 0.5 ? 0 : 1;
@@ -2759,6 +2800,7 @@ window.PC3 = window.PC3 || {};
     if (this.rallyT > 0 && this.moveAmt > 0.1) G.glow.add((this.px - Math.cos(this.face) * 16) / U, 0.4, -(this.py - Math.sin(this.face) * 16) / U, 1.1, PC3.GLOW.dot, PC3.COL.cyan, 0.5);
     for (i = 0; i < Zs.length; i++) {
       var z = Zs[i], left = z.T - z.t;
+      if (z.dish) { var dk = Math.min(1, z.t / 0.25), db = Math.sin(t * 3 + z.x) * 0.04; M.draw('dish', z.x / U, 0.12 * dk + db * dk, -z.y / U, 0, 0, 0, [2.05 * dk, 1, 2.05 * dk], null); G.glow.add(z.x / U, 0.6, -z.y / U, 4.4, PC3.GLOW.dot, [0.4, 1, 0.5], 0.35); }      // v0.99.88 a clean plate to stand on
       if (z.lob && left < 0.65) {                                 // a blob arcing in from the boss
         var lk = 1 - left / 0.65, lx = z.lob.x + (z.x - z.lob.x) * lk, ly = z.lob.y + (z.y - z.lob.y) * lk;
         M.draw('eblob', lx / U, 0.6 + 4.5 * lk * (1 - lk) * 2, -ly / U, t * 8, 0, 0, 2.0, z.lob.col || LOBCOL);
@@ -2835,6 +2877,8 @@ window.PC3 = window.PC3 || {};
     else if (st === 'elbow') { o.open = 0.9; o.armP = -2.9; o.lean = B.alt > 2 && B.elT < B.elDur - 0.3 ? -0.3 : 0.45; o.brow = 0.75; }
     else if (st === 'whip') { o.open = 0.6; o.armP = B.stT > 0.4 ? -2.7 : 0.4; o.lean = B.stT > 0.4 ? -0.22 : 0.3; o.brow = 0.7; }
     else if (st === 'pollen') { o.open = 0.7; o.armP = -2.6; o.lean = -0.1; o.browUp = 0.1; }
+    else if (st === 'tide') { o.open = 0.9; o.armP = -2.5; o.brow = 0.8; }
+    else if (st === 'split') { o.open = 0.7; o.armP = -1.2; o.brow = 0.7; }
     else if (st === 'jets') { o.open = 1; o.armP = -2.4; o.brow = 0.9; o.lean = B.jOn ? 0 : Math.sin(B.jT * 40) * 0.16; }
     else if (st === 'slices') { o.open = 0.9; o.armP = -2.7; o.lean = -0.1; o.brow = 0.8; }
     else if (st === 'popper') { o.open = 1; o.armP = -1.7; o.lean = B.stT > 0.45 ? -0.26 : 0.32; o.brow = 0.6; }
@@ -3572,9 +3616,9 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.arenaWall = function () {
     var A = this.arena, sc = PC3.scene, W = this._awall;
     if (!A) { if (W) W.mesh.setEnabled(false); return; }
-    var ropes = (this.stageId || 'street') === 'street', vines = this.stageId === 'park', party = this.stageId === 'suburbs', arcade = this.stageId === 'labs';      // v0.99.85 the BROCCOLISK's is a wall of thorny vines
+    var ropes = (this.stageId || 'street') === 'street', vines = this.stageId === 'park', party = this.stageId === 'suburbs', arcade = this.stageId === 'labs', slime = this.stageId === 'under';      // v0.99.85 the BROCCOLISK's is a wall of thorny vines
                                    // v0.99.84 BIG FRANK's arena is a wrestling ring: ropes, not a hologram
-    if (W && (W.ropes !== ropes || W.vines !== vines || W.party !== party || W.arcade !== arcade)) { W.mesh.dispose(); W.tex.dispose(); W.mat.dispose(); W = this._awall = null; }
+    if (W && (W.ropes !== ropes || W.vines !== vines || W.party !== party || W.arcade !== arcade || W.slime !== slime)) { W.mesh.dispose(); W.tex.dispose(); W.mat.dispose(); W = this._awall = null; }
     if (!W) {
       var cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
       var g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 128);
@@ -3605,21 +3649,26 @@ window.PC3 = window.PC3 || {};
         for (ab = 0; ab < 8; ab++) { g.fillStyle = '#c4cbda'; g.fillRect(ab * 64 + 28, 26, 8, 64); g.fillStyle = '#ffd23c'; g.fillRect(ab * 64 + 25, 20, 14, 10); }
         [[42, '#ff3d7a', 'rgba(255,61,122,0.3)'], [62, '#5ad8ff', 'rgba(90,216,255,0.3)']].forEach(function (tb) { g.fillStyle = tb[2]; g.fillRect(0, tb[0] - 5, 512, 16); g.fillStyle = tb[1]; g.fillRect(0, tb[0], 512, 6); g.fillStyle = '#ffffff'; g.fillRect(0, tb[0] + 1, 512, 2); });
       }
-      if (!ropes && !vines && !party && !arcade) for (var tx = 20; tx < 512; tx += 256) g.fillText('ARENA SEALED', tx, 64);
+      if (slime) {                                                       // v0.99.88 the GLOOP KING's: a curtain of slime dripping from a rail of bones
+        g.clearRect(0, 0, 512, 128); g.fillStyle = 'rgba(110,200,60,0.55)'; g.fillRect(0, 96, 512, 32);
+        for (var sl = 0; sl < 32; sl++) { var slx = sl * 16, sll = 26 + ((sl * 53) % 40); g.fillStyle = sl % 2 ? '#7fd04a' : '#6abf3a'; g.fillRect(slx, 34, 16, sll); g.beginPath(); g.arc(slx + 8, 34 + sll, 8, 0, 3.15); g.fill(); g.fillStyle = '#c4ff7a'; g.fillRect(slx + 3, 38, 3, sll - 8); g.fillStyle = '#7fd04a'; g.beginPath(); g.arc(slx + 8, 104 + (sl % 3) * 3, 11, 3.14, 0); g.fill(); }
+        g.fillStyle = '#efe8d8'; g.fillRect(0, 26, 512, 9); g.fillStyle = '#c9bfa8'; g.fillRect(0, 33, 512, 3); for (sl = 0; sl < 8; sl++) { g.fillStyle = '#efe8d8'; g.beginPath(); g.arc(sl * 64 + 6, 25, 8, 0, 6.29); g.arc(sl * 64 + 6, 36, 8, 0, 6.29); g.fill(); g.fillRect(sl * 64 + 2, 34, 8, 94); }
+      }
+      if (!ropes && !vines && !party && !arcade && !slime) for (var tx = 20; tx < 512; tx += 256) g.fillText('ARENA SEALED', tx, 64);
       var tex = new BABYLON.DynamicTexture('arenaTex', cv, sc, true); tex.update(true); tex.hasAlpha = true; tex.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
       var mat = new BABYLON.StandardMaterial('arenaMat', sc);
       mat.diffuseTexture = tex; mat.emissiveTexture = tex; mat.opacityTexture = tex; mat.disableLighting = true; mat.backFaceCulling = false; mat.disableDepthWrite = true; mat.alpha = 0.9;
       var R = A.R / U, mesh = BABYLON.MeshBuilder.CreateCylinder('arenaWall', { height: 4, diameter: R * 2, tessellation: 72, cap: BABYLON.Mesh.NO_CAP, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, sc);
       mesh.material = mat; mesh.isPickable = false; mesh.alphaIndex = 999;
       tex.uScale = Math.round(R * 2 * Math.PI / 16);
-      W = this._awall = { mesh: mesh, tex: tex, mat: mat, R: A.R, ropes: ropes, vines: vines, party: party, arcade: arcade };
+      W = this._awall = { mesh: mesh, tex: tex, mat: mat, R: A.R, ropes: ropes, vines: vines, party: party, arcade: arcade, slime: slime };
     }
     W.mesh.setEnabled(true);
     W.mesh.position.set(A.x / U, 2 + (PC3.groundU ? PC3.groundU(A.x / U, -A.y / U) : 0), -A.y / U);
     var k = A.R / W.R; W.mesh.scaling.set(k, 1, k);
-    W.tex.uOffset = ropes || vines || party || arcade ? 0 : (this.t * 0.03) % 1;
+    W.tex.uOffset = ropes || vines || party || arcade || slime ? 0 : (this.t * 0.03) % 1;
     var wcp = PC3.cam && PC3.cam.position, outside = wcp && Math.pow(wcp.x - A.x / U, 2) + Math.pow(wcp.z + A.y / U, 2) > Math.pow(A.R / U - 0.4, 2);      // the camera is behind the wall: see through it
-    W.mat.alpha = ropes || vines || party || arcade ? (outside ? 0.22 : 1) : 0.75 + Math.sin(this.t * 3) * 0.12;
+    W.mat.alpha = ropes || vines || party || arcade || slime ? (outside ? 0.22 : 1) : 0.75 + Math.sin(this.t * 3) * 0.12;
   };
   // keep Danny (and the king) inside the arena fence
   PC3.Run.prototype.fence = function () {
@@ -4262,7 +4311,8 @@ window.PC3 = window.PC3 || {};
         bHid = bal < bhl - 0.9 && bal > -B.r / U - 0.5 && Math.abs(bax * bhz - baz * bhx) / bhl < B.r / U + 0.7;
       }
       this._bossHid = bHid;
-      if (B.under) { var bmw = 2.6 + Math.sin(t * 22) * 0.12; M.draw('dirtmound', B.x / U, 0, -B.y / U, t * 3, 0, 0, [bmw, bmw * (0.8 + Math.sin(t * 17) * 0.1), bmw], null); }
+      if (B.blobs) { for (var gb = 0; gb < B.blobs.length; gb++) { var GB = B.blobs[gb]; M.snackDraw('gloop', GB.x, GB.y, GB.alt || 0, PC3.yawOf(Math.atan2(this.py - GB.y, this.px - GB.x)), B.sc * 0.42, t * 6 + gb, 0, B.king ? GOLD : B.flash > 0 ? HURT : WHITE, 0, this.bossPose(B, t)); G.addShadow(GB.x, GB.y, 1.1); M.draw('crown', GB.x / U, (GB.alt || 0) + B.hU * 0.42 + 0.35, -GB.y / U, t + gb, 0, 0, 1.0, null); } }
+      else if (B.under) { var bmw = 2.6 + Math.sin(t * 22) * 0.12; M.draw('dirtmound', B.x / U, 0, -B.y / U, t * 3, 0, 0, [bmw, bmw * (0.8 + Math.sin(t * 17) * 0.1), bmw], null); }
       else if (bHid) { G.addShadow(B.x, B.y, B.r / U * 1.4); G.glow.add(B.x / U, 0.25, -B.y / U, B.r / U * 3.4, PC3.GLOW.ring, PC3.COL.red, 0.9); }
       else {
       M.snackDraw(B.key, B.x, B.y, B.alt, PC3.yawOf(B.ang), B.sc, B.ph, B.mv === undefined ? 1 : Math.min(1, B.mv),
@@ -4486,7 +4536,7 @@ window.PC3 = window.PC3 || {};
     for (var pj = pcy - 2; pj <= pcy + 2; pj++) for (var pi = pcx - 2; pi <= pcx + 2; pi++) {
       var pd2 = this.padsOf(pi, pj);
       if (!pd2) continue;
-      M.draw(this.stageId === 'suburbs' ? 'tramp' : 'pad', pd2.x / U, 0, -pd2.y / U, t, 0, 0, 1, null);
+      M.draw(this.stageId === 'suburbs' ? 'tramp' : this.stageId === 'under' ? (PC3.District.map().district(pd2.x, pd2.y) === 'grove' ? 'bshroom' : 'vent') : 'pad', pd2.x / U, 0, -pd2.y / U, t, 0, 0, 1, null);
       G.glow.add(pd2.x / U, 0.4, -pd2.y / U, 1.6 + Math.sin(t * 6) * 0.2, PC3.GLOW.dot, PC3.COL.cyan, 0.6);
     }
     for (var si2 = 0; si2 < this.sauces.length; si2++) {

@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 218/218,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 223/223,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -395,7 +395,12 @@
   hero + snacks); models `labBlock` / `labRoof` / `greenhouse` (house.tint 3) / `globe0-2` / `barrels` / `forklift` / `pallet` / `genset` /
   `bumper` / `bigcan`; `Inst.boxAside` = a building the camera is inside is not drawn; recipe `skyline: 'works'`. BEHEMOTH: moves `rows`
   (every other row, then the others; `B.boulders` with `.can`) + `jets` (`B.jA` spins; `B.jOn`), arena wall `_awall.arcade`. ITS FIVE
-  SNACKS wait for Mark's picks (looks A / B in state_snacks.json; for the soda can, chip bag and microwave also today's painted ones).
+  SNACKS are sprites since v0.99.88 (Mech.snacks' painted rigs only show with ?sprites=0).
+- PHASE 6, THE UNDERGROUND = THE KINGDOM OF LEFTOVERS (v0.99.88, DECISIONS F48; Mark had paused it for want of a concept): builds3d `under` +
+  `UNDER` (spots, `houses()`, `junk()`, `train`); `seeThrough(mesh, x, z, r)` inside it fades a landmark the camera is in or behind; skyline
+  'cave' = sky3d's rock dome (uniform `cave`) + cave wall ring, NO sky there ever; models `cans` / `bottles` / `binbag` / `fishbone` / `vent` /
+  `bshroom` (its pads) / `cfork` / `cknife` / `cspoon` / `dish`. GLOOP KING: `tide` (one big `z.tide` zone, `z.dish` plates are safe) + `split`
+  (`B.blobs`, `B.under` while split), arena wall `_awall.slime`. ITS FIVE SNACKS wait for Mark's picks (looks A / B in state_snacks.json).
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

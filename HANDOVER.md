@@ -12,6 +12,18 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-23 - v0.99.88 (page Version 104): the LABS SNACKS as sprites + THE UNDERGROUND, THE KINGDOM OF LEFTOVERS (Mark: "Do it").**
+  - The five Labs snacks are pixel sprites (Mark's picks).
+  - THE UNDERGROUND had been paused (F11: "I don't know what the map concept is"). It has one now (F48, MAP_DESIGN), and a cave
+    instead of a sky. ASK MARK IF THE CONCEPT IS RIGHT.
+  - THE GLOOP KING: a giant dinner plate; new moves SLIME TIDE (get on a clean plate) and SPLIT (three little kings).
+  - FIXED: jump pads could be buried under houses, tanks or bin bags (6 of 90 in the Labs of v0.99.87; the map tool now refuses to build on one, on every stage).
+  - The five Underground snacks: looks A and B drawn, NOT in the game yet: waiting for Mark's picks.
+  - Bot (real health, tier 1): 333 s and 398 s; v0.99.87 237 s and 376 s: no harder or easier that you can tell. 240 spots: no traps.
+  - Cost: 59,000 to 72,000 triangles (24,000 to 40,000 before), less than JUNGLE ISLAND.
+  Suite 223/223.
+  NEXT: animate the picked Underground snacks: that closes PHASE 6. Then phase 7 (reasons to come back).
+
 - **2026-12-23 - v0.99.87 (page Version 103): the SUBURB SNACKS as sprites + SUPER DUDE LABS' makeover (Mark: "Do it").**
   - Suburbs: gingerbread man, donut, cupcake, golem walk as pixel sprites; the gummy worm is a pixel head with a slithering body.
   - Labs: the campus of the NOURISH-RAY (MAP_DESIGN has the list), new block / tank / greenhouse models, a research horizon.

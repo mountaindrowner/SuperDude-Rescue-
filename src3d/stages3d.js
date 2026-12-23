@@ -867,7 +867,7 @@ window.PC3 = window.PC3 || {};
   LB.OBJCOL = function (o) { return o.kind === 'lab' ? (o.house.tint === 3 ? '#a8e0b0' : '#dfe6ee') : o.kind === 'machine' ? (o.what === 'reactor' ? '#a8e04a' : o.what === 'tank' ? '#cfd4e8' : o.what === 'coil' ? '#35d0ff' : '#9a6b3d') : null; };
   PC3.MapKit.make('labs', LB);
   // =====================================================================================
-  // THE UNDERGROUND (v0.99.46). The tunnels under the city, laid out on purpose:
+  // THE UNDERGROUND (v0.99.46; v0.99.88 THE KINGDOM OF LEFTOVERS). The tunnels under the city, laid out on purpose:
   //          WEST                 CENTRE                 EAST
   //  NORTH   CRYSTAL CAVES        SLIME CANALS           THE OLD SUBWAY
   //          crystal clusters,    two canals with        two rail lines, parked
@@ -886,15 +886,15 @@ window.PC3 = window.PC3 || {};
   var UG = {
     GRID: [['caves', 'canals', 'subway'], ['grove', 'junction', 'pipes'], ['grotto', 'cavern', 'depot']],
     SECTIONS: {
-      caves:    { name: 'CRYSTAL CAVES',   col: '#35d0ff' },
-      canals:   { name: 'SLIME CANALS',    col: '#a8e04a' },
-      subway:   { name: 'THE OLD SUBWAY',  col: '#ff9d3b' },
+      caves:    { name: 'THE ROCK CANDY MINE', col: '#ff9ed4' },
+      canals:   { name: 'THE BIG DRAINS',  col: '#a8e04a' },
+      subway:   { name: 'THE LOST SUBWAY', col: '#ff9d3b' },
       grove:    { name: 'MUSHROOM GROVE',  col: '#ff6fb5' },
-      junction: { name: 'THE JUNCTION',    col: '#f2c33c' },
+      junction: { name: 'LEFTOVER TOWN',   col: '#f2c33c' },
       pipes:    { name: 'THE PIPE WORKS',  col: '#b0b6c8' },
       grotto:   { name: 'THE DRIP GROTTO', col: '#9ae8ff' },
-      cavern:   { name: 'THE GREAT CAVERN', col: '#c9c2b0' },
-      depot:    { name: 'THE LOST DEPOT',  col: '#e0b870' },
+      cavern:   { name: "THE KING'S PLATE", col: '#c98af4' },
+      depot:    { name: 'THE JUNK MOUNTAIN', col: '#e0b870' },
     },
     SHRINES: [
       { type: 'charge', x: -1700, y: -700 }, { type: 'charge', x: -150, y: -1350 }, { type: 'charge', x: 2200, y: -650 },
@@ -910,8 +910,23 @@ window.PC3 = window.PC3 || {};
   var CHAMBER = { x: 256, y: 256, r: 340 }, RAILS = [-1500, -1000], PLATFORM = { x: 1380, y: -1400, w: 760, h: 300 };
   var UMOUND = { x: -1300, y: 650, r0: 110, r1: 320, h: 1.2 }, HEAP = { x: 1800, y: 1800, r0: 120, r1: 330, h: 1.3 }, DRIP = { x: -1200, y: 1900, r: 150 };   // v0.99.63: was MOUND, which overwrote ADVENTURE PARK's (its mound pillars stood in the big pond)
   var CANALS = [{ y: -1650, gaps: [256, 720] }, { y: -1050, gaps: [256, -160] }], GIANT = { x: -1300, y: -1300 }, VALVE = { x: 1650, y: -100 }, SIDING = 2300;
+  // v0.99.88 THE KINGDOM OF LEFTOVERS (DECISIONS F47: Mark had paused this stage: "I don't know what the map concept is"):
+  // everything the city throws away lands down here, and the leftovers built a kingdom of it. A real cave, no sky.
+  var UN = PC3.Builds.UNDER;
+  UG.skyline = 'cave'; UG.CLIFFS = false;
+  UG.meshes = function (sc, K) { return PC3.Builds.under(sc, K); };
   UG.build = function (K, R) {
     var i, k, x, y, M = K.M;
+    // ---- the landmarks' solids (builds3d.js draws them) ----
+    UN.houses().forEach(function (h) { K.obj('post', h.x - 44, h.y - 44, 88, 88, 1.6); });
+    K.obj('post', UN.CANDY.x - 78, UN.CANDY.y - 78, 156, 156, 4); K.obj('post', UN.CANDY.x + 142, UN.CANDY.y - 8, 74, 80, 4);
+    K.obj('post', UN.BOILER.x - 106, UN.BOILER.y - 106, 212, 212, 3.4); K.obj('post', UN.CRANE.x - 40, UN.CRANE.y - 40, 80, 80, 5); K.obj('post', UMOUND.x - 42, UMOUND.y - 42, 84, 84, 3);
+    UN.junk().forEach(function (j) { K.obj('post', j.x - 24, j.y - 24, 48, 48, 1.4); });
+    [UN.RAIL.x0, UN.RAIL.x1].forEach(function (tx) { [-1, 1].forEach(function (sd) { K.obj('post', tx - 26, UN.RAIL.y + sd * 56 - 16, 52, 32, 3); }); });
+    for (k = 0; k < 8; k++) { var cta = (k + 0.5) / 8 * Math.PI * 2; K.obj('cutlery', M.ARENA.x + Math.cos(cta) * 470 - 22, M.ARENA.y + Math.sin(cta) * 470 - 22, 44, 44, 3, { what: ['cfork', 'cknife', 'cspoon'][k % 3], yaw: -cta + Math.PI / 2 }); }
+    // jump pads: steam vents by the pipes, bouncy mushrooms in the grove
+    [[1300, -330], [2150, 480], [-1550, 300], [-700, -200], [760, -1350], [1300, 2150]].forEach(function (p) { K.jump(p[0], p[1]); K.reserve({ x: p[0] - 36, y: p[1] - 36, w: 72, h: 72 }); });
+    function trash(what, x0, y0, s, rr) { if (!K.clearOf(x0, y0, rr, { objPad: 8 }) || K.distToWays(x0, y0) < rr + 12) return false; K.obj('model', x0 - rr, y0 - rr, rr * 2, rr * 2, 0.6, { what: what, s: s, yaw: R() * 6.28 }); return true; }
     // ---- heights (E1): the toadstool's mossy mound, the junk heap, two cave knolls ----
     K.hill({ x: UMOUND.x, y: UMOUND.y, r0: UMOUND.r0, r1: UMOUND.r1, h: UMOUND.h, moss: true });
     K.hill({ x: HEAP.x, y: HEAP.y, r0: HEAP.r0, r1: HEAP.r1, h: HEAP.h, junk: true });
@@ -923,10 +938,10 @@ window.PC3 = window.PC3 || {};
       for (var g2 = 0; g2 < xs.length - 1; g2++) { var a = g2 ? xs[g2] + 60 : xs[g2], b = g2 < xs.length - 2 ? xs[g2 + 1] - 60 : xs[g2 + 1]; if (b - a > 80) segs.push([a, b]); }
       segs.forEach(function (sg) { K.pond({ x: (sg[0] + sg[1]) / 2, y: cn.y, rect: { x: sg[0], y: cn.y - 35, w: sg[1] - sg[0], h: 70 }, look: 'slime' }); });
     });
-    K.pond({ x: DRIP.x, y: DRIP.y, r: DRIP.r, look: 'slime' });
+    K.pond({ x: DRIP.x, y: DRIP.y, r: DRIP.r, look: 'water' });              // the dripping tap's pool
     K.pond({ x: -1750, y: 2250, r: 90, look: 'slime' }); K.pond({ x: -650, y: 1500, r: 70, look: 'slime' });
     // ---- the walkways (S2, S3): the brick spine through the junction, towpaths, cave + grotto paths ----
-    var spineN = K.line('brick', 256, -2048, 256, CHAMBER.y - CHAMBER.r, 96), spineS = K.line('brick', 256, CHAMBER.y + CHAMBER.r, 256, 2560, 96);
+    var spineN = K.line('brick', 256, -2048, 256, CHAMBER.y - CHAMBER.r, 96), spineS = K.line('brick', 256, CHAMBER.y + CHAMBER.r, 256, 1322, 96), spineS2 = K.line('brick', 256, 2262, 256, 2560, 96);      // v0.99.88 it stops at the rim of THE KING'S PLATE
     var spineW = K.line('brick', -2048, 256, CHAMBER.x - CHAMBER.r, 256, 96), spineE = K.line('brick', CHAMBER.x + CHAMBER.r, 256, 2560, 256, 96);
     var tow1 = K.line('brick', -480, -1740, 990, -1740, 56), tow2 = K.line('brick', -480, -1140, 990, -1140, 56);
     var caveN = K.wobble('brick', { x: -1280, y: 210 }, { x: GIANT.x + 40, y: GIANT.y + 230 }, 64, 12, 40, 0.8);
@@ -939,12 +954,11 @@ window.PC3 = window.PC3 || {};
     K.prop('fountain', FT.x, FT.y, 0, { s: 1.7 });
     for (k = 0; k < 6; k++) { var ang = (-90 + k * 60) * Math.PI / 180, bx = FT.x + Math.cos(ang) * 125, by = FT.y + Math.sin(ang) * 125; if (K.clearOf(bx, by, 22)) K.prop('bench', bx, by, Math.atan2(FT.x - bx, -(FT.y - by))); }
     for (k = 0; k < 8; k++) { var la = (22.5 + k * 45) * Math.PI / 180; K.prop('lantern', CHAMBER.x + Math.cos(la) * 320, CHAMBER.y + Math.sin(la) * 320, la + Math.PI, { host: 'chamber' }); }
-    for (k = 0; k < 8; k++) { var sa = (22.5 + k * 45) * Math.PI / 180; x = CHAMBER.x + Math.cos(sa) * 420; y = CHAMBER.y + Math.sin(sa) * 420; if (K.clearOf(x, y, 30)) { K.obj('cave', x - 22, y - 22, 44, 44, 3, { what: 'stalag', s: 1.7 }); K.pot(x + Math.cos(sa) * 50, y + Math.sin(sa) * 50, 'chamber'); } }
+    UN.houses().forEach(function (h) { K.pot(h.x + Math.cos(h.a + 0.13) * 90 - Math.sin(h.a) * 40, h.y + Math.sin(h.a) * 90 + Math.cos(h.a) * 40, 'town'); });      // v0.99.88 LEFTOVER TOWN's houses stand here now
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) { K.chest(CHAMBER.x + c[0] * 230, CHAMBER.y + c[1] * 230, 'chamber'); });
     function cave(what, x0, y0, s, tint, opt) { var rr = { crystal: 19, stalag: 20, shroom: 26, sewerpipe: 48 }[what] * s / 1.5; if (!K.clearOf(x0, y0, rr, opt || { objPad: 8 })) return false; K.obj('cave', x0 - rr, y0 - rr, rr * 2, rr * 2, what === 'stalag' ? 3 : 2, { what: what, s: s, tint: tint || 0, yaw: opt && opt.yaw }); return true; }
     function caveCluster(what, cx0, cy0, n, spread, sMin, sMax, tint) { var put = 0; for (var t = 0; t < n * 6 && put < n; t++) { var a = R() * 6.28, rr = Math.sqrt(R()) * spread; var px = cx0 + Math.cos(a) * rr, py = cy0 + Math.sin(a) * rr; if (K.distToWays(px, py) < 30) continue; if (cave(what, px, py, sMin + R() * (sMax - sMin), tint === undefined ? Math.floor(R() * 3) : tint)) put++; } return put; }
     // ---- CRYSTAL CAVES: THE GIANT CRYSTAL, crystal clusters + stalagmites off the paths ----
-    K.obj('cave', GIANT.x - 50, GIANT.y - 50, 100, 100, 6, { what: 'crystal', s: 5.2, tint: 0 });
     K.pot(GIANT.x + 90, GIANT.y + 90, 'crystal'); K.pot(GIANT.x - 100, GIANT.y + 80, 'crystal');
     var CB = K.dbox('caves');
     for (i = 0, k = 0; i < 40 && k < 9; i++) { x = CB.x + 80 + R() * (CB.w - 160); y = CB.y + 80 + R() * (CB.h - 160); if (K.distToWays(x, y) < 70 || K.nearSpecial(x, y, 60) || Math.hypot(x - GIANT.x, y - GIANT.y) < 220) continue; if (caveCluster(R() < 0.6 ? 'crystal' : 'stalag', x, y, 3 + Math.floor(R() * 3), 80, 1.3, 2.0)) { k++; K.pot(x + 70, y + 60, 'cave'); } }
@@ -954,6 +968,7 @@ window.PC3 = window.PC3 || {};
     [[-300, -1820], [600, -1820], [-300, -1210], [800, -1210]].forEach(function (c) { if (K.clearOf(c[0], c[1], 24, { objPad: 8 })) { K.obj('machine', c[0] - 20, c[1] - 20, 40, 40, 1, { what: 'crates', s: 1.35 }); K.pot(c[0] + 46, c[1], 'cargo'); K.pot(c[0] - 46, c[1], 'cargo'); } });   // barge cargo by the towpaths
     // ---- THE OLD SUBWAY: rails, parked trains, the station platform, gantries over it ----
     RAILS.forEach(function (ry, n) {
+      if (ry === UN.RAIL.y) return;                                        // the LEFTOVER EXPRESS runs on this one
       var x0 = 1100 + R() * 120;
       for (var c2 = 0; c2 < 3; c2++) {
         var len = 220 + R() * 50, box = { x: x0, y: ry - 30, w: len, h: 60 };
@@ -966,11 +981,10 @@ window.PC3 = window.PC3 || {};
     for (k = 0; k < 4; k++) { var px2 = PLATFORM.x + 100 + k * 180; if (K.clearOf(px2, PLATFORM.y + 40, 22, { flatOk: true })) K.prop('bench', px2, PLATFORM.y + 40, Math.PI); if (K.clearOf(px2 + 90, PLATFORM.y + PLATFORM.h - 40, 22, { flatOk: true })) K.prop('bench', px2 + 90, PLATFORM.y + PLATFORM.h - 40, 0); K.pot(px2 + 45, PLATFORM.y + 80, 'platform'); }
     [[PLATFORM.x + 20, PLATFORM.y + 20], [PLATFORM.x + PLATFORM.w - 20, PLATFORM.y + 20], [PLATFORM.x + 20, PLATFORM.y + PLATFORM.h - 20], [PLATFORM.x + PLATFORM.w - 20, PLATFORM.y + PLATFORM.h - 20]].forEach(function (c) { K.prop('lantern', c[0], c[1], 0, { host: 'platform' }); });
     // ---- MUSHROOM GROVE: THE GIANT TOADSTOOL on its mossy mound, toadstool clusters ----
-    K.obj('cave', UMOUND.x - 30, UMOUND.y - 30, 60, 60, 5, { what: 'shroom', s: 4.2, tint: 0 });
     var GB = K.dbox('grove');
     for (i = 0, k = 0; i < 40 && k < 8; i++) { x = GB.x + 80 + R() * (GB.w - 160); y = GB.y + 80 + R() * (GB.h - 160); if (K.distToWays(x, y) < 70 || K.nearSpecial(x, y, 60) || Math.hypot(x - UMOUND.x, y - UMOUND.y) < UMOUND.r1 + 60) continue; if (caveCluster('shroom', x, y, 3 + Math.floor(R() * 3), 80, 1.2, 1.8)) { k++; K.pot(x + 60, y + 70, 'grove'); } }
     // ---- THE PIPE WORKS: THE BIG VALVE, sewer pipes lying about, valve tanks, crates ----
-    K.obj('machine', VALVE.x - 115, VALVE.y - 115, 230, 230, 4, { what: 'tank', s: 3.6 }); K.pot(VALVE.x + 150, VALVE.y + 60, 'valve');
+    K.pot(VALVE.x + 150, VALVE.y + 60, 'valve');
     var PB = K.dbox('pipes');
     for (i = 0, k = 0; i < 60 && k < 6; i++) { var sp = K.spot(PB, 50, R, { wayPad: 30 }); if (sp && cave('sewerpipe', sp.x, sp.y, 1.4, 0, { objPad: 10, yaw: Math.floor(R() * 4) * Math.PI / 2 })) { k++; K.pot(sp.x + 70, sp.y + 30, 'pipe'); } }
     for (i = 0, k = 0; i < 60 && k < 5; i++) { var tp = K.spot(PB, 60, R, { wayPad: 30 }); if (tp) { K.obj('machine', tp.x - 58, tp.y - 58, 116, 116, 2, { what: 'tank', s: 1.8 }); K.pot(tp.x + 80, tp.y, 'tank'); k++; } }
@@ -986,6 +1000,10 @@ window.PC3 = window.PC3 || {};
     [[1250, 1300], [1250, 2300], [2350, 1300]].forEach(function (c, n) { if (K.clearOf(c[0], c[1], 60, { objPad: 8 })) { K.obj('container', c[0] - 58, c[1] - 21, 116, 42, 1.4 / 1.5, { horiz: true, tint: n % 4 }); K.pot(c[0], c[1] + 40, 'container'); } });
     var sid = { x: 1300, y: SIDING - 30, w: 240, h: 60 };
     if (K.rectClear(sid, 10)) K.obj('subcar', sid.x, sid.y, sid.w, sid.h, 1, { house: { tint: 1 } });
+    // ---- v0.99.88 the city's rubbish, everywhere it could have rolled ----
+    [['junction', 'cans', 3, 1.0, 26], ['junction', 'bottles', 2, 1.0, 26], ['canals', 'binbag', 5, 1.15, 30], ['canals', 'fishbone', 4, 1.1, 36], ['subway', 'cans', 3, 1.1, 28], ['subway', 'binbag', 3, 1.15, 30], ['pipes', 'cans', 4, 1.15, 30], ['pipes', 'bottles', 3, 1.1, 28], ['grotto', 'bottles', 3, 1.1, 28], ['grotto', 'fishbone', 3, 1.1, 36], ['grove', 'bottles', 2, 1.1, 28], ['caves', 'cans', 2, 1.1, 28], ['depot', 'binbag', 6, 1.25, 34], ['depot', 'cans', 5, 1.2, 30], ['depot', 'bottles', 3, 1.15, 28], ['cavern', 'fishbone', 2, 1.1, 36], ['cavern', 'binbag', 2, 1.15, 30]].forEach(function (G3) {
+      var bx4 = K.dbox(G3[0]), n4 = 0; for (var t4 = 0; t4 < 90 && n4 < G3[2]; t4++) { x = bx4.x + 60 + R() * (bx4.w - 120); y = bx4.y + 60 + R() * (bx4.h - 120); if (K.nearSpecial(x, y, 50) || Math.hypot(x - M.ARENA.x, y - M.ARENA.y) < 540 || Math.hypot(x - HEAP.x, y - HEAP.y) < HEAP.r1 + 50 || Math.hypot(x - UMOUND.x, y - UMOUND.y) < UMOUND.r1 + 30 || (y > -1570 && y < -930 && x > 1040)) continue; if (trash(G3[1], x, y, G3[3], G3[4])) { n4++; if (R() < 0.4) K.pot(x + G3[4] + 22, y + 10, 'trash'); } }
+    });
     // ---- lanterns along the walkways (P1), benches facing them (P3) ----
     [spineN, spineS, spineW, spineE].forEach(function (Wy) { K.lampsAlong(Wy, 280, 'lantern', { skip: function (lx, ly) { return Math.hypot(lx - CHAMBER.x, ly - CHAMBER.y) < CHAMBER.r + 60; } }); K.benchesAlong(Wy, 400, R, 0.4); });
     [caveN, caveE, grottoP, depotP, pipeW, pipeW2].forEach(function (Wy) { K.lampsAlong(Wy, 320, 'lantern'); K.benchesAlong(Wy, 360, R, 0.45); });
@@ -1024,6 +1042,18 @@ window.PC3 = window.PC3 || {};
       g.fillStyle = '#7a5a3e'; for (var sx = Math.ceil(x0 / 24) * 24; sx < x1; sx += 24) g.fillRect(sx, ry - 30, 10, 60);
       g.fillStyle = '#cfd4e8'; g.fillRect(x0, ry - 20, x1 - x0, 5); g.fillRect(x0, ry + 15, x1 - x0, 5);
     });
+    // v0.99.88 pools of daylight under the manhole grates; bottle caps, crumbs and wrappers trodden into the floor
+    UN.LIGHTS.forEach(function (l) { if (Math.abs(l[0] - wx - 256) > 380 || Math.abs(l[1] - wy - 256) > 380) return; for (var lq = 0; lq < 3; lq++) { g.fillStyle = 'rgba(255,240,190,' + [0.1, 0.12, 0.14][lq] + ')'; g.beginPath(); g.arc(l[0], l[1], 104 - lq * 26, 0, 6.29); g.fill(); } });
+    for (var lt = 0; lt < 9; lt++) { var ltx = wx + 30 + H(cx * 9 + lt, cy, 185) * (C - 60), lty = wy + 30 + H(cx, cy * 9 + lt, 186) * (C - 60), lk = Math.floor(H(lt, cx + cy * 7, 187) * 3); g.save(); g.translate(ltx, lty); g.rotate(lt * 1.3); if (lk === 0) { g.fillStyle = ['#c0566a', '#4f8fb8', '#c9a03c'][lt % 3]; g.beginPath(); g.arc(0, 0, 9, 0, 6.29); g.fill(); g.fillStyle = 'rgba(255,255,255,0.5)'; g.beginPath(); g.arc(0, 0, 5, 0, 6.29); g.fill(); } else if (lk === 1) { g.fillStyle = 'rgba(240,226,190,0.8)'; g.fillRect(-10, -6, 20, 12); g.fillStyle = 'rgba(192,86,106,0.8)'; g.fillRect(-10, -2, 20, 4); } else { g.fillStyle = 'rgba(201,143,82,0.7)'; for (var cr = 0; cr < 5; cr++) g.fillRect(cr * 7 - 14, (cr * 11) % 9 - 4, 4, 4); } g.restore(); }
+    // THE KING'S PLATE (the arena): a giant chipped dinner plate, slime round the rim. Dark slate in the middle, so
+    // red, gold and green danger zones all read on it
+    if (Math.abs(UN.PLATE.x - wx - 256) < 770 && Math.abs(UN.PLATE.y - wy - 256) < 770) {
+      var PLX = UN.PLATE.x, PLY = UN.PLATE.y, pj, pja; g.fillStyle = '#7fd04a'; g.beginPath(); for (pj = 0; pj <= 60; pj++) { pja = pj / 60 * 6.2832; g.lineTo(PLX + Math.cos(pja) * (456 + Math.sin(pj * 1.9) * 16 + (pj % 5 === 0 ? 16 : 0)), PLY + Math.sin(pja) * (456 + Math.sin(pj * 1.9) * 16 + (pj % 5 === 0 ? 16 : 0))); } g.fill();
+      [[446, '#cfc8dc'], [436, '#e8e4f0'], [404, '#8f86ac'], [396, '#3b3658'], [300, '#454066'], [292, '#353052']].forEach(function (pc) { g.fillStyle = pc[1]; g.beginPath(); g.arc(PLX, PLY, pc[0], 0, 6.29); g.fill(); });
+      for (pj = 0; pj < 32; pj++) { pja = pj / 32 * 6.2832; g.fillStyle = pj % 2 ? '#7a5ac0' : '#4fa07a'; g.beginPath(); g.arc(PLX + Math.cos(pja) * 420, PLY + Math.sin(pja) * 420, pj % 2 ? 9 : 6, 0, 6.29); g.fill(); }
+      g.strokeStyle = '#2a2644'; g.lineWidth = 4; [[0.4, 430], [2.6, 420], [4.4, 430]].forEach(function (ck) { g.beginPath(); g.moveTo(PLX + Math.cos(ck[0]) * ck[1], PLY + Math.sin(ck[0]) * ck[1]); g.lineTo(PLX + Math.cos(ck[0] + 0.09) * 350, PLY + Math.sin(ck[0] + 0.09) * 350); g.lineTo(PLX + Math.cos(ck[0] - 0.05) * 270, PLY + Math.sin(ck[0] - 0.05) * 270); g.stroke(); });
+      g.fillStyle = '#5f5890'; g.beginPath(); for (pj = 0; pj < 10; pj++) { pja = pj / 10 * 6.2832 - 1.571; g.lineTo(PLX + Math.cos(pja) * (pj % 2 ? 46 : 84), PLY + Math.sin(pja) * (pj % 2 ? 46 : 84)); } g.fill(); g.fillStyle = '#8f7fd0'; g.beginPath(); g.arc(PLX, PLY, 30, 0, 6.29); g.fill();
+    }
     // the giant crystal's glow on the floor, the drip pool's wet ring
     if (Math.hypot(GIANT.x - (wx + 256), GIANT.y - (wy + 256)) < 700) { g.fillStyle = 'rgba(120,240,255,0.18)'; g.beginPath(); g.arc(GIANT.x, GIANT.y, 220, 0, 6.29); g.fill(); }
     if (Math.hypot(DRIP.x - (wx + 256), DRIP.y - (wy + 256)) < 800) { g.fillStyle = 'rgba(90,140,110,0.25)'; g.beginPath(); g.arc(DRIP.x, DRIP.y, DRIP.r + 150, 0, 6.29); g.fill(); }
@@ -1037,6 +1067,8 @@ window.PC3 = window.PC3 || {};
     });
   };
   UG.mapExtra = function (g, k, x0, y0) {
+    var disc = function (x, y, r, col) { g.fillStyle = col; g.beginPath(); g.arc((x - x0) * k, (y - y0) * k, Math.max(2, r * k), 0, 6.29); g.fill(); };
+    disc(UN.PLATE.x, UN.PLATE.y, 450, '#7fd04a'); disc(UN.PLATE.x, UN.PLATE.y, 430, '#e8e4f0'); disc(UN.PLATE.x, UN.PLATE.y, 390, '#3b3658'); disc(UN.CANDY.x, UN.CANDY.y, 110, '#ff9ed4'); disc(UN.SHROOM.x, UN.SHROOM.y, 130, '#e03f62'); disc(UN.BOILER.x, UN.BOILER.y, 110, '#b06a4a'); UN.houses().forEach(function (h) { disc(h.x, h.y, 50, '#ffe08a'); });
     g.fillStyle = '#9a7a6c'; g.beginPath(); g.arc((CHAMBER.x - x0) * k, (CHAMBER.y - y0) * k, CHAMBER.r * k, 0, 6.29); g.fill();
     g.fillStyle = '#6e6660'; RAILS.concat([SIDING]).forEach(function (ry) { g.fillRect((1040 - x0) * k, (ry - 36 - y0) * k, 1520 * k, 72 * k); });
   };

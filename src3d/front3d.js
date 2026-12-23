@@ -95,7 +95,7 @@ window.PC3 = window.PC3 || {};
     { id: 'park', name: 'ADVENTURE PARK', line: 'Woods, rolling hills, an orchard, a big pond, a playground and a rock garden. Fruit and veggie snacks, and KING BROCCOLISK.', col: '#a8e04a', open: true },
     { id: 'suburbs', name: 'SWEET SUBURBS', line: 'Sugar Street, the town green, candy lane, cul-de-sacs, the school field and the frosting flood. Desserts on the loose, and KING CAKE.', col: '#ff9ecb', open: true },
     { id: 'labs', name: 'SUPER DUDE LABS', line: 'Central control, the reactor deck, the goo works, the tank farm, warehouses and the cooling towers. Junk food gone wild, and KING BEHEMOTH.', col: '#35d0ff', open: true },
-    { id: 'under', name: 'THE UNDERGROUND', line: 'The junction, slime canals, the old subway station, crystal caves, the mushroom grove and the great cavern. Slimes and leftovers, and the GLOOP KING.', col: '#b45ce8', open: true },
+    { id: 'under', name: 'THE UNDERGROUND', line: 'Everything the city throws away lands down here, and the leftovers built a kingdom out of it. Leftover Town, the Big Drains, the Junk Mountain, and the GLOOP KING on his plate.', col: '#b45ce8', open: true },
   ];
   if (ED) STAGES = STAGES.filter(function (s) { return ED.stages.indexOf(s.id) >= 0; }).map(function (s) { if (ED.lines && ED.lines[s.id]) s.line = ED.lines[s.id]; return s; });
   PC3.STAGE_IDS = STAGES.map(function (s) { return s.id; });

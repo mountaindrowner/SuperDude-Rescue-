@@ -364,7 +364,8 @@ window.PC3 = window.PC3 || {};
     // is a circle clear of objects, props, ponds, lanes and the special spots (and flat)?
     function clearOf(x, y, r, opt) {
       opt = opt || {};
-      var i;
+      var i, jk;
+      for (jk in S.jump) if (Math.abs(S.jump[jk].x - x) < r + 34 && Math.abs(S.jump[jk].y - y) < r + 34) return false;      // v0.99.88 never on top of a jump pad
       if (x < X0 + 40 + r || y < X0 + 40 + r || x > X1 - 40 - r || y > X1 - 40 - r) return false;
       for (i = 0; i < S.objs.length; i++) { var o = S.objs[i]; if (o.kind === 'post') { if (inRect(x, y, o, r + 4)) return false; continue; } if (inRect(x, y, o, r + (opt.objPad === undefined ? 10 : opt.objPad))) return false; }
       for (i = 0; i < S.props.length; i++) { var p = S.props[i], pr = PROP_R[p.k] || 10; if (p.k === 'fence') { if (fenceHit(p, x, y, r + 6)) return false; continue; } if (Math.hypot(p.x - x, p.y - y) < r + pr + (opt.propPad || 4)) return false; }
@@ -475,6 +476,7 @@ window.PC3 = window.PC3 || {};
       pad = pad === undefined ? 12 : pad;
       if (r.x < X0 + 50 || r.y < X0 + 50 || r.x + r.w > X1 - 50 || r.y + r.h > X1 - 50) return false;
       for (i = 0; i < S.objs.length; i++) { var o = S.objs[i]; if (r.x < o.x + o.w + pad && r.x + r.w + pad > o.x && r.y < o.y + o.h + pad && r.y + r.h + pad > o.y) return false; }
+      for (var jk2 in S.jump) { var jp = S.jump[jk2]; if (jp.x > r.x - 34 && jp.x < r.x + r.w + 34 && jp.y > r.y - 34 && jp.y < r.y + r.h + 34) return false; }      // v0.99.88 nor a building on one
       for (i = 0; i < S.reserves.length; i++) { var q = S.reserves[i]; if (r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y) return false; }   // kept open (a square, a pocket park)
       for (i = 0; i < S.props.length; i++) { var p = S.props[i]; if (inRect(p.x, p.y, r, (PROP_R[p.k] || 10) + 4)) return false; }
       for (i = 0; i < S.ponds.length; i++) { var pd = S.ponds[i]; if (pd.rect ? (r.x < pd.rect.x + pd.rect.w + pad && r.x + r.w + pad > pd.rect.x && r.y < pd.rect.y + pd.rect.h + pad && r.y + r.h + pad > pd.rect.y) : inRect(pd.x, pd.y, r, pd.r + pad)) return false; }

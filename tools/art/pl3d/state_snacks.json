@@ -306,7 +306,18 @@
  "zipper:A": {
   "job": null,
   "cid": "9e664614-295c-45dd-b2e2-dd2bfe2523cb",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_zipper_A.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_zipper_A.zip",
+  "walk_jobs": [
+   "a6bf575d-48df-4d74-8a36-82abdccbe51c",
+   "5b7f3f22-1a80-4478-a196-defb1e6dc8c7",
+   "2dece0fc-cf66-4e2c-894b-99f83304f8c5",
+   "cf419aa8-3ec0-4648-aaf9-5d7f3073f7ab",
+   "7ad639d7-ada2-4b3a-85fa-909ea54ba7f1",
+   "0f47c1f3-eb60-4946-852c-20874cb62699",
+   "ed96935b-48dc-44ad-b605-e8a6e4e90393",
+   "f116177f-9af7-4208-be6b-87568ea85e1e"
+  ],
+  "walk": true
  },
  "zipper:B": {
   "job": null,
@@ -321,12 +332,34 @@
  "sodacan:B": {
   "job": null,
   "cid": "c6033894-03eb-4956-8ba8-bbded0f1d85b",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_sodacan_B.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_sodacan_B.zip",
+  "walk_jobs": [
+   "4d151bf0-86f4-497b-bf0d-27689298215f",
+   "1f46bdae-5dc0-4e31-b8ab-aa3ede8c8230",
+   "ad8a1d9d-b6df-4116-92de-4f183d0ac381",
+   "4e697953-3375-48e3-b866-f7cebe66ea0c",
+   "13e9a147-3cfd-4dcb-8354-cc82346a96db",
+   "1cbf8e1a-e268-4256-a7b6-3ca8945b1488",
+   "c819d1f2-641c-43dc-831c-511f4c385c51",
+   "31147657-3d22-4012-b334-d76516b10cec"
+  ],
+  "walk": true
  },
  "chipbag:A": {
   "job": null,
   "cid": "f67b768a-4673-4b8f-8199-8b8944f46b6f",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_chipbag_A.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_chipbag_A.zip",
+  "walk_jobs": [
+   "9a37071a-bb5b-4af3-bf28-f5b155fc1347",
+   "cd9c29b9-b2c2-4cde-a783-41f1644aabec",
+   "fa23cf7c-7f11-406a-aaff-26585fc05588",
+   "1a5b3203-0630-4261-abdb-7694d30ae1dd",
+   "f28632ba-608e-4232-86b7-41d55b43ed6e",
+   "e537bf51-96b1-40d7-918f-b43d06224b61",
+   "a185fb13-5f65-4e01-a2d5-b4addbac13b6",
+   "de19bef1-f8ae-4af5-a675-8a9e73b1bfad"
+  ],
+  "walk": true
  },
  "chipbag:B": {
   "job": null,
@@ -341,16 +374,88 @@
  "menace:B": {
   "job": null,
   "cid": "b0d4f49f-1a77-4c7d-bf57-98983592b545",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_menace_B.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_menace_B.zip",
+  "walk_jobs": [
+   "1ca19faa-1724-4baa-9824-60a5c028cde0",
+   "4325a877-1368-41a4-a0cd-bdbf21f4c5bd",
+   "43f562bf-d478-46e9-855e-1b6803d7f592",
+   "a462728f-5180-4d0e-af3e-3abd2b58f2f0",
+   "9ba67222-9df9-4e0d-9b28-43f53cc13e06",
+   "53477ff5-1ab9-4024-802a-51c8c02716ab",
+   "c203a0a7-a1fa-4e5b-b90c-7a1c26cd7e54",
+   "0eb9534a-537e-47d7-a802-6d7eaf942655"
+  ],
+  "walk": true
  },
  "burger:A": {
   "job": null,
   "cid": "b82208d9-c1bf-4c4d-8444-e19073e60f37",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_burger_A.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_burger_A.zip",
+  "walk_jobs": [
+   "a0772337-a242-4dc3-b94f-f561005e3d3f",
+   "068b18ad-56c5-4f82-b409-cf3d84997099",
+   "c6e52851-45d6-4852-b92b-8e6c1f110efb",
+   "2f580807-1e2f-4505-abc9-f799f97ae275",
+   "b3fe0e80-6f2c-4a42-81fc-aa9ecdd4f294",
+   "e6ffd65b-e71c-4cd2-ac12-38e7c014b62f",
+   "fd9cc4b2-d0e1-4343-9c45-b824593aa4d8",
+   "c8cd73d2-5858-4b49-a6b8-82bf831c720b"
+  ],
+  "walk": true
  },
  "burger:B": {
   "job": null,
   "cid": "9f656e11-01c3-46fb-967f-803d65bb7daa",
   "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_burger_B.zip"
+ },
+ "blob:A": {
+  "job": null,
+  "cid": "324d7fb2-1977-4e95-8088-70a106d1c561",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_blob_A.zip"
+ },
+ "blob:B": {
+  "job": null,
+  "cid": "17881225-f992-4997-aee5-5a42ad6a3d4a",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_blob_B.zip"
+ },
+ "drip:A": {
+  "job": null,
+  "cid": "050cb190-825e-415c-b818-42cac0f85031",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_drip_A.zip"
+ },
+ "drip:B": {
+  "job": null,
+  "cid": "298f204a-52fa-46a4-9930-770b8be5f5d0",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_drip_B.zip"
+ },
+ "eggy:A": {
+  "job": null,
+  "cid": "b8c26538-235d-4858-a67b-650d92f90ab8",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_eggy_A.zip"
+ },
+ "eggy:B": {
+  "job": null,
+  "cid": "ea48248a-8fc3-4d40-aec6-a21fdc09fa81",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_eggy_B.zip"
+ },
+ "moldy:A": {
+  "job": null,
+  "cid": "34282205-1681-41e9-b85b-7a5dbbc72588",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_moldy_A.zip"
+ },
+ "moldy:B": {
+  "job": null,
+  "cid": "665d4e5a-12db-4957-9cbe-aec389389dbc",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_moldy_B.zip"
+ },
+ "heap:A": {
+  "job": null,
+  "cid": "c88fe221-cede-4991-9a8e-c6034248e884",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_heap_A.zip"
+ },
+ "heap:B": {
+  "job": null,
+  "cid": "e296a97e-6fe4-40a7-ba57-4598dbca1a8a",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_heap_B.zip"
  }
 }

@@ -22,7 +22,7 @@ window.PC3 = window.PC3 || {};
   var FS = [
     'precision highp float;',
     'varying vec3 vDir;',
-    'uniform vec3 top;', 'uniform vec3 hor;', 'uniform vec3 cloud;', 'uniform float time;', 'uniform float cover;',
+    'uniform vec3 top;', 'uniform vec3 hor;', 'uniform vec3 cloud;', 'uniform float time;', 'uniform float cover;', 'uniform float cave;',
     'float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
     'float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);',
     '  return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }',
@@ -34,7 +34,17 @@ window.PC3 = window.PC3 || {};
     '  float t = pow(e, 0.6) * 7.0;',
     '  float band = floor(t + bayer(sp) * 0.9 - 0.45) / 7.0;',          // 7 flat bands, dithered seams
     '  vec3 col = mix(hor, top, clamp(band, 0.0, 1.0));',
-    '  if (d.y > 0.03) {',
+    // v0.99.88 THE UNDERGROUND: rock overhead, no sky: slabs of stone with dark cracks, seams of glowing crystal
+    '  if (cave > 0.5) {',
+    '    vec2 rp = d.xz / (d.y + 0.32) * 3.0;',
+    '    vec2 rq = floor(rp * 9.0) / 9.0;',
+    '    float r1 = vn(rq * 1.7) * 0.6 + vn(rq * 4.1) * 0.4, r2 = vn(rq * 1.7 + vec2(0.0, 0.22)) * 0.6 + vn(rq * 4.1 + vec2(0.0, 0.22)) * 0.4;',
+    '    float st = floor((r1 + bayer(sp) * 0.05) * 7.0) / 7.0;',
+    '    col = mix(hor * 0.86, top, clamp(e * 1.5, 0.0, 1.0)) * (0.72 + st * 0.5);',
+    '    if (r1 - r2 > 0.05) col *= 1.16; else if (r2 - r1 > 0.05) col *= 0.78;',
+    '    if (abs(fract(r1 * 5.0) - 0.5) < 0.045) col *= 0.62;',
+    '    float g = h2(floor(rp * 15.0)); if (g > 0.988 && r1 > 0.45) col = mix(col, g > 0.994 ? vec3(0.5, 0.95, 1.0) : vec3(1.0, 0.6, 0.95), 0.55 + 0.35 * sin(time * 1.6 + g * 900.0));',
+    '  } else if (d.y > 0.03) {',
     '    vec2 cp = d.xz / (d.y + 0.25) * 2.2 + vec2(time * 0.012, time * 0.004);',
     '    float n = vn(cp * 1.3) * 0.65 + vn(cp * 2.9) * 0.35;',
     '    float m = n - (1.0 - cover);',
@@ -135,6 +145,19 @@ window.PC3 = window.PC3 || {};
     return cv;
   }
 
+  // v0.99.88 THE CAVE's far wall (recipe skyline 'cave'): rock columns up into the dark, arches, the lit windows of
+  // the leftovers' kingdom, drain pipes dripping slime
+  function paintCave(W, H, seed) {
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var g = cv.getContext('2d'), n = 0, x, k;
+    function rnd() { var x2 = Math.sin((++n) * 127.1 + seed * 31.7) * 43758.5453; return x2 - Math.floor(x2); }
+    [['#8f88b4', '#a29bc6', 0.10, 0.34, 40], ['#6f6896', '#837bab', 0.30, 0.52, 52], ['#544d78', '#686090', 0.52, 0.70, 60]].forEach(function (L, li) {
+      for (x = 0; x < W;) { var w = 14 + rnd() * L[4] | 0, t0 = H * (L[2] + rnd() * (L[3] - L[2])) | 0; if (x + w > W - 10) w = W - x; for (k = 0; k < w; k++) { var u = Math.abs(k / w - 0.5) * 2, y = t0 + Math.floor(u * u * 22 + (rnd() - 0.5) * 3); g.fillStyle = L[0]; g.fillRect(x + k, y, 1, H - y); g.fillStyle = L[1]; g.fillRect(x + k, y, 1, 2); } if (li && rnd() < 0.55) { g.fillStyle = L[1]; g.fillRect(x + (w * 0.3 | 0), t0 + 16, 2, H); } x += w; }
+      if (li) for (k = 0; k < 26; k++) { var hx = rnd() * (W - 20) | 0, hy = H * (li === 1 ? 0.62 : 0.78) + rnd() * 10 | 0, hw = 8 + rnd() * 9 | 0; g.fillStyle = li === 1 ? '#7d6a86' : '#5f4c6c'; g.fillRect(hx, hy, hw, 16); g.fillStyle = ['#c0566a', '#4f8f9c', '#b98a3c'][k % 3]; for (var s = 0; s < 5; s++) g.fillRect(hx - 1 + s, hy - s, hw + 2 - s * 2, 1); g.fillStyle = '#ffe08a'; g.fillRect(hx + 2, hy + 4, 2, 3); g.fillRect(hx + hw - 4, hy + 4, 2, 3); }
+      if (li === 1) for (k = 0; k < 7; k++) { var px = rnd() * (W - 40) | 0, py = H * 0.5 + rnd() * 14 | 0; g.fillStyle = '#4a4468'; g.beginPath(); g.arc(px + 8, py, 9, 0, 6.29); g.fill(); g.fillStyle = '#2c2744'; g.beginPath(); g.arc(px + 8, py, 6, 0, 6.29); g.fill(); g.fillStyle = '#8fe04a'; g.fillRect(px + 4, py + 2, 8, 40); g.fillStyle = '#c4ff7a'; g.fillRect(px + 6, py + 2, 2, 40); }
+    });
+    return cv;
+  }
+
   // the open sea: flat water from the horizon line (eye level: the ring's y 0) down, a pale
   // haze line at the horizon, darker water and thin pixel wave streaks nearer
   var RING_H = 14, RING_Y = 2.5;
@@ -165,7 +188,7 @@ window.PC3 = window.PC3 || {};
       BABYLON.Effect.ShadersStore.pcSkyVertexShader = VS;
       BABYLON.Effect.ShadersStore.pcSkyFragmentShader = FS;
       var mat = this.mat = new BABYLON.ShaderMaterial('pcSky', scene, { vertex: 'pcSky', fragment: 'pcSky' },
-        { attributes: ['position'], uniforms: ['worldViewProjection', 'top', 'hor', 'cloud', 'time', 'cover'] });
+        { attributes: ['position'], uniforms: ['worldViewProjection', 'top', 'hor', 'cloud', 'time', 'cover', 'cave'] });
       mat.backFaceCulling = false; mat.disableDepthWrite = true;
       var dome = this.dome = BABYLON.MeshBuilder.CreateSphere('pcSkyDome', { diameter: 118, segments: 24, sideOrientation: BABYLON.Mesh.BACKSIDE }, scene);
       dome.material = mat; dome.infiniteDistance = true; dome.isPickable = false; dome.applyFog = false;
@@ -180,6 +203,7 @@ window.PC3 = window.PC3 || {};
       this.cityTex = ringTex('pcRingCityTex', paintCity(1024, 128, 5));
       this.roofTex = ringTex('pcRingRoofTex', paintRoofs(1024, 128, 9));
       this.worksTex = ringTex('pcRingWorksTex', paintWorks(1024, 128, 11));
+      this.caveTex = ringTex('pcRingCaveTex', paintCave(1024, 128, 13));
       this.kind = 'land';
       var rm = new BABYLON.StandardMaterial('pcRing', scene);
       rm.diffuseTexture = tex; rm.emissiveTexture = tex; rm.disableLighting = true; rm.useAlphaFromDiffuseTexture = true;
@@ -204,11 +228,12 @@ window.PC3 = window.PC3 || {};
     // the ring: land hills, or the open sea round an island (the map in play says which)
     var MM = PC3.District && PC3.District.map && PC3.District.map(), kind = MM && MM.sea ? 'sea' : MM && MM.skyline ? 'city' : MM && MM.RC && MM.RC.skyline ? MM.RC.skyline : 'land';
     if (kind !== this.kind) {
-      this.kind = kind; this.rm.diffuseTexture = this.rm.emissiveTexture = kind === 'sea' ? this.seaTex : kind === 'city' ? this.cityTex : kind === 'roofs' ? this.roofTex : kind === 'works' ? this.worksTex : this.landTex;
+      this.kind = kind; this.rm.diffuseTexture = this.rm.emissiveTexture = kind === 'sea' ? this.seaTex : kind === 'city' ? this.cityTex : kind === 'roofs' ? this.roofTex : kind === 'works' ? this.worksTex : kind === 'cave' ? this.caveTex : this.landTex;
       this.rm.transparencyMode = kind === 'sea' ? BABYLON.Material.MATERIAL_ALPHABLEND : BABYLON.Material.MATERIAL_ALPHATEST;   // the sea melts into the haze
     }
     // tinted toward the fog (far hills melt in; the sea only a little, it is already sky-pale)
-    this.rm.emissiveColor = BABYLON.Color3.Lerp(new BABYLON.Color3(1, 1, 1), f, kind === 'sea' ? 0.2 : kind === 'city' || kind === 'roofs' || kind === 'works' ? 0.4 : 0.45);
+    this.mat.setFloat('cave', kind === 'cave' ? 1 : 0); if (kind === 'cave') this.mat.setColor3('top', new BABYLON.Color3(0.13, 0.1, 0.21));
+    this.rm.emissiveColor = BABYLON.Color3.Lerp(new BABYLON.Color3(1, 1, 1), f, kind === 'sea' ? 0.2 : kind === 'city' || kind === 'roofs' || kind === 'works' ? 0.4 : kind === 'cave' ? 0.3 : 0.45);
     this.rm.diffuseColor = new BABYLON.Color3(0, 0, 0);
   };
 })();

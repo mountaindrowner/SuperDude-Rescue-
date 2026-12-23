@@ -339,6 +339,15 @@ globes on the tank farm's pads, two CONVEYOR BELTS that carry you and the snacks
 grow labs, three steaming COOLING TOWERS, the PINBALL TABLE (the arena) with 8 bumpers. Barrels, pallets, forklifts and
 generators stand where they are used; cable runs + stencils on the floor; a research city on the horizon.
 
+**THE UNDERGROUND, phase 6 (v0.99.88): THE KINGDOM OF LEFTOVERS.** One idea (DECISIONS F48): everything the city throws
+away lands down here, and the leftovers built a kingdom of it. Same ground plan as below, new names and landmarks
+(`PC3.Builds.UNDER` in builds3d.js): LEFTOVER TOWN (milk carton, can, pizza box, teapot and boot houses round the well),
+THE ROCK CANDY MINE (sugar crystal + a winding wheel), THE BIG DRAINS (four slime falls out of the ceiling), THE LOST SUBWAY
+(THE LEFTOVER EXPRESS crosses every 15 s), MUSHROOM GROVE (THE MUSHROOM INN), THE PIPE WORKS (the boiler + its red wheel), THE
+DRIP GROTTO (somebody left the tap on), THE JUNK MOUNTAIN (lost things + a claw crane), THE KING'S PLATE (the arena: a giant
+dinner plate ringed with cutlery). A cave dome and a cave wall horizon (skyline 'cave'), nine light shafts, 44 stone teeth
+overhead. Steam vents and bouncy mushrooms are its jump pads. Nothing may be placed on a jump pad (mapkit clearOf / rectClear).
+
 **THE UNDERGROUND (v0.99.46)**
 
 ```
