@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 214/214,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 218/218,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -389,8 +389,13 @@
   `shopFront` / `bakeryTop` / `donutTop` / `cakeTop` (house.kind), `tramp` (the pads there), `gcandle`, `cakelayer`; `house.built` = drawn
   by builds3d. Recipe `skyline: 'roofs'` = sky3d's neighborhood horizon. COLOSSUS: moves `slices` (8 cones, `z.safe` green, never
   hits) + `layers`, party arena wall (`_awall.party`). An arena floor must keep red / gold / green zones readable. ITS FIVE SNACKS
-  are still 3D: looks A / B are made (state_snacks.json), waiting for Mark's picks; `frosting` is drawn as a HEAD only, its
-  striped body must keep slithering behind it (Mark's big gummy worm).
+  are sprites since v0.99.87; `frosting` is a HEAD only (pack_snacks `round_head`) and run3d draws nine `wormseg` sprites (`o.frame` =
+  the colour) slithering behind it (Mark's big gummy worm: never arms or legs).
+- PHASE 6, SUPER DUDE LABS (v0.99.87): builds3d `labs` + `LAB` (spots, `rail(s)`, `pylons()`, `ribs()`, `BELTS`: the belts' `pcTick` carries the
+  hero + snacks); models `labBlock` / `labRoof` / `greenhouse` (house.tint 3) / `globe0-2` / `barrels` / `forklift` / `pallet` / `genset` /
+  `bumper` / `bigcan`; `Inst.boxAside` = a building the camera is inside is not drawn; recipe `skyline: 'works'`. BEHEMOTH: moves `rows`
+  (every other row, then the others; `B.boulders` with `.can`) + `jets` (`B.jA` spins; `B.jOn`), arena wall `_awall.arcade`. ITS FIVE
+  SNACKS wait for Mark's picks (looks A / B in state_snacks.json; for the soda can, chip bag and microwave also today's painted ones).
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

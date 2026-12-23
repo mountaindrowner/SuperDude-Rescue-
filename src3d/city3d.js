@@ -501,7 +501,7 @@ window.PC3 = window.PC3 || {};
     var KEYS = ['lamp', 'lampBulb', 'hydrant', 'bin', 'bench', 'planter', 'tree', 'fountain', 'water', 'tower', 'ac', 'scaffold', 'ramp',
       'pine', 'rock', 'bush', 'hedge', 'slide', 'swings', 'pillar', 'pillarB', 'ruinwall', 'houseBody', 'houseRoof', 'bakeryTop', 'lollipop', 'candycane', 'fence', 'labBlock', 'labRoof', 'tank', 'crates', 'reactor', 'coil', 'pipes', 'labwall', 'crystal', 'stalag', 'shroom', 'subcar', 'sewerpipe', 'lantern', 'lanternGlow', 'cavewall',
       'girder', 'frame', 'crane', 'rubble', 'cone', 'barrier', 'flood', 'floodGlow', 'stall', 'container', 'ledge', 'rail', 'bollard', 'sitefence',
-      'oak', 'fruit', 'sprout', 'strut', 'houseIcing', 'shopFront', 'donutTop', 'cakeTop', 'gcandle', 'digger', 'ringpost', 'giant', 'banana', 'fern', 'jtree', 'palm', 'cacao', 'tent', 'campfire', 'fireGlow', 'radio', 'idolhead', 'brazier', 'totem', 'wreck', 'treedeck', 'bridge', 'hut', 'ballring', 'arch', 'vrock'];   // v0.99.60 the jungle island
+      'greenhouse', 'globe0', 'globe1', 'globe2', 'barrels', 'forklift', 'pallet', 'genset', 'bumper', 'oak', 'fruit', 'sprout', 'strut', 'houseIcing', 'shopFront', 'donutTop', 'cakeTop', 'gcandle', 'digger', 'ringpost', 'giant', 'banana', 'fern', 'jtree', 'palm', 'cacao', 'tent', 'campfire', 'fireGlow', 'radio', 'idolhead', 'brazier', 'totem', 'wreck', 'treedeck', 'bridge', 'hut', 'ballring', 'arch', 'vrock'];   // v0.99.60 the jungle island
     var TV = PC3.TREE_VARIANTS || {};
     Object.keys(TV).forEach(function (sp) { for (var vv = 1; vv < TV[sp]; vv++) KEYS.push(sp + vv); });   // v0.99.62 the tree variants
     KEYS.forEach(function (n) { S[n].begin(); });
@@ -522,6 +522,7 @@ window.PC3 = window.PC3 || {};
         // MAIN STREET v2 (v0.99.37): the site, the market, the skate park, the hedges
         if (sf.kind === 'crane') { S.crane.add(SX, 0, SZ, sf.yaw || 0, 0, 0, 1); continue; }
         if (sf.kind === 'digger') { S.digger.add(SX, 0, SZ, sf.yaw || 0, 0, 0, sf.s || 1); fitTo(sf, 'digger', SX, SZ, sf.yaw || 0, sf.s || 1); continue; }      // v0.99.84 the DIG
+        if (sf.kind === 'bumper') { S.bumper.add(SX, 0, SZ, 0, 0, 0, 1); continue; }                                   // v0.99.87 the pinball bumpers round the loading yard
         if (sf.kind === 'gcandle') { S.gcandle.add(SX, 0, SZ, sf.yaw || 0, 0, 0, 1); continue; }                     // v0.99.86 the birthday candles round the school field
         if (sf.kind === 'strut') { var sy0 = sf.y0 || 0; S.strut.add(SX, sy0, SZ, 0, 0, 0, [1, PC3.bldgFloors(sf) * FH - sy0, 1]); continue; }      // v0.99.85 the coaster's legs
         if (sf.kind === 'sprout') { S.sprout.add(SX, 0, SZ, sf.yaw || 0, 0, 0, 1.25); continue; }                    // the VEGGIE PATCH (v0.99.85)
@@ -553,6 +554,7 @@ window.PC3 = window.PC3 || {};
         if (sf.kind === 'lab') {
           // SUPER DUDE LABS buildings: tinted metal blocks with a hazard band + roof gear
           var lh = sf.house, LX = (sf.x + sf.w / 2) / U, LZ = -(sf.y + sf.h / 2) / U, lhh = (lh.tall || 1) * FH + 0.6;
+          if (lh.tint === 3) { S.greenhouse.add(LX, 0, LZ, 0, 0, 0, [sf.w / U, 2.7, sf.h / U]); continue; }      // v0.99.87 the GROW LABS are glass
           S.labBlock.add(LX, 0, LZ, 0, 0, 0, [sf.w / U, lhh, sf.h / U], LAB_TINT[lh.tint || 0]);
           S.labRoof.add(LX, lhh, LZ, 0, 0, 0, [sf.w / U, 1, sf.h / U]);
           continue;

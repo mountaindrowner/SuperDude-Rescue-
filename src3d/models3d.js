@@ -197,6 +197,7 @@ window.PC3 = window.PC3 || {};
       if (!all) {
         var sc = Math.max(Math.abs(M[o]) + Math.abs(M[o + 1]) + Math.abs(M[o + 2]), Math.abs(M[o + 4]) + Math.abs(M[o + 5]) + Math.abs(M[o + 6]), Math.abs(M[o + 8]) + Math.abs(M[o + 9]) + Math.abs(M[o + 10]));
         if (!CULL.sees(M[o + 12], M[o + 13], M[o + 14], this.rad * sc)) continue;
+        if (this.boxAside) { var bdx = Math.abs(M[o + 12] - CULL.x), bdz = Math.abs(M[o + 14] - CULL.z); if (bdx < (Math.abs(M[o]) + Math.abs(M[o + 8])) / 2 + 0.35 && bdz < (Math.abs(M[o + 2]) + Math.abs(M[o + 10])) / 2 + 0.35) continue; }      // v0.99.87 the camera is inside this building: leave it out
         if (ST) { var ax = M[o + 12] - CULL.x, az = M[o + 14] - CULL.z, al = ax * hx + az * hz; if (al > -1 && al < hl - 0.7 && Math.abs(ax * hz - az * hx) < 0.9 + (1 - al / hl) * 2.2) continue; }
       }
       if (v !== i) { VM.set(M.subarray(o, o + 16), v * 16); VK.set(K.subarray(i * 4, i * 4 + 4), v * 4); }
@@ -951,6 +952,7 @@ window.PC3 = window.PC3 || {};
     if (v === 1) { S.cyl(0.24, 0.38, 2.3, 7, bark, [0, 1.15, 0]); S.box(1.0, 0.14, 0.14, bark, [0.36, 2.1, 0], [0, 0.2, 0.7]); crown(S, -0.1, 3.55, 1.25, 0.7, G); crown(S, 0.95, 2.75, 0.75, 2.0, G); }
     else { S.cyl(0.26, 0.4, 1.9, 7, bark, [0, 0.95, 0]); S.box(0.9, 0.13, 0.13, bark, [0.3, 1.7, 0.05], [0, 0.4, 0.75]); S.box(0.8, 0.12, 0.12, bark, [-0.28, 1.75, -0.05], [0, 0.3, -0.75]); crown(S, 0, 2.95, v ? 1.3 : 1.4, 0.3 + v, G); if (v === 2) flowers(S, v, 0, 3.3, 0, 1.2, 14, ['#ffffff', '#ffe0ee', '#ff9cc4']); }
   };
+  function GLOBE(S, c, hi2) { for (var k = 0; k < 6; k++) { var g = k / 6 * 6.283; S.box(0.12, 0.95, 0.12, '#7f8aa8', [Math.cos(g) * 0.72, 0.45, Math.sin(g) * 0.72]); } S.cyl(1.7, 1.7, 0.1, 12, '#4b5068', [0, 0.05, 0]); S.ball(1.0, c, [0, 1.35, 0]); S.cyl(2.04, 2.04, 0.2, 12, '#e8eef8', [0, 1.35, 0]); S.cyl(1.2, 1.2, 0.12, 12, hi2, [0, 2.2, 0]); S.cyl(0.5, 0.6, 0.4, 8, '#4b5068', [0, 2.42, 0]); S.box(0.4, 0.4, 0.1, '#ffffff', [0, 1.75, 0.92], [-0.4, 0, 0]); S.box(0.06, 0.2, 0.12, '#e2452e', [0.04, 1.78, 0.95], [-0.4, 0, 0.6]); for (k = 0; k < 7; k++) S.box(0.3, 0.05, 0.08, '#c9d1e0', [1.02, 0.3 + k * 0.3, 0]); }
   // v0.99.85 FRUIT TREES (ADVENTURE PARK's orchard): apples, oranges, lemons
   TREEB.fruit = function (S, v) {
     var bark = mottle('#6f5136', 0.12), G = [['#2f6a34', '#3f8440', '#549c4a', '#76b858'], ['#2f6e3c', '#3c8a4a', '#53a35a', '#7cc06c'], ['#4a7a2e', '#649a3a', '#82b448', '#a8d060']][v], FC = ['#e2342c', '#ff9a2e', '#ffe14d'][v];
@@ -1342,17 +1344,34 @@ window.PC3 = window.PC3 || {};
       S.box(1, 0.05, 0.04, '#f2f0ea', [0, 0.36, 0.02]); S.box(1, 0.05, 0.04, '#f2f0ea', [0, 0.16, 0.02]);
     },
     // SUPER DUDE LABS (v0.99.7): blocks, machines, pipes, the perimeter wall
+    // v0.99.87 a research block: panelled walls, two rows of lit windows, glass doors with a coloured canopy front and back, vents on the roof
     labBlock: function (S) {
-      S.box(1, 1, 1, '#e8eef4', [0, 0.5, 0]);
-      S.box(1.02, 0.08, 1.02, '#f2c33c', [0, 0.12, 0]); S.box(1.02, 0.06, 1.02, '#191627', [0, 0.18, 0]);
-      S.box(1.012, 0.12, 1.012, '#7fd4f4', [0, 0.7, 0]); S.box(1.014, 0.02, 1.014, '#5a6a80', [0, 0.7, 0]);
-      for (var w = 0; w < 4; w++) { S.box(0.02, 0.12, 1.016, '#5a6a80', [-0.375 + w * 0.25, 0.7, 0]); S.box(1.016, 0.12, 0.02, '#5a6a80', [0, 0.7, -0.375 + w * 0.25]); }
-      S.box(0.3, 0.32, 1.01, '#5a5678', [0, 0.36, 0]);
-      S.box(1.0, 0.04, 1.0, '#9aa6b4', [0, 1.0, 0]);
+      var k, sd; S.box(1, 0.98, 1, '#c9d1e0', [0, 0.49, 0]); S.box(1.02, 0.09, 1.02, '#4b5068', [0, 0.045, 0]); S.box(1.03, 0.05, 1.03, '#8f98b0', [0, 0.975, 0]); S.box(1.025, 0.035, 1.025, '#35c0ff', [0, 0.92, 0]);
+      for (k = 0; k < 4; k++) S.box(0.07, 0.94, 0.07, '#8f98b0', [(k & 1 ? 0.485 : -0.485), 0.47, (k & 2 ? 0.485 : -0.485)]);
+      for (sd = -1; sd <= 1; sd += 2) {
+        for (var r = 0; r < 2; r++) { S.box(0.86, 0.13, 0.02, '#2f4a72', [0, 0.52 + r * 0.24, sd * 0.502]); S.box(0.02, 0.13, 0.86, '#2f4a72', [sd * 0.502, 0.52 + r * 0.24, 0]); for (k = 0; k < 5; k++) { var c = hash(k * 3 + r, 175 + sd) < 0.4 ? '#ffe9a0' : '#7cc8f0'; S.box(0.13, 0.1, 0.02, c, [-0.34 + k * 0.17, 0.52 + r * 0.24, sd * 0.508]); if (k % 2 === 0) S.box(0.02, 0.1, 0.2, c, [sd * 0.508, 0.52 + r * 0.24, -0.29 + k * 0.145]); } }
+        S.box(0.34, 0.36, 0.02, '#4b5068', [0, 0.18, sd * 0.503]); S.box(0.13, 0.3, 0.02, '#9ae8ff', [-0.075, 0.16, sd * 0.51]); S.box(0.13, 0.3, 0.02, '#9ae8ff', [0.075, 0.16, sd * 0.51]); S.box(0.44, 0.035, 0.1, '#e2452e', [0, 0.375, sd * 0.53]);
+      }
     },
-    labRoof: function (S) { S.box(0.2, 0.14, 0.2, '#6d6a8e', [0.25, 0.07, 0.2]); S.cyl(0.14, 0.14, 0.2, 8, '#8b879f', [-0.25, 0.1, -0.2]); S.box(0.06, 0.06, 0.06, '#ff3b3b', [0.42, 0.04, -0.42]); },
-    tank: function (S) {
-      S.cyl(0.95, 1.0, 1.5, 12, mottle('#cfd4e8', 0.05), [0, 0.75, 0]); S.cyl(0.6, 0.95, 0.3, 12, '#b0b6c8', [0, 1.65, 0]);
+    labRoof: function (S) { S.box(0.26, 0.5, 0.26, '#7f8aa8', [0.24, 0.25, 0.2]); S.box(0.2, 0.06, 0.2, '#4b5068', [0.24, 0.52, 0.2]); S.box(0.2, 0.34, 0.34, '#8f98b0', [-0.26, 0.17, -0.18]); for (var k = 0; k < 3; k++) S.box(0.21, 0.04, 0.3, '#4b5068', [-0.26, 0.09 + k * 0.1, -0.18]); S.box(0.02, 1.3, 0.02, '#c9d1e0', [0.4, 0.65, -0.36]); S.box(0.05, 0.12, 0.05, '#ff5a5a', [0.4, 1.32, -0.36]); },
+    greenhouse: function (S) {                     // glass on a frame, rows of green inside (unit scaled)
+      var k, sd; S.box(1.0, 0.16, 1.0, '#b0704a', [0, 0.08, 0]); for (k = 0; k < 6; k++) for (sd = -1; sd <= 1; sd += 2) S.ball(0.11, k % 3 ? '#4fae52' : '#7cd25e', [-0.4 + k * 0.16, 0.26, sd * 0.24], [0.75, 1.3, 1.3]);
+      S.box(0.98, 0.42, 0.98, '#bfeef4', [0, 0.38, 0]);
+      for (k = 0; k < 6; k++) { S.box(0.022, 0.5, 1.01, '#f4f8fc', [-0.49 + k * 0.196, 0.36, 0]); for (sd = -1; sd <= 1; sd += 2) S.box(0.024, 0.03, 0.62, '#f4f8fc', [-0.49 + k * 0.196, 0.76, sd * 0.25], [sd * 0.6, 0, 0]); }
+      for (sd = -1; sd <= 1; sd += 2) { S.box(1.0, 0.02, 0.6, '#a8e2ec', [0, 0.75, sd * 0.25], [sd * 0.6, 0, 0]); S.box(1.02, 0.03, 0.03, '#f4f8fc', [0, 0.6, sd * 0.5]); S.box(0.02, 0.2, 0.5, '#bfeef4', [sd * 0.49, 0.68, 0]); S.box(0.2, 0.42, 0.03, '#f4f8fc', [0, 0.36, sd * 0.5]); S.box(0.15, 0.36, 0.03, '#58b8c8', [0, 0.35, sd * 0.508]); } S.box(1.03, 0.04, 0.05, '#f4f8fc', [0, 0.92, 0]);
+    },
+    // THE TANK FARM's soda globes: a striped ball of fizz on legs, with a ladder and a gauge
+    globe0: function (S) { GLOBE(S, '#ff8a2e', '#ffb86a'); }, globe1: function (S) { GLOBE(S, '#8a4ae0', '#b98af4'); }, globe2: function (S) { GLOBE(S, '#4ab83a', '#8ae06a'); },
+    barrels: function (S) { [[-0.38, -0.25, '#b45ce8'], [0.38, -0.2, '#35a0e0'], [0.02, 0.4, '#f2a83c']].forEach(function (b) { S.cyl(0.66, 0.66, 0.95, 9, b[2], [b[0], 0.48, b[1]]); S.cyl(0.7, 0.7, 0.08, 9, '#4b5068', [b[0], 0.3, b[1]]); S.cyl(0.7, 0.7, 0.08, 9, '#4b5068', [b[0], 0.68, b[1]]); S.cyl(0.5, 0.5, 0.04, 9, '#e4e9f2', [b[0], 0.97, b[1]]); }); },
+    forklift: function (S) { S.box(1.0, 0.6, 1.5, '#f2a81e', [0, 0.65, -0.1]); S.box(0.9, 0.5, 0.5, '#3a3f55', [0, 0.95, -0.55]); for (var sd = -1; sd <= 1; sd += 2) { S.box(0.09, 1.3, 0.09, '#3a3f55', [sd * 0.42, 1.45, 0.35]); S.box(0.09, 1.3, 0.09, '#3a3f55', [sd * 0.42, 1.45, -0.6]); S.box(0.12, 2.1, 0.12, '#7f8aa8', [sd * 0.3, 1.05, 0.78]); S.box(0.16, 0.07, 1.0, '#7f8aa8', [sd * 0.3, 0.35, 1.3]); for (var w = -1; w <= 1; w += 2) S.cyl(0.52, 0.52, 0.22, 9, '#2b2e40', [sd * 0.5, 0.26, -0.1 + w * 0.5], [0, 0, Math.PI / 2]); } S.box(1.0, 0.1, 1.2, '#f2a81e', [0, 2.12, -0.12]); S.box(0.9, 0.7, 0.9, '#c98f52', [0, 0.75, 1.35]); S.box(0.2, 0.72, 0.92, '#fff0d0', [0, 0.75, 1.35]); },
+    pallet: function (S) { S.box(1.5, 0.16, 1.2, '#a87a4a', [0, 0.08, 0]); for (var k = 0; k < 5; k++) { var c = ['#e2452e', '#35a0e0', '#f2c33c', '#e2452e', '#8ad85a'][k]; S.box(0.7, 0.55, 1.05, c, [k > 3 ? 0 : (k % 2 ? 0.37 : -0.37), 0.44 + (k > 3 ? 2 : k >> 1) * 0.56, 0]); S.box(0.36, 0.26, 1.07, '#fff6e0', [k > 3 ? 0 : (k % 2 ? 0.37 : -0.37), 0.44 + (k > 3 ? 2 : k >> 1) * 0.56, 0]); } },
+    genset: function (S) { S.box(1.7, 1.0, 1.0, '#5f8fb0', [0, 0.62, 0]); S.box(1.76, 0.14, 1.06, '#3a3f55', [0, 0.08, 0]); for (var k = 0; k < 5; k++) for (var sd = -1; sd <= 1; sd += 2) S.box(0.1, 0.62, 0.04, '#33506a', [-0.6 + k * 0.17, 0.66, sd * 0.51]); S.box(0.44, 0.44, 0.04, '#ffd23c', [0.5, 0.7, 0.51]); S.box(0.1, 0.3, 0.05, '#2b2e40', [0.5, 0.7, 0.525]); S.cyl(0.2, 0.2, 0.7, 7, '#7f8aa8', [-0.55, 1.4, 0.2]); S.box(0.14, 0.14, 0.14, '#8aff5a', [0.7, 1.18, 0.3]); },
+    // the BEHEMOTH's pinball table: a glowing bumper, and the giant cans he rolls down the rows
+    bumper: function (S) { S.cyl(1.9, 2.1, 0.5, 12, '#3a3f66', [0, 0.25, 0]); S.cyl(1.3, 1.5, 1.0, 12, '#ffffff', [0, 0.95, 0]); S.cyl(1.36, 1.36, 0.3, 12, '#ff3d7a', [0, 0.95, 0]); S.cyl(2.3, 2.0, 0.4, 12, '#ff3d7a', [0, 1.6, 0]); S.cyl(1.5, 2.2, 0.3, 12, '#ffd23c', [0, 1.95, 0]); S.ball(0.5, '#fff6c8', [0, 2.15, 0], [1, 0.6, 1]); },
+    bigcan: function (S) { S.cyl(1.3, 1.3, 1.9, 12, '#ffffff', [0, 0, 0], [0, 0, Math.PI / 2]); S.cyl(1.33, 1.33, 0.9, 12, '#e8e8e8', [0, 0, 0], [0, 0, Math.PI / 2]); for (var sd = -1; sd <= 1; sd += 2) S.cyl(1.1, 1.1, 0.12, 12, '#aab4cc', [sd * 1.0, 0, 0], [0, 0, Math.PI / 2]); for (var k = 0; k < 6; k++) S.box(0.5, 0.2, 0.2, '#ffd23c', [0, Math.cos(k * 1.047) * 0.62, Math.sin(k * 1.047) * 0.62], [-k * 1.047, 0, 0]); },
+    tank: function (S) {                           // v0.99.87 bands, a sight glass, a ladder, a hazard plate (it was one plain drum)
+      S.cyl(1.04, 1.04, 0.12, 12, '#4b5068', [0, 0.06, 0]); S.cyl(1.03, 1.03, 0.07, 12, '#7f8aa8', [0, 0.42, 0]); S.cyl(1.0, 1.0, 0.07, 12, '#7f8aa8', [0, 1.38, 0]); S.box(0.14, 0.8, 0.08, '#8aff5a', [0, 0.9, 0.48]); S.box(0.34, 0.26, 0.06, '#ffd23c', [-0.3, 0.68, 0.42], [0, 0.6, 0]); for (var lk = 0; lk < 6; lk++) S.box(0.06, 0.04, 0.2, '#4b5068', [0.51, 0.25 + lk * 0.24, 0]); S.cyl(0.26, 0.26, 0.24, 8, '#4b5068', [0, 1.86, 0]);
+      S.cyl(0.95, 1.0, 1.5, 12, mottle('#b8c1d4', 0.05), [0, 0.75, 0]); S.cyl(0.6, 0.95, 0.3, 12, '#b0b6c8', [0, 1.65, 0]);
       S.cyl(1.0, 1.0, 0.1, 12, '#a8e04a', [0, 0.9, 0]); S.box(0.1, 1.6, 0.1, '#8b879f', [0.45, 0.8, 0.2]);
     },
     crates: function (S) {
@@ -1546,7 +1565,7 @@ window.PC3 = window.PC3 || {};
   var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1, shrineC: 1, shrineX: 1, portal: 1, arenaPost: 1, coffee: 1, crystal: 1 };
   // v0.99.39: a STATIC set is only refilled when the street changes (city3d buildProps); anything run3d
   // draws every frame must NOT be here or it piles up (pots did: thousands of copies after a minute)
-  var STATIC = { houseIcing: 1, shopFront: 1, donutTop: 1, cakeTop: 1, gcandle: 1, strut: 1, fruit: 1, sprout: 1, oak: 1, digger: 1, ringpost: 1, giant: 1, banana: 1, fern: 1, jtree: 1, palm: 1, cacao: 1, tent: 1, campfire: 1, fireGlow: 1, radio: 1, idolhead: 1, brazier: 1, totem: 1, wreck: 1, treedeck: 1, bridge: 1, hut: 1, ballring: 1, arch: 1, vrock: 1, lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1, houseBody: 1, houseRoof: 1, bakeryTop: 1, lollipop: 1, candycane: 1, fence: 1, crystal: 1, stalag: 1, shroom: 1, subcar: 1, sewerpipe: 1, lantern: 1, lanternGlow: 1, cavewall: 1, labBlock: 1, labRoof: 1, tank: 1, crates: 1, reactor: 1, coil: 1, pipes: 1, labwall: 1,
+  var STATIC = { greenhouse: 1, globe0: 1, globe1: 1, globe2: 1, barrels: 1, forklift: 1, pallet: 1, genset: 1, bumper: 1, houseIcing: 1, shopFront: 1, donutTop: 1, cakeTop: 1, gcandle: 1, strut: 1, fruit: 1, sprout: 1, oak: 1, digger: 1, ringpost: 1, giant: 1, banana: 1, fern: 1, jtree: 1, palm: 1, cacao: 1, tent: 1, campfire: 1, fireGlow: 1, radio: 1, idolhead: 1, brazier: 1, totem: 1, wreck: 1, treedeck: 1, bridge: 1, hut: 1, ballring: 1, arch: 1, vrock: 1, lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1, houseBody: 1, houseRoof: 1, bakeryTop: 1, lollipop: 1, candycane: 1, fence: 1, crystal: 1, stalag: 1, shroom: 1, subcar: 1, sewerpipe: 1, lantern: 1, lanternGlow: 1, cavewall: 1, labBlock: 1, labRoof: 1, tank: 1, crates: 1, reactor: 1, coil: 1, pipes: 1, labwall: 1,
     girder: 1, frame: 1, crane: 1, rubble: 1, cone: 1, barrier: 1, flood: 1, floodGlow: 1, stall: 1, container: 1, ledge: 1, rail: 1, bollard: 1, sitefence: 1, holoPost: 1, holoGlow: 1 };
 
 
@@ -1653,7 +1672,8 @@ window.PC3 = window.PC3 || {};
       SIMPLE[s](S);
       var inst = new PC3.Inst(S.mesh('m_' + s, GLOWY[s] ? M.glow : GEMMY[s] ? M.gem : M.lit), STATIC[s] ? 256 : 64);
       if (STATIC[s]) inst.static = true;
-      if (s === 'lamp' || s === 'lampBulb' || s === 'flood' || s === 'floodGlow' || s === 'lantern' || s === 'lanternGlow' || s === 'strut' || s === 'sprout' || s === 'gcandle' || s === 'bakeryTop' || s === 'donutTop' || s === 'cakeTop' || s === 'ringpost') inst.stepsAside = true;
+      if (s === 'lamp' || s === 'lampBulb' || s === 'flood' || s === 'floodGlow' || s === 'lantern' || s === 'lanternGlow' || s === 'strut' || s === 'sprout' || s === 'gcandle' || s === 'bumper' || s === 'bakeryTop' || s === 'donutTop' || s === 'cakeTop' || s === 'ringpost') inst.stepsAside = true;
+      if (s === 'labBlock' || s === 'labRoof' || s === 'greenhouse' || s === 'container') inst.boxAside = true;
       this.set[s] = inst;
       // v0.99.40 FLAT (Mark: "flatten what we can flatten"): round props that never
       // move are drawn as one upright picture of themselves (2 triangles, not

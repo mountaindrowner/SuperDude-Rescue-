@@ -12,6 +12,19 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-23 - v0.99.87 (page Version 103): the SUBURB SNACKS as sprites + SUPER DUDE LABS' makeover (Mark: "Do it").**
+  - Suburbs: gingerbread man, donut, cupcake, golem walk as pixel sprites; the gummy worm is a pixel head with a slithering body.
+  - Labs: the campus of the NOURISH-RAY (MAP_DESIGN has the list), new block / tank / greenhouse models, a research horizon.
+  - VENDING BEHEMOTH: a pinball table arena; new moves SNACK ROWS and SHAKEN SODA.
+  - FIXED: your view could end up inside a research block (the block is left out while the camera is in it).
+  - The five Labs snacks: looks A and B drawn, NOT in the game yet: waiting for Mark's picks.
+  - Bot (real health, tier 1) on the Labs: 323 s and 79 s; v0.99.86 313 s and 305 s. The 79 s run was a WEAK START (about 15 damage a
+    second in the first 30 s, others do over 1,000), seen in about 1 bot run in 4 since v0.99.79 or so: worth a look one day (what gives
+    the other three their early damage?). 230 spots round the new landmarks: none can trap you.
+  - Cost: 48,000 to 71,000 triangles (27,000 to 52,000 before), less than JUNGLE ISLAND.
+  Suite 218/218.
+  NEXT: animate the picked Labs snacks, then THE UNDERGROUND (the last stage of phase 6).
+
 - **2026-12-23 - v0.99.86 (page Version 102): SWEET SUBURBS' makeover (Mark: "Go for it").**
   - A landmark in every district (MAP_DESIGN has the list), new house / shop models, rooftops on the horizon.
   - LAYER CAKE COLOSSUS: a birthday party arena; new moves CUT THE CAKE (run to the green slice) and LAYER SLIDE.

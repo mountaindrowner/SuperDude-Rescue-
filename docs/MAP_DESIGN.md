@@ -332,6 +332,13 @@ SOUTH   THE GROW LABS        THE LOADING YARD       THE COOLING TOWERS
 - **Measured:** 1 fountain, 0 rule breaks, about 92% open ground, 97 lamps,
   85 pot and 37 chest spots.
 
+**SUPER DUDE LABS, phase 6 (v0.99.87)**: landmarks in `src3d/builds3d.js` (`PC3.Builds.LAB` holds every spot): THE
+NOURISH-RAY on the reactor deck (its cannon turns), a hologram burger over the quad that shrinks to a sensible portion, THE
+MONORAIL over the # roads (pylons never in a road), the goo pump, THE SHRINK-RAY TEST (a donut zapped small and back), soda
+globes on the tank farm's pads, two CONVEYOR BELTS that carry you and the snacks, THE BIO DOME over THE MUTANT TREE, glass
+grow labs, three steaming COOLING TOWERS, the PINBALL TABLE (the arena) with 8 bumpers. Barrels, pallets, forklifts and
+generators stand where they are used; cable runs + stencils on the floor; a research city on the horizon.
+
 **THE UNDERGROUND (v0.99.46)**
 
 ```

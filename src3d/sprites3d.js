@@ -127,7 +127,8 @@ window.PC3 = window.PC3 || {};
     var i = K.n++;
     // the frame: its row is the facing, its column the walk frame (or a bob on the idle frame)
     var row = this.row(o.ang || 0), col = 0, mov = o.moving || 0, bob = 0, sq = o.squash || 0;
-    if (sh.walk && sh.walk[1] > 0) col = sh.walk[0] + (mov > 0.2 ? Math.floor((o.ph || 0) * (sh.fps || 8)) % sh.walk[1] : 0);   // standing = walk frame 0 (same size as the walk)
+    if (o.frame !== undefined) col = o.frame;                 // v0.99.87 a fixed cell (a gummy worm's body segment)
+    else if (sh.walk && sh.walk[1] > 0) col = sh.walk[0] + (mov > 0.2 ? Math.floor((o.ph || 0) * (sh.fps || 8)) % sh.walk[1] : 0);   // standing = walk frame 0 (same size as the walk)
     else if (mov > 0.2) { var s = Math.sin((o.ph || 0) * 10); bob = Math.abs(s) * 0.06 * sc; sq += -0.08 * s; }   // a waddle until walk frames exist
     var sqW = 1 + 0.35 * sq, sqH = 1 - 0.3 * sq;
     var hw = w * 0.5 * sqW, hh = h * sqH, foot = (sh.foot || 0) / TPU * sc * sqH;

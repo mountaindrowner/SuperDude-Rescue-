@@ -2129,6 +2129,15 @@ window.PC3 = window.PC3 || {};
         if (PC.audio && PC.audio.bossHit) PC.audio.bossHit();
         if (B.st === 'chase') B.hopsLeft = undefined;
       }
+    } else if (B.st === 'jets') {                                          // v0.99.87 SHAKEN SODA
+      mv = 0; B.jT += dt; B.x += (B.sx - B.x) * Math.min(1, dt * 6); B.y += (B.sy - B.y) * Math.min(1, dt * 6);
+      if (B.jT >= B.jC) {
+        if (!B.jOn) { B.jOn = true; this.shake = Math.max(this.shake, 0.35); this.bsfx('laser', B.x, B.y, 0.8); }
+        B.jA += B.jS * dt * Math.min(1, (B.jT - B.jC) / 0.5);
+        var jdx = this.px - B.x, jdy = this.py - B.y, jd = Math.sqrt(jdx * jdx + jdy * jdy);
+        if (this.state === 'play' && jd > B.r * 0.6 && jd < B.jR) for (var jq = 0; jq < 4; jq++) { var jda = Math.atan2(jdy, jdx) - B.jA - jq * Math.PI / 2; jda = Math.atan2(Math.sin(jda), Math.cos(jda)); if (Math.abs(jda) < 1.5 && Math.abs(Math.sin(jda)) * jd < 20) { this.punish(22, B.x, B.y, 420, { shape: 'rect', x: B.x, y: B.y, ang: B.jA + jq * Math.PI / 2 }); break; } }
+        if (B.jT >= B.jC + B.jD) { B.jOn = false; B.st = 'chase'; B.stT = B.shoved ? 0.7 : this.bossGap(B); B.shoved = false; }
+      }
     } else if (B.st === 'slices') {                                       // v0.99.86 he takes the middle of the table and waits for the cut
       mv = 0; B.x += (B.sx - B.x) * Math.min(1, dt * 5); B.y += (B.sy - B.y) * Math.min(1, dt * 5);
       if (B.stT <= 0) { B.st = 'chase'; B.stT = B.shoved ? 0.7 : this.bossGap(B); B.shoved = false; }
@@ -2274,7 +2283,7 @@ window.PC3 = window.PC3 || {};
   // phase rains stones on the arena)
   PC3.Run.prototype.bossPhase = function (B, ph) {
     var X = B.x / U, Z = -B.y / U, gl = this.gfx.glow;
-    this.clearMarks(); B.boulders = null; B.ez = null; B.alt = 0; B.leap = false; B.under = false; B.lock = null; B.blow = 0; B.rrun = false;
+    this.clearMarks(); B.boulders = null; B.ez = null; B.alt = 0; B.leap = false; B.under = false; B.lock = null; B.blow = 0; B.jOn = false; B.rrun = false;
     B.phase = ph; B.st = 'phase'; B.stT = RB.PHASE_SEC; B.phaseT = RB.PHASE_SEC; B.fury = true; B.farT = B.hugT = 0;
     this.slowT = Math.max(this.slowT || 0, 0.6); this.shake = Math.max(this.shake, 0.6);
     this.addShock(B.x, B.y, 360);                                            // the change rolls a ring out: hop it
@@ -2446,7 +2455,7 @@ window.PC3 = window.PC3 || {};
     frank: ['elbow', 'charge', 'buns', 'ropes', 'spray', 'hop', 'summon'],      // the WRESTLER: elbow drop, clothesline, mustard, suplex stomps, tag team
     broc: ['roots', 'burrow', 'whip', 'pollen', 'gust', 'spiral', 'summon'],     // NATURE: root eruption, vine whip, pollen blooms, leaf storm, seedlings
     cake: ['barrage', 'slices', 'triple', 'layers', 'popper', 'spiral', 'summon'], // THE PARTY: candle barrage, triple stomp, party popper, sprinkle storm
-    vending: ['laser', 'fan', 'bounce', 'spiral', 'summon'],   // THE MACHINE: laser sweep, can cannon, pinball charge, soda spiral
+    vending: ['laser', 'rows', 'fan', 'jets', 'bounce', 'spiral', 'summon'],   // THE MACHINE: laser sweep, can cannon, pinball charge, soda spiral
     gloop: ['flop', 'slurp', 'goorain', 'spiral', 'summon'],   // THE SLIME: belly flop, slurp, goo rain, goo spiral
     guardian: ['pillars', 'hop', 'idolbeam', 'boulder', 'spiral', 'summon'],   // v0.99.75 THE TEMPLE GUARDIAN: stone pillars, stomps, the idol beam, the rolling boulder
   };
@@ -2584,6 +2593,26 @@ window.PC3 = window.PC3 || {};
         self.bsfx('whistle', self.px, self.py, 0.7);
       });
       this.hud.toast('CANDLE BARRAGE! WATCH THE SKY!', '#ff9ecb');
+    } else if (mv === 'rows') {
+      // v0.99.87 SNACK ROWS: every other row of the table lights up, giant cans roll down them; then the OTHER rows do
+      var AR3 = this.arena || { x: B.x, y: B.y, R: 430 }, rA = Math.abs(ux) > Math.abs(uy) ? (ux > 0 ? 0 : Math.PI) : (uy > 0 ? Math.PI / 2 : -Math.PI / 2), waves3 = F ? 3 : 2, rT = F ? 1.0 : 1.2, first = Math.random() < 0.5 ? 0 : 1;
+      B.st = 'roots'; B.stT = waves3 * (rT + 0.35) + 0.5; B.boulders = [];
+      var roll = function (w) {
+        if (self.boss !== B || B.dead) return;
+        var ca3 = Math.cos(rA), sa3 = Math.sin(rA), W3 = AR3.R * 2 / 8;
+        for (var q = 0; q < 8; q++) { if ((q + w + first) % 2) continue; var off3 = (q - 3.5) * W3, hl = Math.sqrt(Math.max(0, AR3.R * AR3.R - Math.pow(Math.abs(off3) - W3 / 2, 2))), sx3 = AR3.x - sa3 * off3 - ca3 * hl, sy3 = AR3.y + ca3 * off3 - sa3 * hl;
+          self.zone({ shape: 'rect', x: sx3, y: sy3, ang: rA, len: hl * 2, wid: W3 - 8, T: rT, dmg: 24, kb: 520 });
+          if (B.boulders) B.boulders.push({ can: q + 1, x: sx3, y: sy3, ang: rA, t: 0, t0: rT - 0.12, spd: hl * 2 / 0.5, T: rT + 0.42 }); }
+        self.later(rT - 0.1, function () { if (self.boss === B && !B.dead) { self.shake = Math.max(self.shake, 0.3); self.bsfx('crash', self.px, self.py, 0.6); } });
+      };
+      roll(0); for (k = 1; k < waves3; k++) (function (w) { self.later(w * (rT + 0.35), function () { roll(w); }); })(k);
+      this.hud.toast('SNACK ROWS! STAND IN THE GAPS!', '#35c0ff');
+    } else if (mv === 'jets') {
+      // v0.99.87 SHAKEN SODA: he shakes himself up, then four jets of soda spin round him: run with the spin
+      var AJ = this.arena || { x: B.x, y: B.y, R: 430 };
+      B.st = 'jets'; B.jT = 0; B.jOn = false; B.jC = F ? 1.0 : 1.2; B.jD = F ? 3.8 : 3.2; B.jS = (Math.random() < 0.5 ? -1 : 1) * (F ? 0.62 : 0.5); B.jA = toA + Math.PI / 4; B.sx = AJ.x; B.sy = AJ.y; B.jR = AJ.R + 10;
+      for (k = 0; k < 4; k++) this.zone({ shape: 'rect', x: AJ.x, y: AJ.y, ang: B.jA + k * Math.PI / 2, len: B.jR, wid: 46, T: B.jC, noHit: true });
+      this.hud.toast('SHAKEN SODA! RUN WITH THE SPIN!', '#35c0ff'); this.bsfx('lasercharge', B.x, B.y);
     } else if (mv === 'slices') {
       // v0.99.86 CUT THE CAKE: the whole tablecloth is cut in eight; every slice but the GREEN one goes up in candle fire
       var AC = this.arena || { x: B.x, y: B.y, R: 430 }, rounds = F ? 2 : 1, sT = F ? 1.55 : 1.8;
@@ -2688,6 +2717,12 @@ window.PC3 = window.PC3 || {};
   var LOBCOL = [1, 0.85, 0.2], GOOCOL = [0.5, 1, 0.4];
   PC3.Run.prototype.drawBossFx = function (dt, t) {
     var M = this.models, G = this.gfx, Zs = this.zones || [], i, B = this.boss;
+    // v0.99.87 SHAKEN SODA: four fizzing jets
+    if (B && B.st === 'jets') for (i = 0; i < 4; i++) for (var jn = 0; jn < 20; jn++) {
+      var jaa = B.jA + i * Math.PI / 2, jf = B.jOn ? (jn + (t * 7) % 1) / 20 : -1; if (jf < 0) break;
+      var jr = B.r * 0.5 + jf * (B.jR - B.r * 0.5), jX = (B.x + Math.cos(jaa) * jr) / U, jZ = -(B.y + Math.sin(jaa) * jr) / U, jY = 0.9 + Math.sin(jn * 1.7 + t * 14) * 0.22;
+      M.draw('bshot', jX, jY, jZ, t * 9 + jn, t * 7, 0, 1.5 + jf * 0.8, jn % 3 ? [0.35, 0.85, 1] : [1, 1, 1]); if (jn % 2) G.glow.add(jX, jY, jZ, 1.5, PC3.GLOW.dot, [0.4, 0.9, 1], 0.4);
+    }
     // v0.99.85 the LEAF BLOWER: streaks of wind and leaves out of his mouth
     if (B && B.blow > 0) for (i = 0; i < 90; i++) {
       var gq = (t * 1.7 + i * 0.317) % 1, gw = B.ga + ((i * 0.618) % 1 - 0.5) * 1.5, gr = (0.08 + gq * 0.92) * 560, gX = (B.x + Math.cos(gw) * gr) / U, gZ = -(B.y + Math.sin(gw) * gr) / U, gY = B.hU * 0.6 * (1 - gq) + 0.5 + Math.sin(i + t * 5) * 0.4;
@@ -2698,6 +2733,11 @@ window.PC3 = window.PC3 || {};
       if (B.boulders[i].bun) {                                            // v0.99.84 the BUN TOSS: out, and back
         var BN = B.boulders[i], bu = Math.max(0, BN.t - BN.t0) / BN.half, bd = BN.far * (bu < 1 ? Math.sin(bu * 1.571) : Math.max(0, Math.cos((bu - 1) * 1.571))), bnx = (BN.x + Math.cos(BN.ang) * bd) / U, bnz = -(BN.y + Math.sin(BN.ang) * bd) / U;
         M.draw('bun', bnx, 0.95, bnz, t * 17, 0, 0.2, 1.9 * Math.min(1, BN.t / 0.35), null); G.addShadow(bnx * U, -bnz * U, 0.8); if (bu > 0) G.glow.add(bnx, 0.9, bnz, 2.2, PC3.GLOW.dot, PC3.COL.gold, 0.4);
+        continue;
+      }
+      if (B.boulders[i].can) {                                            // v0.99.87 SNACK ROWS: a giant can rolling down its row
+        var CN = B.boulders[i], cnr = Math.max(0, CN.t - CN.t0) * CN.spd, cnx = CN.x + Math.cos(CN.ang) * cnr, cny = CN.y + Math.sin(CN.ang) * cnr;
+        if (cnr > 0) { M.draw('bigcan', cnx / U, 1.0, -cny / U, PC3.yawOf(CN.ang), cnr / U * 1.5, 0, 1.5, [[1, 0.25, 0.25], [0.3, 0.75, 1], [0.45, 1, 0.35], [1, 0.6, 0.2]][CN.can % 4]); G.addShadow(cnx, cny, 1.3); }
         continue;
       }
       if (B.boulders[i].layer) {                                          // v0.99.86 LAYER SLIDE: a spinning disc of cake
@@ -2795,6 +2835,7 @@ window.PC3 = window.PC3 || {};
     else if (st === 'elbow') { o.open = 0.9; o.armP = -2.9; o.lean = B.alt > 2 && B.elT < B.elDur - 0.3 ? -0.3 : 0.45; o.brow = 0.75; }
     else if (st === 'whip') { o.open = 0.6; o.armP = B.stT > 0.4 ? -2.7 : 0.4; o.lean = B.stT > 0.4 ? -0.22 : 0.3; o.brow = 0.7; }
     else if (st === 'pollen') { o.open = 0.7; o.armP = -2.6; o.lean = -0.1; o.browUp = 0.1; }
+    else if (st === 'jets') { o.open = 1; o.armP = -2.4; o.brow = 0.9; o.lean = B.jOn ? 0 : Math.sin(B.jT * 40) * 0.16; }
     else if (st === 'slices') { o.open = 0.9; o.armP = -2.7; o.lean = -0.1; o.brow = 0.8; }
     else if (st === 'popper') { o.open = 1; o.armP = -1.7; o.lean = B.stT > 0.45 ? -0.26 : 0.32; o.brow = 0.6; }
     else if (st === 'laser') { o.open = B.lzOn ? 0.55 : 0.1; o.brow = 0.85; o.lean = -0.06; o.armP = -1.0; if (B.lzOn) o.roll = Math.sin(t * 40) * 0.02; }
@@ -3531,9 +3572,9 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.arenaWall = function () {
     var A = this.arena, sc = PC3.scene, W = this._awall;
     if (!A) { if (W) W.mesh.setEnabled(false); return; }
-    var ropes = (this.stageId || 'street') === 'street', vines = this.stageId === 'park', party = this.stageId === 'suburbs';      // v0.99.85 the BROCCOLISK's is a wall of thorny vines
+    var ropes = (this.stageId || 'street') === 'street', vines = this.stageId === 'park', party = this.stageId === 'suburbs', arcade = this.stageId === 'labs';      // v0.99.85 the BROCCOLISK's is a wall of thorny vines
                                    // v0.99.84 BIG FRANK's arena is a wrestling ring: ropes, not a hologram
-    if (W && (W.ropes !== ropes || W.vines !== vines || W.party !== party)) { W.mesh.dispose(); W.tex.dispose(); W.mat.dispose(); W = this._awall = null; }
+    if (W && (W.ropes !== ropes || W.vines !== vines || W.party !== party || W.arcade !== arcade)) { W.mesh.dispose(); W.tex.dispose(); W.mat.dispose(); W = this._awall = null; }
     if (!W) {
       var cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
       var g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 128);
@@ -3558,21 +3599,27 @@ window.PC3 = window.PC3 || {};
         for (pf = 0; pf < 8; pf++) { var cX = pf * 64 + 28; for (var cs2 = 0; cs2 < 5; cs2++) { g.fillStyle = cs2 % 2 ? '#ffffff' : PC5[pf % 5]; g.fillRect(cX, 48 + cs2 * 8, 8, 8); } g.fillStyle = '#ff9a2e'; g.beginPath(); g.ellipse(cX + 4, 38, 5, 9, 0, 0, 6.29); g.fill(); g.fillStyle = '#fff2a8'; g.beginPath(); g.ellipse(cX + 4, 41, 2.5, 5, 0, 0, 6.29); g.fill(); }
         g.strokeStyle = '#ffffff'; g.lineWidth = 2; for (pf = 0; pf < 4; pf++) { g.beginPath(); for (var sX = 0; sX <= 128; sX += 8) g.lineTo(pf * 128 + sX, 8 + Math.sin(sX / 128 * Math.PI) * 16); g.stroke(); for (sX = 8; sX < 128; sX += 16) { var sY = 8 + Math.sin(sX / 128 * Math.PI) * 16; g.fillStyle = PC5[(sX / 16 + pf | 0) % 5]; g.beginPath(); g.moveTo(pf * 128 + sX - 6, sY); g.lineTo(pf * 128 + sX + 6, sY); g.lineTo(pf * 128 + sX, sY + 13); g.fill(); } }
       }
-      if (!ropes && !vines && !party) for (var tx = 20; tx < 512; tx += 256) g.fillText('ARENA SEALED', tx, 64);
+      if (arcade) {                                                      // v0.99.87 the BEHEMOTH's: a pinball rail with neon tubes and chasing bulbs
+        g.clearRect(0, 0, 512, 128); g.fillStyle = '#3a4470'; g.fillRect(0, 92, 512, 36); g.fillStyle = '#c4cbda'; g.fillRect(0, 88, 512, 6); g.fillRect(0, 122, 512, 6);
+        for (var ab = 0; ab < 32; ab++) { g.fillStyle = ab % 2 ? '#fff2a8' : '#ff8fb4'; g.beginPath(); g.arc(ab * 16 + 8, 108, 5, 0, 6.29); g.fill(); }
+        for (ab = 0; ab < 8; ab++) { g.fillStyle = '#c4cbda'; g.fillRect(ab * 64 + 28, 26, 8, 64); g.fillStyle = '#ffd23c'; g.fillRect(ab * 64 + 25, 20, 14, 10); }
+        [[42, '#ff3d7a', 'rgba(255,61,122,0.3)'], [62, '#5ad8ff', 'rgba(90,216,255,0.3)']].forEach(function (tb) { g.fillStyle = tb[2]; g.fillRect(0, tb[0] - 5, 512, 16); g.fillStyle = tb[1]; g.fillRect(0, tb[0], 512, 6); g.fillStyle = '#ffffff'; g.fillRect(0, tb[0] + 1, 512, 2); });
+      }
+      if (!ropes && !vines && !party && !arcade) for (var tx = 20; tx < 512; tx += 256) g.fillText('ARENA SEALED', tx, 64);
       var tex = new BABYLON.DynamicTexture('arenaTex', cv, sc, true); tex.update(true); tex.hasAlpha = true; tex.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
       var mat = new BABYLON.StandardMaterial('arenaMat', sc);
       mat.diffuseTexture = tex; mat.emissiveTexture = tex; mat.opacityTexture = tex; mat.disableLighting = true; mat.backFaceCulling = false; mat.disableDepthWrite = true; mat.alpha = 0.9;
       var R = A.R / U, mesh = BABYLON.MeshBuilder.CreateCylinder('arenaWall', { height: 4, diameter: R * 2, tessellation: 72, cap: BABYLON.Mesh.NO_CAP, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, sc);
       mesh.material = mat; mesh.isPickable = false; mesh.alphaIndex = 999;
       tex.uScale = Math.round(R * 2 * Math.PI / 16);
-      W = this._awall = { mesh: mesh, tex: tex, mat: mat, R: A.R, ropes: ropes, vines: vines, party: party };
+      W = this._awall = { mesh: mesh, tex: tex, mat: mat, R: A.R, ropes: ropes, vines: vines, party: party, arcade: arcade };
     }
     W.mesh.setEnabled(true);
     W.mesh.position.set(A.x / U, 2 + (PC3.groundU ? PC3.groundU(A.x / U, -A.y / U) : 0), -A.y / U);
     var k = A.R / W.R; W.mesh.scaling.set(k, 1, k);
-    W.tex.uOffset = ropes || vines || party ? 0 : (this.t * 0.03) % 1;
+    W.tex.uOffset = ropes || vines || party || arcade ? 0 : (this.t * 0.03) % 1;
     var wcp = PC3.cam && PC3.cam.position, outside = wcp && Math.pow(wcp.x - A.x / U, 2) + Math.pow(wcp.z + A.y / U, 2) > Math.pow(A.R / U - 0.4, 2);      // the camera is behind the wall: see through it
-    W.mat.alpha = ropes || vines || party ? (outside ? 0.22 : 1) : 0.75 + Math.sin(this.t * 3) * 0.12;
+    W.mat.alpha = ropes || vines || party || arcade ? (outside ? 0.22 : 1) : 0.75 + Math.sin(this.t * 3) * 0.12;
   };
   // keep Danny (and the king) inside the arena fence
   PC3.Run.prototype.fence = function () {
@@ -4171,9 +4218,18 @@ window.PC3 = window.PC3 || {};
         SS.add(e.mk || e.key, { x: e.x, y: e.y, alt: rise + fly, ang: e.ang, sc: e.sc, ph: e.sph, moving: frozen || e.spawnT > 0 || e.holdT > 0 ? 0 : 1,
           col: e.armor && !tintC ? [0.85, 0.85, 0.9] : tintC, flash: e.hitT, squash: e.hitT * 0.6 + (e.shrinkT > 0 ? e.shrinkT * 1.1 : 0),
           outline: e.giant || e.mini ? 2 : e.elite ? 1 : 0 });
+        // v0.99.87 THE BIG GUMMY WORM: a sprite head with its striped body slithering behind it (Mark: it slithers)
+        var WM = (e.mk || e.key) === 'frosting' && SS.has('wormseg') ? M.snack.frosting.worm : null;
+        if (WM && e.spawnT <= 0) {
+          var wmv = frozen || e.holdT > 0 ? 0 : 1, wq = e.sph * 7, wdx = Math.cos(e.ang), wdy = Math.sin(e.ang);
+          for (var wg = 1; wg <= WM.n; wg++) {
+            var wgs = e.sc * (1 - wg * 0.055), wwv = wq - wg * 0.85, wlt = Math.sin(wwv) * 0.62 * e.sc * Math.min(1, wg / 2.5) * (0.5 + 0.5 * wmv) * U, wbk = (0.1 + wg * WM.gap * 0.78) * e.sc * U;
+            SS.add('wormseg', { x: e.x - wdx * wbk - wdy * wlt, y: e.y - wdy * wbk + wdx * wlt, alt: rise + fly + (0.12 * Math.min(4, wg) * 0.4 + Math.max(0, Math.sin(wwv + 1.6)) * 0.42) * e.sc * (0.4 + 0.6 * wmv) * (1 - wg / 14), ang: 0, sc: wgs, frame: (wg - 1) % 5, col: tintC, flash: e.hitT, outline: e.giant || e.mini ? 2 : e.elite ? 1 : 0 });
+          }
+        }
         // v0.99.85 an ARMED sprite really holds its fork (the banner said so, the sprites came empty-handed):
         // at its right side, leaning forward, raised and brought down when it is close
-        if (ro && ro.wpn && e.spawnT <= 0) {
+        if (ro && ro.wpn && e.spawnT <= 0 && !WM) {
           var wca = Math.cos(e.ang), wsa = Math.sin(e.ang), wof = e.hU * 0.46 * U, wfw = e.hU * 0.16 * U;
           M.draw(ro.wpn, (e.x - wsa * wof + wca * wfw) / U, rise + fly + e.hU * (0.34 + 0.2 * ro.swing) + Math.abs(Math.sin(e.sph * 12)) * 0.05, -(e.y + wca * wof + wsa * wfw) / U, PC3.yawOf(e.ang), 0.35 - 0.9 * e.swk + 1.7 * (e.swk - ro.swing), 0, e.sc * 1.7, col === SPICYC ? null : col);
         }

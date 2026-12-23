@@ -684,6 +684,10 @@ window.PC3 = window.PC3 || {};
   };
   var DECK = { x: 220, y: -1350, hx: 320, hy: 210, s: 170, h: 1.5 }, VAT = { x: -1350, y: -1350, r: 200 }, QUAD = { x: 256, y: 256, r: 330 };
   var TOWERS = [{ x: 1450, y: 1500 }, { x: 2050, y: 1850 }, { x: 1500, y: 2250 }], MUTANT = { x: -1180, y: 1800 }, TEST = { x: 1500, y: -1600 };
+  var LU = PC3.Builds.LAB;                               // v0.99.87 the built landmarks (builds3d.js)
+  LB.skyline = 'works'; LB.CLIFFS = false;
+  LB.meshes = function (sc, K) { return PC3.Builds.labs(sc, K); };
+  LB.treeOf = function (x, y, s, pine, d) { return pine ? null : { what: 'oak', v: H(x | 0, y | 0, 81) < 0.5 ? 0 : 1, s: s }; };
   LB.build = function (K, R) {
     var i, k, x, y, M = K.M, J = [];
     // ---- heights: the reactor deck (a built height with slopes all round), slab pads ----
@@ -699,6 +703,15 @@ window.PC3 = window.PC3 || {};
     var toTanks = K.line('service', -2048, 256, -512 - 56, 256, 96), toWare = K.line('service', 1024 + 56, 256, 2560, 256, 96);
     RS.push(toReactor, toYard, toTanks, toWare);
     K.S.marks.push({ k: 'juncs', J: J });
+    // ---- v0.99.87 the landmarks' solids (builds3d.js draws them): pylons, belts, the dome's feet, the shrink-ray test, the pump ----
+    LU.pylons().forEach(function (p) { K.obj('post', p.x - 9, p.y - 9, 18, 18, 3); });
+    LU.BELTS.forEach(function (b) { K.line('metal', b.x0, b.y, b.x1, b.y, 60); [b.x0, b.x1].forEach(function (ex) { [-1, 1].forEach(function (sd) { K.obj('post', ex - 27, b.y + sd * 37 - 6, 54, 12, 2); }); }); });
+    LU.ribs().forEach(function (p) { K.obj('post', p[0] - 11, p[1] - 11, 22, 22, 2); }); K.reserve({ x: LU.DOME.x - 220, y: LU.DOME.y - 220, w: 440, h: 440 });
+    K.obj('post', LU.DEMO.x - 74, LU.DEMO.y - 30, 148, 60, 1.6); K.obj('post', LU.GUN.x - 26, LU.GUN.y - 26, 52, 52, 2);
+    K.obj('post', LU.VAT.x - 34, LU.VAT.y - 34, 68, 68, 3);
+    for (k = 0; k < 8; k++) { var bma = (k + 0.5) / 8 * Math.PI * 2; K.obj('bumper', M.ARENA.x + Math.cos(bma) * 472 - 30, M.ARENA.y + Math.sin(bma) * 472 - 30, 60, 60, 1.2); }
+    // clutter that belongs: barrels by the goo, pallets + forklifts by the docks, generators by the coils
+    function gear(what, x0, y0, s, yaw, rr) { if (!K.clearOf(x0, y0, rr, { objPad: 10 }) || K.distToWays(x0, y0) < rr + 14) return false; K.obj('model', x0 - rr, y0 - rr, rr * 2, rr * 2, 1, { what: what, s: s, yaw: yaw }); return true; }
     function lab(x0, y0, w, h, tall, tint, why) {
       var r = { x: x0 - w / 2, y: y0 - h / 2, w: w, h: h };
       if (!K.rectClear(r, 14)) return null;
@@ -715,11 +728,11 @@ window.PC3 = window.PC3 || {};
     for (k = 0; k < 8; k++) { var la = (22.5 + k * 45) * Math.PI / 180; K.prop('lamp', QUAD.x + Math.cos(la) * 310, QUAD.y + Math.sin(la) * 310, la + Math.PI / 2, { host: 'quad' }); }
     for (k = 0; k < 8; k++) { var pa = (22.5 + k * 45) * Math.PI / 180; x = QUAD.x + Math.cos(pa) * 380; y = QUAD.y + Math.sin(pa) * 380; if (K.clearOf(x, y, 16)) K.prop('planter', x, y, 0); }
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c, n) {
-      var r = lab(QUAD.x + c[0] * 440, QUAD.y + c[1] * 440, 220, 180, 3, n % 4, 'hq');
+      var r = lab(QUAD.x + c[0] * 440, QUAD.y + c[1] * 440, 220, 180, 3, [0, 1, 2, 1][n], 'hq');
       if (r) K.jump(QUAD.x + c[0] * 440 - c[0] * 150, QUAD.y + c[1] * 440);
     });
     // ---- THE REACTOR: the core on its deck, tesla coils round the foot ----
-    K.obj('machine', DECK.x - 120, DECK.y - 120, 240, 240, 3, { what: 'reactor', s: 3.4 });
+    K.obj('post', DECK.x - 118, DECK.y - 118, 236, 236, 4);              // THE NOURISH-RAY (builds3d.js)
     for (k = 0; k < 8; k++) { var ca = k / 8 * 6.2832 + 0.39, cr = Math.max(DECK.hx, DECK.hy) + DECK.s + 70; machine('coil', DECK.x + Math.cos(ca) * cr * 1.05, DECK.y + Math.sin(ca) * cr * 0.8, 1.9); }
     [[DECK.x - DECK.hx + 30, DECK.y - DECK.hy + 30], [DECK.x - DECK.hx + 30, DECK.y + DECK.hy - 30], [DECK.x + DECK.hx - 30, DECK.y - DECK.hy + 30]].forEach(function (c) { if (machine('crates', c[0], c[1], 1.35, { objPad: 8, special: true })) K.pot(c[0] + 34, c[1], 'deck'); });
     // ---- THE GOO WORKS: the vat ringed by tanks, goo channels with crossings, pipe bridges ----
@@ -735,13 +748,13 @@ window.PC3 = window.PC3 || {};
     [{ x: 1250, y: -1150, w: 520, h: 260 }, { x: 1900, y: -1950, w: 460, h: 280 }].forEach(function (P) {
       K.pad({ x: P.x, y: P.y, w: P.w, h: P.h, ph: 0.2, look: 'concrete' });
       for (var t = 0; t < 3; t++) { var tx = P.x + P.w - 50, ty = P.y + 50 + t * (P.h - 100) / 2; if (machine('crates', tx, ty, 1.35, { objPad: 8 })) K.pot(tx - 40, ty, 'targets'); }
-      machine('coil', P.x + 50, P.y + P.h / 2, 1.8);
+      if (P.y !== -1150) machine('coil', P.x + 50, P.y + P.h / 2, 1.8);
       K.prop('flood', P.x - 26, P.y - 26, Math.atan2(P.h, P.w) - Math.PI / 2); K.prop('flood', P.x + P.w + 26, P.y + P.h + 26, Math.atan2(-P.h, -P.w) - Math.PI / 2);
     });
     // ---- THE TANK FARM: tanks in pairs on slab pads, crates between ----
     [{ x: -1850, y: -330, w: 420, h: 260 }, { x: -1200, y: -330, w: 420, h: 260 }, { x: -1850, y: 480, w: 420, h: 260 }].forEach(function (P) {
       K.pad({ x: P.x, y: P.y, w: P.w, h: P.h, ph: 0.2, look: 'concrete' });
-      machine('tank', P.x + 110, P.y + P.h / 2, 1.8, { objPad: 8, flatOk: true }); machine('tank', P.x + P.w - 110, P.y + P.h / 2, 1.8, { objPad: 8, flatOk: true });
+      [110, P.w - 110].forEach(function (ox, on) { K.obj('model', P.x + ox - 58, P.y + P.h / 2 - 58, 116, 116, 2, { what: 'globe' + (((P.x + 2000) / 400 | 0) + on) % 3, s: 1.75, yaw: on ? 2.6 : 0.5 }); });      // v0.99.87 the soda globes
       if (machine('crates', P.x + P.w / 2, P.y + P.h / 2, 1.35, { objPad: 8, flatOk: true })) K.pot(P.x + P.w / 2, P.y + P.h / 2 + 46, 'tanks');
     });
     // ---- THE WAREHOUSES: four blocks facing the spine, loading docks, containers behind ----
@@ -756,7 +769,7 @@ window.PC3 = window.PC3 || {};
       K.jump(w0[0] + 190, w0[1] + w0[2] * 40);
     });
     // ---- THE GROW LABS: greenhouses in rows, planter beds, THE MUTANT TREE ----
-    K.tree(MUTANT.x, MUTANT.y, 3.0);
+    K.obj('post', MUTANT.x - 30, MUTANT.y - 30, 60, 60, 3);              // THE MUTANT TREE under its dome (builds3d.js)
     [[-1700, 1280], [-1250, 1280], [-800, 1280], [-1650, 2320], [-1150, 2320]].forEach(function (g0) { lab(g0[0], g0[1], 240, 120, 1, 3, 'greenhouse'); });
     for (y = 1500; y < 2150; y += 110) for (x = -1950; x < -1450; x += 70) { if (K.clearOf(x, y, 16, { objPad: 8 })) K.prop('bush', x, y, R() * 6.28); }
     for (y = 1500; y < 2150; y += 110) for (x = -900; x < -600; x += 70) { if (K.clearOf(x, y, 16, { objPad: 8 })) K.prop('bush', x, y, R() * 6.28); }
@@ -765,9 +778,13 @@ window.PC3 = window.PC3 || {};
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) { K.prop('flood', 256 + c[0] * 520, 1792 + c[1] * 420, Math.atan2(-c[1], -c[0]) - Math.PI / 2); });
     for (k = 0; k < 8; k++) K.prop('cone', 256 - 60 + (k % 2) * 120, 1110 + Math.floor(k / 2) * 50, 0);
     // ---- THE COOLING TOWERS: three giants, coils, a walkway between them ----
-    TOWERS.forEach(function (t2, n) { K.obj('machine', t2.x - 175, t2.y - 175, 350, 350, 6, { what: 'tank', s: 5.4 }); K.pot(t2.x + 215, t2.y + 40, 'tower'); });
+    TOWERS.forEach(function (t2, n) { K.obj('post', t2.x - 145, t2.y - 145, 290, 290, 6); K.pot(t2.x + 215, t2.y + 40, 'tower'); });
     var cwalk = K.way('metal', [{ x: 1080, y: 1300 }, { x: TOWERS[0].x, y: TOWERS[0].y - 210 }, { x: TOWERS[1].x - 220, y: TOWERS[1].y - 60 }, { x: TOWERS[2].x + 230, y: TOWERS[2].y - 40 }], 48);
     for (k = 0; k < 6; k++) { var cs = K.spot(K.dbox('cooling'), 30, R, { wayPad: 20 }); if (cs) machine('coil', cs.x, cs.y, 1.8); }
+    // ---- v0.99.87 the working clutter, each kind where it is used ----
+    [['goo', 'barrels', 6, 1.15, 34], ['tanks', 'barrels', 3, 1.15, 34], ['tanks', 'genset', 3, 1.2, 36], ['reactor', 'genset', 4, 1.2, 36], ['warehouse', 'pallet', 7, 1.2, 34], ['warehouse', 'forklift', 3, 1.15, 38], ['yard', 'pallet', 2, 1.2, 34], ['yard', 'forklift', 1, 1.15, 38], ['range', 'genset', 3, 1.2, 36], ['range', 'barrels', 2, 1.15, 34], ['cooling', 'genset', 4, 1.2, 36], ['cooling', 'barrels', 2, 1.15, 34], ['grow', 'barrels', 2, 1.15, 34]].forEach(function (G2) {
+      var bx3 = K.dbox(G2[0]), n3 = 0; for (var t3 = 0; t3 < 90 && n3 < G2[2]; t3++) { x = bx3.x + 60 + R() * (bx3.w - 120); y = bx3.y + 60 + R() * (bx3.h - 120); if (K.nearSpecial(x, y, 50) || Math.hypot(x - M.ARENA.x, y - M.ARENA.y) < 540) continue; if (gear(G2[1], x, y, G2[3], Math.floor(R() * 4) * 1.571 + (R() - 0.5) * 0.4, G2[4])) { n3++; if (R() < 0.5) K.pot(x + G2[4] + 22, y + 10, 'gear'); } }
+    });
     // ---- lamps along the service roads (P1), benches at the quad and the yard ----
     RS.forEach(function (Wy) { K.lampsAlong(Wy, 256, 'lamp', { skip: function (lx, ly) { return J.some(function (j) { return Math.abs(j.x - lx) < 120 && Math.abs(j.y - ly) < 120; }) || Math.hypot(lx - QUAD.x, ly - QUAD.y) < QUAD.r + 60; } }); });
     [gooWalk, cwalk].forEach(function (Wy) { K.benchesAlong(Wy, 300, R, 0.5); });
@@ -787,6 +804,10 @@ window.PC3 = window.PC3 || {};
       g.fillStyle = 'rgba(40,46,60,0.35)'; g.fillRect(tx, ty, 64, 2); g.fillRect(tx, ty, 2, 64);
       g.fillStyle = 'rgba(255,255,255,0.22)'; g.fillRect(tx + 6, ty + 6, 2, 2); g.fillRect(tx + 56, ty + 6, 2, 2); g.fillRect(tx + 6, ty + 56, 2, 2); g.fillRect(tx + 56, ty + 56, 2, 2);
     }
+    // v0.99.87 cable runs from the NOURISH-RAY out to every corner, a stencil in each block of floor
+    var CB = { goo: '#b45ce8', reactor: '#a8e04a', range: '#f2c33c', tanks: '#ff9d3b', control: '#35d0ff', warehouse: '#e0b870', yard: '#ff3d7a', cooling: '#9ae8ff' }[sec];
+    if (CB) { var cyy = wy + 128 + Math.floor(H(cx, cy, 13) * 3) * 64, cxx = wx + 128 + Math.floor(H(cx, cy, 14) * 4) * 64; g.fillStyle = '#4b5068'; g.fillRect(wx, cyy - 9, C, 18); g.fillStyle = CB; g.fillRect(wx, cyy - 4, C, 3); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(wx, cyy + 3, C, 2); for (var cl = 0; cl < C; cl += 64) { g.fillStyle = '#7f8aa8'; g.fillRect(wx + cl + 26, cyy - 12, 10, 24); }
+      if (H(cx, cy, 15) < 0.7) { g.save(); g.translate(cxx, wy + 380); g.fillStyle = 'rgba(40,46,70,0.3)'; g.fillRect(-58, -40, 116, 80); g.strokeStyle = CB; g.lineWidth = 5; g.strokeRect(-58, -40, 116, 80); g.fillStyle = CB; g.font = 'bold 44px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(['A', 'B', 'C', 'D', 'E'][(cx + 10) % 5] + ((cy + 12) % 9 + 1), 0, 3); g.restore(); } }
     if (sec === 'goo') PC3.StageKit.blobsAround(g, cx, cy, 600, 6, 14, 40, ['rgba(138,58,192,0.28)', 'rgba(180,92,232,0.22)']);
   };
   LB.under = function (g, wx, wy, sec, cx, cy, K) {
@@ -814,7 +835,13 @@ window.PC3 = window.PC3 || {};
       fx.speckle(g, Math.max(X0b, wx), Math.max(Y0, wy), Math.min(X1b, wx + C) - Math.max(X0b, wx), Math.min(Y1, wy + C) - Math.max(Y0, wy), 4, 71, 0.1, '#51555f', 1);
       g.fillStyle = 'rgba(242,195,60,0.85)';
       for (var bx = X0b + 40; bx < X1b - 40; bx += 64) { g.fillRect(bx, Y0 + 10, 4, 70); g.fillRect(bx, Y1 - 80, 4, 70); }
-      g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 4; g.beginPath(); g.arc(256, 1792, 300, 0, 6.29); g.stroke();
+      // v0.99.87 THE PINBALL TABLE (the BEHEMOTH's arena): deep blue, so red, gold and green danger zones read on it
+      var PX = 256, PY = 1792, pq, pa3; g.fillStyle = '#c4cbda'; g.beginPath(); g.arc(PX, PY, 452, 0, 6.29); g.fill(); g.fillStyle = '#24305c'; g.beginPath(); g.arc(PX, PY, 440, 0, 6.29); g.fill();
+      for (pq = 0; pq < 5; pq++) { g.strokeStyle = ['#2f3f78', '#35c0ff', '#2f3f78', '#ff3d7a', '#2f3f78'][pq]; g.globalAlpha = pq % 2 ? 0.65 : 1; g.lineWidth = pq % 2 ? 6 : 26; g.beginPath(); g.arc(PX, PY, 415 - pq * 66, 0, 6.29); g.stroke(); } g.globalAlpha = 1;
+      for (pq = 0; pq < 16; pq++) { pa3 = pq / 16 * 6.2832; g.save(); g.translate(PX + Math.cos(pa3) * 382, PY + Math.sin(pa3) * 382); g.rotate(pa3 + 1.571); g.fillStyle = pq % 2 ? '#ffd23c' : '#5ad8ff'; g.beginPath(); g.moveTo(-13, 12); g.lineTo(0, -14); g.lineTo(13, 12); g.lineTo(0, 5); g.fill(); g.restore(); }
+      for (pq = 0; pq < 40; pq++) { pa3 = pq / 40 * 6.2832; g.fillStyle = pq % 2 ? '#fff2a8' : '#ff8fb4'; g.beginPath(); g.arc(PX + Math.cos(pa3) * 432, PY + Math.sin(pa3) * 432, 6, 0, 6.29); g.fill(); }
+      for (pq = 0; pq < 5; pq++) { pa3 = pq / 5 * 6.2832 - 1.571; g.fillStyle = '#3a4c8c'; g.beginPath(); g.arc(PX + Math.cos(pa3) * 190, PY + Math.sin(pa3) * 190, 34, 0, 6.29); g.fill(); g.fillStyle = ['#ff3d7a', '#ffd23c', '#5ad8ff', '#8ad85a', '#b98af4'][pq]; g.beginPath(); g.arc(PX + Math.cos(pa3) * 190, PY + Math.sin(pa3) * 190, 25, 0, 6.29); g.fill(); g.fillStyle = '#24305c'; g.font = 'bold 20px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(['50', '100', '25', '75', '10'][pq], PX + Math.cos(pa3) * 190, PY + Math.sin(pa3) * 190 + 1); }
+      g.fillStyle = '#ffd23c'; g.beginPath(); for (pq = 0; pq < 10; pq++) { pa3 = pq / 10 * 6.2832 - 1.571; g.lineTo(PX + Math.cos(pa3) * (pq % 2 ? 34 : 82), PY + Math.sin(pa3) * (pq % 2 ? 34 : 82)); } g.fill(); g.fillStyle = '#ff3d7a'; g.beginPath(); g.arc(PX, PY, 26, 0, 6.29); g.fill();
     }
     // greenhouse soil rows + the mutant tree's ring of roots
     if (sec === 'grow') {
@@ -830,8 +857,12 @@ window.PC3 = window.PC3 || {};
     K.S.marks.forEach(function (m) { if (m.k === 'juncs') m.J.forEach(function (j) { if (Math.abs(j.x - (wx + 256)) < 400 && Math.abs(j.y - (wy + 256)) < 400) { g.fillStyle = '#4a4e5c'; g.fillRect(j.x - 56, j.y - 56, 112, 112); g.fillStyle = '#35d0ff'; g.fillRect(j.x - 2, j.y - 56, 4, 112); g.fillRect(j.x - 56, j.y - 2, 112, 4); } }); });
   };
   LB.mapExtra = function (g, k, x0, y0) {
+    var disc = function (x, y, r, col) { g.fillStyle = col; g.beginPath(); g.arc((x - x0) * k, (y - y0) * k, Math.max(2, r * k), 0, 6.29); g.fill(); };
+    g.strokeStyle = '#5ad8ff'; g.lineWidth = Math.max(1.5, 12 * k); g.beginPath(); for (var rs = 0; rs <= 60; rs++) { var rp = LU.rail(rs / 60 * LU.rail(0).L); g.lineTo((rp.x - x0) * k, (rp.y - y0) * k); } g.stroke();
+    LU.BELTS.forEach(function (b) { g.fillStyle = '#f2c33c'; g.fillRect((b.x0 - x0) * k, (b.y - 28 - y0) * k, (b.x1 - b.x0) * k, 56 * k); });
     g.fillStyle = 'rgba(210,218,228,0.8)'; g.beginPath(); g.arc((QUAD.x - x0) * k, (QUAD.y - y0) * k, QUAD.r * k, 0, 6.29); g.fill();
     g.fillStyle = '#5a5e6c'; g.fillRect((-440 - x0) * k, (1300 - y0) * k, 1392 * k, 1180 * k);
+    disc(256, 1792, 440, '#24305c'); disc(256, 1792, 70, '#ffd23c'); disc(DECK.x, DECK.y, 115, '#a8f03a'); disc(LU.DOME.x, LU.DOME.y, 212, '#9ae8ff'); disc(LU.DOME.x, LU.DOME.y, 90, '#3fae6a'); LU.TOWERS.forEach(function (q) { disc(q.x, q.y, 150, '#d6d0c3'); disc(q.x, q.y, 90, '#eef4fa'); });
   };
   LB.OBJCOL = function (o) { return o.kind === 'lab' ? (o.house.tint === 3 ? '#a8e0b0' : '#dfe6ee') : o.kind === 'machine' ? (o.what === 'reactor' ? '#a8e04a' : o.what === 'tank' ? '#cfd4e8' : o.what === 'coil' ? '#35d0ff' : '#9a6b3d') : null; };
   PC3.MapKit.make('labs', LB);

@@ -217,12 +217,34 @@
  "chipbit:B": {
   "job": null,
   "cid": "9f466d29-9fd6-47ba-97fb-0288dc7772a0",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_chipbit_B.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_chipbit_B.zip",
+  "walk_jobs": [
+   "011fd141-5a86-4c8f-adf3-690289f74275",
+   "165b5219-4164-4bab-bf7c-3c510bedf75e",
+   "7c394f13-e248-4cf8-b65b-24f3262b7e5c",
+   "d40ce754-3f31-4708-ba27-7e76554fa255",
+   "2caae4aa-401c-4790-8dc0-62d035e7d173",
+   "62f56237-ceab-4a3b-93e9-f7e64f31c565",
+   "bd5651f9-c277-4abd-89d4-8c65b8718df4",
+   "4919f0bc-5ec6-4cd2-af91-572df365e611"
+  ],
+  "walk": true
  },
  "donut:A": {
   "job": null,
   "cid": "b36d601d-2b4d-455e-a5dd-47839b2ba8e2",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_donut_A.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_donut_A.zip",
+  "walk_jobs": [
+   "389183ab-2c7a-4c10-81c0-05c25adc9139",
+   "8f3c6e5c-4a30-48d5-9f36-b2534940bfb9",
+   "4e624b3f-7f36-4cce-beaf-f744049eb45d",
+   "458f6f60-f4da-4318-be5a-bf23fca8401e",
+   "fde0fbbc-9485-4c14-8546-65db4bbd3e65",
+   "440eaf34-a3b6-4ab8-a084-c8f88b177012",
+   "7a2ca6c8-7cae-4ad6-af95-a491440cdd06",
+   "9cac27c3-5c98-4f97-bf5a-2ccdbbf77db1"
+  ],
+  "walk": true
  },
  "donut:B": {
   "job": null,
@@ -232,7 +254,18 @@
  "cupcake:A": {
   "job": null,
   "cid": "0c3072f6-e6a6-41ed-8dd1-fd893d341048",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_cupcake_A.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_cupcake_A.zip",
+  "walk_jobs": [
+   "6c9f4641-a70b-4943-83f6-4344ade687b1",
+   "190142b6-9b8e-43d3-8bb5-79ddad6879b9",
+   "099e11a4-be8f-44d7-85ed-67cbdde72d6f",
+   "38529258-d92f-4dea-a123-d0fcaeb4841f",
+   "dcd6c60e-74e0-4fd3-af0f-5d182b99dd34",
+   "7efa6106-47e2-46e2-bba6-674ca29324da",
+   "09903b89-cc41-4ee0-bbc9-846fc7858fc8",
+   "65316ca9-0568-4b5e-8a70-5f6f8a424435"
+  ],
+  "walk": true
  },
  "cupcake:B": {
   "job": null,
@@ -257,6 +290,67 @@
  "golemite:B": {
   "job": null,
   "cid": "4e128873-ad88-46bc-8753-9d741b039b21",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_golemite_B.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_golemite_B.zip",
+  "walk_jobs": [
+   "f89fd7e3-d470-47a9-8aca-3d55d8eec348",
+   "0c3cbd41-e3a3-4429-a8ee-2763cb66218b",
+   "6caa9b80-1fa4-4a89-bdca-deb6279a9532",
+   "968e730d-d241-485d-80b0-3034c7120084",
+   "d346f1ab-8377-4fc8-bad5-814cce6b4a70",
+   "48a89b4d-7391-4271-8b29-4389489be985",
+   "fd7e1d44-c8ef-40d3-8e73-475b64317f9f",
+   "84206b0f-42db-41a4-9adb-0679f603e923"
+  ],
+  "walk": true
+ },
+ "zipper:A": {
+  "job": null,
+  "cid": "9e664614-295c-45dd-b2e2-dd2bfe2523cb",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_zipper_A.zip"
+ },
+ "zipper:B": {
+  "job": null,
+  "cid": "674bcf65-337f-47e4-9e4b-3a40f9e4a686",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_zipper_B.zip"
+ },
+ "sodacan:A": {
+  "job": null,
+  "cid": "37afb0b3-25f8-498b-8da9-c712419722e4",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_sodacan_A.zip"
+ },
+ "sodacan:B": {
+  "job": null,
+  "cid": "c6033894-03eb-4956-8ba8-bbded0f1d85b",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_sodacan_B.zip"
+ },
+ "chipbag:A": {
+  "job": null,
+  "cid": "f67b768a-4673-4b8f-8199-8b8944f46b6f",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_chipbag_A.zip"
+ },
+ "chipbag:B": {
+  "job": null,
+  "cid": "8a172ba1-5d60-4443-93b1-8007bce08b5f",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_chipbag_B.zip"
+ },
+ "menace:A": {
+  "job": null,
+  "cid": "d5a20608-b9e5-45d5-92a0-38f72da88c3e",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_menace_A.zip"
+ },
+ "menace:B": {
+  "job": null,
+  "cid": "b0d4f49f-1a77-4c7d-bf57-98983592b545",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_menace_B.zip"
+ },
+ "burger:A": {
+  "job": null,
+  "cid": "b82208d9-c1bf-4c4d-8444-e19073e60f37",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_burger_A.zip"
+ },
+ "burger:B": {
+  "job": null,
+  "cid": "9f656e11-01c3-46fb-967f-803d65bb7daa",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_burger_B.zip"
  }
 }

@@ -447,6 +447,13 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   district, each with a reason (the tipped MIXING BOWL is where the frosting came from; FROSTING HILL is a layer cake), the
   COLOSSUS's arena is a birthday party. Danger zones must read on an arena's floor: pink was tried and dropped for soft blue.
 
+- **F45. THE SUBURB SNACKS' LOOKS** (Mark, 2026-12-23: "Do it", to "go with yours"): gingerbread man B, donut A, cupcake A, gummy
+  worm A, golem B. The worm is a head + a striped body that slithers (F-era call "one big one" kept), never arms and legs.
+- **F46. SUPER DUDE LABS is the campus of the NOURISH-RAY** (same message): the machine that buried the city stands on the
+  reactor deck; the arena is a pinball table (deep blue, so danger zones read). THE LABS' SNACKS: F24 painted the soda can, chip
+  bag and microwave as pixel mechs (12-12), F27 (12-15) made snacks 2D: 2D looks A / B were drawn for all five, and Mark is shown
+  today's painted ones too, so he chooses.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

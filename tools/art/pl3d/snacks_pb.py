@@ -46,6 +46,12 @@ SNACKS = {
     'cupcake':  (56, 'a cheeky cupcake creature, a pink and white striped paper cup is its body, a tall swirl of creamy white frosting with sprinkles and one red cherry on top like hair, ' + FACE + ' on the front of the paper cup, brown shoes'),
     'frosting': (48, 'the round head of a big glossy gummy worm candy creature, one single translucent hot pink jelly ball covered in white sugar crystals, no arms, no legs, no body, big white cartoon eyes with angry V-shaped eyebrows, a very wide mischievous toothy grin'),
     'golemite': (72, 'a big heavy gingerbread house golem creature, a hulking body built of thick brown gingerbread slabs glued with white icing, a small snowy icing roof on its head like a hat, gumdrops and candy buttons on its chest, angry V-shaped eyebrows, big white eyes, a wide toothy grin, two huge thick gingerbread arms with fists, two short thick legs, strong and heavy'),
+    # v0.99.87 SUPER DUDE LABS' five (phase 6)
+    'zipper':  (48, 'a cheeky clear plastic zipper sandwich bag creature, a flat see-through light blue bag body with a bright blue zipper strip across the top, orange crackers visible inside the bag, ' + FACE + ' on the front of the bag, blue shoes'),
+    'sodacan': (52, 'a cheeky green and white soda can creature, a shiny aluminum can body with a big white stripe and a silver top with a pull tab, green soda foam fizzing out of the top, ' + FACE + ' on the front of the can, grey robot boots'),
+    'chipbag': (56, 'a cheeky puffy red potato chip bag creature, a shiny crinkled foil bag body torn open at the top with golden potato chips sticking out like hair, ' + FACE + ' on the front of the bag, dark boots'),
+    'menace':  (60, 'a cheeky boxy microwave oven robot creature, a dark steel microwave body with a glowing green glass door that is its face, angry glowing green V-shaped eyes and a toothy green grin on the glass door, a row of small buttons on the right side, two mechanical arms with claw hands, two short robot legs'),
+    'burger':  (68, 'a big heavy cheeseburger creature, a huge round golden sesame bun, melting yellow cheese, green lettuce and a thick brown patty, angry V-shaped eyebrows, big white eyes, a wide toothy grin in the top bun, two thick strong arms with fists, two short thick legs with brown boots, strong and heavy'),
 }
 SEEDS = {'A': 1201, 'B': 3407}
 

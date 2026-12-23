@@ -116,6 +116,25 @@ window.PC3 = window.PC3 || {};
     return cv;
   }
 
+  // v0.99.87 A RESEARCH CITY on the horizon (recipe skyline 'works'): towers, domes, stacks, dishes
+  function paintWorks(W, H, seed) {
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var g = cv.getContext('2d'), n = 0;
+    function rnd() { var x = Math.sin((++n) * 127.1 + seed * 31.7) * 43758.5453; return x - Math.floor(x); }
+    [['#b6c6de', '#c6d4e6', 0.52, 26], ['#97abcc', '#a9bdd8', 0.62, 34], ['#7a90b4', '#8ea4c4', 0.72, 40]].forEach(function (L, li) {
+      var base = H * L[2] + 12; g.fillStyle = L[0]; g.fillRect(0, base, W, H);
+      for (var x = 2; x < W - L[3] - 12;) {
+        var w = L[3] * (0.6 + rnd() * 0.7) | 0, k = rnd(), h = 12 + rnd() * 20 | 0, s; g.fillStyle = L[0];
+        if (k < 0.1) { for (s = 0; s < h + 8; s++) { var u = s / (h + 8), ww = w * (0.62 + 0.38 * Math.pow(Math.abs(u - 0.7) / 0.7, 1.4)) * 0.8; g.fillRect(x + (w - ww) / 2, base - s, ww, 1); } g.fillStyle = 'rgba(255,255,255,0.5)'; for (s = 0; s < 4; s++) { g.beginPath(); g.arc(x + w / 2 + s * 4, base - h - 12 - s * 4, 4 + s * 1.5, 0, 6.29); g.fill(); } }
+        else if (k < 0.3) { g.beginPath(); g.arc(x + w / 2, base, w / 2, Math.PI, 0); g.fill(); g.fillStyle = L[1]; g.fillRect(x + w / 2, base - w / 2, 1, w / 2); }
+        else if (k < 0.55) { for (s = 0; s < 3; s++) g.fillRect(x + s * w / 3 + 2, base - h - 12 + s * 5, w / 5, h + 14); g.fillStyle = '#e88a8a'; for (s = 0; s < 3; s++) g.fillRect(x + s * w / 3 + 2, base - h - 12 + s * 5, w / 5, 2); }
+        else if (k < 0.66) { g.fillRect(x + w / 2 - 1, base - h, 3, h); g.beginPath(); g.ellipse(x + w / 2, base - h, w * 0.32, w * 0.16, -0.5, 0, 6.29); g.fill(); }
+        else { g.fillRect(x, base - h, w, h); g.fillStyle = L[1]; g.fillRect(x, base - h, w, 2); if (li) for (var wy = base - h + 5; wy < base - 2; wy += 5) for (var wx = x + 3; wx < x + w - 3; wx += 5) if (rnd() < 0.4) { g.fillStyle = rnd() < 0.25 ? '#ffe9b0' : '#cfe2f4'; g.fillRect(wx, wy, 2, 2); } }
+        x += w + 1 + rnd() * 5;
+      }
+    });
+    return cv;
+  }
+
   // the open sea: flat water from the horizon line (eye level: the ring's y 0) down, a pale
   // haze line at the horizon, darker water and thin pixel wave streaks nearer
   var RING_H = 14, RING_Y = 2.5;
@@ -160,6 +179,7 @@ window.PC3 = window.PC3 || {};
       this.seaTex = ringTex('pcRingSeaTex', paintSea(1024, 128, 7));
       this.cityTex = ringTex('pcRingCityTex', paintCity(1024, 128, 5));
       this.roofTex = ringTex('pcRingRoofTex', paintRoofs(1024, 128, 9));
+      this.worksTex = ringTex('pcRingWorksTex', paintWorks(1024, 128, 11));
       this.kind = 'land';
       var rm = new BABYLON.StandardMaterial('pcRing', scene);
       rm.diffuseTexture = tex; rm.emissiveTexture = tex; rm.disableLighting = true; rm.useAlphaFromDiffuseTexture = true;
@@ -182,13 +202,13 @@ window.PC3 = window.PC3 || {};
     this.mat.setColor3('cloud', BABYLON.Color3.Lerp(new BABYLON.Color3(1, 1, 1), f, 0.12));
     this.mat.setFloat('time', PC3.now || 0); this.mat.setFloat('cover', this.cover);
     // the ring: land hills, or the open sea round an island (the map in play says which)
-    var MM = PC3.District && PC3.District.map && PC3.District.map(), kind = MM && MM.sea ? 'sea' : MM && MM.skyline ? 'city' : MM && MM.RC && MM.RC.skyline === 'roofs' ? 'roofs' : 'land';
+    var MM = PC3.District && PC3.District.map && PC3.District.map(), kind = MM && MM.sea ? 'sea' : MM && MM.skyline ? 'city' : MM && MM.RC && MM.RC.skyline ? MM.RC.skyline : 'land';
     if (kind !== this.kind) {
-      this.kind = kind; this.rm.diffuseTexture = this.rm.emissiveTexture = kind === 'sea' ? this.seaTex : kind === 'city' ? this.cityTex : kind === 'roofs' ? this.roofTex : this.landTex;
+      this.kind = kind; this.rm.diffuseTexture = this.rm.emissiveTexture = kind === 'sea' ? this.seaTex : kind === 'city' ? this.cityTex : kind === 'roofs' ? this.roofTex : kind === 'works' ? this.worksTex : this.landTex;
       this.rm.transparencyMode = kind === 'sea' ? BABYLON.Material.MATERIAL_ALPHABLEND : BABYLON.Material.MATERIAL_ALPHATEST;   // the sea melts into the haze
     }
     // tinted toward the fog (far hills melt in; the sea only a little, it is already sky-pale)
-    this.rm.emissiveColor = BABYLON.Color3.Lerp(new BABYLON.Color3(1, 1, 1), f, kind === 'sea' ? 0.2 : kind === 'city' || kind === 'roofs' ? 0.4 : 0.45);
+    this.rm.emissiveColor = BABYLON.Color3.Lerp(new BABYLON.Color3(1, 1, 1), f, kind === 'sea' ? 0.2 : kind === 'city' || kind === 'roofs' || kind === 'works' ? 0.4 : 0.45);
     this.rm.diffuseColor = new BABYLON.Color3(0, 0, 0);
   };
 })();
