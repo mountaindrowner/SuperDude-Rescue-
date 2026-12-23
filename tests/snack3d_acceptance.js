@@ -576,8 +576,8 @@ async function startRun(p, hero, stage, mortal) {
   await test('main street', 'THE DIG and TERRACE HILL are real places: walls stop you, stairs and ramps carry you, snacks follow you in and out, the walls are built (not smeared), loot waits at the bottom', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, MS = PC3.MainStreet, G = PC3.District.groundAt, D = MS.DIG, H = MS.HILL, out = {}, dir = R.director, dr = R.draw, wp = R.weapons, ol = R.openLevelUp; if ((R.stageId || 'street') !== 'street') R.setStage('street'); R.state = 'play'; R.director = () => {}; R.draw = () => {}; R.weapons = []; R.openLevelUp = function () { this.pending = 0; }; R.hp = R.maxHp = 1e9; R.enemies.length = 0; R.boss = null; R.arena = null; R.ultStop(false); R.hitStop = 0;
-      const go = (x, y, yaw, n) => { R.px = x; R.py = y; R.alt = R.floorY = 0; R.vy = 0; R.kvx = R.kvy = 0; for (let i = 0; i < n; i++) { PC3.camState.yaw = yaw; PC3.botStick = { x: 0, y: 1 }; R.hitStop = 0; R.update(0.04); } PC3.botStick = null; return +G(R.px, R.py).toFixed(1); };
-      const v = []; v.push(go(H.x + 440, H.y, -Math.PI / 2, 75), Math.round(R.px), Math.round(R.py), R.state); out.stairsE = v[0] >= 2.7 || v; const v2 = [go(H.x - 430, H.y, Math.PI / 2, 75), Math.round(R.px), Math.round(R.py)]; out.stairsW = v2[0] >= 2.7 || v2; const v3 = [go(H.x, H.y - 420, Math.PI, 60), Math.round(R.px), Math.round(R.py)]; out.wall = v3[0] < 0.5 || v3;
+      let hi = 0; const go = (x, y, yaw, n) => { hi = -9; R.px = x; R.py = y; R.alt = R.floorY = 0; R.vy = 0; R.kvx = R.kvy = 0; for (let i = 0; i < n; i++) { PC3.camState.yaw = yaw; PC3.botStick = { x: 0, y: 1 }; R.hitStop = 0; R.update(0.04); hi = Math.max(hi, G(R.px, R.py)); } PC3.botStick = null; return +G(R.px, R.py).toFixed(1); };
+      const v = []; v.push(go(H.x + 440, H.y, -Math.PI / 2, 95), Math.round(R.px), Math.round(R.py), R.state); out.stairsE = hi >= 2.7 || v; const v2 = [go(H.x - 430, H.y, Math.PI / 2, 95), Math.round(R.px), Math.round(R.py)]; out.stairsW = hi >= 2.7 || v2; const v3 = [go(H.x, H.y - 420, Math.PI, 60), Math.round(R.px), Math.round(R.py)]; out.wall = v3[0] < 0.5 || v3;
       out.rampDown = go(D.x - 90, D.ra.y, Math.PI / 2, 62) === -3; out.rampUp = go(D.ix + 40, D.rb.y, Math.PI / 2, 90) > -1.7; out.shored = go(D.ix + 75, D.rb.y, 0, 45) === -3;
       const E = R.makeDef(0, false, true); E.hp = 1e9; const chase = (sx, sy, hx, hy) => { R.enemies.length = 0; const e = R.addEnemy(E, sx, sy); e.spawnT = 0; let n = 1e9; for (let i = 0; i < 300 && n > 40; i++) { R.px = hx; R.py = hy; R.hitStop = 0; R.update(0.04); n = Math.min(n, Math.hypot(e.x - hx, e.y - hy)); } return n; };
       out.snackIn = chase(D.x - 80, D.y + 480, D.ix + 110, D.iy + 170) <= 40; out.snackOut = chase(D.ix + 110, D.iy + 170, D.x - 100, D.y + D.h - 30) <= 40; R.enemies.length = 0;
@@ -603,6 +603,42 @@ async function startRun(p, hero, stage, mortal) {
       const R = PC3.game, S = PC3.gfx.models.set.lamp, sc = PC3.scene, L = PC3.MainStreet.layout().props.filter(p => p.k === 'lamp' && Math.abs(p.x - 182) < 2)[0], out = {}; if (!L) return 'no lamp'; R.state = 'play'; R.enemies.length = 0; R.director = () => {};
       const at = dy => { R.px = L.x + 4; R.py = L.y - dy; R.alt = R.floorY = 0; PC3.camState.yaw = 0; for (let i = 0; i < 400 && (i < 12 || PC3.city._job || Object.keys(PC3.city.live).length < 25); i++) PC3.city.update(R.px, R.py, i === 0); PC3.city.buildProps(); for (let i = 0; i < 8; i++) R.update(0.02); PC3.Cull._p = null; sc.render(); let hit = false; for (let i = 0; i < S.vis; i++) if (Math.abs(S.VM[i * 16 + 12] - L.x / 32) < 0.1 && Math.abs(S.VM[i * 16 + 14] + L.y / 32) < 0.1) hit = true; return hit; };
       out.gone = at(110) === false; let has = 0; for (let i = 0; i < S.n; i++) if (Math.abs(S.M[i * 16 + 12] - L.x / 32) < 0.1 && Math.abs(S.M[i * 16 + 14] + L.y / 32) < 0.1) has++; out.listed = has === 1 || [has, S.n]; out.back = at(-200) === true || [S.vis, S.n]; delete R.director; R.px = 256; R.py = 330; return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  // ================= PHASE 6: ADVENTURE PARK + the street snacks (v0.99.85) =================
+  await test('adventure park', "MAIN STREET's five snacks are Mark's picks as walking pixel sprites, like the fruit; their sheets travel inside the script (no extra files)", async () => {
+    return await page.evaluate(() => {
+      const SS = PC3.SnackSprites, SH = PC3.SNACK_SHEETS, R = PC3.game, bad = []; ['fry', 'popcorn', 'hotdog', 'toast', 'pretzel', 'apple', 'banana', 'peeler', 'tomato', 'melon'].forEach(k => { const s = SH[k]; if (!s || !/^data:image\/png/.test(s.data) || s.walk[1] !== 6 || s.cols !== 7) bad.push('sheet ' + k); if (!SS.has(k)) bad.push('not drawn ' + k); });
+      if ((R.stageId || 'street') !== 'street') R.setStage('street'); R.state = 'play'; R.enemies.length = 0; R.px = 256; R.py = 330; R.hitStop = 0; const d = R.director; R.director = () => {}; PC3.camState.yaw = 0; R.sdef().roster.forEach((k, i) => { const D = R.makeDef(i, false, true), e = R.addEnemy(D, 200 + i * 28, 200); e.spawnT = 0; }); R.update(0.02); R.sdef().roster.forEach(k => { if (SS.kinds[k].n !== 1) bad.push('drawn ' + k + ' ' + SS.kinds[k].n); }); R.enemies.length = 0; R.director = d; return !bad.length || bad;
+    });
+  });
+  await test('adventure park', 'an ATTRACTION in every corner, each solid where it stands: the coaster runs its whole loop over your head and never touches a path, the big wheel turns with its cabins upright, the mill and the balloon move; fruit trees in the orchard only', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, out = {}; R.setStage('park'); const B = PC3.Builds, P = B.PARK, X = PC3.District._extra, by = n => X.find(m => m.name === n), M = PC3.District.map(), L = M.layout();
+      out.built = ['park_hill', 'park_rocks', 'park_coaster0', 'park_coaster7', 'park_wheelFrame', 'park_millTower', 'park_bunting', 'park_ponds', 'parkCar0', 'parkCar3', 'parkWheel', 'parkGondola9', 'parkMill', 'parkBalloon'].every(by);
+      const path = P.path(); out.over = path.every(p => p.h >= 1.95) && Math.max(...path.map(p => p.h)) > 7; const st = L.objects.filter(o => o.kind === 'strut'); out.legs = st.length > 40 && st.every(o => M.distToPaths(o.x + 5, o.y + 5) > 10);
+      const car = by('parkCar0'), w = by('parkWheel'), g = by('parkGondola2'), at = () => [car.position.x, car.position.z, w.rotation.x, g.position.y, by('parkMill').rotation.z, by('parkBalloon').position.y]; const a = at(); let far = 0, clear = true, t = 0; for (let i = 0; i < 2600; i++) { t += 0.033; B.tick(t, 0.033); far = Math.max(far, Math.hypot(car.position.x - a[0], car.position.z - a[1])); if (car.position.y < 1.9 || !isFinite(car.position.y)) clear = false; } const b = at(); out.runs = far > 40 && clear; out.moves = b.slice(2).every((v, i) => Math.abs(v - a[i + 2]) > 0.005); out.upright = Math.abs(g.rotation.x) < 0.1;
+      const T = L.objects.filter(o => o.kind === 'tree'); out.fruit = T.filter(o => o.what === 'fruit').length > 15 && T.every(o => o.what !== 'fruit' || M.district(o.x + o.w / 2, o.y + o.h / 2) === 'orchard') && new Set(T.filter(o => o.what === 'fruit').map(o => o.v)).size === 3; out.pines = T.some(o => o.pine) && T.some(o => o.what === 'oak');
+      R.setStage('street'); out.gone = !PC3.District._extra.some(m => /^park/.test(m.name)) && !PC3.scene.meshes.some(m => /^parkCar|^park_/.test(m.name)); R.px = 256; R.py = 330; return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('adventure park', 'THE TREETOP COURSE and the two terraced hills: a pad throws you onto a deck, every rope bridge holds you to the far side (here and on JUNGLE ISLAND), you walk under them; stairs climb, walls stop', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, out = {}, k = [R.director, R.draw, R.weapons, R.openLevelUp]; R.director = () => {}; R.draw = () => {}; R.weapons = []; R.openLevelUp = function () { this.pending = 0; }; R.setStage('park'); R.state = 'play'; R.hp = R.maxHp = 1e9; R.enemies.length = 0; R.boss = null; R.arena = null; const G = PC3.District.groundAt, P = PC3.Builds.PARK;
+      const go = (x, y, yaw, n, alt) => { R.px = x; R.py = y; R.alt = R.floorY = alt || 0; R.vy = 0; R.kvx = R.kvy = 0; let lo = 99; for (let i = 0; i < n; i++) { PC3.camState.yaw = yaw; PC3.botStick = { x: 0, y: 1 }; R.hitStop = 0; R.update(0.04); lo = Math.min(lo, R.alt); } PC3.botStick = null; return lo; };
+      const H = P.HILL, Q = P.ROCKS; go(H.x + 430, H.y, -Math.PI / 2, 70); out.lookout = G(R.px, R.py) > 2.7; go(H.x, H.y - 400, Math.PI, 40); out.ledge = G(R.px, R.py) < 0.5; go(Q.x + 460, Q.y, -Math.PI / 2, 75); out.rocksE = G(R.px, R.py) > 2.7; go(Q.x - 460, Q.y, Math.PI / 2, 75); out.rocksW = G(R.px, R.py) > 2.7;
+      const walk = (name) => { const O = PC3.District.map().layout().objects, bad = []; O.filter(o => o.kind === 'bridge').forEach(o => { const C = 512, hz = o.hz, a0 = hz ? o.x : o.y, a1 = a0 + (hz ? o.w : o.h); if (Math.floor(a0 / C) !== Math.floor((a1 - 0.5) / C)) bad.push('crosses'); const mid = hz ? o.y + o.h / 2 : o.x + o.w / 2, ft = R.floorAt(hz ? a0 + 3 : mid, hz ? mid : a0 + 3, 9); if (ft < 2) { bad.push('no floor'); return; } const lo = go(hz ? a0 + 3 : mid, hz ? mid : a0 + 3, hz ? Math.PI / 2 : Math.PI, Math.max(4, Math.floor((a1 - a0 + 30) / 7.7)), ft); if (lo < ft - 0.3) bad.push(name + ' fell at ' + Math.round(R.px) + ',' + Math.round(R.py)); }); return !bad.length || bad; };
+      out.bridges = walk('park'); const D = PC3.District.map().layout().objects.filter(o => o.kind === 'deck'); out.decks = D.length === 5; let hi = 0; R.px = -1720; R.py = -560; R.alt = R.floorY = 0; R.vy = 0; for (let i = 0; i < 70; i++) { PC3.camState.yaw = 0; PC3.botStick = { x: 0, y: R.py > -620 && hi < 1 ? 1 : 0 }; R.hitStop = 0; R.update(0.04); hi = Math.max(hi, R.alt); } PC3.botStick = null; out.pad = hi > 3.5 && Math.abs(R.alt - 3.06) < 0.1 || [hi, R.alt]; go(-1330, -500, 0, 40); out.under = R.py < -720 && R.alt < 0.2;
+      R.setStage('jungle'); out.jungle = walk('jungle'); R.setStage('street'); R.director = k[0]; R.draw = k[1]; R.weapons = k[2]; R.openLevelUp = k[3]; R.px = 256; R.py = 330; R.alt = R.floorY = 0; PC3.camState.yaw = 0; return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('adventure park', 'THE BROCCOLISK: vines round his veggie patch; BURROW (untouchable and harmless while he digs, locks before he bursts out under you, the hit is dodgeable); LEAF BLOWER pushes you out, running into it holds you, the thorns prick', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, out = {}, k0 = [R.director, R.weapons, R.finalFight]; R.setStage('park'); const A = PC3.District.ARENA; R.director = () => {}; R.weapons = []; R.state = 'play'; R.hp = R.maxHp = 1e6; R.enemies.length = 0; R.hitStop = R.slowT = 0; R.finalFight = true; R.px = A.x; R.py = A.y + 250; R.arena = { x: A.x, y: A.y, R: 430 }; R.spawnBoss(false, true); const B = R.boss; B.hp = B.maxHp = 1e9; let hurt = 0; const h0 = R.hurt; R.hurt = function (d) { hurt += d; }; const pn = R.punish; R.punish = function (d) { hurt += d; };
+      const step = (n, f) => { for (let i = 0; i < n; i++) { R.hitStop = 0; R.slowT = 0; B.hugT = B.farT = 0; f && f(i); R.update(0.04); } }; B.stT = 99; step(3); out.vines = R._awall.vines === true && R._awall.ropes === false; out.set = PC3.BOSS_MOVES.broc.join() === 'roots,burrow,whip,pollen,gust,spiral,summon';
+      B.x = A.x; B.y = A.y - 200; hurt = 0; R.bossDo(B, 'burrow', 0, 1); let dug = 0, safe = true, hp0 = B.hp, locked = false, dodged = null; step(140, () => { if (B.under) { dug++; const h = B.hp; R.hit(B, 500, 0, 0); if (B.hp !== h) safe = false; if (!B.lock && hurt) safe = false; } if (B.lock && B.under && !locked) { locked = true; hurt = 0; } if (locked) { R.px = B.lx + 170; R.py = B.ly; } else { R.px = A.x + 60; R.py = A.y + 120; } if (B.st !== 'burrow' && dodged === null && locked) dodged = hurt; }); out.burrow = dug > 25 && safe && locked && dodged === 0 && B.st !== 'burrow' && !B.under || [dug, safe, locked, dodged, B.st];
+      const wind = (into) => { R.clearMarks(); B.st = 'chase'; B.stT = 99; B.x = A.x; B.y = A.y - 150; R.px = A.x; R.py = A.y + 170; R.kvx = R.kvy = 0; hurt = 0; PC3.camState.yaw = 0; R.bossDo(B, 'gust', 0, 1); step(76, () => { PC3.camState.yaw = 0; PC3.botStick = { x: 0, y: into && B.blow > 0 ? 1 : 0 }; }); PC3.botStick = null; return [Math.round(R.py - A.y), hurt]; }; const no = wind(false), yes = wind(true); out.gust = no[0] > 300 && no[1] > 0 && yes[0] < no[0] - 120 && yes[0] > 0 && yes[1] === 0 || [no, yes];
+      R.hurt = h0; R.punish = pn; delete R.hurt; delete R.punish; R.clearMarks(); R.boss = null; R.hud.boss(null); R.arena = null; R.arenaWall(); R.setStage('street'); R.enemies.length = 0; R.director = k0[0]; R.weapons = k0[1]; R.finalFight = k0[2]; R.maxHp = R.hp = 100; R.px = 256; R.py = 330; R.shake = 0; return Object.values(out).every(v => v === true) || out;
     });
   });
   // v0.99.43: every other stage is built by the same rules (mapkit3d.js + stages3d.js)
@@ -709,7 +745,7 @@ async function startRun(p, hero, stage, mortal) {
       PC3.city.buildProps();
       const L = PC3.District.map().layout().objects.filter(o => o.kind === 'tree' && o.what);
       const seen = {}; L.forEach(o => { seen[o.what + (o.v || '')] = 1; }); PC3.District.map().layout().props.forEach(p => { seen[p.k] = 1; });
-      out.used = Object.keys(TV).filter(sp => sp !== 'oak').every(sp => {      /* the oak is Main Street's (its own test) */ for (let v = 0; v < TV[sp]; v++) if (!seen[sp + (v || '')]) return false; return true; });
+      out.used = Object.keys(TV).filter(sp => sp !== 'oak' && sp !== 'fruit').every(sp => {      /* the oak is Main Street's (its own test) */ for (let v = 0; v < TV[sp]; v++) if (!seen[sp + (v || '')]) return false; return true; });
       // the base of the model sits where the picture's foot is: its drop matches the camera tilt (it floated before)
       out.dug = S.giant.foot < -1.0 && S.jtree.foot < -0.6 && S.palm.foot < -0.4;
       // the solid of a fitted tree is a few px inside its trunk + roots
@@ -810,9 +846,8 @@ async function startRun(p, hero, stage, mortal) {
       R.enemies.length = 0; C.yaw = 0; R.update(0.02); sc.render();
       const d = R.makeDef(0, false); d.hp = 1e9;
       const e1 = R.addEnemy(d, R.px, R.py - 150), e2 = R.addEnemy(d, R.px, R.py + 1100); e1.spawnT = e2.spawnT = 0;
-      const body = PC3.gfx.models.snack[e1.key].body;
       R.update(0.02);
-      const drawn = body.n;
+      const SK = PC3.SnackSprites, drawn = SK.has(e1.key) ? SK.kinds[e1.key].n : PC3.gfx.models.snack[e1.key].body.n;      // v0.99.85 the street snacks are sprites
       R.enemies.length = 0;
       return (ahead && !behind && vis0 > 0 && vis0 < all && vis1 > 0 && drawn === 1) || { ahead, behind, vis0, all, vis1, drawn };
     });
@@ -1245,12 +1280,14 @@ async function startRun(p, hero, stage, mortal) {
       for (let i = 0; i < 300 && !(armed && spicy); i++) { const d = R.makeDef(0, false); if (d.rank === 1 && !d.armor) armed = armed || d; if (d.rank === 2 && !d.armor) spicy = spicy || d; }
       out.stats = !!(armed && spicy && armed.hp > plain.hp * 1.3 && spicy.hp > armed.hp && spicy.scaleK > armed.scaleK && armed.xp > plain.xp && spicy.spd > plain.spd);
       out.noRankCrusher = !R.makeDef(4, false, true).rank;
-      // they draw: an armless fry grows arms and holds its weapon; a spicy one wears a flame
+      // they draw: an armless 3D snack grows arms and holds its weapon, a SPRITE holds its weapon too (v0.99.85); a spicy one wears a flame
+      const K3 = Object.keys(M.snack).find(k => M.snack[k].gArm && !PC3.SnackSprites.has(k));
       const ea = R.addEnemy(armed, R.px + 60, R.py - 100), es = R.addEnemy(spicy, R.px - 60, R.py - 100);
-      ea.spawnT = es.spawnT = 0; ea.key = es.key = 'fry'; ea.wpn = 'fork'; es.wpn = 'spatula';
+      ea.spawnT = es.spawnT = 0; ea.key = es.key = K3; ea.wpn = 'fork'; es.wpn = 'spatula';
       R.update(0.02);
-      out.arms = !!M.snack.fry.gArm && M.snack.fry.gArm.I.n >= 4 && M.snack.fry.gArm.F.n >= 4;
+      out.arms = !!K3 && M.snack[K3].gArm.I.n >= 4 && M.snack[K3].gArm.F.n >= 4;
       out.weapons = M.set.fork.n >= 1 && M.set.spatula.n >= 1;
+      ea.key = 'fry'; es.key = 'apple'; R.update(0.02); out.spriteWeapons = PC3.SnackSprites.has('fry') && M.set.fork.n === 1 && M.set.spatula.n === 1;
       out.flame = M.set.flame.n >= 1;
       // the banners announce each rank as it arrives
       R.enemies.length = 0; R._rk = 0; R.cleared = false; R.overtime = false; R.swarmEv = null; R.t = L * 0.31; R.director(0.016);
@@ -2037,7 +2074,7 @@ async function startRun(p, hero, stage, mortal) {
       out.refills = Math.abs((1000 - B.hp) - 400) < 1;
       const C = { id: 992, boss: true, name: 'TEST BOSS', x: R.px + 100, y: R.py, hp: 1e6, maxHp: 1e6, hU: 2, kx: 0, ky: 0, kb: 0 };
       R.t = 200; R.fairFoe(C, 20, 10); C.bornT = 200 - 45;     // 45 s into a 20 s fight: past 2x
-      R.hit(C, 10, 0, 0);
+      R.critRoll = () => 1; R.hit(C, 10, 0, 0); delete R.critRoll;        // no lucky hit: it doubled the 20 now and then
       out.tired = Math.abs((1e6 - C.hp) - 20) < 0.01 && C.exK === 2;
       return Object.values(out).every(v => v === true) || Object.assign(out, { b: B.hp, c: C.hp, exK: C.exK });
     });

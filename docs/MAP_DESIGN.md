@@ -254,6 +254,13 @@ SOUTH   PICNIC MEADOW        THE GREAT LAWN         THE ROCK GARDEN
   ground, about 140 trees (half of them the orchard rows and woods), 60
   lamps (all on a path), 50 pot and 44 chest spots.
 
+**ADVENTURE PARK, phase 6 (v0.99.85)**: an attraction per district, seen from far off, built in `src3d/builds3d.js`
+(`PC3.Builds.PARK` holds every spot): THE BIG DIPPER (a 13-point loop round ROLLING HILLS, never under 2 units,
+its legs never on a path) and LOOKOUT HILL (two rock ledges, wooden stairs); THE BIG WHEEL (the playground's third
+pit became its plaza); THE TREETOP COURSE (5 decks, 4 rope bridges, 2 pads, over the woods' trail); a windmill and
+apple / orange / lemon rows; a balloon; rowboats and lilies; the ROCK GARDEN's two stone terraces; bunting round
+the fountain circle; the VEGGIE PATCH (the arena). A bridge over a chunk border is laid in two pieces (mapkit obj).
+
 **SWEET SUBURBS (v0.99.44)**
 
 ```

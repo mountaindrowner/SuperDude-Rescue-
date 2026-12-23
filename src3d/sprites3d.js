@@ -67,7 +67,7 @@ window.PC3 = window.PC3 || {};
   SS.has = function (key) { var K = this.kinds[key]; return !!(K && K.ready); };
   SS.make = function (key, sh) {
     var sc = this.scene, K = { key: key, sh: sh, n: 0, cap: 0, ready: false };
-    var url = 'assets/art3d/snacks/' + sh.file + '?v=' + (window.PC_BUILD || 'dev');
+    var url = sh.data || 'assets/art3d/snacks/' + sh.file + '?v=' + (window.PC_BUILD || 'dev');      // v0.99.85 the sheet travels inside snacksheets3d.js
     var tex = new BABYLON.Texture(url, sc, true, true, BABYLON.Texture.NEAREST_SAMPLINGMODE, function () { K.ready = true; }, function () { K.ready = false; });
     tex.wrapU = tex.wrapV = BABYLON.Texture.CLAMP_ADDRESSMODE; tex.hasAlpha = true;
     K.tex = tex; K.W = sh.cols * sh.fw; K.H = 8 * sh.fh;

@@ -12,7 +12,22 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-25 - v0.99.84 (page Version 100): PHASE 6 starts, MAIN STREET (Mark: "start with Main Street").**
+- **2026-12-23 - v0.99.85 (page Version 101): the STREET SNACKS as sprites + ADVENTURE PARK (Mark: "Go with yours, then move on to Adventure Park").**
+  - MAIN STREET's fry, popcorn, hotdog, toast and pretzel are walking pixel sprites. All ten sheets now travel inside
+    `src3d/snacksheets3d.js` (the page's file limit); the PNGs to look at are in tools/art/pl3d/snack_sheets.
+  - ADVENTURE PARK: a running wooden COASTER round LOOKOUT HILL, a turning BIG WHEEL, a TREETOP COURSE (pads, decks, rope
+    bridges), fruit trees + a windmill, a balloon, rowboats, stone terraces in the ROCK GARDEN, bunting, better pines.
+  - THE BROCCOLISK: his lawn is a giant VEGGIE PATCH ringed by thorny vines; new moves BURROW and LEAF BLOWER.
+  - FIXED: rope bridges over a chunk border dropped you through (JUNGLE ISLAND's too); arena posts and walls no longer
+    hide you when you are pinned against them.
+  - ARMED / SPICY sprite snacks hold their fork, spoon, spatula or rolling pin (sprites came empty-handed since v0.99.66).
+  - Bot (real health) on the park: 398 s and 376 s; v0.99.84 345 s and 376 s, so no harder or easier.
+  - Cost: the park draws about what JUNGLE ISLAND does (91,000 against 87,000 to 102,000 triangles, outline pass included);
+    it was 41,000 before. ~1 ms a frame more on the test machine; not measured on a phone.
+  Suite 211/211.
+  NEXT: phase 6 goes on: SWEET SUBURBS (its five snacks need looks for Mark to pick).
+
+- **2026-12-22 - v0.99.84 (page Version 100): PHASE 6 starts, MAIN STREET (Mark: "start with Main Street").**
   - No random terraces here (Mark, v0.99.4: "no reason why it's raised"). New heights with a reason: THE DIG (a timbered
     foundation pit, ramps, 3 chests at the bottom) and TERRACE HILL (stone garden walls, real stairs, flower beds).
   - BIG FRANK's RING: the Cleared Lot is a painted wrestling mat with corner posts; his King fight puts up ropes. New moves OFF
@@ -26,7 +41,7 @@
   Suite 207/207.
   NEXT: Mark picks the snacks' looks; animate + ship them; then ADVENTURE PARK.
 
-- **2026-12-24 - v0.99.83 (page Version 99): WEAPON FUSION, THE BLENDER (Mark: "really work on phase 5, the fusing of the weapons").**
+- **2026-12-22 - v0.99.83 (page Version 99): WEAPON FUSION, THE BLENDER (Mark: "really work on phase 5, the fusing of the weapons").**
   - `src3d/fusion3d.js`, knobs `FUSE3D`, the why + the full list in `docs/pokebonk_study/fusions.md`. Any two weapons at
     level 6 (or evolved) become ONE of 30: 15 RECIPES, 10 FLAVOR MIXES, 5 SAME-FLAVOR giants. The slot is free
     again, every roll of both is kept, it levels on to 5 stars; evolved parents make it stronger.
@@ -40,7 +55,7 @@
   Suite 203/203.
   NEXT: Mark plays it (COOKBOOK first); then phase 6, Main Street brought up to Jungle Island's look.
 
-- **2026-12-24 - v0.99.82 (page Version 98): FLAVORS + COMBOS (Mark: "keep going. Wherever we're at").**
+- **2026-12-22 - v0.99.82 (page Version 98): FLAVORS + COMBOS (Mark: "keep going. Wherever we're at").**
   - `src3d/flavor3d.js`, knobs `FLAVOR3D`. Every weapon has a flavor; a hit can leave it on a snack, and it shows on it:
     SIZZLY (burns), STICKY (slow), FROSTY (3 chills = frozen solid), FIZZY (little stops), CRUNCHY (takes 15% more).
   - SIX COMBOS: BRAIN FREEZE (frozen + crunchy, shatters), SUGAR RUSH (sticky + fizzy, sparks jump), STEAM (sizzly +

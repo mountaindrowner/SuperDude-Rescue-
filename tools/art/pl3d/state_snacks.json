@@ -112,12 +112,34 @@
  "fry:B": {
   "job": null,
   "cid": "739abcff-1f3b-4d74-87bf-f2c2b121c419",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_fry_B.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_fry_B.zip",
+  "walk_jobs": [
+   "551abcd0-eea9-48c3-bcba-7d5d253de065",
+   "ecb721a8-3dca-4dbb-aece-3b8f63ff18de",
+   "6854c3c8-5718-459f-809c-ee9b43a5738f",
+   "d9886a23-acb4-4ae2-a921-7397e198f723",
+   "e494ac69-547c-4645-a8d6-2dab237af446",
+   "2af168e2-345e-4ff6-9d78-cda88d2dc348",
+   "16f07b9f-1799-4724-be0e-c2ecf04516e7",
+   "69973cb9-beeb-4d89-826e-6b6e1ee00d53"
+  ],
+  "walk": true
  },
  "popcorn:A": {
   "job": null,
   "cid": "f8ee2d8f-1ab4-40e1-9eb0-1e810beb8bdb",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_popcorn_A.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_popcorn_A.zip",
+  "walk_jobs": [
+   "2c1c6bb4-e5f3-4870-9ead-e9565df9628b",
+   "93a46939-7b3e-4a00-aee1-09d8d8b81356",
+   "fc63ada9-3b03-4164-bdbe-d8fa960210ec",
+   "69662151-913b-4f13-a834-7e3f10034b09",
+   "d2baaee6-3c85-401d-9b39-ddf3021a3b37",
+   "32a1b478-8822-40b4-af25-736ddf893396",
+   "96947428-31ee-4995-ba38-8332e9c74947",
+   "07985771-46c5-4e9d-ae81-de2c9be7e94a"
+  ],
+  "walk": true
  },
  "popcorn:B": {
   "job": null,
@@ -127,7 +149,18 @@
  "hotdog:A": {
   "job": null,
   "cid": "f9dbfc1f-6225-4251-a619-d1ba7519cc21",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_hotdog_A.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_hotdog_A.zip",
+  "walk_jobs": [
+   "faac018c-c9c7-4ba0-a0bf-71cb36f5264b",
+   "f3d4508c-caaa-41aa-ba2c-c0c45cd928c3",
+   "c02c226f-ef32-4b8e-b0e2-3d1562a14a8c",
+   "d6dda268-3d65-4f39-a700-c5be91c63830",
+   "f57d8aaf-ef47-4c83-825d-0b709c4dc3a5",
+   "c0fe4e6d-4902-4398-bfb5-b18b6b3989ad",
+   "0a854774-20a7-472d-b419-fd3c8a6b7caa",
+   "5d702193-dbfa-4c99-b072-db5804b977e3"
+  ],
+  "walk": true
  },
  "hotdog:B": {
   "job": null,
@@ -137,7 +170,18 @@
  "toast:A": {
   "job": null,
   "cid": "d0235f8d-e165-473c-bb8d-538ffea13a55",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_toast_A.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_toast_A.zip",
+  "walk_jobs": [
+   "afcd706d-59e3-49bf-9725-a57331d18006",
+   "437c7af0-0e70-4608-8609-3c41f473ff88",
+   "5c2b573d-38cc-4401-8763-31a3541433dd",
+   "9ecf9ef4-bc86-44e8-a46d-aaad5f3eba14",
+   "4ca470b6-0dc0-42ce-b477-578f2eff5e78",
+   "b861b20a-dc61-47c5-8322-f814de019013",
+   "77b7e597-12fd-4a32-bc2c-b796a1c5d42d",
+   "524f6633-299c-4f82-b342-f0e580312217"
+  ],
+  "walk": true
  },
  "toast:B": {
   "job": null,
@@ -147,7 +191,18 @@
  "pretzel:A": {
   "job": null,
   "cid": "ced17150-f0a4-41d8-b611-9855373e04cb",
-  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_pretzel_A.zip"
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_pretzel_A.zip",
+  "walk_jobs": [
+   "bea08322-e3ed-4ed5-bb84-2bf69b118cba",
+   "b1831de3-fbac-4acc-a462-044d2d9031ae",
+   "2b052437-0405-4c9e-b40f-601acd5177e7",
+   "a839c13d-553b-4f99-8353-3f579d7f3a1b",
+   "b522fe2b-7664-4b91-b4f4-9ec81d37d6d9",
+   "c37ff959-f93a-49f0-a87d-d80150b919c0",
+   "0803dfd4-6935-49ad-828f-9f7e03ac8d0c",
+   "5b7c1f1f-74f7-49fc-887f-b07f874003b2"
+  ],
+  "walk": true
  },
  "pretzel:B": {
   "job": null,

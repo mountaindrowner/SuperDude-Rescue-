@@ -333,12 +333,20 @@ window.PC3 = window.PC3 || {};
     var PROP_R = { lamp: 10, bench: 22, bin: 10, hydrant: 9, planter: 16, bush: 16, bollard: 7, cone: 8, barrier: 24, flood: 12, fountain: 64, lantern: 10, fence: 10, pipes: 16 };
     function prop(k, x, y, rot, extra) { var o = { k: k, x: x, y: y, rot: rot || 0, ms: true }; if (extra) for (var f in extra) o[f] = extra[f]; S.props.push(o); return o; }
     function obj(kind, x, y, w, h, fl, extra) {
+      // v0.99.85 a rope bridge over a chunk border is laid in two pieces: floors are looked up one chunk at a time,
+      // so you used to fall through the half that lay in the next one
+      if (kind === 'bridge' && extra && extra.float) {
+        var hzB = w >= h, a0 = hzB ? x : y, a1 = a0 + (hzB ? w : h), cut = (Math.floor(a0 / C) + 1) * C;
+        if (extra.hz === undefined) extra.hz = hzB;
+        hzB = extra.hz; a0 = hzB ? x : y; a1 = a0 + (hzB ? w : h); cut = (Math.floor(a0 / C) + 1) * C;
+        if (cut < a1 - 1) { if (hzB) { obj(kind, x, y, cut - x, h, fl, extra); return obj(kind, cut, y, a1 - cut, h, fl, extra); } obj(kind, x, y, w, cut - y, fl, extra); return obj(kind, x, cut, w, a1 - cut, fl, extra); }
+      }
       var o = { kind: kind, x: x, y: y, w: w, h: h, _fl: fl };
       if (extra) for (var f in extra) o[f] = extra[f];
       if (o.root) sink(o);
       S.objs.push(o); return o;
     }
-    function tree(x, y, s, pine, what, v) { var r = what ? ({ giant: 26, jtree: 18, banana: 12 }[what] || 16) : 14; return obj('tree', x - r, y - r, r * 2, r * 2, 2, { s: s, pine: !!pine, what: what || null, root: !!what, v: v || 0 }); }   // v0.99.62 v: the variant
+    function tree(x, y, s, pine, what, v) { if (!what && RC.treeOf) { var tk = RC.treeOf(x, y, s, pine, M.district(x, y)); if (tk) { what = tk.what; v = tk.v; s = tk.s || s; pine = false; } } var r = what ? ({ giant: 26, jtree: 18, banana: 12 }[what] || 16) : 14; return obj('tree', x - r, y - r, r * 2, r * 2, 2, { s: s, pine: !!pine, what: what || null, root: !!what, v: v || 0 }); }   // v0.99.62 v: the variant
     // v0.99.60 a ROOTED thing (a jungle tree, a boulder, a wreck) may stand on a slope:
     // it is sunk by the ground's drop round its footprint, so no edge ever floats
     function sink(o) {

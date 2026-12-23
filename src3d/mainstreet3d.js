@@ -82,12 +82,7 @@ window.PC3 = window.PC3 || {};
     }
     return h;
   }
-  function hillH(x, y) {
-    var dx = x - HILL.x, dy = y - HILL.y, d = Math.sqrt(dx * dx + dy * dy), T = HILL.st, h = 0; if (d > T.r1) return 0;
-    for (var i = 0; i < HILL.steps.length; i++) h += HILL.d * Math.max(0, Math.min(1, (HILL.steps[i] - d) / HILL.e));
-    if (Math.abs(dy) < T.hw && Math.abs(dx) > T.r0) h = HILL.d * HILL.steps.length * (T.r1 - Math.abs(dx)) / (T.r1 - T.r0);
-    return h;
-  }
+  function hillH(x, y) { return PC3.Builds.terraceH(HILL, x, y); }
   var PAD_H = 0.2;                             // a slab lip: a step, not a cliff (E5)
 
   // ---- small helpers ----------------------------------------------------------
@@ -619,23 +614,9 @@ window.PC3 = window.PC3 || {};
   // steps up both sides, and timber shoring with steel posts holding back the DIG
   MS.extras = function (sc) {
     if (!PC3.Soup) return [];
-    var S = new PC3.Soup(), U = 32, i, r;
+    var S = new PC3.Soup(), U = 32;
     function bx(x, y, w, d, y0, h, col, yaw) { S.box(w / U, h, d / U, col, [x / U, y0 + h / 2, -y / U], yaw === undefined ? undefined : [0, yaw, 0]); }
-    var STN = ['#bdb6a6', '#afa797', '#c9c2b3', '#b6ad9b'], CAP = '#e4ddcd', CAP2 = '#d6cebc';
-    HILL.steps.forEach(function (sr, si) {
-      var lo = HILL.d * si, n = Math.round(6.2832 * sr / 46), da = 6.2832 / n, cw = 2 * (sr + 18) * Math.tan(da / 2);
-      for (i = 0; i < n; i++) for (r = 0; r < 2; r++) {                                      // two courses of blocks, staggered
-        var a = (i + (r ? 0.5 : 0)) * da; if (Math.abs(Math.sin(a)) * sr < HILL.st.hw + 24) continue;
-        bx(HILL.x + Math.cos(a) * (sr + 8), HILL.y + Math.sin(a) * (sr + 8), cw - 2.5, 20, lo - 0.25 + r * 0.86, r ? 0.86 : 0.84, STN[(H(i, r, 101 + si) * 4) | 0], a + Math.PI / 2);
-      }
-      for (i = 0; i < n; i++) { a = (i + 0.25) * da; if (Math.abs(Math.sin(a)) * sr < HILL.st.hw + 26) continue; bx(HILL.x + Math.cos(a) * (sr - 1), HILL.y + Math.sin(a) * (sr - 1), cw - 1, 44, lo + HILL.d - 0.05, 0.17, i % 2 ? CAP : CAP2, a + Math.PI / 2); }
-    });
-    var T = HILL.st, nS = 14, run = T.r1 - T.r0, top = HILL.d * HILL.steps.length;
-    for (var sd = -1; sd <= 1; sd += 2) for (i = 0; i < nS; i++) {
-      var xa = T.r1 - run * i / nS, xb = T.r1 - run * (i + 1) / nS, hT = top * (i + 0.6) / nS, cx = HILL.x + sd * (xa + xb) / 2;
-      bx(cx, HILL.y, xa - xb, T.hw * 2 - 4, -0.2, hT + 0.2, i % 2 ? '#d8d1c1' : '#cbc3b1'); bx(HILL.x + sd * (xa - 1.5), HILL.y, 3, T.hw * 2 - 4, hT - 0.02, 0.05, '#f0eadc');
-      for (var sy = -1; sy <= 1; sy += 2) { bx(cx, HILL.y + sy * (T.hw + 7), xa - xb - 1, 16, -0.2, top * (i + 1) / nS + 0.5, STN[(i + (sy > 0 ? 1 : 3)) % 4]); bx(cx, HILL.y + sy * (T.hw + 7), xa - xb, 20, top * (i + 1) / nS + 0.3, 0.1, CAP); }
-    }
+    PC3.Builds.terrace(S, HILL, 'stone');                 // builds3d.js: the garden walls + stairs (shared with ADVENTURE PARK)
     // the DIG: boards, posts and a cap beam along every wall (nothing across a ramp)
     var WD = ['#a87a45', '#9a6d3b', '#b5864e', '#8f6435'];
     [[DIG.x, DIG.y, DIG.w, DIG.h, 0, 'w', DIG.ra], [DIG.ix, DIG.iy, DIG.iw, DIG.ih, -DIG.d, 'e', DIG.rb]].forEach(function (L, li) {

@@ -951,7 +951,13 @@ window.PC3 = window.PC3 || {};
     if (v === 1) { S.cyl(0.24, 0.38, 2.3, 7, bark, [0, 1.15, 0]); S.box(1.0, 0.14, 0.14, bark, [0.36, 2.1, 0], [0, 0.2, 0.7]); crown(S, -0.1, 3.55, 1.25, 0.7, G); crown(S, 0.95, 2.75, 0.75, 2.0, G); }
     else { S.cyl(0.26, 0.4, 1.9, 7, bark, [0, 0.95, 0]); S.box(0.9, 0.13, 0.13, bark, [0.3, 1.7, 0.05], [0, 0.4, 0.75]); S.box(0.8, 0.12, 0.12, bark, [-0.28, 1.75, -0.05], [0, 0.3, -0.75]); crown(S, 0, 2.95, v ? 1.3 : 1.4, 0.3 + v, G); if (v === 2) flowers(S, v, 0, 3.3, 0, 1.2, 14, ['#ffffff', '#ffe0ee', '#ff9cc4']); }
   };
-  var TREE_VARIANTS = PC3.TREE_VARIANTS = { oak: 3, giant: 4, jtree: 4, palm: 3, banana: 2, cacao: 2 };
+  // v0.99.85 FRUIT TREES (ADVENTURE PARK's orchard): apples, oranges, lemons
+  TREEB.fruit = function (S, v) {
+    var bark = mottle('#6f5136', 0.12), G = [['#2f6a34', '#3f8440', '#549c4a', '#76b858'], ['#2f6e3c', '#3c8a4a', '#53a35a', '#7cc06c'], ['#4a7a2e', '#649a3a', '#82b448', '#a8d060']][v], FC = ['#e2342c', '#ff9a2e', '#ffe14d'][v];
+    buttress(S, 4, 0.2, 0.26, bark); S.cyl(0.24, 0.36, 1.5, 7, bark, [0, 0.75, 0]); S.box(0.8, 0.12, 0.12, bark, [0.28, 1.4, 0.05], [0, 0.4, 0.7]); S.box(0.7, 0.12, 0.12, bark, [-0.26, 1.4, -0.05], [0, 0.3, -0.7]); crown(S, 0, 2.35, 1.2, 0.5 + v, G);
+    for (var k = 0; k < 17; k++) { var a = k * 2.4, q = 0.45 + ((k * 7) % 10) / 10 * 0.6, y = 1.75 + ((k * 5) % 11) / 11 * 1.35, r = Math.sqrt(Math.max(0.05, 1 - Math.pow((y - 2.4) / 1.05, 2))) * 1.24; S.ball(0.17, k % 5 ? FC : '#ffffff', [Math.cos(a) * r, y, Math.sin(a) * r]); if (k % 5 === 0) S.ball(0.17, FC, [Math.cos(a) * r, y - 0.03, Math.sin(a) * r], [1.02, 0.95, 1.02]); }
+  };
+  var TREE_VARIANTS = PC3.TREE_VARIANTS = { fruit: 3, oak: 3, giant: 4, jtree: 4, palm: 3, banana: 2, cacao: 2 };
   var SIMPLE = {
     gem0: function (S) { S.gem(0.13, '#35d0ff', [0, 0, 0], [1, 1.5, 1]); },
     gem1: function (S) { S.gem(0.16, '#a8e04a', [0, 0, 0], [1, 1.5, 1]); },
@@ -1138,9 +1144,10 @@ window.PC3 = window.PC3 || {};
     },
     arenaPost: function (S) { S.cyl(0.3, 0.4, 1.6, 6, '#3a3550', [0, 0.8, 0]); S.gem(0.22, '#ff6b6b', [0, 1.8, 0], [1, 1.5, 1]); },
     // ADVENTURE PARK models (v0.99.3)
-    pine: function (S) {
-      S.cyl(0.14, 0.2, 0.7, 5, mottle('#5c4033', 0.08), [0, 0.35, 0]);
-      S.cyl(0, 1.3, 1.0, 7, mottle('#2f6b3d', 0.12), [0, 1.0, 0]); S.cyl(0, 1.0, 0.9, 7, mottle('#3a7d48', 0.12), [0, 1.55, 0]); S.cyl(0, 0.62, 0.7, 7, mottle('#4a8f55', 0.1), [0, 2.05, 0]);
+    pine: function (S) {                         // v0.99.85 five shaggy skirts of boughs (it was three plain cones)
+      S.cyl(0.16, 0.24, 0.8, 6, mottle('#5c4033', 0.08), [0, 0.4, 0]);
+      for (var r = 0; r < 5; r++) { var y = 0.72 + r * 0.42, w = 0.86 - r * 0.15, c = ['#24583a', '#2f6b3f', '#3a7d48', '#468c52', '#57a05c'][r]; S.cyl(w * 0.7, w * 1.75, 0.34, 9, mottle(c, 0.12), [0, y, 0]); for (var b = 0; b < 8; b++) { var a = b / 8 * 6.283 + r * 0.4; S.box(w * 0.5, 0.09, 0.2, b % 2 ? c : '#5fa862', [Math.cos(a) * w * 0.82, y - 0.17, Math.sin(a) * w * 0.82], [0, -a, -0.38]); } }
+      S.cyl(0, 0.42, 0.6, 7, mottle('#62ad66', 0.1), [0, 2.9, 0]);
     },
     rock: function (S) { S.ball(0.55, mottle('#8a877d', 0.14), [0, 0.25, 0], [1, 0.6, 0.85]); S.ball(0.3, mottle('#9d9a8f', 0.1), [0.25, 0.45, 0.1], [1, 0.7, 1]); },
     bush: function (S) { S.ball(0.42, mottle('#3f8a3e', 0.14), [0, 0.32, 0], [1.2, 0.8, 1]); S.ball(0.3, mottle('#57a04f', 0.12), [0.25, 0.45, 0.1]); S.ball(0.26, mottle('#4b9446', 0.12), [-0.25, 0.4, -0.1]); },
@@ -1165,6 +1172,14 @@ window.PC3 = window.PC3 || {};
     // (Mark: "variants of the trees ... different size vines"); giant1.. are registered below
     giant: function (S) { TREEB.giant(S, 0); },
     oak: function (S) { TREEB.oak(S, 0); },
+    fruit: function (S) { TREEB.fruit(S, 0); },
+    strut: function (S) { S.box(0.17, 1, 0.17, '#f4efe4', [0, 0.5, 0]); S.box(0.34, 0.03, 0.34, '#8f8778', [0, 0.015, 0]); },      // v0.99.85 a coaster leg (scaled to its height)
+    // v0.99.85 the VEGGIE PATCH's giant stalks, and the mound of dirt a digging BROCCOLISK pushes up
+    sprout: function (S) {
+      S.cyl(1.5, 1.8, 0.36, 9, mottle('#5b3f26', 0.12), [0, 0.18, 0]); S.cyl(0.62, 1.0, 0.7, 8, '#ff8a3c', [0, 0.6, 0]); S.cyl(0.7, 0.64, 0.12, 8, '#e06f24', [0, 0.98, 0]);
+      for (var k = 0; k < 7; k++) { var a = k / 7 * 6.283, l = 1.7 + (k % 3) * 0.35; S.box(0.12, l, 0.12, '#5aa83c', [Math.cos(a) * 0.34, 1.0 + l / 2, Math.sin(a) * 0.34], [Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3]); S.ball(0.34, k % 2 ? '#6fc24a' : '#4f9a3a', [Math.cos(a) * 0.72, 1.0 + l, Math.sin(a) * 0.72], [1, 0.8, 1]); S.ball(0.24, '#8fd866', [Math.cos(a) * 0.6, 0.75 + l * 0.75, Math.sin(a) * 0.6]); }
+    },
+    dirtmound: function (S) { S.ball(0.62, mottle('#7a5836', 0.14), [0, 0.02, 0], [1.2, 0.72, 1.2]); for (var k = 0; k < 9; k++) { var a = k * 0.72; S.box(0.24, 0.2, 0.24, k % 2 ? '#5b3f26' : '#8a6540', [Math.cos(a) * (0.5 + (k % 3) * 0.1), 0.16 + (k % 4) * 0.08, Math.sin(a) * (0.5 + (k % 3) * 0.1)], [0.4 * k, a, 0.3]); } },
     // v0.99.84 the construction DIG's excavator (tracks, a cab, a bent arm with a toothed bucket; +Z = forward)
     digger: function (S) {
       for (var sd = -1; sd <= 1; sd += 2) { S.box(0.5, 0.5, 2.3, '#33364a', [sd * 0.72, 0.27, 0]); for (var k = -2; k <= 2; k++) S.cyl(0.34, 0.34, 0.54, 8, '#5a5f78', [sd * 0.72, 0.25, k * 0.46], [0, 0, Math.PI / 2]); }
@@ -1501,7 +1516,7 @@ window.PC3 = window.PC3 || {};
   var GEMMY = { gem0: 1, gem1: 1, gem2: 1, coin: 1, freeze: 1, crown: 1, shrineC: 1, shrineX: 1, portal: 1, arenaPost: 1, coffee: 1, crystal: 1 };
   // v0.99.39: a STATIC set is only refilled when the street changes (city3d buildProps); anything run3d
   // draws every frame must NOT be here or it piles up (pots did: thousands of copies after a minute)
-  var STATIC = { oak: 1, digger: 1, ringpost: 1, giant: 1, banana: 1, fern: 1, jtree: 1, palm: 1, cacao: 1, tent: 1, campfire: 1, fireGlow: 1, radio: 1, idolhead: 1, brazier: 1, totem: 1, wreck: 1, treedeck: 1, bridge: 1, hut: 1, ballring: 1, arch: 1, vrock: 1, lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1, houseBody: 1, houseRoof: 1, bakeryTop: 1, lollipop: 1, candycane: 1, fence: 1, crystal: 1, stalag: 1, shroom: 1, subcar: 1, sewerpipe: 1, lantern: 1, lanternGlow: 1, cavewall: 1, labBlock: 1, labRoof: 1, tank: 1, crates: 1, reactor: 1, coil: 1, pipes: 1, labwall: 1,
+  var STATIC = { strut: 1, fruit: 1, sprout: 1, oak: 1, digger: 1, ringpost: 1, giant: 1, banana: 1, fern: 1, jtree: 1, palm: 1, cacao: 1, tent: 1, campfire: 1, fireGlow: 1, radio: 1, idolhead: 1, brazier: 1, totem: 1, wreck: 1, treedeck: 1, bridge: 1, hut: 1, ballring: 1, arch: 1, vrock: 1, lamp: 1, lampBulb: 1, hydrant: 1, bin: 1, bench: 1, planter: 1, tree: 1, fountain: 1, water: 1, tower: 1, ac: 1, scaffold: 1, ramp: 1, pine: 1, rock: 1, bush: 1, hedge: 1, slide: 1, swings: 1, pillar: 1, pillarB: 1, ruinwall: 1, houseBody: 1, houseRoof: 1, bakeryTop: 1, lollipop: 1, candycane: 1, fence: 1, crystal: 1, stalag: 1, shroom: 1, subcar: 1, sewerpipe: 1, lantern: 1, lanternGlow: 1, cavewall: 1, labBlock: 1, labRoof: 1, tank: 1, crates: 1, reactor: 1, coil: 1, pipes: 1, labwall: 1,
     girder: 1, frame: 1, crane: 1, rubble: 1, cone: 1, barrier: 1, flood: 1, floodGlow: 1, stall: 1, container: 1, ledge: 1, rail: 1, bollard: 1, sitefence: 1, holoPost: 1, holoGlow: 1 };
 
 
@@ -1608,7 +1623,7 @@ window.PC3 = window.PC3 || {};
       SIMPLE[s](S);
       var inst = new PC3.Inst(S.mesh('m_' + s, GLOWY[s] ? M.glow : GEMMY[s] ? M.gem : M.lit), STATIC[s] ? 256 : 64);
       if (STATIC[s]) inst.static = true;
-      if (s === 'lamp' || s === 'lampBulb' || s === 'flood' || s === 'floodGlow' || s === 'lantern' || s === 'lanternGlow') inst.stepsAside = true;
+      if (s === 'lamp' || s === 'lampBulb' || s === 'flood' || s === 'floodGlow' || s === 'lantern' || s === 'lanternGlow' || s === 'strut' || s === 'sprout' || s === 'ringpost') inst.stepsAside = true;
       this.set[s] = inst;
       // v0.99.40 FLAT (Mark: "flatten what we can flatten"): round props that never
       // move are drawn as one upright picture of themselves (2 triangles, not
@@ -1622,9 +1637,9 @@ window.PC3 = window.PC3 || {};
   // play camera) into a small texture; each copy is then an upright quad that
   // turns to face the camera (around Y only, so trees stay upright). Same
   // begin / add / end as PC3.Inst, so city3d's prop code does not change.
-  var FLAT = { oak: 1, giant: 1, banana: 1, fern: 1, jtree: 1, palm: 1, cacao: 1, tree: 1, pine: 1, bush: 1, coil: 1, reactor: 1, tank: 1, crystal: 1, stalag: 1, shroom: 1 };
+  var FLAT = { fruit: 1, oak: 1, giant: 1, banana: 1, fern: 1, jtree: 1, palm: 1, cacao: 1, tree: 1, pine: 1, bush: 1, coil: 1, reactor: 1, tank: 1, crystal: 1, stalag: 1, shroom: 1 };
   PC3.FLAT = FLAT;
-  var IMP_CUT = { oak: 1, giant: 1, jtree: 1, palm: 1, cacao: 1, banana: 1, tree: 1, pine: 1 };   // v0.99.61 tall pictures that turn see-through in front of the hero
+  var IMP_CUT = { fruit: 1, oak: 1, giant: 1, jtree: 1, palm: 1, cacao: 1, banana: 1, tree: 1, pine: 1 };   // v0.99.61 tall pictures that turn see-through in front of the hero
   var IMP_PITCH = 0.42, IMP_FLIP = 1;
   // the variant keys (giant1, giant2 ...): models, static, flat pictures, see-through like their species
   Object.keys(TREE_VARIANTS).forEach(function (sp) {

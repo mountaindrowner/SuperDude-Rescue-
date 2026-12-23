@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 207/207,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 211/211,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -374,8 +374,16 @@
   variants, pink blossom in Old Town), `M.skyline` = sky3d's painted city horizon. HORIZON TEXTURES use `update(true)`: they were
   upside down on every stage from v0.99.67 to .83. BIG FRANK: moves `ropes` + `buns`, the arena wall is ring ropes on
   Main Street; after a SHOVE every boss follows with a real move (`B.shoved`); a boss between you and the camera is not drawn
-  (`_bossHid`); lamps + floodlights there step aside (`Inst.stepsAside`). NEXT here: the five street snacks as sprites
-  (`snacks_pb.py`, looks A / B made; Mark picks, then `anim` + `pack_snacks.py`).
+  (`_bossHid`); lamps + floodlights there step aside (`Inst.stepsAside`). The five street snacks are sprites
+  since v0.99.85 (Mark's picks; `snacks_pb.py looks` -> pick -> `anim` -> snack_picks.json -> `pack_snacks.py`, sheets go INSIDE
+  src3d/snacksheets3d.js as data URIs, never as new files).
+- PHASE 6, ADVENTURE PARK (v0.99.85): `src3d/builds3d.js` = every stage's BUILT landmarks (`PC3.Builds`; put the next stages' here,
+  not in new files): `terrace` / `terraceH` (walled hills, 'stone' or 'rock' look, shared with Main Street), `park` (the
+  coaster on `PARK.path()`, big wheel, windmill, balloon). A mesh with `.pcTick(t, dt)` is moved by `Builds.tick` in the run's
+  draw. Give every landmark its OWN mesh (`flush(name)`), so what is off screen is not drawn, and use `boulder` for big rocks (20
+  faces; a `ball` is 80). An ARMED sprite snack holds its weapon model (run3d draw). Recipe hook `RC.treeOf(x, y, s, pine, district)` = what grows where (TREEB `oak`, `fruit`). BROCCOLISK: moves
+  `burrow` (`B.under` = untouchable, harmless, drawn as `dirtmound`) + `gust` (wind via kvx; the vine wall pricks), vine arena
+  wall (`_awall.vines`). The arena wall goes see-through when the camera is behind it.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

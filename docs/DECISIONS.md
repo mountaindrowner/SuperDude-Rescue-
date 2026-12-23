@@ -421,22 +421,27 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   snacks you stop; past full it saves up to a SUPER version; it grows at levels 10 and 20. R / its own round
   key (camera tilt moved to T / G). The method is PokéBonk's ultimate, the moves are ours.
 
-- **F39. FLAVORS + COMBOS** (Mark, 2026-12-24: "keep going. Wherever we're at", phase 5): every weapon has one of
+- **F39. FLAVORS + COMBOS** (Mark, 2026-12-22: "keep going. Wherever we're at", phase 5): every weapon has one of
   five flavors (SIZZLY, STICKY, FROSTY, FIZZY, CRUNCHY); the right second flavor on a snack sets off one of six
   named combos, collected in a combo book. The method is PokéBonk's statuses + reactions, the flavors are ours.
   The burning one is SIZZLY, not spicy: SPICY is the red-hot snack rank.
 
-- **F40. WEAPON FUSION, THE BLENDER** (Mark, 2026-12-24: "really work on phase 5, the fusing of the weapons ... make
+- **F40. WEAPON FUSION, THE BLENDER** (Mark, 2026-12-22: "really work on phase 5, the fusing of the weapons ... make
   sure that they make sense the same way they do in" PokéBonk): any two weapons at level 6 (or evolved) fuse into one at
   a machine once a zone; recipe, else flavor mix, else same-flavor giant; both parents show, set-up then pay-off;
   the slot is free again and every roll is kept. Ours alone: no random "glitch" (all pairs are a food), the
   machine comes to you, level 6 instead of 8. Evolutions stay (this closes the "later" of B4 / decision 11).
 
-- **F41. PHASE 6: MAIN STREET BROUGHT UP** (Mark, 2026-12-25: "Let's move on to phase 6, start with Main Street"):
+- **F41. PHASE 6: MAIN STREET BROUGHT UP** (Mark, 2026-12-22: "Let's move on to phase 6, start with Main Street"):
   the island's look WITHOUT its random terraces (he turned those down here: "no reason why it's raised"). Every new
   height is a thing: THE DIG (a foundation pit) and TERRACE HILL (a walled garden). BIG FRANK's lot is his wrestling
   ring. A painted CITY SKYLINE on the horizon (a picture, nothing built out there: W4 holds). The five street
   snacks as pixel sprites wait for Mark's pick (F27 approval gate).
+
+- **F42. THE STREET SNACKS' LOOKS** (Mark, 2026-12-23: "Go with yours"): fry B, popcorn A, hotdog A, toast A, pretzel A.
+- **F43. ADVENTURE PARK is an adventure park** (same message: "then move on to Adventure Park"): one big attraction in every
+  district (coaster + lookout hill, big wheel, treetop course, windmill + fruit trees, balloon, stone terraces), the
+  BROCCOLISK's lawn is his veggie patch. Every height is still a thing; no random terraces.
 
 ## 11. Performance
 

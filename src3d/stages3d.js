@@ -84,16 +84,28 @@ window.PC3 = window.PC3 || {};
     EDGE: 'rgba(120,170,110,0.8)',
   };
   var POND = { x: -1250, y: 640, r: 300, ry: 220 }, DUCK = { x: -1280, y: 1800, r: 120 };
+  var BP = PC3.Builds.PARK;                              // v0.99.85 the built attractions (builds3d.js)
   var MOUND = { x: 1800, y: 1750, r0: 140, r1: 380, h: 1.5 }, YARD = { x: 1792, y: -1280, r: 175 };
-  var PLAY = [{ x: 1400, y: -130, w: 340, h: 230 }, { x: 2170, y: -130, w: 380, h: 250 }, { x: 1400, y: 650, w: 340, h: 230 }];
+  var PLAY = [{ x: 1400, y: -130, w: 340, h: 230 }, { x: 2170, y: -130, w: 380, h: 250 }];
+  // v0.99.85 THE TREETOP COURSE: decks in the trees of THE WILD WOODS, rope bridges between, a jump pad under two
+  var TOPS = [{ x: -1720, y: -620, w: 170, h: 170, hut: 1, pad: 1 }, { x: -1330, y: -620, w: 150, h: 150 }, { x: -900, y: -620, w: 170, h: 170, pad: 1 }, { x: -900, y: -940, w: 150, h: 150, hut: 1 }, { x: -1720, y: -1180, w: 150, h: 150 }];
+  // what grows where: leafy oaks and blossom in the park, big old ones in the woods, fruit in the orchard
+  PK.treeOf = function (x, y, s, pine, d) {
+    var q = H(x | 0, y | 0, 77);
+    if (d === 'orchard') return { what: 'fruit', v: (Math.floor((y + 2048) / 200) % 3 + 3) % 3, s: s * 1.15 };
+    if (pine) return null;
+    return { what: 'oak', v: q < (d === 'woods' ? 0.05 : 0.22) ? 2 : q < 0.6 ? 1 : 0, s: d === 'woods' ? s * 1.4 : s };
+  };
+  PK.hExtra = function (x, y) { return PC3.Builds.terraceH(BP.HILL, x, y) + PC3.Builds.terraceH(BP.ROCKS, x, y); };
+  PK.meshes = function (sc, K) { return PC3.Builds.park(sc, K); };
+  PK.CLIFFS = false;                                     // its walls are built, not painted
   PK.build = function (K, R) {
     var i, k, x, y, M = K.M;
     // ---- heights: the hills (natural slopes) and the rock garden mound (E1, E2) ----
-    K.hill({ x: -220, y: -1450, r0: 120, r1: 340, h: 1.5 });                // THE BIG HILL (the hills' landmark)
+    // v0.99.85 LOOKOUT HILL (rock ledges, wooden stairs) and the ROCK GARDEN's two stone terraces: PK.hExtra
     K.hill({ x: 700, y: -1230, r0: 90, r1: 270, h: 1.0 });
     K.hill({ x: 640, y: -1760, r0: 70, r1: 220, h: 0.8 });
-    K.hill({ x: MOUND.x, y: MOUND.y, r0: MOUND.r0, r1: MOUND.r1, h: MOUND.h });
-    K.hill({ x: -1700, y: -880, r0: 40, r1: 220, h: 0.6 }); K.hill({ x: -880, y: -1700, r0: 40, r1: 200, h: 0.5 });   // woodland knolls
+    K.hill({ x: -1960, y: -1260, r0: 40, r1: 220, h: 0.6 }); K.hill({ x: -880, y: -1700, r0: 40, r1: 200, h: 0.5 });   // woodland knolls
     K.hill({ x: -700, y: 2250, r0: 50, r1: 240, h: 0.6 });                  // a meadow rise
     // ---- water ----
     K.pond({ x: POND.x, y: POND.y, r: POND.r, ry: POND.ry, look: 'water' });
@@ -107,12 +119,28 @@ window.PC3 = window.PC3 || {};
     var t1 = K.wobble('dirt', { x: -1150, y: 210 }, { x: -1250, y: -1080 }, 46, 14, 50, 0.4);    // lake walk -> the woods
     var t2 = K.wobble('dirt', { x: -1250, y: -1080 }, { x: -1520, y: -1500 }, 46, 8, 30, 1.1);   // -> the ruins
     var t3 = K.wobble('dirt', { x: 200, y: -1000 }, { x: -1250, y: -1080 }, 46, 16, 60, 2.2);    // the hills -> the woods
-    var t4 = K.line('paved', 200, -1450, -100, -1450, 56);                  // up the big hill to its shrine
+    var t4 = K.line('paved', 200, -1450, BP.HILL.x + 105, -1450, 56);       // up LOOKOUT HILL's stairs to its shrine
     var lane1 = K.line('dirt', 312, -1280, YARD.x - YARD.r + 10, -1280, 56); // the orchard lane, in through the gate
     var lane2 = K.line('dirt', 1792, YARD.y + YARD.r - 10, 1792, MOUND.y - 470, 56);   // the orchard lane south, through the playground
     var t5 = K.wobble('dirt', { x: POND.x, y: POND.y + POND.ry + 120 }, { x: DUCK.x, y: DUCK.y - 400 }, 46, 8, 30, 3.1);   // the lake to the meadow
     var t6 = K.wobble('dirt', { x: 200, y: 1200 }, { x: -860, y: 1700 }, 46, 12, 40, 0.9);         // the lawn to the meadow
     var t7 = K.wobble('gravel', { x: 312, y: 1180 }, { x: 1360, y: 1560 }, 44, 12, 40, 1.7);       // the lawn to the rock garden
+    // ---- v0.99.85 THE BIG DIPPER's legs, THE BIG WHEEL, the windmill, the balloon's stake (solids; builds3d.js draws them) ----
+    BP._legs = BP.legs(K);
+    BP._legs.forEach(function (q) { q.L.forEach(function (c) { K.obj('strut', c[0] - 5, c[1] - 5, 10, 10, (q.h - 0.12) / PC3.FLOOR_H, { root: true }); }); });
+    [[-34, -80], [34, -80], [-34, 80], [34, 80]].forEach(function (o) { K.obj('post', BP.WHEEL.x + o[0] - 8, BP.WHEEL.y + o[1] - 8, 16, 16, 6); });
+    K.obj('post', BP.MILL.x - 46, BP.MILL.y - 46, 92, 92, 5);
+    K.reserve({ x: BP.WHEEL.x - 130, y: BP.WHEEL.y - 210, w: 260, h: 420 }); K.reserve({ x: BP.BALLOON.x - 90, y: BP.BALLOON.y - 90, w: 180, h: 180 });
+    // THE TREETOP COURSE: up a jump pad, across the rope bridges; the chests up there are the reason to climb
+    var DFL = 3.06 / PC3.FLOOR_H;
+    TOPS.forEach(function (D) { K.obj('deck', D.x - D.w / 2, D.y - D.h / 2, D.w, D.h, DFL, { float: true, hut: !!D.hut, hutYaw: H(D.x | 0, D.y | 0, 5) * 6.28 }); if (D.pad) K.jump(D.x, D.y); });
+    [[0, 1], [1, 2], [2, 3], [0, 4]].forEach(function (pr) {
+      var a = TOPS[pr[0]], b = TOPS[pr[1]], hz = a.y === b.y; if (hz ? a.x > b.x : a.y > b.y) { var tm = a; a = b; b = tm; }
+      if (hz) K.obj('bridge', a.x + a.w / 2, a.y - 28, b.x - b.w / 2 - (a.x + a.w / 2), 56, DFL, { float: true }); else K.obj('bridge', a.x - 28, a.y + a.h / 2, 56, b.y - b.h / 2 - (a.y + a.h / 2), DFL, { float: true });
+    });
+    [[-1850, -500], [-1590, -760], [-1210, -740], [-1030, -500], [-1020, -1080], [-1860, -1060]].forEach(function (c, n) { if (K.distToWays(c[0], c[1]) > 30 && K.clearOf(c[0], c[1], 18, { objPad: 4 })) K.tree(c[0], c[1], 1.15 + (n % 2) * 0.15, false); });
+    // THE BROCCOLISK's VEGGIE PATCH: giant leafy stalks round the arena
+    for (k = 0; k < 8; k++) { var ga = (k + 0.5) / 8 * Math.PI * 2; K.obj('sprout', M.ARENA.x + Math.cos(ga) * 468 - 12, M.ARENA.y + Math.sin(ga) * 468 - 12, 24, 24, 2, { yaw: k }); }
     // ---- FOUNTAIN CIRCLE: the hub (S5: the fountain is its landmark, P5) ----
     var FT = { x: 256, y: 96 };
     K.prop('fountain', FT.x, FT.y, 0, { s: 2.0 });
@@ -238,6 +266,12 @@ window.PC3 = window.PC3 || {};
       g.fillStyle = '#e2cf9a'; g.fillRect(P.x - P.w / 2, P.y - P.h / 2, P.w, P.h);
       PC3.MapKit.fx.speckle(g, P.x - P.w / 2, P.y - P.h / 2, P.w, P.h, 4, 61, 0.15, '#cdb880', 2);
     });
+    // v0.99.85 the big wheel's plaza: a ring of coloured slabs
+    if (Math.abs(BP.WHEEL.x - wx - 256) < 560 && Math.abs(BP.WHEEL.y - wy - 256) < 560) {
+      var wq = BP.WHEEL; g.fillStyle = '#b89f7c'; g.beginPath(); g.arc(wq.x, wq.y, 206, 0, 6.29); g.fill();
+      for (var ws = 0; ws < 16; ws++) { g.fillStyle = ws % 2 ? '#f1e2c4' : '#ffcf8a'; g.beginPath(); g.moveTo(wq.x, wq.y); g.arc(wq.x, wq.y, 196, ws / 16 * 6.2832, (ws + 1) / 16 * 6.2832); g.closePath(); g.fill(); }
+      g.strokeStyle = '#e2452e'; g.lineWidth = 8; g.beginPath(); g.arc(wq.x, wq.y, 150, 0, 6.29); g.stroke();
+    }
     // the ruins' old paving
     var RU = PC3.Maps.park.SHRINES[8];
     if (Math.hypot(RU.x - (wx + 256), RU.y - (wy + 256)) < 700) PC3.MapKit.fx.blobs(g, 3, 9, 700, 24, RU.x - 200, RU.y - 200, 400, 400, 20, 46, ['#b8ad9a', '#a89d8a', '#c4b9a6']);
@@ -246,9 +280,36 @@ window.PC3 = window.PC3 || {};
     g.fillStyle = 'rgba(216,199,168,0.75)'; g.beginPath(); g.arc((256 - x0) * k, (256 - y0) * k, 380 * k, 0, 6.29); g.fill();
     g.fillStyle = 'rgba(214,184,138,0.8)'; g.beginPath(); g.arc((YARD.x - x0) * k, (YARD.y - y0) * k, YARD.r * k, 0, 6.29); g.fill();
     PLAY.forEach(function (P) { g.fillStyle = '#d9c08a'; g.fillRect((P.x - P.w / 2 - x0) * k, (P.y - P.h / 2 - y0) * k, P.w * k, P.h * k); });
+    // v0.99.85 the attractions
+    var disc = function (x, y, r, col) { g.fillStyle = col; g.beginPath(); g.arc((x - x0) * k, (y - y0) * k, Math.max(2, r * k), 0, 6.29); g.fill(); };
+    [BP.HILL, BP.ROCKS].forEach(function (q) { q.steps.forEach(function (r) { disc(q.x, q.y, r, 'rgba(225,235,205,0.3)'); }); }); var AR = PC3.Maps.park.ARENA; disc(AR.x, AR.y, 440, '#7a5836'); disc(AR.x, AR.y, 100, '#5fae3e'); disc(BP.WHEEL.x, BP.WHEEL.y, 200, '#ffcf8a'); disc(BP.MILL.x, BP.MILL.y, 60, '#c8452f'); disc(BP.BALLOON.x, BP.BALLOON.y, 70, '#ff5f6e');
+    TOPS.forEach(function (D) { g.fillStyle = '#c99a64'; g.fillRect((D.x - D.w / 2 - x0) * k, (D.y - D.h / 2 - y0) * k, D.w * k, D.h * k); });
+    g.strokeStyle = '#e2452e'; g.lineWidth = Math.max(2, 14 * k); g.beginPath(); BP.path().forEach(function (p, n) { if (n % 4 === 0) g.lineTo((p.x - x0) * k, (p.y - y0) * k); }); g.closePath(); g.stroke();
   };
   PK.over = function (g, wx, wy, sec, cx, cy, K) {
     PC3.StageKit.hillCrowns(g, K, wx, wy, ['#ff6fb5', '#f2e66a', '#ffffff', '#ff9d3b']);
+    // v0.99.85 lighter lawns on the two terraced hills, a flower bed inside every wall
+    [[BP.HILL, 1], [BP.ROCKS, 0]].forEach(function (E) {
+      var q = E[0]; if (Math.abs(q.x - wx - 256) > 256 + q.st.r1 + 20 || Math.abs(q.y - wy - 256) > 256 + q.st.r1 + 20) return;
+      q.steps.forEach(function (sr, si) {
+        g.fillStyle = E[1] ? (si ? 'rgba(255,255,190,0.17)' : 'rgba(255,255,190,0.09)') : (si ? '#8fc566' : '#7db856'); g.beginPath(); g.arc(q.x, q.y, sr, 0, 6.29); g.fill();
+        g.strokeStyle = '#6a4a30'; g.lineWidth = 13; g.beginPath(); g.arc(q.x, q.y, sr - 38, 0, 6.29); g.stroke();
+        for (var k = 0; k < sr * 0.6; k++) { var fb = k / (sr * 0.6) * 6.2832, fq = sr - 38 + (H(k, si, 83) - 0.5) * 9; g.fillStyle = k % 4 === 0 ? '#4f9a3a' : ['#ff6fb5', '#f2e66a', '#ffffff', '#ff9d3b', '#b98cf0'][(H(k, si, 84) * 5) | 0]; g.fillRect(q.x + Math.cos(fb) * fq - 2, q.y + Math.sin(fb) * fq - 2, 5, 5); }
+      });
+    });
+    // stone treads painted under the ROCK GARDEN's steps (the ground is a hair above each one's front edge)
+    var RQ = BP.ROCKS; if (Math.abs(RQ.x - wx - 256) < 256 + RQ.st.r1 + 20 && Math.abs(RQ.y - wy - 256) < 320) for (var sw = -1; sw <= 1; sw += 2) for (var tr = RQ.st.r0 - 6; tr < RQ.st.r1 + 8; tr += 9) { g.fillStyle = (tr / 9 | 0) % 2 ? '#d8d1c1' : '#c9c1b0'; g.fillRect(sw > 0 ? RQ.x + tr : RQ.x - tr - 9, RQ.y - RQ.st.hw, 9, RQ.st.hw * 2); }
+    // THE VEGGIE PATCH (the BROCCOLISK's arena): rings of dug soil with rows of leafy greens, a compost heart
+    var AR = PC3.Maps.park.ARENA;
+    if (Math.abs(AR.x - wx - 256) < 760 && Math.abs(AR.y - wy - 256) < 760) {
+      g.fillStyle = '#5b3f26'; g.beginPath(); g.arc(AR.x, AR.y, 452, 0, 6.29); g.fill(); g.fillStyle = '#7a5836'; g.beginPath(); g.arc(AR.x, AR.y, 438, 0, 6.29); g.fill();
+      for (var ri = 0; ri < 7; ri++) {
+        var rr = 415 - ri * 46; g.strokeStyle = ri % 2 ? '#6b4b2d' : '#8a6540'; g.lineWidth = 24; g.beginPath(); g.arc(AR.x, AR.y, rr, 0, 6.29); g.stroke(); g.strokeStyle = 'rgba(40,24,10,0.35)'; g.lineWidth = 3; g.beginPath(); g.arc(AR.x, AR.y, rr - 13, 0, 6.29); g.stroke();
+        var np = Math.floor(rr / 9); for (var pi = 0; pi < np; pi++) { var pa = pi / np * 6.2832 + ri * 0.2; if (pi % 12 > 8) continue; var gx = AR.x + Math.cos(pa) * rr, gy = AR.y + Math.sin(pa) * rr, col = [['#5aa83c', '#7cc957'], ['#3f8f4a', '#63b56a'], ['#8fc24a', '#b7e06a']][ri % 3];
+          for (var lf = 0; lf < 5; lf++) { var la = lf * 1.2566 + pi; g.fillStyle = lf % 2 ? col[0] : col[1]; g.fillRect(gx + Math.cos(la) * 6 - 4, gy + Math.sin(la) * 6 - 4, 8, 8); } g.fillStyle = ri % 3 === 1 ? '#ff8a3c' : '#e8f7b0'; g.fillRect(gx - 2, gy - 2, 5, 5); }
+      }
+      g.fillStyle = '#4a3320'; g.beginPath(); g.arc(AR.x, AR.y, 108, 0, 6.29); g.fill(); g.fillStyle = '#5fae3e'; for (var bl = 0; bl < 5; bl++) { var ba = bl * 1.2566 - 1.571; g.beginPath(); g.arc(AR.x + Math.cos(ba) * 44, AR.y + Math.sin(ba) * 38 - 8, 32, 0, 6.29); g.fill(); } g.fillStyle = '#83cf5a'; g.beginPath(); g.arc(AR.x, AR.y - 14, 34, 0, 6.29); g.fill(); g.fillStyle = '#a8dc86'; g.fillRect(AR.x - 14, AR.y + 16, 28, 56);
+    }
     K.S.marks.forEach(function (m) {
       if (m.k !== 'blanket' || m.x < wx - 60 || m.x > wx + C + 60 || m.y < wy - 60 || m.y > wy + C + 60) return;
       var col = ['#d93a3a', '#35a0ff', '#f2c33c'][m.c];
