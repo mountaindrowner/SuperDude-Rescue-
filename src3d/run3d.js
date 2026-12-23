@@ -17,7 +17,7 @@ window.PC3 = window.PC3 || {};
                // ADVENTURE PARK (v0.99.3)
                apple: { h: 1.2, r: 13 }, peeler: { h: 1.4, r: 13 }, banana: { h: 1.6, r: 16 }, tomato: { h: 1.4, r: 17 }, melon: { h: 1.9, r: 24 },
                // THE UNDERGROUND (v0.99.8)
-               blob: { h: 1.0, r: 12 }, drip: { h: 0.85, r: 9 }, eggy: { h: 1.35, r: 15 }, moldy: { h: 1.4, r: 16 }, heap: { h: 1.9, r: 24 },
+               blob: { h: 1.0, r: 12 }, drip: { h: 1.05, r: 9 }, eggy: { h: 1.35, r: 15 }, moldy: { h: 1.4, r: 16 }, heap: { h: 1.9, r: 24 },
                // SUPER DUDE LABS (v0.99.7)
                zipper: { h: 1.0, r: 11 }, sodacan: { h: 1.35, r: 14 }, chipbag: { h: 1.4, r: 16 }, menace: { h: 1.4, r: 20 }, burger: { h: 1.75, r: 24 },
                // SWEET SUBURBS (v0.99.6)
@@ -51,6 +51,8 @@ window.PC3 = window.PC3 || {};
     cola:     { hp: 14, spd: 100, dmg: 7,  xp: 1, kb: 1,   h: 1.1,  r: 13, beh: 'fly' },
     nuggetbox:{ hp: 48, spd: 58,  dmg: 9,  xp: 2, kb: 0.6, h: 1.2,  r: 18, split: 'nugget' },
     gloopbat: { hp: 14, spd: 104, dmg: 7,  xp: 1, kb: 1,   h: 1.0,  r: 13, beh: 'fly' },
+    stinky:   { hp: 28, spd: 52,  dmg: 7,  xp: 2, kb: 0.8, h: 1.4,  r: 14, beh: 'shoot' },   // v0.99.89 STINKY CHEESE: puffs stink clouds
+    core:     { hp: 10, spd: 150, dmg: 5,  xp: 1, kb: 1,   h: 1.0,  r: 11, beh: 'dash', pack: 4 },   // v0.99.89 APPLE CORES: the leftovers' dashing pack
     puff:     { hp: 28, spd: 50,  dmg: 7,  xp: 2, kb: 0.8, h: 1.4,  r: 14, beh: 'shoot' },
     slimeball:{ hp: 50, spd: 58,  dmg: 9,  xp: 2, kb: 0.6, h: 1.2,  r: 18, split: 'slimelet' },
     slimelet: { hp: 10, spd: 118, dmg: 4,  xp: 1, kb: 1,   h: 0.6,  r: 9 },
@@ -83,7 +85,7 @@ window.PC3 = window.PC3 || {};
       ex: { dasher: 'gummy', flyer: 'cola', shooter: 'squirt', splitter: 'nuggetbox', roller: 'meatball' } },
     under: { roster: ['blob', 'drip', 'eggy', 'moldy', 'heap'], boss: { key: 'gloop', name: 'THE GLOOP KING', short: 'GLOOP', hp: 5600, spd: 90, contact: 24, sc: 2.8, h: 1.6 },
       crusher: 'HEAP CRUSHER', helpers: 'BLOB HELPERS!', name: 'THE UNDERGROUND', sky: '#7d74a8',
-      ex: { dasher: 'gummy', flyer: 'gloopbat', shooter: 'puff', splitter: 'slimeball', roller: 'boulder' } },
+      ex: { dasher: 'core', flyer: 'gloopbat', shooter: 'stinky', splitter: 'slimeball', roller: 'boulder' } },
   };
   PC3.STAGE_DEF = STAGE_DEF;
   var FRANK_SC = 3.3;    // the low-poly Frank is built hotdog-sized; he stands ~4.4 units
@@ -1195,7 +1197,7 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.enemyShot = function (e, ang) {
     this.eshots = this.eshots || [];
     this.esfx('eshot', e.x, e.y);                                      // v0.99.50: every snack shot is heard
-    this.eshots.push({ x: e.x + Math.cos(ang) * 18, y: e.y + Math.sin(ang) * 18, vx: Math.cos(ang) * 230, vy: Math.sin(ang) * 230, t: 2.6, dmg: Math.max(6, Math.round(e.dmg * 1.4)) });
+    this.eshots.push({ x: e.x + Math.cos(ang) * 18, y: e.y + Math.sin(ang) * 18, vx: Math.cos(ang) * 230, vy: Math.sin(ang) * 230, t: 2.6, dmg: Math.max(6, Math.round(e.dmg * 1.4)), stink: e.key === 'stinky', gcol: e.key === 'stinky' ? STINKG : undefined });
     this.gfx.glow.burst((e.x + Math.cos(ang) * 18) / U, e.hU * 0.8, -(e.y + Math.sin(ang) * 18) / U, 0.4, 1.2, 0.15, PC3.GLOW.dot, PC3.COL.gold);
     if (PC.audio && PC.audio.lob && Math.random() < 0.4) PC.audio.lob();
   };
@@ -2130,7 +2132,7 @@ window.PC3 = window.PC3 || {};
         if (B.st === 'chase') B.hopsLeft = undefined;
       }
     } else if (B.st === 'tide') {                                          // v0.99.88 he sits in the middle of his plate
-      mv = 0; B.x += (B.sx - B.x) * Math.min(1, dt * 6); B.y += (B.sy - B.y) * Math.min(1, dt * 6);
+      mv = 0; this.bossGlide(B, dt, 6);
       if (B.stT <= 0) { B.st = 'chase'; B.stT = B.shoved ? 0.7 : this.bossGap(B); B.shoved = false; }
     } else if (B.st === 'split') {                                         // v0.99.88 three little kings, hop by hop
       mv = 0; B.spT += dt; var hd = B.hopN ? B.hopD : 0.5, hu = Math.min(1, B.spT / hd), bq;
@@ -2146,7 +2148,7 @@ window.PC3 = window.PC3 || {};
         }
       }
     } else if (B.st === 'jets') {                                          // v0.99.87 SHAKEN SODA
-      mv = 0; B.jT += dt; B.x += (B.sx - B.x) * Math.min(1, dt * 6); B.y += (B.sy - B.y) * Math.min(1, dt * 6);
+      mv = 0; B.jT += dt; this.bossGlide(B, dt, 6);
       if (B.jT >= B.jC) {
         if (!B.jOn) { B.jOn = true; this.shake = Math.max(this.shake, 0.35); this.bsfx('laser', B.x, B.y, 0.8); }
         B.jA += B.jS * dt * Math.min(1, (B.jT - B.jC) / 0.5);
@@ -2155,7 +2157,7 @@ window.PC3 = window.PC3 || {};
         if (B.jT >= B.jC + B.jD) { B.jOn = false; B.st = 'chase'; B.stT = B.shoved ? 0.7 : this.bossGap(B); B.shoved = false; }
       }
     } else if (B.st === 'slices') {                                       // v0.99.86 he takes the middle of the table and waits for the cut
-      mv = 0; B.x += (B.sx - B.x) * Math.min(1, dt * 5); B.y += (B.sy - B.y) * Math.min(1, dt * 5);
+      mv = 0; this.bossGlide(B, dt, 5);
       if (B.stT <= 0) { B.st = 'chase'; B.stT = B.shoved ? 0.7 : this.bossGap(B); B.shoved = false; }
     } else if (B.st === 'spray' || B.st === 'whip' || B.st === 'pollen' || B.st === 'popper' || B.st === 'roots') {
       // v0.99.57 he stands and lets his zones land (they live in this.zones)
@@ -2505,6 +2507,13 @@ window.PC3 = window.PC3 || {};
       var dw = this.gfx.decal('warn'); this.gfx.placeDecal(dw, px2, py2, 46, 0.8); this.marks.push({ d: dw, x: px2, y: py2 });
     }
   };
+  // v0.99.89 a boss sliding to the middle of his arena (CUT THE CAKE, SHAKEN SODA, SLIME TIDE) nudges you aside: he used to
+  // run right through you, a hit nobody could see coming
+  PC3.Run.prototype.bossGlide = function (B, dt, k) {
+    B.x += (B.sx - B.x) * Math.min(1, dt * k); B.y += (B.sy - B.y) * Math.min(1, dt * k);
+    var dx = this.px - B.x, dy = this.py - B.y, l = Math.sqrt(dx * dx + dy * dy), min = B.r + HERO_R + 3;
+    if (l < min && this.state === 'play') { if (l < 1) { dx = 0; dy = 1; l = 1; } this.px = B.x + dx / l * min; this.py = B.y + dy / l * min; }
+  };
   PC3.Run.prototype.bossMove = function (B, ux, uy) {
     var set = PC3.BOSS_MOVES[B.key] || PC3.BOSS_MOVES.frank;
     B.nextMove = (B.nextMove + 1) % set.length;
@@ -2618,7 +2627,9 @@ window.PC3 = window.PC3 || {};
       B.st = 'tide'; B.stT = rds * (tT + 0.5) + 0.3; B.sx = AT.x; B.sy = AT.y;
       var flood = function () {
         if (self.boss !== B || B.dead || B.st !== 'tide') return;
-        var P3 = [], a4 = Math.random() * 6.28, d4, x4, y4, q; for (q = 0; q < 24; q++) { a4 += 0.7; d4 = 130 + Math.random() * 70; x4 = self.px + Math.cos(a4) * d4; y4 = self.py + Math.sin(a4) * d4; if (Math.hypot(x4 - AT.x, y4 - AT.y) < AT.R - 75 && Math.hypot(x4 - AT.x, y4 - AT.y) > B.r + 70) break; }       // the first is always near you, never under him
+        // v0.99.89 the way to the plate may not lead through him (he sits in the middle)
+        var clearWay = function (x, y) { var dx5 = x - self.px, dy5 = y - self.py, l5 = dx5 * dx5 + dy5 * dy5 || 1, u5 = Math.max(0, Math.min(1, ((AT.x - self.px) * dx5 + (AT.y - self.py) * dy5) / l5)); return Math.hypot(self.px + dx5 * u5 - AT.x, self.py + dy5 * u5 - AT.y) > Math.min(B.r + 34, Math.hypot(self.px - AT.x, self.py - AT.y) - 2); };
+        var P3 = [], a4 = Math.random() * 6.28, d4, x4, y4, q; for (q = 0; q < 24; q++) { a4 += 0.7; d4 = 130 + Math.random() * 70; x4 = self.px + Math.cos(a4) * d4; y4 = self.py + Math.sin(a4) * d4; if (Math.hypot(x4 - AT.x, y4 - AT.y) < AT.R - 75 && Math.hypot(x4 - AT.x, y4 - AT.y) > B.r + 70 && clearWay(x4, y4)) break; }       // the first is always near you, never under him
         if (q === 24) { a4 = Math.atan2(self.py - AT.y, self.px - AT.x) + 0.55; x4 = AT.x + Math.cos(a4) * 260; y4 = AT.y + Math.sin(a4) * 260; }
         P3.push([x4, y4]); for (q = 0; q < 2; q++) { a4 = Math.atan2(y4 - AT.y, x4 - AT.x) + 2.1 * (q + 1); P3.push([AT.x + Math.cos(a4) * 270, AT.y + Math.sin(a4) * 270]); }
         var sf = P3.map(function (p) { return self.zone({ shape: 'circle', x: p[0], y: p[1], r: 66, T: tT, noHit: true, safe: true, dish: true, col: [0.25, 1.1, 0.4] }); });
@@ -4082,6 +4093,7 @@ window.PC3 = window.PC3 || {};
   var WHITE = null, FLASH = [2.2, 2.2, 2.2], GOLD = [1.3, 1.05, 0.45], ICE = [0.6, 0.9, 1.5], HURT = [1.8, 0.7, 0.7], ZAPT = [0.8, 1.9, 2.4];
   var SUPER = [0.85, 0.65, 1.2], GOLDCHEST = [1.4, 1.15, 0.5];
   var HEATC = [1, 1, 1];
+  var STINKS = [[0.42, 0.78, 0.24], [0.62, 0.92, 0.34], [0.34, 0.62, 0.3]], STINKC = [0.5, 0.85, 0.32], STINKG = [0.5, 1, 0.3];
   var SPICYC = [1.2, 0.62, 0.5], FLAME = [1, 0.5, 0.12], RO = { rank: 0, wpn: null, swing: 0, wcol: null };   // v0.99.53 ranks
   var ITEM_MODEL = { medkit: 'medkit', vacuum: 'vacuum', bomb: 'bomb', freeze: 'freeze', coinbag: 'coinbag' };
   // the arsenal's effects (v0.99.1; style rules in the build plan 2d)
@@ -4285,13 +4297,15 @@ window.PC3 = window.PC3 || {};
       } else
       M.snackDraw(e.mk || e.key, e.x, e.y, rise + fly, PC3.yawOf(e.ang), e.sc, e.beh === 'fly' ? t * 30 + e.id : e.ph, frozen || e.spawnT > 0 || e.holdT > 0 ? 0 : 1, e.armor && col === WHITE ? [0.85, 0.85, 0.9] : col, e.shrinkT > 0 ? e.shrinkT * 1.1 : 0, ro);
       if (e.armor) M.draw('helmet', e.x / U, rise + e.hU * 0.92, -e.y / U, PC3.yawOf(e.ang), 0, 0, e.sc * 0.8, null);
+      if (e.key === 'stinky' && e.spawnT <= 0) for (var sk = 0; sk < 2; sk++) { var su = (t * 0.7 + e.id * 0.37 + sk * 0.5) % 1; M.draw('puff', (e.x + Math.sin(t * 2 + sk * 3 + e.id) * 7) / U, e.hU * 0.95 + su * 0.9, -e.y / U, t + sk, 0, 0, (0.34 + su * 0.3) * (1 - su * 0.55), STINKC); }      // the smell coming off it
       if (e.aim) G.glow.add(e.x / U, e.hU * 0.8, -e.y / U, 1.2 + Math.sin(t * 25) * 0.3, PC3.GLOW.dot, PC3.COL.gold, 0.7);
       if (e.elite || e.mini) M.draw('crown', e.x / U, rise + e.hU + 0.3 + Math.sin(t * 3 + e.id) * 0.05, -e.y / U, t * 1.2, 0, 0, 0.9, null);
       if (e.spawnT <= 0) G.addShadow(e.x, e.y, e.r / U * 1.3);
     }
     if (this.eshots) for (i = 0; i < this.eshots.length; i++) {
       var eb = this.eshots[i], ebl = Math.sqrt(eb.vx * eb.vx + eb.vy * eb.vy) || 1;
-      M.draw(eb.big ? 'bshot' : 'eblob', eb.x / U, 0.8, -eb.y / U, t * 6, t * 4, 0, eb.big ? 1.6 : 1.3, eb.tint || null);
+      if (eb.stink) for (var sc3 = 0; sc3 < 5; sc3++) { var sa3 = t * 3.2 + sc3 * 1.257, sr3 = sc3 ? 0.3 : 0; M.draw('puff', eb.x / U + Math.cos(sa3) * sr3, 0.9 + Math.sin(sa3 * 1.3) * sr3 * 0.8, -eb.y / U + Math.sin(sa3) * sr3, sa3, 0, 0, (sc3 ? 0.46 : 0.62) + Math.sin(t * 9 + sc3) * 0.06, STINKS[sc3 % 3]); }      // v0.99.89 a rolling cloud of stink
+      else M.draw(eb.big ? 'bshot' : 'eblob', eb.x / U, 0.8, -eb.y / U, t * 6, t * 4, 0, eb.big ? 1.6 : 1.3, eb.tint || null);
       for (var et = 1; et <= 3; et++) G.glow.add((eb.x - eb.vx / ebl * et * 8) / U, 0.8, -(eb.y - eb.vy / ebl * et * 8) / U, 0.55 - et * 0.1, PC3.GLOW.dot, eb.gcol || PC3.COL.gold, 0.7 - et * 0.15);
       G.addShadow(eb.x, eb.y, 0.2);
     }

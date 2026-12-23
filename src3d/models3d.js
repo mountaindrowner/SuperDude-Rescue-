@@ -482,13 +482,13 @@ window.PC3 = window.PC3 || {};
       grin(S, 0.14, 0, 0.36, 0.44);
       return { body: S, leg: leg('#5fb03a', '#5fb03a', 0.1, 0.12), hips: [[-0.18, 0.12, 0], [0.18, 0.12, 0]], h: 1.0 };
     },
-    drip: function () {
+    drip: function () {                        // v0.99.89 THE GNAWED DRUMSTICK (Mark: "Drip is not a good enemy"; the key stays)
       var S = new Soup();
-      S.ball(0.3, mottle('#5ad0c8', 0.06), [0, 0.36, 0]); S.cyl(0.0, 0.5, 0.42, 8, '#5ad0c8', [0, 0.72, 0]);
-      S.ball(0.07, '#e0fffc', [-0.1, 0.5, 0.22]);
-      eyes(S, 0.09, 0.4, 0.27, 0.08, 0.5);
-      grin(S, 0.12, 0, 0.27, 0.27);
-      return { body: S, leg: leg('#3aa8a0', '#3aa8a0', 0.06, 0.1), hips: [[-0.1, 0.1, 0], [0.1, 0.1, 0]], h: 0.85 };
+      S.ball(0.38, mottle('#c8792a', 0.1), [0, 0.5, 0], [1, 1.15, 0.95]); S.ball(0.16, '#a83a2a', [0.24, 0.76, 0.12]); S.cyl(0.13, 0.13, 0.26, 7, '#f7f0e0', [0, 0.98, 0]);
+      S.ball(0.11, '#f7f0e0', [-0.09, 1.12, 0]); S.ball(0.11, '#f7f0e0', [0.09, 1.12, 0]);
+      eyes(S, 0.11, 0.58, 0.34, 0.09, 0.55);
+      grin(S, 0.16, 0, 0.38, 0.35);
+      return { body: S, leg: leg('#d8892e', '#c0302a', 0.07, 0.16), hips: [[-0.12, 0.16, 0], [0.12, 0.16, 0]], h: 1.05 };
     },
     eggy: function () {
       var S = new Soup();
@@ -528,6 +528,22 @@ window.PC3 = window.PC3 || {};
       return { body: S, leg: leg('#6a3aa0', '#6a3aa0', 0.18, 0.2), hips: [[-0.4, 0.2, 0], [0.4, 0.2, 0]],
         arm: arm('#8a4ac0', '#7fd04a', 0.16, 0.6), shoulders: [[-0.82, 1.0, 0], [0.82, 1.0, 0]],
         face: { ex: 0.24, ey: 1.0, ez: 0.79, es: 0.16, my: 0.68, mw: 0.4, mz: 0.8, wob: 1 }, h: 1.6 };   // v0.99.56 the face is the boss rig
+    },
+    stinky: function () {                      // v0.99.89 SHOOTER (under): a wedge of STINKY CHEESE
+      var S = new Soup();
+      for (var k = 0; k < 5; k++) S.box(0.86 - k * 0.17, 0.2, 0.42, k % 2 ? '#f2b23a' : '#f7c24a', [0, 0.42 + k * 0.19, 0]); S.box(0.12, 0.14, 0.4, '#f7c24a', [0, 1.36, 0]);
+      [[-0.26, 0.5, 0.1], [0.24, 0.9, 0.07], [-0.08, 1.12, 0.06]].forEach(function (h) { S.ball(h[2], '#c8701e', [h[0], h[1], 0.2], [1, 1, 0.4]); }); S.ball(0.1, '#6fbf6a', [0.3, 0.4, 0.2], [1, 1, 0.4]); S.ball(0.08, '#6fbf6a', [-0.36, 0.36, 0.2], [1, 1, 0.4]);
+      eyes(S, 0.11, 0.78, 0.22, 0.09, 0.55);
+      grin(S, 0.18, 0, 0.56, 0.22);
+      return { body: S, leg: leg('#f2b23a', '#6a3f22', 0.08, 0.24), hips: [[-0.18, 0.28, 0], [0.18, 0.28, 0]], h: 1.4 };
+    },
+    core: function () {                        // v0.99.89 pack DARTER (under): an eaten APPLE CORE
+      var S = new Soup();
+      S.cyl(0.42, 0.62, 0.16, 9, mottle('#c8302a', 0.08), [0, 0.92, 0]); S.cyl(0.4, 0.44, 0.5, 9, '#f4e2a8', [0, 0.6, 0]); S.cyl(0.6, 0.44, 0.18, 9, mottle('#a8242a', 0.08), [0, 0.3, 0]);
+      S.cyl(0.05, 0.06, 0.2, 5, '#6e4a2e', [0, 1.08, 0]); S.box(0.2, 0.04, 0.1, '#7f9a4a', [0.12, 1.12, 0], [0, 0, 0.3]);
+      eyes(S, 0.1, 0.68, 0.22, 0.09, 0.55);
+      grin(S, 0.15, 0, 0.48, 0.22);
+      return { body: S, leg: leg('#c8302a', '#3f6a4a', 0.07, 0.18), hips: [[-0.12, 0.2, 0], [0.12, 0.2, 0]], h: 1.0 };
     },
     gloopbat: function () {                    // FLYER (under): a goo bat
       var S = new Soup();

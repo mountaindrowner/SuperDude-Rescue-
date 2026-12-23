@@ -96,7 +96,8 @@ if __name__ == '__main__':
     picks = json.load(open(PICKS)) if os.path.exists(PICKS) else {}
     sheets = {}
     for key, v in sorted(picks.items()):
-        zp = os.path.join(HERE, 'zips', 'pc_snack_%s_%s.zip' % (key, v))
+        src, v = v.split(':') if ':' in v else (key, v)      # 'drumstick:A' = another drawing under this game key
+        zp = os.path.join(HERE, 'zips', 'pc_snack_%s_%s.zip' % (src, v))
         if not os.path.exists(zp): print('missing', zp); continue
         sheets[key] = pack(key, zp)
         if key == 'frosting': sheets['wormseg'] = segments()

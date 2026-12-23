@@ -12,6 +12,20 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-23 - v0.99.89 (page Version 105): PHASE 6 IS DONE. The Underground's snacks as sprites (Mark: "the gnawed drumstick is the
+  move"; "Ditch the fish bones, and use the rest of your ideas").**
+  - Blob, GNAWED DRUMSTICK (Drip is gone), rotten egg, moldy sandwich, garbage heap; plus the STINKY CHEESE (shooter, stink clouds)
+    and the APPLE CORES (dashing pack). Every stage's crowd is now pixel sprites.
+  - Still 3D on purpose: bosses, HOTPLATE, and the special snacks (gummy bears, bats, bubbles, splitters, rollers...).
+  - F51: check every drawing for anything suggestive before showing it.
+  - FIXED: before SLIME TIDE, CUT THE CAKE and SHAKEN SODA the boss slid to the middle right THROUGH you (an unseen hit); he nudges
+    you aside now (run3d `bossGlide`).
+  - WAITING FOR MARK: the BANANA (Jungle Island + the park, so the itch zip too) fails F51 from one side: its tip points out between
+    its legs. Two safer looks drawn (`banana3` A / B); he picks, then `anim` + snack_picks 'banana': 'banana3:X' + a new itch zip.
+  - Bot (real health, tier 1): 375, 199 and 76 s (the 76 s one is the WEAK START again, see v0.99.87: worth finding out why).
+  Suite 225/225.
+  NEXT: PHASE 7, reasons to come back and play again.
+
 - **2026-12-23 - v0.99.88 (page Version 104): the LABS SNACKS as sprites + THE UNDERGROUND, THE KINGDOM OF LEFTOVERS (Mark: "Do it").**
   - The five Labs snacks are pixel sprites (Mark's picks).
   - THE UNDERGROUND had been paused (F11: "I don't know what the map concept is"). It has one now (F48, MAP_DESIGN), and a cave

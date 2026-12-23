@@ -32,6 +32,8 @@ SNACKS = {
     'apple':  (48, 'a cheeky round shiny red apple creature with a small brown stem and one green leaf on top, ' + FACE + ', brown shoes'),
     'peeler': (52, 'a cheeky lumpy tan-brown potato creature with small dark spots and a tiny green sprout on top, ' + FACE + ', brown shoes'),
     'banana': (56, 'a cheeky curved yellow banana creature standing upright, the brown stem tip on top, ' + FACE + ', brown shoes'),
+    # v0.99.89 a safer banana (DECISIONS F51: the old one's tip points out between its legs from one side)
+    'banana3': (56, 'a cheeky short plump yellow banana creature standing straight up like a bean, a wide smooth round yellow bottom with no tip and no point, the body narrows at the top into a green and brown stem that bends to one side like a little hat, a few small brown freckles, ' + FACE + ' high up on the body, legs wide apart, brown shoes'),
     'tomato': (52, 'a cheeky round plump red tomato creature with a green star-shaped leafy crown on top, ' + FACE + ', green shoes'),
     'melon':  (64, 'a big chunky round watermelon creature with dark and light green stripes, a huge grin showing pink watermelon flesh and black seeds, angry V-shaped eyebrows, big white eyes, two short thick arms with hands, two short thick legs with knees and dark green shoes'),
     # v0.99.84 MAIN STREET's five (phase 6)
@@ -55,8 +57,7 @@ SNACKS = {
     # v0.99.88 THE UNDERGROUND's five (phase 6)
     'blob':    (48, 'a cheeky bright green slime blob creature, a wobbly shiny round jelly body with a glossy highlight, small slime drips at the bottom, a bottle cap stuck inside the jelly, ' + FACE + ', green slime feet'),
     'drip':    (44, 'a cheeky teal water drop creature, a shiny teardrop shaped body with a pointed curled tip on top and a glossy highlight, ' + FACE + ', small teal feet'),
-    # (Mark, 2026-12-23: "Drip is not a good enemy": four real leftovers to take its small, quick place)
-    'fishy':     (48, 'a cheeky fish skeleton leftover creature standing upright on its tail end, a big round cartoon fish head at the top and a clean white fish bone spine with ribs as its body, a small tail fin, ' + FACE + ' on the fish head, light blue shoes'),
+    # (Mark, 2026-12-23: "Drip is not a good enemy": real leftovers to take its small, quick place; a fish skeleton was dropped, DECISIONS F51)
     'core':      (48, 'a cheeky eaten apple core creature, red apple skin at the top and bottom, a thin bitten pale yellow middle with brown seeds showing, a brown stem and one wilted leaf, ' + FACE + ', green shoes'),
     'cheese':    (48, 'a cheeky stinky cheese wedge creature, a triangle wedge of yellow orange cheese with round holes and a few fuzzy blue green mold spots, small green stink clouds rising from the top, ' + FACE + ' on the front of the cheese, brown shoes'),
     'drumstick': (48, 'a cheeky gnawed chicken drumstick creature standing upright, a golden brown crispy meat body with a big bite taken out of one side, a white bone knob sticking up out of the top like a hat, ' + FACE + ', red shoes'),

@@ -282,3 +282,8 @@ them). Reference/style/init images are sent as
 - 500 `style_image must be size (W, H), not torch.Size([w, h])` —
   style ref not resized to match image_size.
 - Auth works even when `/balance` shows $0.00 (subscription).
+
+## Before showing Mark a look (DECISIONS F51)
+
+Kid-safe silhouettes: look at the front and back views of every character. Nothing may hang or stick out between the legs
+(a tail fin, a stub, a drip). Ask for tails at the BACK, or leave them out. If it could be read as rude, redraw it.

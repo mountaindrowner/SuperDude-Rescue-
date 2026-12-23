@@ -461,9 +461,14 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   leftovers built a kingdom out of it. So: a real cave overhead (never a sky), light only through street grates, everything made
   of rubbish. The concept is OURS, waiting for Mark's yes.
 
-- **F49. DRIP IS OUT** (Mark, 2026-12-23: "Drip is not a good enemy"). It is a drop of water, not a leftover. Its slot (THE
-  UNDERGROUND's small, quick one) goes to a real leftover: fish bones, apple core, stinky cheese or gnawed drumstick were drawn
-  (look A each, state_snacks.json); Mark picks. Drip stays in the game only until its replacement is in.
+- **F49. DRIP IS OUT, THE GNAWED DRUMSTICK IS IN** (Mark, 2026-12-23: "Drip is not a good enemy"; "I think the gnawed drumstick is
+  the move"). It takes Drip's place (THE UNDERGROUND's small, quick one) under the same key `drip`.
+- **F50. THE UNDERGROUND'S OTHER SNACKS** (Mark, same day: "Ditch the fish bones, and use the rest of your ideas"): slime blob A, rotten
+  egg A, moldy sandwich A, garbage heap B, and also the STINKY CHEESE (its shooter, key `stinky`) and the APPLE CORE (its dashing
+  pack, key `core`). The gummy bears stay on every other stage (F13).
+- **F51. LOOK AT EVERY DRAWING FOR ANYTHING SUGGESTIVE** (Mark on the fish bones: "kind of odd with the tail. It looks a little
+  suggestive"). It is a kids' game: no tail, stub or drip hanging between the legs; check the front AND the back view before showing
+  him a look. The fish bones drawing was deleted.
 
 ## 11. Performance
 

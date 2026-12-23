@@ -61,7 +61,7 @@
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 223/223,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 225/225,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -400,7 +400,9 @@
   `UNDER` (spots, `houses()`, `junk()`, `train`); `seeThrough(mesh, x, z, r)` inside it fades a landmark the camera is in or behind; skyline
   'cave' = sky3d's rock dome (uniform `cave`) + cave wall ring, NO sky there ever; models `cans` / `bottles` / `binbag` / `fishbone` / `vent` /
   `bshroom` (its pads) / `cfork` / `cknife` / `cspoon` / `dish`. GLOOP KING: `tide` (one big `z.tide` zone, `z.dish` plates are safe) + `split`
-  (`B.blobs`, `B.under` while split), arena wall `_awall.slime`. ITS FIVE SNACKS wait for Mark's picks (looks A / B in state_snacks.json).
+  (`B.blobs`, `B.under` while split), arena wall `_awall.slime`. ITS SNACKS
+  are sprites since v0.99.89 (F49, F50): `drip` = THE GNAWED DRUMSTICK, `stinky` = the cheese shooter (its `eshots` carry `stink`), `core` = the
+  apple core pack; snack_picks.json takes 'drumstick:A' = another drawing under a game key. Every look must pass F51 (nothing suggestive).
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage
