@@ -457,5 +457,25 @@
   "job": null,
   "cid": "e296a97e-6fe4-40a7-ba57-4598dbca1a8a",
   "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_heap_B.zip"
+ },
+ "fishy:A": {
+  "job": null,
+  "cid": "4d91db88-5451-4632-ab69-3988362eaf27",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_fishy_A.zip"
+ },
+ "core:A": {
+  "job": null,
+  "cid": "b14391f5-bbbd-460d-8f8d-e76dff6df553",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_core_A.zip"
+ },
+ "cheese:A": {
+  "job": null,
+  "cid": "9a81643e-b4d7-4ea2-ac2c-13299d156b2c",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_cheese_A.zip"
+ },
+ "drumstick:A": {
+  "job": null,
+  "cid": "24d0306e-98b6-498f-8df2-944d3a3ba202",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_drumstick_A.zip"
  }
 }

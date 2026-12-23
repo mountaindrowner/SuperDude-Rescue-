@@ -461,6 +461,10 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   leftovers built a kingdom out of it. So: a real cave overhead (never a sky), light only through street grates, everything made
   of rubbish. The concept is OURS, waiting for Mark's yes.
 
+- **F49. DRIP IS OUT** (Mark, 2026-12-23: "Drip is not a good enemy"). It is a drop of water, not a leftover. Its slot (THE
+  UNDERGROUND's small, quick one) goes to a real leftover: fish bones, apple core, stinky cheese or gnawed drumstick were drawn
+  (look A each, state_snacks.json); Mark picks. Drip stays in the game only until its replacement is in.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

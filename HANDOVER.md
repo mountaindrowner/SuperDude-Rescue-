@@ -18,7 +18,8 @@
     instead of a sky. ASK MARK IF THE CONCEPT IS RIGHT.
   - THE GLOOP KING: a giant dinner plate; new moves SLIME TIDE (get on a clean plate) and SPLIT (three little kings).
   - FIXED: jump pads could be buried under houses, tanks or bin bags (6 of 90 in the Labs of v0.99.87; the map tool now refuses to build on one, on every stage).
-  - The five Underground snacks: looks A and B drawn, NOT in the game yet: waiting for Mark's picks.
+  - The five Underground snacks: looks A and B drawn, NOT in the game yet: waiting for Mark's picks. DRIP IS REJECTED (F49): four
+    replacements drawn (keys fishy / core / cheese / drumstick), waiting for his pick too.
   - Bot (real health, tier 1): 333 s and 398 s; v0.99.87 237 s and 376 s: no harder or easier that you can tell. 240 spots: no traps.
   - Cost: 59,000 to 72,000 triangles (24,000 to 40,000 before), less than JUNGLE ISLAND.
   Suite 223/223.
