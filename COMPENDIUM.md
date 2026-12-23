@@ -5,6 +5,10 @@
 spreadsheet wherever they disagree (notably: animation is now WALK-ONLY, Vampire
 Survivors-style — the old "idle/walk/attack/hurt" frame counts are obsolete).
 
+**THE CORE PHILOSOPHY comes first (Mark, 2026-12-23; CLAUDE.md top, DECISIONS V0):** PokéBonk's formula, made out of our own
+world. Learn its architecture, concepts and mechanics; never its code, art or names; never a Pokémon clone. Where this
+older document disagrees with that, the philosophy wins.
+
 **Read order for Claude Code:** §1 Pillars → §2 Assets → §3 Performance Bible → §4 Controls
 → then build by the Milestones in §12, referencing §5–§11 for numbers.
 

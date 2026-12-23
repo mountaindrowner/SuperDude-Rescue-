@@ -18,7 +18,35 @@ Sizes are in working sessions (one session is roughly one of today's long
 build turns). Mark's open decisions are in section 2; nothing past Phase 1
 should start until they are answered.
 
-## 0. North star: a Megabonk homage (Mark, 2026-12-01)
+## 0. North star: PokéBonk's formula, our own game (Mark, 2026-12-23)
+
+> "Pokebonk is basically the perfect game. I love exactly what it does and what it's trying to do, and I need
+> you to try to execute that with our own game ... The same kind of formula. We're not copying, but more like an
+> homage. We're being inspired ... using it to perfect our game. I don't want it to feel like it's a Pokemon
+> clone, but I do want it to learn from the architecture and the concepts, the mechanics, the things that are
+> not copyrightable." (Mark, 2026-12-23)
+
+The rules for using it are at the top of CLAUDE.md and in DECISIONS V0. Every phase is judged by two questions: does it do what
+PokéBonk does this well, and is it unmistakably Super Dude Danny?
+
+**Measured against it, 2026-12-23** (docs/pb_compare/ was written on v0.99.64; this list was checked in the v0.99.90 code):
+
+| PokéBonk has it, we do not yet | Our version | Phase |
+| --- | --- | --- |
+| Each character grows the more you play them (friendship, small perks) | HERO LEVELS with small perks | 7, part 2 (next) |
+| Your character EVOLVES in the middle of a run, with a big show | SUIT UPGRADES at set levels | 7, part 2 |
+| Allies you win join the fight | RESCUED helpers | 7, part 3 |
+| Harder-on-demand: seals, greed altars, cursed chests, paid in loot | DARES | 7, part 3 |
+| Surprise events that change a whole zone for half a minute | our own city events | 7, part 3 |
+| Endless mode; a daily twist, the same for everyone | ENDLESS LUNCH, SNACK OF THE DAY | 7, part 4 |
+| Characters, items and maps are EARNED | ask Mark (F53, 14.4) | 7 |
+| A coach that teaches as you play | DANNY'S TIPS | 8 |
+| Slam down from a jump; the hero squashes and stretches; the view widens with speed | the same feel, our heroes | 8 |
+
+Done in its spirit already: zones + time of day, sprite crowd, director, powers + rarities, fusion, flavors + combos, big moves,
+kill streak, boss rulebook, sounds, UI, sky + outline + terraces, goals + daily jobs + medals.
+
+### Where it started: a Megabonk homage (Mark, 2026-12-01)
 
 > "I wanted to really resonate with Megabonk. I wanted it to feel like an
 > homage to Megabonk."

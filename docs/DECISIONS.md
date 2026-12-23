@@ -18,7 +18,21 @@ Danny (H4).
 
 ## 1. Vision and scope
 
-- **V1. A homage to Megabonk, not a copy.** Its feel, pacing and kinds of
+- **V0. THE CORE PHILOSOPHY: POKEBONK'S FORMULA, OUR OWN GAME.** The rule every other decision is read by.
+  > "Pokebonk is basically the perfect game. I love exactly what it does and what it's trying to do, and I need
+  > you to try to execute that with our own game ... The same kind of formula. We're not copying, but more like an
+  > homage. We're being inspired ... using it to perfect our game. I don't want it to feel like it's a Pokemon
+  > clone, but I do want it to learn from the architecture and the concepts, the mechanics, the things that are
+  > not copyrightable." (Mark, 2026-12-23)
+  - **We take:** its architecture, concepts, mechanics, pacing, numbers and how it makes things feel. It is the default answer to
+    every design question; going another way needs a reason.
+  - **We never take:** code, art, sounds, music, fonts, names, text or creatures.
+  - **It must not feel like a Pokémon clone.** Each idea is rebuilt from OUR world. Already done this way: element types became
+    FLAVORS, move fusion became THE BLENDER, ultimates became the BIG MOVES, their Lab became DANNY'S LAB, zones became a day in
+    Adventure City. Still to translate: catching allies becomes RESCUING helpers, a character evolving becomes a SUIT UPGRADE.
+  - Mark's own calls win over PokéBonk's way. Kid-safe wins over both (no prize wheels, no streak pressure, no real money).
+- **V1. A homage to Megabonk, not a copy** (the first north star, 2026-12-01; V0 leads now, and PokéBonk is itself built on
+  Megabonk's formula, so nothing here is undone). Its feel, pacing and kinds of
   systems; our own world, heroes, names, art, maps and music. No Megabonk
   assets, names, levels or decompiled code. ("I wanted it to feel like an
   homage to Megabonk.") Every phase is judged against this.

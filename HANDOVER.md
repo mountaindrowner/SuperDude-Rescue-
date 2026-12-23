@@ -10,6 +10,10 @@
 
 ---
 
+> **THE CORE PHILOSOPHY (Mark, 2026-12-23), before anything else: PokéBonk's formula, made out of our own world.** Ask how
+> PokéBonk does it and why it works, build OUR version, and make sure nobody would call it a Pokémon clone. CLAUDE.md top,
+> DECISIONS V0; what it still has that we do not: BUILD_PLAN_3D section 0.
+
 ## WHERE WE ARE (latest first)
 
 - **2026-12-23 - v0.99.90 (page Version 106): the BIG GRIN BANANA + PHASE 7 PART 1: GOALS, TODAY'S JOBS, MEDALS (Mark: "Go with the big grin

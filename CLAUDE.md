@@ -9,13 +9,30 @@
 - The Super Dude Danny **platformer** lives on its own trunk
   (`claude/super-dude-danny-platformer-Jftc7`) and is not on this branch.
 
+## THE CORE PHILOSOPHY (above every other rule here)
+
+> "Pokebonk is basically the perfect game. I love exactly what it does and what it's trying to do, and I need
+> you to try to execute that with our own game ... The same kind of formula. We're not copying, but more like an
+> homage. We're being inspired ... using it to perfect our game. I don't want it to feel like it's a Pokemon
+> clone, but I do want it to learn from the architecture and the concepts, the mechanics, the things that are
+> not copyrightable." (Mark, 2026-12-23)
+
+**PokéBonk's formula, made out of our own world.** Before designing or changing ANYTHING:
+1. **How does PokéBonk do it, and WHY does it work?** Look it up (`docs/PB_MASTER_TEMPLATE.md`, `docs/pokebonk_study/`,
+   `docs/pb_compare/`), never guess. Its answer is the default; doing it another way needs a reason, written down.
+2. **What is OUR version?** Learn the rule, the numbers, the pacing, the architecture. Then build it from food, heroes, mad
+   science and Adventure City, so that it would make sense in our game if PokéBonk had never existed.
+3. **The clone test: would someone say "that's a Pokémon game"?** Then redo it. NEVER theirs: code, art, sounds, music,
+   fonts, names, text, creatures; and no catching monsters in balls, no element types, no starters, no trainers or gyms.
+Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats both. Full record: DECISIONS V0.
+
 ## Read first
 
 1. `HANDOVER.md` - living state, newest entry first.
 2. `COMPENDIUM.md` - design law. `PIXELLAB.md` before generating ANY art.
 3. `itch/PAGE.md` - the itch.io launch kit.
 4. `docs/BUILD_PLAN_3D.md` - the phased plan for the full 3D game. Its north
-   star (section 0): an HOMAGE to Megabonk (feel and systems, never its assets).
+   star (section 0): PokéBonk's formula in our own world (it began as a Megabonk homage).
 5. `docs/PB_MASTER_TEMPLATE.md` - the PokéBonk master template (Mark, 2026-12-14): how it
    achieves each thing Mark loved and our own version of each; build order T1-T6. Learn the
    method, never copy code or assets. `docs/PB_CRITIQUE.md` measures ours against it (phase F

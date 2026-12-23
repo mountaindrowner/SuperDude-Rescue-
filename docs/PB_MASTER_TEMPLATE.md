@@ -7,6 +7,9 @@ balance, the leveling, the 3-zones-then-boss run, the landmarks, the random even
 He asked us to study how it is done and use that as a **master template** for
 Portion Control.
 
+**Why it leads (Mark, 2026-12-23: "Pokebonk is basically the perfect game"):** its way is our default answer, rebuilt from our own
+world, and it must never feel like a Pokémon clone (DECISIONS V0).
+
 **The rule (Mark's own words: "I don't want to copy a single thing verbatim").** We
 read the game's shipped code (the pokebonk-offline build, 0.11.5) to learn
 **methods, mechanics and numbers**, the way you would study any game. Nothing of
