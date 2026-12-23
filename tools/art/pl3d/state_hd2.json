@@ -604,5 +604,101 @@
     ]
    }
   }
+ },
+ "kevin_s1": {
+  "fronts": {
+   "0": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/kevin_s1_front0.png",
+    "source_image_id": "b2d14e0b-73ac-5a6b-a96e-f28fee92fcc6"
+   },
+   "1": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/kevin_s1_front1.png",
+    "source_image_id": "f5f42acd-fbec-5272-8555-d03e23901e22"
+   }
+  }
+ },
+ "carlos_s1": {
+  "fronts": {
+   "1": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/carlos_s1_front1.png",
+    "source_image_id": "7d6dab69-23b8-5702-b10b-a952be64d4d2"
+   },
+   "0": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/carlos_s1_front0.png",
+    "source_image_id": "663d092d-fd0b-5414-98e3-d1e91b1b22d0"
+   }
+  }
+ },
+ "danny_s1": {
+  "fronts": {
+   "1": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/danny_s1_front1.png",
+    "source_image_id": "ed3aee27-8ae0-5b3e-9d93-47c75b6b333b"
+   },
+   "0": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/danny_s1_front0.png",
+    "source_image_id": "78e54513-e46b-563b-814f-18d3c84caf15"
+   }
+  }
+ },
+ "mark_s1": {
+  "fronts": {
+   "0": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/mark_s1_front0.png",
+    "source_image_id": "2513505b-e4b1-5bf3-a054-a576af56c7e7"
+   },
+   "1": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/mark_s1_front1.png",
+    "source_image_id": "8e5ffa52-ea3c-51e8-9e95-6a80a0215a12"
+   }
+  }
+ },
+ "mark_s2": {
+  "fronts": {
+   "0": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/mark_s2_front0.png",
+    "source_image_id": "a0d76abc-fcba-5fb6-b8b8-0e807426ba1c"
+   },
+   "1": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/mark_s2_front1.png",
+    "source_image_id": "0be78033-63e3-5590-bbda-360670f4728b"
+   }
+  }
+ },
+ "kevin_s2": {
+  "fronts": {
+   "0": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/kevin_s2_front0.png",
+    "source_image_id": "933b0a3a-e0f9-54ad-9758-c9a4b3ab92d4"
+   },
+   "1": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/kevin_s2_front1.png",
+    "source_image_id": "79e219a5-632c-5916-9e5f-dbe73a894c46"
+   }
+  }
+ },
+ "danny_s2": {
+  "fronts": {
+   "0": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/danny_s2_front0.png",
+    "source_image_id": "a458fbea-bfdc-5495-a23f-d1e2e0af3a82"
+   },
+   "1": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/danny_s2_front1.png",
+    "source_image_id": "413a2ad1-0ca8-558d-ae2b-f532597ef2a6"
+   }
+  }
+ },
+ "carlos_s2": {
+  "fronts": {
+   "0": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/carlos_s2_front0.png",
+    "source_image_id": "abd9a14a-30e9-549b-8c01-81bb9d716d71"
+   },
+   "1": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/carlos_s2_front1.png",
+    "source_image_id": "97ae5a0b-4393-557f-9893-a4b750e6bf27"
+   }
+  }
  }
 }

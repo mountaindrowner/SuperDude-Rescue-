@@ -523,6 +523,12 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   SUPER DUDE SUIT, VOLT COAT / THUNDER SUIT, RESCUE ARMOR / CAPTAIN ARMOR, STAR JACKET / GALAXY SUIT) and the colours. The suits are
   his approved sheets with the cloth dyed; hand-drawn suits (new art) only if he asks. Mark's electricity idea (F56) is still unanswered.
 
+- **F58. A SUIT UPGRADE MUST CHANGE THE SHAPE, NOT THE COLOUR** (Mark, 2026-12-24: "I don't think there's any need right now for
+  different suits or colors ... it should change the look of the suit. So not just color, but it should look different ... different
+  parts to the asset"). It drops F57's dyed suits. New designs with real parts, the hero's own face and colours kept: level 10 =
+  gadgets bolted on, level 20 = the full rig. Looks A and B of all eight: `tools/art/pl3d/concepts/suits/` (`hero_hd.py` SUITS).
+  He picks before anything is animated (F27). Until then the dyed ones are only a stand-in.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

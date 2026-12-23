@@ -47,7 +47,20 @@ TAIL = '; full body, front view, standing'
 CONCEPT = {'danny': os.path.join(HERE, 'concepts', 'danny_concept.png'), 'kevin': os.path.join(HERE, 'concepts', 'kevin_concept.png'), 'carlos': os.path.join(HERE, 'concepts', 'carlos_concept.png'), 'mark': os.path.join(HERE, 'concepts', 'mark_concept.png')}
 CONCEPT_TAIL = '; a pixel art game sprite with a dark outline, full body, front view, standing naturally with both arms relaxed down at his sides'
 
-STYLE_FROM = {}               # a new hero with no picture of his own: another hero's sprite lends only the style + scale
+# SUIT UPGRADES with real PARTS (Mark, 2026-12-24: "it should change the look of the suit. So not just color ... different parts
+# to the asset"). <hero>_s1 = gadgets bolted on (run level 10), <hero>_s2 = the full rig (level 20). The hero's own front is the style image.
+SUITS = {
+    'danny_s1': 'the same boy as the style image with the same face, glasses, spiky brown hair, red backwards cap, white lab coat, black atom t-shirt and blue jeans, NOW WEARING ADDED GEAR: big chunky metal power gauntlets with glowing cyan lights on both forearms, a brown utility belt with glowing cyan test tubes, bulky silver rocket boots with cyan lights, brass science goggles resting on the front of the cap',
+    'danny_s2': 'the same boy as the style image with the same face, glasses, spiky brown hair and red backwards cap, NOW IN A FULL SUPERHERO SCIENCE ARMOR: large rounded white and red metal shoulder armor, a white armored chest plate with a big round glowing cyan atom reactor in the center, huge metal power gauntlets with cyan lights, a silver jetpack with two rocket tubes sticking up behind the shoulders, blue armored leg plates, big heavy red and white rocket boots, the white lab coat tails still showing behind',
+    'mark_s1': 'the same man as the style image with the same face, glasses, mustache, faded side part hair, white lab coat, black lightning bolt t-shirt and blue jeans, NOW WEARING ADDED GEAR: two small copper tesla coils mounted on the shoulders with yellow sparks, one oversized brass and copper power glove with a glowing yellow core on his right hand, a brown leather tool belt with batteries, thick copper cables running from the belt to the glove, heavy black boots with yellow lights',
+    'mark_s2': 'the same man as the style image with the same face, glasses, mustache and faded side part hair, NOW IN A FULL LIGHTNING POWER ARMOR: big dark navy and gold metal shoulder armor with tall copper tesla coils on both shoulders crackling with yellow electricity, a dark armored chest plate with a large glowing yellow lightning bolt, two huge brass power gauntlets with glowing yellow cores, a generator backpack, armored leg plates, big heavy gold and navy boots, the white lab coat tails still showing behind',
+    'kevin_s1': 'the same young man as the style image with the same face, long wavy brown hair, black winged star t-shirt, olive harness and cargo pants, NOW WEARING ADDED GEAR: rounded steel shoulder pads with a small red cross stripe, a pilot headset with a microphone, a compact orange and silver jetpack behind his back, steel forearm guards, heavier steel knee and shin armor',
+    'kevin_s2': 'the same young man as the style image with the same face and long wavy brown hair, NOW IN A FULL RESCUE CAPTAIN FLIGHT ARMOR: a thick olive and white armored chest plate with a big white winged star, large shoulder armor, a big jetpack with two short metal airplane wings spreading out behind his shoulders, an open pilot helmet with the visor up, steel gauntlets, full leg armor, big heavy boots with orange thrusters',
+    'carlos_s1': 'the same young man as the style image with the same face, short brown hair, blue denim jacket, mustard hoodie, brown backpack and telescope, NOW WEARING ADDED GEAR: a round silver astronaut neck ring collar, a glowing purple star map gauntlet on his left forearm, white padded astronaut shoulder patches on the jacket, a silver belt with a glowing purple star buckle, big white moon boots',
+    'carlos_s2': 'the same young man as the style image with the same face and short brown hair, NOW IN A FULL GALAXY EXPLORER SPACE SUIT: a chunky white and denim blue astronaut suit with a round open silver neck ring and no helmet, large rounded shoulder armor with gold stars, a chest panel with a big glowing purple planet, a life support jetpack with purple thrusters and the telescope strapped to it, thick white and gold gauntlets, big moon boots',
+}
+LOOK.update(SUITS)
+STYLE_FROM = {k: k.split('_')[0] for k in SUITS}               # a new hero with no picture of his own: another hero's sprite lends only the style + scale
 
 def concept_ref(key):
     im = Image.open(CONCEPT[key]).convert('RGBA'); bg = im.getpixel((10, 10)); px = im.load()
@@ -89,7 +102,7 @@ def fronts(key, n=3):
         desc = LOOK[key] + CONCEPT_TAIL
     elif key in STYLE_FROM:
         f2 = front(STYLE_FROM[key]); f2 = f2.resize((f2.width, f2.height), Image.NEAREST); ref = pad(f2, (f2.width + 11) // 4 * 4, (f2.height + 9) // 4 * 4)
-        usage = 'ART STYLE ONLY: match the pixel size, outline, shading, head-to-body proportions and pose. This is a DIFFERENT person: do not copy the face, hair, cap, glasses, skin tone, clothes or colours.'
+        usage = 'This IS the character. Keep the SAME person: face, hair, skin tone, head size, height, pose and pixel art style exactly. Only ADD the new armor and gear parts described, clearly visible, changing the silhouette.' if key in SUITS else 'ART STYLE ONLY: match the pixel size, outline, shading, head-to-body proportions and pose. This is a DIFFERENT person: do not copy the face, hair, cap, glasses, skin tone, clothes or colours.'
         desc = LOOK[key] + CONCEPT_TAIL
     else:
         f2 = front(key); f2 = f2.resize((f2.width * 2, f2.height * 2), Image.NEAREST)
