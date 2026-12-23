@@ -33,9 +33,9 @@ PokéBonk does this well, and is it unmistakably Super Dude Danny?
 
 | PokéBonk has it, we do not yet | Our version | Phase |
 | --- | --- | --- |
-| Each character grows the more you play them (friendship, small perks) | HERO LEVELS with small perks | 7, part 2 (next) |
-| Your character EVOLVES in the middle of a run, with a big show | SUIT UPGRADES at set levels | 7, part 2 |
-| Allies you win join the fight | RESCUED helpers | 7, part 3 |
+| ~~Each character grows the more you play them~~ | HERO LEVELS | DONE v0.99.94 |
+| ~~Your character EVOLVES in the middle of a run, with a big show~~ | SUIT UPGRADES | DONE v0.99.94 |
+| Allies you win join the fight | RESCUED helpers | 7, part 3 (next) |
 | Harder-on-demand: seals, greed altars, cursed chests, paid in loot | DARES | 7, part 3 |
 | Surprise events that change a whole zone for half a minute | our own city events | 7, part 3 |
 | Endless mode; a daily twist, the same for everyone | ENDLESS LUNCH, SNACK OF THE DAY | 7, part 4 |

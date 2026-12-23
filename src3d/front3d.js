@@ -139,7 +139,7 @@ window.PC3 = window.PC3 || {};
   };
   // v0.99.47 (Mark: "a mad scientist science console"): every page is a console
   // panel (riveted frame, LEDs, a hazard-striped header) with a pixel title
-  var LABELS = { lab: 'LAB CONTROL', heroes: 'HERO SELECTOR', stages: 'TELEPORT TARGET', shop: 'UPGRADE LAB', settings: 'CONSOLE SETTINGS', howto: 'FIELD MANUAL', cook: 'THE BLENDER', goals: 'MISSION BOARD', main: 'SNACK LAB CONSOLE MK.3' };
+  var LABELS = { lab: 'LAB CONTROL', heroes: 'HERO SELECTOR', stages: 'TELEPORT TARGET', shop: 'UPGRADE LAB', settings: 'CONSOLE SETTINGS', howto: 'FIELD MANUAL', cook: 'THE BLENDER', goals: 'MISSION BOARD', perks: 'HERO FILE', main: 'SNACK LAB CONSOLE MK.3' };
   F.page = function (name, title) {
     var first = !this.screen;
     this.root.innerHTML = '';
@@ -340,11 +340,16 @@ window.PC3 = window.PC3 || {};
       var BM = PC3.BIG_MOVES && PC3.BIG_MOVES[H.id];
       if (BM) el('div', 'f-kit f-bigmove', info, '<img src="' + art(BM.icon) + '"><div><b>BIG MOVE: ' + BM.names[0] + '</b><br>' + BM.line + '</div>');   // v0.99.81
       if (G) el('div', 'f-kit', info, '<div class="f-pass">+</div><div><b>PASSIVE</b><br>' + G.label + '</div>');
-      el('div', 'f-skins', info, 'SKINS <span class="f-skin on">CLASSIC</span>');
+      if (PC3.HeroLv) {                                       // v0.99.94 this hero's own level + what comes next
+        var HL = PC3.HeroLv, lv = HL.of(H.id), nx = HL.next(lv.lv), SU = PC3.SUITS && PC3.SUITS[H.id];
+        var hb = el('button', 'f-hlv', info, '<i class="hl-b" style="--hb:' + HL.badge(lv.lv) + '">' + lv.lv + '</i><div class="t"><div class="n">HERO LEVEL ' + lv.lv + '</div>' + HL.barOf(lv) + '<div class="g">' + (nx ? 'Level ' + nx[0] + ': ' + nx[1] : 'Every perk is yours!') + '</div></div><span class="go">&#9654;</span>');
+        hb.addEventListener('click', function (e) { e.stopPropagation(); if (PC3.UI) PC3.UI.sfx('uiClick'); self.perks(); });
+        if (SU) el('div', 'f-skins', info, 'SUITS ' + SU.map(function (s, i) { return '<span class="f-skin" style="background:rgb(' + s.rgb.map(function (v) { return Math.round(110 + v * 145); }).join() + ')">' + s.name + '</span>'; }).join(' '));
+      }
     } else el('div', 'f-stats', info, 'Joins the 3D crew in a future update!');
     var row = el('div', 'f-row', p);
     HEROES.forEach(function (h, i) {
-      var t = el('button', 'f-tile' + (i === self.heroI ? ' on' : '') + (h.open ? '' : ' locked'), row, '<img src="' + heroArt('portrait_' + h.id) + '">');
+      var t = el('button', 'f-tile' + (i === self.heroI ? ' on' : '') + (h.open ? '' : ' locked'), row, '<img src="' + heroArt('portrait_' + h.id) + '">' + (PC3.HeroLv ? '<i class="hl-b" style="--hb:' + PC3.HeroLv.badge(PC3.HeroLv.of(h.id).lv) + '">' + PC3.HeroLv.of(h.id).lv + '</i>' : ''));
       t.addEventListener('click', function (e) { e.stopPropagation(); if (PC3.UI) PC3.UI.sfx('uiToggle'); self.heroI = i; if (PC3.lab && h.open) PC3.lab.setHero(h.id); self.heroes(); });
     });
     var b = el('div', 'f-btns wide', p);
@@ -352,6 +357,18 @@ window.PC3 = window.PC3 || {};
     else { var x = this.btn(b, 'COMING SOON', function () {}, false, 'off'); x.disabled = true; this._main = function () { self.heroI = 0; self.heroes(); }; }
     this.btn(b, 'BACK', function () { self.main(); });
     this._back = function () { self.main(); };
+  };
+
+  // ---- THE HERO FILE (v0.99.94): every perk this hero has and will get, and the suits ----
+  F.perks = function () {
+    var self = this, HL = PC3.HeroLv, H = HEROES[this.heroI], lv = HL.of(H.id), p = this.page('perks', HL.name(H.id)), list = el('div', 'f-shoplist g-list', p), X = PC.SNACK.SUIT3D;
+    el('div', 'f-hlv top', list, '<i class="hl-b" style="--hb:' + HL.badge(lv.lv) + '">' + lv.lv + '</i><div class="t"><div class="n">HERO LEVEL ' + lv.lv + '</div>' + HL.barOf(lv) + '<div class="g">Play as ' + HL.name(H.id) + ' to level up. Every run counts, win or lose!</div></div>');
+    el('div', 'g-head', list, 'PERKS <small>Yours for good, in every run</small>');
+    HL.PERKS.forEach(function (q) { var on = lv.lv >= q[0]; el('div', 'f-perk' + (on ? ' on' : ''), list, '<i class="hl-b" style="--hb:' + (on ? HL.badge(q[0]) : '#4a5578') + '">' + q[0] + '</i><span>' + q[1] + '</span><b>' + (on ? 'GOT IT' : 'LEVEL ' + q[0]) + '</b>'); });
+    var SU = PC3.SUITS && PC3.SUITS[H.id];
+    if (SU) { el('div', 'g-head', list, 'SUIT UPGRADES <small>They come during a run</small>'); SU.forEach(function (s, i) { el('div', 'f-perk on', list, '<i class="hl-b" style="--hb:rgb(' + s.rgb.map(function (v) { return Math.round(v * 255); }).join() + ')">' + X.AT[i] + '</i><span>' + s.name + '<small>Hits ' + Math.round(X.DMG * 100) + '% harder, more health, and a heal</small></span><b>RUN LEVEL ' + X.AT[i] + '</b>'); }); }
+    this.btn(el('div', 'f-btns', p), 'BACK', function () { self.heroes(); }, true);
+    this._back = function () { self.heroes(); };
   };
 
   // ---- STAGE + TIER SELECT -------------------------------------------------
@@ -433,6 +450,7 @@ window.PC3 = window.PC3 || {};
       '<div>Blue JUMP PADS launch you up high (rooftops, treetop decks). Smash POTS for coins and spend gold on TREASURE CHESTS.</div>' +
       '<div>Stand in a green SHRINE for a boost. Touch a purple one to call a challenge.</div>' +
       '<div>Every run is THREE ZONES, from morning to sunset, with MINIBOSSES, a GIANT snack and a STAMPEDE along the way. When a zone\'s PORTAL opens, step in for the next zone (you keep your build). After the third, the portal takes you to the KING!</div>' +
+      (PC3.HeroLv ? '<div><b>HEROES GROW</b> Your suit upgrades at level 10 and 20 of a run. And every hero has their own level that goes up the more you play them, with perks you keep.</div>' : '') +
       (PC3.Goals ? '<div><b>GOALS</b> pay gold for the SHOP: long ones to work on, plus 3 small jobs every day. Beat a King fast for a better MEDAL!</div>' : '') +
       '<div>Pick your POWERS at each level up: REROLL, SKIP or BANISH the cards you do not want. TIER 2 and TIER 3 make the snacks tougher.</div>' + (PC3.FUSIONS ? '<div>Get 2 weapons to LEVEL ' + PC.SNACK.FUSE3D.AT + ' and take them to THE BLENDER. It FUSES them into one, and you get a weapon slot back! The COOKBOOK shows what goes together.</div>' : ''));
     var b = el('div', 'f-btns', p);
@@ -488,7 +506,7 @@ window.PC3 = window.PC3 || {};
     setTimeout(function () { self.close(); }, 1900);
   };
   PC3.Front.tip = function () {
-    var tips = ['Finish GOALS and daily jobs for gold to spend in the SHOP.', 'Beat a King fast to win a GOLD medal.', 'Hop over Big Frank\'s stomp ring!', 'Slide right through a crowd of snacks.', 'Golden shrines only offer LEGENDARY boosts.',
+    var tips = ['Your suit upgrades at level 10 and level 20!', 'Every hero has their own level. Play one more to unlock perks.', 'Finish GOALS and daily jobs for gold to spend in the SHOP.', 'Beat a King fast to win a GOLD medal.', 'Hop over Big Frank\'s stomp ring!', 'Slide right through a crowd of snacks.', 'Golden shrines only offer LEGENDARY boosts.',
       'A weapon at max level plus its partner evolves in a chest.', 'Gold chests get pricier each time you open one.',
       'Rare cards carry a bonus boost.', 'Jump pads reach the rooftops, where most snacks cannot follow.'];
     return tips[(Math.random() * tips.length) | 0];

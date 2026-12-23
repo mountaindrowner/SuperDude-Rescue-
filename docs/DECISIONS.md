@@ -516,6 +516,13 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   bolt of his picture stay. CANON HEAD: Hispanic, light brown skin, faded sides and back, a visible part line, a messy comb over,
   black glasses, a neat mustache with light stubble. Six fronts were drawn (`concepts/mark_fronts/`); option 2 was used (our pick, shown to him).
 
+- **F57. PHASE 7 PART 2: HERO LEVELS + SUIT UPGRADES** (Mark, 2026-12-24: "Go", to "hero levels and suit upgrades for all four heroes").
+  PokéBonk's two kinds of growth (V0): friendship between runs, evolving inside one. Ours: every hero has their own level (20) that
+  grows with every run they play, win or lose, with 11 small perks; and at run level 10 and 20 the hero's SUIT upgrades in a show
+  (hits 12% harder, 12% more health, a heal), the same moment the BIG MOVE grows. Our choices, open to his say: the names (TURBO COAT /
+  SUPER DUDE SUIT, VOLT COAT / THUNDER SUIT, RESCUE ARMOR / CAPTAIN ARMOR, STAR JACKET / GALAXY SUIT) and the colours. The suits are
+  his approved sheets with the cloth dyed; hand-drawn suits (new art) only if he asks. Mark's electricity idea (F56) is still unanswered.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

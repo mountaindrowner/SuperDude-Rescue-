@@ -929,6 +929,24 @@
   .f-cook .rw .fv { margin: 0; font-size: 11px; flex: none; } .f-cook .rw span:last-child { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; } .f-cook .rw small { font-size: 11px; color: var(--mute); } .f-cook .rw i { color: var(--mute); font-style: normal; }
   .f-cook .rw .q { flex: none; width: 34px; height: 34px; border-radius: 9px; background: #1a2036; color: #c8a8e8; font-family: var(--ft); font-weight: 900; display: flex; align-items: center; justify-content: center; }
   .h-sheet .fz { color: #ff9fdc; line-height: 1.35; }
+  /* v0.99.94 HERO LEVELS + SUITS (phase 7) */
+  .hl-b { display: inline-block; flex: none; min-width: 26px; height: 26px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; border: 3px solid rgba(255,255,255,0.4); background: var(--hb, #d98a4e); color: #1a1f33; font: 900 13px/20px var(--ft); text-align: center; text-shadow: none; box-shadow: 0 2px 0 rgba(5,6,14,0.5); }
+  .f-tile { position: relative; } .f-tile .hl-b { position: absolute; right: 2px; bottom: 2px; min-width: 20px; height: 20px; border-width: 2px; font-size: 11px; line-height: 16px; }
+  .f-hlv, .hl-rep { display: flex; align-items: center; gap: 9px; width: 100%; box-sizing: border-box; padding: 6px 10px; border: none; border-radius: 14px; background: var(--paper); box-shadow: 0 2px 0 var(--paper3); color: var(--ink); text-align: left; font-family: var(--ft); cursor: pointer; }
+  .f-hlv.top { cursor: default; } .f-hlv .t, .hl-rep .t { flex: 1; min-width: 0; } .f-hlv .n, .hl-rep .n { font-size: 13px; font-weight: 900; } .f-hlv .g, .h-sub .res .hl-rep .g { margin: 3px 0 0; color: #a8e04a; font: 700 12px/1.25 var(--fb); } .f-hlv .go { color: var(--gold); font-size: 15px; }
+  .f-hlv .g-bar, .hl-rep .g-bar { margin-top: 3px; } .g-bar b { font-family: var(--ft); } .h-sub .res .hl-rep { margin: 8px 0; background: #131729; box-shadow: none; } .h-sub .res .hl-rep div { margin: 0; } .h-sub .res .hl-rep .g-bar { margin-top: 3px; background: #262d47; } .h-sub .res .g-bar b { color: #fff; } .h-sub .res .hl-rep > b { color: var(--gold); } .hl-rep em { color: var(--gold); font-style: normal; }
+  .f-perk { display: flex; align-items: center; gap: 10px; flex: none; padding: 7px 12px; border-radius: 14px; background: var(--paper); color: var(--ink2); font: 800 14px var(--ft); opacity: 0.75; } .f-perk.on { color: var(--ink); opacity: 1; } .f-perk span { flex: 1; } .f-perk small { display: block; color: var(--ink2); font: 700 12px var(--fb); } .f-perk b { color: var(--mute); font-size: 12px; white-space: nowrap; } .f-perk.on b { color: #a8e04a; }
+  .f-skins .f-skin { font-size: 11px; margin: 2px 2px 0 0; }
+  /* an upright phone: the hero's words beside the portrait, the kit under it at full width */
+  @media (max-aspect-ratio: 4/5) {
+    .f-hero { display: grid; grid-template-columns: 118px 1fr; gap: 3px 12px; align-content: start; } .f-hero > .f-info { display: contents; } .f-hero .f-portrait { grid-row: 1 / span 4; width: 118px; height: 118px; }
+    .f-hero .f-name, .f-hero .f-role, .f-hero .f-line, .f-hero .f-stats { grid-column: 2; } .f-hero .f-kit, .f-hero .f-hlv, .f-hero .f-skins { grid-column: 1 / -1; margin-top: 3px; } .f-hero .f-kit { font-size: 13px; }
+  }
+  .h-suit { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; bottom: 9%; z-index: 30; display: flex; align-items: center; gap: 14px; max-width: min(92vw, 460px); padding: 10px 26px 10px 12px; box-sizing: border-box; border-radius: 26px; background: var(--paper); box-shadow: 0 0 0 4px var(--sc), 0 8px 0 4px var(--edge), 0 16px 30px rgba(5,6,14,0.5); pointer-events: none; font-family: var(--ft); animation: hsIn 0.4s cubic-bezier(.3,1.6,.5,1) both; }
+  @media (min-aspect-ratio: 6/5) { .h-suit { left: 57%; right: auto; margin: 0; bottom: 20%; max-width: 40vw; } }
+  @keyframes hsIn { from { transform: translateY(60px) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  .h-suit img { width: 92px; height: 92px; border-radius: 20px; image-rendering: pixelated; box-shadow: 0 0 0 3px var(--sc); } .h-suit .k { color: var(--sc); font-size: 13px; font-weight: 900; letter-spacing: 0.08em; } .h-suit .n { color: #fff; font-size: 23px; font-weight: 900; line-height: 1.1; } .h-suit .l { color: #a8e04a; font-size: 14px; font-weight: 800; margin-top: 2px; }
+  #hud.h-suiting > :not(.h-suit):not(.h-flash):not(.h-fade) { opacity: 0; transition: opacity 0.2s; }
   /* v0.99.90 GOALS, JOBS, MEDALS (phase 7) */
   .g-badge { display: inline-block; min-width: 20px; height: 20px; padding: 0 5px; margin-left: 6px; box-sizing: border-box; border-radius: 999px; background: #ff4f5e; color: #fff; font: 900 13px/20px var(--ft); text-shadow: none; vertical-align: middle; animation: gPulse 1.1s ease-in-out infinite alternate; }
   @keyframes gPulse { from { transform: scale(1); } to { transform: scale(1.16); } }
@@ -1022,7 +1040,7 @@
 <canvas id="c3d"></canvas>
 <div id="hud"></div>
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
-<script>window.PC_BUILD = '0.99.93';</script>
+<script>window.PC_BUILD = '0.99.94';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {
@@ -1091,6 +1109,7 @@
     'src3d/edition3d.js',
     'src3d/front3d.js',
     'src3d/goals3d.js',
+    'src3d/hero3d.js',
     'src3d/lab3d.js',
     'src3d/map3d.js',
     'src3d/main3d.js',

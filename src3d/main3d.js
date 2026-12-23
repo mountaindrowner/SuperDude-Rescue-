@@ -102,6 +102,7 @@ window.PC3 = window.PC3 || {};
         return;
       }
       if (run.state === 'intro') { run.skipIntro(); PC3.input.jump = false; return; }   // any key skips the drop-in
+      if (run.state === 'suit') { run.suitSkip(); PC3.input.jump = false; return; }      // v0.99.94 and the suit show
       if (map.open) { if (code === 'Escape' || code === 'KeyM' || code === 'Tab') map.close(); return; }
       if (code === 'KeyM' || code === 'Tab') { map.toggle(); return; }
       if (code === 'Escape' || code === 'KeyP') PC3.togglePause();

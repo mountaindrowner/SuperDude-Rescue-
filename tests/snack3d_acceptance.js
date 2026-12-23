@@ -59,7 +59,7 @@ async function startRun(p, hero, stage, mortal) {
     // run into (each would pause the run with its own window)
     R.updateChests = R.updateCrates = R.updateLoot = function () {};
     R.shrineBoost = function () {}; R.startChallenge = function () {};
-    R.chests = []; R.shrines = [];
+    R.chests = []; R.shrines = []; R.noSuit = R.noHeroLv = true;      // v0.99.94: the suit show and the hero's perks only in their own tests
   }, !!mortal);
   // every test starts from normal play
   p.calm = () => p.evaluate(() => { const R = PC3.game; if (R.state !== 'play') { R.state = 'play'; PC3.hud.closeCards(); } R.hitStop = 0; });
@@ -1353,6 +1353,54 @@ async function startRun(p, hero, stage, mortal) {
     for (const [w, h] of [[402, 874], [874, 402], [1280, 720], [1366, 650]]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(250); const k = await page.evaluate(() => { PC3.front.main(); return [...PC3.front.root.querySelectorAll('.f-main .f-btn')].filter(e => e.getBoundingClientRect().bottom > innerHeight + 1).map(e => e.textContent); }); if (k.length) wide.push(['menu', w, h, k]); }
     await page.setViewportSize(vp); out.fits = !wide.length || wide;
     await page.evaluate(() => { PC3.front.close(); PC3.Rec.data = JSON.parse(window._gk[0]); PC3.Rec.save(); PC.SnackProfile.get().wallet = window._gk[1]; PC.SnackProfile.save(); });
+    return Object.values(out).every(v => v === true) || out;
+  });
+  // ---- v0.99.94 PHASE 7 PART 2: hero levels + suit upgrades (hero3d.js) ----
+  await test('grow', 'HERO LEVELS: every hero has their own, a short first run is a level-up, losing counts, the curve only climbs, a broken save is mended, perks are short plain words', async () => {
+    return await page.evaluate(() => {
+      const H = PC3.HeroLv, REC = PC3.Rec, keep = JSON.stringify(REC.get()), out = {}; REC.get().hx = 'junk'; out.mended = H.of('danny').lv === 1 && H.of('danny').n === 0; REC.get().hx = { danny: H.need(1) + 5, kevin: -4, mark: 1e9 };
+      out.own = H.of('danny').lv === 2 && H.of('danny').n === 5 && H.of('carlos').lv === 1 && H.of('kevin').lv === 1; out.top = H.of('mark').lv === PC.SNACK.HEROLV3D.MAX && H.of('mark').max; let up = true; for (let l = 1; l < 19; l++) if (H.need(l + 1) <= H.need(l)) up = false; out.curve = up;
+      out.first = H.runXp(150, 500, 0, false, 1) >= H.need(1) - 5 || H.runXp(150, 500, 0, false, 1); out.win = H.runXp(420, 4000, 6, true, 2) - H.runXp(420, 4000, 6, false, 2) === 180 && H.runXp(60, 0, 99, false, 1) === H.runXp(60, 0, 12, false, 1);
+      const bad = H.PERKS.filter(p => p[1].length > 46 || /\u2014|undefined|DMG|crit/i.test(p[1])).map(p => p[1]); out.words = !bad.length && H.PERKS.every((p, i) => !i || p[0] > H.PERKS[i - 1][0]) || bad;
+      REC.data = JSON.parse(keep); REC.save(); return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('grow', 'PERKS are in the next run, once: +health, speed, rerolls, less hurt; another hero does not get them; picking the hero twice never doubles them', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, H = PC3.HeroLv, REC = PC3.Rec, keep = JSON.stringify(REC.get()), out = {}, st0 = [R.stats, R.tools, R.banished, R.revives], w0 = R.weapons, h0 = R.heroId, hp0 = [R.hp, R.maxHp]; let xp = 0; for (let l = 1; l < 15; l++) xp += H.need(l); REC.get().hx = { danny: xp }; R.noHeroLv = false;
+      const snap = id => { R._setupStats(); R.setHero(id); const s = R.stats; return [R.maxHp, s.spdMult, s.dmgMult, R.tools.reroll, R.tools.skip, R.tools.banish, s.pickupMult, s.heroGuard || 0, s.heroUlt || 0].map(v => +v.toFixed(4)); }; const k = snap('kevin'), d = snap('danny'); R.setHero('danny'); const d2 = [R.maxHp, +R.stats.dmgMult.toFixed(4), R.tools.reroll];
+      out.gets = d[0] === k[0] + 10 && Math.abs(d[1] / k[1] - 1.03) < 0.001 && Math.abs(d[2] / k[2] - 1.05) < 0.001 && d[3] === k[3] + 1 && d[4] === k[4] + 1 && d[5] === k[5] + 1 && d[7] > 0 && d[8] > 0 && k[7] === 0 || [k, d]; out.once = d2[0] === d[0] && d2[1] === d[2] && d2[2] === d[3] || d2;
+      out.full = R.hp === R.maxHp; const f = R.soften(100); R.stats.heroGuard = 0; out.guard = f < R.soften(100); R.noHeroLv = true; REC.data = JSON.parse(keep); REC.save(); R._setupStats(); R.setHero(h0); R.weapons = w0; [R.stats, R.tools, R.banished, R.revives] = st0;  [R.hp, R.maxHp] = hp0; R.sh = 0; return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  for (const hero of ['danny', 'mark', 'kevin', 'carlos']) await test('grow', 'SUIT UPGRADE, ' + hero.toUpperCase() + ': at level 10 and 20 the show plays, nothing can hurt you, you get stronger and healed, the new clothes are really dyed (skin and hair are not), then your level-up cards', async () => {
+    return await page.evaluate(async (hero) => {
+      const R = PC3.game, X = PC.SNACK.SUIT3D, out = {}, st0 = [R.stats, R.tools, R.banished, R.revives], k = [R.weapons, R.director, R.heroId, R.level, R.xp, R.xpNext, R.hp, R.maxHp], C = PC3.camState, ol = R.openLevelUp; R.director = () => {}; R.enemies.length = 0; R._setupStats(); R.setHero(hero); R.noSuit = false; R.state = 'play'; R.pending = 0; R.ultStop(false); delete R.openLevelUp;
+      const J = PC3.suitJob(hero); for (let i = 0; i < 100 && J.im && !J.im.complete; i++) await new Promise(r => setTimeout(r, 30)); out.dyed = J.step(Infinity, PC3.scene) && J.done && J.tex.length === 2 && J.face.length === 2 && J.face.every(f => /^data:image/.test(f));
+      const px = t => { const A = PC.ART3D[hero], d = t.getContext().getImageData(0, 0, A.cw, A.ch).data; return d; }, im = new Image(); im.src = PC.ART3D[hero].file + '?v=' + window.PC_BUILD; await im.decode(); const A = PC.ART3D[hero], c = document.createElement('canvas'); c.width = A.cw; c.height = A.ch; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const o = g.getImageData(0, 0, A.cw, A.ch).data;
+      out.cloth = J.tex.every(t => { const d = px(t); let all = 0, ch = 0, skin = 0, sk = 0, al = 0; for (let i = 0; i < o.length; i += 4) { if (o[i + 3] < 128) { if (d[i + 3] > 127) al++; continue; } all++; const df = Math.abs(o[i] - d[i]) + Math.abs(o[i + 1] - d[i + 1]) + Math.abs(o[i + 2] - d[i + 2]) > 30; if (df) ch++; const mx = Math.max(o[i], o[i + 1], o[i + 2]), s = mx ? (mx - Math.min(o[i], o[i + 1], o[i + 2])) / mx : 0; if (o[i] > 215 && o[i + 1] > 130 && o[i + 1] < 190 && s > 0.4) { skin++; if (df) sk++; } } return ch / all > 0.1 && ch / all < 0.7 && sk <= skin * 0.03 && !al; });
+      for (const [n, lv] of [[1, 10], [2, 20]]) { R.level = lv - 1; R.hp = 5; const m0 = R.maxHp, d0 = R.stats.dmgMult, yaw = C.yaw; R.state = 'play'; R.pending = 0; R.xpNext = 100; R.xp = 99.99; R.addXp(0.1); const s0 = R.state === 'suit'; R.hurt(50); const safe = R.hp > m0 * 0.5; let g2 = 0, card = false, seen = 0; while (R.state === 'suit' && g2++ < 300) { R.update(0.03); card = card || !!document.querySelector('.h-suit'); seen += R.hero.sp.isVisible ? 1 : 0; }
+        const sp = R.hero.sp; out['suit' + n] = s0 && safe && card && R.state === 'cards' && R.suit === n && g2 > 60 && g2 < 200 && !document.querySelector('.h-suit') && Math.abs(R.maxHp - m0 * (1 + X.HP)) < 1.1 && R.stats.dmgMult > d0 * 1.1 && sp === R.hero.sps[n] && R.hero.sps.filter(q => q.isVisible).length <= 1 && Math.abs(C.yaw - yaw) < 0.001 && !C.cine && !PC3.hud.root.classList.contains('h-suiting') || [s0, safe, card, R.state, R.suit, g2, R.maxHp, m0]; PC3.hud.closeCards(); R.pending = 0; R.state = 'play'; }
+      R.hud.frame(R, 0.016); out.portrait = /^data:/.test(R.hud.port.src); out.once = R.suitDue() === 0; R.setHero(hero); out.off = R.suit === 0 && !R.hero.sps && R.hero.sp.isVisible !== undefined; R.hud.frame(R, 0.016); out.plain = /portrait_/.test(R.hud.port.src);
+      R.noSuit = true; R._setupStats(); R.setHero(k[2]); [R.stats, R.tools, R.banished, R.revives] = st0; R.weapons = k[0]; R.director = k[1]; [R.level, R.xp, R.xpNext, R.hp, R.maxHp] = k.slice(3); R.openLevelUp = ol; R.iframes = 0; R.shake = 0; R.pending = 0; return Object.values(out).every(v => v === true) || out;
+    }, hero);
+  });
+  await test('grow', 'the suit show can be skipped (any key or tap, after half a second) and still gives everything; two levels at once play both; if the sheet cannot be dyed the hero is tinted and the upgrade still comes', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, out = {}, st0 = [R.stats, R.tools, R.banished, R.revives], k = [R.weapons, R.director, R.heroId, R.level, R.xp, R.xpNext, R.hp, R.maxHp], ol = R.openLevelUp; R.director = () => {}; R.enemies.length = 0; R._setupStats(); R.setHero('danny'); R.noSuit = false; let cards = 0; R.openLevelUp = function () { const n = this.state === 'play' && this.suitDue(); if (n) this.suitStart(n); else { cards++; this.pending = 0; } };
+      R.level = 21; R.pending = 1; R.state = 'play'; R.openLevelUp(); PC3.onKey('Space'); R.update(0.03); out.tooSoon = R.suitA && R.suitA.t < 1; let g = 0; while (R.suitA && R.suitA.t < 0.6) R.update(0.03); PC3.onKey('Space'); R.update(0.03); out.change = R.suitA.done && R.suit === 1; PC3.onKey('Space'); R.update(0.03); out.second = R.suit === 2 && R.state === 'suit' && cards === 0; while (R.state === 'suit' && g++ < 300) R.update(0.03); out.both = R.suit === 2 && cards === 1 && R.state === 'play';
+      R._setupStats(); R.setHero('danny'); const J = PC3.suitJob('danny'), was = [J.done, J.fail]; J.done = false; J.fail = true; R.level = 10; R.state = 'play'; R.openLevelUp(); g = 0; while (R.state === 'suit' && g++ < 300) R.update(0.03); out.tint = R.suit === 1 && !!R.hero.tint && R.state === 'play'; J.done = was[0]; J.fail = was[1]; R.hero.tint = null;
+      R.noSuit = true; R._setupStats(); R.setHero(k[2]); [R.stats, R.tools, R.banished, R.revives] = st0; R.weapons = k[0]; R.director = k[1]; [R.level, R.xp, R.xpNext, R.hp, R.maxHp] = k.slice(3); R.openLevelUp = ol; R.iframes = 0; R.shake = 0; R.pending = 0; return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('grow', 'the HERO PAGE shows the level, the bar, what comes next and the suits; the HERO FILE lists every perk; the results give the XP; NEXT and BACK stay on an upright phone', async () => {
+    const out = await page.evaluate(() => {
+      const F = PC3.front, REC = PC3.Rec, H = PC3.HeroLv, o = {}; window._gr = JSON.stringify(REC.get()); REC.get().hx = { danny: H.need(1) + 20 }; F.open(); F.heroI = 0; F.heroes(); const t = F.root.querySelector('.f-hlv').textContent; o.page = /HERO LEVEL 2/.test(t) && /Level 3: Run 3% faster/.test(t) && /TURBO COAT/.test(F.root.textContent) && F.root.querySelectorAll('.f-tile .hl-b').length === PC3.HERO_IDS.length || t;
+      F.root.querySelector('.f-hlv').click(); o.file = F.screen === 'perks' && F.root.querySelectorAll('.f-perk').length === H.PERKS.length + 2 && F.root.querySelectorAll('.f-perk.on').length === 3; F._back(); o.back = F.screen === 'heroes';
+      const R = PC3.game, k = [R.state, R.kills, R.t, R.runT, R.bossN, R.finishEnd]; R.noHeroLv = false; R.state = 'play'; R.kills = 900; R.t = 170; R.runT = 0; R.bossN = 1; R.heroId = 'danny'; const x0 = REC.get().hx.danny; R.finishEnd(false); const gain = H.runXp(170, 900, 1, false, 1), tx = PC3.hud.overlay.textContent; o.results = REC.get().hx.danny === x0 + gain && /DANNY LEVEL UP!/.test(tx) && /NEW: Run 3% faster/.test(tx) && tx.indexOf('+' + gain) > 0 || tx; PC3.hud.closeCards(); R.noHeroLv = true; [R.state, R.kills, R.t, R.runT, R.bossN] = k; return o;
+    });
+    const vp = page.viewportSize(), bad = []; for (const [w, h] of [[402, 874], [360, 740]]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(250); const q = await page.evaluate(() => { const r = []; PC3.HERO_IDS.forEach((id, i) => { PC3.front.heroI = i; PC3.front.heroes(); if ([...PC3.front.root.querySelectorAll('.f-btns .f-btn')].some(e => e.getBoundingClientRect().bottom > innerHeight + 1) && innerWidth > 390) r.push(id + ' keys'); if ([...PC3.front.root.querySelectorAll('.f-heroes *')].some(e => { const b = e.getBoundingClientRect(); return b.width && (b.right > innerWidth + 1 || b.left < -1); })) r.push(id + ' wide'); }); return r; }); if (q.length) bad.push([w, q]); }
+    await page.setViewportSize(vp); out.fits = !bad.length || bad; await page.evaluate(() => { PC3.front.heroI = 0; PC3.front.close(); PC3.Rec.data = JSON.parse(window._gr); PC3.Rec.save(); PC3.game.state = 'play'; });
     return Object.values(out).every(v => v === true) || out;
   });
   await test('map', 'no two stage recipes share a top-level name (v0.99.63: the Underground\'s MOUND overwrote the park\'s and put its mound + pillars in the lake)', async () => {

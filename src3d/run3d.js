@@ -4079,7 +4079,7 @@ window.PC3 = window.PC3 || {};
     if (this.hurtFlash > 0) this.hurtFlash -= dt;
     if (this.shake > 0) this.shake -= dt * 1.5;
     this.numStep(dt);
-    this.draw(live || this.state === 'intro' ? dt : 0);
+    this.draw(live || this.state === 'intro' || this.state === 'suit' ? dt : 0);
     // v0.99.67 TRAUMA SHAKE (PokéBonk): the offset grows with shake SQUARED on smooth waves, so small
     // shakes stay gentle and big ones land; no white-noise jitter
     var tr = Math.min(0.7, Math.max(0, this.shake)), sa = tr * tr * 0.55, tt = PC3.now || 0;
@@ -4283,7 +4283,7 @@ window.PC3 = window.PC3 || {};
         e.sph = (e.sph === undefined ? Math.random() * 5 : e.sph) + dt * (0.6 + (e.spd || 80) / 160);
         e.hitT = e.flash > 0 ? 1 : Math.max(0, (e.hitT || 0) - dt * 6);
         var tintC = col === FLASH || col === WHITE ? null : col;
-        SS.add(e.mk || e.key, { x: e.x, y: e.y, alt: rise + fly, ang: e.ang, sc: e.sc * (e.growT > 0 ? 1 + e.growT * 0.9 : 1), ph: e.sph, moving: frozen || e.spawnT > 0 || e.holdT > 0 ? 0 : 1,
+        SS.add(e.mk || e.key, { x: e.x, y: e.y, alt: rise + fly, ang: e.ang, sc: e.sc * (e.growT > 0 ? 1 + e.growT * 0.9 : 1), ph: e.sph, moving: frozen || e.spawnT > 0 || e.holdT > 0 || this.state === 'suit' ? 0 : 1,
           col: e.armor && !tintC ? [0.85, 0.85, 0.9] : tintC, flash: e.hitT, squash: e.hitT * 0.6 + (e.shrinkT > 0 ? e.shrinkT * 1.1 : 0),
           outline: e.giant || e.mini ? 2 : e.elite ? 1 : 0 });
         // v0.99.87 THE BIG GUMMY WORM: a sprite head with its striped body slithering behind it (Mark: it slithers)
@@ -4513,6 +4513,7 @@ window.PC3 = window.PC3 || {};
     var blink = this.iframes > 0 && Math.floor(t * 20) % 2 === 0;
     this.hero.sp.isVisible = true;
     this.hero.sp.color.set(1, this.hurtFlash > 0 ? 0.5 : 1, this.hurtFlash > 0 ? 0.5 : 1, blink ? 0.55 : 1);
+    if (this.hero.tint && this.suit) { var ht = this.hero.tint, hc = this.hero.sp.color; hc.r *= 0.55 + 0.45 * ht[0]; hc.g *= 0.55 + 0.45 * ht[1]; hc.b *= 0.55 + 0.45 * ht[2]; }      // v0.99.94 a suit where the sheet could not be dyed
     this.gfx.place(this.hero, this.px, this.py, this.alt, this.moveAmt > 0.05 ? this.face : null, this.moveAmt, dt, 10,
       { air: this.alt > this.floorY + 0.06 || this.vy > 0.01, vy: this.vy, run: !!this.sprinting, spd: this.gSpd || 0,
         slide: this.slideT > 0 ? 1 - this.slideT / 0.42 : -1 });

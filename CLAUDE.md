@@ -78,7 +78,7 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 236/236,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 244/244,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -430,6 +430,11 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
   `popStep`; `e.grw` = steps grown), trait = `heroId === 'mark'` in popStep + the kill wrap, big move `STEP.mark` + `gfx.miniBills`, height = Danny's
   (`PC3.HERO_SIZE` could change one), fusion `balloon`. A pop never pops another by itself (it ran away to 6,000 damage a second). He is in PC.ROSTER only on the 3D page.
   A NEW HERO needs: art + portrait, front3d ALL_HEROES + ART3D_OVER, HERO_KIT / HERO_ABILITY / BIG_MOVES + STEP / HERO_GROWTH, heroCol, a weapon, the suite's hero lists.
+- PHASE 7 PART 2, GROWING YOUR HEROES (v0.99.94, DECISIONS F57): `src3d/hero3d.js` (loaded after goals3d) + `HEROLV3D`, `SUIT3D` in tuning.js.
+  HERO LEVELS: `PC3.HeroLv` (`of(id)`, `runXp`, `PERKS`), XP in `pc3d.rec` `.hx`; `run.heroPerks()` runs in setHero, once per `stats` object. A perk
+  that a passive could overwrite has its own stat (`heroGuard`, `heroUlt`). Pages: `F.heroes` bar, `F.perks`. SUITS: `PC3.SUITS[hero]` = two dyes of
+  the hero's own sheet by `PART` (a colour range -> a 4-colour ramp), made by `PC3.suitJob(id)` a few ms a frame; `run.suitDue / suitStart / suitStep / suitEnd`
+  (run state 'suit'), `hero.sps` = the bodies, always use `hero.sp`. Tests set `R.noSuit` / `R.noHeroLv`. A NEW HERO needs a SUITS row (and maybe a PART).
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

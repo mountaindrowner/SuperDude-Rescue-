@@ -579,7 +579,7 @@ PC.SNACK = PC.SNACK || {};
       evo: [[1, 80], [5, 250], [15, 800]],              fuse: [[1, 100], [10, 400], [30, 1500]],
       combos: [[3, 80], [6, 200]],                      bigs: [[1, 40], [25, 150], [150, 500]],
       supers: [[1, 60], [20, 300]],                     heroes: [[2, 300], [3, 600], [4, 1000]],
-      jobs: [[3, 80], [30, 400], [100, 1200]],
+      jobs: [[3, 80], [30, 400], [100, 1200]],          herolv: [[5, 200], [10, 500], [20, 2000]],
     },
     // TODAY'S JOBS: one from each row, [what, how many]; easy = any run, hard = a good run   vs PB 3 a day, 60 / 100 / 160 + 50
     JOBS: [
@@ -593,6 +593,20 @@ PC.SNACK = PC.SNACK || {};
     MEDAL: [0, 1e9, 570, 480, 420],
     MEDAL_BIG: { jungle: 30 },          // a map twice the size: longer walks to the portals     vs PB +180 s
     SAVE_SEC: 8,                        // write the counters this often in a run
+  };
+  // GROWING YOUR HEROES (v0.99.94, phase 7 part 2; src3d/hero3d.js; docs/pb_compare/ PLY-9, PLY-16, META-4)
+  // HERO LEVELS, kept between runs. A run's XP: 8 a minute + 2 x root of the snacks + 15 a boss (12 at most) + a win
+  // 60 x (1 + tier): the formula is PB's friendship. A level costs BASE + GROW x level^1.5.    vs PB 80 + 50 x, 30 levels, runs twice as long
+  // So: a short first run (~70) is a level-up already, a great run ~200, level 10 ~25 good runs, level 20 ~85.
+  T.HEROLV3D = { PER_MIN: 8, PER_ROOT: 2, PER_BOSS: 15, BOSS_CAP: 12, WIN: 60, BASE: 40, GROW: 25, MAX: 20 };
+  // SUIT UPGRADES inside a run (the BIG MOVE grows at the same levels: one big moment, not two)
+  T.SUIT3D = {
+    AT: [10, 20],                    // run levels                                            vs PB each character's own levels (~16 / 36)
+    DMG: 0.12, HP: 0.12,             // hits harder, more health                               vs PB +12% / +12% a stage
+    HEAL_MIN: 0.5, HEAL_ADD: 0.3,    // at least half your health, then 30% more                vs PB the same
+    SHOW: 1.3, END: 3.4, SAFE: 2.0,  // the change, the end of the show, safe after it (s)     vs PB 3.6 s, 2.6 s safe
+    PUSH: 230,                       // the snacks this near are blown back
+    MS: 5,                           // the suits are dyed this many ms a frame at the start of a run
   };
   // MAIN STREET 3D run ending (v0.90.0, the Megabonk homage): a BOSS PORTAL
   // opens mid-run; step in to fight KING FRANK for the win. Wait until the

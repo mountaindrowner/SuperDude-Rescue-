@@ -16,6 +16,16 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-24 - v0.99.94 (page Version 110): PHASE 7 PART 2: HERO LEVELS + SUIT UPGRADES (Mark: "Go"; F57).**
+  - Every hero has their own level, 11 perks, a HERO FILE page, XP on the results. A short first run (~70 XP) is a level-up.
+  - At run level 10 and 20 the suit upgrades: a 3.4 s show (any tap skips), +12% damage, +12% health, a heal, new colours on every
+    frame, the portrait and the MINI MARKS too.
+  - Bot (real health, tier 1, Main Street): Danny 369 and 379 s, Mark 262 s: as before (377; 298, 379). ~140-180 XP a run.
+  - The JUNGLE EDITION has both for Danny: a new zip was made (optional for Mark to upload).
+  - ASK MARK: the suit colours and names; electricity in Mark's pops; earning stages (F53).
+  Suite 244/244.
+  NEXT: PHASE 7 PART 3: RESCUED HELPERS (allies), DARES, CITY EVENTS.
+
 - **2026-12-23 - v0.99.93 (page Version 109): SUPER DUDE MARK again (F56): Danny's height, a Hispanic face, faded sides + a messy comb over
   with a part, everything redrawn.**
   - Six fronts (tools/art/pl3d/concepts/mark_fronts), option 2 used; 8 directions; walk / run / jump / slide, jump and slide drawn twice and the cleaner take kept.

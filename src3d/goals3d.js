@@ -37,7 +37,7 @@ window.PC3 = window.PC3 || {};
   function plural(one, many) { return function (n) { return n === 1 ? one : many.replace('#', num(n)); }; }
   var L = [
     { id: 'runs', name: 'LUNCH CREW', icon: 'icon_passive_lunchbox', how: plural('Finish a run', 'Finish # runs'), val: function (g) { return g.life.runs; } },
-    { id: 'lv', name: 'POWERING UP', icon: 'icon_passive_growth', how: function (n) { return 'Reach level ' + n + ' in one run'; }, val: function (g) { return g.life.lv; } },
+    { id: 'lv', name: 'POWERING UP', icon: 'icon_passive_juice', how: function (n) { return 'Reach level ' + n + ' in one run'; }, val: function (g) { return g.life.lv; } },
     { id: 'zone', name: 'EXPLORER', icon: 'icon_passive_shoes', how: function (n) { return 'Reach zone ' + n; }, val: function (g) { return g.life.zone; } },
     { id: 'pops', name: 'SNACK STOPPER', icon: 'still_d1_fry', how: function (n) { return 'Stop ' + num(n) + ' snacks'; }, val: function (g) { return g.life.pops; } },
     { id: 'elites', name: 'GOLD RUSH', icon: 'still_d1_popcorn', how: function (n) { return 'Stop ' + n + ' golden snacks'; }, val: function (g) { return g.life.elites; } },
@@ -56,6 +56,7 @@ window.PC3 = window.PC3 || {};
     { id: 'bigs', name: 'BIG MOVER', icon: 'icon_ult_danny', how: plural('Use your BIG MOVE', 'Use your BIG MOVE # times'), val: function (g) { return g.life.bigs; } },
     { id: 'supers', name: 'SUPER SAVER', icon: 'icon_ult_kevin', how: plural('Save up for a SUPER BIG MOVE', 'Use # SUPER BIG MOVES'), val: function (g) { return g.life.supers; } },
     { id: 'heroes', name: 'TEAM PLAYER', icon: 'icon_passive_coat', full: true, how: plural('Beat a King with any hero', 'Beat a King with # heroes'), val: function (g) { return size(g.hero); } },
+    { id: 'herolv', name: 'SUPER STAR', icon: 'icon_passive_growth', how: function (n) { return 'Get a hero to level ' + n; }, val: function () { var m = 1; if (PC3.HeroLv) PC3.HERO_IDS.forEach(function (h) { m = Math.max(m, PC3.HeroLv.of(h).lv); }); return m; } },
     { id: 'jobs', name: 'HARD WORKER', icon: 'icon_passive_battery', how: function (n) { return 'Finish ' + n + ' daily jobs'; }, val: function (g) { return g.life.jobs; } },
   ];
   G.LIST = L.filter(function (D) { return !(D.full && PC3.EDITION) && X.STEPS[D.id]; });        // an edition has one stage and one hero

@@ -96,7 +96,7 @@ window.PC3 = window.PC3 || {};
     if (this._lvN !== R.level) { if (this._lvN) { this.lv.classList.remove('pop'); void this.lv.offsetWidth; this.lv.classList.add('pop'); } this._lvN = R.level; this.lv.textContent = 'Lv ' + R.level; }
     if (this._hero !== R.heroId) {
       this._hero = R.heroId;
-      this.port.src = 'assets/art3d/portrait_' + R.heroId + '.png?v=' + (window.PC_BUILD || 'dev');
+      this.port.src = (R.suitFace && R.suitFace()) || 'assets/art3d/portrait_' + R.heroId + '.png?v=' + (window.PC_BUILD || 'dev');
       var HD = PC.heroById ? PC.heroById(R.heroId) : null; this.heroName.textContent = HD && HD.name ? HD.name : String(R.heroId || '').toUpperCase();
     }
     // the stage plate: name, zone pips (done green, now red), the tier pill
@@ -691,7 +691,7 @@ window.PC3 = window.PC3 || {};
     if (this._cut && this._cut.parentNode) this._cut.parentNode.removeChild(this._cut);
     if (this._ban && this._ban.parentNode) this._ban.parentNode.removeChild(this._ban);
     this._banT = Date.now() + 1200;                                              // notices wait for it
-    var up = this.upright(), c = this._cut = el('div', 'h-ultcut' + (sup ? ' super' : ''), this.root, '<div class="band"><i></i></div><img src="assets/art3d/portrait_' + id + '.png?v=' + (window.PC_BUILD || 'dev') + '"><div class="tx">' + (sup ? '<b>SUPER</b>' : '') + '<div class="nm"></div></div>');
+    var up = this.upright(), c = this._cut = el('div', 'h-ultcut' + (sup ? ' super' : ''), this.root, '<div class="band"><i></i></div><img src="' + ((PC3.game && PC3.game.suitFace && PC3.game.suitFace()) || 'assets/art3d/portrait_' + id + '.png?v=' + (window.PC_BUILD || 'dev')) + '"><div class="tx">' + (sup ? '<b>SUPER</b>' : '') + '<div class="nm"></div></div>');
     c.style.setProperty('--uc', col);
     if (PC3.UI) PC3.UI.title(c.querySelector('.nm'), name + '!', { col: 'white', scale: up ? 6 : 9, max: Math.min(620, (window.innerWidth || 600) / (PC3.uiZ || 1) * (up ? 0.44 : 0.52)) }); else c.querySelector('.nm').textContent = name + '!';
     setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 1150);
@@ -741,6 +741,7 @@ window.PC3 = window.PC3 || {};
       did.slice(0, 4).forEach(function (q) { h += '<div class="g-did"><i>' + q[0] + '</i><span>' + q[1] + '</span><b>+' + q[2] + '</b></div>'; });
       if (did.length > 4) h += '<div class="note">AND ' + (did.length - 4) + ' MORE!</div>';
       if (P.waiting) gb = { label: 'CLAIM YOUR GOLD (' + P.waiting + ')', fn: function () { try { sessionStorage.removeItem('pc3d.quick'); sessionStorage.setItem('pc3d.page', 'goals'); } catch (e) {} location.reload(); } };
+      if (P.hero && PC3.HeroLv) h = PC3.HeroLv.report(P.hero) + h;                    // v0.99.94 the hero's own level
       if (h) sub = sub.replace('<div class="note">Spend your gold', h + '<div class="note">Spend your gold');
       if (gb) sub = sub.replace('<div class="note">Spend your gold in the SHOP on the main menu.</div>', '');
     }
