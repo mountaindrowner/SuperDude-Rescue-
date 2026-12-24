@@ -3952,6 +3952,7 @@ window.PC3 = window.PC3 || {};
       var vx = this.moveAmt > 0.05 ? wx * spd : 0, vy2 = this.moveAmt > 0.05 ? -wz * spd : 0;
       // SLIDE: a fast low burst you can slip through snacks with
       if (this.slideCd > 0) this.slideCd -= dt;
+      if (I.slide && this.slamTry && this.slamTry()) I.slide = false;               // v0.99.99 in the air it is the SNACK SLAM (feel3d.js)
       if (I.slide && this.slideCd <= 0) {
         this.slideT = 0.42; this.slideCd = 1.1; this.slideAng = this.face;
         if (PC.audio && PC.audio.slide) PC.audio.slide();
@@ -3963,6 +3964,7 @@ window.PC3 = window.PC3 || {};
         vx = Math.cos(this.slideAng) * ss; vy2 = Math.sin(this.slideAng) * ss;
         this.gfx.glow.burst(this.px / U, this.floorY + 0.1, -this.py / U, 0.5, 0.15, 0.35, PC3.GLOW.dot, [0.6, 0.55, 0.7]);
       }
+      if (this.slamA) { vx *= 0.25; vy2 *= 0.25; }                                  // the slam goes DOWN
       var cmv = this.cityEv && this.cityMove ? this.cityMove(vx, vy2, dt) : null; if (cmv) { vx = cmv[0]; vy2 = cmv[1]; }      // v0.99.96 you skid in the soda rain
       vx += this.kvx; vy2 += this.kvy;
       this.kvx *= Math.max(0, 1 - dt * 4); this.kvy *= Math.max(0, 1 - dt * 4);
@@ -4057,15 +4059,17 @@ window.PC3 = window.PC3 || {};
         }
       }
       if (this.alt > this.floorY || this.vy > 0) {
-        this.vy -= GRAV * (this.gravK || 1) * dt; this.alt += this.vy * dt;      // gravK: the JELLO QUAKE
+        this.vy -= GRAV * (this.gravK || 1) * dt; if (this.slamA) this.vy = -S.FEEL3D.SLAM.SPEED; this.alt += this.vy * dt;      // gravK: the JELLO QUAKE
         if (this.alt < this.floorY && this.vy > 0) this.alt = this.floorY;   // rising over a low thing: carried over its top, the hop goes on
         else if (this.alt <= this.floorY) {
           if (this.cityEv && this.cityLand) this.cityLand(-this.vy);
+          if (this.feelLand) this.feelLand(-this.vy);
           if (this.vy < -9 && PC.audio && PC.audio.land) PC.audio.land();
           if (this.vy < -9) this.gfx.glow.burst(this.px / U, this.floorY + 0.1, -this.py / U, 0.4, 2.4, 0.3, PC3.GLOW.ring, [0.7, 0.65, 0.8]);
           this.alt = this.floorY; this.vy = 0; this.jumps = 0;
         }
       } else this.alt = this.floorY;
+      if (this.feelTick) this.feelTick(dt);                 // v0.99.99 squash + stretch, the slam's rest
       if (this.iframes > 0) this.iframes -= dt;
       if (this.freezeT > 0) this.freezeT -= dt;
       if (this.ultTick) this.ultTick(dt);                   // v0.99.81 THE BIG MOVES (ult3d.js)
@@ -4111,6 +4115,7 @@ window.PC3 = window.PC3 || {};
     this.camY = this.camY === undefined ? cyT : this.camY + (cyT - this.camY) * Math.min(1, dt * 6);
     PC3.updateCamera(dt, this.px / U + shx, this.camY, -this.py / U + shz,
       live ? mv : null);
+    if (this.feelCam) this.feelCam(dt);                                             // v0.99.99 the view widens with speed
     // see-through: fade whatever building stands between the camera and Danny
     if (PC3.city) PC3.city.fade(PC3.cam.position, this.px / U, this.alt, -this.py / U, HERO_H, dt);
     this.hud.frame(this, dt);
@@ -4555,6 +4560,7 @@ window.PC3 = window.PC3 || {};
     var inAir = this.alt > this.floorY + 0.06 || this.vy > 0.01;
     if (this.moveAmt <= 0.05) { this.hero.row = PC3.dirRow(this.face); if (!inAir && !(this.slideT > 0)) this.hero.sp.cellIndex = this.hero.row * this.hero.cols; else this.gfx.place(this.hero, this.px, this.py, this.alt, null, 0, 0, 10, { air: inAir, vy: this.vy, run: false, spd: 0, slide: this.slideT > 0 ? 1 - this.slideT / 0.42 : -1 }); }
     if (this.introT !== undefined || this.landT > 0) this.drawIntro(G, dt);
+    else if (this.popT === undefined && !this.ultA && this.drawSquash) this.drawSquash();      // v0.99.99
     // v0.97.0: Danny as Mark's rigged 3D model (settings DANNY LOOK)
     var HM = PC3.heroModel;
     if (HM && HM.ready) {

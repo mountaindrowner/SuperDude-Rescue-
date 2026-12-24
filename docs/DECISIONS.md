@@ -563,6 +563,14 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
 - **F66. EVERY WEAPON MUST HURT A BOSS** (a bug found with the bots): KEVIN's jets only ever aimed at snacks and the VORTEX skipped bosses,
   so in a King's quiet arena they did nothing. A grown WHISK swung past a King beside you. Fixed + a test over all weapons.
 
+- **F67. HOW IT FEELS** (Mark, 2026-12-24: "Go, start phase 8", to "Danny's Tips ..., a slam attack from a jump, and more bounce in how the
+  heroes move"). SNACK SLAM = SLIDE in the air (no new button: SLIDE turns into a gold SLAM key while you are high enough); the higher the
+  fall, the bigger. Squash + stretch on the hero, a red edge when you are hurt, a view that widens with speed. Measured: slamming all the
+  time doubles the first minute's snacks, a reward for playing, not a must.
+- **F68. DANNY'S TIPS.** 12 of them, one at the moment it is needed, once ever, the game waits while you read; doing it pays 5 gold. No goal
+  line stays on the screen (his "too cluttered on Portrait Mobile"), which is where we leave PokéBonk's coach. OFF / ON (= from the start)
+  in SETTINGS. After 3 runs the basics are taken as known.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

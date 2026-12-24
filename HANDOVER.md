@@ -16,6 +16,13 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-24 - v0.99.99 (page Version 115): PHASE 8 PART 1: SNACK SLAM, SQUASH + STRETCH, SPEED VIEW, DANNY'S TIPS (F67, F68).**
+  - First minute (bot, Danny): 57 snacks without slams, ~110 slamming all the time.
+  - A first run shows 9 tips in ~100 s, each once ever. SETTINGS has DANNY'S TIPS: ON / OFF.
+  - ASK MARK: electricity in Mark's pops; earning stages (F53).
+  Suite 261/261.
+  NEXT: PHASE 8 PART 2: THE LAUNCH: version 1.0, itch/PAGE.md rewritten for the 3D game (it still describes the 2D one), new screenshots, a GIF, a cover.
+
 - **2026-12-24 - v0.99.98 (page Version 114): PHASE 7 PART 4: ENDLESS LUNCH (F64, F65). PHASE 7 IS DONE.**
   - The tour of all six stages, a King each, round and round; its own card, record, goal (NEVER FULL) and FINISH LUNCH.
   - 13 courses in a row without an error; a map change takes under 1 s; meshes / textures steady.

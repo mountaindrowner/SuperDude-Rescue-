@@ -440,6 +440,7 @@ window.PC3 = window.PC3 || {};
     if (PC3.snackLabel) toggle(PC3.snackLabel, PC3.cycleSnacks);
     toggle(function () { return 'MUSIC: ' + (PC3.musicStyle() === 'rock' ? 'ROCK SYNTH' : 'CLASSIC TRACKS'); },
       function () { PC3.setMusicStyle(PC3.musicStyle() === 'rock' ? 'classic' : 'rock'); try { PC.audio.startMusic(PC3.music.want || 'city'); } catch (e) {} });
+    if (PC3.tipsOn) toggle(function () { return 'DANNY\'S TIPS: ' + (PC3.tipsOn() ? 'ON' : 'OFF'); }, function () { PC3.tipsOn(!PC3.tipsOn()); });
     toggle(function () { return 'GRAPHICS: ' + PC3.QUALITY_NAME[PC3.quality()]; }, PC3.cycleQuality);
     var b = el('div', 'f-btns', p);
     this.btn(b, 'BACK', function () { self.main(); }, true);
@@ -452,6 +453,7 @@ window.PC3 = window.PC3 || {};
       '<div><b>MOVE</b> WASD or left thumb</div>' +
       '<div><b>CAMERA</b> drag to turn and tilt, wheel or pinch to zoom, CAM for presets</div>' +
       '<div><b>HOP</b> SPACE or HOP (tap again in the air to DOUBLE HOP)</div>' +
+      '<div><b>SNACK SLAM</b> C or SLAM in the air: crash down on the snacks. The higher, the bigger!</div>' +
       '<div><b>SPRINT</b> hold SHIFT, or push the stick all the way</div>' +
       '<div><b>SLIDE</b> C or SLIDE (zip right through the snacks)</div>' +
       '<div><b>BIG MOVE</b> R, or tap its button when it is full. Stopping snacks fills it. Save it up past full for a SUPER one!</div>' +
@@ -518,7 +520,7 @@ window.PC3 = window.PC3 || {};
     setTimeout(function () { self.close(); }, 1900);
   };
   PC3.Front.tip = function () {
-    var tips = ['ENDLESS LUNCH visits every place and every King. How far can you go?', 'Feeling brave? Take a DARE at a portal for a better prize.', 'City events! In a PIE FIGHT the pies hit the snacks too.', 'JELLO QUAKE? Jump, and land on the snacks!', 'A RUNAWAY PIGGY BANK spills coins every time you hit it.', 'Your suit upgrades at level 10 and level 20!', 'Every hero has their own level. Play one more to unlock perks.', 'Finish GOALS and daily jobs for gold to spend in the SHOP.', 'Beat a King fast to win a GOLD medal.', 'Hop over Big Frank\'s stomp ring!', 'Slide right through a crowd of snacks.', 'Golden shrines only offer LEGENDARY boosts.',
+    var tips = ['Press SLIDE in the air for a SNACK SLAM. The higher you are, the bigger it is!', 'ENDLESS LUNCH visits every place and every King. How far can you go?', 'Feeling brave? Take a DARE at a portal for a better prize.', 'City events! In a PIE FIGHT the pies hit the snacks too.', 'JELLO QUAKE? Jump, and land on the snacks!', 'A RUNAWAY PIGGY BANK spills coins every time you hit it.', 'Your suit upgrades at level 10 and level 20!', 'Every hero has their own level. Play one more to unlock perks.', 'Finish GOALS and daily jobs for gold to spend in the SHOP.', 'Beat a King fast to win a GOLD medal.', 'Hop over Big Frank\'s stomp ring!', 'Slide right through a crowd of snacks.', 'Golden shrines only offer LEGENDARY boosts.',
       'A weapon at max level plus its partner evolves in a chest.', 'Gold chests get pricier each time you open one.',
       'Rare cards carry a bonus boost.', 'Jump pads reach the rooftops, where most snacks cannot follow.'];
     return tips[(Math.random() * tips.length) | 0];

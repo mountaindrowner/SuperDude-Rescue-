@@ -113,6 +113,7 @@ window.PC3 = window.PC3 || {};
     this.time.className = 'h-time' + (R.overtime ? ' ot' : '');
     this.goldN.textContent = R.gold;
     this.killEl.textContent = 'KO ' + R.kills;
+    var slm = R.slamReady && R.slamReady() && R.state === 'play'; if (slm !== this._slm) { this._slm = slm; this.slideBtn.textContent = slm ? 'SLAM' : 'SLIDE'; this.slideBtn.classList.toggle('slam', !!slm); }      // v0.99.99
     var hf = Math.max(0, R.hp / R.maxHp);
     this.hpFill.style.width = (hf * 100).toFixed(1) + '%';
     this.hpFill.className = 'h-hpfill' + (hf < 0.25 ? ' low' : hf < 0.5 ? ' mid' : '');

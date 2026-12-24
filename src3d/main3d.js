@@ -106,6 +106,7 @@ window.PC3 = window.PC3 || {};
       }
       if (run.state === 'intro') { run.skipIntro(); PC3.input.jump = false; return; }   // any key skips the drop-in
       if (run.state === 'suit') { run.suitSkip(); PC3.input.jump = false; return; }      // v0.99.94 and the suit show
+      if (run.state === 'tip') { if (hud._tipOk && !repeat) hud._tipOk(); PC3.input.jump = PC3.input.slide = false; return; }      // v0.99.99 DANNY'S TIPS
       if (map.open) { if (code === 'Escape' || code === 'KeyM' || code === 'Tab') map.close(); return; }
       if (code === 'KeyM' || code === 'Tab') { map.toggle(); return; }
       if (code === 'Escape' || code === 'KeyP') PC3.togglePause();

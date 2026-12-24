@@ -15,7 +15,7 @@ window.PC3 = window.PC3 || {};
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
   // ---- the save ---------------------------------------------------------
-  var LIFE = { runs: 0, pops: 0, elites: 0, giants: 0, minis: 0, kings: 0, pots: 0, chests: 0, bigs: 0, supers: 0, events: 0, dares: 0, course: 0, gold: 0, lv: 0, zone: 1, jobs: 0 };
+  var LIFE = { runs: 0, pops: 0, elites: 0, giants: 0, minis: 0, kings: 0, pots: 0, chests: 0, bigs: 0, supers: 0, events: 0, dares: 0, course: 0, slams: 0, gold: 0, lv: 0, zone: 1, jobs: 0 };
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   G.data = function () {
     var r = PC3.Rec.get(), g = r.g, k;
@@ -57,8 +57,9 @@ window.PC3 = window.PC3 || {};
     { id: 'supers', name: 'SUPER SAVER', icon: 'icon_ult_kevin', how: plural('Save up for a SUPER BIG MOVE', 'Use # SUPER BIG MOVES'), val: function (g) { return g.life.supers; } },
     { id: 'heroes', name: 'TEAM PLAYER', icon: 'icon_passive_coat', full: true, how: plural('Beat a King with any hero', 'Beat a King with # heroes'), val: function (g) { return size(g.hero); } },
     { id: 'events', name: 'LOCAL HERO', icon: 'icon_weapon_gumdrop', how: plural('Make it through a city event', 'Make it through # city events'), val: function (g) { return g.life.events; } },
-    { id: 'dares', name: 'DAREDEVIL', icon: 'icon_weapon_haymaker', how: plural('Win a dare', 'Win # dares'), val: function (g) { return g.life.dares; } },
+    { id: 'dares', name: 'DAREDEVIL', icon: 'icon_passive_spicy', how: plural('Win a dare', 'Win # dares'), val: function (g) { return g.life.dares; } },
     { id: 'course', name: 'NEVER FULL', icon: 'icon_passive_soup', how: function (n) { return 'Reach course ' + n + ' in ENDLESS LUNCH'; }, val: function (g) { return g.life.course; } },
+    { id: 'slams', name: 'SLAM DUNKER', icon: 'icon_weapon_haymaker', how: function (n) { return 'Do ' + num(n) + ' SNACK SLAMS'; }, val: function (g) { return g.life.slams; } },
     { id: 'herolv', name: 'SUPER STAR', icon: 'icon_passive_growth', how: function (n) { return 'Get a hero to level ' + n; }, val: function () { var m = 1; if (PC3.HeroLv) PC3.HERO_IDS.forEach(function (h) { m = Math.max(m, PC3.HeroLv.of(h).lv); }); return m; } },
     { id: 'jobs', name: 'HARD WORKER', icon: 'icon_passive_battery', how: function (n) { return 'Finish ' + n + ' daily jobs'; }, val: function (g) { return g.life.jobs; } },
   ];

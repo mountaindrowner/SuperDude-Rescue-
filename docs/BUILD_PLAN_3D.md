@@ -40,8 +40,8 @@ PokéBonk does this well, and is it unmistakably Super Dude Danny?
 | ~~Surprise events that change a whole zone for half a minute~~ | CITY EVENTS | DONE v0.99.96 |
 | ~~Endless mode~~; a daily twist, the same for everyone | ENDLESS LUNCH (the daily twist is DROPPED, F64) | DONE v0.99.98 |
 | Characters, items and maps are EARNED | ask Mark (F53, 14.4) | 7 |
-| A coach that teaches as you play | DANNY'S TIPS | 8 |
-| Slam down from a jump; the hero squashes and stretches; the view widens with speed | the same feel, our heroes | 8 |
+| ~~A coach that teaches as you play~~ | DANNY'S TIPS | DONE v0.99.99 |
+| ~~Slam down from a jump; the hero squashes and stretches; the view widens with speed~~ | SNACK SLAM + the same feel | DONE v0.99.99 |
 
 Done in its spirit already: zones + time of day, sprite crowd, director, powers + rarities, fusion, flavors + combos, big moves,
 kill streak, boss rulebook, sounds, UI, sky + outline + terraces, goals + daily jobs + medals.

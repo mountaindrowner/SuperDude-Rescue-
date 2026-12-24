@@ -53,6 +53,7 @@ const URL = 'http://localhost:' + (process.env.PORT || 8765) + '/play3d.html?dev
       if (useless(c)) s -= 5;
       return s;
     }
+    R.noTips = true;
     R.hud.dareWindow = function (ids, king, done) { const D = window.__dare || 0; (R._dares = R._dares || []).push([king ? 'king' : 'zone', ids.slice(0, D)]); done(ids.slice(0, D)); };      // DARE=0..3: how many it takes
     R.hud.cards = function (title, opts, cb) {
       if (/^LEVEL/.test(title)) {

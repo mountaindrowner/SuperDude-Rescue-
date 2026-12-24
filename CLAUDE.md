@@ -78,7 +78,7 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 258/258,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 261/261,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -450,6 +450,10 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
   `pc3d.rec` `.endless`), a COURSE = `stageI`, `endlessStage(i)` = `PC3.STAGE_IDS` in turn; `nextStage` calls `setStage`, `victory` is wrapped (a portal in the arena, `portal.next`),
   `arenaT` stops the snacks' curves in the arena, the record is `.end` `{ t, k }` (`PC3.endlessBest`), never the stage records. Anything that reads `stageI` as "zone of 3" must
   think of courses. Bots: `ENDLESS=1`. EVERY WEAPON MUST HURT A BOSS (F66): `run.boss` is NOT in `run.enemies`; use `near` / `nearest`, or look at both (the suite checks all).
+- PHASE 8, HOW IT FEELS + DANNY'S TIPS (v0.99.99, DECISIONS F67, F68): `src3d/feel3d.js` (loaded after events3d) + `FEEL3D`, `TIPS3D`. SNACK SLAM: `slamTry` (the slide key in the
+  air), `run.slamA`, `slamLand`; `run.squash` (+ short, - tall) drawn by `drawSquash`; `feelCam` owns `cam.fov` during play. TIPS: `PC3.TIPS` rows (`when`, `say`, `mem`, `did`),
+  run state 'tip', `hud.tipCard` / `tipClear`, seen ones in `pc3d.rec` `.tips`, off = `.tipsOff`. Tests + bots set `R.noTips = true` (else the run waits in state 'tip'). The build is at 510 of
+  511 files: no more new files.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage
