@@ -76,11 +76,14 @@ def ragged(im):
         for x in range(1, w - 1):
             if p[r + x]: e += 4 - p[r + x - 1] - p[r + x + 1] - p[r + x - w] - p[r + x + w]
     return e / float(n)
-HEALED = ('mark',)                        # the other heroes' sheets were approved as they are
+SUIT_KEYS = tuple(h + n for h in ('danny', 'mark', 'kevin', 'carlos') for n in ('_s1', '_s2'))      # v0.99.95 suits with real parts
+HEALED = ('mark',) + SUIT_KEYS                        # the other heroes' sheets were approved as they are
 EATEN = 1.22                              # this many times raggeder than the direction's middle frame = eaten
 HEAL = {'jump': {4: (3,), 5: (4, 3, 6), 6: (7,), 7: (6,), 2: (7,)}, 'slide': {1: (0,), 2: (3,), 3: (2,), 4: (1, 5), 5: (0, 4)}}
 # frames swapped by hand, for a pose that looks wrong (DECISIONS F51), e.g. ('mark', 'slide', 'south'): {4: 1, 5: 0}
 SWAP = {('mark', 'slide', 'south'): {4: 1, 5: 0}}
+# a whole direction borrowed from its neighbour (F51: the white coat bunched up round, seen from behind)
+ALIAS = {('danny_s1', 'slide', 'north'): 'north-west', ('danny_s2', 'slide', 'north'): 'north-west'}
 def heal(key, name, d, lst):
     R = [ragged(im) for im in lst]; mid = sorted(R)[len(R) // 2]; out = list(lst)
     for i, subs in HEAL[name].items():
@@ -110,6 +113,9 @@ def hd_sets(z, key):
         return an.get(base)
     def img(p): return Image.open(io.BytesIO(z.read(p))).convert('RGBA')
     out = {}
+    if key in SUIT_KEYS:                    # a direction PixelLab never drew used to fall back to a frozen, shifted picture, silently
+        gone = [(q, d) for q in ('walk', 'run', 'jump', 'slide') for d in DIRS8 if d not in (group(q) or {})]
+        if gone: raise RuntimeError('missing: %s' % gone)
     walk = group('walk2') or group('walk')
     legacy = frames_raw(z, key)
     out['walk'] = {d: ([img(p) for p in walk[d][:NF]] if walk and d in walk else legacy[d]) for d in DIRS8}
@@ -143,10 +149,27 @@ def hd_sets(z, key):
                 if bb: c.alpha_composite(im, (0, base_y - bb[3]))      # on the ground line
                 fr.append(c)
             out['slide'][d] = fr
+    for (kk, q, d), src in ALIAS.items():
+        if kk == key and q in out: out[q][d] = list(out[q][src])
     for k in out:
         for d in DIRS8:
             while len(out[k][d]) < NF: out[k][d].append(out[k][d][len(out[k][d]) % len(out[k][d])])
     return out
+
+def tall(path, m):
+    # a hero's own height, head to feet, in px: the middle columns of the 12 walk frames seen from the front and the back, so
+    # wings, coils and jetpack tubes do not count (v0.99.95)
+    at = Image.open(path).convert('RGBA'); PW = at.width // m['cw']; hs = []
+    for r in (0, 4):
+        for c in range(NF):
+            kk = r * NF + c; x, y = (kk % PW) * m['cw'], (kk // PW) * m['ch']; mid = x + m['cw'] // 2
+            hd = at.crop((mid - 8, y, mid + 8, y + m['ch'])).getbbox(); al = at.crop((x, y, x + m['cw'], y + m['ch'])).getbbox()
+            if hd and al: hs.append(al[3] - hd[1])
+    return sum(hs) / float(len(hs))
+def suit_fig(key, out, man):
+    # the suit's `fig`, so that the hero is exactly as tall in it as in plain clothes
+    b = key.split('_')[0]; B = man[b]
+    return round(B['fig'] * (tall(OUT + key + '.png', out) / out['ch']) / (tall(OUT + b + '.png', B) / B['ch']), 4)
 
 def alpha_clean(im):
     a = im.getchannel('A').point(lambda v: 255 if v >= 128 else 0)
@@ -235,7 +258,9 @@ if __name__ == '__main__':
         src = None
         if '=' in k: k, src = k.split('=')
         try:
-            man[k] = pack(k, src); print(k, man[k])
+            man[k] = pack(k, src)
+            if k in SUIT_KEYS: man[k]['fig'] = suit_fig(k, man[k], man)
+            print(k, man[k])
         except Exception as e:
             print('FAILED', k, e)
     json.dump(man, open(mpath, 'w'), indent=1, sort_keys=True)

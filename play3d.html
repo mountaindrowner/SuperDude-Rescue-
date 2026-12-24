@@ -936,6 +936,7 @@
   .f-hlv.top { cursor: default; } .f-hlv .t, .hl-rep .t { flex: 1; min-width: 0; } .f-hlv .n, .hl-rep .n { font-size: 13px; font-weight: 900; } .f-hlv .g, .h-sub .res .hl-rep .g { margin: 3px 0 0; color: #a8e04a; font: 700 12px/1.25 var(--fb); } .f-hlv .go { color: var(--gold); font-size: 15px; }
   .f-hlv .g-bar, .hl-rep .g-bar { margin-top: 3px; } .g-bar b { font-family: var(--ft); } .h-sub .res .hl-rep { margin: 8px 0; background: #131729; box-shadow: none; } .h-sub .res .hl-rep div { margin: 0; } .h-sub .res .hl-rep .g-bar { margin-top: 3px; background: #262d47; } .h-sub .res .g-bar b { color: #fff; } .h-sub .res .hl-rep > b { color: var(--gold); } .hl-rep em { color: var(--gold); font-style: normal; }
   .f-perk { display: flex; align-items: center; gap: 10px; flex: none; padding: 7px 12px; border-radius: 14px; background: var(--paper); color: var(--ink2); font: 800 14px var(--ft); opacity: 0.75; } .f-perk.on { color: var(--ink); opacity: 1; } .f-perk span { flex: 1; } .f-perk small { display: block; color: var(--ink2); font: 700 12px var(--fb); } .f-perk b { color: var(--mute); font-size: 12px; white-space: nowrap; } .f-perk.on b { color: #a8e04a; }
+  .f-suitpic { width: 72px; height: 72px; flex: none; border-radius: 14px; image-rendering: pixelated; }
   .f-skins .f-skin { font-size: 11px; margin: 2px 2px 0 0; }
   /* an upright phone: the hero's words beside the portrait, the kit under it at full width */
   @media (max-aspect-ratio: 4/5) {
@@ -943,7 +944,7 @@
     .f-hero .f-name, .f-hero .f-role, .f-hero .f-line, .f-hero .f-stats { grid-column: 2; } .f-hero .f-kit, .f-hero .f-hlv, .f-hero .f-skins { grid-column: 1 / -1; margin-top: 3px; } .f-hero .f-kit { font-size: 13px; }
   }
   .h-suit { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; bottom: 9%; z-index: 30; display: flex; align-items: center; gap: 14px; max-width: min(92vw, 460px); padding: 10px 26px 10px 12px; box-sizing: border-box; border-radius: 26px; background: var(--paper); box-shadow: 0 0 0 4px var(--sc), 0 8px 0 4px var(--edge), 0 16px 30px rgba(5,6,14,0.5); pointer-events: none; font-family: var(--ft); animation: hsIn 0.4s cubic-bezier(.3,1.6,.5,1) both; }
-  @media (min-aspect-ratio: 6/5) { .h-suit { left: 57%; right: auto; margin: 0; bottom: 20%; max-width: 40vw; } }
+  @media (min-aspect-ratio: 6/5) { .h-suit { left: 61%; right: auto; margin: 0; bottom: 20%; max-width: 38vw; } }
   @keyframes hsIn { from { transform: translateY(60px) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
   .h-suit img { width: 92px; height: 92px; border-radius: 20px; image-rendering: pixelated; box-shadow: 0 0 0 3px var(--sc); } .h-suit .k { color: var(--sc); font-size: 13px; font-weight: 900; letter-spacing: 0.08em; } .h-suit .n { color: #fff; font-size: 23px; font-weight: 900; line-height: 1.1; } .h-suit .l { color: #a8e04a; font-size: 14px; font-weight: 800; margin-top: 2px; }
   #hud.h-suiting > :not(.h-suit):not(.h-flash):not(.h-fade) { opacity: 0; transition: opacity 0.2s; }
@@ -1040,7 +1041,7 @@
 <canvas id="c3d"></canvas>
 <div id="hud"></div>
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
-<script>window.PC_BUILD = '0.99.94';</script>
+<script>window.PC_BUILD = '0.99.95';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {

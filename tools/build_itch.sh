@@ -40,6 +40,9 @@ if [ -n "$ED" ]; then
   sed -i "s/^PC3.EDITION = null;/PC3.EDITION = PC3.EDITIONS['$ED'];/" "$STAGE/src3d/edition3d.js"
   grep -q "PC3.EDITIONS\['$ED'\]" "$STAGE/src3d/edition3d.js" || { echo "ERROR: could not set the edition" >&2; exit 1; }
 fi
+# v0.99.95 the claude.ai page holds 512 files: art nothing loads stays in the project but not in the build
+# (the six skins are inside skin3d.js; VICTORIA, JOSH and NAYAH are hidden in front3d.js: take them off this list when they are back)
+rm -f "$STAGE"/assets/art3d/skin_*.png "$STAGE"/assets/art3d/{victoria,josh,nayah}.png
 find "$STAGE" \( -name '.DS_Store' -o -name '*.md' -o -name 'Thumbs.db' \) -delete
 
 mkdir -p "$ROOT/dist"

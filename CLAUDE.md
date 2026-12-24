@@ -432,9 +432,11 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
   A NEW HERO needs: art + portrait, front3d ALL_HEROES + ART3D_OVER, HERO_KIT / HERO_ABILITY / BIG_MOVES + STEP / HERO_GROWTH, heroCol, a weapon, the suite's hero lists.
 - PHASE 7 PART 2, GROWING YOUR HEROES (v0.99.94, DECISIONS F57): `src3d/hero3d.js` (loaded after goals3d) + `HEROLV3D`, `SUIT3D` in tuning.js.
   HERO LEVELS: `PC3.HeroLv` (`of(id)`, `runXp`, `PERKS`), XP in `pc3d.rec` `.hx`; `run.heroPerks()` runs in setHero, once per `stats` object. A perk
-  that a passive could overwrite has its own stat (`heroGuard`, `heroUlt`). Pages: `F.heroes` bar, `F.perks`. SUITS: `PC3.SUITS[hero]` = two dyes of
-  the hero's own sheet by `PART` (a colour range -> a 4-colour ramp), made by `PC3.suitJob(id)` a few ms a frame; `run.suitDue / suitStart / suitStep / suitEnd`
-  (run state 'suit'), `hero.sps` = the bodies, always use `hero.sp`. Tests set `R.noSuit` / `R.noHeroLv`. A NEW HERO needs a SUITS row (and maybe a PART).
+  that a passive could overwrite has its own stat (`heroGuard`, `heroUlt`). Pages: `F.heroes` bar, `F.perks`. SUITS (v0.99.95, F58, F59: real parts, never a recolour): each one is a
+  whole sheet `PC.ART3D[hero + '_s1' / '_s2']` (`hero_hd.py` SUITS -> `turn` -> 4 x `anim` -> `pack3d.py <key>=hd` (refuses missing directions, `suit_fig` keeps the
+  hero's height) -> `portrait3d.py <key>` -> `pack_icons.py`); one state file per suit with `HD_STATE` when several run at once (20 jobs at most, some get DROPPED: check
+  every direction). `PC3.SUITS[hero]` = names + light, `PC3.suitSheet(id, n)`, `run.suitDue / suitStart / suitStep / suitEnd` (run state 'suit'), `hero.sps[n]` = the bodies;
+  always use `hero.sp / .w / .h / .anims`. Tests set `R.noSuit` / `R.noHeroLv`. FILE LIMIT: `build_itch.sh` leaves out the hidden heroes' sheets + skin_*.png (inside skin3d.js).
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

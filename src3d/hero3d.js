@@ -4,8 +4,9 @@
 //                  lost run moves the bar.                                    vs PB friendship, 30 levels, 8 perks
 //   SUIT UPGRADES  inside a run: at level 10 and 20 the hero's own suit upgrades in a big show: hits harder, more
 //                  health, a heal, a new look till the run ends.              vs PB evolving mid-run
-// The suits are the hero's OWN approved sheet with its cloth dyed (a mask by colour, then a 4-colour ramp by
-// brightness): no new art files, every animation has them. Numbers: tuning.js HEROLV3D, SUIT3D.
+// A suit is a whole new BODY with real parts (v0.99.95, Mark: "not just color, but it should look different ... different
+// parts to the asset"): its own 8-direction sheet, PC.ART3D[hero + '_s1' / '_s2'] (level 10 = gadgets bolted on, level 20 =
+// the full rig), sized so the hero stands as tall as before. Numbers: tuning.js HEROLV3D, SUIT3D.
 // Levels are kept in PC3.Rec ('pc3d.rec') as .hx = { hero: xp }.
 window.PC3 = window.PC3 || {};
 (function () {
@@ -78,120 +79,67 @@ window.PC3 = window.PC3 || {};
   G.barOf = function (a) { return a.max ? '<div class="g-bar"><i style="width:100%"></i><b>TOP LEVEL!</b></div>' : PC3.Goals.bar(a.n, a.need); };
 
   // ================= SUITS =================
-  // parts of a sheet by colour (h degrees, s and v 0..1); l = the brightness that maps to the ramp's two ends; n = the
-  // smallest patch that counts (so eyes, lenses and a hair fade keep their colours)
-  var PART = {
-    coat:  { s: [0, 0.33], v: [0.4, 1], l: [0.42, 1.02], n: 24 },
-    jeans: { h: [200, 238], s: [0.5, 1], v: [0.2, 1], l: [0.08, 0.6], n: 14 },
-    olive: { h: [26, 54], s: [0.42, 0.95], v: [0.2, 0.78], l: [0.12, 0.66], n: 14 },
-    denim: { h: [178, 222], s: [0.13, 0.7], v: [0.2, 1], l: [0.14, 0.76], n: 24 },
-    plum:  { h: [325, 360], s: [0.12, 0.36], v: [0.3, 0.72], l: [0.2, 0.68], n: 40 },
-  };
-  var NIGHT = '#0b0f26 #1b2450 #33427f #6076b8', GOLD = '#5a3204 #c07a0c #ffc02e #fff0a0';
+  // names, the light of the show, and what is new on them (the hero's file)
   var SUITS = PC3.SUITS = {
-    danny:  [{ name: 'TURBO COAT', rgb: [0.25, 0.8, 1], dye: { coat: '#0d3350 #1a74a8 #35b6ea #b4f0ff', jeans: NIGHT } },
-             { name: 'SUPER DUDE SUIT', rgb: [1, 0.35, 0.25], dye: { coat: '#4a0a16 #a81c2a #e83a36 #ff9a7a', jeans: GOLD } }],
-    mark:   [{ name: 'VOLT COAT', rgb: [1, 0.85, 0.25], dye: { coat: '#6a3e04 #cc8a0a #ffcc2e #fff2a0', jeans: NIGHT } },
-             { name: 'THUNDER SUIT', rgb: [0.5, 0.6, 1], dye: { coat: '#080a1e #1a2054 #3444a8 #8fa2ff', jeans: GOLD } }],
-    kevin:  [{ name: 'RESCUE ARMOR', rgb: [0.4, 0.7, 1], dye: { olive: '#101c38 #264680 #4a84d4 #b0d8ff' } },
-             { name: 'CAPTAIN ARMOR', rgb: [1, 0.5, 0.2], dye: { olive: '#4a1208 #b0341a #f06a30 #ffc890' } }],
-    carlos: [{ name: 'STAR JACKET', rgb: [0.75, 0.5, 1], dye: { denim: '#260e4a #6430ae #a468ee #e8ccff' } },
-             { name: 'GALAXY SUIT', rgb: [1, 0.8, 0.3], dye: { denim: GOLD, plum: '#1c0c40 #46288e #7450d0 #baa0ff' } }],
+    danny:  [{ name: 'ROCKET GEAR', rgb: [0.25, 0.8, 1], line: 'Power gloves, rocket boots and goggles' },
+             { name: 'SUPER DUDE ARMOR', rgb: [1, 0.35, 0.25], line: 'A glowing core and a jetpack' }],
+    mark:   [{ name: 'VOLT GEAR', rgb: [1, 0.85, 0.25], line: 'Spark coils and one big power glove' },
+             { name: 'THUNDER ARMOR', rgb: [1, 0.75, 0.2], line: 'Tall coils and two giant gloves' }],
+    kevin:  [{ name: 'RESCUE GEAR', rgb: [1, 0.6, 0.25], line: 'Steel pads, a headset and a jetpack' },
+             { name: 'WING ARMOR', rgb: [1, 0.5, 0.2], line: 'Metal wings and a pilot helmet' }],
+    carlos: [{ name: 'STAR GEAR', rgb: [0.75, 0.5, 1], line: 'Moon boots and a star map glove' },
+             { name: 'GALAXY SUIT', rgb: [0.6, 0.55, 1], line: 'A real space suit with a planet on it' }],
   };
-  function ramp(s) { return s.split(' ').map(function (c) { return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)]; }); }
-  // one job per hero and visit: cut the sheet into cells, dye them a few milliseconds a frame, then hand over the textures
-  var JOB = {};
-  function Job(id) {
-    var self = this, A = PC.ART3D[id], D = SUITS[id]; this.id = id; this.A = A; this.i = 0; this.done = false; this.fail = !A || !D; this.tex = []; this.face = [];
-    if (this.fail) return;
-    this.parts = []; D.forEach(function (d) { for (var k in d.dye) if (self.parts.indexOf(k) < 0) self.parts.push(k); });
-    this.lut = D.map(function (d) { return self.parts.map(function (k) { return d.dye[k] ? lut(ramp(d.dye[k])) : null; }); });
-    var im = this.im = new Image(); im.onerror = function () { self.fail = true; }; im.src = A.file + '?v=' + (window.PC_BUILD || 'dev');
+  PC3.suitKey = function (id, n) { return id + '_s' + n; };
+  // the portrait: packed in icons3d.js (pack_icons.py), so it is there before the sheet is
+  PC3.suitFace = function (id, n) { return (PC3.ICONS && PC3.ICONS['port_' + PC3.suitKey(id, n)]) || null; };
+  // one sheet = one sprite manager, made once a visit. ok() = the picture has arrived
+  var SHEET = {};
+  function sheet(gfx, id, n) {
+    var k = PC3.suitKey(id, n), A = PC.ART3D[k], Q = SHEET[k]; if (Q || !A) return Q || null;
+    Q = SHEET[k] = { A: A, key: k, bad: false };
+    Q.mgr = new BABYLON.SpriteManager('suit_' + k, '', 2, { width: A.cw, height: A.ch }, gfx.scene, 0.01, BABYLON.Texture.NEAREST_SAMPLINGMODE);
+    Q.tex = new BABYLON.Texture(A.file + '?v=' + (window.PC_BUILD || 'dev'), gfx.scene, true, false, BABYLON.Texture.NEAREST_SAMPLINGMODE, null, function () { Q.bad = true; });
+    Q.tex.hasAlpha = true; Q.tex.wrapU = Q.tex.wrapV = BABYLON.Texture.CLAMP_ADDRESSMODE; Q.mgr.texture = Q.tex; Q.mgr.isPickable = false;
+    Q.ok = function () { return !Q.bad && Q.tex.isReady(); };
+    return Q;
   }
-  function lut(C) { var o = new Uint8Array(256 * 3); for (var i = 0; i < 256; i++) { var t = i / 255 * 2.999, k = t | 0, f = t - k; for (var c = 0; c < 3; c++) o[i * 3 + c] = C[k][c] + (C[k + 1][c] - C[k][c]) * f; } return o; }
-  Job.prototype.start = function () {
-    var A = this.A, im = this.im, c = document.createElement('canvas'), self = this; c.width = im.width; c.height = im.height; this.W = im.width; this.H = im.height; this.cols = Math.floor(im.width / A.cw); this.rows = Math.floor(im.height / A.ch);
-    this.g = c.getContext('2d', { willReadFrequently: true }); this.g.drawImage(im, 0, 0);
-    this.out = SUITS[this.id].map(function () { var q = document.createElement('canvas'); q.width = self.W; q.height = self.H; return q.getContext('2d'); });
-    var n = A.cw * A.ch; this.cls = new Uint8Array(n); this.lum = new Uint8Array(n); this.stk = new Int32Array(n); this.cmp = new Int32Array(n);
-  };
-  Job.prototype.cell = function (k) {
-    var A = this.A, w = A.cw, h = A.ch, x0 = (k % this.cols) * w, y0 = ((k / this.cols) | 0) * h, D = this.g.getImageData(x0, y0, w, h), d = D.data, n = w * h, cls = this.cls, lum = this.lum, i, j, p, P2 = this.parts, stk = this.stk, cmp = this.cmp, any = false;
-    for (i = 0; i < n; i++) {
-      cls[i] = 0; j = i * 4; if (d[j + 3] < 128) continue; any = true;
-      var r = d[j], g = d[j + 1], b = d[j + 2], mx = r > g ? (r > b ? r : b) : (g > b ? g : b), mn = r < g ? (r < b ? r : b) : (g < b ? g : b), df = mx - mn, s = mx ? df / mx : 0, v = mx / 255, hu = -1;
-      for (p = 0; p < P2.length; p++) {
-        var Q = PART[P2[p]]; if (s < Q.s[0] || s > Q.s[1] || v < Q.v[0] || v > Q.v[1]) continue;
-        if (Q.h) { if (hu < 0) hu = !df ? 0 : mx === r ? ((g - b) / df * 60 + 360) % 360 : mx === g ? (b - r) / df * 60 + 120 : (r - g) / df * 60 + 240; if (hu < Q.h[0] || hu > Q.h[1]) continue; }
-        cls[i] = p + 1; lum[i] = Math.max(0, Math.min(255, ((0.3 * r + 0.59 * g + 0.11 * b) / 255 - Q.l[0]) / (Q.l[1] - Q.l[0]) * 255)); break;
-      }
-    }
-    if (!any) return;
-    // small islands of a colour are not cloth (bit 7 = kept)
-    for (i = 0; i < n; i++) {
-      var c = cls[i]; if (!c || c > 63) continue; var sp = 0, m = 0; stk[sp++] = i; cls[i] = c | 64;
-      while (sp) { var q = stk[--sp], x = q % w; cmp[m++] = q; if (x > 0 && cls[q - 1] === c) { cls[q - 1] |= 64; stk[sp++] = q - 1; } if (x < w - 1 && cls[q + 1] === c) { cls[q + 1] |= 64; stk[sp++] = q + 1; } if (q >= w && cls[q - w] === c) { cls[q - w] |= 64; stk[sp++] = q - w; } if (q < n - w && cls[q + w] === c) { cls[q + w] |= 64; stk[sp++] = q + w; } }
-      if (m >= PART[P2[c - 1]].n) for (j = 0; j < m; j++) cls[cmp[j]] = c | 128;
-    }
-    var src = this.lut.length > 1 ? new Uint8ClampedArray(d) : null;
-    for (var t = 0; t < this.lut.length; t++) {
-      if (t) d.set(src);
-      for (i = 0; i < n; i++) if (cls[i] & 128) { var T = this.lut[t][(cls[i] & 63) - 1]; if (T) { j = i * 4; var e = lum[i] * 3; d[j] = T[e]; d[j + 1] = T[e + 1]; d[j + 2] = T[e + 2]; } }
-      this.out[t].putImageData(D, x0, y0);
-    }
-  };
-  // ms = how long it may take now (Infinity = finish)
-  Job.prototype.step = function (ms, scene) {
-    if (this.done || this.fail) return true; if (!this.im.complete || !this.im.width) return false;
-    try {
-      if (!this.g) this.start(); var t0 = performance.now(), N = this.cols * this.rows;
-      while (this.i < N) { this.cell(this.i++); if (performance.now() - t0 > ms) return false; }
-      while (this.tex.length < this.out.length) {                        // one upload a frame
-        var k = this.tex.length, tx = new BABYLON.DynamicTexture('suit_' + this.id + k, this.out[k].canvas, scene, false, BABYLON.Texture.NEAREST_SAMPLINGMODE);
-        tx.update(false);                                                     // (the canvas itself is the texture's: no second copy in memory)
-        tx.hasAlpha = true; this.face.push(this.port(k)); this.tex.push(tx); if (ms < 1e6) return false;
-      }
-      this.done = true; this.g = this.out = this.cls = this.lum = this.stk = this.cmp = this.im = null;
-    } catch (e) { this.fail = true; if (window.console) console.warn('suit', this.id, e); }             // a locked-down canvas: the show still runs, the hero is only tinted
-    return true;
-  };
-  // the portrait in the new suit, framed like tools/art/pl3d/portrait3d.py
-  Job.prototype.port = function (k) {
-    var A = this.A, c = document.createElement('canvas'), g = c.getContext('2d'), R = SUITS[this.id][k].rgb, r, x, y; c.width = c.height = 128; g.imageSmoothingEnabled = false;
-    g.fillStyle = 'rgb(28,40,92)'; g.fillRect(0, 0, 128, 128);
-    for (r = 30; r > 0; r -= 3) { var q = 0.25 + 0.55 * (1 - r / 30); g.fillStyle = 'rgb(' + [28, 40, 92].map(function (s0, i) { return Math.round(s0 + (R[i] * 255 - s0) * q); }).join() + ')'; g.beginPath(); g.arc(64, 76, r * 2, 0, 7); g.fill(); }
-    var D = this.g.getImageData(0, 0, A.cw, A.ch).data, top = -1, x0 = 1e9, x1 = 0; for (y = 0; y < A.ch && (top < 0 || y < top + 22); y++) for (x = 0; x < A.cw; x++) if (D[(y * A.cw + x) * 4 + 3] > 127) { if (top < 0) top = y; x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
-    g.drawImage(this.out[k].canvas, Math.round((x0 + x1) / 2) - 32, Math.max(0, top), 64, 64, 0, 0, 128, 128); return c.toDataURL();
-  };
-  PC3.suitJob = function (id) { return JOB[id] || (JOB[id] = new Job(id)); };
+  PC3.suitSheet = function (id, n) { return PC3.game ? sheet(PC3.game.gfx, id, n) : null; };
+  function has(id) { return !!SUITS[id] && !!PC.ART3D[PC3.suitKey(id, 1)] && !!PC.ART3D[PC3.suitKey(id, 2)]; }
 
-  Run.suitPrep = function () { this.suit = 0; if (X && SUITS[this.heroId || 'danny']) PC3.suitJob(this.heroId || 'danny'); };
+  // the first suit loads as the run starts, the second one once you wear the first
+  Run.suitPrep = function () { this.suit = 0; var id = this.heroId || 'danny'; if (X && has(id)) sheet(this.gfx, id, 1); };
   Run.suitDef = function (n) { var D = SUITS[this.heroId || 'danny']; return D && n > 0 ? D[n - 1] : null; };
-  Run.suitFace = function () { var J = this.suit && JOB[this.heroId || 'danny']; return (J && J.face[this.suit - 1]) || null; };
+  Run.suitFace = function () { return this.suit ? PC3.suitFace(this.heroId || 'danny', this.suit) : null; };
   // back to the plain clothes (a new hero, a new run)
   Run.suitOff = function () {
     var b = this.hero; this.suit = 0; this.suitA = null; if (this.hud) this.hud._hero = null;
-    if (b && b.sps) { suitShow(b, 0); b.sps.forEach(function (s) { if (s && s !== b.sp) s.dispose(); }); b.sps = null; }
+    if (b && b.sps) { suitShow(b, 0); b.sps.forEach(function (q) { if (q && q.sp !== b.sp) q.sp.dispose(); }); b.sps = null; }
+    if (b) b.tint = null;
   };
-  // which body is drawn: 0 = plain, 1 / 2 = the suits. Everything else keeps using hero.sp
+  // which body is drawn: 0 = plain, 1 / 2 = the suits. hero.sp, .w, .h, .cols and .anims always belong to the body you see
   function suitShow(b, n) {
-    var o = b.sp, s = b.sps && b.sps[n]; if (!s || s === o) return;
-    s.width = o.width; s.height = o.height; s.angle = o.angle; s.position.copyFrom(o.position); s.cellIndex = o.cellIndex; s.color.copyFrom(o.color); s.isVisible = o.isVisible; o.isVisible = false; b.sp = s;
+    var o = b.sp, q = b.sps && b.sps[n]; if (!q || q.sp === o) return;
+    var s = q.sp, feet = o.position.y - o.height * 0.5; s.width = q.w; s.height = q.h; s.angle = o.angle; s.position.copyFrom(o.position); s.position.y = feet + q.h * 0.5; s.cellIndex = o.cellIndex; s.color.copyFrom(o.color); s.isVisible = o.isVisible; o.isVisible = false;
+    b.sp = s; b.w = q.w; b.h = q.h; b.cols = q.cols; b.anims = q.anims;
   }
-  var MGR = {};
+  // the size: hero + suit are measured the same way (pack3d.py suit_fig: head to feet, no antennas), so nobody grows
+  function bodyH(gfx, id, A, sc) { return (PC3.HERO_H || 1.45) * 1.02 * 1.1 / (A.fig || 1) * (sc || (PC3.HERO_SIZE || {})[id] || 1); }
+  // puts every suit up to n on, if its sheet is here. true = suit n is ready to be seen
   Run.suitBody = function (n) {
-    var id = this.heroId || 'danny', J = JOB[id], b = this.hero, A = PC.ART3D[id]; if (!J) return; J.step(Infinity, this.gfx.scene);
-    if (!J.done) { b.tint = SUITS[id] && n ? SUITS[id][n - 1].rgb : null; return; }
-    b.sps = b.sps || [b.sp];
-    for (var i = 1; i <= n; i++) if (!b.sps[i]) {
-      var k = id + i, M = MGR[k]; if (!M) { M = MGR[k] = new BABYLON.SpriteManager('suit_' + k, '', 2, { width: A.cw, height: A.ch }, this.gfx.scene, 0.01, BABYLON.Texture.NEAREST_SAMPLINGMODE); M.texture = J.tex[i - 1]; M.isPickable = false; }
-      var s = new BABYLON.Sprite(k, M); s.isPickable = false; s.isVisible = false; b.sps[i] = s;
+    var id = this.heroId || 'danny', b = this.hero, i;
+    b.sps = b.sps || [{ sp: b.sp, w: b.w, h: b.h, cols: b.cols, anims: b.anims }];
+    for (i = 1; i <= n; i++) if (!b.sps[i]) {
+      var Q = sheet(this.gfx, id, i); if (!Q || !Q.ok()) continue;
+      var A = Q.A, h = bodyH(this.gfx, id, A), sp = new BABYLON.Sprite(Q.key, Q.mgr); sp.isPickable = false; sp.isVisible = false;
+      b.sps[i] = { sp: sp, w: h * A.cw / A.ch, h: h, cols: A.cols, anims: A.anims };
     }
-    suitShow(b, n);
+    var on = !!b.sps[n]; b.tint = on || !SUITS[id] ? null : SUITS[id][n - 1].rgb;            // a slow connection: a glow of its colour until it lands
+    return on;
   };
 
   // ---- THE UPGRADE: when, what, and the show ------------------------------------------------
-  Run.suitDue = function () { if (!X || this.noSuit || !SUITS[this.heroId || 'danny']) return 0; var n = 0; X.AT.forEach(function (l, i) { if (this.level >= l) n = i + 1; }, this); return n > (this.suit || 0) ? (this.suit || 0) + 1 : 0; };
+  Run.suitDue = function () { if (!X || this.noSuit || !has(this.heroId || 'danny')) return 0; var n = 0; X.AT.forEach(function (l, i) { if (this.level >= l) n = i + 1; }, this); return n > (this.suit || 0) ? (this.suit || 0) + 1 : 0; };
   // the numbers, at once (the show can be skipped, the upgrade cannot)
   Run.suitUp = function (n) {
     var st = this.stats, hp = Math.round(this.maxHp * X.HP), o = { hp0: this.maxHp };
@@ -211,6 +159,7 @@ window.PC3 = window.PC3 || {};
     A.t += dt; var t = A.t, e = Math.min(1, t / X.END); e = e * e * (3 - 2 * e);
     C.max = 2.3; C.base = 0.16; C.yaw = A.yaw + e * Math.PI * 2;                       // once around: you see their face when it happens
     if (!A.done && t < X.SHOW) {                                                        // old / new, faster and faster
+      if (!(this.hero.sps && this.hero.sps[A.n])) this.suitBody(A.n);
       A.flip -= dt; if (A.flip <= 0) { A.flip = 0.03 + 0.2 * Math.pow(1 - t / X.SHOW, 1.6); A.on = !A.on; suitShow(this.hero, A.on ? A.n : A.n - 1); }
       if (Math.random() < dt * 40) { var a = Math.random() * 6.283, r = 1.6 * (1 - t / X.SHOW) + 0.4; gl.burst(x + Math.cos(a) * r + PC3.camFwd.x * 0.5, y + Math.random() * 1.9, z + Math.sin(a) * r + PC3.camFwd.z * 0.5, 0.45, 0.1, 0.35, PC3.GLOW.star, Math.random() < 0.5 ? D.rgb : PC3.COL.white); }
     } else if (!A.done) {
@@ -227,7 +176,7 @@ window.PC3 = window.PC3 || {};
   };
   Run.suitEnd = function () {
     var A = this.suitA, C = PC3.camState; if (this._suitTap) { document.removeEventListener('pointerdown', this._suitTap); this._suitTap = null; }
-    this.suitA = null; var cd = this.hud.root.querySelectorAll('.h-suit'); for (var ci = 0; ci < cd.length; ci++) cd[ci].parentNode.removeChild(cd[ci]);      // it never covers the level-up cards
+    this.suitA = null; if (A && A.n < X.AT.length) sheet(this.gfx, this.heroId || 'danny', A.n + 1); var cd = this.hud.root.querySelectorAll('.h-suit'); for (var ci = 0; ci < cd.length; ci++) cd[ci].parentNode.removeChild(cd[ci]);      // it never covers the level-up cards
     if (A) { C.yaw = A.yaw; suitShow(this.hero, A.n); if (A.n === X.AT.length || !this.suitDue()) this.hud.toast(this.suitDef(A.n).name + ' ON!', '#ffc93c'); }
     C.cine = false; this.hud.root.classList.remove('h-suiting'); this.state = 'play'; this.iframes = Math.max(this.iframes, X.SAFE); this.hud._hero = null;
     if (this.pending > 0 && !this.ultA) this.openLevelUp();
@@ -235,14 +184,18 @@ window.PC3 = window.PC3 || {};
   (function () {
     var open0 = Run.openLevelUp, up0 = Run.update, draw0 = Run.drawPowers, ultd0 = Run.drawUlt;
     if (ultd0) Run.drawUlt = function () {
-      ultd0.apply(this, arguments); var L2 = this.ultA && this.gfx._minis && this.gfx._minis[this.heroId]; if (!L2 || !L2.mgr) return;
-      var J2 = JOB[this.heroId], T = (this.suit && J2 && J2.tex[this.suit - 1]) || L2.tx0; if (L2.mgr.texture !== T) L2.mgr.texture = T;
+      ultd0.apply(this, arguments); var id = this.heroId, L2 = this.ultA && this.gfx._minis && this.gfx._minis[id], n = this.suit || 0; if (!L2 || !L2.mgr) return;
+      if (n && !(SHEET[PC3.suitKey(id, n)] || { ok: function () { return false; } }).ok()) n = 0;
+      if (L2.suit === n) return; L2.suit = n;                                               // MARK's minis wear what he wears
+      var A = n ? PC.ART3D[PC3.suitKey(id, n)] : PC.ART3D[id]; L2.mgr.texture = n ? SHEET[PC3.suitKey(id, n)].tex : L2.tx0; L2.mgr.cellWidth = A.cw; L2.mgr.cellHeight = A.ch;
+      L2.forEach(function (m) { m.h = bodyH(null, id, A, L2.sc); m.w = m.h * A.cw / A.ch; m.cols = A.cols; m.anims = A.anims; m.sp.width = m.w; m.sp.height = m.h; });
     };
     // the suit comes first, its level-up cards right after
     Run.openLevelUp = function () { var n = this.state === 'play' && this.suitDue(); if (n) { this.suitStart(n); return; } return open0.apply(this, arguments); };
     Run.update = function (dt) {
       if (this.state === 'suit') this.suitStep(dt);
-      var J = X && JOB[this.heroId || 'danny']; if (J && !J.done && !J.fail && this.state !== 'intro') J.step(X.MS, this.gfx.scene);
+      // a sheet that came late is put on as soon as it is here
+      if (this.suit && this.state === 'play' && this.hero && !(this.hero.sps && this.hero.sps[this.suit]) && this.suitBody(this.suit)) suitShow(this.hero, this.suit);
       return up0.apply(this, arguments);
     };
     // a quiet glow while you wear it: the last suit leaves sparks when you run

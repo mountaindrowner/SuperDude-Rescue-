@@ -159,7 +159,7 @@ window.PC3 = window.PC3 || {};
       var sp = new BABYLON.Sprite(id + 'mini' + i, mgr), h = (PC3.HERO_H || 1.45) * 1.02 * 1.1 / (A.fig || 1) * sc; sp.isPickable = false; sp.isVisible = false;
       var b = { sp: sp, cols: A.cols, h: h, w: h * A.cw / A.ch, t: i * 1.7, row: 0, anims: A.anims || null, airT: 0 }; sp.width = b.w; sp.height = b.h; L.push(b);
     }
-    L.mgr = mgr; L.tx0 = mgr.texture;                       // v0.99.94 hero3d dresses them like their hero
+    L.mgr = mgr; L.tx0 = mgr.texture; L.sc = sc; L.suit = 0;                      // v0.99.94 hero3d dresses them like their hero
     return (P[id] = L);
   };
   // st (v0.99.19, the HD heroes' animation sets): { air, vy, run }. In the air

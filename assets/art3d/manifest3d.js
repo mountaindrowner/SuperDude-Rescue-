@@ -31,6 +31,64 @@ PC.ART3D = {
   "hd": 1,
   "rows": 32
  },
+ "carlos_s1": {
+  "anims": {
+   "jump": {
+    "n": 6,
+    "row": 16
+   },
+   "run": {
+    "cyc": 0.924,
+    "n": 6,
+    "row": 8
+   },
+   "slide": {
+    "n": 6,
+    "row": 24
+   },
+   "walk": {
+    "cyc": 0.656,
+    "n": 6,
+    "row": 0
+   }
+  },
+  "ch": 131,
+  "cols": 6,
+  "cw": 142,
+  "fig": 0.9592,
+  "file": "assets/art3d/carlos_s1.png",
+  "hd": 1,
+  "rows": 32
+ },
+ "carlos_s2": {
+  "anims": {
+   "jump": {
+    "n": 6,
+    "row": 16
+   },
+   "run": {
+    "cyc": 0.898,
+    "n": 6,
+    "row": 8
+   },
+   "slide": {
+    "n": 6,
+    "row": 24
+   },
+   "walk": {
+    "cyc": 0.635,
+    "n": 6,
+    "row": 0
+   }
+  },
+  "ch": 137,
+  "cols": 6,
+  "cw": 142,
+  "fig": 0.9116,
+  "file": "assets/art3d/carlos_s2.png",
+  "hd": 1,
+  "rows": 32
+ },
  "danny": {
   "anims": {
    "jump": {
@@ -57,6 +115,64 @@ PC.ART3D = {
   "cw": 114,
   "fig": 0.959,
   "file": "assets/art3d/danny.png",
+  "hd": 1,
+  "rows": 32
+ },
+ "danny_s1": {
+  "anims": {
+   "jump": {
+    "n": 6,
+    "row": 16
+   },
+   "run": {
+    "cyc": 0.758,
+    "n": 6,
+    "row": 8
+   },
+   "slide": {
+    "n": 6,
+    "row": 24
+   },
+   "walk": {
+    "cyc": 0.484,
+    "n": 6,
+    "row": 0
+   }
+  },
+  "ch": 124,
+  "cols": 6,
+  "cw": 112,
+  "fig": 0.9319,
+  "file": "assets/art3d/danny_s1.png",
+  "hd": 1,
+  "rows": 32
+ },
+ "danny_s2": {
+  "anims": {
+   "jump": {
+    "n": 6,
+    "row": 16
+   },
+   "run": {
+    "cyc": 0.72,
+    "n": 6,
+    "row": 8
+   },
+   "slide": {
+    "n": 6,
+    "row": 24
+   },
+   "walk": {
+    "cyc": 0.552,
+    "n": 6,
+    "row": 0
+   }
+  },
+  "ch": 125,
+  "cols": 6,
+  "cw": 122,
+  "fig": 0.953,
+  "file": "assets/art3d/danny_s2.png",
   "hd": 1,
   "rows": 32
  },
@@ -98,6 +214,64 @@ PC.ART3D = {
   "hd": 1,
   "rows": 32
  },
+ "kevin_s1": {
+  "anims": {
+   "jump": {
+    "n": 6,
+    "row": 16
+   },
+   "run": {
+    "cyc": 0.575,
+    "n": 6,
+    "row": 8
+   },
+   "slide": {
+    "n": 6,
+    "row": 24
+   },
+   "walk": {
+    "cyc": 0.633,
+    "n": 6,
+    "row": 0
+   }
+  },
+  "ch": 120,
+  "cols": 6,
+  "cw": 118,
+  "fig": 0.9204,
+  "file": "assets/art3d/kevin_s1.png",
+  "hd": 1,
+  "rows": 32
+ },
+ "kevin_s2": {
+  "anims": {
+   "jump": {
+    "n": 6,
+    "row": 16
+   },
+   "run": {
+    "cyc": 0.837,
+    "n": 6,
+    "row": 8
+   },
+   "slide": {
+    "n": 6,
+    "row": 24
+   },
+   "walk": {
+    "cyc": 0.585,
+    "n": 6,
+    "row": 0
+   }
+  },
+  "ch": 135,
+  "cols": 6,
+  "cw": 140,
+  "fig": 0.9131,
+  "file": "assets/art3d/kevin_s2.png",
+  "hd": 1,
+  "rows": 32
+ },
  "mark": {
   "anims": {
    "jump": {
@@ -124,6 +298,64 @@ PC.ART3D = {
   "cw": 126,
   "fig": 0.906,
   "file": "assets/art3d/mark.png",
+  "hd": 1,
+  "rows": 32
+ },
+ "mark_s1": {
+  "anims": {
+   "jump": {
+    "n": 6,
+    "row": 16
+   },
+   "run": {
+    "cyc": 0.912,
+    "n": 6,
+    "row": 8
+   },
+   "slide": {
+    "n": 6,
+    "row": 24
+   },
+   "walk": {
+    "cyc": 0.555,
+    "n": 6,
+    "row": 0
+   }
+  },
+  "ch": 137,
+  "cols": 6,
+  "cw": 128,
+  "fig": 0.9083,
+  "file": "assets/art3d/mark_s1.png",
+  "hd": 1,
+  "rows": 32
+ },
+ "mark_s2": {
+  "anims": {
+   "jump": {
+    "n": 6,
+    "row": 16
+   },
+   "run": {
+    "cyc": 0.871,
+    "n": 6,
+    "row": 8
+   },
+   "slide": {
+    "n": 6,
+    "row": 24
+   },
+   "walk": {
+    "cyc": 0.538,
+    "n": 6,
+    "row": 0
+   }
+  },
+  "ch": 132,
+  "cols": 6,
+  "cw": 142,
+  "fig": 0.9186,
+  "file": "assets/art3d/mark_s2.png",
   "hd": 1,
   "rows": 32
  },

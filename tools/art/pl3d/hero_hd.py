@@ -15,7 +15,7 @@ State: state_hd2.json. Needs a Python with Pillow.
 import sys, os, io, json, base64, threading
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-os.environ['PL_STATE'] = os.path.join(HERE, 'state_hd2.json')
+os.environ['PL_STATE'] = os.environ.get('HD_STATE') or os.path.join(HERE, 'state_hd2.json')     # HD_STATE: one file per hero when several run at once
 import pl3d2 as P
 from PIL import Image, ImageDraw, ImageFont
 # several heroes can run at once (separate processes): every save MERGES this
@@ -60,6 +60,11 @@ SUITS = {
     'carlos_s2': 'the same young man as the style image with the same face and short brown hair, NOW IN A FULL GALAXY EXPLORER SPACE SUIT: a chunky white and denim blue astronaut suit with a round open silver neck ring and no helmet, large rounded shoulder armor with gold stars, a chest panel with a big glowing purple planet, a life support jetpack with purple thrusters and the telescope strapped to it, thick white and gold gauntlets, big moon boots',
 }
 LOOK.update(SUITS)
+# the turnaround needs its own words where the first take went wrong: the cap turned round, the armor too body-hugging (DECISIONS F51)
+TURN_LOOK = {
+    'danny_s2': SUITS['danny_s2'] + '. The red baseball cap is worn BACKWARDS in every view: the brim always points to the BACK of the head and lies over the neck, brown hair sticks out over the forehead, never a brim over the face. No fire, no flames',
+    'kevin_s2': 'the same boy hero in chunky bulky toy-like rescue flight armor: one big FLAT square boxy olive chest plate with a white winged star, a thick straight barrel torso with no waist, long stiff square armor panels hanging from the belt ALL AROUND, front, sides and back, down to the knees, thick straight tube-shaped legs, a big jetpack with two short metal airplane wings with white stars, an open olive and white pilot helmet showing the smiling face, big gauntlets, big heavy boots with small orange lights. No fire, no flames',
+}
 STYLE_FROM = {k: k.split('_')[0] for k in SUITS}               # a new hero with no picture of his own: another hero's sprite lends only the style + scale
 
 def concept_ref(key):
@@ -140,7 +145,7 @@ def sheet(key, s):
 
 def turn(key, i):
     st = P.load(); s = st[key]; fr = s['fronts'][str(i)]
-    body = {'description': LOOK[key], 'name': 'pc3dhd2_' + key, 'view': 'low top-down', 'template_id': 'mannequin'}
+    body = {'description': TURN_LOOK.get(key, LOOK[key]), 'name': 'pc3dhd2_' + key, 'view': 'low top-down', 'template_id': 'mannequin'}
     if fr.get('source_image_id'): body['source_image_id'] = fr['source_image_id']
     else: body['first_frame'] = b64(Image.open(fr['png']))
     r = P.call('POST', '/create-character-pro-flash', body)

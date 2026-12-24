@@ -20,7 +20,7 @@ def portrait(key):
     band = fr.crop((0, 0, fr.width, min(fr.height, 22))).getbbox()
     cx = (band[0] + band[2]) // 2 if band else fr.width // 2
     crop = Image.new('RGBA', (W, W)); crop.alpha_composite(fr.crop((max(0, cx - W // 2), 0, min(fr.width, cx + W // 2), W)), (max(0, W // 2 - cx), 0))
-    g = GLOW.get(key, (53, 208, 255))
+    g = GLOW.get(key.split('_')[0], (53, 208, 255))
     bg = Image.new('RGBA', (W, W), SKY + (255,)); d = ImageDraw.Draw(bg)
     for r in range(30, 0, -3):                       # the glow behind the head, stepped (pixel look)
         k = 1 - r / 30.0
@@ -30,6 +30,8 @@ def portrait(key):
     for i in range(18):
         d.point((rnd.randrange(W), rnd.randrange(W // 2)), fill=(220, 240, 255, 255))
     bg.alpha_composite(crop)
+    if '_s' in key:                                  # v0.99.95 a suit's portrait: an icon packed by pack_icons.py, not one more file
+        bg.save(REPO + 'tools/art/pl3d/fusion_icons/port_%s.png' % key); return bg
     out = bg.resize((128, 128), Image.NEAREST)
     out.save(REPO + 'assets/art3d/portrait_%s.png' % key)
     return out

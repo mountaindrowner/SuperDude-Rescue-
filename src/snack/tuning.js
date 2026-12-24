@@ -606,7 +606,6 @@ PC.SNACK = PC.SNACK || {};
     HEAL_MIN: 0.5, HEAL_ADD: 0.3,    // at least half your health, then 30% more                vs PB the same
     SHOW: 1.3, END: 3.4, SAFE: 2.0,  // the change, the end of the show, safe after it (s)     vs PB 3.6 s, 2.6 s safe
     PUSH: 230,                       // the snacks this near are blown back
-    MS: 5,                           // the suits are dyed this many ms a frame at the start of a run
   };
   // MAIN STREET 3D run ending (v0.90.0, the Megabonk homage): a BOSS PORTAL
   // opens mid-run; step in to fight KING FRANK for the win. Wait until the

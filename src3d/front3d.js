@@ -363,10 +363,10 @@ window.PC3 = window.PC3 || {};
   F.perks = function () {
     var self = this, HL = PC3.HeroLv, H = HEROES[this.heroI], lv = HL.of(H.id), p = this.page('perks', HL.name(H.id)), list = el('div', 'f-shoplist g-list', p), X = PC.SNACK.SUIT3D;
     el('div', 'f-hlv top', list, '<i class="hl-b" style="--hb:' + HL.badge(lv.lv) + '">' + lv.lv + '</i><div class="t"><div class="n">HERO LEVEL ' + lv.lv + '</div>' + HL.barOf(lv) + '<div class="g">Play as ' + HL.name(H.id) + ' to level up. Every run counts, win or lose!</div></div>');
+    var SU = PC3.SUITS && PC3.SUITS[H.id];
+    if (SU) { el('div', 'g-head', list, 'SUIT UPGRADES <small>They come during a run</small>'); SU.forEach(function (s, i) { el('div', 'f-perk on', list, '<img class="f-suitpic" src="' + PC3.suitFace(H.id, i + 1) + '"><span>' + s.name + '<small>' + s.line + '</small><small>Hits ' + Math.round(X.DMG * 100) + '% harder, more health, and a heal</small></span><b>RUN LEVEL ' + X.AT[i] + '</b>'); }); }
     el('div', 'g-head', list, 'PERKS <small>Yours for good, in every run</small>');
     HL.PERKS.forEach(function (q) { var on = lv.lv >= q[0]; el('div', 'f-perk' + (on ? ' on' : ''), list, '<i class="hl-b" style="--hb:' + (on ? HL.badge(q[0]) : '#4a5578') + '">' + q[0] + '</i><span>' + q[1] + '</span><b>' + (on ? 'GOT IT' : 'LEVEL ' + q[0]) + '</b>'); });
-    var SU = PC3.SUITS && PC3.SUITS[H.id];
-    if (SU) { el('div', 'g-head', list, 'SUIT UPGRADES <small>They come during a run</small>'); SU.forEach(function (s, i) { el('div', 'f-perk on', list, '<i class="hl-b" style="--hb:rgb(' + s.rgb.map(function (v) { return Math.round(v * 255); }).join() + ')">' + X.AT[i] + '</i><span>' + s.name + '<small>Hits ' + Math.round(X.DMG * 100) + '% harder, more health, and a heal</small></span><b>RUN LEVEL ' + X.AT[i] + '</b>'); }); }
     this.btn(el('div', 'f-btns', p), 'BACK', function () { self.heroes(); }, true);
     this._back = function () { self.heroes(); };
   };

@@ -529,6 +529,11 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   gadgets bolted on, level 20 = the full rig. Looks A and B of all eight: `tools/art/pl3d/concepts/suits/` (`hero_hd.py` SUITS).
   He picks before anything is animated (F27). Until then the dyed ones are only a stand-in.
 
+- **F59. THE SUITS: LOOK A FOR ALL EIGHT** (Mark, 2026-12-24: "I think A for all of them, and then A for all of them. Those are all
+  cool"). Danny ROCKET GEAR / SUPER DUDE ARMOR, Mark VOLT GEAR / THUNDER ARMOR, Kevin RESCUE GEAR / WING ARMOR, Carlos STAR GEAR /
+  GALAXY SUIT (the names are ours). Two changes for F51: Kevin's WING ARMOR got a flat boxy chest and armor panels round the hips
+  (the first drawing was too body-hugging from the side and back), and Danny's slide from behind borrows the back-left view.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

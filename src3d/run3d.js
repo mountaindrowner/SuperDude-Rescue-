@@ -244,9 +244,9 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.setHero = function (id) {
     if (!PC.ART3D[id]) id = 'danny';
     this.heroId = id;
-    if (id !== 'danny') {
+    if (id !== (this._bodyId || 'danny')) {                        // v0.99.95 (back to DANNY kept the other hero's body)
       this.hero.sp.dispose();
-      this.hero = this.gfx.heroBill(HERO_H, id);
+      this.hero = this.gfx.heroBill(HERO_H, id); this._bodyId = id;
     }
     this.weapons = [];
     var w = this.addWeapon(PC3.HERO_KIT[id] || 'resizer');

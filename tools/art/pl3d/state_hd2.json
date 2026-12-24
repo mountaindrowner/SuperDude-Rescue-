@@ -615,6 +615,70 @@
     "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/kevin_s1_front1.png",
     "source_image_id": "f5f42acd-fbec-5272-8555-d03e23901e22"
    }
+  },
+  "char": "1cfdf7af-e9b7-449a-a199-6ec68618220c",
+  "pick": 0,
+  "anims": {
+   "walk": {
+    "template": "walk",
+    "group": "a8d616b7-e726-4fa2-8d68-30eb4a13020a",
+    "sliders": null,
+    "dirs": [
+     "east",
+     "north",
+     "north-east",
+     "north-west",
+     "south",
+     "south-east",
+     "south-west",
+     "west"
+    ]
+   },
+   "run": {
+    "template": "running-6-frames",
+    "group": "bd92b098-28ce-4786-bd40-9ccda2a5a7f3",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "jump": {
+    "template": "jumping-1",
+    "group": "63eb1ae0-519f-4fde-86a4-9f25a753f0a4",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "slide": {
+    "template": "running-slide",
+    "group": "ebe066c3-b2c7-41e7-93e5-f5e20aa40f61",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
   }
  },
  "carlos_s1": {
@@ -626,6 +690,70 @@
    "0": {
     "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/carlos_s1_front0.png",
     "source_image_id": "663d092d-fd0b-5414-98e3-d1e91b1b22d0"
+   }
+  },
+  "char": "c24df821-dff7-4b5c-b186-aedc4f3067aa",
+  "pick": 0,
+  "anims": {
+   "walk": {
+    "template": "walk",
+    "group": "3bbaa332-3612-4dc1-9a52-e706a5b0834d",
+    "sliders": null,
+    "dirs": [
+     "east",
+     "north",
+     "north-east",
+     "north-west",
+     "south",
+     "south-east",
+     "south-west",
+     "west"
+    ]
+   },
+   "run": {
+    "template": "running-6-frames",
+    "group": "f269ea4a-1941-4898-967e-680fb6250be1",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "jump": {
+    "template": "jumping-1",
+    "group": "f3d0da2e-7ffc-4147-abb2-e6acc3f2f456",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "slide": {
+    "template": "running-slide",
+    "group": "c6e9f3e1-7a2d-4289-a3f5-183c922edeee",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
    }
   }
  },
@@ -639,6 +767,78 @@
     "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/danny_s1_front0.png",
     "source_image_id": "78e54513-e46b-563b-814f-18d3c84caf15"
    }
+  },
+  "char": "ec0c6e7e-0a95-4225-948d-d18a4282b040",
+  "pick": 0,
+  "anims": {
+   "walk": {
+    "template": "walk",
+    "group": "22e04677-57a7-4ace-8183-83d4ac51fb85",
+    "sliders": null,
+    "dirs": [
+     "east",
+     "north",
+     "north-east",
+     "north-west",
+     "south",
+     "south-east",
+     "south-west",
+     "west"
+    ]
+   },
+   "run": {
+    "template": "running-6-frames",
+    "group": "c06970c0-6d08-43ab-ad8e-8a2dc7b7e5bd",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "jump": {
+    "template": "jumping-1",
+    "group": "0c4dd3fe-744b-440f-bdd3-697482d8281c",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "slide": {
+    "template": "running-slide",
+    "group": "66f61fd7-7735-49e6-ad00-3f905d703365",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "jump2": {
+    "template": "jumping-1",
+    "group": "83571e9f-f473-4665-b9ad-01a98795a7db",
+    "sliders": null,
+    "dirs": [
+     "west"
+    ]
+   }
   }
  },
  "mark_s1": {
@@ -650,6 +850,70 @@
    "1": {
     "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/mark_s1_front1.png",
     "source_image_id": "8e5ffa52-ea3c-51e8-9e95-6a80a0215a12"
+   }
+  },
+  "char": "e3b56082-37c2-4b6e-95e4-8e3d77f9eaa7",
+  "pick": 0,
+  "anims": {
+   "run": {
+    "template": "running-6-frames",
+    "group": "0e1b4812-929b-4ed7-b8e5-3735c4457395",
+    "sliders": null,
+    "dirs": [
+     "east",
+     "north",
+     "north-east",
+     "north-west",
+     "south",
+     "south-east",
+     "south-west",
+     "west"
+    ]
+   },
+   "jump": {
+    "template": "jumping-1",
+    "group": "556e4159-b0d9-41e1-8a53-5334816dd66f",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "slide": {
+    "template": "running-slide",
+    "group": "3d6320a0-69e4-483b-bfb7-b1d8ccd8b925",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "walk": {
+    "template": "walk",
+    "group": "fab3c5a0-6a2f-4166-83b3-87bede0c7bf6",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
    }
   }
  },
@@ -663,17 +927,153 @@
     "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/mark_s2_front1.png",
     "source_image_id": "0be78033-63e3-5590-bbda-360670f4728b"
    }
+  },
+  "char": "1f8a13bc-535a-4bc1-8ef3-eef3a2ac2139",
+  "pick": 0,
+  "anims": {
+   "walk": {
+    "template": "walk",
+    "group": "57a31601-b82e-4bc7-9777-c4954923977c",
+    "sliders": null,
+    "dirs": [
+     "east",
+     "north",
+     "north-east",
+     "north-west",
+     "south",
+     "south-east",
+     "south-west",
+     "west"
+    ]
+   },
+   "run": {
+    "template": "running-6-frames",
+    "group": "a5739e51-0634-4a1a-b2bb-870cbfc458b1",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "jump": {
+    "template": "jumping-1",
+    "group": "8d567c44-c43f-4074-8697-fee6cb343921",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "slide": {
+    "template": "running-slide",
+    "group": "385ae842-413c-4a20-a3d7-96d3f27ce027",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
   }
  },
  "kevin_s2": {
   "fronts": {
-   "0": {
-    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/kevin_s2_front0.png",
-    "source_image_id": "933b0a3a-e0f9-54ad-9758-c9a4b3ab92d4"
+   "2": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/kevin_s2_fix2.png",
+    "source_image_id": "a0f2bc54-a770-51e0-99b1-54f9c798e9b9"
    },
    "1": {
-    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/kevin_s2_front1.png",
-    "source_image_id": "79e219a5-632c-5916-9e5f-dbe73a894c46"
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/kevin_s2_fix1.png",
+    "source_image_id": "1688d33a-b487-5df2-9827-96da5e6bb330"
+   },
+   "0": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/kevin_s2_fix0.png",
+    "source_image_id": "6e0b512b-94a3-52b1-978d-1a5d753e4ede"
+   },
+   "3": {
+    "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/kevin_s2_fix3.png",
+    "source_image_id": "fc54a456-f8bc-51a5-a783-09bb2c2426f8"
+   }
+  },
+  "char": "79ee123d-3b80-4f89-9787-70032918f61c",
+  "pick": 3,
+  "anims": {
+   "walk": {
+    "template": "walk",
+    "group": "c4bf1f8d-c790-400f-837b-b475f30bf5d9",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "run": {
+    "template": "running-6-frames",
+    "group": "c2104315-0e83-4b08-a3e1-a7949c6e57b5",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "jump": {
+    "template": "jumping-1",
+    "group": "f8ccf756-7b12-46cc-89d8-6d52ad6f66b1",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "slide": {
+    "template": "running-slide",
+    "group": "66f2bc38-09bc-4b6b-a75d-f01c065db47e",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
    }
   }
  },
@@ -687,6 +1087,70 @@
     "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/danny_s2_front1.png",
     "source_image_id": "413a2ad1-0ca8-558d-ae2b-f532597ef2a6"
    }
+  },
+  "char": "78c05a9e-df75-4403-b23b-2f2978639c4a",
+  "pick": 0,
+  "anims": {
+   "walk": {
+    "template": "walk",
+    "group": "ef655501-26ee-434d-a0ff-77398ad111a9",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "run": {
+    "template": "running-6-frames",
+    "group": "396b4142-e601-470d-9ffe-634c4539b09b",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "jump": {
+    "template": "jumping-1",
+    "group": "d04e5a6a-a77e-4901-be44-4bd2b385d5ee",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "slide": {
+    "template": "running-slide",
+    "group": "74a8ee61-946d-4541-85c3-edb0f1137e4f",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   }
   }
  },
  "carlos_s2": {
@@ -698,6 +1162,70 @@
    "1": {
     "png": "/tmp/claude-0/-home-user-SuperDude-Rescue-/6281a7b6-f7b9-5aac-8e97-ab7a949bf36c/scratchpad/sg/carlos_s2_front1.png",
     "source_image_id": "97ae5a0b-4393-557f-9893-a4b750e6bf27"
+   }
+  },
+  "char": "9493e309-f8b3-4364-9c99-defb2b139de5",
+  "pick": 0,
+  "anims": {
+   "walk": {
+    "template": "walk",
+    "group": "f50bce65-a518-4694-8ce4-fc049bcfb49d",
+    "sliders": null,
+    "dirs": [
+     "east",
+     "north",
+     "north-east",
+     "north-west",
+     "south",
+     "south-east",
+     "south-west",
+     "west"
+    ]
+   },
+   "run": {
+    "template": "running-6-frames",
+    "group": "5e5d93a9-5275-439a-975b-bea19a95a77c",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "jump": {
+    "template": "jumping-1",
+    "group": "5beeaf47-31de-40c4-99c5-0dd0c8175df2",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
+   },
+   "slide": {
+    "template": "running-slide",
+    "group": "82948162-a482-49c7-ae69-cb67e315baf3",
+    "sliders": null,
+    "dirs": [
+     "south",
+     "south-east",
+     "east",
+     "north-east",
+     "north",
+     "north-west",
+     "west",
+     "south-west"
+    ]
    }
   }
  }

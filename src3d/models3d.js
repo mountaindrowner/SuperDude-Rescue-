@@ -1686,7 +1686,7 @@ window.PC3 = window.PC3 || {};
       vd.positions = D.p; vd.uvs = D.uv; vd.indices = ind;
       vd.normals = []; BABYLON.VertexData.ComputeNormals(D.p, ind, vd.normals);
       vd.applyToMesh(mesh);
-      var tx = new BABYLON.Texture(D.file + '?v=' + (window.PC_BUILD || 'dev'), sc, true, true, BABYLON.Texture.NEAREST_SAMPLINGMODE);
+      var tx = new BABYLON.Texture(/^data:/.test(D.file) ? D.file : D.file + '?v=' + (window.PC_BUILD || 'dev'), sc, true, true, BABYLON.Texture.NEAREST_SAMPLINGMODE);
       tx.hasAlpha = true;
       var mt = new BABYLON.StandardMaterial('skinMat_' + sk, sc);
       mt.diffuseTexture = tx; mt.specularColor = new BABYLON.Color3(0, 0, 0);

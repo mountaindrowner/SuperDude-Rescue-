@@ -16,11 +16,14 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-24 - NEXT SHIP, WAITING FOR MARK'S PICKS: SUITS WITH REAL PARTS (F58: colour alone is not enough).** Looks A / B drawn for all
-  four heroes at both levels (concepts/suits; keys danny_s1 .. carlos_s2 in state_hd2.json). Our picks: level 10 Danny A, Mark B, Kevin A,
-  Carlos A; level 20 Danny A, Mark A (B lost his mustache), Kevin B, Carlos A. After the pick: `turn` + the 4 anims + `pack3d.py <key>=hd`
-  each, add the keys to HEALED, make hero3d use the real sheets instead of the dye (hero.sps already swaps bodies).
-  FILE LIMIT: 8 more sheets = 517 files, the page holds 512: free some first (the hidden heroes' sheets are not used in 3D).
+- **2026-12-24 - v0.99.95 (page Version 111): THE SUITS ARE REAL NOW (Mark picked A for all eight; F58, F59).**
+  - Eight new sheets (192 frames each): gadgets at run level 10, the full rig at 20, for all four heroes. The dye code is gone.
+  - Portraits, the show, the big move banner, the mini Marks and the HERO FILE all show them. Heroes stay exactly as tall.
+  - Fixed: going back to DANNY after another hero could keep the other hero's body.
+  - Build: skins live inside skin3d.js, the hidden heroes' sheets stay out of the build (the page holds 512 files).
+  - ASK MARK: electricity in Mark's pops (he wears tesla coils now); earning stages (F53).
+  Suite 244/244.
+  NEXT: PHASE 7 PART 3: RESCUED HELPERS (allies), DARES, CITY EVENTS.
 
 - **2026-12-24 - v0.99.94 (page Version 110): PHASE 7 PART 2: HERO LEVELS + SUIT UPGRADES (Mark: "Go"; F57).**
   - Every hero has their own level, 11 perks, a HERO FILE page, XP on the results. A short first run (~70 XP) is a level-up.
