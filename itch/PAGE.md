@@ -1,144 +1,118 @@
-# Portion Control: itch.io launch kit
+# Portion Control 1.0: itch.io launch kit
 
-Everything needed to fill in the itch.io project page. The upload itself
-is built by `tools/build_itch.sh` (see "Upload" below). Page copy avoids
-em dashes on purpose (house rule).
+Everything needed to fill in the itch.io page for the full 3D game. (`PAGE_2D.md` = the old 2D game's kit, history.
+`JUNGLE_EDITION.md` = the small Jungle Island demo.) Page copy has no em dashes on purpose (house rule).
 
 ---
 
-## 1. Basics (Edit project > top of page)
+## 1. Basics
 
 | Field | Value |
 | --- | --- |
 | Title | Portion Control |
-| Project URL | `portion-control` (or `super-dude-danny-portion-control`) |
-| Short description / tagline | Super Dude Danny's food machine buried the city in snacks. Blast the junk food, rescue your team, and climb Adventure Tower. |
+| Project URL | `portion-control` |
+| Short description / tagline | The junk food is fighting back! Run, hop and blast through giant crowds of angry snacks, grow super powers and beat the Snack Kings. |
 | Classification | Games |
-| Kind of project | HTML |
-| Release status | Released (or "In development" for a soft launch) |
-| Pricing | Your call: free, or "No payments" / "Donate" / pay what you want |
+| Kind of project | **HTML** |
+| Release status | Released |
+| Pricing | Mark's call: free, "Donate", or pay what you want |
+
+If the Jungle Island demo already has a page at this URL, edit that page instead: upload the new zip, remove the old one, and
+change the title, text and pictures. Players keep the same link.
 
 ## 2. Upload
 
-1. Run `tools/build_itch.sh` (or use the zip from the session). It makes
-   `dist/portion-control-<version>-itch.zip` with `index.html` at the
-   zip root, which is what itch requires.
-2. Upload the zip under **Uploads**.
-3. Tick **"This file will be played in the browser"**.
+1. `bash tools/build_itch.sh` makes `dist/portion-control-1.0.0-itch.zip` (or use the zip from the session).
+2. Upload it under **Uploads** and tick **"This file will be played in the browser"**.
 
-## 3. Embed options (shown once the HTML upload is set)
+## 3. Embed options
 
 | Option | Setting | Why |
 | --- | --- | --- |
 | Embed in page | Manually set size | |
-| Viewport dimensions | **450 x 800** | Portrait game; fits a laptop screen without scrolling. The game scales to any size, so 405 x 720 also works. |
-| Mobile friendly | **On** | It was built phone-first (touch to move). |
-| Orientation | **Portrait** | |
-| Automatically start on page load | Off | Players tap anyway (audio needs a tap). |
-| Fullscreen button | **On** | Best way to play on desktop. |
+| Viewport dimensions | **960 x 540** | Every menu and window is tested at this size. |
+| Mobile friendly | **On** | Thumb stick; upright or sideways. |
+| Orientation | Default | It handles both. |
+| Automatically start on page load | Off | Sound needs a tap anyway. |
+| Fullscreen button | **On** | The best way to play. |
 | Enable scrollbars | Off | |
 | SharedArrayBuffer support | Off | Not used. |
 
-## 4. Details
+## 4. Pictures
 
-**Genre:** Action
+- **Cover** (630 x 500, made at 1260 x 1000): `itch/v1/cover_a.png`, `cover_b.png` or `cover_c.png`. **Mark picks one.**
+- **GIF**: `itch/v1/portion_control.gif` (480 x 270, Carlos drops the moon). Put it first in the screenshots, or in the text.
+- **Screenshots** (1920 x 1080), in this order: `01_carlos_moon`, `02_main_street`, `03_jungle_island`, `04_king_broccolisk`,
+  `05_the_underground`, `06_king_cake`, `07_pick_a_power`, `08_heroes` (all in `itch/v1/`).
+- Theme colours: background `#14182c`, text `#eef2ff`, links and buttons `#ffc93c`.
+- Taken from the real game with `tools/press3d.js` and `tools/cover3d.js`: run them again if the look changes.
 
-**Tags** (itch allows 10): `survivors-like`, `roguelite`, `pixel-art`,
-`family-friendly`, `top-down-shooter`, `bullet-hell`, `mobile`,
-`singleplayer`, `funny`, `story-rich`
+## 5. Details
 
-**App store links:** none. **Custom noun:** leave as "game".
+**Genre:** Action. **Made with:** Babylon.js. **Inputs:** Keyboard, Mouse, Touchscreen.
+**Average session:** about 10 minutes. **Languages:** English. **Content:** nothing to flag. Snacks pop into gems; no blood.
 
-**Made with:** Phaser
+**Tags** (10): `survivors-like`, `roguelite`, `3d`, `pixel-art`, `family-friendly`, `bullet-heaven`, `mobile`, `singleplayer`,
+`funny`, `arcade`
 
-**Inputs:** Touchscreen, Mouse, Keyboard
+## 6. Generative AI disclosure (on the edit page)
 
-**Average session:** 15 minutes per Snack Attack run; about a half-hour for Story
-
-**Languages:** English
-
-**Accessibility:** "Interactive tutorial" (Vic's pad tutorial)
-
-**Content / mature content:** none. Enemies "pop" into gems; no blood.
-
-## 5. Generative AI disclosure (required)
-
-itch.io's edit page has a **Generative AI Disclosure** field, and a project
-that uses generative AI without disclosing it can be dropped from search.
 Answer **Yes** and tick:
 
-- **Graphics**: the sprites, portraits and bosses were generated with PixelLab.
-- **Code**: much of the game code was written with an AI coding assistant.
-- **Text and dialogue**: a lot of the connective dialogue (debriefs, mission
-  lines) was drafted with an AI assistant and edited by Mark.
+- **Graphics**: hero and snack sprites, portraits and icons were made with PixelLab, directed by Mark. A 3D Danny model made
+  with Tripo AI is in the files too. The cities, Kings and props are built in code.
+- **Code**: much of the code was written with an AI coding assistant.
+- **Text**: menu, tip and power text was drafted with an AI assistant and directed by Mark.
 
-The music is Mark's own and is not AI-generated. Don't add the "AI
-Generated" tag by hand; the form adds it.
+The music is Mark's own. The sound effects are made in code.
 
----
+## 7. Description (paste into the main box)
 
-## 6. Description (paste into the main description box)
+> **The junk food is fighting back!**
+>
+> A mad science experiment went very wrong, and now Adventure City is buried in angry snacks. Fries, donuts, burgers and
+> watermelons are marching down every street. Luckily, the city has Super Dudes.
+>
+> **Your weapons fire by themselves. You run, hop, slide and SLAM!**
+>
+> - **4 heroes.** Danny shrinks snacks, Mark grows them until they pop, Kevin calls in jets and Carlos throws the moon.
+>   Their suits upgrade in the middle of a run!
+> - **6 huge places.** Main Street, Jungle Island, Adventure Park, Sweet Suburbs, Super Dude Labs and the Underground.
+> - **6 Snack Kings.** A hot dog wrestler, a broccoli monster, a cake as big as a house and more. Each one fights its own way.
+> - **Build something ridiculous.** Pick a power at every level, evolve your weapons, and drop two into THE BLENDER to fuse
+>   them into one. There are 31 fusions to find.
+> - **The city goes crazy.** Soda rain, pie fights, jello quakes and a runaway piggy bank.
+> - **Feeling brave?** Take DARES for extra treasure, or see how long you can last in ENDLESS LUNCH.
+> - **Build up Danny's Lab** with the gold you bring home. No ads, nothing to buy.
+>
+> **HOW TO PLAY**
+>
+> - **Computer:** WASD to run, SPACE to hop (twice for a double hop), C to slide (in the air: SNACK SLAM), R for your BIG
+>   MOVE, SHIFT to sprint, drag the mouse to look around.
+> - **Phone or tablet:** left thumb to run, buttons for the rest.
+> - New here? Danny shows you the ropes as you play.
+>
+> Your progress saves in your browser. Best in fullscreen, with the sound on!
+>
+> Made for kids and families. Nobody gets hurt. The food just pops.
 
-> **The Nourish-Ray was supposed to end hunger forever.**
-> Then somebody spilled a soda on it.
->
-> Now Adventure City is buried in junk food, and the junk food is
-> **fighting back**. Fries march down Main Street. Hot dogs swarm City Hall.
-> A cake the size of a house is stomping through the suburbs.
->
-> Super Dude Danny made this mess. Super Dude Danny is going to fix it,
-> and he is going to need his whole team.
->
-> **HOW IT PLAYS**
->
-> - **Move. That's it.** Your gear fires on its own. You pick where to stand,
->   when to run, and which fights to take.
-> - **Story Mode: eight missions across six districts.** Clear swarms, pull
->   fuses under fire, hold the line, and take down **five huge bosses**
->   before the very hungry machine waiting at the top of Adventure Tower.
-> - **Rescue the crew.** Free Vic, Josh, Kevin, Carlos and Nayah one at a
->   time. Each hero has their own signature weapon, and Vic and Josh take
->   the lead on missions of their own.
-> - **Upgrade between missions.** Gems become TECH for team-wide passives.
->   Coins become GOLD for each hero's signature weapon.
-> - **SNACK ATTACK**, the survival mode: last 15 minutes against a growing
->   swarm. Level up, pick one of three random upgrades, carry up to six
->   weapons and six items, and crack open golden chests to **evolve** a
->   maxed weapon into something huge. No two runs build the same way.
-> - **Every run counts.** Coins you grab stay yours: buy new heroes and
->   permanent POWER-UPS. Hit high levels to open five stages, and chase 70
->   unlocks that add weapons, items and heroes as you go.
->
-> **CONTROLS**
->
-> - Phone / tablet: touch and drag anywhere to move.
-> - Desktop: click and drag, or WASD / arrow keys. M opens the map.
-> - Level-up cards: tap, or press 1 / 2 / 3. P or Esc pauses Snack Attack.
->
-> Your progress saves in your browser. Play in fullscreen for the best view.
->
-> Made for kids and families. Nobody gets hurt; the food just pops.
+## 8. First devlog post
 
-## 7. Screenshots and cover
+> **Portion Control 1.0 is here!**
+>
+> The full game is out: 4 heroes, 6 places, 6 Snack Kings and 31 weapon fusions, right in your browser.
+>
+> If you played the Jungle Island demo, here is what is new: three more heroes with suits that upgrade as you play, five more
+> places to explore, the BLENDER, big moves, city events, dares, daily jobs, medals and ENDLESS LUNCH.
+>
+> Tell us which hero you like best, and how far you got in Endless Lunch!
 
-- **Cover image:** `itch/cover@2x.png` (1260 x 1000, itch's 630 x 500 ratio
-  at 2x so it stays crisp). `itch/cover.png` is the 630 x 500 version.
-- **Screenshots** (`itch/screenshots/`, 960 x 1708 portrait). Suggested
-  order: `03_swarm`, `04_bigfrank`, `05_chomp`, `06_levelup`,
-  `02_newscast`, `08_upgrade`, `07_teamlink`, `01_title`, `09_danny_live`.
-  itch shows the first few most, so lead with action.
-- Note: `03_swarm` and `06_levelup` were taken in the old Rush Mode (4+4
-  slot tray). Snack Attack shows a 6+6 tray; retake those two from a Snack
-  run before launch so the page matches the game.
+## 9. Before you press Publish
 
-## 8. Before you press Publish
-
-- [ ] Play the uploaded build once in itch's own preview, on a phone and on
-      a desktop, start to the end of mission 1.
-- [ ] Decide on the NASA patch on Vic's jacket (see HANDOVER, launch notes):
-      NASA's name and insignia are protected and NASA restricts their use
-      in commercial products; safest is to regenerate her art with an
-      invented agency patch before selling the game.
-- [ ] Fill in the Generative AI disclosure (section 5).
-- [ ] Check `CREDITS.txt` credits read the way you want.
-- [ ] Set visibility to Public (Draft until you're happy).
+- [ ] Pick the cover.
+- [ ] Set the page to **Draft** or **Restricted**, and play one run there on a computer and one on a phone.
+- [ ] Fill in the AI disclosure (section 6).
+- [ ] Read `CREDITS.txt`.
+- [ ] VICTORIA's old art (the 2D game's files) has a NASA patch. She is hidden in the 3D game, but her 2D pictures are still inside
+      the zip. Decide before charging money for the game (see HANDOVER, launch notes).
+- [ ] Then set it to **Public**.

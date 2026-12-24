@@ -16,6 +16,15 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-24 - v1.0.0 (page Version 116): PHASE 8 PART 2: THE LAUNCH KIT (F69, F70).**
+  - `itch/PAGE.md` rewritten for the 3D game; 8 screenshots, a GIF and 3 covers in `itch/v1/` (MARK PICKS THE COVER).
+  - FOUND + FIXED while taking them: at itch's size the hero picker had no NEXT, and the pause screen no KEEP GOING. Every page and window fits now, tested.
+  - MARK UPLOADS BY HAND (this session cannot reach itch.io).
+  - ASK MARK: the cover; electricity in Mark's pops; earning stages (F53); a try on a real phone.
+  Suite 262/262. Tests: a new player's first tip pauses the run ~1 s after GO, so `boot()` sets noTips (it hung the suite 3 times in 4).
+  WATCH: the TIPS test's `off` check failed once in a full run (not seen again; tips OFF measured: 0 tips in 90 s); it now prints what it saw.
+  NEXT: his cover pick, the upload, then fixes from real players.
+
 - **2026-12-24 - v0.99.99 (page Version 115): PHASE 8 PART 1: SNACK SLAM, SQUASH + STRETCH, SPEED VIEW, DANNY'S TIPS (F67, F68).**
   - First minute (bot, Danny): 57 snacks without slams, ~110 slamming all the time.
   - A first run shows 9 tips in ~100 s, each once ever. SETTINGS has DANNY'S TIPS: ON / OFF.

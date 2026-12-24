@@ -659,8 +659,14 @@ window.PC3 = window.PC3 || {};
         });
       });
     }
-    this.lockInput(list);
+    this.lockInput(list); this.fitWin();
   };
+  // v1.0.0 a window without a box (cards, dares) shrinks a little on a very low screen instead of hiding its keys
+  PC3.Hud.prototype.fitWin = function () {
+    var o = this.overlay, p = o.querySelector('.ui-open'); if (!p) return; p.style.zoom = '';
+    for (var i = 0, z = 1; i < 4 && o.scrollHeight > o.clientHeight + 1 && z > 0.6; i++) { z *= Math.min(0.98, o.clientHeight / o.scrollHeight); p.style.zoom = z.toFixed(3); }
+  };
+  window.addEventListener('resize', function () { setTimeout(function () { if (PC3.hud) PC3.hud.fitWin(); }, 60); });
   PC3.Hud.prototype.closeCards = function () { if (this._pick || this.overlay.style.display !== 'none') this._closeT = performance.now(); this.overlay.style.display = 'none'; this.overlay.innerHTML = ''; this._pick = this._ok = null; };
   PC3.Hud.prototype.key = function (code) {
     var m = /^(Digit|Numpad)([1-4])$/.exec(code);
@@ -674,7 +680,8 @@ window.PC3 = window.PC3 || {};
     o.innerHTML = '';
     o.style.display = 'flex';
     var body = panelIn(o, label || (title === 'PAUSED' ? 'SYSTEM PAUSED' : /WON|SURVIVED|OVER/.test(title) ? 'MISSION REPORT' : 'SNACK LAB CONSOLE'), 'min(92vw, 440px)');
-    titleOf(body, title, MENU_COL[title] || 'gold');
+    titleOf(body, title, MENU_COL[title] || 'gold').classList.add('h-mt');
+    if (body._panel) { body._panel.classList.add('h-menup'); body._panel.classList.toggle('two', !!sub); }      // v1.0.0 its keys are always on the screen (wide: beside the sheet)
     if (sub) el('div', 'h-sub', body, sub.replace('<div class="res">', '<div class="res ui-screen">'));
     var list = el('div', 'h-btns', body);
     buttons.forEach(function (b) {

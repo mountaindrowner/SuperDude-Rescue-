@@ -193,6 +193,7 @@ window.PC3 = window.PC3 || {};
     if (PC3.lab) PC3.lab.refresh();                         // anything bought since you last looked gets its BUILD MOMENT
     var LV = PC3.lab ? PC3.lab.level() : null;
     el('div', 'f-foot ui-screen ui-readout', body, '<span>GOLD <b>' + wallet() + '</b></span>' + (LV ? '<span>LAB <b>' + LV.n + '/' + LV.max + '</b></span>' : '') + '<span>RANK <b>' + Rec.rank() + '</b></span><span>RUNS <b>' + d.runs + '</b></span><span class="ui-blink">v' + (window.PC_BUILD || '') + '</span>');
+    this.fit(); setTimeout(function () { if (self.screen === 'main') self.fit(); }, 400);      // again when the lettering has landed
     this._back = null;
   };
 
@@ -322,6 +323,12 @@ window.PC3 = window.PC3 || {};
   };
 
   // ---- HERO SELECT ----------------------------------------------------------
+  // v1.0.0 the main menu always fits its window (itch shows it at 960 x 540): the same look, a little smaller
+  F.fit = function () {
+    var r = this.root, p = r && r.querySelector('.f-main'); if (!p) return; p.style.zoom = '';
+    for (var i = 0, z = 1; i < 4 && r.scrollHeight > r.clientHeight + 1 && z > 0.55; i++) { z *= Math.min(0.98, r.clientHeight / r.scrollHeight); p.style.zoom = z.toFixed(3); }
+  };
+  window.addEventListener('resize', function () { setTimeout(function () { if (PC3.front && PC3.front.screen === 'main') PC3.front.fit(); }, 60); });
   F.heroes = function () {
     var self = this, p = this.page('heroes', 'CHOOSE YOUR HERO'), d = Rec.get();
     var H = HEROES[this.heroI], R = PC.heroById ? PC.heroById(H.id) : { name: H.id.toUpperCase(), role: '' };

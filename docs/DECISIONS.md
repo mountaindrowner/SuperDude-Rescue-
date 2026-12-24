@@ -571,6 +571,12 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   line stays on the screen (his "too cluttered on Portrait Mobile"), which is where we leave PokéBonk's coach. OFF / ON (= from the start)
   in SETTINGS. After 3 runs the basics are taken as known.
 
+- **F69. VERSION 1.0 + THE LAUNCH KIT** (Mark, 2026-12-24: "Sure", to "I'll make this version 1.0 and rewrite the itch page ... new
+  screenshots, a short GIF and a new cover for you to approve"). Three covers in `itch/v1/`: HE PICKS (not picked yet). His "Sure" came with
+  two open questions in the same message (electricity in Mark's pops; earning stages): NOT taken as a yes to either, asked again.
+- **F70. KEYS ARE ALWAYS ON THE SCREEN.** Every menu page and window keeps NEXT / BACK / GO! / KEEP GOING visible at every size; only the middle
+  scrolls. itch shows the game at 960 x 540, where the hero picker had hidden NEXT and the pause screen had hidden KEEP GOING.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

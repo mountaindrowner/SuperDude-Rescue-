@@ -78,7 +78,7 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 261/261,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 262/262,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -454,6 +454,9 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
   air), `run.slamA`, `slamLand`; `run.squash` (+ short, - tall) drawn by `drawSquash`; `feelCam` owns `cam.fov` during play. TIPS: `PC3.TIPS` rows (`when`, `say`, `mem`, `did`),
   run state 'tip', `hud.tipCard` / `tipClear`, seen ones in `pc3d.rec` `.tips`, off = `.tipsOff`. Tests + bots set `R.noTips = true` (else the run waits in state 'tip'). The build is at 510 of
   511 files: no more new files.
+- VERSION 1.0 (v1.0.0, DECISIONS F69, F70): EVERY PAGE + WINDOW FITS: pages = `.f-page > .ui-panel` capped to the screen, only the middle (`.f-hero`, `.f-shoplist`,
+  `.f-how`, `.f-set`, `.f-stages`) scrolls; `F.fit` shrinks the main menu; `hud.menu` = `.h-menup` (`two` columns when wide); `hud.fitWin` shrinks cards + dares. The suite
+  checks 9 pages + 4 windows at 6 sizes: a new page needs one of those middle classes. PRESS KIT: `itch/PAGE.md`, `itch/v1/`, `tools/press3d.js <out> <scene>` (GIF=1), `tools/cover3d.js`.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

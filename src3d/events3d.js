@@ -340,7 +340,7 @@ window.PC3 = window.PC3 || {};
       b.style.animationDelay = (i * 0.05) + 's'; b.addEventListener('click', function (e) { e.stopPropagation(); if (!self.locked()) flip(i); }); B.push(b);
     });
     go = H.el('button', 'h-btn', H.el('div', 'h-darego', body)); go.addEventListener('click', function (e) { e.stopPropagation(); ok(); });
-    this._pick = flip; this._ok = ok; paint(); this.lockInput(list);
+    this._pick = flip; this._ok = ok; paint(); this.lockInput(list); this.fitWin();
   };
 })();
 
