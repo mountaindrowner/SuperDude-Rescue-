@@ -78,7 +78,7 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 254/254,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 258/258,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -446,6 +446,10 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
   `dareOn(id)`, `dareTake`, `hud.dareWindow(ids, king, done)`; asked in the `enterPortal` wrap (`portal.asked`), won in `openPortal` (chests) / `bossDown` (gold). Windows made in other
   files use `PC3.HudKit`; `hud._ok` = Enter / Space. Tests set `R.noDare = true`; bots: `DARE=0..3`. QUICK START (F63): `POWERS3D.QUICK` + `run.quickStart(w, 'cd' | 'dmg')`. A NEW HERO:
   measure the first minute (snacks stopped by 60 s should be 60+).
+- PHASE 7 PART 4, ENDLESS LUNCH (v0.99.98, DECISIONS F65): the last part of `src3d/events3d.js` + `ENDLESS3D`. `run.endless` (set by `endlessOn` in main3d go() from
+  `pc3d.rec` `.endless`), a COURSE = `stageI`, `endlessStage(i)` = `PC3.STAGE_IDS` in turn; `nextStage` calls `setStage`, `victory` is wrapped (a portal in the arena, `portal.next`),
+  `arenaT` stops the snacks' curves in the arena, the record is `.end` `{ t, k }` (`PC3.endlessBest`), never the stage records. Anything that reads `stageI` as "zone of 3" must
+  think of courses. Bots: `ENDLESS=1`. EVERY WEAPON MUST HURT A BOSS (F66): `run.boss` is NOT in `run.enemies`; use `near` / `nearest`, or look at both (the suite checks all).
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

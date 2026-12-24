@@ -160,7 +160,7 @@ window.PC3 = window.PC3 || {};
       g.fillStyle = BL.used ? '#3a3850' : '#d93a4e'; g.fillRect(bq[0] - bz * 0.7, bq[1] + bz * 0.5, bz * 1.4, bz * 0.7); g.strokeRect(bq[0] - bz * 0.7, bq[1] + bz * 0.5, bz * 1.4, bz * 0.7);
     }
     // the boss portal (a pink-red square diamond), the arena ring, the boss
-    if (R.portal && !R.finalFight) {
+    if (R.portal && (!R.finalFight || R.portal.next)) {
       var po = P(R.portal.x, R.portal.y), pulse = 1 + Math.sin(PC3.now * 6) * 0.15;
       g.save(); g.translate(po[0], po[1]); g.rotate(Math.PI / 4);
       g.fillStyle = '#ff3d8a'; g.fillRect(-s * pulse, -s * pulse, s * 2 * pulse, s * 2 * pulse);

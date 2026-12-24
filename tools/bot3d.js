@@ -14,6 +14,7 @@ const URL = 'http://localhost:' + (process.env.PORT || 8765) + '/play3d.html?dev
   await p.waitForFunction(() => window.PC3 && PC3.front && PC3.front.screen, null, { timeout: 90000 });
   // TUNE='{"DIRECTOR3D":{"HP_K":0.7}}' overrides knobs in PC.SNACK for this run (balance sweeps)
   await p.evaluate(n => { window.__dare = n; }, +(process.env.DARE || 0));
+  if (process.env.ENDLESS) await p.evaluate(() => { PC3.Rec.get().endless = true; });      // ENDLESS=1: the tour of every stage
   if (process.env.TUNE) await p.evaluate((tj) => { const T = JSON.parse(tj); for (const k in T) { if (T[k] && typeof T[k] === 'object' && !Array.isArray(T[k])) Object.assign(PC.SNACK[k], T[k]); else PC.SNACK[k] = T[k]; } }, process.env.TUNE);
   await p.evaluate(([h, s, t]) => { const d = PC3.Rec.get(); d.hero = h; d.stage = s; d.tier = t; const c = PC3.Rec.cur(s); c.tierOpen = 3; PC3.front.go(); }, [hero, stage, tier]);
   await p.waitForFunction(() => PC3.game && (PC3.game.state === 'intro' || PC3.game.state === 'play'), null, { timeout: 60000 });
@@ -94,6 +95,8 @@ const URL = 'http://localhost:' + (process.env.PORT || 8765) + '/play3d.html?dev
       const tgtB = R.boss || R.miniE;
       R.enemies.forEach(e => { const dx = R.px - e.x, dy = R.py - e.y, d = Math.hypot(dx, dy) || 1; if (d < 170) { ax += dx / d * (170 - d) / 170 * 2.2; ay += dy / d * (170 - d) / 170 * 2.2; } });
       if (tgtB) { const dx = R.px - tgtB.x, dy = R.py - tgtB.y, d = Math.hypot(dx, dy) || 1; const want = 230; ax += dx / d * (want - d) / 80 + (-dy / d) * 0.9; ay += dy / d * (want - d) / 80 + (dx / d) * 0.9; }
+      // the King's arena: circle him, turn in before the fence (it used to press into the fence and let him walk onto it)
+      if (R.arena && R.boss) { const cx = R.px - R.arena.x, cy = R.py - R.arena.y, c = Math.hypot(cx, cy) || 1, dx = R.px - R.boss.x, dy = R.py - R.boss.y, d = Math.hypot(dx, dy) || 1, side = (B.orb = B.orb || 1); if (c > R.arena.R - 110) { ax -= cx / c * 2.6; ay -= cy / c * 2.6; } const n = d < 170 ? 2.6 : 1; ax += -dy / d * n * side; ay += dx / d * n * side; if (d < R.boss.r + 60 && R.alt < 0.2) PC3.input.slide = true; }
       // zones: step out
       (R.zones || []).forEach(z => { if (!z.noHit && R.inZone(z, R.px, R.py, 20)) { const dx = R.px - z.x, dy = R.py - z.y, d = Math.hypot(dx, dy) || 1; ax += dx / d * 3; ay += dy / d * 3; if (z.jump && z.T - z.t < 0.25) PC3.input.jump = true; } });
       // goals: dropped chests, affordable paid chests, gems
@@ -106,7 +109,7 @@ const URL = 'http://localhost:' + (process.env.PORT || 8765) + '/play3d.html?dev
       else { B.head += (Math.random() - 0.5) * dt * 1.5; ax += Math.cos(B.head) * 0.8; ay += Math.sin(B.head) * 0.8; }
       // stuck?
       B.chkT += dt;
-      if (B.chkT > 0.6) { const mv = Math.hypot(R.px - B.lastX, R.py - B.lastY); if (mv < 15) { B.head = Math.random() * 6.28; B.stuckT = 1.0; B.stuck++; } B.lastX = R.px; B.lastY = R.py; B.chkT = 0; }
+      if (B.chkT > 0.6 && !R.arena) { const mv = Math.hypot(R.px - B.lastX, R.py - B.lastY); if (mv < 15) { B.head = Math.random() * 6.28; B.stuckT = 1.0; B.stuck++; } B.lastX = R.px; B.lastY = R.py; B.chkT = 0; }
       if (B.stuckT > 0) { B.stuckT -= dt; ax = Math.cos(B.head); ay = Math.sin(B.head); if (Math.random() < 0.05) PC3.input.jump = true; }
       // local steering: of 16 headings, the free one closest to the wish
       const wl = Math.hypot(ax, ay) || 1, wa = Math.atan2(ay, ax);

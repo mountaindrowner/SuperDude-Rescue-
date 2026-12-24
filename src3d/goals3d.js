@@ -15,7 +15,7 @@ window.PC3 = window.PC3 || {};
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
   // ---- the save ---------------------------------------------------------
-  var LIFE = { runs: 0, pops: 0, elites: 0, giants: 0, minis: 0, kings: 0, pots: 0, chests: 0, bigs: 0, supers: 0, events: 0, dares: 0, gold: 0, lv: 0, zone: 1, jobs: 0 };
+  var LIFE = { runs: 0, pops: 0, elites: 0, giants: 0, minis: 0, kings: 0, pots: 0, chests: 0, bigs: 0, supers: 0, events: 0, dares: 0, course: 0, gold: 0, lv: 0, zone: 1, jobs: 0 };
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   G.data = function () {
     var r = PC3.Rec.get(), g = r.g, k;
@@ -58,6 +58,7 @@ window.PC3 = window.PC3 || {};
     { id: 'heroes', name: 'TEAM PLAYER', icon: 'icon_passive_coat', full: true, how: plural('Beat a King with any hero', 'Beat a King with # heroes'), val: function (g) { return size(g.hero); } },
     { id: 'events', name: 'LOCAL HERO', icon: 'icon_weapon_gumdrop', how: plural('Make it through a city event', 'Make it through # city events'), val: function (g) { return g.life.events; } },
     { id: 'dares', name: 'DAREDEVIL', icon: 'icon_weapon_haymaker', how: plural('Win a dare', 'Win # dares'), val: function (g) { return g.life.dares; } },
+    { id: 'course', name: 'NEVER FULL', icon: 'icon_passive_soup', how: function (n) { return 'Reach course ' + n + ' in ENDLESS LUNCH'; }, val: function (g) { return g.life.course; } },
     { id: 'herolv', name: 'SUPER STAR', icon: 'icon_passive_growth', how: function (n) { return 'Get a hero to level ' + n; }, val: function () { var m = 1; if (PC3.HeroLv) PC3.HERO_IDS.forEach(function (h) { m = Math.max(m, PC3.HeroLv.of(h).lv); }); return m; } },
     { id: 'jobs', name: 'HARD WORKER', icon: 'icon_passive_battery', how: function (n) { return 'Finish ' + n + ' daily jobs'; }, val: function (g) { return g.life.jobs; } },
   ];
@@ -173,7 +174,7 @@ window.PC3 = window.PC3 || {};
     if (this.noGoals) return;
     var g = G.data(), l = g.life, self = this;
     n = n === undefined ? 1 : n;
-    if (k === 'lv' || k === 'zone') l[k] = Math.max(l[k], n); else if (l[k] !== undefined) l[k] += n;
+    if (k === 'lv' || k === 'zone' || k === 'course') l[k] = Math.max(l[k], n); else if (l[k] !== undefined) l[k] += n;
     dirty = true;
     g.day.jobs.forEach(function (j) {
       var Q = J[j.id]; if (!Q || j.st || (Q.k || j.id) !== k) return;
@@ -207,7 +208,7 @@ window.PC3 = window.PC3 || {};
   after('evolveWeapon', function (r, a) { if (a[0]) G.data().evo[a[0].key] = 1; this.goal('evos'); });
   after('fuse', function (r) { if (r) this.goal('fuses'); });
   after('combo', function () { this.goal('combos'); });
-  after('nextStage', function () { this.goal('zone', (this.stageI || 0) + 1); });
+  after('nextStage', function () { if (this.endless) this.goal('course', (this.stageI || 0) + 1); else this.goal('zone', (this.stageI || 0) + 1); });
   after('castUlt', function (r) { if (r) { this.goal('bigs'); if (this.ultA && this.ultA.sup) this.goal('supers'); } });
   after('startIntro', function () { if (!this._gSeen) { this._gSeen = true; G.roll(); this.newGoals = []; this.newJobs = []; } });
   after('update', function (r, a) { if (this.state === 'play') this.goalTick(a[0]); });

@@ -16,6 +16,15 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-24 - v0.99.98 (page Version 114): PHASE 7 PART 4: ENDLESS LUNCH (F64, F65). PHASE 7 IS DONE.**
+  - The tour of all six stages, a King each, round and round; its own card, record, goal (NEVER FULL) and FINISH LUNCH.
+  - 13 courses in a row without an error; a map change takes under 1 s; meshes / textures steady.
+  - FOUND + FIXED: KEVIN's jets and the VORTEX never hurt a boss, a grown WHISK missed one beside you (F66). The stage picker's GO! was off the screen on short windows.
+  - Bots (ENDLESS=1): Kevin 697 s and 3 Kings (157 s and none before the fix), Mark 350 s and 1, Carlos 360 s and 1, Danny 171 s and none to 1,386 s and 7.
+  - ASK MARK: electricity in Mark's pops; earning stages (F53).
+  Suite 258/258.
+  NEXT: PHASE 8: LAUNCH POLISH (Danny's Tips coach, dive slam, squash, speed FOV), then the launch.
+
 - **2026-12-24 - v0.99.97 (page Version 113): PHASE 7 PART 3b: DARES + KEVIN'S AND CARLOS'S START (Mark: "Go!"; F62, F63). PART 3 IS DONE.**
   - FEELING BRAVE? at every portal: 0 to 3 dares, chests (zones) or gold (the King). New goal DAREDEVIL.
   - Bot (tier 1, Main Street): Danny 375 s with no dares, 284 s with 3 at every portal. Kevin 258 s (was 120 in the park).

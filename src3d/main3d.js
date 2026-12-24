@@ -33,7 +33,9 @@ window.PC3 = window.PC3 || {};
     function go() {
       if (started) return;
       started = true;
-      if ((PC3.Rec.get().stage || 'street') !== (run.stageId || 'street')) run.setStage(PC3.Rec.get().stage);   // v0.99.3 stages
+      run.endlessOn(!!PC3.Rec.get().endless);                     // v0.99.98 ENDLESS LUNCH
+      var want = run.endless ? run.endlessStage(0) : PC3.Rec.get().stage || 'street';
+      if (want !== (run.stageId || 'street')) run.setStage(want);   // v0.99.3 stages
       try { if (PC.audio) PC.audio.unlock(); } catch (e) {}      // the music starts on the drop-in's landing (run3d introLand)
       hud.closeCards();
       PC3.camState.yaw = 0;
@@ -64,8 +66,8 @@ window.PC3 = window.PC3 || {};
     try { quick = sessionStorage.getItem('pc3d.quick') === '1'; } catch (e) {}
     if (quick) {
       // the first tap unlocks audio (browsers need a gesture) and starts the run
-      PC3.tier = PC3.Rec.get().tier;
-      hud.menu('READY?', '<div class="res"><div>' + 'TIER ' + PC3.tier + ': ' + PC.SNACK.TIERS3D[PC3.tier - 1].label + '</div></div>', [
+      var qe = !!PC3.Rec.get().endless; PC3.tier = qe ? 1 : PC3.Rec.get().tier;
+      hud.menu('READY?', '<div class="res"><div>' + (qe ? 'ENDLESS LUNCH' : 'TIER ' + PC3.tier + ': ' + PC.SNACK.TIERS3D[PC3.tier - 1].label) + '</div></div>', [
         { label: 'GO!', main: true, fn: function () { hud.closeCards(); go(); front.teleportIn(); } },
         { label: 'MAIN MENU', fn: function () { hud.closeCards(); front.open(); } },
       ]);
@@ -83,12 +85,13 @@ window.PC3 = window.PC3 || {};
           '<div class="note">CAMERA: drag to turn and tilt, ' + (PC3.input.touch ? 'pinch to zoom</div></div>' : 'wheel to zoom</div>' +
           '<div class="note">Keys: R big move, Q E turn, T G tilt, Z X zoom, V presets</div></div>'), [
           { label: 'KEEP GOING', main: true, fn: function () { hud.closeCards(); run.state = 'play'; } },
+        ].concat(run.endless ? [{ label: 'FINISH LUNCH', fn: function () { hud.closeCards(); run.finishEnd(false); } }] : []).concat([      // v0.99.98 stop when you like: your record counts
           { label: autoLabel(), id: 'autoBtn', fn: function () { PC3.camAuto(!PC3.camAuto()); var b = document.getElementById('autoBtn'); if (b) b.textContent = autoLabel(); } },
           { label: viewLabel(), id: 'viewBtn', fn: function () { PC3.camPreset(); PC3.camSave(); var b = document.getElementById('viewBtn'); if (b) b.textContent = viewLabel(); } },
           { label: 'RESET CAMERA', fn: function () { PC3.camPreset(1); PC3.camSave(); } },   // v0.99.19: CLOSE is the default
           { label: 'START OVER', fn: function () { location.reload(); } },
           { label: 'MAIN MENU', fn: function () { try { PC.SnackProfile.save(); } catch (e) {} try { sessionStorage.removeItem('pc3d.quick'); } catch (e) {} location.reload(); } },
-        ]);
+        ]));
       } else if (run.state === 'paused') { hud.closeCards(); run.state = 'play'; }
     };
     PC3.onKey = function (code, repeat) {

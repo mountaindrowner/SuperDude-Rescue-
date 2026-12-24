@@ -100,16 +100,16 @@ window.PC3 = window.PC3 || {};
       var HD = PC.heroById ? PC.heroById(R.heroId) : null; this.heroName.textContent = HD && HD.name ? HD.name : String(R.heroId || '').toUpperCase();
     }
     // the stage plate: name, zone pips (done green, now red), the tier pill
-    var ZN3 = PC.SNACK.ZONES3D, nz = ZN3 ? ZN3.COUNT : 1, zi = R.stageI || 0, zkey = (R.stageId || '') + zi + (PC3.tier || 1);
+    var ZN3 = PC.SNACK.ZONES3D, EL = R.endless, nz = EL ? Math.max(3, R.endlessN()) : ZN3 ? ZN3.COUNT : 1, zi = R.stageI || 0, zkey = (R.stageId || '') + zi + (PC3.tier || 1) + (EL ? 'e' : '');
     if (this._zk !== zkey) {
       this._zk = zkey;
       var SD = R.sdef ? R.sdef() : null, TT = PC.SNACK.TIERS3D && PC.SNACK.TIERS3D[(PC3.tier || 1) - 1];
       this.zName.textContent = SD && SD.name ? SD.name : '';
-      var ph = ''; for (var zq = 0; zq < nz; zq++) ph += '<i class="' + (zq < zi ? 'done' : zq === zi ? 'now' : '') + '"></i>';
-      this.zPips.innerHTML = ph + '<span>ZONE ' + (zi + 1) + '/' + nz + '</span>';
-      this.zTier.textContent = TT ? TT.label : ''; this.zTier.style.background = TT ? TT.col : '';
+      var ph = ''; for (var zq = 0; zq < nz; zq++) ph += '<i class="' + (zq < zi % nz ? 'done' : zq === zi % nz ? 'now' : '') + '"></i>';
+      this.zPips.innerHTML = ph + '<span>' + (EL ? 'COURSE ' + (zi + 1) : 'ZONE ' + (zi + 1) + '/' + nz) + '</span>';
+      this.zTier.textContent = EL ? 'ENDLESS' : TT ? TT.label : ''; this.zTier.style.background = EL ? '#c79bff' : TT ? TT.col : '';
     }
-    this.time.textContent = R.cleared && R.overtime ? 'OT ' + clock(R.otT) : clock(R.t);
+    this.time.textContent = R.cleared && R.overtime ? 'OT ' + clock(R.otT) : clock(R.endless ? R.runT + R.t : R.t);
     this.time.className = 'h-time' + (R.overtime ? ' ot' : '');
     this.goldN.textContent = R.gold;
     this.killEl.textContent = 'KO ' + R.kills;
@@ -517,7 +517,7 @@ window.PC3 = window.PC3 || {};
   // chest pointer: an edge arrow toward the nearest chest
   PC3.Hud.prototype.pointers = function (R) {
     // a dropped chest first; else the BOSS PORTAL (v0.90.0: a purple arrow)
-    var pig = R.cityPig, c = pig || R.chests[0], port = !c && R.portal && !R.finalFight, ak = pig ? 'g' : port ? 'p' : 'c';      // v0.99.96 the RUNAWAY PIGGY BANK first
+    var pig = R.cityPig, c = pig || R.chests[0], port = !c && R.portal && (!R.finalFight || R.portal.next), ak = pig ? 'g' : port ? 'p' : 'c';      // v0.99.96 the RUNAWAY PIGGY BANK first
     if (port) c = R.portal;
     if (this._arrowKind !== ak) {
       this._arrowKind = ak;
@@ -705,7 +705,7 @@ window.PC3 = window.PC3 || {};
   PC3.Hud.prototype.runSheet = function (R) {
     var SD = R.sdef ? R.sdef() : null, ZN3 = PC.SNACK.ZONES3D, TT = (PC.SNACK.TIERS3D || [])[(PC3.tier || 1) - 1];
     function s(icon, n, ec) { return '<div class="s"' + (ec ? ' style="--ec:' + ec + '"' : '') + '><img src="' + art(icon) + '">' + (n ? '<b>' + n + '</b>' : '') + '</div>'; }
-    var h = '<div class="h-sheet"><div class="l1">' + (SD ? SD.name : '') + '</div><div class="l2">' + (ZN3 ? 'ZONE ' + ((R.stageI || 0) + 1) + ' OF ' + ZN3.COUNT + ' &nbsp; ' : '') + (TT ? TT.label : '') +
+    var h = '<div class="h-sheet"><div class="l1">' + (SD ? SD.name : '') + '</div><div class="l2">' + (R.endless ? 'ENDLESS LUNCH &nbsp; COURSE ' + ((R.stageI || 0) + 1) : (ZN3 ? 'ZONE ' + ((R.stageI || 0) + 1) + ' OF ' + ZN3.COUNT + ' &nbsp; ' : '') + (TT ? TT.label : '')) +
       '</div><div class="l2">SNACKS STOPPED <b>' + R.kills + '</b> &nbsp; GOLD <b>' + R.gold + '</b></div><div class="set">';
     R.weapons.forEach(function (w) { h += s(PC3.WEAPONS[w.key].icon, w.evolved ? '&#9733;' + (w.star || 1) : w.level === PC.SNACK.WEAPON_MAX ? 'MAX' : w.level, w.evolved ? '#ffc93c' : ''); });
     h += '</div><div class="set">';
@@ -725,15 +725,16 @@ window.PC3 = window.PC3 || {};
     var sub = '<div class="res">' +
       '<div>SURVIVED <b>' + clock(r.t) + '</b></div>' +
       (r.cleared && !r.king ? '<div>OVERTIME <b>' + clock(r.ot) + '</b></div>' : '') +
-      (r.stages > 1 ? '<div>' + (PC.SNACK.ZONES3D ? 'ZONE' : 'STAGE') + ' <b>' + r.stage + ' / ' + r.stages + '</b></div>' : '') +
+      (r.endless ? '<div>KINGS BEATEN <b>' + r.endless.kings + '</b></div>' : r.stages > 1 ? '<div>' + (PC.SNACK.ZONES3D ? 'ZONE' : 'STAGE') + ' <b>' + r.stage + ' / ' + r.stages + '</b></div>' : '') +
       '<div>LEVEL <b>' + r.level + '</b></div>' +
       '<div>SNACKS STOPPED <b>' + r.kills + '</b></div>' +
       '<div>GOLD <b>' + r.gold + '</b></div>' +
       '<div class="note">Spend your gold in the SHOP on the main menu.</div>' +
-      '<div class="note">BEST ' + clock(r.best) + '</div></div>';
+      '<div class="note">' + (r.endless ? (r.endless.isNew ? '<b style="color:#ffc93c">NEW RECORD!</b>' : 'BEST ' + clock(r.endless.t) + ', ' + r.endless.k + (r.endless.k === 1 ? ' KING' : ' KINGS')) : 'BEST ' + clock(r.best)) + '</div></div>';
     if (r.king) sub = sub.replace('<div class="res">', '<div class="res"><div style="color:#f2c33c">YOU BEAT <b>' + (r.kingName || 'KING FRANK') + '</b>!</div>');
     var TD = PC.SNACK.TIERS3D && PC.SNACK.TIERS3D[(r.tier || 1) - 1];
-    if (TD) sub = sub.replace('<div class="res">', '<div class="res"><div style="color:' + TD.col + '">TIER ' + r.tier + ': ' + TD.label + '</div>');
+    if (r.endless) sub = sub.replace('<div class="res">', '<div class="res"><div style="color:#c79bff">ENDLESS LUNCH</div>');
+    else if (TD) sub = sub.replace('<div class="res">', '<div class="res"><div style="color:' + TD.col + '">TIER ' + r.tier + ': ' + TD.label + '</div>');
     if (r.opened) sub = sub.replace('<div class="note">BEST', '<div style="color:#a8e04a">TIER ' + r.opened + ' UNLOCKED!</div><div class="note">BEST');
     // v0.99.90 (phase 7) what this run did for you: a medal, goals, jobs, gold to claim
     var P = r.rep, GO = PC3.Goals, h = '', gb = null;

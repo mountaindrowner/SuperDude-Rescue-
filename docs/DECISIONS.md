@@ -555,6 +555,14 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
 - **F64. NO SNACK OF THE DAY** (Mark, 2026-12-24: "No need for the snack of the day."). No daily twist mode; TODAY'S JOBS (F53) stay. Do
   not propose it again. Phase 7 part 4 is ENDLESS LUNCH only.
 
+- **F65. ENDLESS LUNCH** (Mark, 2026-12-24: shown "Endless Lunch lets you keep going as long as you can" + Snack of the Day, he only cut the
+  second: "No need for the snack of the day."). PokéBonk's Survival: no finish line, a boss every few minutes, new land after each, your own
+  record. Ours: a tour of the whole city, one COURSE per stage (a zone, then its own King), round and round. Its own card on top of the
+  stage picker, open from the start, always on NORMAL. The first King comes early, so he hits at 60%, each later one 10% harder. A King
+  gives 35% of your health back. King dares pay chests here (the run goes on). FINISH LUNCH on the pause screen keeps the record.
+- **F66. EVERY WEAPON MUST HURT A BOSS** (a bug found with the bots): KEVIN's jets only ever aimed at snacks and the VORTEX skipped bosses,
+  so in a King's quiet arena they did nothing. A grown WHISK swung past a King beside you. Fixed + a test over all weapons.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

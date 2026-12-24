@@ -1,4 +1,4 @@
-// events3d.js - CITY EVENTS, and below them the DARES (one file: the page holds 512).
+// events3d.js - CITY EVENTS, below them the DARES, at the end ENDLESS LUNCH (one file: the page holds 512).
 // CITY EVENTS (v0.99.96, phase 7 part 3; DECISIONS F61; docs/pb_compare/06_run.md RUN-12).
 // PokéBonk's rule and why it works: now and then the whole world changes for half a minute (the sky shifts, a banner says
 // what to do), it is a risk AND a present, it hits the crowd as well as you, it never overlaps a boss, and none comes
@@ -40,6 +40,7 @@ window.PC3 = window.PC3 || {};
     if (!(this.cityAt >= 0) || this.t < this.cityAt) return;
     if (this.t > this.stageLen * X.LAST) { this.cityAt = -1; return; }                       // too late in this zone
     if (!this.cityFree()) { this.cityAt = this.t + X.RETRY; return; }                        // a boss or a swarm is on: a little later
+    if (this.endless && !this.cityBag.length) { var at = this.cityAt; this.cityReset(); this.cityAt = at; }      // ENDLESS LUNCH: a fresh bag
     var id = this.cityBag.shift(); this.cityAt = -1; if (id) this.cityStart(id);
   };
   Run.cityStart = function (id) {
@@ -58,7 +59,7 @@ window.PC3 = window.PC3 || {};
   };
   // the sky + the picture lean toward the event's colour over a couple of seconds, then back to the zone's time of day
   Run.cityLook = function (A) {
-    var L = (S.ZONES3D && S.ZONES3D.LOOKS && S.ZONES3D.LOOKS[Math.min(this.stageI || 0, S.ZONES3D.LOOKS.length - 1)]) || { tint: [1, 1, 1], lift: [0, 0, 0], sat: 1, vig: 0 }, Q = A.D.look;
+    var L = (S.ZONES3D && S.ZONES3D.LOOKS && S.ZONES3D.LOOKS[this.endless ? (this.stageI || 0) % S.ZONES3D.LOOKS.length : Math.min(this.stageI || 0, S.ZONES3D.LOOKS.length - 1)]) || { tint: [1, 1, 1], lift: [0, 0, 0], sat: 1, vig: 0 }, Q = A.D.look;
     if (PC3.Post && PC3.Post.on) PC3.Post.grade({ tint: L.tint.map(function (v, i) { return v * Q.tint[i]; }), lift: L.lift.map(function (v, i) { return v + Q.lift[i]; }), sat: (L.sat || 1) * Q.sat, vig: L.vig }, X.BLEND);
     var sc = PC3.scene; if (sc && A.D.fog && this.stageId !== 'under') { A.f0 = sc.fogColor.clone(); A.f1 = BABYLON.Color3.Lerp(A.f0, BABYLON.Color3.FromHexString(A.D.fog), X.FOG); }
   };
@@ -316,25 +317,70 @@ window.PC3 = window.PC3 || {};
   wrap('bossDown', function (o, a) {
     var B = a[0], A = this.dare, r = o.apply(this, a), n; if (!B.king || !A || !A.on || !A.king) return r;
     A.on = false; n = A.ids.length - A.lost; this.dare = null; if (n < 1) return r;
+    if (this.endless) {                                          // lunch goes on: chests are worth more than gold here
+      for (var i = 0; i < n; i++) { var an = i / n * 6.283 + 0.5; this.dropChest(B.x + Math.cos(an) * 90, B.y + Math.sin(an) * 90, 'item'); }
+      this.hud.toast((n > 1 ? n + ' DARES' : 'DARE') + ' WON! ' + (n > 1 ? n + ' CHESTS!' : 'A CHEST!'), '#a8e04a'); if (this.goal) this.goal('dares', n); return r;
+    }
     var g = this.gold; this.addGold(X.GOLD * n); this.hud.toast((n > 1 ? n + ' DARES' : 'DARE') + ' WON! +' + (this.gold - g) + ' GOLD', '#ffc93c'); if (this.goal) this.goal('dares', n); return r;
   });
 
   // ---- the window: tap the ones you dare, then the big key ----
   PC3.Hud.prototype.dareWindow = function (ids, king, done) {
-    var self = this, H = PC3.HudKit, o = this.overlay, on = {}, B = [], go; o.innerHTML = ''; o.style.display = 'flex';
+    var self = this, H = PC3.HudKit, o = this.overlay, on = {}, B = [], go, END = !!(PC3.game && PC3.game.endless), money = king && !END; o.innerHTML = ''; o.style.display = 'flex';
     var body = H.panelIn(o, 'DARES', 'min(96vw, 860px)'); if (body._panel) body._panel.classList.add('ui-open');
     H.titleOf(body, 'FEELING BRAVE?', 'white').classList.add('rib');
-    H.el('div', 'h-fnote top', body, king ? 'Make the King harder? You win gold for each dare!' : 'Make the next zone harder? You win a chest for each dare!');
+    H.el('div', 'h-fnote top', body, king ? 'Make the King harder? You win ' + (END ? 'a chest' : 'gold') + ' for each dare!' : 'Make the next ' + (END ? 'course' : 'zone') + ' harder? You win a chest for each dare!');
     var list = H.el('div', 'h-cards h-dare', body); if (PC3.UI) PC3.UI.sfx('uiOpen');
     function n() { return ids.filter(function (k) { return on[k]; }).length; }
     function paint() { var c = n(); ids.forEach(function (k, i) { B[i].classList.toggle('on', !!on[k]); }); go.textContent = c ? 'TAKE ' + c + (c > 1 ? ' DARES!' : ' DARE!') : 'NO DARES'; go.className = 'h-btn' + (c ? ' main' : ''); }
     function flip(i) { var k = ids[i]; if (!k) return; on[k] = !on[k]; if (PC3.UI) PC3.UI.sfx('uiToggle'); paint(); }
     function ok() { if (self.locked() || !self._ok) return; self._ok = self._pick = null; if (PC3.UI) PC3.UI.sfx('uiClick'); done(ids.filter(function (k) { return on[k]; })); }
     ids.forEach(function (k, i) {
-      var q = D[k], b = H.el('button', 'h-card dr', list, '<div class="cb"><img src="' + H.art(q.icon) + '"><span class="tick">&#10003;</span></div><div class="ct"><div class="cn">' + q.name + '</div><div class="cd">' + q.line + '</div><div class="pz"><img src="' + H.art(king ? 'item_piggy' : 'pickup_chest_1') + '">+' + (king ? gold() + ' GOLD' : '1 CHEST') + '</div></div><span class="ck">' + (i + 1) + '</span>');
+      var q = D[k], b = H.el('button', 'h-card dr', list, '<div class="cb"><img src="' + H.art(q.icon) + '"><span class="tick">&#10003;</span></div><div class="ct"><div class="cn">' + q.name + '</div><div class="cd">' + q.line + '</div><div class="pz"><img src="' + H.art(money ? 'item_piggy' : 'pickup_chest_1') + '">+' + (money ? gold() + ' GOLD' : '1 CHEST') + '</div></div><span class="ck">' + (i + 1) + '</span>');
       b.style.animationDelay = (i * 0.05) + 's'; b.addEventListener('click', function (e) { e.stopPropagation(); if (!self.locked()) flip(i); }); B.push(b);
     });
     go = H.el('button', 'h-btn', H.el('div', 'h-darego', body)); go.addEventListener('click', function (e) { e.stopPropagation(); ok(); });
     this._pick = flip; this._ok = ok; paint(); this.lockInput(list);
+  };
+})();
+
+// ================= ENDLESS LUNCH (v0.99.98, DECISIONS F65; docs/pb_compare/ META-9.02, RUN-17.01) =================
+// PokéBonk's Survival: no finish line, a boss every few minutes, new land after each, your own record to beat. It works
+// because one more boss is always close. Ours is a lunch that never ends: every COURSE is the next stage of the city (a
+// zone, then its own King in his own arena), round and round, tougher with the time you spend among the snacks.
+// run.endless; the picker keeps PC3.Rec 'endless' (picked?) and 'end' ({ t, k } = the record).
+(function () {
+  var S = PC.SNACK, X = S.ENDLESS3D, U = 32, Run = PC3.Run.prototype;
+  if (!X) { Run.endlessOn = function () {}; return; }
+  function wrap(n, f) { var o = Run[n]; if (o) Run[n] = function () { return f.call(this, o, arguments); }; }
+  PC3.endlessBest = function () { var r = PC3.Rec.get(), e = r.end; return e && typeof e === 'object' && e.t > 0 ? { t: +e.t, k: e.k | 0 } : { t: 0, k: 0 }; };
+  Run.endlessOn = function (on) { this.endless = on; this.kingsN = 0; this.arenaT = 0; };
+  Run.endlessN = function () { return PC3.STAGE_IDS.length; };
+  Run.endlessStage = function (i) { return PC3.STAGE_IDS[i % PC3.STAGE_IDS.length]; };
+  // the clock of the snacks' curves stands still in a King's arena
+  wrap('director', function (o, a) { if (this.endless && this.finalFight) this.arenaT = (this.arenaT || 0) + a[0]; return o.apply(this, a); });
+  // the first Kings hit softer (you meet them early), the later ones harder
+  Run.endlessHit = function () { return Math.min(X.HIT_MAX, X.HIT0 + X.HIT * (this.stageI || 0)); };
+  wrap('punish', function (o, a) {
+    if (!this.endless) return o.apply(this, a);
+    var k = this.endlessHit(), RB = S.BOSSRULES3D, c = RB && RB.HIT_CAP; a = Array.prototype.slice.call(a); a[0] *= k;
+    if (RB) RB.HIT_CAP = c * Math.min(1, k); try { return o.apply(this, a); } finally { if (RB) RB.HIT_CAP = c; }
+  });
+  wrap('spawnBoss', function (o, a) { var r = o.apply(this, a); if (this.endless && a[1] && this.boss) this.boss.dmg = Math.max(1, Math.round(this.boss.dmg * this.endlessHit())); return r; });
+  // a King falls: no win screen, a rest, and the way to the next course
+  wrap('victory', function (o, a) {
+    if (!this.endless) return o.apply(this, a);
+    if (this.state === 'dying' || this.state === 'over' || !this.arena) return;
+    this.kingsN = (this.kingsN || 0) + 1; this.heal(Math.round(this.maxHp * X.HEAL));
+    var A = this.arena, an = Math.atan2(A.y - this.py, A.x - this.px), d = Math.hypot(A.x - this.px, A.y - this.py), k = d > 130 ? 0 : 190;      // never under your feet
+    this.portal = { x: A.x + Math.cos(an) * k, y: A.y + Math.sin(an) * k, charge: 0, next: true };
+    this.hud.banner('COURSE ' + (this.stageI + 1) + ' DONE!', 'GRAB YOUR CHEST, THEN ON TO ' + PC3.STAGE_DEF[this.endlessStage(this.stageI + 1)].name + '!', '#c79bff');
+    if (PC3.sfx) PC3.sfx.portal(); if (PC.audio && PC.audio.fanfare) PC.audio.fanfare();
+  });
+  // the record: more time wins (more Kings, if the time is the same)
+  Run.endlessReport = function (total) {
+    var r = PC3.Rec.get(), was = PC3.endlessBest(), k = this.kingsN || 0, isNew = !this.noGoals && total > was.t;
+    if (isNew) { r.end = { t: Math.round(total * 10) / 10, k: k }; PC3.Rec.save(); }
+    return { kings: k, isNew: isNew, t: was.t, k: was.k };
   };
 })();

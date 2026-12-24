@@ -585,6 +585,7 @@ PC.SNACK = PC.SNACK || {};
       supers: [[1, 60], [20, 300]],                     heroes: [[2, 300], [3, 600], [4, 1000]],
       jobs: [[3, 80], [30, 400], [100, 1200]],          herolv: [[5, 200], [10, 500], [20, 2000]],
       events: [[1, 60], [10, 200], [60, 700]],          dares: [[1, 80], [10, 300], [50, 1000]],
+      course: [[2, 100], [4, 400], [7, 1500]],
     },
     // TODAY'S JOBS: one from each row, [what, how many]; easy = any run, hard = a good run   vs PB 3 a day, 60 / 100 / 160 + 50
     JOBS: [
@@ -598,6 +599,16 @@ PC.SNACK = PC.SNACK || {};
     MEDAL: [0, 1e9, 570, 480, 420],
     MEDAL_BIG: { jungle: 30 },          // a map twice the size: longer walks to the portals     vs PB +180 s
     SAVE_SEC: 8,                        // write the counters this often in a run
+  };
+  // ENDLESS LUNCH (v0.99.98, phase 7 part 4; the last part of src3d/events3d.js; docs/pb_compare/ META-9.02, RUN-17.01): a tour of
+  // every stage, one COURSE each (a zone, then that stage's King), round and round, until you fall.
+  //                                                                       vs PB Survival: a boss every 5 min of a 30 min run, new land after it
+  T.ENDLESS3D = {
+    HEAL: 0.35,                      // after a King: this much of your health back
+    // the first King comes at 1:48 (a normal run's at 5:24 or later): he hits at HIT0, each later one HIT harder, up to HIT_MAX (the 35%-of-your-
+    // health rule moves with it below 1, never above)
+    HIT0: 0.6, HIT: 0.1, HIT_MAX: 1.6,
+    // the snacks' curves (DIRECTOR3D) run on the time spent among SNACKS: the King's arena does not count (no XP there)
   };
   // DARES (v0.99.97, phase 7 part 3; the second half of src3d/events3d.js; docs/pb_compare/ RUN-4.04, RUN-4.05): at every portal, pick
   // 0 to 3 of them. A zone's end when its portal opens (a chest each), the King's when he falls (gold each).

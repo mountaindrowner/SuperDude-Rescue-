@@ -375,14 +375,23 @@ window.PC3 = window.PC3 || {};
   F.stages = function () {
     var self = this, p = this.page('stages', 'CHOOSE A STAGE'), d = Rec.get(), T = PC.SNACK.TIERS3D || [];
     var list = el('div', 'f-stages', p);
+    // v0.99.98 ENDLESS LUNCH: its own card on top
+    (function () {
+      var on = !!d.endless, R9 = PC3.endlessBest ? PC3.endlessBest() : null, c; if (!R9) return;
+      c = el('div', 'f-stage f-endless on' + (on ? ' picked' : ''), list); c.style.borderColor = '#c79bff';
+      el('div', 'f-sname', c, 'ENDLESS LUNCH' + (on ? '' : ' <span class="f-soon f-tap">TAP TO PICK</span>'));
+      if (!on) { c.addEventListener('click', function (e) { e.stopPropagation(); if (PC3.UI) PC3.UI.sfx('uiToggle'); d.endless = true; Rec.save(); self.stages(); }); return; }
+      el('div', 'f-line', c, STAGES.length > 1 ? 'Every place, every King, one after the other. Beat a King to reach the next course. How long can you last?' : 'Beat the King, and lunch goes on: a new course, tougher snacks, and the King again. How long can you last?');
+      el('div', 'f-stats', c, R9.t ? 'BEST <b>' + clock(R9.t) + '</b> &nbsp; KINGS BEATEN <b>' + R9.k + '</b>' : 'NO RECORD YET. SET ONE!');
+    })();
     STAGES.forEach(function (s) {
-      var picked = s.open && d.stage === s.id;
+      var picked = s.open && d.stage === s.id && !d.endless;
       var c = el('div', 'f-stage' + (s.open ? ' on' : ' locked') + (picked ? ' picked' : ''), list);
       c.style.borderColor = s.col;
       el('div', 'f-sname', c, s.name + (s.open ? (picked ? '' : ' <span class="f-soon f-tap">TAP TO PICK</span>') : ' <span class="f-soon">COMING SOON</span>')).style.color = s.col;
       if (!s.open) return;
       if (!picked) {
-        c.addEventListener('click', function (e) { e.stopPropagation(); if (PC3.UI) PC3.UI.sfx('uiToggle'); d.stage = s.id; d.tier = Math.min(d.tier, Rec.cur(s.id).tierOpen); Rec.save(); self.stages(); });
+        c.addEventListener('click', function (e) { e.stopPropagation(); if (PC3.UI) PC3.UI.sfx('uiToggle'); d.stage = s.id; d.endless = false; d.tier = Math.min(d.tier, Rec.cur(s.id).tierOpen); Rec.save(); self.stages(); });
         return;
       }
       var rc = Rec.cur(s.id);
@@ -451,6 +460,7 @@ window.PC3 = window.PC3 || {};
       '<div>Stand in a green SHRINE for a boost. Touch a purple one to call a challenge.</div>' +
       '<div>Every run is THREE ZONES, from morning to sunset, with MINIBOSSES, a GIANT snack and a STAMPEDE along the way. When a zone\'s PORTAL opens, step in for the next zone (you keep your build). After the third, the portal takes you to the KING!</div>' +
       (PC3.CITY_EVENTS ? '<div><b>CITY EVENTS</b> Once in every zone the whole city goes crazy: SODA RAIN, a PIE FIGHT, a JELLO QUAKE or a RUNAWAY PIGGY BANK. Get through it for a present!</div>' : '') +
+      (PC3.endlessBest ? '<div><b>ENDLESS LUNCH</b> Pick it with the stages. Every course is another place with its own King. Beat him and lunch goes on! Stop when you like from the pause screen.</div>' : '') +
       (PC3.DARES ? '<div><b>DARES</b> At every portal you can make it harder: pick 1, 2 or 3 dares. Win them for chests, or for gold when you beat the King. You can always say no!</div>' : '') +
       (PC3.HeroLv ? '<div><b>HEROES GROW</b> Your suit upgrades at level 10 and 20 of a run. And every hero has their own level that goes up the more you play them, with perks you keep.</div>' : '') +
       (PC3.Goals ? '<div><b>GOALS</b> pay gold for the SHOP: long ones to work on, plus 3 small jobs every day. Beat a King fast for a better MEDAL!</div>' : '') +
@@ -481,19 +491,19 @@ window.PC3 = window.PC3 || {};
   // ---- GO: fade, a loading card, then Danny teleports in -----------------------
   F.go = function () {
     var self = this, d = Rec.get();
-    PC3.tier = d.tier; Rec.save();
+    PC3.tier = d.endless ? 1 : d.tier; Rec.save();
     try { if (PC.audio) PC.audio.unlock(); } catch (e) {}      // inside the tap: browsers need the gesture
     try { sessionStorage.setItem('pc3d.quick', '1'); } catch (e) {}
     this.root.innerHTML = '';
     if (PC3.lab) { PC3.lab.setHero(d.hero); PC3.lab.teleport(); }       // v0.99.54: beamed out from the lab's pad
     var fade = el('div', 'f-fade', this.root);
     var T = (PC.SNACK.TIERS3D || [])[d.tier - 1];
-    var SD = PC3.STAGE_DEF && PC3.STAGE_DEF[d.stage];
+    var SD = PC3.STAGE_DEF && PC3.STAGE_DEF[d.endless ? PC3.STAGE_IDS[0] : d.stage];
     var ld = el('div', 'f-load', fade);
     if (PC3.UI) {
       (PC3.UI.wordmark || PC3.UI.logo)(ld, true);          // v0.99.77 the loading screen keeps the new wordmark
       PC3.UI.title(el('div', 'f-title', ld), SD ? SD.name : 'MAIN STREET', { col: 'white', scale: 6, max: Math.min(560, (window.innerWidth || 600) * 0.86) });
-      el('div', 'f-small', ld, (T ? 'TIER ' + d.tier + ': ' + T.label : '') + ' &nbsp; <span class="ui-blink">TELEPORTING...</span>');
+      el('div', 'f-small', ld, (d.endless ? 'ENDLESS LUNCH' : T ? 'TIER ' + d.tier + ': ' + T.label : '') + ' &nbsp; <span class="ui-blink">TELEPORTING...</span>');
       el('div', 'ui-bar', ld, '<i></i>');
       el('div', 'f-tip ui-screen', ld, 'TIP: ' + PC3.Front.tip());
       PC3.UI.sfx('uiOpen');
@@ -508,7 +518,7 @@ window.PC3 = window.PC3 || {};
     setTimeout(function () { self.close(); }, 1900);
   };
   PC3.Front.tip = function () {
-    var tips = ['Feeling brave? Take a DARE at a portal for a better prize.', 'City events! In a PIE FIGHT the pies hit the snacks too.', 'JELLO QUAKE? Jump, and land on the snacks!', 'A RUNAWAY PIGGY BANK spills coins every time you hit it.', 'Your suit upgrades at level 10 and level 20!', 'Every hero has their own level. Play one more to unlock perks.', 'Finish GOALS and daily jobs for gold to spend in the SHOP.', 'Beat a King fast to win a GOLD medal.', 'Hop over Big Frank\'s stomp ring!', 'Slide right through a crowd of snacks.', 'Golden shrines only offer LEGENDARY boosts.',
+    var tips = ['ENDLESS LUNCH visits every place and every King. How far can you go?', 'Feeling brave? Take a DARE at a portal for a better prize.', 'City events! In a PIE FIGHT the pies hit the snacks too.', 'JELLO QUAKE? Jump, and land on the snacks!', 'A RUNAWAY PIGGY BANK spills coins every time you hit it.', 'Your suit upgrades at level 10 and level 20!', 'Every hero has their own level. Play one more to unlock perks.', 'Finish GOALS and daily jobs for gold to spend in the SHOP.', 'Beat a King fast to win a GOLD medal.', 'Hop over Big Frank\'s stomp ring!', 'Slide right through a crowd of snacks.', 'Golden shrines only offer LEGENDARY boosts.',
       'A weapon at max level plus its partner evolves in a chest.', 'Gold chests get pricier each time you open one.',
       'Rare cards carry a bonus boost.', 'Jump pads reach the rooftops, where most snacks cannot follow.'];
     return tips[(Math.random() * tips.length) | 0];

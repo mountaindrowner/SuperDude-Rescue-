@@ -929,6 +929,10 @@
   .f-cook .rw .fv { margin: 0; font-size: 11px; flex: none; } .f-cook .rw span:last-child { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; } .f-cook .rw small { font-size: 11px; color: var(--mute); } .f-cook .rw i { color: var(--mute); font-style: normal; }
   .f-cook .rw .q { flex: none; width: 34px; height: 34px; border-radius: 9px; background: #1a2036; color: #c8a8e8; font-family: var(--ft); font-weight: 900; display: flex; align-items: center; justify-content: center; }
   .h-sheet .fz { color: #ff9fdc; line-height: 1.35; }
+  /* v0.99.98 ENDLESS LUNCH (phase 7) */
+  .ui-body > .f-stages { max-height: calc(100vh / var(--uiz, 1) - 228px); overflow-y: auto; padding: 4px; box-sizing: border-box; } .f-stage { flex: none; }      /* GO! is always on the screen */
+  @media (min-aspect-ratio: 6/5) and (max-height: 640px) { .f-page.f-stages .f-title { display: none; } .ui-body > .f-stages { max-height: calc(100vh / var(--uiz, 1) - 168px); } }
+  .f-stage.f-endless { background: var(--stripes), linear-gradient(90deg, #5a3a9a, #35407a); }
   /* v0.99.97 DARES (phase 7) */
   .h-fnote.top { margin: 4px auto 12px; font-size: 15px; }
   .h-card.dr { cursor: pointer; } .h-card.dr .tick { position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; border-radius: 50%; background: rgba(11,13,24,0.55); color: transparent; font: 900 19px/30px var(--ft); text-align: center; box-shadow: inset 0 0 0 3px rgba(255,255,255,0.35); }
@@ -1047,7 +1051,7 @@
 <canvas id="c3d"></canvas>
 <div id="hud"></div>
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
-<script>window.PC_BUILD = '0.99.97';</script>
+<script>window.PC_BUILD = '0.99.98';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {
