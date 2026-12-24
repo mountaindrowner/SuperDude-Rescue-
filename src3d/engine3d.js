@@ -151,11 +151,12 @@ window.PC3 = window.PC3 || {};
     if (PC3._q) return PC3._q;
     var m = /[?&]q=(hd|medium|retro)/.exec(location.search), q = m ? m[1] : null;
     if (!q) { try { q = localStorage.getItem('pc3d.quality'); } catch (e) {} }
+    if (!q) { try { if (localStorage.getItem('pc3d.lite')) q = 'medium'; } catch (e2) {} }      // v1.0.4 the game died on this device once: lighter pictures (GRAPHICS in SETTINGS wins)
     return (PC3._q = PC3.QUALITY_H[q] ? q : 'hd');
   };
   PC3.setQuality = function (q) {
     PC3._q = PC3.QUALITY_H[q] ? q : 'hd'; PC3.resScale = 1;
-    try { localStorage.setItem('pc3d.quality', PC3._q); } catch (e) {}
+    try { localStorage.setItem('pc3d.quality', PC3._q); localStorage.removeItem('pc3d.lite'); } catch (e) {}
     if (PC3.refit) PC3.refit();
   };
   // v0.99.21 AUTO RESOLUTION: a device that cannot hold the frame rate at

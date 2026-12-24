@@ -78,7 +78,7 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 271/271,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 275/275,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -463,6 +463,10 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
   `run.clearField()` (new zone + King's warp) empties what weapons left behind + resets the "last time" clocks: a new weapon's list or clock goes in there. `run.kingDown` = you
   can not lose any more. play3d.html's first script keeps the save in window.name when storage is blocked (`PC_MEMSAVE`). `tools/monkey3d.js <hero> <stage> <sec> <seed> [E]` mashes
   everything through a whole run (MORT=1 = it can die).
+- v1.0.4 IT DOES NOT CRASH (DECISIONS F76): ground tiles share `city._scr`; mech3d `shelve` / `Mech.wake` (atlases sleep as PNGs); `Imp.snap()` takes a flat picture again; main3d has
+  the lost-graphics-card handling (`#gfxlost`) and `PC3.BlackBox` (`pc3d.live` = the note of a run going on, `pc3d.crash` = the last 3 deaths, `pc3d.lite` = MEDIUM graphics after one).
+  Anything PAINTED at load must be repaintable in `onContextRestoredObservable`. Leave a run with `PC3.leave()`, never `location.reload()`. `tools/soak3d.js <hero> <seed> <W> <H> <wall sec>` =
+  a whole drawn run with memory; `tools/cover_all3d.js w|b|h` = everything drawn once.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

@@ -195,6 +195,7 @@ window.PC3 = window.PC3 || {};
     if (PC3.lab) PC3.lab.refresh();                         // anything bought since you last looked gets its BUILD MOMENT
     var LV = PC3.lab ? PC3.lab.level() : null;
     el('div', 'f-foot ui-screen ui-readout', body, '<span>GOLD <b>' + wallet() + '</b></span>' + (LV ? '<span>LAB <b>' + LV.n + '/' + LV.max + '</b></span>' : '') + '<span>RANK <b>' + Rec.rank() + '</b></span><span>RUNS <b>' + d.runs + '</b></span><span class="ui-blink">v' + (window.PC_BUILD || '') + '</span>');
+    if (PC3.BlackBox && PC3.BlackBox.died) el('div', 'f-died', body, 'The game stopped by itself last time, sorry! Your gold is safe.');      // v1.0.4
     this.fit(); setTimeout(function () { if (self.screen === 'main') self.fit(); }, 400);      // again when the lettering has landed
     this._back = null;
   };
@@ -450,6 +451,7 @@ window.PC3 = window.PC3 || {};
       function () { PC3.setMusicStyle(PC3.musicStyle() === 'rock' ? 'classic' : 'rock'); try { PC.audio.startMusic(PC3.music.want || 'city'); } catch (e) {} });
     if (PC3.tipsOn) toggle(function () { return 'DANNY\'S TIPS: ' + (PC3.tipsOn() ? 'ON' : 'OFF'); }, function () { PC3.tipsOn(!PC3.tipsOn()); });
     toggle(function () { return 'GRAPHICS: ' + PC3.QUALITY_NAME[PC3.quality()]; }, PC3.cycleQuality);
+    if (PC3.BlackBox && PC3.BlackBox.last()) { var cn = el('div', 'f-crash', box, ''); cn.textContent = 'LAST STOP: ' + PC3.BlackBox.last(); }      // v1.0.4 what the black box knows: read it to whoever fixes the game
     var b = el('div', 'f-btns', p);
     this.btn(b, 'BACK', function () { self.main(); }, true);
     this._back = function () { self.main(); };

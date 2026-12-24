@@ -93,14 +93,15 @@ window.PC3 = window.PC3 || {};
   Soup.prototype.torus = function (d, th, n, col, p, r, s) { return this.add(MB.CreateTorus('t', { diameter: d, thickness: th, tessellation: sides(n, d) }, scene), col, { p: p, r: r, s: s }); };
   Soup.prototype.gem = function (size, col, p, s) { return this.add(MB.CreatePolyhedron('g', { type: 1, size: size }, scene), col, { p: p, s: s }); };
   Soup.prototype.mesh = function (name, mat) {
-    var m = new BABYLON.Mesh(name, scene), vd = new BABYLON.VertexData(), n = this.P.length / 3, ind = [];
-    for (var i = 0; i < n; i++) ind.push(i);
-    var C = this.C;
+    var m = new BABYLON.Mesh(name, scene), vd = new BABYLON.VertexData(), n = this.P.length / 3, ind = n < 65536 ? new Uint16Array(n) : new Uint32Array(n);
+    for (var i = 0; i < n; i++) ind[i] = i;
+    // v1.0.4 packed numbers, not JS lists: every model of the game is held in half the memory
+    var C = new Float32Array(this.C), P = new Float32Array(this.P), NN = new Float32Array(n * 3);
     if (mat && mat.diffuseTexture && mat.diffuseTexture === PC3.pixelGrain) {    // lift so the flat texel gives the exact colour
-      C = C.slice(); for (var c = 0; c < C.length; c++) if (c % 4 !== 3) C[c] /= TEX.base;
+      for (var c = 0; c < C.length; c++) if (c % 4 !== 3) C[c] /= TEX.base;
     }
-    vd.positions = this.P; vd.colors = C; vd.uvs = this.U; vd.indices = ind;
-    vd.normals = []; BABYLON.VertexData.ComputeNormals(this.P, ind, vd.normals);
+    vd.positions = P; vd.colors = C; vd.uvs = new Float32Array(this.U); vd.indices = ind;
+    BABYLON.VertexData.ComputeNormals(P, ind, NN); vd.normals = NN;
     vd.applyToMesh(m);
     m.material = mat;
     m.isPickable = false;
@@ -1753,24 +1754,29 @@ window.PC3 = window.PC3 || {};
     var TPU = PC3.TPU || 32, tw = Math.max(16, Math.min(512, Math.round(w * TPU / 4) * 4)), th = Math.max(16, Math.min(512, Math.round(h * TPU / 4) * 4));
     var rtt = new BABYLON.RenderTargetTexture('impTex_' + key, { width: tw, height: th }, sc, true);
     rtt.clearColor = new BABYLON.Color4(0, 0, 0, 0);
-    rtt.renderList = [src];
-    var cam = new BABYLON.FreeCamera('impCam_' + key, new BABYLON.Vector3(0, top * 0.5 + Math.sin(IMP_PITCH) * 15, -Math.cos(IMP_PITCH) * 15), sc);
-    cam.setTarget(new BABYLON.Vector3(0, top * 0.5, 0));
-    cam.mode = BABYLON.Camera.ORTHOGRAPHIC_CAMERA;
-    cam.orthoLeft = cx - w / 2; cam.orthoRight = cx + w / 2; cam.orthoTop = h / 2; cam.orthoBottom = -h / 2; cam.minZ = 0.5; cam.maxZ = 40;   // inside the fog's start, so the picture is not fogged
-    sc.removeCamera(cam);
-    rtt.activeCamera = cam;
-    rtt.updateSamplingMode(BABYLON.Texture.NEAREST_SAMPLINGMODE);
-    sc.customRenderTargets.push(rtt);
-    // render it for a few frames (the shaders may still be compiling), then freeze it
-    var frames = 0, obs = sc.onAfterRenderObservable.add(function () {
-      if (++frames < 20) return;
-      rtt.refreshRate = 0;
-      var i = sc.customRenderTargets.indexOf(rtt); if (i >= 0) sc.customRenderTargets.splice(i, 1);
-      sc.onAfterRenderObservable.remove(obs);
-      src.dispose(); cam.dispose();
-    });
-    src.layerMask = 0x10000000; cam.layerMask = 0x10000000;   // only the snapshot camera sees the source model
+    // v1.0.4 a function of its own: the pictures are taken again when the graphics card was lost
+    function snap() {
+      if (!src) { var S2 = new Soup(); build(S2); src = S2.mesh('imp_src_' + key, lit); }
+      rtt.renderList = [src]; rtt.refreshRate = 1;
+      var cam = new BABYLON.FreeCamera('impCam_' + key, new BABYLON.Vector3(0, top * 0.5 + Math.sin(IMP_PITCH) * 15, -Math.cos(IMP_PITCH) * 15), sc);
+      cam.setTarget(new BABYLON.Vector3(0, top * 0.5, 0));
+      cam.mode = BABYLON.Camera.ORTHOGRAPHIC_CAMERA;
+      cam.orthoLeft = cx - w / 2; cam.orthoRight = cx + w / 2; cam.orthoTop = h / 2; cam.orthoBottom = -h / 2; cam.minZ = 0.5; cam.maxZ = 40;   // inside the fog's start, so the picture is not fogged
+      sc.removeCamera(cam);
+      rtt.activeCamera = cam;
+      rtt.updateSamplingMode(BABYLON.Texture.NEAREST_SAMPLINGMODE);
+      sc.customRenderTargets.push(rtt);
+      // render it for a few frames (the shaders may still be compiling), then freeze it
+      var frames = 0, obs = sc.onAfterRenderObservable.add(function () {
+        if (++frames < 20) return;
+        rtt.refreshRate = 0;
+        var i = sc.customRenderTargets.indexOf(rtt); if (i >= 0) sc.customRenderTargets.splice(i, 1);
+        sc.onAfterRenderObservable.remove(obs);
+        src.dispose(); cam.dispose(); src = null;
+      });
+      src.layerMask = 0x10000000; cam.layerMask = 0x10000000;   // only the snapshot camera sees the source model
+    }
+    this.snap = snap; snap();
     var mat = new BABYLON.StandardMaterial('impMat_' + key, sc);
     mat.disableLighting = true; mat.emissiveColor = new BABYLON.Color3(1, 1, 1); mat.specularColor = new BABYLON.Color3(0, 0, 0);
     mat.diffuseTexture = rtt; rtt.hasAlpha = true; mat.useAlphaFromDiffuseTexture = true;

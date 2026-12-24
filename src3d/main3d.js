@@ -2,6 +2,48 @@
 // start card (it doubles as the audio unlock tap), pause and the loop.
 window.PC3 = window.PC3 || {};
 (function () {
+  // ---- v1.0.4 THE BLACK BOX (Mark: "My game crashed ... I don't know why") --------------------------------
+  // A page the browser kills can not say goodbye. So while you play, a little note of where you are is kept (every 4 s) and torn up when a
+  // run ends or you leave properly. If it is still there at the next start, the game died: what it knew goes into pc3d.crash, SETTINGS shows it.
+  var BB = PC3.BlackBox = {
+    on: false, t: 0, err: '',
+    note: function (R) {
+      var m = window.performance && performance.memory;
+      return [window.PC_BUILD, (R.stageId || 'street') + (R.endless ? '-endless' : ''), 'z' + ((R.stageI || 0) + 1) + (R.finalFight ? 'K' : ''), Math.round(R.t || 0) + 's', R.heroId || 'danny', 'lv' + R.level,
+        R.enemies.length + 'sn', Math.round(PC3.engine.getFps()) + 'fps', PC3.quality(), window.innerWidth + 'x' + window.innerHeight, m ? Math.round(m.usedJSHeapSize / 1048576) + 'mb' : '', BB.ctx ? 'gfx' + BB.ctx : '', R.state, BB.err].filter(Boolean).join(' ');
+    },
+    tick: function (R) {
+      if (R.state === 'title' || R.state === 'over') { if (this.on) this.clear(); return; }
+      var now = Date.now(); if (now < this.t) return; this.t = now + 4000; this.on = true;
+      try { localStorage.setItem('pc3d.live', this.note(R)); } catch (e) {}
+    },
+    clear: function () { this.on = false; this.t = 0; try { localStorage.removeItem('pc3d.live'); } catch (e) {} },
+    // a line of trouble: kept with the note at once
+    fault: function (m) { this.err = String(m).replace(/\s+/g, ' ').slice(0, 160); this.t = 0; },
+    // at the start of the page: did the last run die?
+    boot: function () {
+      try {
+        var n = localStorage.getItem('pc3d.live'); if (!n) return;
+        localStorage.removeItem('pc3d.live');
+        var L = []; try { L = JSON.parse(localStorage.getItem('pc3d.crash') || '[]'); } catch (e) {} if (!Array.isArray(L)) L = [];
+        L.unshift(n); localStorage.setItem('pc3d.crash', JSON.stringify(L.slice(0, 3))); localStorage.setItem('pc3d.lite', '1');
+        this.died = n;
+      } catch (e2) {}
+    },
+    last: function () { try { var L = JSON.parse(localStorage.getItem('pc3d.crash') || '[]'); return Array.isArray(L) && L.length ? String(L[0]) : ''; } catch (e) { return ''; } },
+  };
+  BB.boot();
+  window.addEventListener('error', function (e) { if (e && e.message) BB.fault(e.message + ' ' + String(e.filename || '').split('/').pop().split('?')[0] + ':' + (e.lineno || 0)); });
+  window.addEventListener('unhandledrejection', function (e) { BB.fault('promise ' + ((e && e.reason && e.reason.message) || (e && e.reason) || '')); });
+  // leaving properly, or put away by the phone (it may close a game in the background: that is no crash)
+  window.addEventListener('pagehide', function () { BB.clear(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) BB.clear(); });
+  // every way out of a run is a fresh page. Hand everything back first: phones were slow to, and a few runs in a row piled up
+  PC3.leave = function () {
+    BB.clear();
+    try { PC3.engine.stopRenderLoop(); if (PC3.city && PC3.city._scr) PC3.city._scr.width = 0; if (PC3.map && PC3.map._bcv) PC3.map._bcv.width = 0; PC3.engine.dispose(); } catch (e) {}
+    location.reload();
+  };
   function start() {
     var canvas = document.getElementById('c3d');
     var boot = document.getElementById('boot');
@@ -91,8 +133,8 @@ window.PC3 = window.PC3 || {};
           { label: autoLabel(), id: 'autoBtn', fn: function () { PC3.camAuto(!PC3.camAuto()); var b = document.getElementById('autoBtn'); if (b) b.textContent = autoLabel(); } },
           { label: viewLabel(), id: 'viewBtn', fn: function () { PC3.camPreset(); PC3.camSave(); var b = document.getElementById('viewBtn'); if (b) b.textContent = viewLabel(); } },
           { label: 'RESET CAMERA', fn: function () { PC3.camPreset(1); PC3.camSave(); } },   // v0.99.19: CLOSE is the default
-          { label: 'START OVER', fn: function () { bank(); location.reload(); } },
-          { label: 'MAIN MENU', fn: function () { bank(); try { PC.SnackProfile.save(); } catch (e) {} try { sessionStorage.removeItem('pc3d.quick'); } catch (e) {} location.reload(); } },
+          { label: 'START OVER', fn: function () { bank(); PC3.leave(); } },
+          { label: 'MAIN MENU', fn: function () { bank(); try { PC.SnackProfile.save(); } catch (e) {} try { sessionStorage.removeItem('pc3d.quick'); } catch (e) {} PC3.leave(); } },
         ]));
       } else if (run.state === 'paused') { hud.closeCards(); run.state = 'play'; }
     };
@@ -131,13 +173,32 @@ window.PC3 = window.PC3 || {};
     function frameFail(e, where) {
       FG.n++; FG.total++;
       var msg = where + ': ' + ((e && e.message) || String(e));
-      FG.last = msg;
+      FG.last = msg; BB.fault(msg);
       if (!FG.seen[msg]) { FG.seen[msg] = 1; try { console.error('[frame guard] ' + msg, e && e.stack); } catch (e2) {} }
       if (FG.n >= FG.FAIL_MAX && !FG.ended && run.state !== 'title' && run.state !== 'over') {
         FG.ended = true;
         try { run.finishEnd(false); } catch (e3) { try { console.error('[frame guard] could not end the run', e3); } catch (e4) {} }
       }
     }
+    // v1.0.4 THE GRAPHICS CARD WAS TAKEN AWAY (another app, low memory, a sleeping laptop): the picture went black and came back with holes.
+    // Now the run pauses, and everything that was painted is painted again
+    var lostT = 0;
+    function lostCard(on, stuck) {
+      var L = document.getElementById('gfxlost'); if (L) L.parentNode.removeChild(L); if (!on) return;
+      L = document.createElement('div'); L.id = 'gfxlost'; L.className = 'h-lost';
+      L.innerHTML = '<div class="bx"><div class="n">' + (stuck ? 'THE PICTURE GOT STUCK' : 'ONE MOMENT!') + '</div><div class="l">' + (stuck ? 'Your gold is safe. Start the game again to go on.' : 'Painting the city again.') + '</div></div>';
+      if (stuck) { var b = document.createElement('button'); b.className = 'h-btn main'; b.textContent = 'START AGAIN'; b.addEventListener('click', function () { bank(); PC3.leave(); }); L.firstChild.appendChild(b); }
+      document.body.appendChild(L);
+    }
+    PC3.engine.onContextLostObservable.add(function () {
+      BB.ctx = (BB.ctx || 0) + 1; if (run.state === 'play') PC3.togglePause();
+      lostCard(true); clearTimeout(lostT); lostT = setTimeout(function () { lostCard(true, true); }, 7000);
+    });
+    PC3.engine.onContextRestoredObservable.add(function () {
+      clearTimeout(lostT);
+      try { city.reset(); city.update(run.px, run.py, true); if (PC3.Mech && PC3.Mech.wake) PC3.Mech.wake(); if (PC3.Imp) PC3.Imp.all.forEach(function (q) { q.snap(); q.dirty = true; }); } catch (e) { frameFail(e, 'repaint'); }
+      setTimeout(function () { lostCard(false); }, 500);
+    });
     PC3.engine.runRenderLoop(function () {
       var ok = true;
       try { frame(); } catch (e) { ok = false; frameFail(e, 'update'); }
@@ -152,6 +213,7 @@ window.PC3 = window.PC3 || {};
       var inLab = run.state === 'title' && PC3.lab && PC3.lab.on;
       if (run.state === 'title' && !inLab) PC3.camState.yaw += dt * 0.12;   // the menu's slow orbit around Danny
       run.update(dt);
+      BB.tick(run);
       if (inLab) { PC3.lab.frame(dt); PC3.Inst.endFrame(); }     // v0.99.54: the lab camera wins while the menus are up (v0.99.56: + upload what it drew)
       map.frame(dt);
       // v0.99.42: any window that stops play (level-up cards, a chest, pause, the

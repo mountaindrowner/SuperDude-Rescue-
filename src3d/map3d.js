@@ -38,7 +38,7 @@ window.PC3 = window.PC3 || {};
   // the static ground: section tint + every solid shaded by its height
   M.paintBase = function (R) {
     this.x0 = -R * C; this.y0 = -R * C; this.size = (2 * R + 1) * C;      // v0.99.60: a stage's own reach (the island is double)
-    var N = R > 6 ? 1792 : 1152, k = N / this.size, cv = document.createElement('canvas');
+    var N = R > 6 ? 1792 : 1152, k = N / this.size, cv = this._bcv || (this._bcv = document.createElement('canvas'));      // v1.0.4 one canvas, used again every zone
     cv.width = cv.height = N;
     var g = cv.getContext('2d'), D = PC3.District;
     g.fillStyle = GROUND.border; g.fillRect(0, 0, N, N);

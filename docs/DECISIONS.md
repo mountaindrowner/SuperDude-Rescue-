@@ -598,6 +598,11 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   numbers: JAWBREAKER (no real change), KETCHUP with "1 more" (+30%, in the pack), WHISK + GIZMOTRON (as before without "1 more"), BUNKER FRIDGE (damage x2, still the
   5th weakest evolution, life 16 -> 18 s).
 
+- **F76. IT CRASHED ON MAIN STREET** (Mark, 2026-12-24: "My game crashed while playing the main city street. I don't know why."). NOT REPRODUCED: 3 full drawn runs, every
+  weapon / fusion / boss move / event / hero drawn, no error. Best guess: memory (the page held 162 MB of hidden canvases, 110 MB of JS, ~250 MB of textures; phones kill
+  pages for that) or the graphics card taken away (the screen went black for good). Or a chest: ENTER / SPACE did nothing, so the game stood still. All three are fixed, and
+  THE BLACK BOX tells us next time (SETTINGS shows LAST STOP). Rules: hidden canvases are shared or closed; a sound can never throw; every reload goes through `PC3.leave()`.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

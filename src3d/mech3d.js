@@ -304,10 +304,24 @@ window.PC3 = window.PC3 || {};
     m.material = mat; m.parent = parent; m.isPickable = false;
     return m;
   };
+  // v1.0.4 once it is on the graphics card, a big atlas is kept as a small PNG instead of 16 MB of open canvas (it is only needed again
+  // if the graphics card is taken away: PC3.Mech.wake)
+  var SHELF = [];
+  function shelve(tx, cv) {
+    if (!cv.toBlob || cv.width < 512) return;
+    try { cv.toBlob(function (b) { if (!b) return; SHELF.push({ tx: tx, cv: cv, b: b, n: cv.width }); cv.width = cv.height = 1; }); } catch (e) {}
+  }
+  PC3.Mech.wake = function () {
+    SHELF.splice(0).forEach(function (S) {
+      var im = new Image(), u = URL.createObjectURL(S.b);
+      im.onload = function () { S.cv.width = S.cv.height = S.n; S.cv.getContext('2d').drawImage(im, 0, 0); try { S.tx.update(); } catch (e) {} URL.revokeObjectURL(u); shelve(S.tx, S.cv); };
+      im.src = u;
+    });
+  };
   function material(scene, A, name, lit) {
     var dt = new BABYLON.DynamicTexture(name + 'C', A.col, scene, false, BABYLON.Texture.NEAREST_SAMPLINGMODE);
     var et = new BABYLON.DynamicTexture(name + 'E', A.glo, scene, false, BABYLON.Texture.NEAREST_SAMPLINGMODE);
-    dt.update(); et.update();
+    dt.update(); et.update(); shelve(dt, A.col); shelve(et, A.glo);
     var m = new BABYLON.StandardMaterial(name, scene);
     m.diffuseTexture = dt; m.emissiveTexture = et; m.emissiveColor = new BABYLON.Color3(1, 1, 1);
     m.specularColor = new BABYLON.Color3(0, 0, 0); m.backFaceCulling = false;

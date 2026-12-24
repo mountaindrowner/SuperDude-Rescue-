@@ -313,7 +313,9 @@ window.PC3 = window.PC3 || {};
   PC3.City.prototype._slot = function (i) {
     var scene = this.scene;
     this.ts = TS();
-    var tex = new BABYLON.DynamicTexture('chunk' + i, { width: C * this.ts, height: C * this.ts }, scene, true, SAMPLE);
+    // v1.0.4 all 25 tiles are painted on ONE hidden canvas (each had its own copy: 100 MB that phones count against you)
+    if (!this._scr) { this._scr = document.createElement('canvas'); this._scr.width = this._scr.height = C * this.ts; this._sg = this._scr.getContext('2d', { willReadFrequently: true }); }
+    var tex = new BABYLON.DynamicTexture('chunk' + i, this._scr, scene, true, SAMPLE);
     tex.wrapU = tex.wrapV = BABYLON.Texture.CLAMP_ADDRESSMODE;
     tex.anisotropicFilteringLevel = 4;
     var mat = unlitMat('chunkMat' + i, scene);
@@ -690,10 +692,6 @@ window.PC3 = window.PC3 || {};
   // cheap read-backs), then one blit to the texture.
   PC3.City.prototype._bakeSteps = function (s, cx, cy) {
     var self = this, ts = this.ts || 1, TWp = C * ts, J = { id: null };
-    if (!this._scr) {
-      this._scr = document.createElement('canvas'); this._scr.width = this._scr.height = TWp;
-      this._sg = this._scr.getContext('2d', { willReadFrequently: true });
-    }
     var g = this._sg, street = !(PC3.District && PC3.District.stage !== 'street') && !PC3.MainStreet;   // v0.99.37: Main Street v2 paints in daylight
     var MS2 = PC3.District && PC3.District.map && PC3.District.map();      // v0.99.43: any map module (Main Street v2, the kit stages)
     var steps = [function () {
@@ -711,10 +709,8 @@ window.PC3 = window.PC3 || {};
       steps.push(function () { PC3.texturize(g, cx, cy, ts, J.id); g.putImageData(J.id, 0, 0); J.id = null; });
     }
     steps.push(function () {
-      var tg = s.tex.getContext();
-      tg.setTransform(1, 0, 0, 1, 0, 0); tg.imageSmoothingEnabled = false;
-      tg.clearRect(0, 0, TWp, TWp); tg.drawImage(self._scr, 0, 0);
-      s.tex.update(true);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      s.tex.update(true);                                 // v1.0.4 straight from the shared canvas
     });
     steps.push(function () {
       s.ground.position.set(cx * CU, 0, -cy * CU);

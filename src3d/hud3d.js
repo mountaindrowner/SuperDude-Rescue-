@@ -225,7 +225,7 @@ window.PC3 = window.PC3 || {};
     var openImg = chest.querySelector('.open');
     var item = el('div', 'cw-item', stage, '<div class="spin"><img></div>'), itemImg = item.querySelector('img'), spin = item.querySelector('.spin');
     var nameEl = el('div', 'cw-name', box), rarEl = el('div', 'cw-rar', box);
-    var hint = el('div', 'h-sub ui-blink', box, 'TAP THE CHEST!');
+    var hint = el('div', 'h-sub ui-blink', box, PC3.input && PC3.input.touch ? 'TAP THE CHEST!' : 'CLICK THE CHEST OR PRESS ENTER!');
     var timers = [], phase = 0, res = null, col = gold ? '#f2c33c' : '#35d0ff', glitter = null;
     function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
     var rattle = setInterval(function () { UI.sfx('chestShake'); }, 1100);
@@ -343,6 +343,8 @@ window.PC3 = window.PC3 || {};
     this.lockInput();
     // keys 1-4 / space: open it, skip the roll, then take it
     this._pick = function () { if (phase >= 4) finish(); else if (phase !== 1 && phase !== 3) tap(); };
+    // v1.0.4 ENTER does it all; SPACE only opens the chest (it is the hop key: a hop too many must not skip the prize). Neither did anything: the game looked stuck
+    this._ok = function (code) { if (self.locked() || !self._pick) return; if (code !== 'Space' || phase === 0) self._pick(); };
   };
 
   PC3.Hud.prototype.weapons = function (R) {
@@ -671,7 +673,7 @@ window.PC3 = window.PC3 || {};
   PC3.Hud.prototype.key = function (code) {
     var m = /^(Digit|Numpad)([1-4])$/.exec(code);
     if (m && this._pick && !this.locked()) this._pick(parseInt(m[2], 10) - 1);
-    if ((code === 'Enter' || code === 'NumpadEnter' || code === 'Space') && this._ok) this._ok();                // v0.99.97 the dares' big key
+    if ((code === 'Enter' || code === 'NumpadEnter' || code === 'Space') && this._ok) this._ok(code);                // v0.99.97 the dares' big key
   };
 
   var MENU_COL = { 'PAUSED': 'cyan', 'READY?': 'lime', 'YOU WON!': 'gold', 'YOU SURVIVED!': 'lime', 'LUNCH IS OVER!': 'red' };
@@ -752,15 +754,15 @@ window.PC3 = window.PC3 || {};
       var did = P.jobs.map(function (j) { return ['JOB DONE', GO.JOB[j.id].how(j), j.gold]; }).concat(P.goals.map(function (g) { return ['GOAL DONE', g.how, g.gold]; }));
       did.slice(0, 4).forEach(function (q) { h += '<div class="g-did"><i>' + q[0] + '</i><span>' + q[1] + '</span><b>+' + q[2] + '</b></div>'; });
       if (did.length > 4) h += '<div class="note">AND ' + (did.length - 4) + ' MORE!</div>';
-      if (P.waiting) gb = { label: 'CLAIM YOUR GOLD (' + P.waiting + ')', fn: function () { try { sessionStorage.removeItem('pc3d.quick'); sessionStorage.setItem('pc3d.page', 'goals'); } catch (e) {} location.reload(); } };
+      if (P.waiting) gb = { label: 'CLAIM YOUR GOLD (' + P.waiting + ')', fn: function () { try { sessionStorage.removeItem('pc3d.quick'); sessionStorage.setItem('pc3d.page', 'goals'); } catch (e) {} PC3.leave(); } };
       if (P.hero && PC3.HeroLv) h = PC3.HeroLv.report(P.hero) + h;                    // v0.99.94 the hero's own level
       if (h) sub = sub.replace('<div class="note">Spend your gold', h + '<div class="note">Spend your gold');
       if (gb) sub = sub.replace('<div class="note">Spend your gold in the SHOP on the main menu.</div>', '');
     }
     this.menu(r.king ? 'YOU WON!' : r.cleared ? 'YOU SURVIVED!' : 'LUNCH IS OVER!', sub, [
-      { label: 'PLAY AGAIN', main: true, fn: function () { location.reload(); } },
+      { label: 'PLAY AGAIN', main: true, fn: function () { PC3.leave(); } },
     ].concat(gb ? [gb] : []).concat([
-      { label: 'MAIN MENU', fn: function () { try { sessionStorage.removeItem('pc3d.quick'); } catch (e) {} location.reload(); } },
+      { label: 'MAIN MENU', fn: function () { try { sessionStorage.removeItem('pc3d.quick'); } catch (e) {} PC3.leave(); } },
     ]));
   };
 })();

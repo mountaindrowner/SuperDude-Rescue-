@@ -16,6 +16,12 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-24 - v1.0.4 (page Version 120): THE CRASH MARK SAW ON MAIN STREET (F76).** Not reproduced; every likely cause removed.
+  - Hidden canvases 162 -> 22 MB, JS 110 -> 54 MB; the lost graphics card pauses and repaints; chests open with ENTER / SPACE; a sound can not stop a frame; THE BLACK BOX.
+  - ASK MARK: which device + browser, itch or the claude.ai page, what it looked like (froze / black / back to the start), and SETTINGS > LAST STOP if it happens again.
+  Suite 275/275.
+  NEXT: his answers; boost BUNKER FRIDGE / TOASTER ZAP / SMOOTHIE STRAW if he says yes; the upload.
+
 - **2026-12-24 - v1.0.3 (page Version 119): THE REBALANCE (F75).** FORTRESS FRUIT heals 3 a hit (was 6). The other fixed powers measured fine and stay.
   - Weak spots seen on the way, NOT changed (ask Mark): BUNKER FRIDGE, TOASTER ZAP, SMOOTHIE STRAW (it heals too) evolutions are a third of the middle one.
   Suite 271/271.

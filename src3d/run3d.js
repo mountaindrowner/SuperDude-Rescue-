@@ -2046,6 +2046,7 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.updateBoss = function (dt) {
     var B = this.boss;
     if (!B || B.dead) return;
+    if (!(isFinite(B.x) && isFinite(B.y))) { B.x = (this.arena || { x: this.px }).x; B.y = (this.arena || { y: this.py - 200 }).y; B.st = 'chase'; B.stT = 1; B.cx = B.cy = 0; }      // v1.0.4 never lost off the map
     var dx = this.px - B.x, dy = this.py - B.y, d = Math.sqrt(dx * dx + dy * dy) || 1, sp = B.spd, mv = 1;
     B.stT -= dt;
     // v0.99.75 THE RULEBOOK: no kiting it forever, no hugging it, it grows impatient, a King has phases

@@ -639,7 +639,9 @@ window.PC3 = window.PC3 || {};
     return (b ? b.level : 0.5) * (o && o.gain !== undefined ? o.gain : 1) * 0.8;      // a sound without a target: its old level
   }
   // play a bank sound: o = { rate, gain, x, y, low (droppable when busy) }
-  function play(name, o) {
+  // v1.0.4 a sound must never be able to stop the game: whatever goes wrong in here, the frame goes on
+  function play(name, o) { try { return play0(name, o); } catch (e) { if (PC3.BlackBox) PC3.BlackBox.err = 'sound ' + name; return false; } }
+  function play0(name, o) {
     var set = buf[name];
     if (!set || !inBus) { if (!ready) build(); return false; }
     if (!ctx || ctx.state !== 'running') return true;
