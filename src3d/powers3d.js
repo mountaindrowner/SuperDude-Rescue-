@@ -206,11 +206,11 @@ window.PC3 = window.PC3 || {};
   var PASS = PC3.PASSIVES3D = {
     battery:    { fam: 'damage', line: function (v) { return 'Hits ' + pct(v) + '% harder'; }, set: function (st, v) { st.dmgMult = (st.heroDmg || 1) * (1 + v); } },
     fan:        { fam: 'damage', line: function (v) { return 'Fires ' + pct(v) + '% faster'; }, set: function (st, v) { st.cdMult = (st.heroCd || 1) / (1 + v); } },
-    servo:      { fam: 'damage', helps: 'area', line: function (v) { return 'Blasts and swings ' + pct(v) + '% bigger'; }, set: function (st, v) { st.areaMult = (st.metaArea || 1) * (1 + v); } },
+    servo:      { fam: 'damage', helps: 'area', helpsNot: 'drone', line: function (v) { return 'Blasts and swings ' + pct(v) + '% bigger'; }, set: function (st, v) { st.areaMult = (st.metaArea || 1) * (1 + v); } },
     duplicator: { fam: 'damage', helps: 'count', line: function (v, R) { var n = shots(R, v); return n > 0 ? 'Every weapon shoots ' + n + ' more' : 'Half of 1 more shot for every weapon'; },
       set: function (st, v) { var n = Math.floor(v + 1e-6), old = st.dupN || 0; st.dupN = n; st.extraProj = (st.extraProj || 0) + n - old; } },
     hawkeye:    { fam: 'damage', name: 'CARROT EYES', line: function (v) { return pct(v) + '% more double hits'; }, set: function (st, v) { st.critP = v; } },
-    lens:       { fam: 'style', helps: 'speed', line: function (v) { return 'Shots fly ' + pct(v) + '% faster'; }, set: function (st, v) { st.projMult = (st.metaProj || 1) * (1 + v); } },
+    lens:       { fam: 'style', helps: 'speed', helpsL: ['resizer', 'grower', 'blaster', 'popper', 'sprinkle', 'jaw', 'cutter', 'freeze', 'espresso', 'pineapple', 'drone', 'sentry', 'pudding', 'pin'], line: function (v) { return 'Shots fly ' + pct(v) + '% faster'; }, set: function (st, v) { st.projMult = (st.metaProj || 1) * (1 + v); } },
     slowcooker: { fam: 'style', helps: 'dur', line: function (v) { return 'Slows and burns last ' + pct(v) + '% longer'; }, set: function (st, v) { st.durMult = (st.metaDur || 1) * (1 + v); } },
     spicy:      { fam: 'grow', name: 'EXTRA SPICY', line: function (v) { return pct(v) + '% more snacks, ' + pct(v / PER.spicy * P3.SPICY_XP) + '% more XP and coins'; },
       set: function (st, v) { st.spicy = v; st.spicyXp = 1 + v / PER.spicy * P3.SPICY_XP; } },
@@ -260,7 +260,7 @@ window.PC3 = window.PC3 || {};
   Run.helpsLine = function (k) {
     var h = PASS[k] && PASS[k].helps;
     if (!h) return '';
-    var L = this.weapons.filter(function (w) { var D = A[w.key]; return D && D.f[h]; }).map(function (w) { return w.title || W[w.key].title; });
+    var L = this.weapons.filter(function (w) { var D = A[w.key], q = PASS[k]; return D && w.key !== q.helpsNot && (q.helpsL ? q.helpsL.indexOf(w.key) >= 0 || (w.fused && !!D.f[h]) : D.f[h]); }).map(function (w) { return w.title || W[w.key].title; });
     return L.length === this.weapons.length ? '' : L.length ? 'Helps: ' + L.join(', ') : 'None of your weapons use this';
   };
   Run.evoLine = function (w) {
@@ -307,7 +307,7 @@ window.PC3 = window.PC3 || {};
   Run.cards = function () {
     var H = S.HAND3D || {}, pool = this.handPool(), opts = [], i, self = this;
     var luck = this.stats.luck || 0, n = Math.random() < (1 - 1 / (1 + luck * S.FOURTH_CARD_PER_LUCK * 2)) ? 4 : 3;
-    if (pool.length && pool.length < n && this._spare) while (pool.length < n && this._spare.length) pool.push(this._spare.splice((Math.random() * this._spare.length) | 0, 1)[0]);   // a short hand is filled up
+    if (pool.length < n && this._spare) while (pool.length < n && this._spare.length) pool.push(this._spare.splice((Math.random() * this._spare.length) | 0, 1)[0]);   // a short hand is filled up
     while (opts.length < n && pool.length) {
       var tot = 0; for (i = 0; i < pool.length; i++) tot += pool[i].wt;
       var r = Math.random() * tot;
@@ -455,7 +455,7 @@ window.PC3 = window.PC3 || {};
       var e = q.e, x = e.dead ? q.x : e.x, y = e.dead ? q.y : e.y, h = q.h * 0.55, gl = this.gfx.glow, chain = this.heroId === 'mark', fw = this._fw, wc = this._wc;
       if (!e.dead && e.grwK) { var b = Math.pow(PUFF, e.grwK); e.sc /= b; e.hU /= b; e.r /= Math.pow(1.07, e.grwK); e.spd /= Math.pow(0.92, e.grwK); e.grwK = 0; }        // it survived: back to its own size
       gl.burst(x / U, h, -y / U, 0.6, q.r * 2.1 / U, 0.26, PC3.GLOW.ring, ORANGE); gl.burst(x / U, h, -y / U, 0.9, Math.min(4.5, q.r * 1.4 / U), 0.16, PC3.GLOW.dot, PC3.COL.white);
-      for (var s = 0; s < 6 && this.sparks.length < 240; s++) { var a = s / 6 * 6.283 + q.r; this.sparks.push({ kind: 'crumb', X: x / U, Y: h + 0.2, Z: -y / U, vx: Math.cos(a) * 5, vy: 3 + Math.random() * 2, vz: Math.sin(a) * 5, t: 0.5, s: 0.9, col: s % 2 ? [1.6, 0.9, 0.3] : [1.5, 1.4, 1.1] }); }
+      for (var s = 0; s < 6 && this.sparks.length < 240; s++) { var a = s / 6 * 6.283 + q.r; this.sparks.push({ kind: 'crumb', X: x / U, Y: h + 0.2, Z: -y / U, vx: Math.cos(a) * 5, vy: 3 + Math.random() * 2, vz: Math.sin(a) * 5, t: 0.5, sz: 0.9, col: s % 2 ? [1.6, 0.9, 0.3] : [1.5, 1.4, 1.1] }); }
       if (PC3.SFX) PC3.SFX.play('gpop', { x: x, y: y });
       this._fw = 'grower'; this._wc = q.wc;
       this.near(x, y, q.r, function (o) {

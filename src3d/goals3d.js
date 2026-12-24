@@ -113,6 +113,7 @@ window.PC3 = window.PC3 || {};
   G.roll = function () {
     var g = G.data(), t = G.today(), D = g.day, back = 0;
     if (D.d === t) return 0;
+    if (D.jobs.length === 3 && /^\d{4}-\d\d-\d\d$/.test(D.d) && t < D.d && Date.parse(D.d) - Date.parse(t) < 3 * 864e5) return 0;      // v1.0.2 the clock went back a day (a flight, a wrong clock): these are still today's jobs
     D.jobs = D.jobs.filter(function (j) { return j && J[j.id]; });
     D.jobs.forEach(function (j) { if (j.st === 1) { j.st = 2; back += j.gold; } });
     if (D.jobs.length === 3 && !D.bonus && D.jobs.every(function (j) { return j.st === 2; })) back += X.JOB_BONUS;

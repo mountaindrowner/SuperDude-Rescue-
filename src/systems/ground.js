@@ -86,7 +86,7 @@ PC.resolveCircle = function (x, y, r) {
   var cy0 = Math.floor((y - r) / C), cy1 = Math.floor((y + r) / C);
   for (var cy = cy0; cy <= cy1; cy++) {
     for (var cx = cx0; cx <= cx1; cx++) {
-      var solids = PC.chunkSolids(cx, cy);
+      var solids = (PC.chunkHits || PC.chunkSolids)(cx, cy);           // v1.0.2 chunkHits (3D only): + what reaches in from next door
       for (var i = 0; i < solids.length; i++) {
         var s = solids[i];
         if (s.float) continue;                       // v0.99.60 (3D): a deck on stilts / a rope bridge: walk under it

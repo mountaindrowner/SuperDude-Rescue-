@@ -47,6 +47,21 @@ window.PC3 = window.PC3 || {};
     var a = rawSolids(cx, cy);
     return D._painting && a._props ? a.filter(function (s) { return s.kind !== 'prop'; }) : a;
   };
+  // v1.0.2 WHAT YOU BUMP INTO in a chunk: its own solids + whatever reaches in from the chunks around it. A thing belongs to the chunk of
+  // its middle (that one draws it), and collisions only looked there: a house across a chunk's edge was open on its far side.
+  PC3.solidVer = 0;                                                 // goes up when a model refits its solid or a prop gets one
+  D.hits = function (cx, cy) {
+    var own = rawSolids(cx, cy), H = own._hits;
+    if (H && H.v === PC3.solidVer && H.n === own.length) return H.l;
+    var x0 = cx * C, y0 = cy * C, l = own.slice();
+    for (var b = -1; b <= 1; b++) for (var a = -1; a <= 1; a++) {
+      if (!a && !b) continue;
+      var N = rawSolids(cx + a, cy + b);
+      for (var i = 0; i < N.length; i++) { var s = N[i]; if (!s.border && s.x < x0 + C && s.x + s.w > x0 && s.y < y0 + C && s.y + s.h > y0) l.push(s); }
+    }
+    own._hits = { v: PC3.solidVer, n: own.length, l: l };
+    return l;
+  };
   function rawSolids(cx, cy) {
     var k = cx + ',' + cy;
     if (cache[k]) return cache[k];
@@ -151,7 +166,7 @@ window.PC3 = window.PC3 || {};
     D.ARENA = ms ? ms.ARENA : D.ARENA_DEF;
     if (ms) { D.SECTIONS = ms.SECTIONS; ms.build(); }
     if (PC3.MainStreet) PC3.MainStreet.barrier(!!ms && !ms.sea);         // the quarantine field (X1) round every map-module stage (an island has the sea)
-    PC.chunkSolids = D.solids;
+    PC.chunkSolids = D.solids; PC.chunkHits = D.hits;
     D.buildTerrain();
     if (PC3.Water && PC3.scene) PC3.Water.build(ms || PC3.MainStreet);   // v0.99.63 the stage's animated water
     D.buildExtras();

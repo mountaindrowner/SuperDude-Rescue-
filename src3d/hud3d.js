@@ -629,7 +629,7 @@ window.PC3 = window.PC3 || {};
     var RI = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4 }, bestR = -1;
     opts.forEach(function (c) { var ri = c && c.rar ? RI[c.rar.id] : -1; if (ri > bestR) bestR = ri; });
     if (bestR >= 2 && PC3.UI) setTimeout(function () { PC3.UI.sfx(['', '', 'loot2', 'reveal', 'revealBig'][bestR]); }, 180);
-    this._pick = function (i) { if (opts[i]) { self._pick = null; if (PC3.UI) PC3.UI.sfx('uiClick'); pick(opts[i]); } };
+    this._pick = function (i) { if (opts[i] && self._banish && tools && tools.onBanish) { self._banish = false; if (PC3.UI) PC3.UI.sfx('uiBack'); tools.onBanish(opts[i]); return; } if (opts[i]) {      /* v1.0.2 BANISH works with the number keys too */ self._pick = null; if (PC3.UI) PC3.UI.sfx('uiClick'); pick(opts[i]); } };
     opts.forEach(function (c, i) {
       // v0.99.76 THE CARD (PokéBonk's anatomy): a band in the rarity colour holding the 64 px icon, a rarity
       // pill + a NEW / UPGRADE pill on it, then the title, its level line, the lines, the key hint

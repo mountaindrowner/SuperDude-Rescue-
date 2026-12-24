@@ -42,7 +42,9 @@ window.PC3 = window.PC3 || {};
       // reload always fell back to MAIN STREET)
       var known = STAGES ? STAGES.some(function (s) { return s.id === d.stage && s.open; }) : /^(street|jungle|park|suburbs|labs|under)$/.test(d.stage);
       if (!known) d.stage = STAGES && STAGES.length ? STAGES[0].id : 'street';
+      d.runs = Math.max(0, d.runs | 0);
       Rec.data = d;
+      for (var bk in d.by) { if (!d.by[bk] || typeof d.by[bk] !== 'object') delete d.by[bk]; else Rec.cur(bk); }      // v1.0.2 one damaged record used to stop the game from loading
       var c = Rec.cur();
       d.tier = Math.max(1, Math.min(c.tierOpen, d.tier | 0 || 1));
       return d;
@@ -444,7 +446,6 @@ window.PC3 = window.PC3 || {};
     }
     toggle(function () { return 'CAMERA AUTO-TURN: ' + (PC3.camAuto() ? 'ON' : 'OFF'); }, function () { PC3.camAuto(!PC3.camAuto()); });
     toggle(function () { return 'CAMERA: ' + PC3.CAM_PRESETS[PC3.camState.user.preset || 0].name; }, function () { PC3.camPreset(); PC3.camSave(); });
-    if (PC3.snackLabel) toggle(PC3.snackLabel, PC3.cycleSnacks);
     toggle(function () { return 'MUSIC: ' + (PC3.musicStyle() === 'rock' ? 'ROCK SYNTH' : 'CLASSIC TRACKS'); },
       function () { PC3.setMusicStyle(PC3.musicStyle() === 'rock' ? 'classic' : 'rock'); try { PC.audio.startMusic(PC3.music.want || 'city'); } catch (e) {} });
     if (PC3.tipsOn) toggle(function () { return 'DANNY\'S TIPS: ' + (PC3.tipsOn() ? 'ON' : 'OFF'); }, function () { PC3.tipsOn(!PC3.tipsOn()); });
@@ -469,7 +470,7 @@ window.PC3 = window.PC3 || {};
       '<div>Stand in a green SHRINE for a boost. Touch a purple one to call a challenge.</div>' +
       '<div>Every run is THREE ZONES, from morning to sunset, with MINIBOSSES, a GIANT snack and a STAMPEDE along the way. When a zone\'s PORTAL opens, step in for the next zone (you keep your build). After the third, the portal takes you to the KING!</div>' +
       (PC3.CITY_EVENTS ? '<div><b>CITY EVENTS</b> Once in every zone the whole city goes crazy: SODA RAIN, a PIE FIGHT, a JELLO QUAKE or a RUNAWAY PIGGY BANK. Get through it for a present!</div>' : '') +
-      (PC3.endlessBest ? '<div><b>ENDLESS LUNCH</b> Pick it with the stages. Every course is another place with its own King. Beat him and lunch goes on! Stop when you like from the pause screen.</div>' : '') +
+      (PC3.endlessBest ? '<div><b>ENDLESS LUNCH</b> Pick it with the stages. ' + (PC3.EDITION ? 'Beat the King' : 'Every course is another place with its own King. Beat him') + ' and lunch goes on! Stop when you like from the pause screen.</div>' : '') +
       (PC3.DARES ? '<div><b>DARES</b> At every portal you can make it harder: pick 1, 2 or 3 dares. Win them for chests, or for gold when you beat the King. You can always say no!</div>' : '') +
       (PC3.HeroLv ? '<div><b>HEROES GROW</b> Your suit upgrades at level 10 and 20 of a run. And every hero has their own level that goes up the more you play them, with perks you keep.</div>' : '') +
       (PC3.Goals ? '<div><b>GOALS</b> pay gold for the SHOP: long ones to work on, plus 3 small jobs every day. Beat a King fast for a better MEDAL!</div>' : '') +
@@ -530,6 +531,7 @@ window.PC3 = window.PC3 || {};
     var tips = ['Press SLIDE in the air for a SNACK SLAM. The higher you are, the bigger it is!', 'ENDLESS LUNCH visits every place and every King. How far can you go?', 'Feeling brave? Take a DARE at a portal for a better prize.', 'City events! In a PIE FIGHT the pies hit the snacks too.', 'JELLO QUAKE? Jump, and land on the snacks!', 'A RUNAWAY PIGGY BANK spills coins every time you hit it.', 'Your suit upgrades at level 10 and level 20!', 'Every hero has their own level. Play one more to unlock perks.', 'Finish GOALS and daily jobs for gold to spend in the SHOP.', 'Beat a King fast to win a GOLD medal.', 'Hop over Big Frank\'s stomp ring!', 'Slide right through a crowd of snacks.', 'Golden shrines only offer LEGENDARY boosts.',
       'A weapon at max level plus its partner evolves in a chest.', 'Gold chests get pricier each time you open one.',
       'Rare cards carry a bonus boost.', 'Jump pads reach the rooftops, where most snacks cannot follow.'];
+    if (PC3.EDITION) tips = tips.filter(function (t) { return !/every place|FRANK|Frank/.test(t); });      // v1.0.2 the Jungle edition has one place
     return tips[(Math.random() * tips.length) | 0];
   };
   // v0.99.34: the run's DROP-IN intro (run3d.js startIntro) does the teleport

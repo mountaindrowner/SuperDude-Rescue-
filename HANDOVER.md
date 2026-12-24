@@ -16,6 +16,14 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-24 - v1.0.2 (page Version 118): THE BUG SWEEP (F74).** 4 code reviews (46 findings, several found twice), 15 monkey runs (0 crashes), 4,200 spots (0 stuck), a wall walker (82 -> 0).
+  - Worst ones: you could lose after beating the King; gold gone after every run where the browser blocks saving (itch's frame); 82 things you could walk into;
+    HOTPLATE's flames never went out; boss waves piled up during a pause; the chest / suit show collision hid the whole HUD.
+  - Cards that lied: FORTRESS FRUIT, BUNKER FRIDGE, "1 more" for ketchup / whisk / helpers, JAWBREAKER's size.
+  - Not changed, small: the 2D game was not swept.
+  Suite 271/271.
+  NEXT: Mark uploads 1.0.2 (not 1.0.1), a run on a real phone, fixes from real players.
+
 - **2026-12-24 - v1.0.1 (page Version 117): MARK SAID "DO WHAT YOU THINK IS BEST" (F71-F73).**
   - Cover C; stages stay open; MARK's pops shoot sparks (1 / 2 / 3 with his suits).
   - FOUND + FIXED: in a King's fight you could only see his legs (camera, health bar, arena wall). VICTORIA's NASA label is gone.

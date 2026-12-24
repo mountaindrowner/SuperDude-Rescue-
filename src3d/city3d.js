@@ -27,7 +27,7 @@ window.PC3 = window.PC3 || {};
 
   // tallest roof under a world-px point (0 on the street)
   PC3.heightAt = function (x, y) {
-    var s = PC.chunkSolids(Math.floor(x / C), Math.floor(y / C));   // v0.89.0: the district's solids (was the default grid)
+    var s = (PC.chunkHits || PC.chunkSolids)(Math.floor(x / C), Math.floor(y / C));   // v0.89.0: the district's solids (was the default grid)
     for (var i = 0; i < s.length; i++) {
       var b = s[i];
       if (b.kind === 'tree' || b.kind === 'rock' || b.kind === 'water' || b.kind === 'play' || b.kind === 'prop' || b.float) continue;   // shots fly over / past park things + props (+ under decks)
@@ -469,7 +469,7 @@ window.PC3 = window.PC3 || {};
   function fitTo(sf, key, X, Z, yaw, s, H) {
     if (sf._fit) return;
     var f = PC3.footprint(key, X, Z, yaw, s, H || BODY_H);
-    sf._fit = true;
+    sf._fit = true; PC3.solidVer++;
     if (!f) return;
     sf.x = f.x; sf.y = f.y; sf.w = f.w; sf.h = f.h; sf._fl = Math.max(0.12, f.top / FH);
     // v0.99.62 (Mark: "the boundary box is pretty tight to their shape ... a few pixels smaller
@@ -484,7 +484,7 @@ window.PC3 = window.PC3 || {};
     var arr = PC.chunkSolids(Math.floor(p.x / C), Math.floor(p.y / C)), id = key + '@' + Math.round(p.x) + ',' + Math.round(p.y);
     arr._ids = arr._ids || {};
     if (arr._ids[id]) return;
-    arr._ids[id] = 1; arr._props = true;
+    arr._ids[id] = 1; arr._props = true; PC3.solidVer++;
     if (key === 'pipes') {                       // the pipe bridge: just its two posts
       var c = Math.cos(yaw || 0), sn = Math.sin(yaw || 0);
       for (var sd = -1; sd <= 1; sd += 2) {

@@ -334,7 +334,7 @@ window.PC3 = window.PC3 || {};
     var a = p.a, b = p.b, D = p.D, i = Math.min(this.weapons.indexOf(a), this.weapons.indexOf(b)), k;
     if (i < 0 || !done(a) || !done(b)) return null;
     this.weapons = this.weapons.filter(function (w) { return w !== a && w !== b; });
-    [a, b].forEach(function (w) { if (w.patches) w.patches.length = 0; });
+    [a, b].forEach(function (w) { this.clearWeapon(w); }, this);      // v1.0.2 with its target marks
     var w = this.addWeapon(D.key); this.weapons.splice(this.weapons.indexOf(w), 1); this.weapons.splice(i, 0, w);
     w.fused = true; w.evolved = true; w.parents = [a.key, b.key]; w.star = this.fuseStars(a, b); w.title = w.name = D.name;
     var m = w.mods, ma = a.mods, mb = b.mods;

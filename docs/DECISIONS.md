@@ -586,6 +586,13 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   bar sits under your name plate (wide screens), only the clock stays on top, and the arena wall is drawn from the inside only.
 - **F73. NO NASA.** VICTORIA's portraits (the old 2D game, still in the zip) wore a NASA label: it reads SDL (Super Dude Labs) now (`tools/art/patch_vic.py`).
 
+- **F74. THE BUG SWEEP** (Mark, 2026-12-24: "Let's do a massive bug sweep now"). Four code reviews + button-mashing bots + a wall walker. 40+ real bugs fixed in v1.0.2,
+  each important one with a 'sweep' test. The rules that came out of it:
+  - Collisions ask `PC.chunkHits` (own + what reaches in from next door), never `PC.chunkSolids` (that one says who DRAWS a thing).
+  - One window at a time: a step that can open a window or show only runs while `state === 'play'`.
+  - Anything stored as "the clock time I last did X" is reset in `clearField` (a new zone starts its clock at 0).
+  - What a card says must happen. CTRL is not a key. Leaving a run early still counts it (after 30 s).
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

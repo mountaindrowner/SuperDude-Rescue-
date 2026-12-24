@@ -458,7 +458,7 @@ window.PC3 = window.PC3 || {};
         next();
       }, {
         reroll: T.reroll, skip: T.skip, banish: T.banish,
-        onReroll: function () { if (T.reroll <= 0) return false; T.reroll--; show(self.cards()); return true; },
+        onReroll: function () { if (T.reroll <= 0) return false; var o3 = self.cards(); if (!o3.length) return false; T.reroll--; show(o3); return true; },
         onSkip: function () { if (T.skip <= 0) return false; T.skip--; var g = ((S.RUNTOOLS3D || {}).SKIP_GOLD || 10) * (1 + (self.stageI || 0)); self.addGold(g); self.hud.toast('SKIPPED: +' + g + ' GOLD', '#f2c33c'); next(); return true; },
         onBanish: function (c) {
           if (T.banish <= 0 || !c || !c.key) return false;
@@ -499,8 +499,8 @@ window.PC3 = window.PC3 || {};
     if (PC.audio) PC.audio.heal();
   };
   PC3.Run.prototype.hurt = function (dmg) {
-    if (this.iframes <= 0) this.lastHurtT = this.t;
-    if (this.iframes > 0 || this.state !== 'play' || this.ultA) return;      // v0.99.81 nothing hurts you during a big move
+    if (this.iframes > 0 || this.state !== 'play' || this.ultA || this.kingDown) return;      // v0.99.81 nothing hurts you during a big move; v1.0.2 nor once the King is beaten (you could still lose)
+    this.lastHurtT = this.t;                                              // v1.0.2 only a REAL hit (the PINEAPPLE fired every frame of a big move)
     dmg = Math.max(1, dmg - (this.stats.armor || 0));
     if (this.soften) { dmg = this.soften(dmg); if (!(dmg > 0)) return; }      // v0.99.80 banana, coat, lunch box
     this.hp -= dmg;
@@ -1056,9 +1056,9 @@ window.PC3 = window.PC3 || {};
       s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; s.spin += dt * 12;
       var dead = s.life <= 0 || (s.ret === undefined && PC3.heightAt(s.x, s.y) > s.alt);
       if (!dead) {
-        this.near(s.x, s.y, 30, function (e) {
+        this.near(s.x, s.y, 30 + (s.hr || 0), function (e) {
           if (s.dead || s.hits[e.id]) return;
-          var dx = e.x - s.x, dy = e.y - s.y, rr = e.r + 7;
+          var dx = e.x - s.x, dy = e.y - s.y, rr = e.r + (s.hr || 7);
           if (dx * dx + dy * dy > rr * rr) return;
           s.hits[e.id] = 1;
           var sl = Math.sqrt(s.vx * s.vx + s.vy * s.vy) || 1;
@@ -1156,7 +1156,7 @@ window.PC3 = window.PC3 || {};
         }
         w.cdT = Math.max(CDF, w.cd * st.cdMult);
       } else if (w.key === 'ketchup') {
-        for (var sh = 0; sh < w.shells; sh++) {
+        for (var sh = 0; sh < w.shells + (st.extraProj || 0); sh++) {
           var tk = this.randomTarget(320);
           var tx = tk ? tk.x : this.px + Math.cos(this.face) * 160 + rnd(-60, 60);
           var ty = tk ? tk.y : this.py + Math.sin(this.face) * 160 + rnd(-60, 60);
@@ -1179,9 +1179,9 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.whisk = function (w, dt, dmgK) {
     var self = this, R = w.radius * this.stats.areaMult * 1.15, dmg = w.dmg * dmgK;
     w.ang += w.degS * Math.PI / 180 * dt;
-    w.pos = [];
-    for (var i = 0; i < w.count; i++) {
-      var a = w.ang + i * Math.PI * 2 / w.count, x = this.px + Math.cos(a) * R, y = this.py + Math.sin(a) * R;
+    w.pos = []; var wn = Math.min(9, w.count + (this.stats.extraProj || 0));
+    for (var i = 0; i < wn; i++) {
+      var a = w.ang + i * Math.PI * 2 / wn, x = this.px + Math.cos(a) * R, y = this.py + Math.sin(a) * R;
       w.pos.push({ x: x, y: y, a: a });
       this.near(x, y, 24, function (e) {
         var dx = e.x - x, dy = e.y - y, rr = e.r + 12;
@@ -1252,7 +1252,7 @@ window.PC3 = window.PC3 || {};
       if (!cool(this, w, dt, st)) return;
       var n = w.count + (st.extraProj || 0), a = aimAt(this, 360);
       for (var i = 0; i < n; i++) this.shoot('candy', this.px, this.py, a + (i - (n - 1) / 2) * 0.35, 360 * st.projMult, 2.2, w.dmg * k, 0, w.evolved,
-        { bounce: w.bounces, sc: w.scale * 0.55 * (st.areaMult > 1 ? Math.sqrt(st.areaMult) : 1), col: w.evolved ? PC3.COL.purple : PC3.COL.pink });
+        { bounce: w.bounces, hr: 7 * (w.scale / 2) * (st.areaMult > 1 ? Math.sqrt(st.areaMult) : 1), sc: w.scale * 0.55 * (st.areaMult > 1 ? Math.sqrt(st.areaMult) : 1), col: w.evolved ? PC3.COL.purple : PC3.COL.pink });
       if (PC.audio) PC.audio.weaponVoice('jaw');
     },
     cutter: function (w, dt, k, st) {                  // the RETURNER
@@ -1315,6 +1315,7 @@ window.PC3 = window.PC3 || {};
         { sc: w.evolved ? 1.5 : 1.15, col: PC3.COL.green });
       this.gfx.glow.burst(this.px / U, 0.5, -this.py / U, 0.6, 7, 0.35, PC3.GLOW.ring, PC3.COL.green);
       this.shake = Math.max(this.shake, 0.15);
+      if (w.heal && this.nearest(300)) this.heal(w.heal);      // v1.0.2 FORTRESS FRUIT: "you heal when they hit"
       if (PC.audio) PC.audio.weaponVoice('pineapple');
     },
     freeze: function (w, dt, k, st) {                  // FROST SHOTS
@@ -1412,7 +1413,10 @@ window.PC3 = window.PC3 || {};
     fridge: function (w, dt, k, st) {                  // THE BARRIER
       var self = this, i;
       w.walls = w.walls || [];
-      if (cool(this, w, dt, st)) {
+      if (w.orbit || w.evolved) {                       // v1.0.2 BUNKER FRIDGE: always 4, evenly round you
+        while (w.walls.length < 4) w.walls.push({ x: this.px, y: this.py, ang: 0, t: 9, tick: 0, pop: 0.25, oa: 0 });
+        w.oa = (w.oa || 0) + dt * 1.6; for (i = 0; i < 4; i++) { w.walls[i].t = 9; w.walls[i].oa = w.oa + i * Math.PI / 2 - dt * 1.6; }
+      } else if (cool(this, w, dt, st)) {
         var t = this.nearest(260), a = t ? Math.atan2(t.y - this.py, t.x - this.px) : this.face;
         if (w.walls.length >= 3) w.walls.shift();
         w.walls.push({ x: this.px + Math.cos(a) * 60, y: this.py + Math.sin(a) * 60, ang: a, t: w.life * (st.durMult || 1), tick: 0, pop: 0.25, oa: a });
@@ -1438,7 +1442,7 @@ window.PC3 = window.PC3 || {};
       }
     },
     drone: function (w, dt, k, st) {                   // THE COMPANION
-      var n = w.count + (w.evolved ? 0 : 0), i;
+      var n = Math.min(6, w.count + (st.extraProj || 0)), i;
       w.d = w.d || [];
       while (w.d.length < n) w.d.push({ fireT: 0.3 + w.d.length * 0.3, x: this.px, y: this.py });
       w.spin = (w.spin || 0) + dt * 1.8;
@@ -1751,6 +1755,7 @@ window.PC3 = window.PC3 || {};
     }
   };
   PC3.Run.prototype.updateSparks = function (dt) {
+    if (this.sparks.length > 1000) this.sparks.splice(0, this.sparks.length - 1000);      // v1.0.2 a wild fight made 1,800 crumbs: the oldest go first
     for (var i = this.sparks.length - 1; i >= 0; i--) {
       var s = this.sparks[i];
       s.t -= dt; s.vy -= 14 * dt;
@@ -1809,6 +1814,7 @@ window.PC3 = window.PC3 || {};
   };
   PC3.Run.prototype.updateChests = function (dt) {
     for (var i = this.chests.length - 1; i >= 0; i--) {
+      if (this.state !== 'play') break;                      // v1.0.2 one window at a time (a gem may have opened one this very frame)
       var c = this.chests[i], dx = this.px - c.x, dy = this.py - c.y;
       if (dx * dx + dy * dy < 34 * 34) { this.chestWindow(c.kind, c.evo); this.spark(c.x, c.y, 0.8, 10, 'spark'); this.chests.splice(i, 1); }
     }
@@ -1901,7 +1907,7 @@ window.PC3 = window.PC3 || {};
     if (kind === 'item' && PC3.ITEMS) {
       // v0.99.2: treasure + challenge chests hold an ITEM (Megabonk); luck = better ones
       var id = PC3.rollItem(this), I = PC3.giveItem(this, id), RR = PC3.ITEM_RAR[I.rar], cnt = this.items[id];
-      var g0 = Math.round(rnd(0, 4)); this.addGold(g0);
+      var gB = this.gold; this.addGold(Math.round(rnd(1, 4))); var g0 = this.gold - gB;
       return { got: [{ icon: PC3.itemIcon(id), title: I.name + (cnt > 1 ? ' x' + cnt : '') + ' <span style="color:' + RR.col + '">' + RR.name + '</span>', desc: I.desc, evo: I.rar === 'legendary', name: I.name, rarName: RR.name, col: RR.col }], gold: g0 };
     }
     var T = S.CHEST[kind] || S.CHEST.normal, luck = 1 + (this.stats.luck || 0), r = Math.random();
@@ -1929,8 +1935,8 @@ window.PC3 = window.PC3 || {};
       else { this.rankPassive(o.p); var PP = S.passive(o.p); got.push({ icon: PP.icon, title: PP.name + ' LV ' + this.passives[o.p], desc: PP.desc, name: PP.name + ' LV ' + this.passives[o.p], rarName: 'POWER UP!', col: '#a8e04a' }); }
     }
     var gold = Math.round(rnd(T.gold[0], T.gold[1]));
-    this.addGold(gold);
-    return { got: got, gold: Math.round(gold * (this.stats.greedMult || 1) * (this.mods.gold || 1)) };
+    var gA = this.gold; this.addGold(gold);
+    return { got: got, gold: this.gold - gA };
   };
   // THE CHEST WINDOW (Megabonk): the game pauses, the chest shakes until you
   // tap it, a roulette of icons flickers, then it pops open on the rewards
@@ -1972,6 +1978,7 @@ window.PC3 = window.PC3 || {};
         var a = Math.random() * Math.PI * 2, rr = rnd(260, 420);
         var x = this.px + Math.cos(a) * rr, y = this.py + Math.sin(a) * rr;
         if (!this.validSpot(x, y, 18)) continue;
+        if (this.arena && Math.pow(x - this.arena.x, 2) + Math.pow(y - this.arena.y, 2) > Math.pow(this.arena.R - 30, 2)) continue;      // v1.0.2 never outside the sealed arena
         this.crates.push({ x: x, y: y, yaw: Math.random() * 6 });
         break;
       }
@@ -1999,11 +2006,13 @@ window.PC3 = window.PC3 || {};
 
   // ---- BIG FRANK: the 7:30 survive-it boss, jump his stomp ring ------
   PC3.Run.prototype.spawnBoss = function (supersized, king) {
+    this.kingDown = false;
     var BD = this.sdef().boss;
     var lv = Math.max(S.BOSS_HP_MIN_LEVEL, this.level), hp = Math.round(BD.hp * S.BOSS_HP_PER_LEVEL * lv * (king ? P3.KING_HP || 1.6 : 1) * TIER().hp * this.stageK());
     var fsec = king ? (FA.KING_SEC || [45])[Math.min(this.stageI || 0, (FA.KING_SEC || [45]).length - 1)] : FA.MINI_SEC || 22;
     if (!supersized && FA.MINI_SEC) hp = this.sizeFoe(hp, BD.hp * (king ? P3.KING_HP || 1.6 : 1), fsec);   // v0.99.65 sized to your damage
     var a = Math.random() * Math.PI * 2, x = this.px + Math.cos(a) * (king ? 300 : 520), y = this.py + Math.sin(a) * (king ? 300 : 520);
+    if (king && this.arena) { x = this.arena.x; y = this.arena.y - 160; }      // v1.0.2 the red beam comes down where he lands
     var p = PC.resolveCircle(x, y, 40);
     var sc = BD.sc * (supersized ? S.OVERTIME.SCALE : king ? P3.KING_SCALE || 1.25 : 1);
     var boss = { id: this._id++, boss: true, key: BD.key, x: p.x, y: p.y, r: supersized ? 64 : 44, hp: hp, maxHp: hp,
@@ -2021,6 +2030,18 @@ window.PC3 = window.PC3 || {};
     if (PC.audio) { if (PC.audio.roar) PC.audio.roar(); PC.audio.startMusic('boss'); }
     if (boss.key === 'frank') this.bsfx('bell', boss.x, boss.y, 0.9);           // v0.99.57 DING DING: the wrestler is in the ring
     this.arrive(boss, supersized ? 'OVERTIME!' : 'BOSS INCOMING', supersized ? 'IT WILL NOT STOP!' : 'RED: GET OUT. GOLD: HOP IT!');
+  };
+  // v1.0.2 on their own clock: HOTPLATE is no `this.boss`, so his flames burned on for the rest of the zone
+  PC3.Run.prototype.stepHazards = function (dt) {
+    // hazards: mustard puddles hurt while you stand in them (hop over!)
+    for (var hz = this.hazards.length - 1; hz >= 0; hz--) {
+      var H = this.hazards[hz];
+      H.t -= dt;
+      H.d.mat.alpha = Math.min(0.85, H.t * 1.2);
+      var hdx = this.px - H.x, hdy = this.py - H.y;
+      if (hdx * hdx + hdy * hdy < H.r * H.r && this.alt < 0.3) this.hurt(H.dmg);
+      if (H.t <= 0) { this.gfx.freeDecal(H.d); this.hazards.splice(hz, 1); }
+    }
   };
   PC3.Run.prototype.updateBoss = function (dt) {
     var B = this.boss;
@@ -2265,15 +2286,6 @@ window.PC3 = window.PC3 || {};
       this.gfx.glow.burst(B.x / U, 2.5, -B.y / U, 1, 9, 0.6, PC3.GLOW.ring, PC3.COL.red);
       if (PC.audio && PC.audio.roar) PC.audio.roar();
     }
-    // hazards: mustard puddles hurt while you stand in them (hop over!)
-    for (var hz = this.hazards.length - 1; hz >= 0; hz--) {
-      var H = this.hazards[hz];
-      H.t -= dt;
-      H.d.mat.alpha = Math.min(0.85, H.t * 1.2);
-      var hdx = this.px - H.x, hdy = this.py - H.y;
-      if (hdx * hdx + hdy * hdy < H.r * H.r && this.alt < 0.3) this.hurt(H.dmg);
-      if (H.t <= 0) { this.gfx.freeDecal(H.d); this.hazards.splice(hz, 1); }
-    }
     if (B.slowT > 0) B.slowT -= dt;
     if (B.flash > 0) B.flash -= dt;
     B.ph += dt * 6 * mv;
@@ -2450,7 +2462,7 @@ window.PC3 = window.PC3 || {};
     } else if (HZ[z.fx]) {
       var dm = this.gfx.decal(z.fx === 'pollen' ? 'zfill' : 'mustard'), tc = HZ[z.fx];
       dm.mat.emissiveColor.set(tc[0], tc[1], tc[2]);
-      var hr = z.fx === 'pollen' ? z.r * 1.15 : z.fx === 'fire' ? z.r * 0.75 : z.r * 0.95;
+      var zr = z.r || (z.wid || 80) / 2, hr = z.fx === 'pollen' ? zr * 1.15 : z.fx === 'fire' ? zr * 0.75 : zr * 0.95;      // v1.0.2 a lane has no r
       this.gfx.placeDecal(dm, z.x, z.y, hr, z.fx === 'pollen' ? 0.5 : 0.85);
       this.hazards.push({ d: dm, x: z.x, y: z.y, r: hr * 0.9, t: z.fx === 'pollen' ? 3.6 : z.fx === 'goo' ? 5.5 : z.fx === 'fire' ? 1.5 : 3.5, dmg: z.fx === 'fire' ? 7 : 6, kind: z.fx });
       G.burst(X, 0.4, Z, 0.6, z.r / U * 1.8, 0.35, z.fx === 'fire' ? PC3.GLOW.star : PC3.GLOW.dot, z.fx === 'fire' ? [1, 0.55, 0.2] : z.fx === 'goo' ? PC3.COL.green : z.fx === 'pollen' ? [1, 0.95, 0.4] : PC3.COL.gold);
@@ -2929,6 +2941,7 @@ window.PC3 = window.PC3 || {};
     this.spark(B.x, B.y, 2, 16, 'spark');
     this.corpses.push({ key: B.key, x: B.x, y: B.y, yaw: PC3.yawOf(B.ang), sc: B.sc, t: 0 });
     this.clearShocks();
+    if (B.king) { this.kingDown = true; this.eshots = []; }
     this.boss = null;
     this.hud.boss(null);
     if (PC.audio) { if (PC.audio.bossDie) PC.audio.bossDie(); if (!B.king) PC.audio.startMusic('city'); }
@@ -2972,7 +2985,7 @@ window.PC3 = window.PC3 || {};
       this._celebrate -= dt;
       if (this._celebrate <= 0) {
         this.overtime = true;
-        if (this.boss && !this.boss.dead) { this.clearShocks(); this.boss = null; }
+        if (this.boss && !this.boss.dead) { this.clearShocks(); this.boss = null; if (PC.audio) PC.audio.startMusic('city'); }
         this.hud.boss(null); this.clearMarks();
         if (this.miniE) { if (this.miniE.warn) this.gfx.freeDecal(this.miniE.warn); this.miniE.dead = true; this.miniE = null; }
         if (!ST) this.spawnBoss(true);          // v0.98.0: the exponential FINAL SWARM replaces the chaser
@@ -3208,6 +3221,21 @@ window.PC3 = window.PC3 || {};
     if (PC3.sfx) PC3.sfx.stage();
     if (PC.audio && PC.audio.fanfare) PC.audio.fanfare();
   };
+  // v1.0.2 what your weapons left lying about stays behind in the old zone; and the little "not again so soon" clocks start
+  // over with the zone's clock (combo names, muzzle flashes and pops went quiet for minutes)
+  PC3.Run.prototype.clearField = function () {
+    var gfx = this.gfx, self = this;
+    this.shots.length = 0; if (this.eshots) this.eshots.length = 0;
+    this.puddles.forEach(function (P) { gfx.freeDecal(P.d); }); this.puddles.length = 0;
+    this.weapons.forEach(function (w) { self.clearWeapon(w); });
+    this._cbS = {}; this._mz = {}; this._popSfx = this._zsfx = this._dodgeT = this._pieS = this._hotToast = undefined; this.lastHurtT = 0;
+  };
+  PC3.Run.prototype.clearWeapon = function (w) {
+    var gfx = this.gfx;
+    ['turrets', 'm', 'patches', 'flying', 'walls', 'segs', 'wv', 'p', 'g', 'arcs'].forEach(function (k) { if (Array.isArray(w[k])) w[k].length = 0; });
+    if (w.pend) { (w.pend.marks || []).slice(w.pend.fired).forEach(function (d) { gfx.freeDecal(d); }); w.pend = null; }
+    w.v = null; w.chain = null; w.seen = 0; w.hitCd = {};
+  };
   PC3.Run.prototype.nextStage = function () {
     var D = PC3.District, gfx = this.gfx;
     this.runT += this.t;
@@ -3217,8 +3245,9 @@ window.PC3 = window.PC3 || {};
     if (ZN) { var EV0 = S.EVENTS, te0 = this.te(); while (this._ev < EV0.length && EV0[this._ev].at < te0) this._ev++; }   // the schedule runs on: no catch-up burst
     this._sc = 0; this._rk = 0; this.swarmEv = null; this.miniE = null;
     this.cleared = false; this.overtime = false; this.otT = 0; this.finalFight = false; this.arena = null; this.won = false;
-    this.portal = null; this.boss = null; this.hud.boss(null);
-    this.enemies.length = 0; this.lobs.length = 0; this.gems.length = 0; this.chests.length = 0; this.crates.length = 0; this.sauces.length = 0;
+    this.portal = null; this.boss = null; this.hud.boss(null); this.kingDown = false;
+    this.clearField();
+    this.enemies.length = 0; this.lobs.length = 0; this.gems.length = 0; this.chests.length = 0; this.crates.length = 0; this.sauces.forEach(function (q) { if (q.d) gfx.freeDecal(q.d); }); this.sauces.length = 0;
     this.clearMarks();
     this.hazards.forEach(function (H) { gfx.freeDecal(H.d); }); this.hazards = [];
     this.clearShocks();
@@ -3416,7 +3445,7 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.clear = function () {
     this.cleared = true; this._celebrate = S.OVERTIME.CELEBRATE_SEC;
     var outlasted = this.boss && !this.boss.dead ? this.boss.name : null;
-    this.hud.banner('FINAL SWARM!', this.portal ? 'RUN FOR THE BOSS PORTAL!' : (outlasted ? 'YOU OUTLASTED ' + outlasted + '!' : 'MAIN STREET CLEARED'));
+    this.hud.banner('FINAL SWARM!', this.portal ? 'RUN FOR THE BOSS PORTAL!' : (outlasted ? 'YOU OUTLASTED ' + outlasted + '!' : this.sdef().name + ' CLEARED'));
     if (PC.audio && PC.audio.fanfare) PC.audio.fanfare();
     try { localStorage.setItem('pc3d.cleared', '1'); } catch (e) {}
   };
@@ -3622,6 +3651,8 @@ window.PC3 = window.PC3 || {};
       this.clearMarks();
       this.hazards.forEach(function (H) { gfx.freeDecal(H.d); }); this.hazards = [];
       this.clearShocks();
+      if (this.ultStop) this.ultStop(false);                 // v1.0.2 a big move does not follow you into the arena
+      this.clearField(); this.slamA = null; if (this.cityStop) this.cityStop();
       if (this.boss) { this.boss = null; this.hud.boss(null); }
       this.overtime = false;              // the chaser is gone: this is the last fight
       var A = PC3.District ? PC3.District.ARENA : { x: this.px, y: this.py };
@@ -3638,6 +3669,8 @@ window.PC3 = window.PC3 || {};
         if (gm.kind !== 'gem' || gm.fly) kept.push(gm);
       }
       this.gems = kept;
+      this.chests.forEach(function (c, ci, L) { c.x = A.x + (ci - (L.length - 1) / 2) * 60; c.y = A.y + 300; });      // v1.0.2 chests you left come along (the arrow pointed out of the arena at them)
+      this.crates.length = 0;
       this.spawnBoss(false, true);
       var B = this.boss; B.x = A.x; B.y = A.y - 160;
       this.hud.fade(0, 0.6);
@@ -3715,7 +3748,7 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.victory = function () {
     this.won = true; this.winT = P3.WIN_DELAY || 3;
     this.enemies.forEach(function (e) { e.shrinkT = 0.3; });
-    this.hud.banner('YOU WON!', 'MAIN STREET IS SAVED!');
+    this.hud.banner('YOU WON!', this.sdef().name + ' IS SAVED!');
     if (PC.audio && PC.audio.fanfare) PC.audio.fanfare();
     try { localStorage.setItem('pc3d.won', '1'); } catch (e) {}
   };
@@ -3814,7 +3847,7 @@ window.PC3 = window.PC3 || {};
   // ---- rooftops + jump pads ---------------------------------------------
   // the roof height under a world-px point (0 = the street)
   PC3.Run.prototype.floorAt = function (x, y, fromAlt) {
-    var C = PC.CHUNK, sol = PC.chunkSolids(Math.floor(x / C), Math.floor(y / C)), h = 0;
+    var C = PC.CHUNK, sol = (PC.chunkHits || PC.chunkSolids)(Math.floor(x / C), Math.floor(y / C)), h = 0;
     for (var i = 0; i < sol.length; i++) {
       var b = sol[i];
       if (b.kind === 'water') continue;                       // ponds: no standing on them
@@ -3839,7 +3872,7 @@ window.PC3 = window.PC3 || {};
     var C = PC.CHUNK;
     for (var cy = Math.floor((y - r) / C); cy <= Math.floor((y + r) / C); cy++) {
       for (var cx = Math.floor((x - r) / C); cx <= Math.floor((x + r) / C); cx++) {
-        var sol = PC.chunkSolids(cx, cy);
+        var sol = (PC.chunkHits || PC.chunkSolids)(cx, cy);
         for (var i = 0; i < sol.length; i++) {
           var s = sol[i];
           if (s.float) continue;                                    // v0.99.60 walk under decks + bridges
@@ -3896,7 +3929,7 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.later = function (sec, fn) { (this.fxq = this.fxq || []).push({ t: sec, fn: fn }); };
   PC3.Run.prototype.stepFx = function (dt) {
     var q = this.fxq;
-    if (!q || !q.length) return;
+    if (!q || !q.length || /^(paused|map|cards|chest|tip)$/.test(this.state)) return;      // v1.0.2 a boss's next waves wait while the game does (they all came at once after a pause)
     for (var i = q.length - 1; i >= 0; i--) { q[i].t -= dt; if (q[i].t <= 0) { var f = q[i].fn; q.splice(i, 1); f.call(this); } }
   };
   PC3.Run.prototype.update = function (dt) {
@@ -3906,7 +3939,7 @@ window.PC3 = window.PC3 || {};
     var mv = PC3.readMove();
     // v0.99.65 (Step 0): coming back from a window (cards, a chest, a shrine) gives a
     // short safe beat, so a snack standing on you cannot hit you the instant play resumes
-    if (this.state === 'play' && this._prevState === 'cards') this.iframes = Math.max(this.iframes || 0, S3_RESUME_SAFE);
+    if (this.state === 'play' && /^(cards|chest|paused|map)$/.test(this._prevState || '')) this.iframes = Math.max(this.iframes || 0, S3_RESUME_SAFE);
     this._prevState = this.state;
     var live = this.state === 'play';
     if (live && this.hitStop > 0) { this.hitStop -= dt; live = false; }      // HIT STOP: a beat of freeze
@@ -4067,7 +4100,7 @@ window.PC3 = window.PC3 || {};
           if (this.vy < -9) this.gfx.glow.burst(this.px / U, this.floorY + 0.1, -this.py / U, 0.4, 2.4, 0.3, PC3.GLOW.ring, [0.7, 0.65, 0.8]);
           this.alt = this.floorY; this.vy = 0; this.jumps = 0;
         }
-      } else this.alt = this.floorY;
+      } else { if (this.slamA && this.feelLand) { this.feelLand(0); this.vy = 0; this.jumps = 0; } this.alt = this.floorY; }      // v1.0.2 the hill came up to meet a slam: that is a landing too (you crawled on, still slamming)
       if (this.feelTick) this.feelTick(dt);                 // v0.99.99 squash + stretch, the slam's rest
       if (this.iframes > 0) this.iframes -= dt;
       if (this.freezeT > 0) this.freezeT -= dt;
@@ -4082,6 +4115,7 @@ window.PC3 = window.PC3 || {};
       this.buildHash();
       this.updateEnemies(dt);
       this.stepZones(dt);                                         // v0.99.57 every danger zone (bosses + the crusher)
+      this.stepHazards(dt);
       this.updateBoss(dt);
       this.fence();
       if (this.won && (this.winT -= dt) <= 0) { this.won = false; this.finishEnd(true); return; }
@@ -4093,15 +4127,16 @@ window.PC3 = window.PC3 || {};
       this.updateEShots(dt);
       // ROLLER lines from the middle of a stage (every ~35 s of run time)
       if (this.te() >= 300 && !this.finalFight) { this._rollT = (this._rollT === undefined ? 8 : this._rollT) - dt; if (this._rollT <= 0) { this._rollT = 30 + Math.random() * 12; this.spawnRollers(); } }
-      this.updateLoot(dt);
-      this._portalStatus = this.updatePortal(dt);
-      this.updateWorld(dt);
-      this.updateGems(dt);
-      this.updateChests(dt);
-      this.updateCrates(dt);
+      // v1.0.2 one thing at a time: once a step has opened a window, started a show or ended the run, the rest of them wait a frame
+      if (this.state === 'play') this.updateLoot(dt);
+      if (this.state === 'play') this._portalStatus = this.updatePortal(dt);
+      if (this.state === 'play') this.updateWorld(dt);
+      if (this.state === 'play') this.updateGems(dt);
+      if (this.state === 'play') this.updateChests(dt);
+      if (this.state === 'play') this.updateCrates(dt);
       this.updateRings(dt);
       this.updateSparks(dt);
-    } else I.jump = false;
+    } else if (this.state !== 'play') I.jump = false;      // v1.0.2 a hop pressed in a hit's tiny freeze still happens
     if (this.hurtFlash > 0) this.hurtFlash -= dt;
     if (this.shake > 0) this.shake -= dt * 1.5;
     this.numStep(dt);

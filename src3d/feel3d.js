@@ -90,10 +90,10 @@ window.PC3 = window.PC3 || {};
     { id: 'slam', name: 'SNACK SLAM', when: function (R) { return R.tipSeen('hop') && R.t > 40 && near(R, R.enemies, 170, function (e) { return !e.dead; }); }, say: function () { return 'Hop, then press ' + k('C', 'SLAM') + ' <b>in the air</b>. You crash down on the snacks!'; }, mem: function (R) { return R.slams || 0; }, did: function (R, m) { return (R.slams || 0) > m; } },
     { id: 'chest', name: 'TREASURE!', when: function (R) { return R.gold >= (R.chestPrice || 1e9) && near(R, R.paid, 380, function (c) { return !c.used; }); }, say: function () { return 'You have enough gold for that <b>TREASURE CHEST</b>. Walk up to it!'; }, mem: function (R) { return (R.paid || []).filter(function (c) { return c.used; }).length; }, did: function (R, m) { return (R.paid || []).filter(function (c) { return c.used; }).length > m; } },
     { id: 'big', name: 'YOUR BIG MOVE IS FULL', when: function (R) { return R.ult >= 1 && !R.ultA; }, say: function () { return (touch() ? 'Tap its <b>BIG ROUND BUTTON</b>' : 'Press <b>R</b>') + ' when lots of snacks are close. Stopping snacks fills it up again.'; }, mem: function () { return 0; }, did: function (R) { return !!R.ultA; } },
-    { id: 'shrine', name: 'A GREEN LIGHT', when: function (R) { return R.t > 30 && near(R, R.shrines, 260, function (s) { return !s.used && s.type === 'charge'; }); }, say: function () { return 'That is a <b>SHRINE</b>. Stand in its ring for 3 seconds and pick a boost!'; }, mem: function (R) { return R.shrines.filter(function (s) { return s.used; }).length; }, did: function (R, m) { return R.shrines.filter(function (s) { return s.used; }).length > m; } },
+    { id: 'shrine', name: 'A TALL LIGHT', when: function (R) { return R.t > 30 && near(R, R.shrines, 260, function (s) { return !s.used && s.type === 'charge'; }); }, say: function () { return 'That is a <b>SHRINE</b>. Stand in its ring for 3 seconds and pick a boost!'; }, mem: function (R) { return R.shrines.filter(function (s) { return s.used; }).length; }, did: function (R, m) { return R.shrines.filter(function (s) { return s.used; }).length > m; } },
     { id: 'health', name: 'LOW ON HEALTH', now: true, when: function (R) { return R.hp / R.maxHp < 0.4; }, say: function () { return 'Get away from the crowd! Smash <b>CRATES</b>: some have a first aid kit inside.'; } },
     { id: 'zone', name: 'WATCH THE GROUND', now: true, when: function (R) { return (R.boss && !R.boss.dead) || (R.miniE && !R.miniE.dead); }, say: function () { return '<b class="r">RED</b> on the ground: get out of it! <b class="g">GOLD</b>: hop over it!'; } },
-    { id: 'portal', name: 'THE PORTAL IS OPEN', when: function (R) { return !!R.portal && !R.finalFight; }, say: function () { return 'Follow the arrow and <b>stand in the portal</b>. Or stay a little and get stronger first.'; } },
+    { id: 'portal', name: 'THE PORTAL IS OPEN', when: function (R) { return !!R.portal && !R.finalFight && !R.chests.length && !R.cityPig; }, say: function () { return 'Follow the arrow and <b>stand in the portal</b>. Or stay a little and get stronger first.'; } },
     { id: 'blender', name: 'THE BLENDER', when: function (R) { return !!(R.blender && !R.blender.used && R.fusePairs && R.fusePairs().length); }, say: function () { return 'Two of your weapons can become <b>ONE SUPER WEAPON</b>. Find the big blender on the map!'; } },
   ];
   function mem() { var r = PC3.Rec.get(); if (!r.tips || typeof r.tips !== 'object' || Array.isArray(r.tips)) { r.tips = {}; if ((r.runs | 0) >= X.KNOWS) X.BASICS.forEach(function (i) { r.tips[i] = 1; }); } return r.tips; }     // someone who has played for a while knows how to walk
@@ -123,7 +123,7 @@ window.PC3 = window.PC3 || {};
   (function () {
     var up0 = Run.update, end0 = Run.finishEnd, in0 = Run.startIntro;
     Run.update = function (dt) { if (this.state === 'play') this.tipTick(dt); return up0.apply(this, arguments); };
-    Run.startIntro = function (next) { this._tipT = 0; this.tipG = null; this.hud.tipClear(); return in0.apply(this, arguments); };
+    Run.startIntro = function (next) { this._tipT = 0; this.slamA = null; this.tipG = null; this.hud.tipClear(); return in0.apply(this, arguments); };
     Run.finishEnd = function () { this.tipG = null; this.hud.tipClear(); return end0.apply(this, arguments); };
   })();
 })();

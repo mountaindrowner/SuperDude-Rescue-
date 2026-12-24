@@ -953,6 +953,7 @@
   @media (min-aspect-ratio: 6/5) and (max-height: 460px) { .h-menup .h-mt { display: none; } .h-menup .h-btns { gap: 6px; } .h-menup .h-btns .h-btn { padding: 7px 8px; font-size: 13px; } }
   /* v1.0.1 wide screens: a boss's health sits under your name plate, not over his face */
   @media (min-aspect-ratio: 6/5) { .h-boss { left: calc(env(safe-area-inset-left) + 12px); transform: none; top: calc(env(safe-area-inset-top) + 126px); width: 330px; max-width: 36vw; } .h-king .h-zplate, .h-king .h-cnt { display: none; } .h-king .h-toasts { top: calc(env(safe-area-inset-top) + 54px); } }      /* and in a King's fight only the clock stays at the top */
+  #hud .h-fuse button { touch-action: pan-y; }      /* v1.0.2 the BLENDER's list scrolls under a thumb */
   @media (max-height: 640px) { .f-page:not(.f-main):not(.f-lab) .f-title { display: none; } }
   @media (min-aspect-ratio: 6/5) {      /* wide: the hero's card in two columns, the crew beside the keys */
     .f-page.f-heroes { width: min(100%, 860px); } .f-heroes > .ui-panel > .ui-body { display: grid; grid-template: 't t' auto 'h h' minmax(0, 1fr) 'r b' auto / auto 1fr; align-items: center; }
@@ -1080,7 +1081,23 @@
 <canvas id="c3d"></canvas>
 <div id="hud"></div>
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
-<script>window.PC_BUILD = '1.0.1';</script>
+<script>
+// v1.0.2 WHEN THE BROWSER BLOCKS SAVING (itch shows the game inside another site's page): every way out of a run is a reload, so all the gold
+// was gone before you could spend it. The save then lives in window.name, which stays with this tab. Nothing changes where saving works.
+(function () {
+  function works(k) { try { var s = window[k]; s.setItem('pc.t', '1'); s.removeItem('pc.t'); return true; } catch (e) { return false; } }
+  var bad = ['localStorage', 'sessionStorage'].filter(function (k) { return !works(k); }), M = {}; if (!bad.length) return;
+  try { if (/^PCSAVE/.test(window.name)) M = JSON.parse(window.name.slice(6)) || {}; } catch (e) { M = {}; }
+  function save() { try { window.name = 'PCSAVE' + JSON.stringify(M); } catch (e) {} }
+  bad.forEach(function (k) {
+    var o = M[k] && typeof M[k] === 'object' ? M[k] : (M[k] = {});
+    var st = { getItem: function (n) { return Object.prototype.hasOwnProperty.call(o, n) ? o[n] : null; }, setItem: function (n, v) { o[n] = String(v); save(); }, removeItem: function (n) { delete o[n]; save(); } };
+    try { Object.defineProperty(window, k, { value: st, configurable: true }); } catch (e) {}
+  });
+  window.PC_MEMSAVE = true;
+})();
+</script>
+<script>window.PC_BUILD = '1.0.2';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {

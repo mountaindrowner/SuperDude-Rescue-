@@ -76,6 +76,8 @@ window.PC3 = window.PC3 || {};
       try { if (sessionStorage.getItem('pc3d.page') === 'goals' && front.goals) front.goals(); sessionStorage.removeItem('pc3d.page'); } catch (e) {}      // v0.99.90 straight from the results
     }
 
+    // v1.0.2 leaving a run early still counts it (hero XP, best time, the endless record): "every run counts"
+    function bank() { try { if ((run.runT || 0) + run.t >= 30) run.finishEnd(false); } catch (e) {} }
     PC3.togglePause = function () {
       if (run.state === 'play') {
         run.state = 'paused';
@@ -89,15 +91,15 @@ window.PC3 = window.PC3 || {};
           { label: autoLabel(), id: 'autoBtn', fn: function () { PC3.camAuto(!PC3.camAuto()); var b = document.getElementById('autoBtn'); if (b) b.textContent = autoLabel(); } },
           { label: viewLabel(), id: 'viewBtn', fn: function () { PC3.camPreset(); PC3.camSave(); var b = document.getElementById('viewBtn'); if (b) b.textContent = viewLabel(); } },
           { label: 'RESET CAMERA', fn: function () { PC3.camPreset(1); PC3.camSave(); } },   // v0.99.19: CLOSE is the default
-          { label: 'START OVER', fn: function () { location.reload(); } },
-          { label: 'MAIN MENU', fn: function () { try { PC.SnackProfile.save(); } catch (e) {} try { sessionStorage.removeItem('pc3d.quick'); } catch (e) {} location.reload(); } },
+          { label: 'START OVER', fn: function () { bank(); location.reload(); } },
+          { label: 'MAIN MENU', fn: function () { bank(); try { PC.SnackProfile.save(); } catch (e) {} try { sessionStorage.removeItem('pc3d.quick'); } catch (e) {} location.reload(); } },
         ]));
       } else if (run.state === 'paused') { hud.closeCards(); run.state = 'play'; }
     };
     PC3.onKey = function (code, repeat) {
       // v0.99.65 (Step 0): a HELD key never confirms or picks. Holding Enter used to run
       // PLAY > HERO > STAGE > GO into a run; a held number picked a level-up card.
-      if (repeat && /^(Enter|NumpadEnter|Space|Digit[1-4]|Numpad[1-4])$/.test(code)) return;
+      if (repeat && /^(Enter|NumpadEnter|Space|Digit[1-4]|Numpad[1-4]|Escape|KeyP|KeyM|KeyV|Tab)$/.test(code)) return;
       if (run.state === 'title') {
         if (front.screen && front.key(code)) { PC3.input.jump = false; return; }
         if (!front.screen && (code === 'Enter' || code === 'Space') && quick) { hud.closeCards(); go(); front.teleportIn(); PC3.input.jump = false; return; }
@@ -156,6 +158,7 @@ window.PC3 = window.PC3 || {};
       // MAP) lets go of the touch stick, so it can never come back stuck
       var stopped = run.state !== 'play' || map.open;
       if (stopped && !wasStopped && PC3.resetStick) PC3.resetStick();
+      if (stopped) PC3.input.jump = PC3.input.slide = PC3.input.ult = false;      // v1.0.2 a key pressed in a window does nothing in the run after it
       wasStopped = stopped;
       if (PC3.music) PC3.music.follow(run);
       city.update(run.px, run.py, false);

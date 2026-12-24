@@ -20,7 +20,7 @@ window.PC3 = window.PC3 || {};
     I.keys[e.code] = true;
     if (e.code === 'Space') { I.jump = true; e.preventDefault(); }
     if (e.code === 'Tab') e.preventDefault();                // TAB opens the MAP (v0.94.0)
-    if (e.code === 'KeyC' || e.code === 'ControlLeft' || e.code === 'ControlRight') I.slide = true;   // v0.87.0 slide
+    if (e.code === 'KeyC') I.slide = true;   // v0.87.0 slide; v1.0.2 no longer CTRL: CTRL + W closed the tab
     if (/^Arrow/.test(e.code)) e.preventDefault();
     if (PC3.onKey) PC3.onKey(e.code, e.repeat);    // v0.99.65: held keys auto-repeat; menus and cards ignore that
   });
@@ -259,7 +259,7 @@ window.PC3 = window.PC3 || {};
     if (sv && typeof sv.dist === 'number') {
       // a camera saved before v0.99.15 gets the same 10% zoom-in, once
       C.user.dist = sv.v >= 2 ? sv.dist : Math.max(DIST_MIN, sv.dist * 0.9);
-      C.user.pitch = sv.pitch; C.user.auto = sv.auto !== false; C.user.preset = sv.preset | 0;
+      C.user.pitch = typeof sv.pitch === 'number' && isFinite(sv.pitch) ? sv.pitch : 0.45; C.user.auto = sv.auto !== false; C.user.preset = Math.max(0, Math.min(PC3.CAM_PRESETS.length - 1, sv.preset | 0));
       // v0.99.19: CLOSE is the new default - a camera still on NORMAL moves to it, once
       if (!(sv.v >= 3) && (sv.preset | 0) === 0) { C.user.preset = 1; C.user.dist = 5.05; C.user.pitch = 0.45; }
       C.user.v = 3;
