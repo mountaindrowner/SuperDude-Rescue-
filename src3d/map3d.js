@@ -141,6 +141,7 @@ window.PC3 = window.PC3 || {};
       if (c.used || !inView(c.x, c.y, 10)) continue;
       var cp = P(c.x, c.y); chest(g, cp[0], cp[1], s * 0.8);
     }
+    if (R.cityPig) { var gp = P(R.cityPig.x, R.cityPig.y), gs = Math.max(4, s * 1.1); g.fillStyle = '#7a2f4e'; g.fillRect(gp[0] - gs / 2 - 1, gp[1] - gs / 2 - 1, gs + 2, gs + 2); g.fillStyle = '#ff9ec0'; g.fillRect(gp[0] - gs / 2, gp[1] - gs / 2, gs, gs); }      // v0.99.96
     for (i = 0; i < R.chests.length; i++) { var dc = P(R.chests[i].x, R.chests[i].y); chest(g, dc[0], dc[1], s * 1.2); }
     // shrines: charge green (golden: gold), challenge purple; used ones grey
     for (i = 0; i < R.shrines.length; i++) {

@@ -78,7 +78,7 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 244/244,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 249/249,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -437,6 +437,11 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
   hero's height) -> `portrait3d.py <key>` -> `pack_icons.py`); one state file per suit with `HD_STATE` when several run at once (20 jobs at most, some get DROPPED: check
   every direction). `PC3.SUITS[hero]` = names + light, `PC3.suitSheet(id, n)`, `run.suitDue / suitStart / suitStep / suitEnd` (run state 'suit'), `hero.sps[n]` = the bodies;
   always use `hero.sp / .w / .h / .anims`. Tests set `R.noSuit` / `R.noHeroLv`. FILE LIMIT: `build_itch.sh` leaves out the hidden heroes' sheets + skin_*.png (inside skin3d.js).
+- PHASE 7 PART 3, CITY EVENTS (v0.99.96, DECISIONS F61): `src3d/events3d.js` (loaded after hero3d, it wraps the Run last) + `CITY3D` in tuning.js. One a zone from a
+  shuffled bag (`cityBag`, `cityAt`, `cityTick`), `run.cityEv` = the one that is on, `STEP.<id>`, `cityStart(id)` / `cityDone` (the present) / `cityStop` (puts EVERYTHING back:
+  call it from anything that ends a zone). `stageScript` waits while one is on. Damage from it = `cityHit` (no flavor, never sizes a boss). Hooks in run3d: `cityMove` (skid), `gravK`,
+  `cityLand`, `piggyStep` / `drawPiggy`, `e.evY` / `e.evSq` / `e.slipT`. Big light rings must be dim (they add up to a white screen). Tests set `R.noCity = true`; stub `R.director` and
+  nothing ticks. A NEW EVENT: a row in `PC3.CITY_EVENTS` + `CITY_IDS`, a STEP, SEC, its numbers, a test. NO HELPERS OR GROUPS ever (F60).
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

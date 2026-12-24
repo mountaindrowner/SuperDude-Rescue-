@@ -16,6 +16,14 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-24 - v0.99.96 (page Version 112): PHASE 7 PART 3a: CITY EVENTS (Mark: "Go, start with city events"; F61).**
+  - One in each zone, 25-30 s: SODA RAIN, PIE FIGHT, JELLO QUAKE, RUNAWAY PIGGY BANK. A present at the end (35% of a level + gold). New goal LOCAL HERO.
+  - Bot (tier 1): Danny street 374 s and jungle 398 s, Mark jungle 231 s, Kevin park 120 s (level 1 at 51 s, BEFORE his first event: the old
+    weak-start problem, look at KEVIN's opening next time). No page errors.
+  - ASK MARK: electricity in Mark's pops; earning stages (F53).
+  Suite 249/249.
+  NEXT: PHASE 7 PART 3b: DARES (harder on purpose for a better prize).
+
 - **2026-12-24 - v0.99.95 (page Version 111): THE SUITS ARE REAL NOW (Mark picked A for all eight; F58, F59).**
   - Eight new sheets (192 frames each): gadgets at run level 10, the full rig at 20, for all four heroes. The dye code is gone.
   - Portraits, the show, the big move banner, the mini Marks and the HERO FILE all show them. Heroes stay exactly as tall.

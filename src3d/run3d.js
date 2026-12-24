@@ -3014,6 +3014,7 @@ window.PC3 = window.PC3 || {};
   // ---- THE STAGE SCRIPT (v0.98.0): minibosses + swarm events on a clock ----
   PC3.Run.prototype.stageScript = function (dt) {
     var SCR = ZN ? ZN.SCRIPT : ST.SCRIPT, sc = SCR[Math.min(this.stageI, SCR.length - 1)];
+    if (this.cityEv) return;                               // v0.99.96 a CITY EVENT is on: the giants, swarms and minibosses wait their turn
     if (this._miniRetry && this.t >= this._miniRetry) this.spawnMini();
     while (this._sc < sc.length && this.t >= sc[this._sc].at * this.stageLen) {
       var ev = sc[this._sc++];
@@ -3912,6 +3913,7 @@ window.PC3 = window.PC3 || {};
       if (this.rallyT > 0) { this.rallyT -= dt; spd *= 1.25; }                 // v0.99.58 KEVIN's RALLY
       if (this.stickyT > 0) { this.stickyT -= dt; spd *= 0.7; }                // gummy STICKY
       var GMM = PC3.District && PC3.District.map && PC3.District.map();
+      if (this.cityEv && this.cityEv.id === 'rain') spd *= S.CITY3D.RAIN.SPEED;      // v0.99.96 SODA RAIN
       if (GMM && GMM.slowAt && this.alt - this.floorY < 0.3) spd *= GMM.slowAt(this.px, this.py);   // v0.99.60 wading (the river, the shallows)
       this.moveAmt = Math.sqrt(mv.x * mv.x + mv.y * mv.y);
       // v0.99.22 (Mark: "a stutter when walking and running sometimes"): with
@@ -3942,6 +3944,7 @@ window.PC3 = window.PC3 || {};
         vx = Math.cos(this.slideAng) * ss; vy2 = Math.sin(this.slideAng) * ss;
         this.gfx.glow.burst(this.px / U, this.floorY + 0.1, -this.py / U, 0.5, 0.15, 0.35, PC3.GLOW.dot, [0.6, 0.55, 0.7]);
       }
+      var cmv = this.cityEv && this.cityMove ? this.cityMove(vx, vy2, dt) : null; if (cmv) { vx = cmv[0]; vy2 = cmv[1]; }      // v0.99.96 you skid in the soda rain
       vx += this.kvx; vy2 += this.kvy;
       this.kvx *= Math.max(0, 1 - dt * 4); this.kvy *= Math.max(0, 1 - dt * 4);
       // v0.99.24 (Mark: "jumping and running sometimes stops the running
@@ -3949,7 +3952,7 @@ window.PC3 = window.PC3 || {};
       // no longer blocks you (you used to hang in front of benches, bins and
       // planters until you cleared their top). Walls, poles and anything taller
       // than the hop still block; falling, the old rule (your height) applies.
-      var reachY = this.vy > 0 ? this.alt + this.vy * this.vy / (2 * GRAV) : this.alt;
+      var reachY = this.vy > 0 ? this.alt + this.vy * this.vy / (2 * GRAV * (this.gravK || 1)) : this.alt;
       var q = this.resolveAt(this.px + vx * dt, this.py + vy2 * dt, HERO_R, reachY);
       // v1.0 CLIFFS (Megabonk-style terraces): a step up more than ~0.4 units
       // blocks you unless you are high enough in the air (a double hop clears
@@ -4035,9 +4038,10 @@ window.PC3 = window.PC3 || {};
         }
       }
       if (this.alt > this.floorY || this.vy > 0) {
-        this.vy -= GRAV * dt; this.alt += this.vy * dt;
+        this.vy -= GRAV * (this.gravK || 1) * dt; this.alt += this.vy * dt;      // gravK: the JELLO QUAKE
         if (this.alt < this.floorY && this.vy > 0) this.alt = this.floorY;   // rising over a low thing: carried over its top, the hop goes on
         else if (this.alt <= this.floorY) {
+          if (this.cityEv && this.cityLand) this.cityLand(-this.vy);
           if (this.vy < -9 && PC.audio && PC.audio.land) PC.audio.land();
           if (this.vy < -9) this.gfx.glow.burst(this.px / U, this.floorY + 0.1, -this.py / U, 0.4, 2.4, 0.3, PC3.GLOW.ring, [0.7, 0.65, 0.8]);
           this.alt = this.floorY; this.vy = 0; this.jumps = 0;
@@ -4227,6 +4231,7 @@ window.PC3 = window.PC3 || {};
     for (i = 0; i < this.enemies.length; i++) {
       var e = this.enemies[i];
       if (e.dead) continue;
+      if (e.piggy) { this.drawPiggy(e, dt, t); continue; }
       if (e.mech) { this.drawMech(e, dt, frozen); continue; }          // v0.99.64 HOTPLATE: his own rig, not a snack model
       if (e.iceT > 0) e.iceT -= dt;
       var col = e.flash > 0 ? FLASH : frozen || e.iceT > 0 ? ICE : e.elite || e.mini ? GOLD : e.swarm ? SUPER : WHITE;
@@ -4259,6 +4264,7 @@ window.PC3 = window.PC3 || {};
         e.gPrev = gNow;
         if (e.hopT > 0) { e.hopT -= dt; var hp = 1 - Math.max(0, e.hopT) / 0.38; fly += e.hopFrom * (1 - hp) + Math.sin(hp * Math.PI) * (0.5 + Math.max(0, -e.hopFrom) * 0.25); }
       }
+      if (e.evY > 0) fly += e.evY;                                              // v0.99.96 tossed up by the JELLO QUAKE
       if (e.rank) {
         // v0.99.53 RANKED: hold the kitchen weapon, raise it and strike when close
         var rdx = this.px - e.x, rdy = this.py - e.y, near = rdx * rdx + rdy * rdy < 110 * 110 ? 1 : 0;
@@ -4284,7 +4290,7 @@ window.PC3 = window.PC3 || {};
         e.hitT = e.flash > 0 ? 1 : Math.max(0, (e.hitT || 0) - dt * 6);
         var tintC = col === FLASH || col === WHITE ? null : col;
         SS.add(e.mk || e.key, { x: e.x, y: e.y, alt: rise + fly, ang: e.ang, sc: e.sc * (e.growT > 0 ? 1 + e.growT * 0.9 : 1), ph: e.sph, moving: frozen || e.spawnT > 0 || e.holdT > 0 || this.state === 'suit' ? 0 : 1,
-          col: e.armor && !tintC ? [0.85, 0.85, 0.9] : tintC, flash: e.hitT, squash: e.hitT * 0.6 + (e.shrinkT > 0 ? e.shrinkT * 1.1 : 0),
+          col: e.armor && !tintC ? [0.85, 0.85, 0.9] : tintC, flash: e.hitT, squash: e.hitT * 0.6 + (e.shrinkT > 0 ? e.shrinkT * 1.1 : 0) + (e.evSq || 0) + (e.slipT > 0 && e.holdT > 0 && !(e.hopT > 0) ? 0.55 : 0),
           outline: e.giant || e.mini ? 2 : e.elite ? 1 : 0 });
         // v0.99.87 THE BIG GUMMY WORM: a sprite head with its striped body slithering behind it (Mark: it slithers)
         var WM = (e.mk || e.key) === 'frosting' && SS.has('wormseg') ? M.snack.frosting.worm : null;
@@ -4644,6 +4650,7 @@ window.PC3 = window.PC3 || {};
       var e = this.enemies[i];
       if (e.dead) { this.removeEnemy(i); continue; }
       if (e.spawnT > 0) { e.spawnT -= dt; continue; }     // still climbing out
+      if (e.piggy) { this.piggyStep(e, dt, frozen); continue; }                  // v0.99.96 the RUNAWAY PIGGY BANK
       var dx = px - e.x, dy = py - e.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
       if (d > FAR_R) {
         // VS rule: a snack left far behind re-enters ahead of you

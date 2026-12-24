@@ -538,6 +538,12 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   joins you or fights beside you: PokéBonk's allies have no version in our game. Do not propose them again. (Mark's MINI MARKS big
   move is a hero's own power and stays unless he says otherwise.) Phase 7 part 3 is now DARES + CITY EVENTS only.
 
+- **F61. CITY EVENTS** (Mark, 2026-12-24: "Go, start with city events", to "soda rain that makes everything slippery, or a food fight where
+  pies fall from the sky"; it lifts the old "skip weather events for now"). PokéBonk's rule: half a minute that changes the world, a risk and a
+  present, it hits the crowd too, never on top of a boss, never twice in a run. Ours, one in each zone: SODA RAIN (skid, snacks slip and
+  turn FIZZY), PIE FIGHT (red circles, snacks STICKY), JELLO QUAKE (high hops, land on the snacks), RUNAWAY PIGGY BANK (coins). Always bright
+  (his daytime rule: no eclipse), nobody joins you (F60). The last two and all names are ours, open to his say.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

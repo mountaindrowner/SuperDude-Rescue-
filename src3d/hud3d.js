@@ -517,11 +517,11 @@ window.PC3 = window.PC3 || {};
   // chest pointer: an edge arrow toward the nearest chest
   PC3.Hud.prototype.pointers = function (R) {
     // a dropped chest first; else the BOSS PORTAL (v0.90.0: a purple arrow)
-    var c = R.chests[0], port = !c && R.portal && !R.finalFight;
+    var pig = R.cityPig, c = pig || R.chests[0], port = !c && R.portal && !R.finalFight, ak = pig ? 'g' : port ? 'p' : 'c';      // v0.99.96 the RUNAWAY PIGGY BANK first
     if (port) c = R.portal;
-    if (this._arrowKind !== (port ? 'p' : 'c')) {
-      this._arrowKind = port ? 'p' : 'c';
-      this.arrow.innerHTML = port ? '<div class="h-portarrow">!</div>' : '<img src="' + art('pickup_chest_1') + '">';
+    if (this._arrowKind !== ak) {
+      this._arrowKind = ak;
+      this.arrow.innerHTML = pig ? '<img src="' + art('item_piggy') + '">' : port ? '<div class="h-portarrow">!</div>' : '<img src="' + art('pickup_chest_1') + '">';
     }
     if (!c) { this.arrow.style.display = 'none'; return; }
     var cv = PC3.engine.getRenderingCanvas(), W = cv.clientWidth / (PC3.uiZ || 1), H = cv.clientHeight / (PC3.uiZ || 1);

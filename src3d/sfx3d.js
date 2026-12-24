@@ -456,6 +456,11 @@ window.PC3 = window.PC3 || {};
   def('w_pineapple', 2, 0.22, 0.42, 0, function (K, v) { B(K, 0, 'triangle', v ? 330 : 300, 180, 0.18, 0.6); N(K, 0, 0.1, 0.4, 'lowpass', 900); });
   // v0.99.83 THE BLENDER: it whirrs up, then a bright stack of notes
   def('blend', 1, 1.0, 0.5, 0, function (K) { B(K, 0, 'sawtooth', 90, 260, 0.9, 0.3, 1400); N(K, 0, 0.9, 0.35, 'bandpass', 700, 2400, 1.2); });
+  // v0.99.96 CITY EVENTS: the city's two-tone call, a soft fizz for the rain, a jello boing, an oink
+  def('cityon', 1, 0.75, 0.6, 0, function (K) { ARP(K, 0, [64, 71, 64, 71, 76], 0.11, 0.16, 'square', 0.32, 4200); CH(K, 0.55, [64, 71, 76], 0.18, 'triangle', 0.3); });
+  def('sodarain', 2, 0.9, 0.3, 0, function (K, v) { N(K, 0, 0.88, 0.3, 'bandpass', v ? 5200 : 4600, v ? 4400 : 5400, 0.7); });
+  def('boing', 2, 0.26, 0.5, 0, function (K, v) { B(K, 0, 'sine', v ? 170 : 190, 460, 0.09, 0.55); B(K, 0.08, 'sine', 440, 210, 0.16, 0.45); });
+  def('oink', 2, 0.24, 0.45, 0, function (K, v) { B(K, 0, 'sawtooth', v ? 240 : 270, 330, 0.08, 0.4, 1500); B(K, 0.1, 'sawtooth', 310, v ? 190 : 210, 0.12, 0.45, 1300); });
   def('fused', 1, 0.7, 0.6, 0, function (K) { B(K, 0, 'sine', 180, 60, 0.2, 0.7); N(K, 0, 0.12, 0.4, 'highpass', 3000); ARP(K, 0.04, [67, 71, 74, 79, 83, 86], 0.05, 0.16, 'square', 0.3, 5000); CH(K, 0.36, [79, 83, 86], 0.3, 'triangle', 0.3); });
   // v0.99.82 COMBOS: a bright two-note sparkle (pitched per combo); BRAIN FREEZE is breaking ice
   def('combo', 1, 0.24, 0.5, 0, function (K) { B(K, 0, 'triangle', midi(76), midi(79), 0.07, 0.45); B(K, 0.06, 'triangle', midi(83), midi(88), 0.15, 0.45); N(K, 0, 0.05, 0.25, 'highpass', 5000); });
@@ -605,6 +610,7 @@ window.PC3 = window.PC3 || {};
     // YOUR weapons: the rapid ones at 50 (over the snacks' shots at 35), the big ones like an impact
     w_grower: 50, gpop: 60, w_resizer: 50, w_blaster: 50, w_whisk: 50, w_lasso: 50, w_salt: 50, w_pineapple: 50, w_seeds: 50, w_grease: 50,
     w_ketchup: 50, w_drone: 50, w_sentry: 50, w_sentrybot: 50, w_cutter: 50, w_jaw: 50, w_zap: 50, w_sprinkle: 50,
+    cityon: 110, sodarain: 15, boing: 49, oink: 45,
     blend: 80, fused: 160, combo: 70, shatter: 95, ultReady: 95, ultGo: 190, ultGrow: 130, stomp: 150,
     w_popper: 45, w_pudding: 56, w_mines: 45, w_straw: 45, w_pin: 56, w_gumdrop: 150,
     w_microwave: 50, w_freeze: 50, w_haymaker: 56, w_skillet: 56,

@@ -123,6 +123,7 @@ window.PC3 = window.PC3 || {};
   PC3.CRUMB = { hotplate: [hx('#e07a2e'), hx('#3c414e')], fry: [hx('#d7352f'), hx('#f2c33c')], popcorn: [hx('#f2e6d8'), hx('#d7352f')],
     hotdog: [hx('#c4452f'), hx('#e0a458')], toast: [hx('#c9ccd8'), hx('#e8b56a')],
     pretzel: [hx('#b5651d'), hx('#f7f4ef')], frank: [hx('#c4452f'), hx('#f2c33c')],
+    pie: [hx('#fff6e0'), hx('#d9a05a')], piggy: [hx('#ff9ec0'), hx('#ffc93c')],
     pot: [hx('#c96b3a'), hx('#8a4424')], crate: [hx('#b07a46'), hx('#6e4a28')],
     apple: [hx('#d93a3a'), hx('#7fd07a')], peeler: [hx('#c08a4e'), hx('#6fc05a')], banana: [hx('#f2e66a'), hx('#8a6a3a')],
     guardian: [hx('#7a5a3e'), hx('#f2c33c')], tomato: [hx('#e0452f'), hx('#57a04f')], melon: [hx('#3f8a3e'), hx('#ff6b6b')], broc: [hx('#3f8a3e'), hx('#a8e04a')],

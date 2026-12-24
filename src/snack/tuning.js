@@ -580,6 +580,7 @@ PC.SNACK = PC.SNACK || {};
       combos: [[3, 80], [6, 200]],                      bigs: [[1, 40], [25, 150], [150, 500]],
       supers: [[1, 60], [20, 300]],                     heroes: [[2, 300], [3, 600], [4, 1000]],
       jobs: [[3, 80], [30, 400], [100, 1200]],          herolv: [[5, 200], [10, 500], [20, 2000]],
+      events: [[1, 60], [10, 200], [60, 700]],
     },
     // TODAY'S JOBS: one from each row, [what, how many]; easy = any run, hard = a good run   vs PB 3 a day, 60 / 100 / 160 + 50
     JOBS: [
@@ -593,6 +594,22 @@ PC.SNACK = PC.SNACK || {};
     MEDAL: [0, 1e9, 570, 480, 420],
     MEDAL_BIG: { jungle: 30 },          // a map twice the size: longer walks to the portals     vs PB +180 s
     SAVE_SEC: 8,                        // write the counters this often in a run
+  };
+  // CITY EVENTS (v0.99.96, phase 7 part 3; src3d/events3d.js; docs/pb_compare/06_run.md RUN-12)
+  T.CITY3D = {
+    AT: [[0.28, 0.33], [0.06, 0.24], [0.05, 0.24]],   // one in each zone, somewhere in this part of it   vs PB 1 / 2 / 2 in zones 3x as long
+    LAST: 0.86, RETRY: 5,            // never this late in a zone; a boss or a swarm is on: try again (s)   vs PB 15 s
+    SEC: { rain: 30, pies: 28, jello: 28, piggy: 25 },                                                   // vs PB 25-45 s
+    TIER: [1, 1.2, 1.4],             // more pies on the harder tiers                                        vs PB the same
+    XP_SHARE: 0.35, GOLD: 10,        // the present: this part of a level, + gold x the zone                 vs PB 35% of a level
+    BLEND: 2, FOG: 0.6,              // the sky changes over 2 s                                             vs PB 3 s
+    RAIN: { GRIP: 2.4, SPEED: 1.18, SLIP: 0.17, DOWN: 1.3, STREAKS: 260, FALL: 15 },   // GRIP: lower = more skid; SLIP: a snack's chance to fall each second
+    // a pie every EVERY s (slow to fast), AT_YOU of them at your feet; FUSE = the red circle's time          vs PB a bolt every .9-1.6 s, 35% at you, 30% of a foe's HP
+    PIES: { EVERY: [0.62, 0.34], AT_YOU: 0.3, FUSE: 1.15, R: 58, DMG: 9, CAP: 0.12, SNACK: 0.35, TOUGH: 0.15, BIG: 0.03 },
+    // GRAV: your fall in jello; a WAVE every so many s tosses the crowd up TOSS (units/s) under G; a landing of MIN..MAX units/s = R px, K ordinary snacks
+    JELLO: { GRAV: 0.5, WAVE: 3.8, REACH: 720, TOSS: [5, 8], G: 13, MIN: 5.5, MAX: 12, R: [78, 150], K: [0.5, 1.5] },
+    // HP: ordinary snacks, or this many seconds of your damage; SPEED x yours; COINS along the way + BONUS when it breaks
+    PIGGY: { HP: 7, SEC_OF_DAMAGE: 6, SPEED: 1.02, START: 250, FAR: 270, WAIT: 400, COINS: 20, BONUS: 15 },   // vs PB x9-30 HP, 30 piles of coins
   };
   // GROWING YOUR HEROES (v0.99.94, phase 7 part 2; src3d/hero3d.js; docs/pb_compare/ PLY-9, PLY-16, META-4)
   // HERO LEVELS, kept between runs. A run's XP: 8 a minute + 2 x root of the snacks + 15 a boss (12 at most) + a win
