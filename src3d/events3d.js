@@ -36,7 +36,7 @@ window.PC3 = window.PC3 || {};
   Run.cityTick = function (dt) {
     if (this.noCity) return;
     if (this.cityEv) { this.cityStep(dt); return; }
-    if (this.cityAt === undefined) this.cityReset();
+    if (this.cityAt === undefined || !this.cityBag) this.cityReset();
     if (!(this.cityAt >= 0) || this.t < this.cityAt) return;
     if (this.t > this.stageLen * X.LAST) { this.cityAt = -1; return; }                       // too late in this zone
     if (!this.cityFree()) { this.cityAt = this.t + X.RETRY; return; }                        // a boss or a swarm is on: a little later

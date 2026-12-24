@@ -318,14 +318,20 @@ window.PC3 = window.PC3 || {};
       im.src = u;
     });
   };
+  // v1.0.5 a phone keeps the painted robots at half size (he is 1/3 of a tall screen: 24 MB less)
+  function half(cv) { if (!PC3.phone || !PC3.phone() || cv.width < 1024) return cv; var h = document.createElement('canvas'); h.width = h.height = cv.width / 2; h.getContext('2d').drawImage(cv, 0, 0, h.width, h.height); cv.width = cv.height = 1; return h; }
+  // the painted picture goes to the graphics card once ALL its parts are painted (seal): only then is it halved and shelved
+  function seal(m) {
+    var K = m._seal, A = K.A; A.col = half(A.col); A.glo = half(A.glo);
+    var dt = new BABYLON.DynamicTexture(K.name + 'C', A.col, K.scene, false, BABYLON.Texture.NEAREST_SAMPLINGMODE); dt.update(); shelve(dt, A.col); m.diffuseTexture = dt;
+    if (K.lit) { var et = new BABYLON.DynamicTexture(K.name + 'E', A.glo, K.scene, false, BABYLON.Texture.NEAREST_SAMPLINGMODE); et.update(); shelve(et, A.glo); m.emissiveTexture = et; }
+    else A.glo.width = A.glo.height = 1;
+  }
   function material(scene, A, name, lit) {
-    var dt = new BABYLON.DynamicTexture(name + 'C', A.col, scene, false, BABYLON.Texture.NEAREST_SAMPLINGMODE);
-    var et = new BABYLON.DynamicTexture(name + 'E', A.glo, scene, false, BABYLON.Texture.NEAREST_SAMPLINGMODE);
-    dt.update(); et.update(); shelve(dt, A.col); shelve(et, A.glo);
     var m = new BABYLON.StandardMaterial(name, scene);
-    m.diffuseTexture = dt; m.emissiveTexture = et; m.emissiveColor = new BABYLON.Color3(1, 1, 1);
+    m._seal = { A: A, name: name, lit: !!lit, scene: scene }; m.emissiveColor = new BABYLON.Color3(1, 1, 1);
     m.specularColor = new BABYLON.Color3(0, 0, 0); m.backFaceCulling = false;
-    if (!lit) { m.disableLighting = true; m.emissiveTexture = null; m.emissiveColor = new BABYLON.Color3(0, 0, 0); m.diffuseColor = new BABYLON.Color3(1, 1, 1); m.ambientColor = new BABYLON.Color3(1, 1, 1); }
+    if (!lit) { m.disableLighting = true; m.emissiveColor = new BABYLON.Color3(0, 0, 0); m.diffuseColor = new BABYLON.Color3(1, 1, 1); m.ambientColor = new BABYLON.Color3(1, 1, 1); }
     return m;
   }
 
@@ -446,7 +452,7 @@ window.PC3 = window.PC3 || {};
     });
     var mat = material(scene, M.atlas, 'mechMat' + Math.floor(Math.random() * 1e6), o.lit !== false), meshes = [];
     parts.forEach(function (pp) { meshes.push(pp[0].finish(scene, mat, J[pp[1]])); });
-    mat.diffuseTexture.update(); if (mat.emissiveTexture) mat.emissiveTexture.update();   // upload once everything is painted
+    seal(mat);                                             // upload once everything is painted
     var CHAIN = ['hip', 'torso', 'thiL', 'kneL', 'ankL', 'toeL', 'heelL', 'phL', 'prL', 'thiR', 'kneR', 'ankR', 'toeR', 'heelR', 'phR', 'prR'];
     function legs(sL, sR) {                                     // [thigh, knee, ankle] for each leg
       [[sL, 'L'], [sR, 'R']].forEach(function (a) { J['thi' + a[1]].rotation.x = a[0][0]; J['kne' + a[1]].rotation.x = a[0][1]; J['ank' + a[1]].rotation.x = a[0][2]; });
@@ -537,7 +543,7 @@ window.PC3 = window.PC3 || {};
       var o2 = out[k];
       o2.bodyMesh = o2.body.finish(scene, mat, null, true); o2.legMesh = o2.legs[0].finish(scene, mat, null, true); o2.shinMesh = o2.legs[1].finish(scene, mat, null, true);
     });
-    mat.diffuseTexture.update(); mat.emissiveTexture.update();
+    seal(mat);
     out._mat = mat;
     return out;
   };
@@ -557,7 +563,7 @@ window.PC3 = window.PC3 || {};
     });
     var mat = material(scene, M.atlas, 'hangarMat', true);
     var out = [floor.finish(scene, mat, null), gantry.finish(scene, mat, null), lights.finish(scene, mat, null)];
-    mat.diffuseTexture.update(); mat.emissiveTexture.update();
+    seal(mat);
     return out;
   };
 })();

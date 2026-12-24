@@ -62,9 +62,17 @@ window.PC3 = window.PC3 || {};
     if (this.scene || /[?&]sprites=0/.test(location.search) || !PC3.SNACK_SHEETS || !window.BABYLON) return;
     this.scene = scene; this.on = true;
     var self = this;
+    if (PC3.phone && PC3.phone()) { this.lazy = true; return; }      // v1.0.5 a phone loads the snacks of the stage it plays (SS.want)
     Object.keys(PC3.SNACK_SHEETS).forEach(function (k) { try { self.make(k, PC3.SNACK_SHEETS[k]); } catch (e) { if (window.console) console.warn('sprite', k, e); } });
   };
-  SS.has = function (key) { var K = this.kinds[key]; return !!(K && K.ready); };
+  SS.has = function (key) { var K = this.kinds[key]; if (!K && this.lazy && PC3.SNACK_SHEETS[key]) this.make(key, PC3.SNACK_SHEETS[key]); return !!(K && K.ready); };
+  // v1.0.5 the snacks of one stage: the missing ones load, the others go
+  SS.want = function (D) {
+    if (!this.lazy || !D) return;
+    var L = D.roster.concat(Object.keys(D.ex || {}).map(function (q) { return D.ex[q]; })), k, K; if (L.indexOf('frosting') >= 0) L.push('wormseg');
+    for (k in this.kinds) if (L.indexOf(k) < 0) { K = this.kinds[k]; delete this.kinds[k]; K.mesh.dispose(); K.mat.dispose(); K.tex.dispose(); }
+    for (var i = 0; i < L.length; i++) if (PC3.SNACK_SHEETS[L[i]] && !this.kinds[L[i]]) this.make(L[i], PC3.SNACK_SHEETS[L[i]]);
+  };
   SS.make = function (key, sh) {
     var sc = this.scene, K = { key: key, sh: sh, n: 0, cap: 0, ready: false };
     var url = sh.data || 'assets/art3d/snacks/' + sh.file + '?v=' + (window.PC_BUILD || 'dev');      // v0.99.85 the sheet travels inside snacksheets3d.js

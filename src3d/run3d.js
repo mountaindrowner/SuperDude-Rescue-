@@ -603,6 +603,7 @@ window.PC3 = window.PC3 || {};
       var skyC = BABYLON.Color3.FromHexString(STAGE_DEF[this.stageId].sky && PC3.SKY !== '#1d1830' ? STAGE_DEF[this.stageId].sky : PC3.SKY);
       PC3.scene.clearColor = new BABYLON.Color4(skyC.r, skyC.g, skyC.b, 1); PC3.scene.fogColor = skyC;
     }
+    if (this.state !== 'title' && PC3.SnackSprites && PC3.SnackSprites.want) PC3.SnackSprites.want(STAGE_DEF[this.stageId]);      // v1.0.5
     if (PC3.map) PC3.map.base = PC3.map.paintBase(D ? D.R : 2);
     PC3.stageId = this.stageId;
     var SMM = D && D.map && D.map();

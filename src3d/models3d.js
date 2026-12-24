@@ -140,7 +140,7 @@ window.PC3 = window.PC3 || {};
   // ---- thin-instance sets: immediate mode, refilled every frame ----------
   var _q = new BABYLON.Quaternion(), _m = new BABYLON.Matrix(), _s = new V3(), _t = new V3();
   PC3.Inst = function (mesh, cap) {
-    this.mesh = mesh; this.cap = cap || 64; this.n = 0;
+    this.mesh = mesh; this.cap = PC3.phone && PC3.phone() ? Math.min(16, cap || 64) : cap || 64; this.n = 0;      // v1.0.5 a phone starts small (it grows by itself)
     var bs = mesh.getBoundingInfo().boundingSphere;
     this.rad = bs.radius + bs.center.length();          // a model's reach from its feet (for culling)
     this.M = new Float32Array(this.cap * 16); this.K = new Float32Array(this.cap * 4);
@@ -1665,7 +1665,7 @@ window.PC3 = window.PC3 || {};
     }
     // v0.99.64 PAINTED SNACKS (mech3d.js, the HOTPLATE way): the Labs crowd's bodies + legs are
     // swapped for shapes-on-shapes models with layered pixel paint and painted faces (?paint=0: the old ones)
-    if (PC3.Mech && PC3.Mech.snacks && !/[?&]paint=0/.test(location.search)) {
+    if (PC3.Mech && PC3.Mech.snacks && !/[?&]paint=0/.test(location.search) && !(PC3.phone && PC3.phone())) {      // (a phone always shows the drawn snacks: 8 MB less)
       try {
         var PSN = PC3.Mech.snacks(sc);
         for (var pk in PSN) {

@@ -145,6 +145,14 @@ window.PC3 = window.PC3 || {};
   };
 
   // ---- render quality (v0.99.9) -------------------------------------------
+  // v1.0.5 A PHONE (Mark plays upright on his phone; phones restart a page that holds too much): the same sharp picture, but only what this
+  // stage needs is kept in memory. ?phone=1 / ?phone=0 forces it
+  PC3.phone = function () {
+    if (PC3._ph !== undefined) return PC3._ph;
+    var m = /[?&]phone=([01])/.exec(location.search), a = window.screen && screen.width || window.innerWidth, b = window.screen && screen.height || window.innerHeight, c = false;
+    try { c = window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
+    return (PC3._ph = m ? m[1] === '1' : c && Math.min(a, b) <= 540);
+  };
   PC3.QUALITY_H = { hd: 1080, medium: 720, retro: 540 };
   PC3.QUALITY_NAME = { hd: 'HD 1080', medium: 'MEDIUM 720', retro: 'RETRO 540' };
   PC3.quality = function () {

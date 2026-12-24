@@ -16,6 +16,13 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-24 - v1.0.5 (page Version 121): HIS PHONE, UPRIGHT (F77).** The crash was the page restarting (a new version going up, or the phone running out of memory; not known which).
+  - KEEP GOING: hero, build, items, level, zone, time, suit come back after any restart (tested: a reload and a killed page). LAST STOP now says PAGE RELOADED, or gives the note of a run that died.
+  - Textures on a phone 249 -> 78 MB, same render size. Three full phone runs drawn: no errors, memory flat.
+  - Fixed: HOTPLATE's stored picture was taken before he was painted (black after a lost graphics card, since 1.0.4).
+  Suite 279/279.
+  NEXT: ask him how portrait FEELS (the hero is mid screen and the bottom third is empty ground: a portrait camera pass?); boost BUNKER FRIDGE / TOASTER ZAP / SMOOTHIE STRAW if he says yes; the upload.
+
 - **2026-12-24 - v1.0.4 (page Version 120): THE CRASH MARK SAW ON MAIN STREET (F76).** Not reproduced; every likely cause removed.
   - Hidden canvases 162 -> 22 MB, JS 110 -> 54 MB; the lost graphics card pauses and repaints; chests open with ENTER / SPACE; a sound can not stop a frame; THE BLACK BOX.
   - ASK MARK: which device + browser, itch or the claude.ai page, what it looked like (froze / black / back to the start), and SETTINGS > LAST STOP if it happens again.

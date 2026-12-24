@@ -290,7 +290,8 @@ window.PC3 = window.PC3 || {};
   var SAMPLE = BABYLON.Texture.NEAREST_LINEAR_MIPLINEAR || BABYLON.Texture.NEAREST_SAMPLINGMODE;
   // v0.99.9 HD: ground textures bake at 2x (1024 px a chunk) and the wall
   // atlas at 4x, so 1080p shows real detail instead of stretched texels
-  function TS() { return PC3.quality && PC3.quality() === 'hd' ? 2 : 1; }   // v0.99.21: 2x ground only on HD (MEDIUM keeps memory low)
+  function TS() { return PC3.quality && PC3.quality() === 'hd' && !PC3.phone() ? 2 : 1; }      // v1.0.5 a phone: 32 texels a unit, the game's own pixel size, 100 MB less
+  //    // v0.99.21: 2x ground only on HD (MEDIUM keeps memory low)
   var WS = 4;
 
   PC3.City = function (scene) {

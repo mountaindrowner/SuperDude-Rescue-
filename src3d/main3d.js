@@ -13,34 +13,82 @@ window.PC3 = window.PC3 || {};
         R.enemies.length + 'sn', Math.round(PC3.engine.getFps()) + 'fps', PC3.quality(), window.innerWidth + 'x' + window.innerHeight, m ? Math.round(m.usedJSHeapSize / 1048576) + 'mb' : '', BB.ctx ? 'gfx' + BB.ctx : '', R.state, BB.err].filter(Boolean).join(' ');
     },
     tick: function (R) {
-      if (R.state === 'title' || R.state === 'over') { if (this.on) this.clear(); return; }
+      if (R.state === 'title') { if (this.on) this.clear(); return; }
+      if (R.state === 'over') { if (!this.over) { this.over = true; this.clear(); RS.clear(); } return; }
+      this.over = false;
+      if (R._pendUp && R.state === 'play') { R._pendUp = false; if (R.pending > 0) R.openLevelUp(); }
       var now = Date.now(); if (now < this.t) return; this.t = now + 4000; this.on = true;
       try { localStorage.setItem('pc3d.live', this.note(R)); } catch (e) {}
+      RS.save(R);
     },
+    // the page goes away with a run on it (a reload, a new version, a closed tab): no crash, but the run is kept and we remember it
+    bye: function () { var R = PC3.game; if (!this.on || !R) return; RS.save(R); try { localStorage.setItem('pc3d.bye', Date.now() + '|' + this.note(R)); } catch (e) {} this.clear(); },
+    log: function (n) { var L = []; try { L = JSON.parse(localStorage.getItem('pc3d.crash') || '[]'); } catch (e) {} if (!Array.isArray(L)) L = []; L.unshift(n); localStorage.setItem('pc3d.crash', JSON.stringify(L.slice(0, 3))); },
     clear: function () { this.on = false; this.t = 0; try { localStorage.removeItem('pc3d.live'); } catch (e) {} },
     // a line of trouble: kept with the note at once
     fault: function (m) { this.err = String(m).replace(/\s+/g, ' ').slice(0, 160); this.t = 0; },
     // at the start of the page: did the last run die?
     boot: function () {
       try {
-        var n = localStorage.getItem('pc3d.live'); if (!n) return;
+        var b = localStorage.getItem('pc3d.bye'), n = localStorage.getItem('pc3d.live'); localStorage.removeItem('pc3d.bye');
+        if (b && !n && Date.now() - parseInt(b, 10) < 60000) { b = b.slice(b.indexOf('|') + 1); this.log('PAGE RELOADED' + (b.split(' ')[0] !== window.PC_BUILD ? ' (new version ' + window.PC_BUILD + ')' : '') + ' ' + b); }
+        if (!n) return;
         localStorage.removeItem('pc3d.live');
-        var L = []; try { L = JSON.parse(localStorage.getItem('pc3d.crash') || '[]'); } catch (e) {} if (!Array.isArray(L)) L = [];
-        L.unshift(n); localStorage.setItem('pc3d.crash', JSON.stringify(L.slice(0, 3))); localStorage.setItem('pc3d.lite', '1');
+        this.log(n); localStorage.setItem('pc3d.lite', '1');
         this.died = n;
       } catch (e2) {}
     },
     last: function () { try { var L = JSON.parse(localStorage.getItem('pc3d.crash') || '[]'); return Array.isArray(L) && L.length ? String(L[0]) : ''; } catch (e) { return ''; } },
   };
+  // ---- v1.0.5 KEEP GOING (Mark: "It went to the artifact loading and then it reset") -------------------------------
+  // A phone may restart the page whenever it likes, and the claude.ai page reloads itself when a new version comes in. So the run is kept
+  // too (every 4 s, about 4 KB of plain numbers) and the next start gives it back: same hero, build, level, zone and time, on a clear field.
+  // Never from inside the King's arena (you come back just before the portal) or a show. Gone when the run ends or you leave it yourself.
+  var RS = PC3.RunSave = {
+    KEY: 'pc3d.run', KEEP: 24 * 3600 * 1000,
+    NUM: ['t', 'runT', 'arenaT', 'stageI', 'stageLen', 'level', 'xp', 'xpNext', 'kills', 'gold', 'pending', 'hp', 'maxHp', 'revives', 'chestPrice', 'stamMax', 'kingsN', 'bossN', 'ult', 'bestStreak', 'fusions', 'cityAt',
+      '_ev', '_sc', '_rk', '_metMech', '_crateT', '_otGold', '_gLv', '_ultTold'],
+    OBJ: ['stats', 'mods', 'passives', 'passiveOrder', 'ppts', 'items', 'itemOrder', 'tools', 'banished', 'miniBag', 'cityBag'],
+    flat: function (o) { var r = {}, k, v; for (k in o) { v = o[k]; if (typeof v === 'number' ? isFinite(v) : typeof v === 'boolean' || typeof v === 'string') r[k] = v; } return r; },
+    take: function (R) {
+      var S = { v: 1, at: Date.now(), build: window.PC_BUILD, hero: R.heroId || 'danny', stage: R.stageId || 'street', endless: !!R.endless, tier: PC3.tier || 1, suit: R.suit || 0, n: {}, o: {} }, F = this.flat;
+      this.NUM.forEach(function (k) { if (R[k] !== undefined) S.n[k] = R[k]; }); S.n = F(S.n);
+      this.OBJ.forEach(function (k) { if (R[k]) S.o[k] = Array.isArray(R[k]) ? R[k].slice() : F(R[k]); });
+      S.w = R.weapons.map(function (w) { var q = F(w); if (w.mods) q.mods = F(w.mods); if (w.base0) q.base0 = F(w.base0); if (w.parents) q.parents = w.parents.slice(); return q; });
+      return S;
+    },
+    ok: function (R) { return /^(play|paused|cards|chest|tip|map)$/.test(R.state) && !R.finalFight && !R.arena && !R.ultA && !R.suitA && R.hp > 0 && !R.kingDown && (R.runT || 0) + R.t >= 10; },
+    save: function (R) { if (!this.ok(R)) return false; try { localStorage.setItem(this.KEY, JSON.stringify(this.take(R))); return true; } catch (e) { return false; } },
+    clear: function () { try { localStorage.removeItem(this.KEY); } catch (e) {} },
+    // the kept run, if it is one we can still play
+    get: function () {
+      try {
+        var S = JSON.parse(localStorage.getItem(this.KEY) || 'null');
+        if (S && S.v === 1 && Date.now() - S.at < this.KEEP && S.n && S.o && Array.isArray(S.w) && S.w.length && PC3.HERO_IDS.indexOf(S.hero) >= 0 && PC3.STAGE_DEF[S.stage] && S.w.every(function (w) { return PC3.WEAPONS[w.key]; })) return S;
+      } catch (e) {}
+      this.clear(); return null;
+    },
+    // onto a run whose stage + hero are set
+    put: function (R, S) {
+      var k; for (k in S.n) R[k] = S.n[k];
+      for (k in S.o) if (k === 'stats') { for (var q in S.o.stats) R.stats[q] = S.o.stats[q]; } else R[k] = S.o[k];
+      if (R.t > R.stageLen - 4) { R.t = R.stageLen - 4; R.overtime = R.cleared = false; }      // the portal was open: it opens again right away
+      R.weapons = [];
+      S.w.forEach(function (o) { var w = R.addWeapon(o.key); for (var f in o) w[f] = o[f]; w.hitCd = {}; w.cdT = Math.min(1, w.cdT || 0); });
+      if (S.suit && R.suitBody) { R.suit = S.suit; R.suitBody(S.suit); }
+      R.hp = Math.max(R.hp, R.maxHp * 0.5);                                                    // the page's fault, not yours: at least half your health
+      R.hud._lastGear = null; R.hud.weapons(R); R._pendUp = R.pending > 0;
+    },
+  };
   BB.boot();
   window.addEventListener('error', function (e) { if (e && e.message) BB.fault(e.message + ' ' + String(e.filename || '').split('/').pop().split('?')[0] + ':' + (e.lineno || 0)); });
   window.addEventListener('unhandledrejection', function (e) { BB.fault('promise ' + ((e && e.reason && e.reason.message) || (e && e.reason) || '')); });
   // leaving properly, or put away by the phone (it may close a game in the background: that is no crash)
-  window.addEventListener('pagehide', function () { BB.clear(); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) BB.clear(); });
+  window.addEventListener('pagehide', function () { BB.bye(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && BB.on && PC3.game) { RS.save(PC3.game); BB.clear(); } });
   // every way out of a run is a fresh page. Hand everything back first: phones were slow to, and a few runs in a row piled up
   PC3.leave = function () {
-    BB.clear();
+    BB.clear(); RS.clear();
     try { PC3.engine.stopRenderLoop(); if (PC3.city && PC3.city._scr) PC3.city._scr.width = 0; if (PC3.map && PC3.map._bcv) PC3.map._bcv.width = 0; PC3.engine.dispose(); } catch (e) {}
     location.reload();
   };
@@ -72,11 +120,13 @@ window.PC3 = window.PC3 || {};
     run.state = 'title';
 
     var started = false;
-    function go() {
+    function go(sv, quiet) {
       if (started) return;
       started = true;
+      if (!(sv && sv.w)) { sv = null; RS.clear(); }                 // a new run: the old one is let go
+      else { var RG = PC3.Rec.get(); RG.hero = sv.hero; RG.endless = sv.endless; if (!sv.endless) RG.stage = sv.stage; PC3.tier = sv.tier; }
       run.endlessOn(!!PC3.Rec.get().endless);                     // v0.99.98 ENDLESS LUNCH
-      var want = run.endless ? run.endlessStage(0) : PC3.Rec.get().stage || 'street';
+      var want = sv ? sv.stage : run.endless ? run.endlessStage(0) : PC3.Rec.get().stage || 'street';
       if (want !== (run.stageId || 'street')) run.setStage(want);   // v0.99.3 stages
       try { if (PC.audio) PC.audio.unlock(); } catch (e) {}      // the music starts on the drop-in's landing (run3d introLand)
       hud.closeCards();
@@ -87,6 +137,8 @@ window.PC3 = window.PC3 || {};
       var hid = PC3.Rec.get().hero || 'danny';
       if (PC3.HERO_IDS && PC3.HERO_IDS.indexOf(hid) < 0) hid = PC3.Rec.get().hero = 'danny';   // a hidden hero falls back to Danny
       run.setHero(hid);           // v0.93.0: the whole crew
+      if (PC3.SnackSprites && PC3.SnackSprites.want) PC3.SnackSprites.want(PC3.STAGE_DEF[run.stageId || 'street']);
+      if (sv) { RS.put(run, sv); BB.t = 0; if (quiet) return; run.startIntro(true); return; }
       run.startIntro();          // v0.99.34: the DROP-IN stage intro (run3d.js), then play
     }
     // SNACK LOOK (v0.84.3 test): pixel-skinned bodies or the low-poly models.
@@ -106,7 +158,15 @@ window.PC3 = window.PC3 || {};
     try { if (PC3.Lab) PC3.lab = new PC3.Lab(gfx); } catch (e) { PC3.lab = null; if (window.console) console.warn('lab', e); }
     var quick = false;
     try { quick = sessionStorage.getItem('pc3d.quick') === '1'; } catch (e) {}
-    if (quick) {
+    var kept = RS.get();                                          // leaving a run (PLAY AGAIN, MAIN MENU) lets it go, so this is always a run that was cut off
+    if (kept) {
+      // v1.0.5 the page was restarted in the middle of a run: it is still here
+      var sec = Math.round((kept.n.runT || 0) + (kept.n.t || 0)), zn = (kept.n.stageI || 0) + 1;
+      hud.menu('YOUR RUN IS SAFE!', '<div class="res"><div>' + PC3.STAGE_DEF[kept.stage].name + (kept.endless ? ', COURSE ' : ', ZONE ') + zn + '</div><div>LEVEL ' + (kept.n.level || 1) + '</div><div>TIME ' + Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2) + '</div></div>', [
+        { label: 'KEEP GOING!', main: true, fn: function () { hud.closeCards(); go(kept); front.teleportIn(); } },
+        { label: 'FINISH IT HERE', fn: function () { hud.closeCards(); go(kept, true); run.finishEnd(false); } },
+      ], 'WELCOME BACK');
+    } else if (quick) {
       // the first tap unlocks audio (browsers need a gesture) and starts the run
       var qe = !!PC3.Rec.get().endless; PC3.tier = qe ? 1 : PC3.Rec.get().tier;
       hud.menu('READY?', '<div class="res"><div>' + (qe ? 'ENDLESS LUNCH' : 'TIER ' + PC3.tier + ': ' + PC.SNACK.TIERS3D[PC3.tier - 1].label) + '</div></div>', [

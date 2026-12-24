@@ -22,7 +22,7 @@ change the title, text and pictures. Players keep the same link.
 
 ## 2. Upload
 
-1. `bash tools/build_itch.sh` makes `dist/portion-control-1.0.4-itch.zip` (or use the zip from the session).
+1. `bash tools/build_itch.sh` makes `dist/portion-control-1.0.5-itch.zip` (or use the zip from the session).
 2. Upload it under **Uploads** and tick **"This file will be played in the browser"**.
 
 ## 3. Embed options

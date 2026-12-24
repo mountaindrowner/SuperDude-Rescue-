@@ -1101,7 +1101,7 @@
   window.PC_MEMSAVE = true;
 })();
 </script>
-<script>window.PC_BUILD = '1.0.4';</script>
+<script>window.PC_BUILD = '1.0.5';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {
@@ -1112,6 +1112,7 @@
         if (!j || !j.build || j.build === window.PC_BUILD) return;
         var k = 'pc.reload3d.' + j.build;
         if (sessionStorage.getItem(k)) return;
+        if (window.PC3 && PC3.game && PC3.game.state !== 'title') return;      // v1.0.5 never in the middle of a run
         sessionStorage.setItem(k, '1');
         var qs = location.search.replace(/[?&]b=[^&]*/g, '');
         qs = qs ? qs + '&b=' + j.build : '?b=' + j.build;

@@ -603,6 +603,12 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   pages for that) or the graphics card taken away (the screen went black for good). Or a chest: ENTER / SPACE did nothing, so the game stood still. All three are fixed, and
   THE BLACK BOX tells us next time (SETTINGS shows LAST STOP). Rules: hidden canvases are shared or closed; a sound can never throw; every reload goes through `PC3.leave()`.
 
+- **F77. THE GAME IS PLAYED ON A PHONE, UPRIGHT** (Mark, 2026-12-24: "I want this to be played on is my phone in portrait mode. That's what I'm playing it on. I was playing on the
+  Claude AI pages. It went to the artifact loading and then it reset."). Judge everything at 402 x 874 first. The crash was the PAGE RESTARTING. Two things do that: the claude.ai page
+  reloads every open copy when a new version is put up (1.0.3 went up at 15:31 UTC, he wrote at 15:42), and a phone restarts a page that holds too much. Which one it was is NOT known.
+  So: (1) KEEP GOING, a cut-off run is given back, whatever cut it off; (2) an upright phone holds 78 MB of textures, not 249, with the same render size.
+  WHEN MARK MAY BE PLAYING, an update to the page restarts his game: tell him before or after, and ship once, not five times in a row.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

@@ -108,7 +108,9 @@ window.PC3 = window.PC3 || {};
   function has(id) { return !!SUITS[id] && !!PC.ART3D[PC3.suitKey(id, 1)] && !!PC.ART3D[PC3.suitKey(id, 2)]; }
 
   // the first suit loads as the run starts, the second one once you wear the first
-  Run.suitPrep = function () { this.suit = 0; var id = this.heroId || 'danny'; if (X && has(id)) sheet(this.gfx, id, 1); };
+  Run.suitPrep = function () { this.suit = 0; var id = this.heroId || 'danny'; if (X && has(id) && !(PC3.phone && PC3.phone())) sheet(this.gfx, id, 1); };
+  // v1.0.5 a phone (10 MB a suit) waits until it is 2 levels away
+  Run.suitNear = function () { var n = (this.suit || 0) + 1, id = this.heroId || 'danny'; if (X && !this.noSuit && n <= X.AT.length && this.level >= X.AT[n - 1] - 2 && has(id)) sheet(this.gfx, id, n); };
   Run.suitDef = function (n) { var D = SUITS[this.heroId || 'danny']; return D && n > 0 ? D[n - 1] : null; };
   Run.suitFace = function () { return this.suit ? PC3.suitFace(this.heroId || 'danny', this.suit) : null; };
   // back to the plain clothes (a new hero, a new run)
@@ -176,7 +178,7 @@ window.PC3 = window.PC3 || {};
   };
   Run.suitEnd = function () {
     var A = this.suitA, C = PC3.camState; if (this._suitTap) { document.removeEventListener('pointerdown', this._suitTap); this._suitTap = null; }
-    this.suitA = null; if (A && A.n < X.AT.length) sheet(this.gfx, this.heroId || 'danny', A.n + 1); var cd = this.hud.root.querySelectorAll('.h-suit'); for (var ci = 0; ci < cd.length; ci++) cd[ci].parentNode.removeChild(cd[ci]);      // it never covers the level-up cards
+    this.suitA = null; if (A && A.n < X.AT.length && !(PC3.phone && PC3.phone())) sheet(this.gfx, this.heroId || 'danny', A.n + 1); var cd = this.hud.root.querySelectorAll('.h-suit'); for (var ci = 0; ci < cd.length; ci++) cd[ci].parentNode.removeChild(cd[ci]);      // it never covers the level-up cards
     if (A) { C.yaw = A.yaw; suitShow(this.hero, A.n); if (A.n === X.AT.length || !this.suitDue()) this.hud.toast(this.suitDef(A.n).name + ' ON!', '#ffc93c'); }
     C.cine = false; this.hud.root.classList.remove('h-suiting'); this.state = 'play'; this.iframes = Math.max(this.iframes, X.SAFE); this.hud._hero = null;
     if (this.pending > 0 && !this.ultA) this.openLevelUp();
@@ -194,6 +196,7 @@ window.PC3 = window.PC3 || {};
     Run.openLevelUp = function () { var n = this.state === 'play' && this.suitDue(); if (n) { this.suitStart(n); return; } return open0.apply(this, arguments); };
     Run.update = function (dt) {
       if (this.state === 'suit') this.suitStep(dt);
+      if (this.state === 'play') this.suitNear();
       // a sheet that came late is put on as soon as it is here
       if (this.suit && this.state === 'play' && this.hero && !(this.hero.sps && this.hero.sps[this.suit]) && this.suitBody(this.suit)) suitShow(this.hero, this.suit);
       return up0.apply(this, arguments);
