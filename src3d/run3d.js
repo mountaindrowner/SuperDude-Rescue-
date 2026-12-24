@@ -1315,7 +1315,7 @@ window.PC3 = window.PC3 || {};
         { sc: w.evolved ? 1.5 : 1.15, col: PC3.COL.green });
       this.gfx.glow.burst(this.px / U, 0.5, -this.py / U, 0.6, 7, 0.35, PC3.GLOW.ring, PC3.COL.green);
       this.shake = Math.max(this.shake, 0.15);
-      if (w.heal && this.nearest(300)) this.heal(w.heal);      // v1.0.2 FORTRESS FRUIT: "you heal when they hit"
+      if (w.heal && this.nearest(300)) this.heal(S.POWERS3D ? S.POWERS3D.FORTRESS_HEAL : w.heal);      // v1.0.2 FORTRESS FRUIT: "you heal when they hit"
       if (PC.audio) PC.audio.weaponVoice('pineapple');
     },
     freeze: function (w, dt, k, st) {                  // FROST SHOTS

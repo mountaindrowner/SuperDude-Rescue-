@@ -16,6 +16,11 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-24 - v1.0.3 (page Version 119): THE REBALANCE (F75).** FORTRESS FRUIT heals 3 a hit (was 6). The other fixed powers measured fine and stay.
+  - Weak spots seen on the way, NOT changed (ask Mark): BUNKER FRIDGE, TOASTER ZAP, SMOOTHIE STRAW (it heals too) evolutions are a third of the middle one.
+  Suite 271/271.
+  NEXT: Mark uploads 1.0.3, a run on a real phone.
+
 - **2026-12-24 - v1.0.2 (page Version 118): THE BUG SWEEP (F74).** 4 code reviews (46 findings, several found twice), 15 monkey runs (0 crashes), 4,200 spots (0 stuck), a wall walker (82 -> 0).
   - Worst ones: you could lose after beating the King; gold gone after every run where the browser blocks saving (itch's frame); 82 things you could walk into;
     HOTPLATE's flames never went out; boss waves piled up during a pause; the chest / suit show collision hid the whole HUD.

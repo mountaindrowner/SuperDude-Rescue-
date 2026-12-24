@@ -593,6 +593,11 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   - Anything stored as "the clock time I last did X" is reset in `clearField` (a new zone starts its clock at 0).
   - What a card says must happen. CTRL is not a key. Leaving a run early still counts it (after 30 s).
 
+- **F75. THE POWERS THE SWEEP FIXED, REBALANCED BY MEASURING** (Mark, 2026-12-24: "Rebalance the powers that got stronger"). All 30 weapons, before / after, crowd + one
+  target + how long a hero lives (`tools/audit3d.js`, `tools/tank3d.js`). Only FORTRESS FRUIT was out of line: heal 6 -> 3 a hit (+50% life -> +25%). Left alone, with the
+  numbers: JAWBREAKER (no real change), KETCHUP with "1 more" (+30%, in the pack), WHISK + GIZMOTRON (as before without "1 more"), BUNKER FRIDGE (damage x2, still the
+  5th weakest evolution, life 16 -> 18 s).
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

@@ -404,6 +404,7 @@ PC.SNACK = PC.SNACK || {};
     GUARD_K: 45,                     // guard g takes g / (g + 45) off a hit                              vs PB armor / (armor + 45)
     DODGE_MAX: 0.6,                  //                                                                    vs 60%
     SHIELD_WAIT: 5, SHIELD_FILL: 0.25, // the lunch box refills 25% a second after 5 s without a hit
+    FORTRESS_HEAL: 3,                // v1.0.3 FORTRESS FRUIT heals this per hit you take (6 gave back half of all damage: +50% life; 3 = +25%), at most ~5 a second like the juice box
     JUICE_CAP: 5,                    // the juice box heals at most 5 a second
     // XP to the next level: K x (A + B L + L^P): smooth, no walls at 20 / 40                              vs PB 8 + 5.5 L + L^1.8
     // K from the bot: a full run used to end near LV 17 (one finished weapon); now LV 8 / 14 / 21 / 26 at 1 / 2 / 3 / 4 minutes
