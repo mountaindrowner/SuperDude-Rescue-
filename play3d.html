@@ -929,6 +929,12 @@
   .f-cook .rw .fv { margin: 0; font-size: 11px; flex: none; } .f-cook .rw span:last-child { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; } .f-cook .rw small { font-size: 11px; color: var(--mute); } .f-cook .rw i { color: var(--mute); font-style: normal; }
   .f-cook .rw .q { flex: none; width: 34px; height: 34px; border-radius: 9px; background: #1a2036; color: #c8a8e8; font-family: var(--ft); font-weight: 900; display: flex; align-items: center; justify-content: center; }
   .h-sheet .fz { color: #ff9fdc; line-height: 1.35; }
+  /* v0.99.97 DARES (phase 7) */
+  .h-fnote.top { margin: 4px auto 12px; font-size: 15px; }
+  .h-card.dr { cursor: pointer; } .h-card.dr .tick { position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; border-radius: 50%; background: rgba(11,13,24,0.55); color: transparent; font: 900 19px/30px var(--ft); text-align: center; box-shadow: inset 0 0 0 3px rgba(255,255,255,0.35); }
+  .h-card.dr.on { box-shadow: 0 0 0 5px var(--gold), 0 7px 0 5px var(--edge); } .h-card.dr.on .tick { background: var(--gold); color: #1a1f33; box-shadow: none; } .h-card.dr .cb { position: relative; background: var(--stripes), linear-gradient(180deg, #ff8a5c, #e2452e); }
+  .h-card.dr .pz { display: inline-flex; align-items: center; gap: 6px; margin-top: 9px; padding: 3px 12px 3px 6px; border-radius: 999px; background: #131729; color: var(--gold); font: 900 14px var(--ft); } .h-card.dr .pz img { width: 24px; height: 24px; image-rendering: pixelated; }
+  .h-darego { display: flex; justify-content: center; margin-top: 16px; } .h-darego .h-btn { min-width: 230px; }
   /* v0.99.94 HERO LEVELS + SUITS (phase 7) */
   .hl-b { display: inline-block; flex: none; min-width: 26px; height: 26px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; border: 3px solid rgba(255,255,255,0.4); background: var(--hb, #d98a4e); color: #1a1f33; font: 900 13px/20px var(--ft); text-align: center; text-shadow: none; box-shadow: 0 2px 0 rgba(5,6,14,0.5); }
   .f-tile { position: relative; } .f-tile .hl-b { position: absolute; right: 2px; bottom: 2px; min-width: 20px; height: 20px; border-width: 2px; font-size: 11px; line-height: 16px; }
@@ -1041,7 +1047,7 @@
 <canvas id="c3d"></canvas>
 <div id="hud"></div>
 <!-- Keep in lockstep with index.html + version.json (the version bump point) -->
-<script>window.PC_BUILD = '0.99.96';</script>
+<script>window.PC_BUILD = '0.99.97';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {

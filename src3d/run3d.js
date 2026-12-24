@@ -1106,8 +1106,8 @@ window.PC3 = window.PC3 || {};
       if (w.key === 'whisk') { this.whisk(w, dt, dmgK); continue; }
       if (w.key === 'lasso') { this.lasso(w, dt, dmgK); continue; }
       if (w.key === 'sentry') { this.sentry(w, dt, dmgK); continue; }
-      if (w.key === 'strike') { this.strike(w, dt, dmgK); continue; }
-      if (w.key === 'beam') { this.beam(w, dt, dmgK); continue; }
+      if (w.key === 'strike') { this.strike(w, dt, dmgK * this.quickStart(w, 'dmg')); continue; }
+      if (w.key === 'beam') { this.beam(w, dt, dmgK * this.quickStart(w, 'dmg')); continue; }
       if (w.key === 'seeds') { this.seeds(w, dt, dmgK); continue; }
       if (ARSENAL[w.key]) { ARSENAL[w.key].call(this, w, dt, dmgK, st); continue; }
       w.cdT -= dt;
@@ -1520,6 +1520,11 @@ window.PC3 = window.PC3 || {};
     if (this.t - (w._gc || 0) > 5) { w._gc = this.t; w.hitCd = {}; }
   };
   // KEVIN: marks the densest crowd, then a rescue jet strafes it with blasts
+  // v0.99.97 QUICK START (tuning POWERS3D.QUICK): 1 = nothing left of it
+  PC3.Run.prototype.quickStart = function (w, k) {
+    var Q = S.POWERS3D && S.POWERS3D.QUICK, D = Q && Q[w.key]; if (!D || PC3.HERO_KIT[this.heroId] !== w.key || w.evolved) return 1;
+    return 1 + (D[k] - 1) * Math.max(0, 1 - ((this.runT || 0) + this.t) / Q.SEC);
+  };
   PC3.Run.prototype.strike = function (w, dt, dmgK) {
     var st = this.stats, self = this;
     if (!w.pend) {
@@ -1533,10 +1538,11 @@ window.PC3 = window.PC3 || {};
         var dx0 = e.x - this.px, dy0 = e.y - this.py;
         if (dx0 * dx0 + dy0 * dy0 > 420 * 420) continue;
         this.near(e.x, e.y, 60, function (o) { var dx = o.x - e.x, dy = o.y - e.y; if (dx * dx + dy * dy < 3600) n++; });
+        n += 2.5 * (1 - Math.sqrt(dx0 * dx0 + dy0 * dy0) / 420);      // v0.99.97 the ones near you first: their XP falls where you can reach it
         if (n > bn) { bn = n; best = e; }
       }
       if (!best) { w.cdT = 0.4; return; }
-      w.cdT = Math.max(CDF, w.cd * st.cdMult);
+      w.cdT = Math.max(CDF, w.cd * st.cdMult * this.quickStart(w, 'cd'));
       var total = w.count + (st.extraProj || 0), ang = Math.random() * Math.PI;
       w.pend = { x: best.x, y: best.y, ang: ang, at: 0.8, fired: 0, next: 0, total: total, marks: [] };
       for (var m = 0; m < total; m++) {
@@ -1610,7 +1616,7 @@ window.PC3 = window.PC3 || {};
         self.hit(e, dmg, ca, sa);
       });
     }
-    if (w.fT <= 0) { w.st = 'idle'; w.cdT = Math.max(CDF, w.cd * st.cdMult); w.dirs = null; }
+    if (w.fT <= 0) { w.st = 'idle'; w.cdT = Math.max(CDF, w.cd * st.cdMult * this.quickStart(w, 'cd')); w.dirs = null; }
     if (this.t - (w._gc || 0) > 5) { w._gc = this.t; w.hitCd = {}; }
   };
   // NAYAH: lobbed seeds bloom into thorn patches that sting and slow

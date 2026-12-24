@@ -381,6 +381,10 @@ PC.SNACK = PC.SNACK || {};
   // the average archetypes"; docs/pokebonk_study/combat.md 1-5, progression.md 1.1-1.5). Their RULES with
   // our own weapons (src3d/powers3d.js does the work; the 2D Snack Attack keeps WEAPON_LEVELS / PASSIVE_TUNE).
   T.POWERS3D = {
+    // QUICK START (v0.99.97): KEVIN's jets and CARLOS's beam are slow and heavy: 30 and 37 snacks in the first minute, where DANNY and
+    // MARK stop 90 to 100. A hero's OWN weapon starts this much sooner and harder and settles by SEC of the run (by time, never by
+    // weapon level: a level-up must always feel stronger).                                       vs PB: every starter clears alike
+    QUICK: { SEC: 180, strike: { cd: 0.34, dmg: 1.6 }, beam: { cd: 0.4, dmg: 1.5 } },
     // A WEAPON LEVEL: always +8% damage, plus 2 stats rolled from its archetype's list (3 on an EPIC or
     // LEGENDARY card), each as big as the card's rarity. The whole damage also climbs 4% a level.     vs PB the same
     LV_DMG: 0.08, CURVE: 0.04, ROLLS: 2, ROLLS_EPIC: 3,
@@ -580,7 +584,7 @@ PC.SNACK = PC.SNACK || {};
       combos: [[3, 80], [6, 200]],                      bigs: [[1, 40], [25, 150], [150, 500]],
       supers: [[1, 60], [20, 300]],                     heroes: [[2, 300], [3, 600], [4, 1000]],
       jobs: [[3, 80], [30, 400], [100, 1200]],          herolv: [[5, 200], [10, 500], [20, 2000]],
-      events: [[1, 60], [10, 200], [60, 700]],
+      events: [[1, 60], [10, 200], [60, 700]],          dares: [[1, 80], [10, 300], [50, 1000]],
     },
     // TODAY'S JOBS: one from each row, [what, how many]; easy = any run, hard = a good run   vs PB 3 a day, 60 / 100 / 160 + 50
     JOBS: [
@@ -594,6 +598,17 @@ PC.SNACK = PC.SNACK || {};
     MEDAL: [0, 1e9, 570, 480, 420],
     MEDAL_BIG: { jungle: 30 },          // a map twice the size: longer walks to the portals     vs PB +180 s
     SAVE_SEC: 8,                        // write the counters this often in a run
+  };
+  // DARES (v0.99.97, phase 7 part 3; the second half of src3d/events3d.js; docs/pb_compare/ RUN-4.04, RUN-4.05): at every portal, pick
+  // 0 to 3 of them. A zone's end when its portal opens (a chest each), the King's when he falls (gold each).
+  T.DARE3D = {
+    OFFER: 3,                        // how many are on the table                                          vs PB 3 seals, each a free chest
+    GOLD: 80,                        // each King dare you win (x the tier's gold)
+    CROWD: 1.33, TOUGH: 1.4, FAST: 1.2, HITS: 1.4, ROLL_EVERY: 20,                                       // vs PB a roar: +30% HP, +12% damage
+    QUICK: 0.3, BIG: 1.33, STRONG: 1.3,        // the King: rests this much less, health, hits             vs PB Swift +25%
+    PARTY_EVERY: 8, PARTY_N: 5, PARTY_MAX: 15,                                                           // vs PB Horde: 6 elites every 8 s
+    CLOCK: 1.5,                      // beat him within this x his planned fight                            vs PB the same
+    ROCKS_EVERY: 3.4, ROCKS_N: 2,
   };
   // CITY EVENTS (v0.99.96, phase 7 part 3; src3d/events3d.js; docs/pb_compare/06_run.md RUN-12)
   T.CITY3D = {

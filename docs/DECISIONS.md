@@ -544,6 +544,14 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   turn FIZZY), PIE FIGHT (red circles, snacks STICKY), JELLO QUAKE (high hops, land on the snacks), RUNAWAY PIGGY BANK (coins). Always bright
   (his daytime rule: no eclipse), nobody joins you (F60). The last two and all names are ours, open to his say.
 
+- **F62. DARES** (Mark, 2026-12-24: "Go!", to "dares, where you choose to make a boss harder for a better prize"). PokéBonk's seals: asked
+  right before the hard part, each yes is a prize, no is always one tap. Ours: FEELING BRAVE? at every portal, 0 to 3 of 3. A zone's dares
+  (BIG CROWD, TOUGH / SPEEDY SNACKS, HARD HITTERS, ROLLING TROUBLE) pay a CHEST each when its portal opens; the King's (NO REST, EXTRA LARGE /
+  STRONG KING, SNACK PARTY, BEAT THE CLOCK, FALLING ROCKS) pay GOLD, because the run ends right after. Names + sizes ours, open to his say.
+- **F63. KEVIN AND CARLOS START AS STRONG AS THE OTHERS** (measured; he said "Go" to looking at Kevin's opening). First minute: 30 and 37
+  snacks against 90 to 100. Their own weapon starts quicker and harder and settles by 3:00 of the run, by TIME, never by weapon level (a
+  level-up must always feel stronger). Kevin's jets also pick crowds near him first, so the XP falls in reach.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

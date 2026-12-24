@@ -13,6 +13,7 @@ const URL = 'http://localhost:' + (process.env.PORT || 8765) + '/play3d.html?dev
   await p.goto(URL);
   await p.waitForFunction(() => window.PC3 && PC3.front && PC3.front.screen, null, { timeout: 90000 });
   // TUNE='{"DIRECTOR3D":{"HP_K":0.7}}' overrides knobs in PC.SNACK for this run (balance sweeps)
+  await p.evaluate(n => { window.__dare = n; }, +(process.env.DARE || 0));
   if (process.env.TUNE) await p.evaluate((tj) => { const T = JSON.parse(tj); for (const k in T) { if (T[k] && typeof T[k] === 'object' && !Array.isArray(T[k])) Object.assign(PC.SNACK[k], T[k]); else PC.SNACK[k] = T[k]; } }, process.env.TUNE);
   await p.evaluate(([h, s, t]) => { const d = PC3.Rec.get(); d.hero = h; d.stage = s; d.tier = t; const c = PC3.Rec.cur(s); c.tierOpen = 3; PC3.front.go(); }, [hero, stage, tier]);
   await p.waitForFunction(() => PC3.game && (PC3.game.state === 'intro' || PC3.game.state === 'play'), null, { timeout: 60000 });
@@ -51,6 +52,7 @@ const URL = 'http://localhost:' + (process.env.PORT || 8765) + '/play3d.html?dev
       if (useless(c)) s -= 5;
       return s;
     }
+    R.hud.dareWindow = function (ids, king, done) { const D = window.__dare || 0; (R._dares = R._dares || []).push([king ? 'king' : 'zone', ids.slice(0, D)]); done(ids.slice(0, D)); };      // DARE=0..3: how many it takes
     R.hud.cards = function (title, opts, cb) {
       if (/^LEVEL/.test(title)) {
         B.hands.push({ t: R.t, lv: R.level, n: opts.length, w: opts.filter(o => o.kind === 'w' || o.kind === 'nw').length, use: opts.filter(o => !useless(o)).length,

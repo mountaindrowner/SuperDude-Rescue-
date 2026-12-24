@@ -1,4 +1,5 @@
-// events3d.js - CITY EVENTS (v0.99.96, phase 7 part 3; DECISIONS F61; docs/pb_compare/06_run.md RUN-12).
+// events3d.js - CITY EVENTS, and below them the DARES (one file: the page holds 512).
+// CITY EVENTS (v0.99.96, phase 7 part 3; DECISIONS F61; docs/pb_compare/06_run.md RUN-12).
 // PokéBonk's rule and why it works: now and then the whole world changes for half a minute (the sky shifts, a banner says
 // what to do), it is a risk AND a present, it hits the crowd as well as you, it never overlaps a boss, and none comes
 // twice in a run. Our four, out of our own world, one in each zone:
@@ -225,4 +226,115 @@ window.PC3 = window.PC3 || {};
       if (A.id === 'jello') for (i = 0; i < 2; i++) { var w = (t * 0.55 + i * 0.5) % 1; g.add(x, 0.07, z, 2 + w * 9, PC3.GLOW.ring, i ? [1, 0.55, 0.8] : A.rgb, (1 - w) * 0.35); }
     });
   })();
+})();
+
+// ================= DARES (v0.99.97, DECISIONS F62; docs/pb_compare/06_run.md RUN-4.04) =================
+// PokéBonk asks right before the hard part: want it harder? Every "yes" is a prize, and "no" is always fine. It works
+// because YOU chose it: a hard fight feels brave, not unfair. Ours come up as you step into a portal:
+//   into the next ZONE     harder snacks until that zone's portal opens, a CHEST for each dare
+//   to the KING            a harder King, GOLD for each dare (you win the run right after, so a chest would be wasted)
+// run.dare = { m: {id: true}, ids, king, on }. Numbers: tuning.js DARE3D. Tests + bots: run.noDare = true.
+(function () {
+  var S = PC.SNACK, X = S.DARE3D, U = 32, Run = PC3.Run.prototype;
+  if (!X) return;
+  function pct(k) { return Math.round((k - 1) * 100); }
+  function clock() { var F = S.FAIR3D || {}, L = F.KING_SEC || [60]; return Math.round(L[L.length - 1] * X.CLOCK / 5) * 5; }
+  var D = PC3.DARES = {
+    crowd:  { name: 'BIG CROWD', icon: 'still_d1_popcorn', line: 'A third more snacks' },
+    tough:  { name: 'TOUGH SNACKS', icon: 'icon_passive_coat', line: 'Snacks have ' + pct(X.TOUGH) + '% more health' },
+    fast:   { name: 'SPEEDY SNACKS', icon: 'icon_passive_shoes', line: 'Snacks run ' + pct(X.FAST) + '% faster' },
+    hits:   { name: 'HARD HITTERS', icon: 'icon_weapon_haymaker', line: 'Snacks hit ' + pct(X.HITS) + '% harder' },
+    roll:   { name: 'ROLLING TROUBLE', icon: 'still_d3_donut', line: 'Rolling snacks charge at you again and again' },
+    quick:  { king: true, name: 'NO REST', icon: 'icon_passive_fan', line: 'The King attacks much more often' },
+    big:    { king: true, name: 'EXTRA LARGE KING', icon: 'icon_passive_growth', line: 'The King has a third more health' },
+    strong: { king: true, name: 'STRONG KING', icon: 'icon_weapon_haymaker', line: 'The King hits ' + pct(X.STRONG) + '% harder' },
+    party:  { king: true, name: 'SNACK PARTY', icon: 'still_d1_fry', line: 'Snacks keep joining the fight' },
+    clock:  { king: true, name: 'BEAT THE CLOCK', icon: 'icon_passive_slowcooker', line: 'Beat the King in ' + clock() + ' seconds' },
+    rocks:  { king: true, name: 'FALLING ROCKS', icon: 'icon_weapon_strike', line: 'Rocks fall during the whole fight' },
+  };
+  Run.dareOffer = function (king) {
+    var L = Object.keys(D).filter(function (k) { return !!D[k].king === !!king; }), o = []; while (o.length < X.OFFER && L.length) o.push(L.splice(Math.floor(Math.random() * L.length), 1)[0]); return o;
+  };
+  Run.dareOn = function (id) { var A = this.dare; return !!(A && A.on && A.m[id]); };
+  Run.dareTake = function (ids, king) { if (!ids.length) { this.dare = null; return; } var m = {}; ids.forEach(function (k) { m[k] = true; }); this.dare = { m: m, ids: ids, king: !!king, on: false, lost: 0, t: 0 }; };
+  function gold() { return Math.round(X.GOLD * ((S.TIERS3D || [])[(PC3.tier || 1) - 1] || { gold: 1 }).gold); }
+  PC3.dareGold = gold;
+  function wrap(n, f) { var o = Run[n]; if (o) Run[n] = function () { return f.call(this, o, arguments); }; }
+
+  // the question, once per portal
+  wrap('enterPortal', function (o, a) {
+    var P = this.portal, king = !(P && P.next), self = this, go = a;
+    if (this.noDare || !P || P.asked || this.state !== 'play') return o.apply(this, a);
+    P.asked = true; this.state = 'cards'; this.moveAmt = 0;
+    this.hud.dareWindow(this.dareOffer(king), king, function (ids) { self.hud.closeCards(); self.state = 'play'; self.dareTake(ids, king); if (ids.length && PC3.SFX) PC3.SFX.play('challenge'); o.apply(self, go); });
+  });
+  wrap('nextStage', function (o, a) { var A = this.dare; if (A && A.on) this.dare = A = null; var r = o.apply(this, a); if (A && !A.king) { A.on = true; A.roll = X.ROLL_EVERY * 0.6; } return r; });
+  wrap('startIntro', function (o, a) { if (!a[0]) this.dare = null; return o.apply(this, a); });
+  // a zone's dares are won when its portal opens
+  wrap('openPortal', function (o, a) {
+    var r = o.apply(this, a), A = this.dare, n, i, k, x, y, an; if (!A || !A.on || A.king) return r;
+    A.on = false; n = A.ids.length;
+    for (i = 0; i < n; i++) { for (k = 0; k < 14; k++) { an = (i / n + k * 0.13) * 6.283; x = this.px + Math.cos(an) * 95; y = this.py + Math.sin(an) * 95; if (this.validSpot(x, y, 18)) break; } this.dropChest(x, y, 'item'); this.gfx.glow.burst(x / U, 0.2, -y / U, 0.4, 4, 0.6, PC3.GLOW.ring, PC3.COL.gold); }
+    this.hud.toast(n > 1 ? n + ' DARES DONE! ' + n + ' CHESTS!' : 'DARE DONE! A CHEST FOR YOU!', '#a8e04a'); this.dare = null; if (this.goal) this.goal('dares', n); return r;
+  });
+
+  // ---- what they do: the zone ----
+  wrap('dirCrowd', function (o, a) { return o.apply(this, a) * (this.dareOn('crowd') ? X.CROWD : 1); });
+  wrap('addEnemy', function (o, a) {
+    var e = o.apply(this, a); if (!e || !this.dare || !this.dare.on || e.key === 'piggy') return e;
+    if (this.dareOn('tough')) e.hp = e.maxHp = Math.round(e.maxHp * X.TOUGH); if (this.dareOn('fast')) e.spd *= X.FAST; if (this.dareOn('hits')) e.dmg *= X.HITS; return e;
+  });
+  wrap('director', function (o, a) {
+    var A = this.dare, dt = a[0]; if (A && A.on) { if (A.king) this.dareKing(A, dt); else if (A.m.roll && !this.overtime && (A.roll -= dt) <= 0) { A.roll = X.ROLL_EVERY; this.spawnRollers(); } }
+    return o.apply(this, a);
+  });
+  // ---- the King ----
+  wrap('spawnBoss', function (o, a) {
+    var r = o.apply(this, a), B = this.boss, A = this.dare; if (!a[1] || !A || !A.king || !B) return r;
+    A.on = true; if (A.m.big) { B.hp = B.maxHp = Math.round(B.maxHp * X.BIG); B.sc *= 1.12; B.hU *= 1.12; } if (A.m.strong) B.dmg = Math.round(B.dmg * X.STRONG); if (A.m.quick) B.impTold = true; if (A.m.clock) A.left = clock(); A.party = 5; A.rock = 6;
+    return r;
+  });
+  wrap('bossImp', function (o, a) { return o.apply(this, a) + (this.dareOn('quick') && a[0] && a[0].king ? X.QUICK : 0); });
+  wrap('punish', function (o, a) {
+    if (!this.dareOn('strong')) return o.apply(this, a);
+    var RB = S.BOSSRULES3D, c = RB && RB.HIT_CAP; a = Array.prototype.slice.call(a); a[0] *= X.STRONG; if (RB) RB.HIT_CAP = c * X.STRONG; try { return o.apply(this, a); } finally { if (RB) RB.HIT_CAP = c; }
+  });
+  Run.dareKing = function (A, dt) {
+    var B = this.boss, R = this.arena, i, an, e; if (!B || B.dead || !R) return;
+    if (A.m.clock && !A.late) { A.left -= dt; if (A.left <= 0) { A.late = true; A.lost++; this.hud.toast('TOO SLOW! THAT DARE IS LOST', '#ff9d3b'); } }
+    if (A.m.party && (A.party -= dt) <= 0) {
+      A.party = X.PARTY_EVERY; for (i = 0; i < X.PARTY_N && this.enemies.length < X.PARTY_MAX; i++) { an = Math.random() * 6.283; e = this.addEnemy(this.makeDef(Math.floor(Math.random() * 3), false), R.x + Math.cos(an) * R.R * 0.85, R.y + Math.sin(an) * R.R * 0.85); }
+    }
+    if (A.m.rocks && !(B.phase >= 3) && (A.rock -= dt) <= 0) {
+      A.rock = X.ROCKS_EVERY; for (i = 0; i < X.ROCKS_N; i++) { an = Math.random() * 6.283; var d = i ? 60 + Math.random() * 140 : Math.random() * 40; this.zone({ shape: 'circle', x: this.px + Math.cos(an) * d, y: this.py + Math.sin(an) * d, r: 48, T: 1.05 + i * 0.12, dmg: 14, kb: 380, fx: 'slam' }); }
+    }
+  };
+  // the clock rides on the King's own name plate (nothing new on a phone's screen)
+  wrap('updateBoss', function (o, a) {
+    var r = o.apply(this, a), A = this.dare, B = this.boss; if (A && A.on && A.m.clock && !A.late && B && B.king && this.hud.bossName) { var s = Math.max(0, Math.ceil(A.left)); this.hud.bossName.textContent = B.name + '  ' + Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + s % 60; } return r;
+  });
+  wrap('bossDown', function (o, a) {
+    var B = a[0], A = this.dare, r = o.apply(this, a), n; if (!B.king || !A || !A.on || !A.king) return r;
+    A.on = false; n = A.ids.length - A.lost; this.dare = null; if (n < 1) return r;
+    var g = this.gold; this.addGold(X.GOLD * n); this.hud.toast((n > 1 ? n + ' DARES' : 'DARE') + ' WON! +' + (this.gold - g) + ' GOLD', '#ffc93c'); if (this.goal) this.goal('dares', n); return r;
+  });
+
+  // ---- the window: tap the ones you dare, then the big key ----
+  PC3.Hud.prototype.dareWindow = function (ids, king, done) {
+    var self = this, H = PC3.HudKit, o = this.overlay, on = {}, B = [], go; o.innerHTML = ''; o.style.display = 'flex';
+    var body = H.panelIn(o, 'DARES', 'min(96vw, 860px)'); if (body._panel) body._panel.classList.add('ui-open');
+    H.titleOf(body, 'FEELING BRAVE?', 'white').classList.add('rib');
+    H.el('div', 'h-fnote top', body, king ? 'Make the King harder? You win gold for each dare!' : 'Make the next zone harder? You win a chest for each dare!');
+    var list = H.el('div', 'h-cards h-dare', body); if (PC3.UI) PC3.UI.sfx('uiOpen');
+    function n() { return ids.filter(function (k) { return on[k]; }).length; }
+    function paint() { var c = n(); ids.forEach(function (k, i) { B[i].classList.toggle('on', !!on[k]); }); go.textContent = c ? 'TAKE ' + c + (c > 1 ? ' DARES!' : ' DARE!') : 'NO DARES'; go.className = 'h-btn' + (c ? ' main' : ''); }
+    function flip(i) { var k = ids[i]; if (!k) return; on[k] = !on[k]; if (PC3.UI) PC3.UI.sfx('uiToggle'); paint(); }
+    function ok() { if (self.locked() || !self._ok) return; self._ok = self._pick = null; if (PC3.UI) PC3.UI.sfx('uiClick'); done(ids.filter(function (k) { return on[k]; })); }
+    ids.forEach(function (k, i) {
+      var q = D[k], b = H.el('button', 'h-card dr', list, '<div class="cb"><img src="' + H.art(q.icon) + '"><span class="tick">&#10003;</span></div><div class="ct"><div class="cn">' + q.name + '</div><div class="cd">' + q.line + '</div><div class="pz"><img src="' + H.art(king ? 'item_piggy' : 'pickup_chest_1') + '">+' + (king ? gold() + ' GOLD' : '1 CHEST') + '</div></div><span class="ck">' + (i + 1) + '</span>');
+      b.style.animationDelay = (i * 0.05) + 's'; b.addEventListener('click', function (e) { e.stopPropagation(); if (!self.locked()) flip(i); }); B.push(b);
+    });
+    go = H.el('button', 'h-btn', H.el('div', 'h-darego', body)); go.addEventListener('click', function (e) { e.stopPropagation(); ok(); });
+    this._pick = flip; this._ok = ok; paint(); this.lockInput(list);
+  };
 })();

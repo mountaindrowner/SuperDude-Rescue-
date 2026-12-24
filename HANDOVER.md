@@ -16,6 +16,14 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-24 - v0.99.97 (page Version 113): PHASE 7 PART 3b: DARES + KEVIN'S AND CARLOS'S START (Mark: "Go!"; F62, F63). PART 3 IS DONE.**
+  - FEELING BRAVE? at every portal: 0 to 3 dares, chests (zones) or gold (the King). New goal DAREDEVIL.
+  - Bot (tier 1, Main Street): Danny 375 s with no dares, 284 s with 3 at every portal. Kevin 258 s (was 120 in the park).
+  - First minute, snacks stopped (bot, average): Kevin 30 -> 60, Carlos 37 -> 72 (Danny and Mark 90 to 100). Whole runs: Kevin 378 s in the park, Carlos 380 s.
+  - ASK MARK: electricity in Mark's pops; earning stages (F53).
+  Suite 254/254.
+  NEXT: PHASE 7 PART 4: ENDLESS LUNCH + SNACK OF THE DAY.
+
 - **2026-12-24 - v0.99.96 (page Version 112): PHASE 7 PART 3a: CITY EVENTS (Mark: "Go, start with city events"; F61).**
   - One in each zone, 25-30 s: SODA RAIN, PIE FIGHT, JELLO QUAKE, RUNAWAY PIGGY BANK. A present at the end (35% of a level + gold). New goal LOCAL HERO.
   - Bot (tier 1): Danny street 374 s and jungle 398 s, Mark jungle 231 s, Kevin park 120 s (level 1 at 51 s, BEFORE his first event: the old

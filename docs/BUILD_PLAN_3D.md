@@ -36,7 +36,7 @@ PokéBonk does this well, and is it unmistakably Super Dude Danny?
 | ~~Each character grows the more you play them~~ | HERO LEVELS | DONE v0.99.94 |
 | ~~Your character EVOLVES in the middle of a run, with a big show~~ | SUIT UPGRADES | DONE v0.99.94 |
 | ~~Allies you win join the fight~~ | none: DROPPED, Mark does not want helpers or groups (F60) | never |
-| Harder-on-demand: seals, greed altars, cursed chests, paid in loot | DARES | 7, part 3 (next) |
+| ~~Harder-on-demand, paid in loot~~ | DARES | DONE v0.99.97 |
 | ~~Surprise events that change a whole zone for half a minute~~ | CITY EVENTS | DONE v0.99.96 |
 | Endless mode; a daily twist, the same for everyone | ENDLESS LUNCH, SNACK OF THE DAY | 7, part 4 |
 | Characters, items and maps are EARNED | ask Mark (F53, 14.4) | 7 |

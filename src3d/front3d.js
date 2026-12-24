@@ -451,6 +451,7 @@ window.PC3 = window.PC3 || {};
       '<div>Stand in a green SHRINE for a boost. Touch a purple one to call a challenge.</div>' +
       '<div>Every run is THREE ZONES, from morning to sunset, with MINIBOSSES, a GIANT snack and a STAMPEDE along the way. When a zone\'s PORTAL opens, step in for the next zone (you keep your build). After the third, the portal takes you to the KING!</div>' +
       (PC3.CITY_EVENTS ? '<div><b>CITY EVENTS</b> Once in every zone the whole city goes crazy: SODA RAIN, a PIE FIGHT, a JELLO QUAKE or a RUNAWAY PIGGY BANK. Get through it for a present!</div>' : '') +
+      (PC3.DARES ? '<div><b>DARES</b> At every portal you can make it harder: pick 1, 2 or 3 dares. Win them for chests, or for gold when you beat the King. You can always say no!</div>' : '') +
       (PC3.HeroLv ? '<div><b>HEROES GROW</b> Your suit upgrades at level 10 and 20 of a run. And every hero has their own level that goes up the more you play them, with perks you keep.</div>' : '') +
       (PC3.Goals ? '<div><b>GOALS</b> pay gold for the SHOP: long ones to work on, plus 3 small jobs every day. Beat a King fast for a better MEDAL!</div>' : '') +
       '<div>Pick your POWERS at each level up: REROLL, SKIP or BANISH the cards you do not want. TIER 2 and TIER 3 make the snacks tougher.</div>' + (PC3.FUSIONS ? '<div>Get 2 weapons to LEVEL ' + PC.SNACK.FUSE3D.AT + ' and take them to THE BLENDER. It FUSES them into one, and you get a weapon slot back! The COOKBOOK shows what goes together.</div>' : ''));
@@ -507,7 +508,7 @@ window.PC3 = window.PC3 || {};
     setTimeout(function () { self.close(); }, 1900);
   };
   PC3.Front.tip = function () {
-    var tips = ['City events! In a PIE FIGHT the pies hit the snacks too.', 'JELLO QUAKE? Jump, and land on the snacks!', 'A RUNAWAY PIGGY BANK spills coins every time you hit it.', 'Your suit upgrades at level 10 and level 20!', 'Every hero has their own level. Play one more to unlock perks.', 'Finish GOALS and daily jobs for gold to spend in the SHOP.', 'Beat a King fast to win a GOLD medal.', 'Hop over Big Frank\'s stomp ring!', 'Slide right through a crowd of snacks.', 'Golden shrines only offer LEGENDARY boosts.',
+    var tips = ['Feeling brave? Take a DARE at a portal for a better prize.', 'City events! In a PIE FIGHT the pies hit the snacks too.', 'JELLO QUAKE? Jump, and land on the snacks!', 'A RUNAWAY PIGGY BANK spills coins every time you hit it.', 'Your suit upgrades at level 10 and level 20!', 'Every hero has their own level. Play one more to unlock perks.', 'Finish GOALS and daily jobs for gold to spend in the SHOP.', 'Beat a King fast to win a GOLD medal.', 'Hop over Big Frank\'s stomp ring!', 'Slide right through a crowd of snacks.', 'Golden shrines only offer LEGENDARY boosts.',
       'A weapon at max level plus its partner evolves in a chest.', 'Gold chests get pricier each time you open one.',
       'Rare cards carry a bonus boost.', 'Jump pads reach the rooftops, where most snacks cannot follow.'];
     return tips[(Math.random() * tips.length) | 0];

@@ -536,6 +536,7 @@ window.PC3 = window.PC3 || {};
   };
 
   // ---- overlays ------------------------------------------------------
+  PC3.HudKit = { el: el, art: art, panelIn: function () { return panelIn.apply(null, arguments); }, titleOf: function () { return titleOf.apply(null, arguments); } };      // for windows made in other files (events3d DARES)
   // the overlays are console panels with pixel titles (v0.99.47)
   function titleOf(parent, text, col, scale) {
     var t = el('div', 'h-ctitle', parent);
@@ -659,10 +660,11 @@ window.PC3 = window.PC3 || {};
     }
     this.lockInput(list);
   };
-  PC3.Hud.prototype.closeCards = function () { if (this._pick || this.overlay.style.display !== 'none') this._closeT = performance.now(); this.overlay.style.display = 'none'; this.overlay.innerHTML = ''; this._pick = null; };
+  PC3.Hud.prototype.closeCards = function () { if (this._pick || this.overlay.style.display !== 'none') this._closeT = performance.now(); this.overlay.style.display = 'none'; this.overlay.innerHTML = ''; this._pick = this._ok = null; };
   PC3.Hud.prototype.key = function (code) {
     var m = /^(Digit|Numpad)([1-4])$/.exec(code);
     if (m && this._pick && !this.locked()) this._pick(parseInt(m[2], 10) - 1);
+    if ((code === 'Enter' || code === 'NumpadEnter' || code === 'Space') && this._ok) this._ok();                // v0.99.97 the dares' big key
   };
 
   var MENU_COL = { 'PAUSED': 'cyan', 'READY?': 'lime', 'YOU WON!': 'gold', 'YOU SURVIVED!': 'lime', 'LUNCH IS OVER!': 'red' };
@@ -714,6 +716,7 @@ window.PC3 = window.PC3 || {};
     if (BM && R.ultName) h += '<div class="l2">BIG MOVE: <b>' + R.ultName() + '</b> &nbsp; ' + (R.ult >= 2 ? 'SUPER!' : R.ult >= 1 ? 'READY!' : Math.floor((R.ult || 0) * 100) + '%') + '</div>';
     var FN = R.fuseNeeds ? R.fuseNeeds() : [];                    // v0.99.83 what can fuse, or what is closest
     if (FN.length) h += '<div class="l2 fz">' + (R.fusePairs().length ? 'READY FOR THE BLENDER: ' : 'NEXT FUSION: ') + FN.join('<br>') + '</div>';
+    if (R.dare && R.dare.on) h += '<div class="l2">DARES: <b>' + R.dare.ids.map(function (k) { return PC3.DARES[k].name; }).join(', ') + '</b></div>';
     if (PC3.COMBOS) h += '<div class="l2">COMBOS THIS RUN: <b>' + (R.combos || 0) + '</b> &nbsp; FOUND <b>' + PC3.combosFound() + ' OF 6</b></div>';
     if (PC3.Goals && !R.noGoals) h += PC3.Goals.jobLines();         // v0.99.90 today's three
     return h + '</div>';
