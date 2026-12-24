@@ -609,6 +609,10 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   So: (1) KEEP GOING, a cut-off run is given back, whatever cut it off; (2) an upright phone holds 78 MB of textures, not 249, with the same render size.
   WHEN MARK MAY BE PLAYING, an update to the page restarts his game: tell him before or after, and ship once, not five times in a row.
 
+- **F78. THE PORTRAIT CAMERA STAYS AS IT IS** (Mark, 2026-12-24, on 1.0.5: "It seems to be working fine so far. Like, the camera doesn't need to necessarily change. It does work. I
+  just want you to keep that in consideration."). Offered: a closer camera on an upright phone. Not wanted now: do not change it unless he asks. What he does want: every new thing is
+  designed and checked on an upright phone (402 x 874) first.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

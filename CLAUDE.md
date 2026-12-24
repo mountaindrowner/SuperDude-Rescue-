@@ -467,7 +467,7 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
   the lost-graphics-card handling (`#gfxlost`) and `PC3.BlackBox` (`pc3d.live` = the note of a run going on, `pc3d.crash` = the last 3 deaths, `pc3d.lite` = MEDIUM graphics after one).
   Anything PAINTED at load must be repaintable in `onContextRestoredObservable`. Leave a run with `PC3.leave()`, never `location.reload()`. `tools/soak3d.js <hero> <seed> <W> <H> <wall sec>` =
   a whole drawn run with memory; `tools/cover_all3d.js w|b|h` = everything drawn once.
-- v1.0.5 AN UPRIGHT PHONE (DECISIONS F77; Mark plays on his phone in portrait, on the claude.ai page): judge everything at 402 x 874 first. `PC3.RunSave` (main3d): the run is kept in `pc3d.run`
+- v1.0.5 AN UPRIGHT PHONE (DECISIONS F77, F78; Mark plays on his phone in portrait, on the claude.ai page): judge everything at 402 x 874 first; the portrait camera stays as it is. `PC3.RunSave` (main3d): the run is kept in `pc3d.run`
   every 4 s and given back after a restart ("YOUR RUN IS SAFE!"). A NEW NUMBER THAT LIVES ON THE RUN AND MUST SURVIVE goes in its `NUM` / `OBJ` list; weapons keep every plain field, `mods`, `base0`,
   `parents`. `PC3.phone()` (?phone=1 / 0): ground at 1x, half size robot atlases, `SnackSprites.want` (only the stage's snacks), the suit 2 levels early. mech3d `seal(mat)` uploads an atlas AFTER it is
   painted. An update of the claude.ai page RELOADS every open copy. `PHONE=1 node tools/soak3d.js ...`.

@@ -21,7 +21,8 @@
   - Textures on a phone 249 -> 78 MB, same render size. Three full phone runs drawn: no errors, memory flat.
   - Fixed: HOTPLATE's stored picture was taken before he was painted (black after a lost graphics card, since 1.0.4).
   Suite 279/279.
-  NEXT: ask him how portrait FEELS (the hero is mid screen and the bottom third is empty ground: a portrait camera pass?); boost BUNKER FRIDGE / TOASTER ZAP / SMOOTHIE STRAW if he says yes; the upload.
+  Mark on 1.0.5: "working fine so far". The portrait camera STAYS (F78): just keep the upright phone in mind for everything.
+  NEXT: boost BUNKER FRIDGE / TOASTER ZAP / SMOOTHIE STRAW if he says yes; the upload.
 
 - **2026-12-24 - v1.0.4 (page Version 120): THE CRASH MARK SAW ON MAIN STREET (F76).** Not reproduced; every likely cause removed.
   - Hidden canvases 162 -> 22 MB, JS 110 -> 54 MB; the lost graphics card pauses and repaints; chests open with ENTER / SPACE; a sound can not stop a frame; THE BLACK BOX.
