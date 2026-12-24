@@ -613,6 +613,10 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   just want you to keep that in consideration."). Offered: a closer camera on an upright phone. Not wanted now: do not change it unless he asks. What he does want: every new thing is
   designed and checked on an upright phone (402 x 874) first.
 
+- **F79. THE THREE WEAKEST EVOLUTIONS, BOOSTED** (Mark, 2026-12-24: "Boost them"). Crowd damage a second, the middle evolution = 1343 (`tools/audit3d.js`): TESLA TOASTER 427 -> 1307
+  (two zaps at once), BUNKER FRIDGE 566 -> 944, MEGA SMOOTHIE 354 -> 957 (7 sips, 5 before). The last two stay a bit under the middle: they also protect or heal. A hero who stands still
+  lives as long as before (~14 s, `tools/tank3d.js`). And a BUG in every TOASTER ZAP: a new zap cut off the one still jumping; `w.chains` is a list now. The 2D game is untouched (EVO3D).
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

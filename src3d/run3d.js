@@ -188,6 +188,9 @@ window.PC3 = window.PC3 || {};
   // v0.99.58 3D-only evolutions for weapons the 3D game reworked (the shared
   // src/data/evolutions.js recipe stays the 2D game's): same partner, new effect
   PC3.EVO3D = {
+    // v1.0.6 (Mark: "Boost them", DECISIONS F79): the three weakest evolutions, brought up by measuring (tools/audit3d.js)
+    zap: { apply: function (w) { w.name = 'TESLA TOASTER'; w.twin = true; w.jumps = 8; w.dmg = 34; w.cd = 0.85; } },
+    fridge: { apply: function (w) { w.name = 'BUNKER FRIDGE'; w.orbit = true; w.dmg = 68; w.length = 78; w.kb = 2.6; } },
     beam: { name: 'COMET BARRAGE', desc: '3 beams that fire super fast!', apply: function (w) { w.beams = 3; w.cd = 2.4; w.dmg = 80; w.width = 44; } },
     microwave: { name: 'POPCORN OVEN', desc: 'Cooks all around you!', apply: function (w) { w.full = true; w.dmg = 11; w.range = 190; w.cd = 0.6; w.popAt = 2; w.popDmg = 26; w.popR = 80; } },
   };
@@ -1267,21 +1270,26 @@ window.PC3 = window.PC3 || {};
       // v0.99.63 (Mark: "chains, and then it chains to the next one ... a little bit slower"): the
       // bolt hops ONE snack at a time, ZAP_HOP apart, so you watch it travel down the line
       if (w.arcs) for (var q = w.arcs.length - 1; q >= 0; q--) { w.arcs[q].t -= dt; if (w.arcs[q].t <= 0) w.arcs.splice(q, 1); }
-      var C = w.chain;
-      if (C) {
-        C.t -= dt;
-        if (C.t <= 0) {
-          var cur = C.cur;
-          if (cur && cur.hp > 0) this.zapHop(w, C, cur, k);
-          cur = C.j < C.n ? this.nearestTo(C.from.x, C.from.y, ZAP_JUMP, C.hit) : null;
-          if (cur) { C.cur = cur; C.t = ZAP_HOP; } else w.chain = null;
-        }
+      // v1.0.6 every zap finishes its own trip: a new one used to cut off the one still jumping, so "1 more jump" and "fires faster" were lost
+      w.chains = w.chains || [];
+      for (var ci = w.chains.length - 1; ci >= 0; ci--) {
+        var C = w.chains[ci]; C.t -= dt;
+        if (C.t > 0) continue;
+        var cur = C.cur;
+        if (cur && cur.hp > 0) this.zapHop(w, C, cur, k);
+        cur = C.j < C.n ? this.nearestTo(C.from.x, C.from.y, ZAP_JUMP, C.hit) : null;
+        if (cur) { C.cur = cur; C.hit[cur.id] = 1; C.t = ZAP_HOP; } else w.chains.splice(ci, 1);
       }
       if (!cool(this, w, dt, st)) return;
       var first = this.nearest(230);
       if (!first) { w.cdT = 0.3; return; }
       w.arcs = w.arcs || [];
-      w.chain = { cur: first, from: { x: this.px, y: this.py, hU: null, hero: true }, hit: {}, n: w.jumps + 1 + (st.extraProj || 0), j: 0, t: 0 };
+      // the TESLA TOASTER throws two at once, at two different snacks: they leave each other's alone as they go through the crowd
+      var hitZ = {}, nz = w.twin ? 2 : 1;
+      for (var zi = 0; zi < nz && first; zi++) {
+        w.chains.push({ cur: first, from: { x: this.px, y: this.py, hU: null, hero: true }, hit: hitZ, n: w.jumps + 1 + (st.extraProj || 0), j: 0, t: zi * 0.05 });
+        hitZ[first.id] = 1; first = this.nearestTo(this.px, this.py, 230, hitZ) || first;      // all alone (a King): it gets both
+      }
       this.gfx.glow.burst(this.px / U, this.alt + 1.1, -this.py / U, 0.6, 2.2, 0.15, PC3.GLOW.star, w.evolved ? PC3.COL.purple : PC3.COL.cyan);   // the spark leaves your hand
       this.shake = Math.max(this.shake, 0.05);
     },
@@ -3236,7 +3244,7 @@ window.PC3 = window.PC3 || {};
     var gfx = this.gfx;
     ['turrets', 'm', 'patches', 'flying', 'walls', 'segs', 'wv', 'p', 'g', 'arcs'].forEach(function (k) { if (Array.isArray(w[k])) w[k].length = 0; });
     if (w.pend) { (w.pend.marks || []).slice(w.pend.fired).forEach(function (d) { gfx.freeDecal(d); }); w.pend = null; }
-    w.v = null; w.chain = null; w.seen = 0; w.hitCd = {};
+    w.v = null; w.chains = null; w.seen = 0; w.hitCd = {};
   };
   PC3.Run.prototype.nextStage = function () {
     var D = PC3.District, gfx = this.gfx;

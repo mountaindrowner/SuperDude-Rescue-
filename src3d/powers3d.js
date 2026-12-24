@@ -49,7 +49,7 @@ window.PC3 = window.PC3 || {};
     grease:    { arch: 'TRAIL',     f: { dmg: ['dmg'], area: ['segR'], dur: ['life'] }, perk: { set: { slow: true }, say: 'Slows snacks too!' } },
     vortex:    { arch: 'VORTEX',    f: { dmg: ['dmg'], cd: ['cd'], area: ['radius'], dur: ['dur'], status: ['pull'] }, perk: { set: { grind: true }, say: 'Grinds the pile!' } },
     fridge:    { arch: 'WALL',      f: { dmg: ['dmg'], cd: ['cd'], area: ['length'], dur: ['life'] } },
-    straw:     { arch: 'DRAIN',     f: { dmg: ['dmg'], cd: ['cd'], count: ['sips'], status: ['sip'], crit: 1 }, n: 'sip', max: 7 },
+    straw:     { arch: 'DRAIN',     f: { dmg: ['dmg'], cd: ['cd'], count: ['sips'], status: ['sip'], crit: 1 }, n: 'sip', max: 10 },
     drone:     { arch: 'HELPER',    f: { dmg: ['dmg'], cd: ['fireCd'], count: ['count'], area: ['range'], crit: 1 }, n: 'helper', max: 4 },
     sentry:    { arch: 'TURRET',    f: { dmg: ['dmg'], cd: ['fireCd'], count: ['maxTurrets'], area: ['range'], dur: ['life'], crit: 1 }, n: 'turret', max: 6 },
   };
@@ -67,7 +67,7 @@ window.PC3 = window.PC3 || {};
   nw('mines', 'JELLO TRAPS', 'Drops jello that goes boom', { cd: 2.6, dmg: 20, count: 2, radius: 58, life: 14 },
     ['slowcooker', 'JELLO MINEFIELD', 'Booms that leave more jello!', function (w) { w.count = 4; w.dmg = 40; w.radius = 78; w.cd = 2.2; w.split = true; }]);
   nw('straw', 'SMOOTHIE STRAW', 'Sips snacks and heals you', { cd: 1.3, dmg: 11, sips: 1, range: 250, sip: 1 },
-    ['leftovers', 'MEGA SMOOTHIE', 'Sips a whole crowd!', function (w) { w.sips = 5; w.dmg = 26; w.cd = 0.9; w.sip = 1.6; w.range = 330; }]);
+    ['leftovers', 'MEGA SMOOTHIE', 'Sips a whole crowd!', function (w) { w.sips = 7; w.dmg = 64; w.cd = 0.9; w.sip = 1.6; w.range = 330; }]);
   nw('pin', 'ROLLING PIN', 'Rolls through a line of snacks', { cd: 2.3, dmg: 20, pins: 1, width: 46, speed: 420 },
     ['shoes', 'STEAMROLLER', 'Giant pins flatten everything!', function (w) { w.pins = 3; w.dmg = 52; w.width = 80; w.cd = 1.5; }]);
   nw('gumdrop', 'MEGA GUMBALL', 'Drops a giant gumball on snacks', { cd: 4, dmg: 40, count: 1, radius: 74 },

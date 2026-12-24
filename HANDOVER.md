@@ -16,6 +16,10 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-24 - v1.0.6 (page Version 122): THE THREE WEAK EVOLUTIONS BOOSTED (F79),** measured before / after; a new zap no longer cuts off the last one.
+  Suite 280/280.
+  NEXT: Mark uploads 1.0.6 to itch; then his playtest notes. Weak at level 8 too (not evolved, not asked): SMOOTHIE STRAW 119, FREEZE RAY 106 (the middle is ~600).
+
 - **2026-12-24 - v1.0.5 (page Version 121): HIS PHONE, UPRIGHT (F77).** The crash was the page restarting (a new version going up, or the phone running out of memory; not known which).
   - KEEP GOING: hero, build, items, level, zone, time, suit come back after any restart (tested: a reload and a killed page). LAST STOP now says PAGE RELOADED, or gives the note of a run that died.
   - Textures on a phone 249 -> 78 MB, same render size. Three full phone runs drawn: no errors, memory flat.
