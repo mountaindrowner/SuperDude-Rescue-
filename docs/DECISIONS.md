@@ -29,7 +29,7 @@ Danny (H4).
   - **We never take:** code, art, sounds, music, fonts, names, text or creatures.
   - **It must not feel like a Pokémon clone.** Each idea is rebuilt from OUR world. Already done this way: element types became
     FLAVORS, move fusion became THE BLENDER, ultimates became the BIG MOVES, their Lab became DANNY'S LAB, zones became a day in
-    Adventure City. Still to translate: catching allies becomes RESCUING helpers, a character evolving becomes a SUIT UPGRADE.
+    Adventure City. Still to translate: catching allies has NO version here (F60), a character evolving becomes a SUIT UPGRADE.
   - Mark's own calls win over PokéBonk's way. Kid-safe wins over both (no prize wheels, no streak pressure, no real money).
 - **V1. A homage to Megabonk, not a copy** (the first north star, 2026-12-01; V0 leads now, and PokéBonk is itself built on
   Megabonk's formula, so nothing here is undone). Its feel, pacing and kinds of
@@ -489,7 +489,7 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
 - **F53. PHASE 7 HAS STARTED, part 1: GOALS, TODAY'S JOBS, MEDALS** (same message: "then start phase 7"). Built from the biggest gaps in
   docs/pb_compare/07_meta.md (META-6, META-8). Our choices, open to his say: gold only as the prize (nothing that was free got
   locked); NO STREAKS and nothing ever lost for missing a day; no prize wheels, no season pass, nothing to buy with real money.
-  Later parts: growing your heroes, helpers, new modes. Ask him first: goals that UNLOCK weapons or stages, and bringing
+  Later parts: growing your heroes, dares, events, new modes (no helpers, F60). Ask him first: goals that UNLOCK weapons or stages, and bringing
   Victoria, Josh and Nayah back as things to earn (section 14.4).
 
 - **F54. SUPER DUDE MARK, THE FOURTH HERO** (Mark, 2026-12-23: "For now, the 3 heroes are good. I'd actually want you to build another
@@ -533,6 +533,10 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   cool"). Danny ROCKET GEAR / SUPER DUDE ARMOR, Mark VOLT GEAR / THUNDER ARMOR, Kevin RESCUE GEAR / WING ARMOR, Carlos STAR GEAR /
   GALAXY SUIT (the names are ours). Two changes for F51: Kevin's WING ARMOR got a flat boxy chest and armor panels round the hips
   (the first drawing was too body-hugging from the side and back), and Danny's slide from behind borrows the back-left view.
+
+- **F60. NO RESCUED HELPERS, NO GROUPS** (Mark, 2026-12-24: "No, not that. I don't want the groups or the rescue helpers."). Nobody
+  joins you or fights beside you: PokéBonk's allies have no version in our game. Do not propose them again. (Mark's MINI MARKS big
+  move is a hero's own power and stays unless he says otherwise.) Phase 7 part 3 is now DARES + CITY EVENTS only.
 
 ## 11. Performance
 

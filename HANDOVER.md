@@ -23,7 +23,7 @@
   - Build: skins live inside skin3d.js, the hidden heroes' sheets stay out of the build (the page holds 512 files).
   - ASK MARK: electricity in Mark's pops (he wears tesla coils now); earning stages (F53).
   Suite 244/244.
-  NEXT: PHASE 7 PART 3: RESCUED HELPERS (allies), DARES, CITY EVENTS.
+  NEXT: PHASE 7 PART 3: DARES + CITY EVENTS (rescued helpers / groups are DROPPED, F60). Wait for his go.
 
 - **2026-12-24 - v0.99.94 (page Version 110): PHASE 7 PART 2: HERO LEVELS + SUIT UPGRADES (Mark: "Go"; F57).**
   - Every hero has their own level, 11 perks, a HERO FILE page, XP on the results. A short first run (~70 XP) is a level-up.
@@ -33,7 +33,7 @@
   - The JUNGLE EDITION has both for Danny: a new zip was made (optional for Mark to upload).
   - ASK MARK: the suit colours and names; electricity in Mark's pops; earning stages (F53).
   Suite 244/244.
-  NEXT: PHASE 7 PART 3: RESCUED HELPERS (allies), DARES, CITY EVENTS.
+  NEXT: PHASE 7 PART 3: DARES + CITY EVENTS (rescued helpers / groups are DROPPED, F60). Wait for his go.
 
 - **2026-12-23 - v0.99.93 (page Version 109): SUPER DUDE MARK again (F56): Danny's height, a Hispanic face, faded sides + a messy comb over
   with a part, everything redrawn.**
