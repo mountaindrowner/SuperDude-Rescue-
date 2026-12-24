@@ -3691,8 +3691,8 @@ window.PC3 = window.PC3 || {};
       if (!ropes && !vines && !party && !arcade && !slime) for (var tx = 20; tx < 512; tx += 256) g.fillText('ARENA SEALED', tx, 64);
       var tex = new BABYLON.DynamicTexture('arenaTex', cv, sc, true); tex.update(true); tex.hasAlpha = true; tex.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
       var mat = new BABYLON.StandardMaterial('arenaMat', sc);
-      mat.diffuseTexture = tex; mat.emissiveTexture = tex; mat.opacityTexture = tex; mat.disableLighting = true; mat.backFaceCulling = false; mat.disableDepthWrite = true; mat.alpha = 0.9;
-      var R = A.R / U, mesh = BABYLON.MeshBuilder.CreateCylinder('arenaWall', { height: 4, diameter: R * 2, tessellation: 72, cap: BABYLON.Mesh.NO_CAP, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, sc);
+      mat.diffuseTexture = tex; mat.emissiveTexture = tex; mat.opacityTexture = tex; mat.disableLighting = true; mat.backFaceCulling = true; mat.disableDepthWrite = true; mat.alpha = 0.9;
+      var R = A.R / U, mesh = BABYLON.MeshBuilder.CreateCylinder('arenaWall', { height: 4, diameter: R * 2, tessellation: 72, cap: BABYLON.Mesh.NO_CAP, sideOrientation: BABYLON.Mesh.BACKSIDE }, sc);      // v1.0.1 seen from the INSIDE only: nothing of it between you and a camera that stands behind it
       mesh.material = mat; mesh.isPickable = false; mesh.alphaIndex = 999;
       tex.uScale = Math.round(R * 2 * Math.PI / 16);
       W = this._awall = { mesh: mesh, tex: tex, mat: mat, R: A.R, ropes: ropes, vines: vines, party: party, arcade: arcade, slime: slime };
@@ -3701,8 +3701,7 @@ window.PC3 = window.PC3 || {};
     W.mesh.position.set(A.x / U, 2 + (PC3.groundU ? PC3.groundU(A.x / U, -A.y / U) : 0), -A.y / U);
     var k = A.R / W.R; W.mesh.scaling.set(k, 1, k);
     W.tex.uOffset = ropes || vines || party || arcade || slime ? 0 : (this.t * 0.03) % 1;
-    var wcp = PC3.cam && PC3.cam.position, outside = wcp && Math.pow(wcp.x - A.x / U, 2) + Math.pow(wcp.z + A.y / U, 2) > Math.pow(A.R / U - 0.4, 2);      // the camera is behind the wall: see through it
-    W.mat.alpha = ropes || vines || party || arcade || slime ? (outside ? 0.22 : 1) : 0.75 + Math.sin(this.t * 3) * 0.12;
+    W.mat.alpha = ropes || vines || party || arcade || slime ? 1 : 0.75 + Math.sin(this.t * 3) * 0.12;
   };
   // keep Danny (and the king) inside the arena fence
   PC3.Run.prototype.fence = function () {

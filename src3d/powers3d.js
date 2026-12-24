@@ -77,7 +77,7 @@ window.PC3 = window.PC3 || {};
     ['growth', 'BALLOON PARTY', 'Every snack is a balloon!', function (w) { w.amount = 3; w.dmg = 24; w.popDmg = 34; w.popR = 86; w.cd = 0.58; w.popAt = 2; }]);
   W.grower.hero = 'mark';
   PC3.HERO_KIT.mark = 'grower';
-  PC3.HERO_ABILITY.mark = { name: 'CHAIN REACTION', line: 'Grown snacks pop, and the pop grows others.' };
+  PC3.HERO_ABILITY.mark = { name: 'SHOCKING POP', line: 'Popped snacks grow others and shoot sparks.' };
   if (PC.ROSTER && !PC.ROSTER.some(function (h) { return h.id === 'mark'; })) PC.ROSTER.push({ id: 'mark', name: 'MARK', role: 'THE OTHER SUPER DUDE', art: 'char_danny', scale: 1.0 });     // the 3D page only: the 2D game has no art of him
   // the resting heroes' weapons (they are not in the picker) join everybody's pool
   ['sentry', 'lasso', 'seeds'].forEach(function (k) { if (W[k]) W[k].hero = null; });
@@ -463,8 +463,25 @@ window.PC3 = window.PC3 || {};
         if (chain && o !== e && q.l < LINKS) self.growSnack(o, q.d0, q.r, q.n, q.l + 1, q.f);                     // CHAIN REACTION
         self.hit(o, q.d * (o === e ? 1.4 : 1), o === e ? 0 : dx / d * q.f, o === e ? 0 : dy / d * q.f);
       });
+      if (chain && !q.l) this.popSparks(e, x, y, h, q);
       this._fw = fw; this._wc = wc;
     }
+  };
+  // v1.0.1 MARK'S ELECTRICITY: his pop throws lightning at the next snacks along, and they stand there buzzing
+  Run.popSparks = function (e, x, y, h, q) {
+    var X = PC.SNACK.SPARK3D, L = [], self = this, i, n = X ? X.SPARKS[Math.min(2, this.suit || 0)] : 0; if (!n) return;
+    this.near(x, y, q.r + X.JUMP, function (o) {
+      if (o === e || o.dead || (o.boss && o.under)) return; var d = Math.sqrt((o.x - x) * (o.x - x) + (o.y - y) * (o.y - y)); if (d <= q.r + X.JUMP) L.push([d < q.r ? d + 1000 : d, o]);      // the ones the pop itself missed go first
+    });
+    L.sort(function (a, b) { return a[0] - b[0]; }); this._fw = '';
+    for (i = 0; i < Math.min(n, L.length); i++) {
+      var o = L[i][1], ox = o.x, oy = o.y, oh = o.hU * 0.6;
+      (self.jolts || (self.jolts = [])).push({ a: [x / U, h + 0.3, -y / U], b: [ox / U, oh, -oy / U], s: Math.random() * 99, t: X.LIFE, col: PC3.COL.gold });
+      this.gfx.glow.burst(ox / U, oh, -oy / U, 0.4, 1.8, 0.2, PC3.GLOW.star, PC3.COL.gold);
+      o.shockT = Math.max(o.shockT || 0, X.STUN); if (!(o.boss || o.mini || o.giant || o.piggy)) o.holdT = Math.max(o.holdT || 0, X.STUN);
+      self.hit(o, q.d * X.K, 0, 0);
+    }
+    if (i && PC3.SFX) PC3.SFX.play('w_zap', { x: x, y: y, gain: 0.7 });
   };
   (function () {
     var up = Run.updateWeapons, kl = Run.kill;

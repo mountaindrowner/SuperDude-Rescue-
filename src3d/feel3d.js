@@ -59,6 +59,10 @@ window.PC3 = window.PC3 || {};
 
   // ================= SPEED VIEW =================
   Run.feelCam = function (dt) {
+    // v1.0.1 a KING is as tall as a house: with the close camera you only ever saw his legs
+    var CS = PC3.camState, kf = this.state !== 'intro' && this.state !== 'title' && this.finalFight && this.boss && this.boss.king && !this.boss.dead ? (this.hud.upright && this.hud.upright() ? X.KING.TALL : 1) : 0, kg = CS.king || 0;
+    CS.king = this.state === 'intro' || this.state === 'title' ? 0 : Math.abs(kf - kg) < 0.004 ? kf : kg + (kf - kg) * Math.min(1, dt * X.KING.EASE);
+    if (this._kfH !== kf) { this._kfH = kf; this.hud.root.classList.toggle('h-king', !!kf); }
     var c = PC3.cam, V = X.VIEW; if (!c || (this.state !== 'play' && !this.fovA)) return;
     if (this.state === 'intro' || this.state === 'title') { this.fovA = 0; return; }
     var tall = c.fovMode === BABYLON.Camera.FOVMODE_HORIZONTAL_FIXED, live = this.state === 'play', v = live ? Math.max(this.gSpd || 0, this.slamA ? V.SLAM : 0) : 0, want = Math.min(V.MAX, Math.max(0, v - V.FROM) * V.PER) * Math.PI / 180 * (tall ? V.TALL : 1);

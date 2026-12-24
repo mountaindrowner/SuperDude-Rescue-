@@ -78,7 +78,7 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 262/262,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 264/264,
   ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -457,6 +457,8 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
 - VERSION 1.0 (v1.0.0, DECISIONS F69, F70): EVERY PAGE + WINDOW FITS: pages = `.f-page > .ui-panel` capped to the screen, only the middle (`.f-hero`, `.f-shoplist`,
   `.f-how`, `.f-set`, `.f-stages`) scrolls; `F.fit` shrinks the main menu; `hud.menu` = `.h-menup` (`two` columns when wide); `hud.fitWin` shrinks cards + dares. The suite
   checks 9 pages + 4 windows at 6 sizes: a new page needs one of those middle classes. PRESS KIT: `itch/PAGE.md`, `itch/v1/`, `tools/press3d.js <out> <scene>` (GIF=1), `tools/cover3d.js`.
+- v1.0.1 (DECISIONS F71-F73): MARK's SHOCKING POP (`popSparks` in powers3d, `SPARK3D`; first pops only, `q.l === 0`). A KING's fight: `camState.king` 0..1 (feelCam, `FEEL3D.KING`),
+  class `h-king` on the HUD root, `.h-boss` under the name plate when wide. The arena wall is one-sided (seen from inside): never make it double again.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

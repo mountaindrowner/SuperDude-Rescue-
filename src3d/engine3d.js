@@ -299,7 +299,7 @@ window.PC3 = window.PC3 || {};
     if (I.keys.KeyZ) PC3.camZoom(1 - 1.2 * dt);
     if (I.keys.KeyX) PC3.camZoom(1 + 1.2 * dt);
     if (_saveT > 0 && (_saveT -= dt) <= 0) PC3.camSave();
-    if (!C.cine) { C.max = C.user.dist * (C.pull || 1); C.base = C.user.pitch; }      // pull: a giant hero needs a step back (ult3d)
+    if (!C.cine) { var kg = C.king || 0, KV = PC.SNACK.FEEL3D && PC.SNACK.FEEL3D.KING; C.max = (C.user.dist + (kg ? Math.max(0, KV.DIST - C.user.dist) * kg : 0)) * (C.pull || 1); C.base = C.user.pitch - (kg ? Math.min(KV.TILT, Math.max(0, C.user.pitch - 0.2)) * kg : 0); }      // pull: a giant hero needs a step back (ult3d)
     // a farther camera sees farther: push the fog back with it
     var sc = PC3.scene;
     if (sc) { var far = Math.max(0, C.dist - 8.6) * 1.6; sc.fogStart = 24 + far; sc.fogEnd = 56 + far; cam.maxZ = 64 + far; }
@@ -318,7 +318,7 @@ window.PC3 = window.PC3 || {};
     // never inside a hill behind you (v0.95.0 terrain)
     if (PC3.groundU) { var gC = PC3.groundU(cam.position.x, cam.position.z) + 1.2; if (cam.position.y < gC) cam.position.y = gC; }
     _tgt = _tgt || new BABYLON.Vector3();
-    _tgt.set(X + fx * 2.0, Y + C.h + 0.2, Z + fz * 2.0);
+    _tgt.set(X + fx * 2.0, Y + C.h + 0.2 + (C.king ? PC.SNACK.FEEL3D.KING.UP * C.king * (C.cine ? 0 : 1) : 0), Z + fz * 2.0);
     cam.setTarget(_tgt);
   };
 

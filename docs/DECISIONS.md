@@ -577,6 +577,15 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
 - **F70. KEYS ARE ALWAYS ON THE SCREEN.** Every menu page and window keeps NEXT / BACK / GO! / KEEP GOING visible at every size; only the middle
   scrolls. itch shows the game at 960 x 540, where the hero picker had hidden NEXT and the pause screen had hidden KEEP GOING.
 
+- **F71. MY CALLS, HANDED TO ME** (Mark, 2026-12-24: "Do what you think is best. Keep going.", to three open questions). He can change any of them:
+  1. **Cover C** (the four heroes in their full suits on Jungle Island).
+  2. **ELECTRICITY FOR MARK, yes**: SHOCKING POP. A snack he pops shoots a spark at the next snack along (hurts 35%, stops it 0.4 s), 2 with VOLT GEAR, 3 in
+     full armor. A chained pop never sparks. His damage stays within ~9% of before (measured).
+  3. **STAGES STAY OPEN.** Nobody loses what they can play today; F53 is closed unless he brings it up.
+- **F72. YOU SEE THE KING.** The close camera showed only his legs and the HUD hid the rest. In a King's fight the camera steps back and looks up, the health
+  bar sits under your name plate (wide screens), only the clock stays on top, and the arena wall is drawn from the inside only.
+- **F73. NO NASA.** VICTORIA's portraits (the old 2D game, still in the zip) wore a NASA label: it reads SDL (Super Dude Labs) now (`tools/art/patch_vic.py`).
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

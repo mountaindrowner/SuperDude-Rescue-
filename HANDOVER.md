@@ -16,6 +16,13 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-24 - v1.0.1 (page Version 117): MARK SAID "DO WHAT YOU THINK IS BEST" (F71-F73).**
+  - Cover C; stages stay open; MARK's pops shoot sparks (1 / 2 / 3 with his suits).
+  - FOUND + FIXED: in a King's fight you could only see his legs (camera, health bar, arena wall). VICTORIA's NASA label is gone.
+  - MARK UPLOADS BY HAND: the 1.0.1 zip + the page kit.
+  Suite 264/264. (`ONLY='his kit is'` alone fails: it needs the 'big move' tests first.)
+  NEXT: the upload, then fixes from real players; a try on a real phone.
+
 - **2026-12-24 - v1.0.0 (page Version 116): PHASE 8 PART 2: THE LAUNCH KIT (F69, F70).**
   - `itch/PAGE.md` rewritten for the 3D game; 8 screenshots, a GIF and 3 covers in `itch/v1/` (MARK PICKS THE COVER).
   - FOUND + FIXED while taking them: at itch's size the hero picker had no NEXT, and the pause screen no KEEP GOING. Every page and window fits now, tested.

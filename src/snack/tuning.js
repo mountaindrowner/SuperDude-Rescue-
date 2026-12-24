@@ -600,6 +600,10 @@ PC.SNACK = PC.SNACK || {};
     MEDAL_BIG: { jungle: 30 },          // a map twice the size: longer walks to the portals     vs PB +180 s
     SAVE_SEC: 8,                        // write the counters this often in a run
   };
+  // MARK'S SPARKS (v1.0.1; Mark: "do what you think is best"): a snack he POPS throws SPARKS bolts (no suit, first suit,
+  // second suit: his coils do something) to snacks up to JUMP px past the pop, for K of
+  // its damage; an ordinary snack stands still STUN s. Only a first pop sparks (never a chained one), so it cannot run away.
+  T.SPARK3D = { SPARKS: [1, 2, 3], JUMP: 130, K: 0.35, STUN: 0.4, LIFE: 0.22 };
   // HOW IT FEELS (v0.99.99, phase 8; src3d/feel3d.js; docs/pb_compare/02_player.md PLY-5.06, 5.07, 10.07, 11.04)
   T.FEEL3D = {
     // SNACK SLAM: SLIDE in the air, higher than MIN_H units. A fall of FULL_H is the biggest one: R px, K = ordinary snacks' worth of damage
@@ -608,6 +612,8 @@ PC.SNACK = PC.SNACK || {};
     // the hero's body, easing back EASE a second (+ short and wide, - tall and thin)   vs PB hop -.5, land .6, hurt .5, slide .4, 10 a second
     SQUASH: { HOP: 0.5, LAND: 0.55, LAND_V: 4, HURT: 0.5, SLIDE: 0.4, DIVE: 0.7, SLAM: 1, EASE: 9 },
     // the view: PER degrees for every unit a second over FROM, up to MAX; TALL = this much of it on an upright phone    vs PB .8 over 8, up to 10
+    // a KING's fight (v1.0.1): the camera steps back to DIST (never closer than yours), tilts TILT flatter and aims UP higher, so you see his face
+    KING: { DIST: 7.4, TILT: 0.16, UP: 1.5, EASE: 2.2, TALL: 0.35 /* this much of it on an upright phone */ },
     VIEW: { FROM: 5.6, PER: 1.5, MAX: 9, EASE: 6, TALL: 0.55, SLAM: 11 },
   };
   // DANNY'S TIPS (v0.99.99): seconds between two, how long you have to do it, gold for doing it, safe after it, ms before it can be closed;

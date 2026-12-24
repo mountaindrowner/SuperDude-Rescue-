@@ -22,7 +22,7 @@ change the title, text and pictures. Players keep the same link.
 
 ## 2. Upload
 
-1. `bash tools/build_itch.sh` makes `dist/portion-control-1.0.0-itch.zip` (or use the zip from the session).
+1. `bash tools/build_itch.sh` makes `dist/portion-control-1.0.1-itch.zip` (or use the zip from the session).
 2. Upload it under **Uploads** and tick **"This file will be played in the browser"**.
 
 ## 3. Embed options
@@ -40,7 +40,7 @@ change the title, text and pictures. Players keep the same link.
 
 ## 4. Pictures
 
-- **Cover** (630 x 500, made at 1260 x 1000): `itch/v1/cover_a.png`, `cover_b.png` or `cover_c.png`. **Mark picks one.**
+- **Cover** (630 x 500, made at 1260 x 1000): `itch/v1/cover.png` (= C, the full suits). `cover_a.png` and `cover_b.png` are spares.
 - **GIF**: `itch/v1/portion_control.gif` (480 x 270, Carlos drops the moon). Put it first in the screenshots, or in the text.
 - **Screenshots** (1920 x 1080), in this order: `01_carlos_moon`, `02_main_street`, `03_jungle_island`, `04_king_broccolisk`,
   `05_the_underground`, `06_king_cake`, `07_pick_a_power`, `08_heroes` (all in `itch/v1/`).
@@ -75,7 +75,7 @@ The music is Mark's own. The sound effects are made in code.
 >
 > **Your weapons fire by themselves. You run, hop, slide and SLAM!**
 >
-> - **4 heroes.** Danny shrinks snacks, Mark grows them until they pop, Kevin calls in jets and Carlos throws the moon.
+> - **4 heroes.** Danny shrinks snacks, Mark grows them until they pop and sparks fly, Kevin calls in jets and Carlos throws the moon.
 >   Their suits upgrade in the middle of a run!
 > - **6 huge places.** Main Street, Jungle Island, Adventure Park, Sweet Suburbs, Super Dude Labs and the Underground.
 > - **6 Snack Kings.** A hot dog wrestler, a broccoli monster, a cake as big as a house and more. Each one fights its own way.
@@ -109,10 +109,7 @@ The music is Mark's own. The sound effects are made in code.
 
 ## 9. Before you press Publish
 
-- [ ] Pick the cover.
 - [ ] Set the page to **Draft** or **Restricted**, and play one run there on a computer and one on a phone.
 - [ ] Fill in the AI disclosure (section 6).
 - [ ] Read `CREDITS.txt`.
-- [ ] VICTORIA's old art (the 2D game's files) has a NASA patch. She is hidden in the 3D game, but her 2D pictures are still inside
-      the zip. Decide before charging money for the game (see HANDOVER, launch notes).
 - [ ] Then set it to **Public**.
