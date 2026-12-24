@@ -22,7 +22,7 @@
   - First minute, snacks stopped (bot, average): Kevin 30 -> 60, Carlos 37 -> 72 (Danny and Mark 90 to 100). Whole runs: Kevin 378 s in the park, Carlos 380 s.
   - ASK MARK: electricity in Mark's pops; earning stages (F53).
   Suite 254/254.
-  NEXT: PHASE 7 PART 4: ENDLESS LUNCH + SNACK OF THE DAY.
+  NEXT: PHASE 7 PART 4: ENDLESS LUNCH (Snack of the Day is DROPPED, F64).
 
 - **2026-12-24 - v0.99.96 (page Version 112): PHASE 7 PART 3a: CITY EVENTS (Mark: "Go, start with city events"; F61).**
   - One in each zone, 25-30 s: SODA RAIN, PIE FIGHT, JELLO QUAKE, RUNAWAY PIGGY BANK. A present at the end (35% of a level + gold). New goal LOCAL HERO.

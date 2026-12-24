@@ -552,6 +552,9 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   snacks against 90 to 100. Their own weapon starts quicker and harder and settles by 3:00 of the run, by TIME, never by weapon level (a
   level-up must always feel stronger). Kevin's jets also pick crowds near him first, so the XP falls in reach.
 
+- **F64. NO SNACK OF THE DAY** (Mark, 2026-12-24: "No need for the snack of the day."). No daily twist mode; TODAY'S JOBS (F53) stay. Do
+  not propose it again. Phase 7 part 4 is ENDLESS LUNCH only.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

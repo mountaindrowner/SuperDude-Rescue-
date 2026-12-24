@@ -38,7 +38,7 @@ PokéBonk does this well, and is it unmistakably Super Dude Danny?
 | ~~Allies you win join the fight~~ | none: DROPPED, Mark does not want helpers or groups (F60) | never |
 | ~~Harder-on-demand, paid in loot~~ | DARES | DONE v0.99.97 |
 | ~~Surprise events that change a whole zone for half a minute~~ | CITY EVENTS | DONE v0.99.96 |
-| Endless mode; a daily twist, the same for everyone | ENDLESS LUNCH, SNACK OF THE DAY | 7, part 4 |
+| Endless mode; a daily twist, the same for everyone | ENDLESS LUNCH (the daily twist is DROPPED, F64) | 7, part 4 (next) |
 | Characters, items and maps are EARNED | ask Mark (F53, 14.4) | 7 |
 | A coach that teaches as you play | DANNY'S TIPS | 8 |
 | Slam down from a jump; the hero squashes and stretches; the view widens with speed | the same feel, our heroes | 8 |
