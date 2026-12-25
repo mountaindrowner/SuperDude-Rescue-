@@ -430,7 +430,6 @@ window.PC = window.PC || {};
     land: function () { noise(0.07, 0.12, 700); tone('sine', 140, 70, 0.08, 0.12); },
     slide: function () { noise(0.22, 0.12, 2400); },
     pad: function () { tone('square', 330, 990, 0.22, 0.16); tone('sine', 660, 1320, 0.18, 0.1); },
-    hiss: function () { noise(0.12, 0.06, 3200); },
     boom: function () { noise(0.35, 0.3, 500); tone('sawtooth', 160, 40, 0.3, 0.24); },
     lob: function () { tone('sine', 520, 260, 0.14, 0.12); },
     chest: function () {

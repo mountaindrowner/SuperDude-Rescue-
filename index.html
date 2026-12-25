@@ -7,7 +7,9 @@
 // Main Street game"): the game IS Main Street 3D. This page goes straight
 // there; the old 2D title (Story + Snack Attack) only opens with ?classic=1
 // (the regression suites use it).
-if (!/[?&]classic=1\b/.test(location.search)) location.replace('play3d.html' + location.search + location.hash);
+// v1.0.8: PC_TO3D tells the scripts below to do nothing: while the browser was switching pages this one kept
+// fetching the whole 2D game (92 scripts, 2.6 MB, on every start).
+if (!/[?&]classic=1\b/.test(location.search)) { window.PC_TO3D = true; location.replace('play3d.html' + location.search + location.hash); }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Portion Control - A Super Dude Danny Adventure</title>
@@ -39,6 +41,7 @@ if (!/[?&]classic=1\b/.test(location.search)) location.replace('play3d.html' + l
 // differs, reloads ONCE against a fresh URL. Bump version.json with
 // PC_BUILD - they are a lockstep pair.
 (function () {
+  if (window.PC_TO3D) return;
   try {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
@@ -58,6 +61,7 @@ if (!/[?&]classic=1\b/.test(location.search)) location.replace('play3d.html' + l
 </script>
 <script>
 (function () {
+  if (window.PC_TO3D) return;
   var files = [
     'vendor/phaser.min.js',
     'assets/art/manifest.js',

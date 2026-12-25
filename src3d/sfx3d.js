@@ -71,48 +71,6 @@ window.PC3 = window.PC3 || {};
     s.start(T, (op.off || 0) % 1.5); s.stop(T + dur + 0.05);
     return g;
   };
-  // a tanh drive stage into the slot (or `to`)
-  Kit.prototype.drive = function (amt, to, lp) {
-    var o = this.o, w = o.createWaveShaper(), n = 512, c = new Float32Array(n), k = amt || 4;
-    for (var i = 0; i < n; i++) { var x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(x * k) / Math.tanh(k); }
-    w.curve = c;
-    var dest = to || this.out;
-    if (lp) { var f = o.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; f.connect(dest); dest = f; }
-    w.connect(dest);
-    return w;
-  };
-  // a short echo bus inside the slot
-  Kit.prototype.echo = function (time, fb, wet) {
-    var o = this.o, d = o.createDelay(1), f = o.createGain(), w = o.createGain(), inp = o.createGain();
-    d.delayTime.value = time; f.gain.value = fb; w.gain.value = wet;
-    inp.connect(this.out); inp.connect(d); d.connect(f); f.connect(d); d.connect(w); w.connect(this.out);
-    return inp;
-  };
-  // building blocks
-  Kit.prototype.click = function (t, peak, hz) { this.hiss(t, 0.012, peak, 'highpass', hz || 3500, 0, 0.7, { a: 0.001 }); };
-  Kit.prototype.thump = function (t, peak, f0, f1, dur) { this.tone('sine', f0 || 130, f1 || 45, t, dur || 0.14, peak, { a: 0.002 }); };
-  Kit.prototype.bell = function (f, t, dur, peak, ratio, to) {       // FM bell + a soft octave partial
-    this.tone('sine', f, 0, t, dur, peak, { a: 0.002, fm: [ratio || 2, 1.6, dur * 0.5], to: to });
-    this.tone('sine', f * 2, 0, t, dur * 0.5, peak * 0.22, { a: 0.002, to: to });
-  };
-  Kit.prototype.brass = function (f, t, dur, peak, to) {             // three detuned saws, filter opening then closing
-    var o = this.o, T = this.t0 + t, fl = o.createBiquadFilter();
-    fl.type = 'lowpass'; fl.Q.value = 2;
-    fl.frequency.setValueAtTime(500, T); fl.frequency.exponentialRampToValueAtTime(3200, T + 0.05); fl.frequency.exponentialRampToValueAtTime(900, T + dur);
-    fl.connect(to || this.out);
-    for (var i = -1; i <= 1; i++) this.tone('sawtooth', f, 0, t, dur, peak * 0.4, { a: 0.012, det: i * 9, to: fl, hold: dur * 0.3 });
-    this.tone('square', f / 2, 0, t, dur, peak * 0.25, { a: 0.012, to: fl, hold: dur * 0.3 });
-  };
-  Kit.prototype.arp = function (notes, t, step, dur, peak, ratio, to) {
-    for (var i = 0; i < notes.length; i++) this.bell(midi(notes[i]), t + i * step, dur, peak, ratio, to);
-  };
-  Kit.prototype.boom = function (t, size, R) {                       // explosion core
-    var dz = this.drive(3, null, 5000);
-    this.tone('sine', 95 * size, 26, t, 0.9 * size, 1, { a: 0.003 });
-    this.hiss(t, 0.85 * size, 0.9, 'lowpass', 4200, 160, 0.9, { a: 0.002, to: dz });
-    this.tone('sawtooth', 150, 38, t, 0.4 * size, 0.35, { lp: 900, to: dz });
-    for (var i = 0; i < 7; i++) this.hiss(t + 0.04 + R() * 0.35 * size, 0.03 + R() * 0.04, 0.25 * (1 - i / 9), 'highpass', 2500 + R() * 3000, 0, 1);
-  };
 
   // ======================= THE SOUNDS =======================================
   // v0.99.74 (Mark: "make sure our sound effects are similar to the pokebonk but our own"): the whole
@@ -505,7 +463,7 @@ window.PC3 = window.PC3 || {};
   BANK.w_sentrybot = BANK.w_sentry;
 
   // ======================= RENDER + PLAY ======================================
-  var ctx = null, inBus = null, verbIn = null, buf = {}, ready = false, building = false, vox = 0;
+  var ctx = null, inBus = null, buf = {}, ready = false, building = false, vox = 0;
   function seeded(s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
   // Each sound renders in its OWN short offline context (a shared timeline
   // made every filter run for the whole bank: ~7 s; this is a fraction of
@@ -526,11 +484,6 @@ window.PC3 = window.PC3 || {};
     var shelf = ctx.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 2600; shelf.gain.value = -6;
     var klp = ctx.createBiquadFilter(); klp.type = 'lowpass'; klp.frequency.value = 5200; klp.Q.value = 0.5;
     kitBus = ctx.createGain(); kitBus.connect(shelf); shelf.connect(klp); klp.connect(inBus);
-    var cv = ctx.createConvolver(), ir = ctx.createBuffer(2, Math.floor(ctx.sampleRate * 1.1), ctx.sampleRate), r2 = seeded(77), j;
-    for (var ch = 0; ch < 2; ch++) { var q = ir.getChannelData(ch); for (j = 0; j < q.length; j++) q[j] = (r2() * 2 - 1) * Math.pow(1 - j / q.length, 3.2); }
-    cv.buffer = ir; verbIn = ctx.createGain(); verbIn.gain.value = 0.9;
-    var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 300;
-    verbIn.connect(hp); hp.connect(cv); cv.connect(comp);
     return true;
   }
   function build() {
@@ -661,7 +614,6 @@ window.PC3 = window.PC3 || {};
     var p = pan(o.x, o.y);
     if (p && ctx.createStereoPanner) { var sp = ctx.createStereoPanner(); sp.pan.value = p; sp.connect(dest); dest = sp; }
     s.connect(g); g.connect(dest);
-    if (b.verb && verbIn) { var vs = ctx.createGain(); vs.gain.value = b.verb; g.connect(vs); vs.connect(verbIn); }
     vox++; s.onended = function () { vox--; };
     s.start();
     if (DUCK[name]) duck(DUCK[name][0], DUCK[name][1]);

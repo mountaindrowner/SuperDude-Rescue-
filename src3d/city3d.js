@@ -9,7 +9,6 @@ window.PC3 = window.PC3 || {};
   var U = 32, C = 512, CU = C / U;          // chunk = 16 units
   var FH = 1.75, BAY = 4;                   // floor height, wall texture width (units)
   var FACE = 16;                            // painted storefront strip (px) cut from the roof
-  var ARCH = ['shop', 'apt', 'office', 'diner'];
   function arch(v) { return v < 0.35 ? 0 : v < 0.60 ? 1 : v < 0.82 ? 2 : 3; }
 
   // building height in units, deterministic per footprint
@@ -698,7 +697,7 @@ window.PC3 = window.PC3 || {};
     var MS2 = PC3.District && PC3.District.map && PC3.District.map();      // v0.99.43: any map module (Main Street v2, the kit stages)
     var steps = [function () {
       if (PC3.District) PC3.District._painting = true;     // painters see no prop solids
-      try { if (MS2) { s._roofs = true; self._paint(s, g, ts, cx, cy, 'ground'); } else self._paint(s, g, ts, cx, cy); } finally { if (PC3.District) PC3.District._painting = false; }
+      try { if (MS2) self._paint(s, g, ts, cx, cy, 'ground'); else self._paint(s, g, ts, cx, cy); } finally { if (PC3.District) PC3.District._painting = false; }
       g.setTransform(1, 0, 0, 1, 0, 0);
       if (street && PC3.DAY) J.id = g.getImageData(0, 0, TWp, TWp);   // ONE read for both pixel passes
     }];
@@ -837,7 +836,6 @@ window.PC3 = window.PC3 || {};
   PC3.City.prototype._setAlpha = function (s, B) {
     for (var v = B.w0; v < B.w1; v++) s.wc[v * 4 + 3] = B.a;
     for (var r = B.r0; r < B.r0 + 4; r++) s.rc[r * 4 + 3] = B.a;
-    s._alphaDirty = true;
   };
   PC3.City.prototype._pushAlpha = function (s) {
     if (!s.walls) return;

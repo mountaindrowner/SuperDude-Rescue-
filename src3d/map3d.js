@@ -110,7 +110,7 @@ window.PC3 = window.PC3 || {};
 
   // draw the world window [wx0, wy0, ws] into a canvas of N px
   M.draw = function (g, N, wx0, wy0, ws, full) {
-    var R = this.run, k = N / ws, self = this, i;
+    var R = this.run, k = N / ws, i;
     function P(x, y) { return [(x - wx0) * k, (y - wy0) * k]; }
     function inView(x, y, pad) { return x > wx0 - pad && x < wx0 + ws + pad && y > wy0 - pad && y < wy0 + ws + pad; }
     g.imageSmoothingEnabled = false;

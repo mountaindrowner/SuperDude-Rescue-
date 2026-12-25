@@ -144,7 +144,7 @@ window.PC3 = window.PC3 || {};
       K.wobble('jpath', { x: 3250, y: -1640 }, { x: COVE.x - 150, y: COVE.y - 500 }, 54, 8, 40, 0.6), // the temple to the cove
       K.wobble('jpath', { x: CAMP.x + 450, y: CAMP.y + 300 }, { x: -1150, y: 3700 }, 54, 10, 60, 1.1), // the camp to the beach
     ];
-    var river = K.way('river', RIVER, 130);
+    K.way('river', RIVER, 130);
     // where a way crosses the river: a plank bridge (no wading there)
     [spine, toV].concat(paths).forEach(function (Wy) {
       for (var a = 0; a < Wy.pts.length - 1; a++) for (var b = 0; b < RIVER.length - 1; b++) {

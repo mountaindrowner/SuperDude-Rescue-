@@ -7,8 +7,6 @@
 window.PC = window.PC || {};
 window.PC3 = window.PC3 || {};
 (function () {
-  var U = 32;
-  PC3.U = U;
   PC3.TPU = 32;                  // v0.99.67 ONE PIXEL SIZE: texels per world unit for sprites, pictures and ground (DECISIONS F27)
   PC3.now = 0;
   // dev mode stays behind ?dev=1 like the 2D game (PC.DEV_MODE lives there)
@@ -48,7 +46,6 @@ window.PC3 = window.PC3 || {};
         I.pinch = Math.max(20, Math.sqrt(Math.pow(I.cam2.x - I.cam.x, 2) + Math.pow(I.cam2.y - I.cam.y, 2)));
       }
       try { el.setPointerCapture(e.pointerId); } catch (er) {}
-      if (PC3.onGesture) PC3.onGesture();
       e.preventDefault();
     });
     el.addEventListener('pointermove', function (e) {
@@ -192,7 +189,12 @@ window.PC3 = window.PC3 || {};
     // v0.99.9 HD (Mark: "I want the game to play at 1080"): render at the
     // screen's real pixels, up to 1080 tall (QUALITY setting: HD 1080,
     // MEDIUM 720, RETRO 540 = the old low-fi look, scaled with crisp pixels).
+    // The canvas' size on the page, read when it can change (a resize) and twice a second (hud3d frame). Asking
+    // the page for it makes the browser lay the whole HUD out again, and the HUD asked dozens of times a frame
+    // (every damage number, the chest arrow, the camera): a third of the game's own work in a busy fight (v1.0.8).
+    PC3.viewRead = function () { PC3.viewW = canvas.clientWidth || window.innerWidth || 480; PC3.viewH = canvas.clientHeight || window.innerHeight || 540; };
     function fit() {
+      PC3.viewRead();
       var h = canvas.clientHeight || window.innerHeight || 540, dpr = window.devicePixelRatio || 1;
       // UI SCALE: the HUD + menus were laid out for phones; grow them with big screens
       var W = window.innerWidth || 480, Hh = window.innerHeight || 540;
@@ -214,7 +216,7 @@ window.PC3 = window.PC3 || {};
     // was set, so a phone that left the lab (1.2) kept 1.2 for the whole run.
     PC3.playFov = function (cam) {
       cam = cam || PC3.cam;
-      var portrait = (canvas.clientWidth || 1) < (canvas.clientHeight || 1);
+      var portrait = PC3.viewW < PC3.viewH;
       var r = { mode: portrait ? BABYLON.Camera.FOVMODE_HORIZONTAL_FIXED : BABYLON.Camera.FOVMODE_VERTICAL_FIXED, fov: portrait ? 1.45 : 1.15 };
       if (cam) { cam.fovMode = r.mode; cam.fov = r.fov; }
       return r;
@@ -238,7 +240,6 @@ window.PC3 = window.PC3 || {};
     cam.inputs.clear();
     cam.minZ = 0.3; cam.maxZ = 60; cam.fov = 0.95;
     PC3.engine = engine; PC3.scene = scene; PC3.cam = cam;
-    PC3.fit = fit;
     fit();
     return scene;
   };

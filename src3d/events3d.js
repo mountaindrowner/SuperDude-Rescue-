@@ -301,10 +301,10 @@ window.PC3 = window.PC3 || {};
     var RB = S.BOSSRULES3D, c = RB && RB.HIT_CAP; a = Array.prototype.slice.call(a); a[0] *= X.STRONG; if (RB) RB.HIT_CAP = c * X.STRONG; try { return o.apply(this, a); } finally { if (RB) RB.HIT_CAP = c; }
   });
   Run.dareKing = function (A, dt) {
-    var B = this.boss, R = this.arena, i, an, e; if (!B || B.dead || !R) return;
+    var B = this.boss, R = this.arena, i, an; if (!B || B.dead || !R) return;
     if (A.m.clock && !A.late) { A.left -= dt; if (A.left <= 0) { A.late = true; A.lost++; this.hud.toast('TOO SLOW! THAT DARE IS LOST', '#ff9d3b'); } }
     if (A.m.party && (A.party -= dt) <= 0) {
-      A.party = X.PARTY_EVERY; for (i = 0; i < X.PARTY_N && this.enemies.length < X.PARTY_MAX; i++) { an = Math.random() * 6.283; e = this.addEnemy(this.makeDef(Math.floor(Math.random() * 3), false), R.x + Math.cos(an) * R.R * 0.85, R.y + Math.sin(an) * R.R * 0.85); }
+      A.party = X.PARTY_EVERY; for (i = 0; i < X.PARTY_N && this.enemies.length < X.PARTY_MAX; i++) { an = Math.random() * 6.283; this.addEnemy(this.makeDef(Math.floor(Math.random() * 3), false), R.x + Math.cos(an) * R.R * 0.85, R.y + Math.sin(an) * R.R * 0.85); }
     }
     if (A.m.rocks && !(B.phase >= 3) && (A.rock -= dt) <= 0) {
       A.rock = X.ROCKS_EVERY; for (i = 0; i < X.ROCKS_N; i++) { an = Math.random() * 6.283; var d = i ? 60 + Math.random() * 140 : Math.random() * 40; this.zone({ keep: true, shape: 'circle', x: this.px + Math.cos(an) * d, y: this.py + Math.sin(an) * d, r: 48, T: 1.05 + i * 0.12, dmg: 14, kb: 380, fx: 'slam' }); }
@@ -350,7 +350,7 @@ window.PC3 = window.PC3 || {};
 // zone, then its own King in his own arena), round and round, tougher with the time you spend among the snacks.
 // run.endless; the picker keeps PC3.Rec 'endless' (picked?) and 'end' ({ t, k } = the record).
 (function () {
-  var S = PC.SNACK, X = S.ENDLESS3D, U = 32, Run = PC3.Run.prototype;
+  var S = PC.SNACK, X = S.ENDLESS3D, Run = PC3.Run.prototype;
   if (!X) { Run.endlessOn = function () {}; return; }
   function wrap(n, f) { var o = Run[n]; if (o) Run[n] = function () { return f.call(this, o, arguments); }; }
   PC3.endlessBest = function () { var r = PC3.Rec.get(), e = r.end; return e && typeof e === 'object' && e.t > 0 ? { t: +e.t, k: e.k | 0 } : { t: 0, k: 0 }; };

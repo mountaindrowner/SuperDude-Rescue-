@@ -153,7 +153,7 @@ window.PC3 = window.PC3 || {};
     },
     // v0.99.91 the other side of Danny's coin: Danny gets giant, Mark gets tiny and there are LOTS of him
     mark: function (A, dt) {
-      var K = X.MARK, i, m, self = this, home = A.t > A.dur - 0.85;
+      var K = X.MARK, i, m, home = A.t > A.dur - 0.85;
       if (!A.out) {
         A.out = true; sfx('shrink', { rate: 0.8, exact: true }); sfx('ultGrow', { rate: 1.5, gain: 0.6 });
         for (i = 0; i < A.n; i++) { var a = i / A.n * 6.283; A.m.push({ x: this.px + Math.cos(a) * 10, y: this.py + Math.sin(a) * 10, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, cd: 0.3 + (i % 4) * 0.08, hop: 0.35, a: a, e: null, r: Math.random() }); }
@@ -209,7 +209,7 @@ window.PC3 = window.PC3 || {};
       }
     },
     carlos: function (A, dt) {
-      var C = X.CARLOS, i, self = this;
+      var C = X.CARLOS, i;
       while (A.fell < A.n && A.t > 0.2 + A.fell * (C.MOON_AT - 0.7) / A.n) {
         A.fell++; var t = this.randomTarget(420), a = Math.random() * 6.28, d = 60 + Math.random() * 300;
         A.c.push({ x: t ? t.x : this.px + Math.cos(a) * d, y: t ? t.y : this.py + Math.sin(a) * d, t: 0.5 });

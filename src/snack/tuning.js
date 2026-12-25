@@ -288,11 +288,8 @@ PC.SNACK = PC.SNACK || {};
   // 55% of the old pace all run; x0.5 only cut it to ~60-70%: fewer levels =
   // fewer kills, it compounds). The curve itself stays VS's (5, +10 to 20, +13
   // to 40, +16 after; Megabonk's community curve is a smooth 5 + 5.3 x L^1.065).
-  T.ARCADE3D = { RUN_SEC: 420, CLOCK: 900 / 420, XP_MULT: 0.4, SPIKE_MULT: 0.4,   // v0.98.1: XP 2.2 -> 1.0; v0.99.42: 1.0 -> 0.4
-    // v0.98.1 (Mark: "enemy spawn too fast right off the beginning"): each
-    // stage's crowd starts at START_CROWD of the schedule and ramps to full
-    // over CROWD_RAMP_SEC (vs Megabonk: the crowd grows 5 -> 205 over a stage)
-    START_CROWD: 0.3, CROWD_RAMP_SEC: 150,
+  // (v1.0.8: RUN_SEC, SPIKE_MULT, START_CROWD and CROWD_RAMP_SEC went: nothing read them since the zones and the Director.)
+  T.ARCADE3D = { CLOCK: 900 / 420, XP_MULT: 0.4,   // v0.98.1: XP 2.2 -> 1.0; v0.99.42: 1.0 -> 0.4
     MOVE_MULT: 0.85 };                // v0.98.1: Danny runs 15% slower in 3D (Mark: "my movement is too fast")
   // MAIN STREET 3D ITEMS (v0.99.2): the rarity odds of an item from a
   // treasure / challenge chest. Luck multiplies everything above common by
@@ -302,23 +299,15 @@ PC.SNACK = PC.SNACK || {};
   // docs/BUILD_PLAN_3D.md 2c). A tier = how many stages you play (Tier 1 =
   // 1, Tier 2 = 2, Tier 3 = 3); each stage is shorter and tougher, on a new
   // terrain layout, and you keep your build.
+  // (v1.0.8: a zone's length, script, portal time, health and crowd are ZONES3D's and DIRECTOR3D's below; the old
+  // per-stage LENGTHS, SCRIPT, PORTAL_AT, STAGE_HP and STAGE_CROWD here were read by nothing and are gone.)
   T.STAGE3D = {
-    LENGTHS: [420, 380, 340],          // run seconds per stage      vs 10:00, 9:00, 8:00
-    // the script, as fractions of the stage                       vs the wiki's stage timelines
-    SCRIPT: [
-      [{ at: 0.30, type: 'mini' }, { at: 0.40, type: 'swarm', tier: 0 }, { at: 0.70, type: 'swarm', tier: 2 }, { at: 0.80, type: 'mini' }],
-      [{ at: 0.22, type: 'mini' }, { at: 0.33, type: 'swarm', tier: 0 }, { at: 0.67, type: 'swarm', tier: 2 }, { at: 0.78, type: 'mini' }],
-      [{ at: 0.19, type: 'mini' }, { at: 0.31, type: 'swarm', tier: 1 }, { at: 0.50, type: 'swarm', tier: 3 }, { at: 0.63, type: 'mini' }],
-    ],
     SWARM_SEC: 21,                     // a swarm event's length    vs 30 s
     SWARM_RATE: 5,                     // swarm spawns per second (normal spawns stop; v0.98.1: 7 -> 5)
     MINI_SLOW: 0.4,                    // normal crowd while a miniboss is up   vs 25%
     MINIBOSSES: ['frank', 'crusher'],  // two per stage, no repeats until both are used
     CRUSHER_HP: 0.65,                  // x Big Frank's HP formula
     CRUSHER_R: 130, CRUSHER_SLAM: 14,  // its slam circle (px) + damage (v0.98.1: 150 / 20 -> 130 / 14; Frank's stomp is 15)
-    PORTAL_AT: 0.57,                   // the boss portal opens at this part of the stage
-    STAGE_HP: 0.5,                     // +50% snack + boss HP per later stage   vs run timer +10%/min
-    STAGE_CROWD: 0.4,                  // +40% crowd per later stage            vs 0.4 x stage index
     // THE FINAL SWARM (at the end of the clock): every snack that spawns
     // gets HP x 4^minutes and damage x 2^minutes, x1.3 HP, x1.2 speed
     FINAL: { hpBase: 4, dmgBase: 2, hpX: 1.3, spdX: 1.2, perSec: 2.5, cap1: 400, cap2: 300 },
@@ -332,7 +321,6 @@ PC.SNACK = PC.SNACK || {};
   T.HAND3D = {
     OWNED: 2, SIGNATURE: 3, NEW_WEAPON: 1, NEW_PASSIVE: 1,
     NEW_WEAPONS_OFFERED: 3,          // unowned weapons that can enter one hand (besides your own)
-    NEW_PASSIVE_CHANCE: 0.6,         // each unowned passive enters the pool with this chance      vs 25-65% by kind
     FORCE_WEAPON: true,
     EMPTY_HEAL: 0.2, EMPTY_GOLD: 15, // all maxed: heal 20% + 15 gold, no window                   vs 20% + 15 gold
     CD_FLOOR: 0.12,                  // no weapon fires faster than this (s)                         vs 0.12 s
@@ -345,8 +333,6 @@ PC.SNACK = PC.SNACK || {};
     { id: 'epic',      name: 'EPIC',      col: '#b45ce8', w: 0.9,  from: 8,  to: 18, m: 1.75 },
     { id: 'legendary', name: 'LEGENDARY', col: '#f2c33c', w: 0.12, from: 14, to: 26, m: 2.1 },
   ];
-  T.RAR_WEAPON_DMG = 0.3;            // a weapon card's extra damage: 30% of (m - 1)  (RARE +14%, LEGENDARY +33%)
-  T.RAR_EPIC_CD = 0.92;              // EPIC and LEGENDARY weapon cards also fire 8% faster
   T.RUNTOOLS3D = { REROLL: 2, SKIP: 2, BANISH: 1, SKIP_GOLD: 10 };   // a run's start (the shop adds more)   vs 2 / 2 / 1
   // MAIN STREET 3D ZONES (v0.99.66, Step 1 of the PokéBonk homage; DECISIONS F27, Mark: "3 zones
   // a stage, then the King"). A run is 3 ZONES of one stage, each a re-seeded version of its map
@@ -675,7 +661,6 @@ PC.SNACK = PC.SNACK || {};
   // opens mid-run; step in to fight KING FRANK for the win. Wait until the
   // clock runs out and the FINAL SWARM comes (the portal stays open).
   T.PORTAL3D = {
-    OPEN_AT: 240,               // run seconds (4:00 of 7:00; Big Frank comes at 3:30)
     ENTER_SEC: 2,               // stand in the portal this long to go through
     RADIUS: 60,                 // px, the portal's zone
     ARENA_R: 430,               // px, the boss arena (an invisible fence + light posts)
@@ -689,23 +674,13 @@ PC.SNACK = PC.SNACK || {};
     CHEST_ODDS: 0.5,            // chance a district chunk holds a gold-cost chest
     CHEST_PRICE: 12,            // the first chest's price
     CHEST_PRICE_STEP: 8,        // each chest opened makes the next one dearer
-    CHEST_GOLD: [0, 4],         // gold back from a paid chest (the loot is the point)
     POTS_PER_CHUNK: [0, 1],     // breakable pots per chunk, +1 in open sections (v0.95.0: ~80, Megabonk ~45)
     POT_COINS: [2, 5],          // coins from a pot (fewer pots, so each pays more)
     POT_TABLE: [                // what else a pot can hold (weights)
       { kind: 'none', w: 70 }, { kind: 'coinbag', w: 12 }, { kind: 'medkit', w: 8 },
       { kind: 'gem', w: 8 }, { kind: 'vacuum', w: 2 },
     ],
-    // level-up card RARITY: odds (luck shifts them up) + the bonus stat it adds
-    RARITY: [
-      { id: 'common',    name: 'COMMON',    col: '#cfd4e8', w: 62,  bonus: 0 },
-      { id: 'uncommon',  name: 'UNCOMMON',  col: '#a8e04a', w: 24,  bonus: 0.5 },
-      { id: 'rare',      name: 'RARE',      col: '#35d0ff', w: 10,  bonus: 1 },
-      { id: 'epic',      name: 'EPIC',      col: '#b45ce8', w: 3.4, bonus: 1.5 },
-      { id: 'legendary', name: 'LEGENDARY', col: '#f2c33c', w: 0.6, bonus: 2 },
-    ],
-    RARITY_LUCK: 1.5,
-    KILL_COIN_ODDS: 0.1,        // 3D: a pop drops a coin a bit more often (chests need gold)           // luck multiplies the odds of everything above common
+    KILL_COIN_ODDS: 0.1,        // 3D: a pop drops a coin a bit more often (chests need gold)
   };
   T.EVO_MASTERY = 1.5;          // an evolved weapon's damage x this          vs: evolutions far outclass level 8
 

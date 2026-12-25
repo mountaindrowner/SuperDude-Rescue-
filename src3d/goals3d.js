@@ -225,7 +225,7 @@ window.PC3 = window.PC3 || {};
         this.goal('runs');
         this.medal = won && this.finalFight ? G.win(this.stageId || 'street', PC3.tier || 1, this.kingAt || this.runT + this.t) : null;
         if (!this._gHad) this.goalTick(1);
-        this._gT = 0; this._gLate = true;
+        this._gT = 0;
       } catch (e) { if (window.console) console.warn('goals end', e); }
       return f.apply(this, arguments);
     };

@@ -38,7 +38,6 @@ window.PC3 = window.PC3 || {};
     icecream: { name: 'ICE CREAM!',    a: 'sticky', b: 'frosty',  col: '#ffc7ec', rate: 1.5 },
   };
   function pair(f, g) { for (var k in CB) if ((CB[k].a === f && CB[k].b === g) || (CB[k].a === g && CB[k].b === f)) return k; return null; }
-  PC3.comboOf = pair;
   function big(e) { return e.boss || e.mini || e.giant; }
   function lasts(R, e, sec) { return sec * (R.stats.durMult || 1) * (e.boss ? X.BOSS_TIME : big(e) ? X.BIG_TIME : 1); }
   function sfx(n, o) { if (PC3.SFX) PC3.SFX.play(n, o); }

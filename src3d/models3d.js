@@ -8,7 +8,7 @@
 // Models face +Z with their feet at y = 0. Sizes are in units (32 px).
 window.PC3 = window.PC3 || {};
 (function () {
-  var MB = BABYLON.MeshBuilder, V3 = BABYLON.Vector3;
+  var V3 = BABYLON.Vector3;
   var scene = null;
   function hexRGB(h) {
     var c = BABYLON.Color3.FromHexString(h), d = PC3.dayModelRGB && PC3.dayModelRGB(c.r, c.g, c.b);   // v0.91.0 daylight
@@ -24,7 +24,6 @@ window.PC3 = window.PC3 || {};
       return new BABYLON.Color3(Math.min(1, c.r * k), Math.min(1, c.g * k), Math.min(1, c.b * k)).toHexString();
     };
   }
-  PC3.mottle = mottle;
 
   // ---- a flat triangle soup: every face gets its own vertices + colour ----
   // v0.99.32 PIXEL TEXTURE (Megabonk's mix: low-poly shapes with pixels you
@@ -35,63 +34,74 @@ window.PC3 = window.PC3 || {};
   // stay clean. Vertex colours are lifted by 1 / TEX.base so a flat face keeps
   // its exact colour and the grain only adds light and dark pixels.
   var TEX = { size: 64, base: 0.9, den: 16, tiny: 0.13, on: !/[?&]grain=0/.test(location.search) };   // ?grain=0: the old flat colours
-  PC3.TEX = TEX;
   var DEN = TEX.den;                       // texels per model unit for the soup being built (bosses: x their draw scale)
   function Soup() { this.P = []; this.C = []; this.U = []; }
   var _v = new V3();
   var FLAT_UV = 0.5 / 64;
-  function dark(hex) { var c = BABYLON.Color3.FromHexString(hex); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 < 0.16; }   // the ungraded colour: eyes, mouths, tyres
-  // add a primitive: position / rotation / scaling it like a mesh, colour
-  // it with a hex or a function(cx, cy, cz) -> hex per triangle
-  Soup.prototype.add = function (mesh, col, o) {
-    o = o || {};
-    if (o.p) mesh.position.set(o.p[0], o.p[1], o.p[2]);
-    if (o.r) mesh.rotation.set(o.r[0], o.r[1], o.r[2]);
-    if (o.s) mesh.scaling.set(o.s[0], o.s[1], o.s[2]);
-    mesh.computeWorldMatrix(true);
-    var wm = mesh.getWorldMatrix(), pos = mesh.getVerticesData(BABYLON.VertexBuffer.PositionKind), ind = mesh.getIndices();
-    var fixed = typeof col === 'string' ? hexRGB(col) : null, fixedDark = typeof col === 'string' && dark(col);
+  // a colour's numbers and its "is it dark" (eyes, mouths, tyres stay ungraded) are worked out once per colour
+  var _rgbOf = {}, _darkOf = {};
+  function rgbOf(hex) { return _rgbOf[hex] || (_rgbOf[hex] = hexRGB(hex)); }
+  function dark(hex) { var d = _darkOf[hex]; if (d === undefined) { var c = BABYLON.Color3.FromHexString(hex); d = _darkOf[hex] = c.r * 0.3 + c.g * 0.59 + c.b * 0.11 < 0.16; } return d; }
+  // add a primitive: its points + triangles (straight from the engine's shape maths), placed by o.p / o.r / o.s
+  // exactly as a mesh would be, coloured with a hex or a function(cx, cy, cz) -> hex per triangle. k scales the
+  // points first (a ball is the unit ball times its radius).
+  // v1.0.8: a primitive used to be a real mesh, made on the graphics card and thrown away again, about 5,000
+  // times while the game started. The numbers that come out are the same, bit for bit.
+  var _pq = new BABYLON.Quaternion(), _pm = new BABYLON.Matrix(), _ps = new V3(), _pt = new V3(), _all = [];
+  Soup.prototype.add = function (vd, col, o, k) {
+    var p = o && o.p, r = o && o.r, s = o && o.s;
+    _pt.set(p ? p[0] : 0, p ? p[1] : 0, p ? p[2] : 0);
+    _ps.set(s ? s[0] : 1, s ? s[1] : 1, s ? s[2] : 1);
+    BABYLON.Quaternion.RotationYawPitchRollToRef(r ? r[1] : 0, r ? r[0] : 0, r ? r[2] : 0, _pq);
+    BABYLON.Matrix.ComposeToRef(_ps, _pq, _pt, _pm);
+    var pos = vd.positions, ind = vd.indices, all = _all, n = pos.length, vi, t, i;
+    var fixed = typeof col === 'string' ? rgbOf(col) : null, fixedDark = typeof col === 'string' && dark(col);
     // the primitive's size: a tiny part gets no grain
-    var lo = [1e9, 1e9, 1e9], hiB = [-1e9, -1e9, -1e9], all = [];
-    for (var vi = 0; vi < pos.length; vi += 3) {
-      V3.TransformCoordinatesFromFloatsToRef(pos[vi], pos[vi + 1], pos[vi + 2], wm, _v);
-      all.push(_v.x, _v.y, _v.z);
-      if (_v.x < lo[0]) lo[0] = _v.x; if (_v.y < lo[1]) lo[1] = _v.y; if (_v.z < lo[2]) lo[2] = _v.z;
-      if (_v.x > hiB[0]) hiB[0] = _v.x; if (_v.y > hiB[1]) hiB[1] = _v.y; if (_v.z > hiB[2]) hiB[2] = _v.z;
+    var lx = 1e9, ly = 1e9, lz = 1e9, hx = -1e9, hy = -1e9, hz = -1e9;
+    all.length = n;
+    for (vi = 0; vi < n; vi += 3) {
+      if (k === undefined) V3.TransformCoordinatesFromFloatsToRef(pos[vi], pos[vi + 1], pos[vi + 2], _pm, _v);
+      else V3.TransformCoordinatesFromFloatsToRef(pos[vi] * k, pos[vi + 1] * k, pos[vi + 2] * k, _pm, _v);
+      all[vi] = _v.x; all[vi + 1] = _v.y; all[vi + 2] = _v.z;
+      if (_v.x < lx) lx = _v.x; if (_v.y < ly) ly = _v.y; if (_v.z < lz) lz = _v.z;
+      if (_v.x > hx) hx = _v.x; if (_v.y > hy) hy = _v.y; if (_v.z > hz) hz = _v.z;
     }
-    var tiny = Math.max(hiB[0] - lo[0], hiB[1] - lo[1], hiB[2] - lo[2]) * DEN < TEX.tiny * TEX.den, sc = DEN / TEX.size;
-    for (var t = 0; t < ind.length; t += 3) {
-      var tri = [];
-      for (var k = 0; k < 3; k++) { var i = ind[t + k] * 3; tri.push(all[i], all[i + 1], all[i + 2]); }
-      var hx = fixed ? null : col((tri[0] + tri[3] + tri[6]) / 3, (tri[1] + tri[4] + tri[7]) / 3, (tri[2] + tri[5] + tri[8]) / 3);
-      var rgb = fixed || hexRGB(hx);
-      for (k = 0; k < 9; k++) this.P.push(tri[k]);
-      for (k = 0; k < 3; k++) this.C.push(rgb[0], rgb[1], rgb[2], 1);
+    var tiny = Math.max(hx - lx, hy - ly, hz - lz) * DEN < TEX.tiny * TEX.den, sc = DEN / TEX.size;
+    var P = this.P, C = this.C, U = this.U;
+    for (t = 0; t < ind.length; t += 3) {
+      i = ind[t] * 3; var x0 = all[i], y0 = all[i + 1], z0 = all[i + 2];
+      i = ind[t + 1] * 3; var x1 = all[i], y1 = all[i + 1], z1 = all[i + 2];
+      i = ind[t + 2] * 3; var x2 = all[i], y2 = all[i + 1], z2 = all[i + 2];
+      var hex = fixed ? null : col((x0 + x1 + x2) / 3, (y0 + y1 + y2) / 3, (z0 + z1 + z2) / 3);
+      var rgb = fixed || rgbOf(hex);
+      P.push(x0, y0, z0, x1, y1, z1, x2, y2, z2);
+      C.push(rgb[0], rgb[1], rgb[2], 1, rgb[0], rgb[1], rgb[2], 1, rgb[0], rgb[1], rgb[2], 1);
       // UVs: project along the face normal's main axis
-      var ax = tri[3] - tri[0], ay = tri[4] - tri[1], az = tri[5] - tri[2], bx = tri[6] - tri[0], by = tri[7] - tri[1], bz = tri[8] - tri[2];
+      var ax = x1 - x0, ay = y1 - y0, az = z1 - z0, bx = x2 - x0, by = y2 - y0, bz = z2 - z0;
       var nx = Math.abs(ay * bz - az * by), ny = Math.abs(az * bx - ax * bz), nz = Math.abs(ax * by - ay * bx);
-      var flat = tiny || (fixed ? fixedDark : dark(hx));
-      for (k = 0; k < 3; k++) {
-        var X = tri[k * 3], Y = tri[k * 3 + 1], Z = tri[k * 3 + 2];
-        if (flat) this.U.push(FLAT_UV, FLAT_UV);
-        else if (nx >= ny && nx >= nz) this.U.push(Z * sc, Y * sc);
-        else if (ny >= nz) this.U.push(X * sc, Z * sc);
-        else this.U.push(X * sc, Y * sc);
-      }
+      if (tiny || (fixed ? fixedDark : dark(hex))) U.push(FLAT_UV, FLAT_UV, FLAT_UV, FLAT_UV, FLAT_UV, FLAT_UV);
+      else if (nx >= ny && nx >= nz) U.push(z0 * sc, y0 * sc, z1 * sc, y1 * sc, z2 * sc, y2 * sc);
+      else if (ny >= nz) U.push(x0 * sc, z0 * sc, x1 * sc, z1 * sc, x2 * sc, z2 * sc);
+      else U.push(x0 * sc, y0 * sc, x1 * sc, y1 * sc, x2 * sc, y2 * sc);
     }
-    mesh.dispose();
     return this;
   };
-  Soup.prototype.box = function (w, h, d, col, p, r) { return this.add(MB.CreateBox('b', { width: w, height: h, depth: d }, scene), col, { p: p, r: r }); };
+  var VD = BABYLON.VertexData, _ico = {}, _tf = {};
+  // the unit ball of each fineness, made once (every ball is it times a radius)
+  function ico(sub) { return _ico[sub] || (_ico[sub] = VD.CreateIcoSphere({ radius: 1, subdivisions: sub, flat: true })); }
+  function place(p, r, s) { _tf.p = p; _tf.r = r; _tf.s = s; return _tf; }
+  Soup.prototype.box = function (w, h, d, col, p, r) { return this.add(VD.CreateBox({ width: w, height: h, depth: d }), col, place(p, r)); };
   // v0.99.9 HD: rounder silhouettes at 1080 (still flat-shaded low poly).
   // Spheres go from 20 to 80 facets, round cylinders + rings get ~1.5x the
   // sides; tiny bits (eye shines, rivets) and 6-sided crystals stay as built.
   function hi() { return !(PC3.quality && PC3.quality() === 'retro'); }
   function sides(n, size) { return hi() && n >= 8 && size >= 0.2 ? Math.max(12, Math.round(n * 1.5)) : n; }
-  Soup.prototype.cyl = function (dt, db, h, n, col, p, r, s) { return this.add(MB.CreateCylinder('c', { diameterTop: dt, diameterBottom: db, height: h, tessellation: sides(n, Math.max(dt, db)) }, scene), col, { p: p, r: r, s: s }); };
-  Soup.prototype.ball = function (rad, col, p, s) { return this.add(MB.CreateIcoSphere('i', { radius: rad, subdivisions: hi() && rad >= 0.12 ? 2 : 1, flat: true }, scene), col, { p: p, s: s }); };
-  Soup.prototype.torus = function (d, th, n, col, p, r, s) { return this.add(MB.CreateTorus('t', { diameter: d, thickness: th, tessellation: sides(n, d) }, scene), col, { p: p, r: r, s: s }); };
-  Soup.prototype.gem = function (size, col, p, s) { return this.add(MB.CreatePolyhedron('g', { type: 1, size: size }, scene), col, { p: p, s: s }); };
+  Soup.prototype.cyl = function (dt, db, h, n, col, p, r, s) { return this.add(VD.CreateCylinder({ diameterTop: dt, diameterBottom: db, height: h, tessellation: sides(n, Math.max(dt, db)) }), col, place(p, r, s)); };
+  Soup.prototype.ball = function (rad, col, p, s) { return this.add(ico(hi() && rad >= 0.12 ? 2 : 1), col, place(p, undefined, s), rad); };
+  // a 20-sided ball that can be turned (builds3d's boulders: a ball is 80 sides)
+  Soup.prototype.rock = function (rad, col, p, r, s) { return this.add(ico(1), col, place(p, r, s), rad); };
+  Soup.prototype.torus = function (d, th, n, col, p, r, s) { return this.add(VD.CreateTorus({ diameter: d, thickness: th, tessellation: sides(n, d) }), col, place(p, r, s)); };
+  Soup.prototype.gem = function (size, col, p, s) { return this.add(VD.CreatePolyhedron({ type: 1, size: size }), col, place(p, undefined, s)); };
   Soup.prototype.mesh = function (name, mat) {
     var m = new BABYLON.Mesh(name, scene), vd = new BABYLON.VertexData(), n = this.P.length / 3, ind = n < 65536 ? new Uint16Array(n) : new Uint32Array(n);
     for (var i = 0; i < n; i++) ind[i] = i;
@@ -206,7 +216,7 @@ window.PC3 = window.PC3 || {};
       else if (VM !== M) { VM.set(M.subarray(o, o + 16), v * 16); VK.set(K.subarray(i * 4, i * 4 + 4), v * 4); }
       v++;
     }
-    this.vis = v; this._cdirty = false;
+    this.vis = v;
     this.mesh.thinInstanceCount = v;
     this.mesh.isVisible = v > 0;
     if (v) { this.mesh.thinInstanceBufferUpdated('matrix'); this.mesh.thinInstanceBufferUpdated('color'); }
@@ -554,14 +564,6 @@ window.PC3 = window.PC3 || {};
       grin(S, 0.14, 0, 0.5, 0.27);
       var W = new Soup(); W.box(0.5, 0.03, 0.3, '#4a3a7a', [0.24, 0, 0]);
       return { body: S, leg: W, hips: [[0.24, 0.68, 0], [-0.72, 0.68, 0]], h: 1.0 };
-    },
-    puff: function () {                        // SHOOTER (under): a spore-puffing mushroom
-      var S = new Soup();
-      S.cyl(0.36, 0.42, 0.6, 8, '#f2e8d8', [0, 0.6, 0]); S.ball(0.5, mottle('#4a8ad0', 0.06), [0, 1.0, 0], [1, 0.6, 1]);
-      for (var k = 0; k < 4; k++) S.ball(0.08, '#e8fbff', [Math.cos(k * 1.6) * 0.3, 1.2, Math.sin(k * 1.6) * 0.3]);
-      eyes(S, 0.1, 0.66, 0.2, 0.08, 0.55);
-      grin(S, 0.14, 0, 0.5, 0.2);
-      return { body: S, leg: leg('#d8cbb8', '#191627', 0.09, 0.26), hips: [[-0.12, 0.28, 0], [0.12, 0.28, 0]], h: 1.4 };
     },
     slimeball: function () {                   // SPLITTER (under): a big wobbly slime
       var S = new Soup();
@@ -975,7 +977,7 @@ window.PC3 = window.PC3 || {};
   TREEB.fruit = function (S, v) {
     var bark = mottle('#6f5136', 0.12), G = [['#2f6a34', '#3f8440', '#549c4a', '#76b858'], ['#2f6e3c', '#3c8a4a', '#53a35a', '#7cc06c'], ['#4a7a2e', '#649a3a', '#82b448', '#a8d060']][v], FC = ['#e2342c', '#ff9a2e', '#ffe14d'][v];
     buttress(S, 4, 0.2, 0.26, bark); S.cyl(0.24, 0.36, 1.5, 7, bark, [0, 0.75, 0]); S.box(0.8, 0.12, 0.12, bark, [0.28, 1.4, 0.05], [0, 0.4, 0.7]); S.box(0.7, 0.12, 0.12, bark, [-0.26, 1.4, -0.05], [0, 0.3, -0.7]); crown(S, 0, 2.35, 1.2, 0.5 + v, G);
-    for (var k = 0; k < 17; k++) { var a = k * 2.4, q = 0.45 + ((k * 7) % 10) / 10 * 0.6, y = 1.75 + ((k * 5) % 11) / 11 * 1.35, r = Math.sqrt(Math.max(0.05, 1 - Math.pow((y - 2.4) / 1.05, 2))) * 1.24; S.ball(0.17, k % 5 ? FC : '#ffffff', [Math.cos(a) * r, y, Math.sin(a) * r]); if (k % 5 === 0) S.ball(0.17, FC, [Math.cos(a) * r, y - 0.03, Math.sin(a) * r], [1.02, 0.95, 1.02]); }
+    for (var k = 0; k < 17; k++) { var a = k * 2.4, y = 1.75 + ((k * 5) % 11) / 11 * 1.35, r = Math.sqrt(Math.max(0.05, 1 - Math.pow((y - 2.4) / 1.05, 2))) * 1.24; S.ball(0.17, k % 5 ? FC : '#ffffff', [Math.cos(a) * r, y, Math.sin(a) * r]); if (k % 5 === 0) S.ball(0.17, FC, [Math.cos(a) * r, y - 0.03, Math.sin(a) * r], [1.02, 0.95, 1.02]); }
   };
   var TREE_VARIANTS = PC3.TREE_VARIANTS = { fruit: 3, oak: 3, giant: 4, jtree: 4, palm: 3, banana: 2, cacao: 2 };
   var SIMPLE = {
@@ -1625,7 +1627,7 @@ window.PC3 = window.PC3 || {};
     for (n = 0; n < 4; n++) { a = n / 4 * 6.28 + sd + 0.5; S.ball(R * 0.36, mottle(CC[3 + n % 2], 0.12), [cx + Math.cos(a) * R * 0.3, cy + R * 0.32, Math.sin(a) * R * 0.3], [1.2, 0.5, 1.2]); }
     for (n = 0; n < 14; n++) { a = n / 14 * 6.28 + sd * 2; S.box(R * 0.75, 0.05, R * 0.2, n % 2 ? CC[2] : CC[3], [cx + Math.cos(a) * R * 1.05, cy - R * 0.05, Math.sin(a) * R * 1.05], [0, -a, -0.45 - (n % 3) * 0.12]); }
   }
-  PC3.Soup = Soup; PC3.mottle = mottle; PC3.faceBits = { eyes: eyes, grin: grin, leg: leg, arm: arm };
+  PC3.Soup = Soup;
   PC3.Models = function (sc) {
     scene = sc;
     sc.onBeforeRenderObservable.add(function () {
@@ -1723,7 +1725,7 @@ window.PC3 = window.PC3 || {};
       // v0.99.40 FLAT (Mark: "flatten what we can flatten"): round props that never
       // move are drawn as one upright picture of themselves (2 triangles, not
       // hundreds); the real mesh stays for collision (city3d footprints)
-      if (FLAT[s] && !/[?&]flat=0/.test(location.search)) this.set[s] = new PC3.Imp(sc, s, SIMPLE[s], inst, M.lit);
+      if (FLAT[s] && !/[?&]flat=0/.test(location.search)) this.set[s] = new PC3.Imp(sc, s, SIMPLE[s], inst, M.lit, S);      // (S: the model just built is the one its picture is taken of)
     }
   };
 
@@ -1744,8 +1746,8 @@ window.PC3 = window.PC3 || {};
       STATIC[key] = 1; FLAT[key] = 1; IMP_CUT[key] = 1;
     })(sp, vv);
   });                                  // the angle the picture is taken from (the CLOSE camera's tilt)
-  PC3.Imp = function (sc, key, build, inst, lit) {
-    var S = new Soup(); build(S);
+  PC3.Imp = function (sc, key, build, inst, lit, soup) {
+    var S = soup; if (!S) { S = new Soup(); build(S); }      // v1.0.8 every flat prop's model was built twice at start-up
     var src = S.mesh('imp_src_' + key, lit), bb = src.getBoundingInfo().boundingBox, mn = bb.minimum, mx = bb.maximum;
     // v0.99.62 framed TIGHT to the model (Mark: "the boundary box is pretty tight to their shape"),
     // off-centre when it leans (a palm's crown is not cut off): cx is the frame's middle

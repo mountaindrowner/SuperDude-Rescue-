@@ -7,8 +7,7 @@
 // into the Snack Attack wallet, so the 3D street feeds the same shop.
 window.PC3 = window.PC3 || {};
 (function () {
-  var U = 32, S = PC.SNACK, A3 = S.ARCADE3D || { RUN_SEC: S.RUN_SEC, CLOCK: 1, XP_MULT: 1 };
-  var ROSTER = ['fry', 'popcorn', 'hotdog', 'toast', 'pretzel'];
+  var U = 32, S = PC.SNACK, A3 = S.ARCADE3D;
   // 3D reads smaller than 2D top-down, so snacks are built about hero
   // size (models3d.js; h = units tall, r = collision px). Speeds / HP / damage stay
   // the 2D table's (systems/spawn.js PC.ENEMY_DEFS).
@@ -53,7 +52,6 @@ window.PC3 = window.PC3 || {};
     gloopbat: { hp: 14, spd: 104, dmg: 7,  xp: 1, kb: 1,   h: 1.0,  r: 13, beh: 'fly' },
     stinky:   { hp: 28, spd: 52,  dmg: 7,  xp: 2, kb: 0.8, h: 1.4,  r: 14, beh: 'shoot' },   // v0.99.89 STINKY CHEESE: puffs stink clouds
     core:     { hp: 10, spd: 150, dmg: 5,  xp: 1, kb: 1,   h: 1.0,  r: 11, beh: 'dash', pack: 4 },   // v0.99.89 APPLE CORES: the leftovers' dashing pack
-    puff:     { hp: 28, spd: 50,  dmg: 7,  xp: 2, kb: 0.8, h: 1.4,  r: 14, beh: 'shoot' },
     slimeball:{ hp: 50, spd: 58,  dmg: 9,  xp: 2, kb: 0.6, h: 1.2,  r: 18, split: 'slimelet' },
     slimelet: { hp: 10, spd: 118, dmg: 4,  xp: 1, kb: 1,   h: 0.6,  r: 9 },
     boulder:  { hp: 34, spd: 300, dmg: 11, xp: 1, kb: 0,   h: 0.84, r: 15, beh: 'roll' },
@@ -63,7 +61,6 @@ window.PC3 = window.PC3 || {};
   var RISE_T = 0.45;    // v0.85.0: snacks rise out of the ground (Megabonk)
   var PICK_3D = 1.3;     // 3D pickup reach vs 2D (third-person depth is hard to judge)
   var SPAWN_R0 = 440, SPAWN_R1 = 580, FAR_R = 1400;
-  var FRANK = { hp: 3000, spd: 100, contact: 20, name: 'BIG FRANK' };   // systems/boss.js PC.BOSS_D1
   // v0.99.3 STAGES: each stage's snacks (tiers 0-4) and its boss family
   var STAGE_DEF = {
     street: { roster: ['fry', 'popcorn', 'hotdog', 'toast', 'pretzel'], boss: { key: 'frank', name: 'BIG FRANK', short: 'FRANK', hp: 3000, spd: 100, contact: 20, sc: 3.3, h: 1.4 },
@@ -88,102 +85,55 @@ window.PC3 = window.PC3 || {};
       ex: { dasher: 'core', flyer: 'gloopbat', shooter: 'stinky', splitter: 'slimeball', roller: 'boulder' } },
   };
   PC3.STAGE_DEF = STAGE_DEF;
-  var FRANK_SC = 3.3;    // the low-poly Frank is built hotdog-sized; he stands ~4.4 units
 
   // ---- the five 3D weapons (2D numbers: systems/weapons.js, arsenal2.js)
   // L2-L5 mirror each 2D applyLevel; L6-L8 are tuning.js WEAPON_LEVELS.
   var W = PC3.WEAPONS = {
     resizer: { title: 'RESIZER RAY', icon: 'icon_weapon_resizer', desc: 'Shoots a shrink ray at snacks',
-      base: { cd: 0.69, dmg: 12, amount: 1, speed: 520, pierce: 0, range: 420 },
-      lv: [function (w) { w.dmg = 18; }, function (w) { w.amount = 2; }, function (w) { w.cd = 0.56; }, function (w) { w.dmg = 24; w.pierce = 1; }],
-      lvDesc: ['Hits harder!', 'Shoots 2 at once!', 'Shoots faster!', 'Goes through snacks!'] },
+      base: { cd: 0.69, dmg: 12, amount: 1, speed: 520, pierce: 0, range: 420 } },
     blaster: { title: 'PORTION BLASTER', icon: 'icon_weapon_blaster', desc: 'Blasts snacks up close',
-      base: { cd: 1.4, pellets: 3, dmg: 8 },
-      lv: [function (w) { w.pellets = 5; }, function (w) { w.dmg = 12; }, function (w) { w.cd = 1.1; }, function (w) { w.pellets = 7; }],
-      lvDesc: ['More pellets!', 'Hits harder!', 'Shoots faster!', 'Even more pellets!'] },
+      base: { cd: 1.4, pellets: 3, dmg: 8 } },
     whisk: { title: 'WHISK CYCLONE', icon: 'icon_weapon_whisk', desc: 'Whisks spin around you',
-      base: { radius: 70, dmg: 10, count: 1, degS: 180 },
-      lv: [function (w) { w.count = 2; }, function (w) { w.dmg = 16; w.radius = 80; }, function (w) { w.count = 3; }, function (w) { w.dmg = 22; w.degS = 220; }],
-      lvDesc: ['2 whisks!', 'Bigger and harder!', '3 whisks!', 'Spins faster and harder!'] },
+      base: { radius: 70, dmg: 10, count: 1, degS: 180 } },
     salt: { title: 'SALT SHAKER', icon: 'icon_weapon_salt', desc: 'A salt ring hurts snacks near you',
-      base: { cd: 2.4, dmg: 8, radius: 55 },
-      lv: [function (w) { w.dmg = 12; }, function (w) { w.radius = 70; }, function (w) { w.cd = 1.8; }, function (w) { w.dmg = 17; }],
-      lvDesc: ['Hits harder!', 'Bigger ring!', 'Shakes faster!', 'Hits even harder!'] },
+      base: { cd: 2.4, dmg: 8, radius: 55 } },
     ketchup: { title: 'KETCHUP ARTILLERY', icon: 'icon_weapon_ketchup', desc: 'Lobs ketchup that slows snacks',
-      base: { cd: 3.2, dmg: 16, burstR: 38, shells: 1, puddleLife: 2.5, puddleDmg: 3 },
-      lv: [function (w) { w.dmg = 24; }, function (w) { w.burstR = 48; w.puddleLife = 3.2; }, function (w) { w.shells = 2; }, function (w) { w.dmg = 34; w.puddleDmg = 6; }],
-      lvDesc: ['Hits harder!', 'Bigger splats!', '2 shots!', 'Slows even more!'] },
+      base: { cd: 3.2, dmg: 16, burstR: 38, shells: 1, puddleLife: 2.5, puddleDmg: 3 } },
     // ---- THE CREW'S SIGNATURE WEAPONS (v0.93.0; numbers = systems/kits.js) ----
     sentry: { title: 'POCKET SENTRY', icon: 'icon_weapon_sentry', desc: 'Drops little turrets that shoot', hero: 'victoria',
-      base: { cd: 7, maxTurrets: 2, fireCd: 0.55, dmg: 12, range: 200, life: 14 },     // v0.99.58 audit: dmg x1.5 (it sat at the bottom)
-      lv: [function (w) { w.fireCd = 0.38; }, function (w) { w.dmg = 18; }, function (w) { w.maxTurrets = 3; }, function (w) { w.range = 260; w.dmg = 24; }],
-      lvDesc: ['Shoots faster!', 'Hits harder!', '3 turrets!', 'Shoots farther and harder!'] },
+      base: { cd: 7, maxTurrets: 2, fireCd: 0.55, dmg: 12, range: 200, life: 14 } },     // v0.99.58 audit: dmg x1.5 (it sat at the bottom)
     lasso: { title: 'ROPE CYCLONE', icon: 'icon_weapon_lasso', desc: 'A rope spins around you', hero: 'josh',
-      base: { rMin: 36, rMax: 64, dmg: 10, tickCd: 0.5 },                                // v0.99.58 audit: top of the table, max level halved
-      lv: [function (w) { w.dmg = 11; }, function (w) { w.rMin = 44; w.rMax = 78; }, function (w) { w.tickCd = 0.45; }, function (w) { w.dmg = 12; }],
-      lvDesc: ['Hits harder!', 'Bigger swing!', 'Spins faster!', 'Bigger and harder!'] },
+      base: { rMin: 36, rMax: 64, dmg: 10, tickCd: 0.5 } },                                // v0.99.58 audit: top of the table, max level halved
     strike: { title: 'RESCUE STRIKE', icon: 'icon_weapon_strike', desc: 'Calls a jet to blast the crowd', hero: 'kevin',
-      base: { cd: 5, dmg: 22, count: 4, radius: 36 },
-      lv: [function (w) { w.dmg = 30; }, function (w) { w.count = 6; }, function (w) { w.cd = 4; }, function (w) { w.dmg = 42; w.radius = 44; }],
-      lvDesc: ['Bigger booms!', 'Longer blast!', 'Comes more often!', 'Full blast!'] },
+      base: { cd: 5, dmg: 22, count: 4, radius: 36 } },
     beam: { title: 'COMET BEAM', icon: 'icon_weapon_beam', desc: 'A long beam that goes through snacks', hero: 'carlos',
       // v0.99.58 (the playtest: Carlos's kit "not very well finished"): one beam every 10 s left him
       // with ~5 damage a second; now every 4.5 s with a quicker charge (DPS ~8 per snack in a 430 px line)
-      base: { cd: 4.5, dmg: 36, width: 26, beams: 1, range: 430, charge: 0.6 },
-      lv: [function (w) { w.dmg = 50; }, function (w) { w.width = 34; w.cd = 3.8; }, function (w) { w.beams = 2; }, function (w) { w.dmg = 70; w.cd = 3.2; w.width = 40; }],
-      lvDesc: ['Hits harder!', 'Wider and faster!', '2 beams!', 'Super beam!'] },
+      base: { cd: 4.5, dmg: 36, width: 26, beams: 1, range: 430, charge: 0.6 } },
     seeds: { title: 'THORN SEEDS', icon: 'icon_weapon_seeds', desc: 'Plants thorns that hurt and slow', hero: 'nayah',
-      base: { cd: 2.2, dmg: 6, radius: 34, life: 4, maxPatches: 6 },
-      lv: [function (w) { w.dmg = 9; }, function (w) { w.radius = 44; w.life = 5; }, function (w) { w.cd = 1.6; }, function (w) { w.dmg = 13; w.maxPatches = 8; }],
-      lvDesc: ['Hits harder!', 'Bigger and longer!', 'Plants faster!', 'Sharper thorns!'] },
+      base: { cd: 2.2, dmg: 6, radius: 34, life: 4, maxPatches: 6 } },
   };
   // ---- THE ARSENAL (v0.99.1): the other 13 Snack weapons, numbers from the 2D
   // game (systems/arsenal2.js, arsenal3.js, weapons.js), 3D looks after
   // Megabonk's archetypes (build plan 2d) ----
-  function wdef(title, icon, desc, base, lv, lvDesc) { return { title: title, icon: 'icon_weapon_' + icon, desc: desc, base: base, lv: lv, lvDesc: lvDesc }; }
-  W.jaw = wdef('JAWBREAKER', 'jaw', 'A candy that bounces between snacks', { cd: 2.6, dmg: 14, bounces: 4, count: 1, scale: 2 },
-    [function (w) { w.dmg = 20; }, function (w) { w.bounces = 6; }, function (w) { w.count = 2; }, function (w) { w.dmg = 27; w.scale = 2.6; }],
-    ['Hits harder!', 'More bounces!', '2 candies!', 'Bigger and harder!']);
-  W.cutter = wdef('PIZZA CUTTER', 'cutter', 'Throws a cutter that comes back', { cd: 1.9, dmg: 11, out: 0.5, cutters: 1 },
-    [function (w) { w.dmg = 16; }, function (w) { w.out = 0.72; }, function (w) { w.dmg = 21; }, function (w) { w.cutters = 2; }],
-    ['Hits harder!', 'Flies farther!', 'Hits even harder!', '2 cutters!']);
-  W.zap = wdef('TOASTER ZAP', 'zap', 'Zaps jump from snack to snack', { cd: 1.4, dmg: 12, jumps: 2 },
-    [function (w) { w.dmg = 17; }, function (w) { w.jumps = 3; }, function (w) { w.cd = 1.0; }, function (w) { w.dmg = 23; w.jumps = 4; }],
-    ['Hits harder!', 'Jumps 1 more time!', 'Zaps faster!', 'Bigger zaps!']);
-  W.grease = wdef('GREASE TRAIL', 'grease', 'Leaves a hot trail behind you', { dmg: 4, segR: 20, life: 1.6, slow: false },
-    [function (w) { w.dmg = 6; }, function (w) { w.segR = 27; }, function (w) { w.life = 2.4; }, function (w) { w.dmg = 9; w.slow = true; }],
-    ['Hotter!', 'Wider trail!', 'Burns longer!', 'Hotter and slows!']);
-  W.pineapple = wdef('PINEAPPLE GUARD', 'pineapple', 'Spikes hurt snacks that touch you', { spikes: 8, dmg: 14 },
-    [function (w) { w.dmg = 20; }, function (w) { w.spikes = 10; }, function (w) { w.dmg = 26; }, function (w) { w.spikes = 12; w.dmg = 34; }],
-    ['Sharper spikes!', 'More spikes!', 'Even sharper!', 'Full spike crown!']);
-  W.freeze = wdef('FREEZE RAY', 'freeze', 'Freezes snacks so they slow down', { cd: 1.6, dmg: 8, slowMs: 2000, bolts: 1 },   // v0.99.58 audit: up
-    [function (w) { w.slowMs = 2600; }, function (w) { w.dmg = 13; w.cd = 1.3; }, function (w) { w.bolts = 2; }, function (w) { w.dmg = 19; w.slowMs = 3200; }],
-    ['Freezes longer!', 'Harder and faster!', '2 shots!', 'Deep freeze!']);
-  W.vortex = wdef('VORTEX MIXER', 'vortex', 'Pulls snacks into a pile', { cd: 5.5, dmg: 4, radius: 90, pull: 180, dur: 1.3, grind: false },
-    [function (w) { w.radius = 115; }, function (w) { w.pull = 260; w.dur = 1.7; }, function (w) { w.cd = 4.2; }, function (w) { w.grind = true; w.dmg = 9; }],
-    ['Pulls from farther!', 'Stronger and longer!', 'Starts faster!', 'Hurts the pile!']);
-  W.sprinkle = wdef('SPRINKLE SWARM', 'sprinkle', 'Sprinkles chase snacks', { cd: 2.0, dmg: 9, count: 4, seek: 3 },   // v0.99.58 audit: up
-    [function (w) { w.dmg = 13; }, function (w) { w.count = 6; }, function (w) { w.seek = 5; }, function (w) { w.dmg = 17; w.count = 8; }],
-    ['Hits harder!', 'More sprinkles!', 'Better aim!', 'Sprinkle storm!']);
-  W.skillet = wdef('SKILLET SWING', 'skillet', 'Swings a big pan in front of you', { cd: 1.1, dmg: 15, reach: 55, halfArc: 1.05, both: false },   // v0.99.58 audit: max down 20%
-    [function (w) { w.dmg = 20; }, function (w) { w.halfArc = 1.45; }, function (w) { w.cd = 0.8; }, function (w) { w.dmg = 24; w.both = true; }],
-    ['Hits harder!', 'Wider swing!', 'Swings faster!', 'Swings both ways!']);
-  W.espresso = wdef('ESPRESSO CANNON', 'espresso', 'Stand still to charge a big shot', { chargeTime: 1.4, baseDmg: 14, maxBonus: 40, splash: false, instant: false },   // v0.99.58 audit: max down (it rewarded standing still most)
-    [function (w) { w.maxBonus = 52; }, function (w) { w.chargeTime = 1.15; }, function (w) { w.baseDmg = 18; }, function (w) { w.splash = true; w.maxBonus = 60; }],
-    ['Bigger shot!', 'Charges faster!', 'Hits harder!', 'Shots splash!']);
+  function wdef(title, icon, desc, base) { return { title: title, icon: 'icon_weapon_' + icon, desc: desc, base: base }; }
+  W.jaw = wdef('JAWBREAKER', 'jaw', 'A candy that bounces between snacks', { cd: 2.6, dmg: 14, bounces: 4, count: 1, scale: 2 });
+  W.cutter = wdef('PIZZA CUTTER', 'cutter', 'Throws a cutter that comes back', { cd: 1.9, dmg: 11, out: 0.5, cutters: 1 });
+  W.zap = wdef('TOASTER ZAP', 'zap', 'Zaps jump from snack to snack', { cd: 1.4, dmg: 12, jumps: 2 });
+  W.grease = wdef('GREASE TRAIL', 'grease', 'Leaves a hot trail behind you', { dmg: 4, segR: 20, life: 1.6, slow: false });
+  W.pineapple = wdef('PINEAPPLE GUARD', 'pineapple', 'Spikes hurt snacks that touch you', { spikes: 8, dmg: 14 });
+  W.freeze = wdef('FREEZE RAY', 'freeze', 'Freezes snacks so they slow down', { cd: 1.6, dmg: 8, slowMs: 2000, bolts: 1 });   // v0.99.58 audit: up
+  W.vortex = wdef('VORTEX MIXER', 'vortex', 'Pulls snacks into a pile', { cd: 5.5, dmg: 4, radius: 90, pull: 180, dur: 1.3, grind: false });
+  W.sprinkle = wdef('SPRINKLE SWARM', 'sprinkle', 'Sprinkles chase snacks', { cd: 2.0, dmg: 9, count: 4, seek: 3 });   // v0.99.58 audit: up
+  W.skillet = wdef('SKILLET SWING', 'skillet', 'Swings a big pan in front of you', { cd: 1.1, dmg: 15, reach: 55, halfArc: 1.05, both: false });   // v0.99.58 audit: max down 20%
+  W.espresso = wdef('ESPRESSO CANNON', 'espresso', 'Stand still to charge a big shot', { chargeTime: 1.4, baseDmg: 14, maxBonus: 40, splash: false, instant: false });   // v0.99.58 audit: max down (it rewarded standing still most)
   // v0.99.58 the MICROWAVE BLAST (the playtest: Mark was unsure about the old spinning
   // beam, which did what the whisk + rope already do). Now its own thing: heat
   // waves cook the snacks in front of you, each pulse makes them hotter, and
   // at full heat they POP, splashing (and heating) the snacks around them.
-  W.microwave = wdef('MICROWAVE BLAST', 'microwave', 'Cooks snacks until they pop', { cd: 1.0, dmg: 6, range: 140, halfArc: 0.6, popAt: 3, popDmg: 12, popR: 55 },
-    [function (w) { w.dmg = 9; }, function (w) { w.range = 180; w.halfArc = 0.75; }, function (w) { w.cd = 0.75; }, function (w) { w.popDmg = 18; w.popR = 68; }],
-    ['Hits harder!', 'Bigger blast!', 'Pulses faster!', 'Bigger pops!']);
-  W.fridge = wdef('FRIDGE WALL', 'fridge', 'Drops an icy wall that blocks snacks', { cd: 6, dmg: 8, length: 60, life: 5, kb: 1.6, orbit: false },
-    [function (w) { w.dmg = 12; }, function (w) { w.life = 7; }, function (w) { w.length = 84; }, function (w) { w.kb = 2.6; w.dmg = 16; }],
-    ['Colder!', 'Lasts longer!', 'Longer wall!', 'Pushes snacks back!']);
-  W.drone = wdef('THE GIZMOTRON', 'drone', 'A flying helper that shoots', { count: 1, fireCd: 0.85, dmg: 12, range: 240 },   // v0.99.58 audit: dmg x1.5
-    [function (w) { w.fireCd = 0.62; }, function (w) { w.dmg = 18; }, function (w) { w.count = 2; }, function (w) { w.fireCd = 0.48; w.dmg = 22; }],
-    ['Shoots faster!', 'Hits harder!', '2 helpers!', 'Super fast!']);
+  W.microwave = wdef('MICROWAVE BLAST', 'microwave', 'Cooks snacks until they pop', { cd: 1.0, dmg: 6, range: 140, halfArc: 0.6, popAt: 3, popDmg: 12, popR: 55 });
+  W.fridge = wdef('FRIDGE WALL', 'fridge', 'Drops an icy wall that blocks snacks', { cd: 6, dmg: 8, length: 60, life: 5, kb: 1.6, orbit: false });
+  W.drone = wdef('THE GIZMOTRON', 'drone', 'A flying helper that shoots', { count: 1, fireCd: 0.85, dmg: 12, range: 240 });   // v0.99.58 audit: dmg x1.5
   W.resizer.hero = 'danny';
   // v0.99.58 3D-only evolutions for weapons the 3D game reworked (the shared
   // src/data/evolutions.js recipe stays the 2D game's): same partner, new effect
@@ -193,7 +143,7 @@ window.PC3 = window.PC3 || {};
     zap: { apply: function (w) { w.name = 'TESLA TOASTER'; w.twin = true; w.jumps = 8; w.dmg = 34; w.cd = 0.85; } },
     fridge: { apply: function (w) { w.name = 'BUNKER FRIDGE'; w.orbit = true; w.dmg = 53; w.length = 78; w.kb = 2.6; } },
     beam: { name: 'COMET BARRAGE', desc: '3 beams that fire super fast!', apply: function (w) { w.beams = 3; w.cd = 2.4; w.dmg = 80; w.width = 44; } },
-    microwave: { name: 'POPCORN OVEN', desc: 'Cooks all around you!', apply: function (w) { w.full = true; w.dmg = 11; w.range = 190; w.cd = 0.6; w.popAt = 2; w.popDmg = 26; w.popR = 80; } },
+    microwave: { name: 'POPCORN OVEN', desc: 'Cooks all around you!' },
   };
   // v0.99.58 THE HEROES' ABILITIES (the playtest: Kevin's + Carlos's kits "not very
   // well finished"; Megabonk: every character a weapon AND a trait of their own)
@@ -208,31 +158,30 @@ window.PC3 = window.PC3 || {};
   PC3.PASSIVE_KEYS = PASSIVE_KEYS;                      // v0.99.80 powers3d.js adds the rest
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
-  var CDF = (S.HAND3D && S.HAND3D.CD_FLOOR) || 0.12;
-  var L3 = S.LOOT3D || {}, P3 = S.PORTAL3D || {}, ST = S.STAGE3D || null, RK = S.RANKS3D || null, FA = S.FAIR3D || {}, ZN = S.ZONES3D || null;
-  var DR = ZN && S.DIRECTOR3D ? S.DIRECTOR3D : null;
-  var RB = S.BOSSRULES3D || null;                       // v0.99.75 the boss rulebook     // v0.99.72 the spawn DIRECTOR (PokéBonk's balance curves)
+  var CDF = S.HAND3D.CD_FLOOR;
+  var L3 = S.LOOT3D, P3 = S.PORTAL3D, ST = S.STAGE3D, RK = S.RANKS3D, FA = S.FAIR3D, ZN = S.ZONES3D;
+  var DR = S.DIRECTOR3D;
+  var RB = S.BOSSRULES3D;                       // v0.99.75 the boss rulebook     // v0.99.72 the spawn DIRECTOR (PokéBonk's balance curves)
   var S3_RESUME_SAFE = FA.RESUME_SAFE || 0.5;
   var WPNS = ['fork', 'wspoon', 'spatula', 'rollpin'];   // v0.99.53 what an ARMED snack grabs
   function TIER() { var T = S.TIERS3D; return (T && T[(PC3.tier || 1) - 1]) || { hp: 1, dmg: 1, spawn: 1, gold: 1 }; }
 
   PC3.Run = function (gfx, hud) {
     this.gfx = gfx; this.hud = hud; this.models = gfx.models;
-    this.stage = S.stageById('street');
-    this.mods = this.stage.mods || { enemyHp: 1, gold: 1, xp: 1 };
+    this.mods = S.stageById('street').mods || { enemyHp: 1, gold: 1, xp: 1 };
     this.t = 0; this.state = 'play'; this.level = 1; this.xp = 0; this.xpNext = xpToNext(1);
-    this.kills = 0; this.gold = 0; this.pending = 0; this.wall = false;
+    this.kills = 0; this.gold = 0; this.pending = 0;
     this.px = 256; this.py = 256; this.alt = 0; this.vy = 0; this.face = -Math.PI / 2; this.moveAmt = 0;
     this.iframes = 0; this.hurtFlash = 0; this.shake = 0;
     this.enemies = []; this.shots = []; this.gems = []; this.chests = []; this.crates = []; this.puddles = []; this.rings = [];
-    this.lobs = []; this.sparks = []; this.corpses = []; this.marks = []; this.hazards = []; this.sauces = []; this.shocks = [];
+    this.lobs = []; this.sparks = []; this.corpses = []; this.hazards = []; this.sauces = []; this.shocks = [];
     this.kvx = 0; this.kvy = 0; this.floorY = 0; this.jumps = 0; this.stamMax = 3; this.stam = 3;
     this.slideT = 0; this.slideCd = 0; this.pads = {};
     this.shrines = PC3.District ? PC3.District.makeShrines() : []; this.section = null;
     this.makeLoot();                                          // v0.89.0 pots + gold-cost chests
     this.portal = null; this.finalFight = false; this.won = false;   // v0.90.0
     this.items = {}; this.itemOrder = [];                    // v0.99.2 items
-    this.stageI = 0; this.runT = 0; this.stageLen = ZN ? ZN.LENGTH : ST ? ST.LENGTHS[0] : A3.RUN_SEC;   // v0.98.0 stages
+    this.stageI = 0; this.runT = 0; this.stageLen = ZN.LENGTH;   // v0.98.0 stages
     this._sc = 0; this._rk = 0; this.swarmEv = null; this.miniBag = []; this.miniE = null; this._swAcc = 0; this._metMech = false;
     this.weapons = []; this.passives = {}; this.passiveOrder = [];
     this._id = 1; this._acc = 0; this._ev = 0; this._crateT = 0; this._regen = 0;
@@ -241,7 +190,6 @@ window.PC3 = window.PC3 || {};
     this.hp = this.maxHp;
     this.hero = gfx.heroBill(HERO_H);
     this.addWeapon('resizer');
-    this.mechRig();                                                  // v0.99.64 HOTPLATE, built + painted once at load
   };
 
   // the chosen hero (front3d.js GO): their sprite, signature weapon, growth
@@ -290,128 +238,11 @@ window.PC3 = window.PC3 || {};
     this.hud.weapons(this);
     return w;
   };
-  PC3.Run.prototype.rankWeapon = function (w) {
-    if (w.level >= S.WEAPON_MAX) return;
-    w.level++;
-    var D = W[w.key];
-    if (w.level <= 5) D.lv[w.level - 2](w);
-    else S.applyStep(w, S.WEAPON_LEVELS[w.key][w.level - 6]);
-    if (S.FIRE_ON_LEVEL) w.cdT = 0;
-    this.hud.weapons(this);
-    // maxed: say what it combines with (the evolution itself comes from a chest)
-    if (w.level === S.WEAPON_MAX) {
-      var rec = this.partnerOf(w.key), P = rec && S.passive(rec.requires);
-      if (rec && this.passives[rec.requires]) this.hud.toast(W[w.key].title + ' MAXED! OPEN A GOLDEN CHEST TO EVOLVE IT', '#f2c33c');
-      else if (rec) this.hud.toast(W[w.key].title + ' MAXED! ADD ' + (P ? P.name : rec.requires.toUpperCase()) + ' TO EVOLVE IT', '#f2c33c');
-    }
-  };
-  PC3.Run.prototype.weaponNextDesc = function (w) {
-    var D = W[w.key], n = w.level + 1;
-    return n <= 5 ? D.lvDesc[n - 2] : S.stepDesc(S.WEAPON_LEVELS[w.key][n - 6]);
-  };
-  PC3.Run.prototype.rankPassive = function (k) {
-    var P = S.passive(k), lv = (this.passives[k] || 0) + 1;
-    if (lv > P.max) return;
-    if (!this.passives[k]) this.passiveOrder.push(k);
-    this.passives[k] = lv;
-    var oldMax = this.maxHp;
-    P.apply(this.stats, lv);
-    this.maxHp = PC.PLAYER.HP + this.stats.bonusHp;
-    if (this.maxHp > oldMax) this.hp += this.maxHp - oldMax;
-    this.hud.weapons(this);
-    if (lv === 1) for (var wi = 0; wi < this.weapons.length; wi++) {
-      var ww = this.weapons[wi], rr = this.partnerOf(ww.key);
-      if (!ww.evolved && ww.level >= S.WEAPON_MAX && rr && rr.requires === k) this.hud.toast(W[ww.key].title + ' CAN EVOLVE! OPEN A GOLDEN CHEST', '#f2c33c');
-    }
-  };
 
-  // ---- the level-up draft -------------------------------------------
-  // ---- THE LEVEL-UP HAND (v0.99.66, Step 1 of the PokéBonk homage; tuning.js HAND3D / RARITY3D) ----
-  // Every option is a TICKET entry: your weapons and passives that can still level (2 each), your
-  // hero's own weapon (3), a few new weapons, some new passives (1). Cards are drawn by weight,
-  // at least one is a weapon card, banished options never come back, and each card rolls a RARITY
-  // that makes THAT card bigger.
-  PC3.Run.prototype.handPool = function () {
-    var H = S.HAND3D || {}, pool = [], i, k, self = this, ban = this.banished || {};
-    var wSlots = S.SLOTS3D ? S.SLOTS3D.WEAPONS : S.WEAPON_SLOTS, pSlots = S.SLOTS3D ? S.SLOTS3D.PASSIVES : S.PASSIVE_SLOTS;
-    for (i = 0; i < this.weapons.length; i++) {
-      var w = this.weapons[i];
-      if (w.level < S.WEAPON_MAX && !ban[w.key]) pool.push({ kind: 'w', key: w.key, w: w, title: w.title || W[w.key].title, icon: W[w.key].icon,
-        tag: 'LV ' + (w.level + 1), desc: this.weaponNextDesc(w), wt: W[w.key].hero ? (H.SIGNATURE || 3) : (H.OWNED || 2) });
-    }
-    if (this.weapons.length < wSlots) {
-      var fresh = [];
-      for (k in W) {
-        if (ban[k] || this.weapons.some(function (x) { return x.key === k; })) continue;
-        if (W[k].hero && W[k].hero !== (this.heroId || 'danny')) continue;     // signature weapons stay with their hero
-        fresh.push(k);
-      }
-      for (i = fresh.length - 1; i > 0; i--) { var r = (Math.random() * (i + 1)) | 0, t = fresh[i]; fresh[i] = fresh[r]; fresh[r] = t; }
-      var newOn = 0;
-      fresh.forEach(function (k2) {
-        var sig = W[k2].hero === (self.heroId || 'danny');
-        if (!sig && newOn >= (H.NEW_WEAPONS_OFFERED || 3)) return;
-        if (!sig) newOn++;
-        pool.push({ kind: 'nw', key: k2, title: W[k2].title, icon: W[k2].icon, tag: 'NEW!', desc: W[k2].desc, wt: sig ? (H.SIGNATURE || 3) : (H.NEW_WEAPON || 1) });
-      });
-    }
-    var heldP = this.passiveOrder.length;
-    for (i = 0; i < PASSIVE_KEYS.length; i++) {
-      k = PASSIVE_KEYS[i];
-      var P = S.passive(k);
-      if (!P || ban[k]) continue;
-      var lv = this.passives[k] || 0;
-      if (lv >= P.max || (!lv && heldP >= pSlots)) continue;
-      if (!lv && Math.random() > (H.NEW_PASSIVE_CHANCE === undefined ? 0.6 : H.NEW_PASSIVE_CHANCE)) continue;
-      var hint = '';
-      for (var hw = 0; hw < this.weapons.length; hw++) {
-        var hr = this.partnerOf(this.weapons[hw].key);
-        if (!lv && hr && hr.requires === k && !this.weapons[hw].evolved) hint = ' (evolves ' + W[this.weapons[hw].key].title + ')';
-      }
-      pool.push({ kind: 'p', key: k, title: P.name, icon: P.icon, tag: lv ? 'LV ' + (lv + 1) : 'NEW!', desc: P.desc + hint, wt: lv ? (H.OWNED || 2) : (H.NEW_PASSIVE || 1) });
-    }
-    return pool;
-  };
-  // the passive a rarity grows: the BOOST of the same stat (no random bonus stat any more)
-  var RAR_BOOST = { battery: 'dmg', fan: 'cd', shoes: 'spd', servo: 'area', magnet: 'mag', coat: 'arm', leftovers: 'hp' };
-  PC3.Run.prototype.cards = function () {
-    var H = S.HAND3D || {}, pool = this.handPool(), opts = [], i;
-    var luck = this.stats.luck || 0, n = Math.random() < (1 - 1 / (1 + luck * S.FOURTH_CARD_PER_LUCK * 2)) ? 4 : 3;
-    // draw by weight, no repeats
-    while (opts.length < n && pool.length) {
-      var tot = 0; for (i = 0; i < pool.length; i++) tot += pool[i].wt;
-      var r = Math.random() * tot;
-      for (i = 0; i < pool.length; i++) { r -= pool[i].wt; if (r <= 0) break; }
-      opts.push(pool.splice(Math.min(i, pool.length - 1), 1)[0]);
-    }
-    // at least one WEAPON card in every hand (PokéBonk's forced move card)
-    if (H.FORCE_WEAPON !== false && opts.length && !opts.some(function (c) { return c.kind === 'w' || c.kind === 'nw'; })) {
-      var best = -1; for (i = 0; i < pool.length; i++) if ((pool[i].kind === 'w' || pool[i].kind === 'nw') && (best < 0 || pool[i].wt > pool[best].wt)) best = i;
-      if (best >= 0) opts[opts.length - 1] = pool[best];
-    }
-    // RARITY: per card; it makes THIS card bigger
-    for (i = 0; i < opts.length; i++) {
-      var c = opts[i], rar = this.rollRarity();
-      if (c.kind === 'p' && !RAR_BOOST[c.key]) rar = (S.RARITY3D || [])[0] || rar;     // a passive with nothing to grow stays common
-      c.rar = rar; c.col = rar.m > 1 ? rar.col : null; c.m = rar.m || 1;
-      if (c.m > 1) {
-        c.tag += ' <span class="rar" style="color:' + rar.col + '">' + rar.name + '</span>';
-        if (c.kind === 'w' || c.kind === 'nw') {
-          c.extra = (c.m - 1) * (S.RAR_WEAPON_DMG || 0.3);
-          c.desc += '<div class="bonus" style="color:' + rar.col + '">' + rar.name + ': hits ' + Math.round(c.extra * 100) + '% harder' + (c.m >= 1.7 ? ', fires 8% faster' : '') + '</div>';
-        } else if (c.kind === 'p') {
-          c.boost = BOOSTS.filter(function (b) { return b.id === RAR_BOOST[c.key]; })[0];
-          c.bm = (c.m - 1) * 2.5;
-          if (c.boost) c.desc += '<div class="bonus" style="color:' + rar.col + '">' + rar.name + ': ' + c.boost.desc(c.bm) + '</div>';
-        }
-      }
-    }
-    return opts;
-  };
+  // ---- the level-up hand: handPool / cards / take live in powers3d.js; the rarity roll is here ----
   // the rarity roll: base odds 70 / 24 / 5 / 0.9 / 0.12, the top tiers fade in with level + luck + zone
   PC3.Run.prototype.rollRarity = function () {
     var R = S.RARITY3D, i;
-    if (!R) return { m: 1 };
     var luck = this.stats.luck || 0, c = this.level + luck * 100 / 8 + 12 * (this.stageI || 0), w = [], tot = 0;
     for (i = 0; i < R.length; i++) {
       var ramp = R[i].to > R[i].from ? Math.max(0, Math.min(1, (c - R[i].from) / (R[i].to - R[i].from))) : 1;
@@ -421,15 +252,6 @@ window.PC3 = window.PC3 || {};
     var r = Math.random() * tot;
     for (i = 0; i < R.length; i++) { r -= w[i]; if (r <= 0) return R[i]; }
     return R[0];
-  };
-  PC3.Run.prototype.take = function (c) {
-    if (c.kind === 'w') this.rankWeapon(c.w);
-    else if (c.kind === 'nw') c.w = this.addWeapon(c.key);
-    else if (c.kind === 'p') this.rankPassive(c.key);
-    else if (c.kind === 'gold') this.addGold(25);
-    else if (c.kind === 'heal') this.heal(30);
-    if (c.extra && c.w) { c.w.dmg *= 1 + c.extra; if (c.m >= 1.7 && c.w.cd) c.w.cd *= S.RAR_EPIC_CD || 0.92; }
-    if (c.boost && c.bm) c.boost.apply(this.stats, c.bm, this);
   };
   // the run's REROLL / SKIP / BANISH charges (tuning RUNTOOLS3D + the shop's DO-OVER / NO THANKS / NEVER AGAIN)
   PC3.Run.prototype.toolsInit = function (shim) {
@@ -479,12 +301,11 @@ window.PC3 = window.PC3 || {};
 
   // ---- xp, gold, health ---------------------------------------------
   PC3.Run.prototype.addXp = function (v) {
-    this.xp += v * A3.XP_MULT * (this.stats.growthMult || 1) * (this.stats.xpP || 1) * (this.stats.spicyXp || 1) * (this.wall ? 1 + S.WALL_GROWTH : 1);
+    this.xp += v * A3.XP_MULT * (this.stats.growthMult || 1) * (this.stats.xpP || 1) * (this.stats.spicyXp || 1);
     while (this.xp >= this.xpNext) {
       this.xp -= this.xpNext;
       this.level++;
       this.xpNext = xpToNext(this.level);
-      this.wall = !this.xpNeed && !!S.XP_SPIKES[this.level];
       this.pending++;
       var self = this;
       S.heroGrow({ hero: { id: this.heroId || 'danny', name: (this.heroId || 'danny').toUpperCase() }, level: this.level, stats: this.stats,
@@ -537,13 +358,11 @@ window.PC3 = window.PC3 || {};
       spd: d.spd * (1 + 0.5 * curse),
       hp: Math.round(d.hp * (1 + S.ENEMY_HP_PER_MIN * min) * this.mods.enemyHp * (1 + curse) * step.hp),
       dmg: Math.round(d.dmg * (1 + S.ENEMY_DMG_PER_MIN * min) * step.dmg), scaleK: 1 };
-    if (DR) {
-      // v0.99.72 THE DIRECTOR: HP and damage grow on the run clock; early snacks are chunkier (and juicier)
-      var ek = this.dirEarly();
-      def.hp = Math.max(1, Math.round(d.hp * this.dirHp() * ek * this.mods.enemyHp * (1 + curse)));
-      def.dmg = Math.max(1, Math.round(d.dmg * this.dirDmg()));
-      def.xp = d.xp * (1 + DR.EARLY_XP * (ek - 1)) * (DR.XP_K || 1);
-    } else if (step.hp > 1) def.scaleK = Math.min(1.25, 1 + (step.hp - 1) * 0.12);
+    // v0.99.72 THE DIRECTOR: HP and damage grow on the run clock; early snacks are chunkier (and juicier)
+    var ek = this.dirEarly();
+    def.hp = Math.max(1, Math.round(d.hp * this.dirHp() * ek * this.mods.enemyHp * (1 + curse)));
+    def.dmg = Math.max(1, Math.round(d.dmg * this.dirDmg()));
+    def.xp = d.xp * (1 + DR.EARLY_XP * (ek - 1)) * (DR.XP_K || 1);
     // v0.99.5 the TANK role (Megabonk's Goblin Tank): late in a stage some
     // snacks come ARMORED - a helmet, x4 HP, bigger, slower, hard to shove
     if (!elite && !noRank && this.te() >= 360 && Math.random() < 0.06) {
@@ -553,7 +372,7 @@ window.PC3 = window.PC3 || {};
     // and grab a kitchen weapon) or SPICY (red hot, armed, bigger, faster)
     // v0.99.72 THE DIRECTOR's ELITES: rarer early, commoner every minute and zone (PokéBonk's rule);
     // a golden crown + x4.5 HP; they pay in XP + a coin shower, not a chest (the scheduled GOLDEN SNACKS keep those)
-    if (DR && !elite && !noRank && Math.random() < this.dirElite()) {
+    if (!elite && !noRank && Math.random() < this.dirElite()) {
       var DE = DR.ELITE;
       def.elite = true; def.dElite = true; def.hp = Math.round(def.hp * DE.HP); def.scaleK *= DE.SIZE; def.xp *= DE.XP; def.dmg = Math.round(def.dmg * DE.DMG); def.kb = Math.min(def.kb || 1, 0.3);
       return this.dirWeight(def);
@@ -575,17 +394,17 @@ window.PC3 = window.PC3 || {};
   // v0.99.72 past the live cap one snack stands in for several: HP and XP x the weight (PokéBonk)
   PC3.Run.prototype.dirWeight = function (def) {
     var w = this._w || 1;
-    if (w > 1 && !def.elite) { def.hp = Math.round(def.hp * w); def.xp *= w; def.weight = w; }
+    if (w > 1 && !def.elite) { def.hp = Math.round(def.hp * w); def.xp *= w; }
     return def;
   };
   // the STAGE clock: the 15:00 schedule, run fast so it fits the 7:00 arcade run
   // the SCHEDULE clock: v0.99.66 ZONES run it on across the whole run (one 15:00 schedule over the
   // three zones), so zone 2 starts where zone 1 left off, like PokéBonk's zone head starts
-  PC3.Run.prototype.te = function () { return ZN ? (this.runT + this.t) * ZN.CLOCK : this.t * A3.CLOCK; };
-  PC3.Run.prototype.zoneCount = function () { return ZN ? ZN.COUNT : ST ? (PC3.tier || 1) : 1; };
+  PC3.Run.prototype.te = function () { return (this.runT + this.t) * ZN.CLOCK; };
+  PC3.Run.prototype.zoneCount = function () { return ZN.COUNT; };
   // ---- the ZONE's TIME OF DAY (v0.99.66): the sky, the fog, the lights and a grade on the whole picture
   PC3.Run.prototype.zoneLook = function (i, sec) {
-    var L = ZN && ZN.LOOKS && ZN.LOOKS[this.endless ? (i || 0) % ZN.LOOKS.length : Math.min(i || 0, ZN.LOOKS.length - 1)], g = this.gfx, sc = PC3.scene;
+    var L = ZN.LOOKS[this.endless ? (i || 0) % ZN.LOOKS.length : Math.min(i || 0, ZN.LOOKS.length - 1)], g = this.gfx, sc = PC3.scene;
     if (!L || !sc) return;
     var base = BABYLON.Color3.FromHexString(STAGE_DEF[this.stageId || 'street'].sky && PC3.SKY !== '#1d1830' ? STAGE_DEF[this.stageId || 'street'].sky : (PC3.SKY || '#9fdcff'));
     var sky = L.sky ? BABYLON.Color3.Lerp(base, BABYLON.Color3.FromHexString(L.sky), L.skyMix || 0) : base;
@@ -616,8 +435,6 @@ window.PC3 = window.PC3 || {};
     var SMM = D && D.map && D.map();
     if (SMM && SMM.START) { this.px = SMM.START.x; this.py = SMM.START.y; }   // v0.99.60 the island starts at BASE CAMP
   };
-  // later stages: tougher snacks and bosses (v0.98.0)
-  PC3.Run.prototype.stageK = function () { return DR ? 1 : 1 + (ST ? ST.STAGE_HP : 0) * (this.stageI || 0); };   // v0.99.72: the director's run curve instead
   // ---- v0.99.72 THE DIRECTOR's curves (tuning.js DIRECTOR3D), all on the RUN clock ----
   PC3.Run.prototype.runMin = function () { return Math.max(0, (this.runT || 0) + (this.t || 0) - (this.arenaT || 0)) / 60; };      // arenaT: ENDLESS LUNCH only
   PC3.Run.prototype.dirHp = function (m) { m = m === undefined ? this.runMin() : m; var q = Math.max(0, m - DR.HP_SQ_FROM); return (DR.HP_K || 1) * (1 + (this.stats.spicy || 0)) * (1 + DR.HP_LIN * m + DR.HP_SQ * q * q); };
@@ -631,19 +448,16 @@ window.PC3 = window.PC3 || {};
   };
   // Snack Attack's XP curve with the level 20 / 40 walls scaled for the short run
   function xpToNext(level) {
-    if (PC3.Run.prototype.xpNeed) return PC3.Run.prototype.xpNeed(level);      // v0.99.80 the smooth curve (POWERS3D.XP), no walls
-    var spike = S.XP_SPIKES[level] || 0;
-    return S.xpToNext(level) - spike + Math.round(spike * (A3.SPIKE_MULT === undefined ? 1 : A3.SPIKE_MULT));
+    return PC3.Run.prototype.xpNeed(level);      // v0.99.80 the smooth curve (POWERS3D.XP), no walls
   }
   // what a fizz bomb's blast or a slinger's sauce does now (they were the same from the first second to the last, on every tier)
-  PC3.Run.prototype.roleDmg = function () { return DR ? (1 + (this.dirDmg() - 1) * DR.ROLE_DMG) * TIER().dmg * (this.dareOn && this.dareOn('hits') ? S.DARE3D.HITS : 1) : 1; };
+  PC3.Run.prototype.roleDmg = function () { return (1 + (this.dirDmg() - 1) * DR.ROLE_DMG) * TIER().dmg * (this.dareOn && this.dareOn('hits') ? S.DARE3D.HITS : 1); };
   PC3.Run.prototype.makeExtra = function (key) {
     var d = EXTRA[key], min = this.te() / 60, curse = this.stats.curse || 0;
     var step = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(min))];
     var def = { key: key, xp: d.xp, h: d.h, r: d.r, kb: d.kb, scaleK: 1, spd: d.spd * (1 + 0.5 * curse),
       hp: Math.round(d.hp * this.mods.enemyHp * (1 + curse) * step.hp), dmg: Math.round(d.dmg * step.dmg),
       beh: d.beh, pack: d.pack, split: d.split };
-    if (!DR) return def;
     // v1.0.7 THE DIRECTOR's curves for the role snacks too (dashers, flyers, shooters, splitters, rollers): they still followed the old
     // table, so late in a run half the crowd was paper. ROLE keeps them the light ones
     var ek = this.dirEarly();
@@ -702,11 +516,11 @@ window.PC3 = window.PC3 || {};
   };
   PC3.Run.prototype.addEnemy = function (def, x, y) {
     var k = def.scaleK || 1;
-    var TT = TIER(), hp = Math.round(def.hp * TT.hp * this.stageK());     // v0.92.0 tier, v0.98.0 stage
+    var TT = TIER(), hp = Math.round(def.hp * TT.hp);     // v0.92.0 tier, v0.98.0 stage
     var e = { id: this._id++, key: def.key, x: x, y: y, r: def.r * k, hp: hp, maxHp: hp, spd: def.spd,
-      dmg: def.dmg * TT.dmg, xp: def.xp, kb: def.kb, elite: !!def.elite, sc: k * (def.elite ? 1 : 1), hU: def.h * k,
+      dmg: def.dmg * TT.dmg, xp: def.xp, kb: def.kb, elite: !!def.elite, sc: k, hU: def.h * k,
       kx: 0, ky: 0, flash: 0, slowT: 0, ang: 0, ph: Math.random() * 6, spawnT: RISE_T };
-    if (this.overtime && ST && !def.noSwarm) {
+    if (this.overtime && !def.noSwarm) {
       // THE FINAL SWARM: HP x 4^minutes, damage x 2^minutes (+30% HP, +20% speed)
       var F = ST.FINAL, m = this.otT / 60, hk = F.hpX * Math.pow(F.hpBase, m);
       e.hp = e.maxHp = Math.round(e.hp * hk); e.dmg *= Math.pow(F.dmgBase, m); e.spd *= F.spdX; e.swarm = true;
@@ -858,7 +672,6 @@ window.PC3 = window.PC3 || {};
     }
     if (e.mini) {
       this.dropChest(e.x, e.y, 'boss'); this.miniE = null; this.hud.boss(null);
-      if (e.warn) { this.gfx.freeDecal(e.warn); e.warn = null; }
       if (e.slamZ && this.zones) { var zi = this.zones.indexOf(e.slamZ); if (zi >= 0) { this.gfx.freeDecal(e.slamZ.dEdge); this.gfx.freeDecal(e.slamZ.dFill); this.zones.splice(zi, 1); } e.slamZ = null; }   // beaten mid-slam: no slam
       var selfR = this;
       ['stompZ', 'blastZ'].forEach(function (zk) { if (e[zk] && selfR.zones) { var zj = selfR.zones.indexOf(e[zk]); if (zj >= 0) { selfR.gfx.freeDecal(e[zk].dEdge); selfR.gfx.freeDecal(e[zk].dFill); selfR.zones.splice(zj, 1); } e[zk] = null; } });
@@ -1023,7 +836,7 @@ window.PC3 = window.PC3 || {};
   // v0.99.63 THE TOASTER ZAP's hop: strike this snack from the last one, light it up, crackle
   var ZAP_HOP = 0.14, ZAP_JUMP = 170, ZAP_LIFE = 0.42;
   PC3.Run.prototype.zapHop = function (w, C, cur, k) {
-    var U = 32, zc = w.evolved ? PC3.COL.purple : PC3.COL.cyan, from = C.from;
+    var zc = w.evolved ? PC3.COL.purple : PC3.COL.cyan, from = C.from;
     C.hit[cur.id] = 1;
     w.arcs.push({ x0: from.x, y0: from.y, x1: cur.x, y1: cur.y, h: cur.hU * 0.6, h0: from.hero ? this.alt + 1.0 : from.hU * 0.6, t: ZAP_LIFE, T: ZAP_LIFE, seed: Math.random() * 99, tgt: cur, j: C.j });
     this.hit(cur, w.dmg * k, 0, 0);
@@ -1502,7 +1315,7 @@ window.PC3 = window.PC3 || {};
   }
   // VICTORIA: drops pellet turrets that shoot the nearest snack
   PC3.Run.prototype.sentry = function (w, dt, dmgK) {
-    var st = this.stats, self = this, i;
+    var st = this.stats, i;
     w.turrets = w.turrets || [];
     w.cdT -= dt;
     if (w.cdT <= 0) {
@@ -1532,7 +1345,6 @@ window.PC3 = window.PC3 || {};
       this.gfx.glow.burst((tu.x + Math.cos(a) * 14) / U, 0.6, -(tu.y + Math.sin(a) * 14) / U, 0.3, 0.9, 0.1, PC3.GLOW.dot, PC3.COL.cyan);
       if (PC.audio) PC.audio.weaponVoice('sentry');
     }
-    if (this.t - (w._gc || 0) > 5) { w._gc = this.t; w.hitCd = {}; }
   };
   // JOSH: a rope loop swinging around him (wide at LV1, a full ring at max)
   PC3.Run.prototype.lasso = function (w, dt, dmgK) {
@@ -1827,7 +1639,6 @@ window.PC3 = window.PC3 || {};
   };
 
   PC3.Run.prototype.collect = function (g) {
-    var self = this;
     if (g.kind === 'gem') { if (PC3.sfx) PC3.sfx.gem(); else if (PC.audio) PC.audio.gem(); this.addXp(g.v); }
     else if (g.kind === 'coin') this.addGold(g.v);
     else if (g.kind === 'coinbag') this.addGold(10 + ((Math.random() * 11) | 0));
@@ -2040,18 +1851,18 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.spawnBoss = function (supersized, king) {
     this.kingDown = false;
     var BD = this.sdef().boss;
-    var lv = Math.max(S.BOSS_HP_MIN_LEVEL, this.level), hp = Math.round(BD.hp * S.BOSS_HP_PER_LEVEL * lv * (king ? P3.KING_HP || 1.6 : 1) * TIER().hp * this.stageK());
+    var lv = Math.max(S.BOSS_HP_MIN_LEVEL, this.level), hp = Math.round(BD.hp * S.BOSS_HP_PER_LEVEL * lv * (king ? P3.KING_HP || 1.6 : 1) * TIER().hp);
     var fsec = king ? (FA.KING_SEC || [45])[Math.min(this.stageI || 0, (FA.KING_SEC || [45]).length - 1)] : FA.MINI_SEC || 22;
-    if (!supersized && FA.MINI_SEC) hp = this.sizeFoe(hp, BD.hp * (king ? P3.KING_HP || 1.6 : 1), fsec);   // v0.99.65 sized to your damage
+    if (FA.MINI_SEC) hp = this.sizeFoe(hp, BD.hp * (king ? P3.KING_HP || 1.6 : 1), fsec);   // v0.99.65 sized to your damage
     var a = Math.random() * Math.PI * 2, x = this.px + Math.cos(a) * (king ? 300 : 520), y = this.py + Math.sin(a) * (king ? 300 : 520);
     if (king && this.arena) { x = this.arena.x; y = this.arena.y - 160; }      // v1.0.2 the red beam comes down where he lands
     var p = PC.resolveCircle(x, y, 40);
-    var sc = BD.sc * (supersized ? S.OVERTIME.SCALE : king ? P3.KING_SCALE || 1.25 : 1);
-    var boss = { id: this._id++, boss: true, key: BD.key, x: p.x, y: p.y, r: supersized ? 64 : 44, hp: hp, maxHp: hp,
+    var sc = BD.sc * (king ? P3.KING_SCALE || 1.25 : 1);
+    var boss = { id: this._id++, boss: true, key: BD.key, x: p.x, y: p.y, r: 44, hp: hp, maxHp: hp,
       spd: BD.spd, dmg: Math.round(BD.contact * TIER().dmg), sc: sc, hU: BD.h * sc, kx: 0, ky: 0, kb: 0, flash: 0, slowT: 0, ang: 0, ph: 0,
-      st: 'chase', stT: 3, nextMove: 0, name: supersized ? 'SUPERSIZED ' + BD.name : BD.name, alt: 0, vy: 0, super: !!supersized };
+      st: 'chase', stT: 3, nextMove: 0, name: BD.name, alt: 0, vy: 0 };
     if (king) { boss.king = true; boss.name = 'KING ' + BD.short; boss.r = 54; boss.stT = 2; }
-    if (!supersized && FA.MINI_SEC) this.fairFoe(boss, fsec, king ? FA.RATE_KING || 25 : FA.RATE_MINI || 10);
+    if (FA.MINI_SEC) this.fairFoe(boss, fsec, king ? FA.RATE_KING || 25 : FA.RATE_MINI || 10);
     this.boss = boss;
     if (king) {
       if (PC.audio) { if (PC.audio.roar) PC.audio.roar(); PC.audio.startMusic('boss'); }
@@ -2061,7 +1872,7 @@ window.PC3 = window.PC3 || {};
     }
     if (PC.audio) { if (PC.audio.roar) PC.audio.roar(); PC.audio.startMusic('boss'); }
     if (boss.key === 'frank') this.bsfx('bell', boss.x, boss.y, 0.9);           // v0.99.57 DING DING: the wrestler is in the ring
-    this.arrive(boss, supersized ? 'OVERTIME!' : 'BOSS INCOMING', supersized ? 'IT WILL NOT STOP!' : 'RED: GET OUT. GOLD: HOP IT!');
+    this.arrive(boss, 'BOSS INCOMING', 'RED: GET OUT. GOLD: HOP IT!');
   };
   // v1.0.2 on their own clock: HOTPLATE is no `this.boss`, so his flames burned on for the rest of the zone
   PC3.Run.prototype.stepHazards = function (dt) {
@@ -2082,37 +1893,29 @@ window.PC3 = window.PC3 || {};
     var dx = this.px - B.x, dy = this.py - B.y, d = Math.sqrt(dx * dx + dy * dy) || 1, sp = B.spd, mv = 1;
     B.stT -= dt;
     // v0.99.75 THE RULEBOOK: no kiting it forever, no hugging it, it grows impatient, a King has phases
-    if (RB && !B.super) {
-      B.age = (B.age || 0) + dt;
-      if (B.phaseT > 0) B.phaseT -= dt;
-      var imp = this.bossImp(B);
-      sp *= 1 + imp;
-      if (imp >= 0.1 && !B.impTold) { B.impTold = true; this.hud.toast(B.name + ' GROWS IMPATIENT!', '#ff9d3b'); }
-      if (B.st === 'chase' && this.state === 'play') {
-        B.farT = d > RB.KITE_R ? (B.farT || 0) + dt : 0;
-        B.hugT = d < B.r + HERO_R + RB.HUG_R ? (B.hugT || 0) + dt : 0;
-        if (B.farT > RB.KITE_SEC) { B.farT = 0; this.bossDo(B, 'leap', dx / d, dy / d); }
-        else if (B.hugT > RB.HUG_SEC) { B.hugT = 0; this.bossDo(B, 'shove', dx / d, dy / d); B.shoved = true; }
-      }
-      if (B.king && B.st !== 'phase') {
-        var ph = B.hp < B.maxHp * RB.PHASES[1] ? 3 : B.hp < B.maxHp * RB.PHASES[0] ? 2 : 1;
-        if (ph > (B.phase || 1)) this.bossPhase(B, ph);
-      }
-      if (B.phase >= 3 && B.st !== 'phase') {                         // the FINAL PHASE: stones rain on the arena
-        B.rainT = (B.rainT === undefined ? 1 : B.rainT) - dt;
-        if (B.rainT <= 0) {
-          B.rainT = RB.RAIN_EVERY * (B.key === 'guardian' ? 0.9 : 1);
-          for (var rq = 0; rq < RB.RAIN_N; rq++) { var ra = Math.random() * Math.PI * 2, rr = rq ? rnd(70, 220) : rnd(0, 40); this.zone({ keep: true, shape: 'circle', x: this.px + Math.cos(ra) * rr, y: this.py + Math.sin(ra) * rr, r: 48, T: 1.05 + rq * 0.12, dmg: 14, kb: 380, fx: 'slam' }); }
-        }
+    B.age = (B.age || 0) + dt;
+    if (B.phaseT > 0) B.phaseT -= dt;
+    var imp = this.bossImp(B);
+    sp *= 1 + imp;
+    if (imp >= 0.1 && !B.impTold) { B.impTold = true; this.hud.toast(B.name + ' GROWS IMPATIENT!', '#ff9d3b'); }
+    if (B.st === 'chase' && this.state === 'play') {
+      B.farT = d > RB.KITE_R ? (B.farT || 0) + dt : 0;
+      B.hugT = d < B.r + HERO_R + RB.HUG_R ? (B.hugT || 0) + dt : 0;
+      if (B.farT > RB.KITE_SEC) { B.farT = 0; this.bossDo(B, 'leap', dx / d, dy / d); }
+      else if (B.hugT > RB.HUG_SEC) { B.hugT = 0; this.bossDo(B, 'shove', dx / d, dy / d); B.shoved = true; }
+    }
+    if (B.king && B.st !== 'phase') {
+      var ph = B.hp < B.maxHp * RB.PHASES[1] ? 3 : B.hp < B.maxHp * RB.PHASES[0] ? 2 : 1;
+      if (ph > (B.phase || 1)) this.bossPhase(B, ph);
+    }
+    if (B.phase >= 3 && B.st !== 'phase') {                         // the FINAL PHASE: stones rain on the arena
+      B.rainT = (B.rainT === undefined ? 1 : B.rainT) - dt;
+      if (B.rainT <= 0) {
+        B.rainT = RB.RAIN_EVERY * (B.key === 'guardian' ? 0.9 : 1);
+        for (var rq = 0; rq < RB.RAIN_N; rq++) { var ra = Math.random() * Math.PI * 2, rr = rq ? rnd(70, 220) : rnd(0, 40); this.zone({ keep: true, shape: 'circle', x: this.px + Math.cos(ra) * rr, y: this.py + Math.sin(ra) * rr, r: 48, T: 1.05 + rq * 0.12, dmg: 14, kb: 380, fx: 'slam' }); }
       }
     }
-    if (B.super) {
-      // OVERTIME: relentless, a little faster every few seconds
-      var OT = S.OVERTIME;
-      sp = PC.PLAYER.SPEED * this.stats.spdMult * (OT.SPEED0 + OT.RAMP * Math.floor(this.otT / OT.RAMP_EVERY)) * (this.stage.otSpeed || 1);
-      var of = this.flowDir(B.x, B.y);
-      B.x += (of ? of.x : dx / d) * sp * dt; B.y += (of ? of.y : dy / d) * sp * dt;
-    } else if (B.st === 'chase') {
+    if (B.st === 'chase') {
       var bf = this.flowDir(B.x, B.y), bux = bf ? bf.x : dx / d, buy = bf ? bf.y : dy / d;
       var cs = sp * (B.slowT > 0 ? 0.6 : 1) * (B.fury ? 1.25 : 1);
       B.x += bux * cs * dt; B.y += buy * cs * dt;
@@ -2187,7 +1990,7 @@ window.PC3 = window.PC3 || {};
         }
       }
     } else if (B.st === 'dizzy') {
-      mv = 0; B.wob = (B.wob || 0) + dt * 9;
+      mv = 0;
       if (B.stT <= 0) { B.st = 'chase'; B.stT = this.bossGap(B); }
     } else if (B.st === 'hop') {
       B.vy -= GRAV * dt; B.alt = Math.max(0, B.alt + B.vy * dt); mv = 0.3;
@@ -2315,7 +2118,7 @@ window.PC3 = window.PC3 || {};
       }
     }
     // PHASE 2 at half health: FURIOUS (faster, shorter gaps, red)
-    if (!B.super && !B.fury && !(B.king && RB) && B.hp < B.maxHp * 0.5) {
+    if (!B.fury && !B.king && B.hp < B.maxHp * 0.5) {
       B.fury = true; this.shake = 0.4;
       this.hud.toast(B.name + ' IS FURIOUS!', '#ff6b6b');
       this.gfx.glow.burst(B.x / U, 2.5, -B.y / U, 1, 9, 0.6, PC3.GLOW.ring, PC3.COL.red);
@@ -2333,11 +2136,8 @@ window.PC3 = window.PC3 || {};
     // contact (v0.99.91: where you are NOW. `d` is from before he moved, so a boss sliding to the middle nudged you aside and hurt you anyway)
     var dc = Math.sqrt((this.px - B.x) * (this.px - B.x) + (this.py - B.y) * (this.py - B.y));
     if (dc < B.r + HERO_R && this.alt < DODGE_ALT * 1.6 && B.alt < 1.2 && B.alt > -0.4 && !B.under && B.st !== 'phase') {      // v1.0.7 nor while he changes (beaten into it high in the air he fell on you)
-     
-      if (B.super && this.iframes <= 0 && this.state === 'play') {
-        if (this.revives > 0) this.down(); else { this.hp = 0; this.end(false); }
-      } else if (B.st === 'charge' || (B.st === 'ropes' && B.rrun)) this.punish(28, B.x, B.y, 760);          // v0.99.57 a charge THROWS you
-      else this.hurt(RB ? Math.min(B.dmg, Math.max(1, Math.round(this.maxHp * RB.HIT_CAP))) : B.dmg);
+      if (B.st === 'charge' || (B.st === 'ropes' && B.rrun)) this.punish(28, B.x, B.y, 760);          // v0.99.57 a charge THROWS you
+      else this.hurt(Math.min(B.dmg, Math.max(1, Math.round(this.maxHp * RB.HIT_CAP))));
     }
     // v0.99.57 the furious GLOOP KING leaves a trail of slime behind him
     if (B.key === 'gloop' && B.fury && B.st === 'chase') {
@@ -2360,7 +2160,7 @@ window.PC3 = window.PC3 || {};
   // Big Frank's move rotation: hop-stomp, charge, mustard spray, summon
   PC3.Run.prototype.bossGap = function (B) { return rnd(3.5, 5) * (B.fury ? 0.7 : 1) * (1 - this.bossImp(B)); };
   // v0.99.75 IMPATIENCE: 0 for the first IMPATIENT_AFTER s of a fight, then +RATE a second, up to MAX
-  PC3.Run.prototype.bossImp = function (B) { return RB && !B.super ? Math.min(RB.IMPATIENT_MAX, Math.max(0, ((B.age || 0) - RB.IMPATIENT_AFTER) * RB.IMPATIENT_RATE)) : 0; };
+  PC3.Run.prototype.bossImp = function (B) { return Math.min(RB.IMPATIENT_MAX, Math.max(0, ((B.age || 0) - RB.IMPATIENT_AFTER) * RB.IMPATIENT_RATE)); };
   // v0.99.75 A KING CHANGES (66% and 33%): a staged moment, untouchable, then harder (FURIOUS; the final
   // phase rains stones on the arena)
   PC3.Run.prototype.bossPhase = function (B, ph) {
@@ -2380,8 +2180,6 @@ window.PC3 = window.PC3 || {};
   // keep = the rocks and stones already falling stay (v1.0.7: every new move wiped them)
   PC3.Run.prototype.clearMarks = function (keep) {
     var self = this, stay = [];
-    this.marks.forEach(function (m) { self.gfx.freeDecal(m.d); });
-    this.marks = [];
     (this.zones || []).forEach(function (z) { if (keep && z.keep) { stay.push(z); return; } self.gfx.freeDecal(z.dEdge); self.gfx.freeDecal(z.dFill); });
     this.zones = stay;
   };
@@ -2458,7 +2256,7 @@ window.PC3 = window.PC3 || {};
     var hp0 = this.hp;
     // v0.99.65: every boss hit scales with the tier's damage (only HOTPLATE and the CRUSHER did before)
     var hd = Math.round(dmg * TIER().dmg * (this.boss && this.boss.fury ? 1.15 : 1));
-    if (RB) hd = Math.min(hd, Math.max(1, Math.round(this.maxHp * RB.HIT_CAP)));   // v0.99.75 no single boss hit takes most of your health
+    hd = Math.min(hd, Math.max(1, Math.round(this.maxHp * RB.HIT_CAP)));   // v0.99.75 no single boss hit takes most of your health
     this.hurt(hd);
     if (this.hp >= hp0) return false;
     var dx = this.px - fx, dy = this.py - fy, l = Math.sqrt(dx * dx + dy * dy);
@@ -2564,14 +2362,6 @@ window.PC3 = window.PC3 || {};
     (this.shocks || []).forEach(function (sk) { gfx.freeDecal(sk.d); });
     this.shocks = [];
   };
-  // red circles around the player where something will land
-  PC3.Run.prototype.markSpots = function (B, n, r0, r1) {
-    for (var m = 0; m < n; m++) {
-      var ang = Math.random() * Math.PI * 2, dist = m ? rnd(r0, r1) : rnd(0, 40);
-      var px2 = this.px + Math.cos(ang) * dist, py2 = this.py + Math.sin(ang) * dist;
-      var dw = this.gfx.decal('warn'); this.gfx.placeDecal(dw, px2, py2, 46, 0.8); this.marks.push({ d: dw, x: px2, y: py2 });
-    }
-  };
   // v0.99.89 a boss sliding to the middle of his arena (CUT THE CAKE, SHAKEN SODA, SLIME TIDE) nudges you aside: he used to
   // run right through you, a hit nobody could see coming
   PC3.Run.prototype.bossGlide = function (B, dt, k) {
@@ -2585,7 +2375,7 @@ window.PC3 = window.PC3 || {};
     this.bossDo(B, set[B.nextMove], ux, uy);
   };
   PC3.Run.prototype.bossDo = function (B, mv, ux, uy) {
-    var self = this, F = B.fury, k, m, toA = Math.atan2(this.py - B.y, this.px - B.x);
+    var self = this, F = B.fury, k, toA = Math.atan2(this.py - B.y, this.px - B.x);
     this.clearMarks(true);
     // spots around you: the first right where you stand
     function spots(n, r0, r1) {
@@ -2606,7 +2396,7 @@ window.PC3 = window.PC3 || {};
       this.bsfx('whoosh2', B.x, B.y);
     } else if (mv === 'ropes') {
       // v0.99.84 OFF THE ROPES: he leans back, then slingshots across the ring, bounces off the ropes and comes again
-      B.st = 'ropes'; B.legs = F ? 3 : 2; B.rrun = false; B.stT = F ? 0.95 : 1.15; B.cx = ux; B.cy = uy; B.lean0 = 1;
+      B.st = 'ropes'; B.legs = F ? 3 : 2; B.rrun = false; B.stT = F ? 0.95 : 1.15; B.cx = ux; B.cy = uy;
       this.zone({ shape: 'rect', x: B.x, y: B.y, ang: Math.atan2(uy, ux), len: 900, wid: B.r * 2.2, T: B.stT, noHit: true });
       this.hud.toast('OFF THE ROPES! HE BOUNCES BACK!', '#ff6b6b');
     } else if (mv === 'buns') {
@@ -2699,7 +2489,7 @@ window.PC3 = window.PC3 || {};
         P3.push([x4, y4]); for (q = 0; q < 2; q++) { a4 = Math.atan2(y4 - AT.y, x4 - AT.x) + 2.1 * (q + 1); P3.push([AT.x + Math.cos(a4) * 270, AT.y + Math.sin(a4) * 270]); }
         var sf = P3.map(function (p) { return self.zone({ shape: 'circle', x: p[0], y: p[1], r: 66, T: tT, noHit: true, safe: true, dish: true, col: [0.25, 1.1, 0.4] }); });
         self.zone({ shape: 'circle', x: AT.x, y: AT.y, r: AT.R + 8, T: tT, noHit: true, tide: true, fx: 'tide', done: function (z) { if (this.state !== 'play' || !this.inZone(z, this.px, this.py, 6)) return; var ok = P3.some(function (p) { return Math.hypot(this.px - p[0], this.py - p[1]) < 74; }, this); if (!ok) this.punish(26, AT.x, AT.y, 420, null); } });
-        sf.forEach(function (z) { z.dEdge.mesh.position.y += 0.03; z.lift = 0.03; });
+        sf.forEach(function (z) { z.dEdge.mesh.position.y += 0.03; });
         self.bsfx('slurp', B.x, B.y, 0.8);
       };
       flood(); if (rds > 1) this.later(tT + 0.5, flood);
@@ -2999,18 +2789,18 @@ window.PC3 = window.PC3 || {};
       gl.burst(X, 8, Z, 3, 0.4, 1.4, PC3.GLOW.pillar, PC3.COL.gold, 18);
       this.hud.introFlash(0.85);
       this.hud.banner(B.name, B.king ? 'IS DOWN!' : 'BEATEN!', 'lime');
-      if (B.king) { if (PC.audio) PC.audio.startMusic('city'); if (!ZN && ST && this.stageI + 1 < (PC3.tier || 1)) this.later(1.2, this.stageClear); else this.later(1.2, this.victory); }
+      if (B.king) { if (PC.audio) PC.audio.startMusic('city'); this.later(1.2, this.victory); }
     });
   };
 
   // ---- the stage clock -----------------------------------------------
   PC3.Run.prototype.director = function (dt) {
     var t = this.t;
-    if (!this.portal && t >= (ZN ? this.stageLen * ZN.PORTAL_AT : ST ? this.stageLen * ST.PORTAL_AT : P3.OPEN_AT || 240)) this.openPortal();
+    if (!this.portal && t >= this.stageLen * ZN.PORTAL_AT) this.openPortal();
     if (!this.cleared && !this.finalFight && t >= this.stageLen) { this.clear(); return; }
-    if (ST && !this.finalFight && !this.overtime) this.stageScript(dt);
+    if (!this.finalFight && !this.overtime) this.stageScript(dt);
     // v0.99.53 a new RANK arrives: say so (up here, so a swarm event can't swallow it)
-    if (RK && !this.overtime && !this.finalFight) {
+    if (!this.overtime && !this.finalFight) {
       var rf = this.rankF();
       while (this._rk < RK.LIST.length && rf >= RK.LIST[this._rk].at) {
         var RA = RK.LIST[this._rk++];
@@ -3024,8 +2814,7 @@ window.PC3 = window.PC3 || {};
         this.overtime = true;
         if (this.boss && !this.boss.dead) { this.clearShocks(); this.boss = null; if (PC.audio) PC.audio.startMusic('city'); }
         this.hud.boss(null); this.clearMarks();
-        if (this.miniE) { if (this.miniE.warn) this.gfx.freeDecal(this.miniE.warn); this.miniE.dead = true; this.miniE = null; }
-        if (!ST) this.spawnBoss(true);          // v0.98.0: the exponential FINAL SWARM replaces the chaser
+        if (this.miniE) { this.miniE.dead = true; this.miniE = null; }
         this.swarmEv = null;
       }
       return;
@@ -3037,16 +2826,15 @@ window.PC3 = window.PC3 || {};
     this._w = 1;                                       // v1.0.7 (a swarm's weight stayed on for the King's helpers)
     if (this.finalFight && FA.QUIET_ARENA) return;     // v0.99.65 the King's arena: no snack spawns (he calls his own)
     var te = this.te(), row = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(te / 60))];
-    var ramp = this.overtime || DR ? 1 : Math.min(1, (A3.START_CROWD || 1) + (1 - (A3.START_CROWD || 1)) * this.t / (A3.CROWD_RAMP_SEC || 1));   // v0.98.1 a gentle start
-    var k = (1 + (this.stats.curse || 0)) * (this.overtime && !ST ? 1.5 : 1) * TIER().spawn * (DR ? 1 : 1 + (ST ? ST.STAGE_CROWD : 0) * this.stageI) * ramp, minOn = (DR ? this.dirCrowd() : row.min) * k, live = this.enemies.length;   // v0.90.0: the FINAL SWARM is thicker
+    var k = (1 + (this.stats.curse || 0)) * TIER().spawn, minOn = this.dirCrowd() * k, live = this.enemies.length;   // v0.90.0: the FINAL SWARM is thicker
     // v0.99.72 THE DIRECTOR's crowd grows with the square of the run clock; past the live cap each snack weighs more
-    var maxOn = DR ? minOn * DR.TRICKLE : row.max * k;
-    var lcap = DR ? DR.LIVE_CAP * (PC3.lowPerf ? DR.LOW_PERF_CAP || 0.7 : 1) : 0;   // a struggling device draws fewer, heavier snacks
-    this._w = DR ? Math.max(1, minOn / lcap) : 1;
-    if (DR) { minOn = Math.min(minOn, lcap); maxOn = Math.min(maxOn, lcap); }
-    if (((this.boss && !this.boss.dead) || (this.miniE && !this.miniE.dead)) && !this.overtime) { var br = ST ? ST.MINI_SLOW : S.BOSS_BREATHER; minOn *= br; maxOn *= br; }      // v1.0.7 both ends: the trickle filled it right up again
-    var cap = this.overtime ? 360 : 300;
-    if (ST && this.overtime) {
+    var maxOn = minOn * DR.TRICKLE;
+    var lcap = DR.LIVE_CAP * (PC3.lowPerf ? DR.LOW_PERF_CAP || 0.7 : 1);   // a struggling device draws fewer, heavier snacks
+    this._w = Math.max(1, minOn / lcap);
+    minOn = Math.min(minOn, lcap); maxOn = Math.min(maxOn, lcap);
+    if (((this.boss && !this.boss.dead) || (this.miniE && !this.miniE.dead)) && !this.overtime) { var br = ST.MINI_SLOW; minOn *= br; maxOn *= br; }      // v1.0.7 both ends: the trickle filled it right up again
+    var cap = 300;
+    if (this.overtime) {
       // the final swarm's crowd: 2.5 more per second of swarm, capped (wiki)
       var F = ST.FINAL;
       minOn = Math.min(F.perSec * this.otT + 40, this.otT < 120 ? F.cap1 : F.cap2) * k;
@@ -3056,8 +2844,8 @@ window.PC3 = window.PC3 || {};
       // a SWARM EVENT: normal spawns stop, the swarm snack pours in
       this.swarmEv.t -= dt;
       this._swAcc += dt * ST.SWARM_RATE;
-      while (this._swAcc >= 1 && live < cap) { this._swAcc -= 1; live++; var sd = this.makeDef(this.swarmEv.tier, false); sd.spd *= 1.25; var se = this.spawnAt(sd); if (se) se.swarmEv = true; }
-      for (var sr = 0; sr < 3 && live < Math.min(cap, minOn); sr++, live++) { var sd3 = this.makeDef(this.swarmEv.tier, false); sd3.spd *= 1.25; var se3 = this.spawnAt(sd3); if (se3) se3.swarmEv = true; }      // v1.0.7 never a smaller crowd than an ordinary minute
+      while (this._swAcc >= 1 && live < cap) { this._swAcc -= 1; live++; var sd = this.makeDef(this.swarmEv.tier, false); sd.spd *= 1.25; this.spawnAt(sd); }
+      for (var sr = 0; sr < 3 && live < Math.min(cap, minOn); sr++, live++) { var sd3 = this.makeDef(this.swarmEv.tier, false); sd3.spd *= 1.25; this.spawnAt(sd3); }      // v1.0.7 never a smaller crowd than an ordinary minute
       if (this.swarmEv.t <= 0) { this.swarmEv = null; this.hud.toast('THE SWARM THINS OUT', '#a8e04a'); }
       var E0 = S.EVENTS;
       while (this._ev < E0.length && this.te() >= E0[this._ev].at) { this.event(E0[this._ev]); this._ev++; }
@@ -3080,7 +2868,7 @@ window.PC3 = window.PC3 || {};
   };
   // ---- THE STAGE SCRIPT (v0.98.0): minibosses + swarm events on a clock ----
   PC3.Run.prototype.stageScript = function (dt) {
-    var SCR = ZN ? ZN.SCRIPT : ST.SCRIPT, sc = SCR[Math.min(this.stageI, SCR.length - 1)];
+    var SCR = ZN.SCRIPT, sc = SCR[Math.min(this.stageI, SCR.length - 1)];
     if (this.cityEv) return;                               // v0.99.96 a CITY EVENT is on: the giants, swarms and minibosses wait their turn
     if (this._miniRetry && this.t >= this._miniRetry) this.spawnMini();
     if (this._scT > this.t) return;
@@ -3089,20 +2877,20 @@ window.PC3 = window.PC3 || {};
       var ev = sc[this._sc++];
       if (ev.type === 'mini') this.spawnMini();
       else if (ev.type === 'swarm') {
-        this.swarmEv = { t: ST.SWARM_SEC, tier: Math.min(4, ZN ? ev.tier : ev.tier + this.stageI) };      // v1.0.7 the zone script has its own tiers: they were added twice (every late swarm was the slowest snack)
+        this.swarmEv = { t: ST.SWARM_SEC, tier: Math.min(4, ev.tier) };      // v1.0.7 the zone script has its own tiers: they were added twice (every late swarm was the slowest snack)
         this._swAcc = 0;
         this.hud.banner(ev.tier >= 2 ? 'BIG SNACK SWARM!' : 'SNACK SWARM!', 'HOLD ON FOR ' + ST.SWARM_SEC + ' SECONDS!');
         if (PC3.sfx) PC3.sfx.horn();
         if (PC.audio && PC.audio.roar) PC.audio.roar();
       }
       else if (ev.type === 'giant') this.spawnGiant();
-      else if (ev.type === 'stampede') this.spawnRollers(ZN ? ZN.STAMPEDE + (DR ? DR.STAMPEDE_ZONE * (this.stageI || 0) : 0) : 0);
+      else if (ev.type === 'stampede') this.spawnRollers(ZN.STAMPEDE + DR.STAMPEDE_ZONE * (this.stageI || 0));
     }
   };
   // ---- a GIANT (v0.99.66, the zone script; PokéBonk's ALPHA): one big, tough snack of the
   // stage's own crowd, announced; beaten, it drops a chest
   PC3.Run.prototype.spawnGiant = function () {
-    var G = (ZN && ZN.GIANT) || { hp: 14, size: 2, dmg: 1.6, xp: 20, kb: 0.15 };
+    var G = ZN.GIANT;
     var def = this.makeDef(Math.floor(Math.random() * 5), false, true);
     def.hp = Math.round(def.hp * G.hp); def.scaleK *= G.size; def.dmg = Math.round(def.dmg * G.dmg); def.xp *= G.xp; def.kb = G.kb; def.noSwarm = true;
     var e = this.spawnAt(def);
@@ -3257,14 +3045,6 @@ window.PC3 = window.PC3 || {};
     }
     if (e.slamT <= 0) { e.slamT = 3.2 + Math.random(); e.slamZ = null; }
   };
-  // after KING FRANK on a stage that is not the tier's last: a portal onward
-  PC3.Run.prototype.stageClear = function () {
-    var A = this.arena || { x: this.px, y: this.py };
-    this.portal = { x: A.x, y: A.y, charge: 0, next: true };
-    this.hud.banner('STAGE ' + (this.stageI + 1) + ' CLEAR!', 'STEP INTO THE PORTAL FOR STAGE ' + (this.stageI + 2));
-    if (PC3.sfx) PC3.sfx.stage();
-    if (PC.audio && PC.audio.fanfare) PC.audio.fanfare();
-  };
   // v1.0.2 what your weapons left lying about stays behind in the old zone; and the little "not again so soon" clocks start
   // over with the zone's clock (combo names, muzzle flashes and pops went quiet for minutes)
   PC3.Run.prototype.clearField = function () {
@@ -3284,9 +3064,9 @@ window.PC3 = window.PC3 || {};
     var D = PC3.District, gfx = this.gfx;
     this.runT += this.t;
     this.stageI++;
-    this.t = 0; this.stageLen = ZN ? ZN.LENGTH : ST.LENGTHS[Math.min(this.stageI, ST.LENGTHS.length - 1)];
+    this.t = 0; this.stageLen = ZN.LENGTH;
     this._ev = 0;
-    if (ZN) { var EV0 = S.EVENTS, te0 = this.te(); while (this._ev < EV0.length && EV0[this._ev].at < te0) this._ev++; }   // the schedule runs on: no catch-up burst
+    var EV0 = S.EVENTS, te0 = this.te(); while (this._ev < EV0.length && EV0[this._ev].at < te0) this._ev++;   // the schedule runs on: no catch-up burst
     this._sc = 0; this._scT = 0; this._rk = 0; this.swarmEv = null; this.miniE = null;
     this.cleared = false; this.overtime = false; this.otT = 0; this.finalFight = false; this.arena = null; this.won = false;
     this.portal = null; this.boss = null; this.hud.boss(null); this.kingDown = false; this.kingAt = 0;
@@ -3327,14 +3107,10 @@ window.PC3 = window.PC3 || {};
     this._fov0 = PC3.playFov ? PC3.playFov(PC3.cam).fov : (PC3.cam ? PC3.cam.fov : 1);   // v0.99.65 the PLAY fov, never the lab's
     var sd = this.sdef(), T = (PC.SNACK.TIERS3D || [])[(PC3.tier || 1) - 1];
     this.zoneLook(this.stageI || 0, 0);                          // v0.99.66 the zone's time of day
-    if (ZN) {
-      var LK = this.lookName || '';
-      if (this.endless) this.hud.intro('COURSE ' + (this.stageI + 1) + (LK ? ': ' + LK : ''), sd.name, 'ENDLESS LUNCH', this.stageI ? 'A NEW KING IS HUNGRY!' : 'BEAT THE KING TO KEEP LUNCH GOING!', 0);
-      else this.hud.intro('ZONE ' + (this.stageI + 1) + ' OF ' + ZN.COUNT + (LK ? ': ' + LK : ''), sd.name, next ? 'TOUGHER SNACKS. KEEP GOING!' : (T ? 'TIER ' + (PC3.tier || 1) + ': ' + T.label : ''),
-        this.stageI === ZN.COUNT - 1 ? 'THE KING WAITS AT THE END!' : 'GROW STRONG, FIND THE PORTAL!', next ? 0 : (PC3.tier || 1));
-    } else
-    this.hud.intro(next ? 'STAGE ' + (this.stageI + 1) : 'STAGE 1', sd.name, next ? 'TOUGHER SNACKS. KEEP GOING!' : (T ? 'TIER ' + (PC3.tier || 1) + ': ' + T.label : ''),
-      next ? '' : 'GROW STRONG, THEN BEAT THE KING!', next ? 0 : (PC3.tier || 1));
+    var LK = this.lookName || '';
+    if (this.endless) this.hud.intro('COURSE ' + (this.stageI + 1) + (LK ? ': ' + LK : ''), sd.name, 'ENDLESS LUNCH', this.stageI ? 'A NEW KING IS HUNGRY!' : 'BEAT THE KING TO KEEP LUNCH GOING!', 0);
+    else this.hud.intro('ZONE ' + (this.stageI + 1) + ' OF ' + ZN.COUNT + (LK ? ': ' + LK : ''), sd.name, next ? 'TOUGHER SNACKS. KEEP GOING!' : (T ? 'TIER ' + (PC3.tier || 1) + ': ' + T.label : ''),
+      this.stageI === ZN.COUNT - 1 ? 'THE KING WAITS AT THE END!' : 'GROW STRONG, FIND THE PORTAL!', next ? 0 : (PC3.tier || 1));
     if (PC3.sfx && PC3.sfx.whoosh) PC3.sfx.whoosh();
     if (PC3.sfx && PC3.sfx.beam) PC3.sfx.beam();
     var self = this;
@@ -3455,10 +3231,9 @@ window.PC3 = window.PC3 || {};
     }
   };
   // how far into its rank schedule this stage is (a later stage runs ahead)
-  PC3.Run.prototype.rankF = function () { return (this.t / (this.stageLen || 420)) + (RK ? RK.SHIFT : 0) * (this.stageI || 0); };
+  PC3.Run.prototype.rankF = function () { return (this.t / (this.stageLen || 420)) + RK.SHIFT * (this.stageI || 0); };
   // 0 = a plain snack, 1 = ARMED, 2 = SPICY: the highest rank that wins its roll
   PC3.Run.prototype.rollRank = function () {
-    if (!RK) return 0;
     var f = this.rankF();
     for (var i = RK.LIST.length - 1; i >= 0; i--) {
       var R = RK.LIST[i], share = Math.max(0, Math.min(1, (f - R.at) / R.ramp)) * R.share;
@@ -3482,8 +3257,6 @@ window.PC3 = window.PC3 || {};
       var def = this.makeDef(S.TIERS.indexOf(ev.tier), false);
       for (var i = 0; i < ev.n; i++) this.spawnAt(def, (i / ev.n) * Math.PI * 2);
       this.hud.toast('SURROUNDED!', '#ff9ecb');
-    } else if (ev.type === 'boss' && !this.boss && !ST) {
-      this.spawnBoss(false);
     }
   };
   PC3.Run.prototype.clear = function () {
@@ -3526,7 +3299,7 @@ window.PC3 = window.PC3 || {};
     var rep = null; try { rep = this.goalReport ? this.goalReport() : null; } catch (e3) {}
     this.hud.results({ won: won, t: total, level: this.level, kills: this.kills, gold: this.gold,
       best: Math.max(best, total), cleared: this.cleared, ot: this.otT, king: king, tier: tier, opened: opened,
-      stage: this.stageI + 1, stages: this.zoneCount(), kingName: 'KING ' + this.sdef().boss.short, stageName: this.sdef().name, rep: rep, endless: this.endless ? this.endlessReport(total) : null });
+      stage: this.stageI + 1, stages: this.zoneCount(), kingName: 'KING ' + this.sdef().boss.short, rep: rep, endless: this.endless ? this.endlessReport(total) : null });
   };
 
   // ---- LOOT (v0.89.0, Megabonk): clay POTS to smash for coins, and
@@ -3644,7 +3417,7 @@ window.PC3 = window.PC3 || {};
     }
     this.portal = best;
     // v0.99.66 ZONES: zones 1 and 2 open a portal to the NEXT ZONE; zone 3's leads to the King
-    if (ZN && !this.endless && this.stageI < ZN.COUNT - 1) {
+    if (!this.endless && this.stageI < ZN.COUNT - 1) {
       best.next = true;
       this.hud.banner('ZONE PORTAL!', 'STEP IN FOR ZONE ' + (this.stageI + 2) + ' OF ' + ZN.COUNT + ', OR STAY TO GROW STRONGER');
     } else this.hud.banner('BOSS PORTAL!', 'FOLLOW THE ARROW. STEP IN TO FACE THE KING!');
@@ -3658,7 +3431,7 @@ window.PC3 = window.PC3 || {};
     if (dx * dx + dy * dy < R * R && this.alt < 0.6) {
       P.charge += dt / (P3.ENTER_SEC || 2);
       if (P.charge >= 1) { this.enterPortal(); return ''; }
-      return (P.next ? (this.endless ? 'TO COURSE ' : ZN ? 'TO ZONE ' : 'TO STAGE ') + (this.stageI + 2) + ' ' : 'ENTERING THE BOSS PORTAL ') + Math.floor(P.charge * 100) + '%';
+      return (P.next ? (this.endless ? 'TO COURSE ' : 'TO ZONE ') + (this.stageI + 2) + ' ' : 'ENTERING THE BOSS PORTAL ') + Math.floor(P.charge * 100) + '%';
     }
     P.charge = Math.max(0, P.charge - dt);
     return '';
@@ -3693,7 +3466,7 @@ window.PC3 = window.PC3 || {};
       var gfx = this.gfx, i;
       this.finalFight = true;
       this.enemies.length = 0; this.lobs.length = 0;
-      this.swarmEv = null; if (this.miniE && this.miniE.warn) this.gfx.freeDecal(this.miniE.warn); this.miniE = null;
+      this.swarmEv = null; this.miniE = null;
       this.clearMarks();
       this.hazards.forEach(function (H) { gfx.freeDecal(H.d); }); this.hazards = [];
       this.clearShocks();
@@ -4217,7 +3990,7 @@ window.PC3 = window.PC3 || {};
   // (grown to `grow` of its length), a glow dot at each corner, `forks` branches off it
   function zr(sd, i) { var x = Math.sin(sd * 12.9898 + i * 78.233) * 43758.5453; return x - Math.floor(x); }
   PC3.Run.prototype.boltLine = function (A, B, seed, grow, wd, col, glow, forks) {
-    var M = this.models, G = this.gfx, dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], L = Math.sqrt(dx * dx + dy * dy + dz * dz) || 0.01;
+    var dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], L = Math.sqrt(dx * dx + dy * dy + dz * dz) || 0.01;
     var hx = Math.sqrt(dx * dx + dz * dz) || 0.01, px = -dz / hx, pz = dx / hx;            // a sideways direction
     var n = Math.max(4, Math.round(L / 0.55)), pts = [A];
     for (var i = 1; i < n; i++) {
@@ -4450,7 +4223,7 @@ window.PC3 = window.PC3 || {};
       else if (bHid) { G.addShadow(B.x, B.y, B.r / U * 1.4); G.glow.add(B.x / U, 0.25, -B.y / U, B.r / U * 3.4, PC3.GLOW.ring, PC3.COL.red, 0.9); }
       else {
       M.snackDraw(B.key, B.x, B.y, B.alt, PC3.yawOf(B.ang), B.sc, B.ph, B.mv === undefined ? 1 : Math.min(1, B.mv),
-        B.flash > 0 ? HURT : B.super ? SUPER : B.king ? (B.fury ? [1.5, 0.85, 0.5] : GOLD) : B.fury ? [1.35, 0.8, 0.75] : WHITE, 0, this.bossPose(B, t));
+        B.flash > 0 ? HURT : B.king ? (B.fury ? [1.5, 0.85, 0.5] : GOLD) : B.fury ? [1.35, 0.8, 0.75] : WHITE, 0, this.bossPose(B, t));
       G.addShadow(B.x, B.y, B.r / U * 1.4);
       }
       if (!bHid && !B.under) M.draw('crown', B.x / U, B.alt + B.hU + 0.5 + Math.sin(t * 2) * 0.08, -B.y / U, t * 0.8, 0, 0, B.king ? 2.8 : 1.8, null);
@@ -4630,20 +4403,12 @@ window.PC3 = window.PC3 || {};
     this.gfx.place(this.hero, this.px, this.py, this.alt, this.moveAmt > 0.05 ? this.face : null, this.moveAmt, dt, 10,
       { air: this.alt > this.floorY + 0.06 || this.vy > 0.01, vy: this.vy, run: !!this.sprinting, spd: this.gSpd || 0,
         slide: this.slideT > 0 ? 1 - this.slideT / 0.42 : -1 });
-    // TELEPORT-IN pop (front3d.js): grow from nothing with a little overshoot
-    if (this.popT !== undefined) {
-      var hb = this.hero, pk = this.popT > 0 ? 1 - this.popT / 0.45 : 1;
-      var psc = pk < 0.6 ? pk / 0.6 * 1.25 : 1.25 - (pk - 0.6) / 0.4 * 0.25;
-      hb.sp.width = hb.w * psc; hb.sp.height = hb.h * psc;
-      hb.sp.position.y = this.alt + hb.h * psc * 0.5;
-      if (this.popT > 0) this.popT -= dt; else this.popT = undefined;
-    }
     // standing still: face the way you last moved, on the standing frame (v0.99.63: NOT in the air or
     // mid-slide; Mark: "he doesn't have a jumping animation" - a jump in place was always this frame)
     var inAir = this.alt > this.floorY + 0.06 || this.vy > 0.01;
     if (this.moveAmt <= 0.05) { this.hero.row = PC3.dirRow(this.face); if (!inAir && !(this.slideT > 0)) this.hero.sp.cellIndex = this.hero.row * this.hero.cols; else this.gfx.place(this.hero, this.px, this.py, this.alt, null, 0, 0, 10, { air: inAir, vy: this.vy, run: false, spd: 0, slide: this.slideT > 0 ? 1 - this.slideT / 0.42 : -1 }); }
     if (this.introT !== undefined || this.landT > 0) this.drawIntro(G, dt);
-    else if (this.popT === undefined && !this.ultA && this.drawSquash) this.drawSquash();      // v0.99.99
+    else if (!this.ultA && this.drawSquash) this.drawSquash();      // v0.99.99
     // v0.97.0: Danny as Mark's rigged 3D model (settings DANNY LOOK)
     var HM = PC3.heroModel;
     if (HM && HM.ready) {
@@ -4777,7 +4542,7 @@ window.PC3 = window.PC3 || {};
       var spd = frozen ? 0 : e.spd * (e.slowT > 0 ? 0.5 : 1);
       var away = false;
       // ---- v0.99.5 ROLES ----
-      if (e.beh === 'roll') { if (this.rollStep(e, dt, frozen)) continue; continue; }
+      if (e.beh === 'roll') { this.rollStep(e, dt, frozen); continue; }
       if (e.beh === 'dash' && !frozen) {                 // DARTER: dash, pause, dash
         e.bt = (e.bt || 0) + dt;
         var cyc = e.bt % 1.15;

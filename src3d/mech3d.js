@@ -503,7 +503,7 @@ window.PC3 = window.PC3 || {};
   // game's walk, ranks, flashes and squash all work unchanged (models3d swaps them in).
   PC3.Mech.snacks = function (scene) {
     var M = { atlas: new Atlas(1024), glowCol: '#a8e04a', layers: L.ALL, tpu: 22 };
-    var INK = '#2a2838', SILVER = '#cfd4e8', out = {}, all = [];
+    var INK = '#2a2838', SILVER = '#cfd4e8', out = {};
     function st(col, x) { var o = { col: col, kind: 'armor', seams: 0, bolts: false }; for (var k in x) o[k] = x[k]; return o; }
     function legs(col, foot, w, L1, L2) {                  // a thigh (hip barrel + tapered thigh) and a shin (knee barrel + shin + a wedge foot)
       var th = new Part('thigh', M), sh = new Part('shin', M), BR = function (r) { return NGON(r, 8, Math.PI / 8); };

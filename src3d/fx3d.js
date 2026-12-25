@@ -6,8 +6,6 @@
 // pops, pickup sparkles, the level-up pillar and spawn puffs.
 window.PC3 = window.PC3 || {};
 (function () {
-  var NEAREST = BABYLON.Texture.NEAREST_SAMPLINGMODE;
-
   function glowCanvas() {
     // 4 cells (32 px): soft dot, hard ring, star, pillar
     var cv = document.createElement('canvas');
@@ -134,5 +132,5 @@ window.PC3 = window.PC3 || {};
     cola: [hx('#6e3f1e'), hx('#d93a3a')], nuggetbox: [hx('#d93a3a'), hx('#d9a05a')], nugget: [hx('#d9a05a'), hx('#f2c33c')],
     blob: [hx('#7fd04a'), hx('#d8ffb0')], drip: [hx('#c8792a'), hx('#f7f0e0')], stinky: [hx('#f7c24a'), hx('#8fd06a')], core: [hx('#c8302a'), hx('#f4e2a8')], eggy: [hx('#f7efe0'), hx('#f2c33c')],
     moldy: [hx('#e8c890'), hx('#7fb05a')], heap: [hx('#8a7a5a'), hx('#c9803a')], gloop: [hx('#8a4ac0'), hx('#7fd04a')],
-    gloopbat: [hx('#6a4a9a'), hx('#4a3a7a')], puff: [hx('#4a8ad0'), hx('#f2e8d8')], slimeball: [hx('#3ab0a0'), hx('#c8fff4')], slimelet: [hx('#3ab0a0'), hx('#c8fff4')] };
+    gloopbat: [hx('#6a4a9a'), hx('#4a3a7a')], slimeball: [hx('#3ab0a0'), hx('#c8fff4')], slimelet: [hx('#3ab0a0'), hx('#c8fff4')] };
 })();

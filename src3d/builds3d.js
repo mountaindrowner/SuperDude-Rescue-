@@ -26,7 +26,7 @@ window.PC3 = window.PC3 || {};
     cake:  { b: ['#e2a866', '#fff1e2', '#eab878', '#ffe6ee'], cap: ['#ff9ecb', '#ffb0d5'], step: ['#d99a52', '#c98a44'], nose: '#fff6fa' },      // v0.99.86 a giant layer cake: sponge, cream, dripping icing, wafer stairs
   };
   // a chunky 20-sided boulder (a ball is 80: a whole ledge of them cost more than the rest of the park)
-  function boulder(S, r, col, p, s) { S.add(BABYLON.MeshBuilder.CreateIcoSphere('b', { radius: r, subdivisions: 1, flat: true }, PC3.scene), col, { p: p, s: s, r: [p[0] * 3.1, p[2] * 2.3, 0] }); }
+  function boulder(S, r, col, p, s) { S.rock(r, col, p, [p[0] * 3.1, p[2] * 2.3, 0], s); }
   B.terrace = function (S, Q, look) {
     var L = LOOKS[look || 'stone'], T = Q.st, rock = look === 'rock', i, r;
     function gap(a, R, pad) { return Math.abs(Math.sin(a)) * R < T.hw + pad && (!T.side || Math.cos(a) * T.side > 0); }

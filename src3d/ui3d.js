@@ -84,14 +84,13 @@ window.PC3 = window.PC3 || {};
     w = Math.max(1, w - 1);
     var depth = o.depth === undefined ? 2 : o.depth, pad = 1, cw = w + pad * 2, ch2 = Hh + pad * 2 + depth;
     var mask = new Uint8Array(cw * ch2), x = pad;                      // 1 face, 2 extrude, 3 outline
-    var ii = 0;
     for (i = 0; i < str.length; i++) {
       var c = str.charAt(i);
       if (c === ' ') { x += 3; continue; }
       var g2 = cached(c);
       if (!g2) continue;
       for (j = 0; j < Hh; j++) for (k = 0; k < g2.w; k++) if (g2.rows[j][g2.x0 + k] === '#') mask[(pad + j) * cw + x + k] = 1;
-      x += g2.w + 1; ii++;
+      x += g2.w + 1;
     }
     for (j = ch2 - 1; j >= 0; j--) for (i = 0; i < cw; i++) {         // the extrude: the face pushed down
       if (mask[j * cw + i]) continue;

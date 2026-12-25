@@ -103,7 +103,6 @@ window.PC3 = window.PC3 || {};
       if (it.t <= 0 || it.dead) { var at = L.indexOf(it); if (at >= 0) L.splice(at, 1); if (it.end) it.end(it); }
     }
   };
-  Run.fuseClear = function () { this.fz = []; };
 
   // ---- 1. THE RECIPES: both weapons are in the result, the first sets up, the second pays off ----------
   function rcp(id, name, line, a, b, o, cast) { def(id, 'recipe', name, line, [a, b], o, cast); }
@@ -323,7 +322,8 @@ window.PC3 = window.PC3 || {};
     for (i = 0; i < IDS.length; i++) { D = FS[IDS[i]]; if (D.kind === 'combo' && ((D.fls[0] === fa && D.fls[1] === fb) || (D.fls[0] === fb && D.fls[1] === fa))) return D; }
     return null;
   };
-  var RANK = { recipe: 0, combo: 1, flavor: 2 }, KIND = PC3.FUSION_KIND = { recipe: ['RECIPE', '#ffc93c'], combo: ['MIX', '#5ad0ff'], flavor: ['GIANT', '#8ad85a'] };
+  var RANK = { recipe: 0, combo: 1, flavor: 2 };
+  PC3.FUSION_KIND = { recipe: ['RECIPE', '#ffc93c'], combo: ['MIX', '#5ad0ff'], flavor: ['GIANT', '#8ad85a'] };
   function done(w) { return !w.fused && (w.evolved || w.level >= X.AT); }
   Run.fusePairs = function () {
     var L = this.weapons, out = [];
@@ -333,7 +333,7 @@ window.PC3 = window.PC3 || {};
   // the two become one: the slot of the first, everything rolled on both, a star for each evolved parent
   Run.fuseStars = function (a, b) { var n = 1; [a, b].forEach(function (w) { if (w.evolved) n += X.EVO_STARS + Math.floor(((w.star || 1) - 1) * X.STAR_KEEP); }); return Math.min(P3.STAR_MAX, n); };
   Run.fuse = function (p) {
-    var a = p.a, b = p.b, D = p.D, i = Math.min(this.weapons.indexOf(a), this.weapons.indexOf(b)), k;
+    var a = p.a, b = p.b, D = p.D, i = Math.min(this.weapons.indexOf(a), this.weapons.indexOf(b));
     if (i < 0 || !done(a) || !done(b)) return null;
     this.weapons = this.weapons.filter(function (w) { return w !== a && w !== b; });
     [a, b].forEach(function (w) { this.clearWeapon(w); }, this);      // v1.0.2 with its target marks
@@ -358,7 +358,7 @@ window.PC3 = window.PC3 || {};
   // ---- the words on the level-up cards -----------------------------------------------------------------------------
   function nm(w) { return w.title || W[w.key].title; }
   Run.fuseLine = function (c) {
-    var key = c.key, self = this, lv = c.kind === 'w' ? c.w.level : 0, ready = null, plan = null;
+    var key = c.key, lv = c.kind === 'w' ? c.w.level : 0, ready = null, plan = null;
     if (c.kind === 'p' || (c.w && (c.w.fused || c.w.evolved))) return '';
     this.weapons.forEach(function (o) { if (o.key === key || o.fused) return; var D = PC3.fusionOf(key, o.key); if (!D) return;
       if (c.kind === 'w' && lv + 1 === X.AT && done(o) && (!ready || RANK[D.kind] < RANK[ready.D.kind])) ready = { D: D, o: o };

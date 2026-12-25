@@ -15,7 +15,6 @@ window.PC3 = window.PC3 || {};
   PC3.heroLook = function () {
     return /[?&]hero3d=1\b/.test(location.search) ? '3d' : 'pixel';
   };
-  PC3.setHeroLook = function (v) { try { localStorage.setItem('pc3d.hero3d', v); } catch (e) {} };
 
   PC3.HeroModel = function (scene) {
     var self = this;

@@ -134,6 +134,7 @@ window.PC3 = window.PC3 || {};
     function go(sv, quiet) {
       if (started) return;
       started = true;
+      run.mechRig();                                                  // v1.0.8 HOTPLATE is there before any run (never built in the middle of one)
       try { sessionStorage.setItem('pc3d.quick', '1'); } catch (e) {}      // PLAY AGAIN is one tap, also after KEEP GOING
       if (!(sv && sv.w)) { sv = null; RS.clear(); }                 // a new run: the old one is let go
       else { var RG = PC3.Rec.get(); RG.hero = sv.hero; RG.endless = sv.endless; if (!sv.endless) RG.stage = sv.stage; PC3.tier = sv.tier; }
@@ -153,16 +154,10 @@ window.PC3 = window.PC3 || {};
       if (sv) { RS.put(run, sv); BB.t = 0; if (quiet) return; run.startIntro(true); return; }
       run.startIntro();          // v0.99.34: the DROP-IN stage intro (run3d.js), then play
     }
-    // SNACK LOOK (v0.84.3 test): pixel-skinned bodies or the low-poly models.
-    // ?snacks=pixel|model wins, else the last pick (storage may throw).
-    var sm = /[?&]snacks=(pixel|model)/.exec(location.search), ssv = null;
-    try { ssv = localStorage.getItem('pc3d.snacks2'); } catch (e) {}
-    PC3.snackSkin = sm ? sm[1] : (ssv === 'pixel' ? 'pixel' : 'model');   // v0.85.1: models are the default again (Mark)
-    PC3.snackLabel = function () { return 'SNACKS: ' + (PC3.snackSkin === 'model' ? 'LOW-POLY MODELS' : 'PIXEL SKINS'); };
-    PC3.cycleSnacks = function () {
-      PC3.snackSkin = PC3.snackSkin === 'model' ? 'pixel' : 'model';
-      try { localStorage.setItem('pc3d.snacks2', PC3.snackSkin); } catch (e) {}
-    };
+    // SNACK LOOK (v0.84.3 test): the pixel-skinned bodies only come with ?snacks=pixel (play3d.html then loads
+    // skin3d.js). v1.0.8: the SETTINGS switch went in v1.0.2 but its saved pick ('pc3d.snacks2') still counted,
+    // so an old "pixel" pick drew BIG FRANK without his face, with no way to switch back.
+    PC3.snackSkin = /[?&]snacks=pixel\b/.test(location.search) ? 'pixel' : 'model';
     // v0.92.0 FRONT END (front3d.js): menu over the blurred live city, hero +
     // stage select, then the teleport-in. PLAY AGAIN skips straight to the go.
     var front = PC3.front = new PC3.Front(hud, run, go);
@@ -175,20 +170,23 @@ window.PC3 = window.PC3 || {};
       // v1.0.5 the page was restarted in the middle of a run: it is still here
       var sec = Math.round((kept.n.runT || 0) + (kept.n.t || 0)), zn = (kept.n.stageI || 0) + 1;
       hud.menu('YOUR RUN IS SAFE!', '<div class="res"><div>' + PC3.STAGE_DEF[kept.stage].name + (kept.endless ? ', COURSE ' : ', ZONE ') + zn + '</div><div>LEVEL ' + (kept.n.level || 1) + '</div><div>TIME ' + Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2) + '</div></div>', [
-        { label: 'KEEP GOING!', main: true, fn: function () { hud.closeCards(); go(kept); front.teleportIn(); } },
+        { label: 'KEEP GOING!', main: true, fn: function () { hud.closeCards(); go(kept); } },
         { label: 'FINISH IT HERE', fn: function () { hud.closeCards(); go(kept, true); run.finishEnd(false); } },
       ], 'WELCOME BACK');
     } else if (quick) {
       // the first tap unlocks audio (browsers need a gesture) and starts the run
       var qe = !!PC3.Rec.get().endless; PC3.tier = qe ? 1 : PC3.Rec.get().tier;
       hud.menu('READY?', '<div class="res"><div>' + (qe ? 'ENDLESS LUNCH' : 'TIER ' + PC3.tier + ': ' + PC.SNACK.TIERS3D[PC3.tier - 1].label) + '</div></div>', [
-        { label: 'GO!', main: true, fn: function () { hud.closeCards(); go(); front.teleportIn(); } },
+        { label: 'GO!', main: true, fn: function () { hud.closeCards(); go(); } },
         { label: 'MAIN MENU', fn: function () { hud.closeCards(); front.open(); } },
       ]);
     } else {
       front.open();
       try { if (sessionStorage.getItem('pc3d.page') === 'goals' && front.goals) front.goals(); sessionStorage.removeItem('pc3d.page'); } catch (e) {}      // v0.99.90 straight from the results
     }
+    // v1.0.8 HOTPLATE (the walking robot: a second of painting) is built once the menu is up and the page is quiet,
+    // not before the menu could show. A run that starts first builds him under its loading card (go, front3d F.go).
+    (window.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { if (run.state === 'title') run.mechRig(); }, { timeout: 4000 });
 
     // v1.0.2 leaving a run early still counts it (hero XP, best time, the endless record): "every run counts"
     function bank() { try { if ((run.runT || 0) + run.t >= 30) run.finishEnd(PC3.runWon(run)); } catch (e) {} }
@@ -216,7 +214,7 @@ window.PC3 = window.PC3 || {};
       if (repeat && /^(Enter|NumpadEnter|Space|Digit[1-4]|Numpad[1-4]|Escape|KeyP|KeyM|KeyV|Tab)$/.test(code)) return;
       if (run.state === 'title') {
         if (front.screen && front.key(code)) { PC3.input.jump = false; return; }
-        if (!front.screen && (code === 'Enter' || code === 'Space') && (kept || quick)) { hud.closeCards(); if (kept) go(kept); else go(); front.teleportIn();      // v1.0.7 (Enter on YOUR RUN IS SAFE! threw the run away)
+        if (!front.screen && (code === 'Enter' || code === 'Space') && (kept || quick)) { hud.closeCards(); if (kept) go(kept); else go();      // v1.0.7 (Enter on YOUR RUN IS SAFE! threw the run away)
           PC3.input.jump = false; return; }
         PC3.input.jump = false;
         return;

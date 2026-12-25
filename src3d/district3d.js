@@ -20,7 +20,6 @@ window.PC3 = window.PC3 || {};
     plaza:        { name: 'MARKET PLAZA',          col: '#35d0ff' },
     oldtown:      { name: 'OLD TOWN',              col: '#ff9ecb' },
   };
-  function MSon() { return D.stage === 'street' && PC3.MainStreet; }       // v0.99.37: Main Street v2 (mainstreet3d.js)
   // v0.99.43: the MAP MODULE of the stage in play, built by docs/MAP_DESIGN.md:
   // Main Street v2 (mainstreet3d.js) or a kit recipe (mapkit3d.js + stages3d.js)
   D.map = function () {
@@ -128,7 +127,7 @@ window.PC3 = window.PC3 || {};
   // 16 px grid; the renderer lifts everything to the ground under it
   // (PC3.groundU). v0.99.46: the v0.95.0 / v1.0 noise terraces and sheer
   // cliffs are gone from every stage (Mark: "no reason why it's raised").
-  var G = D.TERRAIN = { cell: 16, levelH: 1.5 };
+  var G = { cell: 16 };
   var gx0 = -(R + 1) * C, gn = ((2 * R + 3) * C) / G.cell, grid = null;
   D.buildTerrain = function () {
     var MM = D.map(), i, j;
@@ -139,7 +138,6 @@ window.PC3 = window.PC3 || {};
     grid = new Float32Array(n * n);
     for (j = 0; j < n; j++) for (i = 0; i < n; i++) grid[j * n + i] = MM.h(gx0 + i * G.cell, gx0 + j * G.cell);
   };
-  D.isRamp = function () { return false; };
   // ground height (units) under a world-px point, bilinear
   D.groundAt = function (x, y) {
     if (!grid) return 0;

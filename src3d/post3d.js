@@ -66,7 +66,7 @@ window.PC3 = window.PC3 || {};
   ].join('\n');
   var NEUTRAL = { tint: [1, 1, 1], lift: [0, 0, 0], sat: 1, vig: 0 };
   function copy(g) { return { tint: g.tint.slice(), lift: g.lift.slice(), sat: g.sat, vig: g.vig }; }
-  var Post = PC3.Post = {
+  PC3.Post = {
     on: false, pp: null, ink: null, depth: null, inkAmt: 0.85, cur: copy(NEUTRAL), from: copy(NEUTRAL), to: copy(NEUTRAL), k: 1, dur: 0,
     init: function (scene, camera) {
       if (this.pp || /[?&]post=0/.test(location.search) || !window.BABYLON) return;
@@ -98,7 +98,17 @@ window.PC3 = window.PC3 || {};
       var dr = this.depth = scene.enableDepthRenderer(camera, false);
       var dm = dr.getDepthMap(), want = this.depthSize();
       dm.resize(want);
-      dm.renderListPredicate = function (m) { return !/^snackSprites_|^shadow|^beamQuad|^decal|^holo|^w(Pond|River|Sea)|^pcSky|^pcRing/.test(m.name); };   // the sky + horizon ring are far anyway (v0.99.69)
+      // The depth pass draws what the camera has in view (the engine's own list for this frame), minus the flat
+      // things that must not get an ink line (the sky + horizon ring are far anyway, v0.99.69).
+      // v1.0.8: it used to be handed EVERY mesh of the game each frame (about 670, in view or not, so it drew
+      // more triangles than the picture itself), and a list that starts from empty makes the engine check the
+      // lighting of every mesh again: 700 checks a frame, for nothing.
+      var NO_INK = /^snackSprites_|^shadow|^beamQuad|^decal|^holo|^w(Pond|River|Sea)|^pcSky|^pcRing/, inked = [];
+      dm.getCustomRenderList = function (layer, meshes, n) {
+        inked.length = 0;
+        for (var i = 0; i < n; i++) { var m = meshes[i]; if (m._pcInk === undefined) m._pcInk = !NO_INK.test(m.name); if (m._pcInk) inked.push(m); }
+        return inked;
+      };
       var pp = this.pp = this.ink = new BABYLON.PostProcess('pcFinish', 'pcFinish', ['px', 'zr', 'fogSE', 'ink', 'amt', 'tint', 'lift', 'sat', 'vig'], ['depthSampler'], 1.0, camera);
       pp.onApply = function (fx) {
         var sz = dm.getSize(), w = self.depthSize();

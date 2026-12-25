@@ -259,7 +259,6 @@ window.PC3 = window.PC3 || {};
   // POWERUPS + SnackProfile.buyPowerup); every 3D run already applies them
   // (run3d _setupStats). v0.99.66: the 3D level-up has REROLL / SKIP / BANISH now, so the
   // DO-OVER / NO THANKS / NEVER AGAIN rows are back on sale (they add to RUNTOOLS3D).
-  var SHOP_SKIP = {};
   var SHOP_ICON = { curse: 'enemy_d1_fry_walk_1' };         // its 2D icon lives only in the sprite atlas
   function wallet() { try { return PC.SnackProfile.get().wallet | 0; } catch (e) { return 0; } }
   F.shop = function () {
@@ -272,7 +271,6 @@ window.PC3 = window.PC3 || {};
       sub.innerHTML = 'GOLD <b>' + wallet() + '</b> &nbsp; UPGRADES HELP EVERY HERO';
       list.innerHTML = '';
       PC.SNACK.POWERUPS.forEach(function (pu) {
-        if (SHOP_SKIP[pu.id]) return;
         var rank = P.rank(pu.id), cost = P.powerupCost(pu.id), maxed = cost === null, afford = !maxed && wallet() >= cost;
         var pips = '';
         for (var r = 0; r < pu.max; r++) pips += '<i class="' + (r < rank ? 'on' : '') + '"></i>';
@@ -523,9 +521,9 @@ window.PC3 = window.PC3 || {};
     this._main = null; this._back = null;
     setTimeout(function () { fade.className += ' in'; }, 20);
     setTimeout(function () {
+      if (self.run && self.run.mechRig) self.run.mechRig();      // v1.0.8 HOTPLATE is built under this card if he is not yet (he was built before the menu could show)
       fade.className = 'f-fade in out';
       self.onGo();
-      self.teleportIn();
     }, 1300);
     setTimeout(function () { self.close(); }, 1900);
   };
@@ -536,7 +534,4 @@ window.PC3 = window.PC3 || {};
     if (PC3.EDITION) tips = tips.filter(function (t) { return !/every place|FRANK|Frank/.test(t); });      // v1.0.2 the Jungle edition has one place
     return tips[(Math.random() * tips.length) | 0];
   };
-  // v0.99.34: the run's DROP-IN intro (run3d.js startIntro) does the teleport
-  // now: a camera swoop, the stage card, a beam, the hero landing, GO!
-  F.teleportIn = function () {};
 })();

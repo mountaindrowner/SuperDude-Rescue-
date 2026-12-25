@@ -14,7 +14,6 @@
   #hud { position: absolute; inset: 0; pointer-events: none; z-index: 5; zoom: var(--uiz, 1); }
   #hud button, #hud .h-over { pointer-events: auto; }
   #hud, #hud button { touch-action: none; }   /* v0.99.30: no browser gestures (double-tap zoom) on the HUD */
-  .h-top { position: absolute; left: 0; right: 0; top: 0; padding: env(safe-area-inset-top) 8px 0 8px; }
   .h-xp { height: 9px; background: #191627; border: 2px solid #000; margin-top: 4px; }
   .h-xpfill { height: 100%; width: 0; background: #35d0ff; }
   .h-xpfill.wall { background: #f2c33c; }
@@ -110,16 +109,6 @@
   @keyframes goLines { 0% { transform: scale(0.4) rotate(0deg); opacity: 0; } 20% { opacity: 1; } 100% { transform: scale(1.5) rotate(40deg); opacity: 0; } }
   @keyframes hiGo { 0% { transform: scale(2.6); opacity: 0; } 22% { transform: scale(1); opacity: 1; } 75% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
   .h-chestwin { display: flex; flex-direction: column; align-items: center; width: min(92vw, 560px); }
-  .h-cheststage { position: relative; width: 200px; height: 170px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-  .h-chestimg { width: 150px; height: 150px; image-rendering: pixelated; }
-  .h-chestimg.gold { filter: sepia(1) saturate(3) brightness(1.2); }
-  .h-chestimg.shake { animation: shake 0.42s infinite; }
-  @keyframes shake { 0%,100% { transform: rotate(0) } 20% { transform: rotate(-9deg) translateY(-3px) } 40% { transform: rotate(8deg) } 60% { transform: rotate(-6deg) translateY(-2px) } 80% { transform: rotate(4deg) } }
-  .h-roulette { position: absolute; width: 64px; height: 64px; image-rendering: pixelated; top: 20px;
-    filter: drop-shadow(0 0 8px #f2c33c); }
-  .h-chestburst { width: 160px; height: 160px; border-radius: 50%;
-    background: radial-gradient(circle, #fff6e0 0%, #f2c33c 35%, rgba(242,195,60,0) 70%); animation: burst 0.6s ease-out forwards; }
-  @keyframes burst { from { transform: scale(0.2); opacity: 1 } to { transform: scale(1.4); opacity: 0.15 } }
   .h-card.evo { box-shadow: inset 0 0 0 3px #f2c33c, 0 0 14px #f2c33c; }
   .h-arrow { display: none; position: absolute; width: 32px; height: 32px; animation: bob 0.6s infinite alternate; }
   .h-portarrow { width: 32px; height: 32px; border-radius: 50%; background: #7a3fbf; border: 3px solid #ff6b6b; color: #fff; font-weight: 900; font-size: 20px; line-height: 26px; text-align: center; box-shadow: 0 0 12px #b45ce8; box-sizing: border-box; }
@@ -1127,9 +1116,9 @@
 (function () {
   var files = [
     'vendor/babylon.js',
-    'vendor/babylon.glTF2FileLoader.min.js',
+    /[?&]hero3d=1\b/.test(location.search) ? 'vendor/babylon.glTF2FileLoader.min.js' : '',      // v1.0.8 only what a flag asks for is loaded:
     'assets/art3d/manifest3d.js',
-    'assets/art3d/skin3d.js',
+    /[?&]snacks=pixel\b/.test(location.search) ? 'assets/art3d/skin3d.js' : '',                  // the 3D Danny model's loader, the old pixel skins
     'src/config.js',
     'src/systems/ground.js',
     'src/systems/world.js',
@@ -1180,7 +1169,7 @@
     'src3d/main3d.js',
   ];
   for (var i = 0; i < files.length; i++) {
-    document.write('<script src="' + files[i] + '?v=' + window.PC_BUILD + '"><\/script>');
+    if (files[i]) document.write('<script src="' + files[i] + '?v=' + window.PC_BUILD + '"><\/script>');
   }
 })();
 </script>

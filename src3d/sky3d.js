@@ -198,15 +198,16 @@ window.PC3 = window.PC3 || {};
         t.hasAlpha = true; t.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE; t.uScale = 3; t.update(true);      // v0.99.84 FIXED: every horizon was drawn upside down (hills hung from the sky, a strip of sea floated in the clouds)
         return t;
       }
-      var tex = this.landTex = ringTex('pcRingTex', paintRing(1024, 128, 7));
-      this.seaTex = ringTex('pcRingSeaTex', paintSea(1024, 128, 7));
-      this.cityTex = ringTex('pcRingCityTex', paintCity(1024, 128, 5));
-      this.roofTex = ringTex('pcRingRoofTex', paintRoofs(1024, 128, 9));
-      this.worksTex = ringTex('pcRingWorksTex', paintWorks(1024, 128, 11));
-      this.caveTex = ringTex('pcRingCaveTex', paintCave(1024, 128, 13));
-      this.kind = 'land';
+      // v1.0.8 a horizon is painted when a stage first shows it (all six were painted at start-up: 1 MB each,
+      // and a game shows one). A phone lets the last one go when the stage changes; they paint the same again.
+      var RINGS = { land: ['pcRingTex', paintRing, 7, 'landTex'], sea: ['pcRingSeaTex', paintSea, 7, 'seaTex'], city: ['pcRingCityTex', paintCity, 5, 'cityTex'],
+        roofs: ['pcRingRoofTex', paintRoofs, 9, 'roofTex'], works: ['pcRingWorksTex', paintWorks, 11, 'worksTex'], cave: ['pcRingCaveTex', paintCave, 13, 'caveTex'] }, made = {}, sky = this;
+      this.ringOf = function (kind) { var Q = RINGS[kind] || RINGS.land, k = RINGS[kind] ? kind : 'land'; return made[k] || (made[k] = ringTex(Q[0], Q[1](1024, 128, Q[2]))); };
+      this.ringDrop = function (kind) { if (made[kind] && made[kind] !== sky.rm.diffuseTexture) { made[kind].dispose(); delete made[kind]; } };
+      Object.keys(RINGS).forEach(function (k) { Object.defineProperty(sky, RINGS[k][3], { configurable: true, get: function () { return sky.ringOf(k); } }); });      // sky.landTex, sky.seaTex ...
+      this.kind = null;                                    // the first frame picks the stage's horizon
       var rm = new BABYLON.StandardMaterial('pcRing', scene);
-      rm.diffuseTexture = tex; rm.emissiveTexture = tex; rm.disableLighting = true; rm.useAlphaFromDiffuseTexture = true;
+      rm.disableLighting = true; rm.useAlphaFromDiffuseTexture = true;
       rm.backFaceCulling = false; rm.fogEnabled = false; rm.disableDepthWrite = true;
       rm.transparencyMode = BABYLON.Material.MATERIAL_ALPHATEST; rm.alphaCutOff = 0.5;
       var ring = this.ring = BABYLON.MeshBuilder.CreateCylinder('pcRing', { diameter: 112, height: RING_H, tessellation: 64, cap: BABYLON.Mesh.NO_CAP, sideOrientation: BABYLON.Mesh.BACKSIDE }, scene);
@@ -228,7 +229,9 @@ window.PC3 = window.PC3 || {};
     // the ring: land hills, or the open sea round an island (the map in play says which)
     var MM = PC3.District && PC3.District.map && PC3.District.map(), kind = MM && MM.sea ? 'sea' : MM && MM.skyline ? 'city' : MM && MM.RC && MM.RC.skyline ? MM.RC.skyline : 'land';
     if (kind !== this.kind) {
-      this.kind = kind; this.rm.diffuseTexture = this.rm.emissiveTexture = kind === 'sea' ? this.seaTex : kind === 'city' ? this.cityTex : kind === 'roofs' ? this.roofTex : kind === 'works' ? this.worksTex : kind === 'cave' ? this.caveTex : this.landTex;
+      var was = this.kind;
+      this.kind = kind; this.rm.diffuseTexture = this.rm.emissiveTexture = this.ringOf(kind);
+      if (was && PC3.phone && PC3.phone()) this.ringDrop(was);
       this.rm.transparencyMode = kind === 'sea' ? BABYLON.Material.MATERIAL_ALPHABLEND : BABYLON.Material.MATERIAL_ALPHATEST;   // the sea melts into the haze
     }
     // tinted toward the fog (far hills melt in; the sea only a little, it is already sky-pale)

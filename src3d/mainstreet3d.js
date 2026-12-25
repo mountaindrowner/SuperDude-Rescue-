@@ -190,7 +190,7 @@ window.PC3 = window.PC3 || {};
   // ======================= BUILD ===================================================
   MS.build = function () {
     D = PC3.District;
-    var R = rng((D.seed || 1) * 7919 + 13), i, j, k, x, y;
+    var R = rng((D.seed || 1) * 7919 + 13), i, k, x, y;
     streets = []; paths = []; bldgs = []; objs = []; props = []; pads = []; loot = { pots: [], chests: [] }; jump = {}; ponds = []; pockets = []; parks = [];
     MS.R = R;
 
@@ -302,7 +302,6 @@ window.PC3 = window.PC3 || {};
       for (var q = 0; q < 4; q++) {
         var ix = q & 1, iy = q >> 1;
         var Q = { x: wx + qx0[ix], y: wy + qy0[iy], w: qx1[ix] - qx0[ix], h: qy1[iy] - qy0[iy], q: q };
-        var face = { x: Q.x + Q.w / 2, y: Q.y + Q.h / 2 };
         if (SHRINE_PLOT[cx + ',' + cy + ',' + q]) { pockets.push({ r: Q, shrine: true }); continue; }
         // what goes here (the district's recipe)
         var nearSquare = (dist === 'downtown' && cy === -2 && iy === 1) || (dist === 'market' && cx === -2 && ix === 1);
@@ -666,7 +665,6 @@ window.PC3 = window.PC3 || {};
       for (i = 0; i < 22; i++) { var gx = wx + H(cx, cy, 10 + i) * C, gy = wy + H(cx, cy, 40 + i) * C; g.fillStyle = H(cx, cy, 90 + i) < 0.5 ? 'rgba(255,255,220,0.07)' : 'rgba(20,60,20,0.08)'; g.beginPath(); g.arc(gx, gy, 20 + H(cx, cy, 70 + i) * 50, 0, 6.29); g.fill(); }
       for (i = 0; i < 220; i++) { g.fillStyle = i % 3 ? 'rgba(30,80,30,0.35)' : 'rgba(200,240,140,0.35)'; g.fillRect(wx + ((H(cx, cy, 1000 + i) * C) | 0), wy + ((H(cx, cy, 2000 + i) * C) | 0), 2, 4); }
     }
-    var inBorder = sec === 'border';
     // ---- 2. city: pocket squares, car parks ----
     pockets.forEach(function (P) { if (!overl(P.r, wx, wy)) return; slabs(g, P.r.x, P.r.y, P.r.w, P.r.h, 32, PAL.pave, PAL.grout, 13); if (!P.shrine) { g.fillStyle = PAL.hedgeSoil; g.beginPath(); g.arc(P.r.x + P.r.w / 2, P.r.y + P.r.h / 2, 30, 0, 6.29); g.fill(); } });
     parks.forEach(function (P) {

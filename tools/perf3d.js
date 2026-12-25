@@ -114,7 +114,7 @@ async function crowdScenario(p, label, setup, checkpoints, simSec) {
   const res = [];
   await p.evaluate(setup);
   for (const cp of checkpoints) {
-    await p.evaluate((t) => { const R = PC3.game; R.t = t; while (R._ev < PC.SNACK.EVENTS.length && PC.SNACK.EVENTS[R._ev].at < R.te() - 1) R._ev++; R._sc = 0; const sc = PC.SNACK.STAGE3D.SCRIPT[0]; while (R._sc < sc.length && R.t >= sc[R._sc].at * R.stageLen) R._sc++; }, cp);
+    await p.evaluate((t) => { const R = PC3.game; R.t = t; while (R._ev < PC.SNACK.EVENTS.length && PC.SNACK.EVENTS[R._ev].at < R.te() - 1) R._ev++; R._sc = 0; const sc = PC.SNACK.ZONES3D.SCRIPT[0]; while (R._sc < sc.length && R.t >= sc[R._sc].at * R.stageLen) R._sc++; }, cp);
     // settle: simulate simSec of game time (60 Hz), no rendering
     await p.evaluate((n) => __H.step(n, 1 / 60, 0), Math.round(simSec * 60));
     await p.evaluate(() => { if (window.gc) gc(); __H.reset(); });
@@ -190,7 +190,7 @@ async function profile(p, label, frames) {
     const full = process.env.FULL === '1';
     await p.evaluate((full) => { const R = PC3.game; R.weapons = []; if (!full) R.addWeapon('resizer'); else { PC3.tier = 3; R.stageI = 2; } }, full);
     for (const cp of (full ? [395] : [180, 395])) {
-      await p.evaluate((t) => { const R = PC3.game; R.t = t; while (R._ev < PC.SNACK.EVENTS.length && PC.SNACK.EVENTS[R._ev].at < R.te() - 1) R._ev++; R._sc = 0; const sc = PC.SNACK.STAGE3D.SCRIPT[0]; while (R._sc < sc.length && R.t >= sc[R._sc].at * R.stageLen) R._sc++; R.swarmEv = null; }, cp - 12);
+      await p.evaluate((t) => { const R = PC3.game; R.t = t; while (R._ev < PC.SNACK.EVENTS.length && PC.SNACK.EVENTS[R._ev].at < R.te() - 1) R._ev++; R._sc = 0; const sc = PC.SNACK.ZONES3D.SCRIPT[0]; while (R._sc < sc.length && R.t >= sc[R._sc].at * R.stageLen) R._sc++; R.swarmEv = null; }, cp - 12);
       await p.evaluate((n) => __H.step(n, 1 / 60, 0), 720);
       for (const rate of [1, 4]) {
         await cdp.send('Emulation.setCPUThrottlingRate', { rate });

@@ -43,7 +43,7 @@ window.PC3 = window.PC3 || {};
 
   // a run starts with its hero's perks. setHero may be called more than once: never twice on the same numbers
   Run.heroPerks = function () {
-    var id = this.heroId || 'danny', st = this.stats, lv = this.heroLv = G.of(id).lv, self = this;
+    var id = this.heroId || 'danny', st = this.stats, lv = G.of(id).lv, self = this;
     if (st._perks) { this._setupStats(); st = this.stats; }
     st._perks = id;
     P.forEach(function (p) { if (lv >= p[0]) p[2](self, st); });
@@ -144,7 +144,7 @@ window.PC3 = window.PC3 || {};
   Run.suitDue = function () { if (!X || this.noSuit || !has(this.heroId || 'danny')) return 0; var n = 0; X.AT.forEach(function (l, i) { if (this.level >= l) n = i + 1; }, this); return n > (this.suit || 0) ? (this.suit || 0) + 1 : 0; };
   // the numbers, at once (the show can be skipped, the upgrade cannot)
   Run.suitUp = function (n) {
-    var st = this.stats, hp = Math.round(this.maxHp * X.HP), o = { hp0: this.maxHp };
+    var st = this.stats, hp = Math.round(this.maxHp * X.HP), o = {};
     st.heroDmg *= 1 + X.DMG; st.dmgMult *= 1 + X.DMG; st.metaHp = (st.metaHp || 0) + hp; st.bonusHp += hp; this.maxHp += hp;
     this.hp = Math.min(this.maxHp, Math.max(this.hp + hp, this.maxHp * X.HEAL_MIN) + this.maxHp * X.HEAL_ADD); this.suit = n; o.hp = hp; return o;
   };
