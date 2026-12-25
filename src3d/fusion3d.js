@@ -435,5 +435,6 @@ window.PC3 = window.PC3 || {};
     for (i = 0; i < 6; i++) { var a = t * (B.ready ? 6 : 1.6) + i * 1.05; G.glow.add(X1 + Math.cos(a) * 0.34, h + 1.55 + (i % 3) * 0.26, Z1 + Math.sin(a) * 0.34, 0.62, GK.dot, [C.pink, C.gold, C.cyan][i % 3], 0.9); }
     if (B.ready) { G.glow.add(X1, h + 6, Z1, 1.3, GK.pillar, C.pink, 0.55, 13); for (i = 0; i < 5; i++) { var u = (t * 0.7 + i / 5) % 1; G.glow.add(X1 + Math.cos(i * 1.3 + t) * 0.9, u * 3.2, Z1 + Math.sin(i * 1.3 + t) * 0.9, 0.7 * (1 - u) + 0.2, GK.star, i % 2 ? C.pink : C.gold, 1); } }
   };
+  (function () { var cf = Run.clearField; if (cf) Run.clearField = function () { this.fz = []; return cf.apply(this, arguments); }; })();      // v1.0.8 the King's warp too (the v1.0.2 rule: nothing a weapon left behind follows you)
   ['nextStage', 'end', 'startIntro'].forEach(function (k) { var f = Run[k]; if (f) Run[k] = function () { this.fz = []; if (k !== 'end') this.blender = null; if (k === 'nextStage') { this._zoneRun = (this._zoneRun || 0) + 1; this._blUsed = false; } return f.apply(this, arguments); }; });
 })();

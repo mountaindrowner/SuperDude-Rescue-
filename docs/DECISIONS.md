@@ -627,6 +627,14 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   - A glow, a burst and a spark add the ground themselves: give them heights above it.
   Known and left: no sound switch on the pause page; pots come back after a restart; the edge hologram may draw over things near it (not confirmed).
 
+- **F81. THE CLEANUP SWEEP: NOTHING THROWN AWAY** (Mark, 2026-12-25: "do a big sweep of bugs and clean up our code, make sure nothing is thrown away that shouldn't be. Let's streamline it, smooth it out, improve it.").
+  - THE PLAYER'S THINGS: a zone portal used to delete every chest, coin and gem on the ground without a word. Now chests and gold always come along, near gems too. PokéBonk ASKS at its portal ("leave your chests?");
+    we CARRY them: nothing lost by a wrong tap, one window less on a phone. The King's chest comes to your feet at the win. KEEP GOING keeps chests, an open chest, an unpicked shrine, and the fight you were in.
+  - THE CODE: only what was PROVEN never to run went (replaced functions, branches for missing settings, the old one-time chaser, unread knobs and styles). Kept on purpose: old-save conversions, the fallback street, every
+    debug flag, the 2D game, the resting heroes. Proof: every shape, texture, table and function fingerprinted before / after on six stages, 25 pictures compared, seven 10,000-frame runs replayed step for step.
+  - SPEED (phone setup, CPU slowed 4x): the menu 13.5 s -> 7 s; a crowded fight 184 -> 150 ms a frame; the worst hitch 1.4 -> 0.33 s.
+  - OPEN, his call: the old 2D game (`?classic=1`) is about 400 of the 510 files but only a few MB. The 24 MB of mp3 music must stay either way: SETTINGS > MUSIC: CLASSIC plays it in 3D.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

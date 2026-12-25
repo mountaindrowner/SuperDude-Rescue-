@@ -17,12 +17,13 @@ window.PC3 = window.PC3 || {};
       if (R.state === 'over') { if (!this.over) { this.over = true; this.clear(); RS.clear(); } return; }
       this.over = false;
       if (R._pendUp && R.state === 'play') { R._pendUp = false; if (R.pending > 0) R.openLevelUp(); }
+      if (this._st !== R.state) { if (/^(cards|chest)$/.test(this._st || '') && R.state === 'play') this.t = 0; this._st = R.state; }      // v1.0.8 a pick or a purchase is kept at once
       var now = Date.now(); if (now < this.t) return; this.t = now + 4000; this.on = true;
       try { localStorage.setItem('pc3d.live', this.note(R)); } catch (e) {}
       RS.save(R);
     },
     // the page goes away with a run on it (a reload, a new version, a closed tab): no crash, but the run is kept and we remember it
-    bye: function () { var R = PC3.game; if (!this.on || !R) return; if (PC3.runWon(R)) { try { R.finishEnd(true); } catch (e0) {} this.clear(); RS.clear(); return; } RS.save(R); try { localStorage.setItem('pc3d.bye', Date.now() + '|' + this.note(R)); } catch (e) {} this.clear(); },
+    bye: function () { var R = PC3.game; if (!this.on || !R) return; if (PC3.runWon(R) || R.state === 'dying') { try { R.finishEnd(PC3.runWon(R)); } catch (e0) {} this.clear(); RS.clear(); return; }      /* v1.0.8 a run that ends as the page closes still counts (its save was already let go) */ RS.save(R); try { localStorage.setItem('pc3d.bye', Date.now() + '|' + this.note(R)); } catch (e) {} this.clear(); },
     log: function (n) { var L = []; try { L = JSON.parse(localStorage.getItem('pc3d.crash') || '[]'); } catch (e) {} if (!Array.isArray(L)) L = []; L.unshift(n); localStorage.setItem('pc3d.crash', JSON.stringify(L.slice(0, 3))); },
     clear: function () { this.on = false; this.t = 0; try { localStorage.removeItem('pc3d.live'); } catch (e) {} },
     // a line of trouble: kept with the note at once
@@ -56,21 +57,27 @@ window.PC3 = window.PC3 || {};
       this.OBJ.forEach(function (k) { if (R[k]) S.o[k] = Array.isArray(R[k]) ? R[k].slice() : F(R[k]); });
       S.w = R.weapons.map(function (w) { var q = F(w); if (w.mods) q.mods = F(w.mods); if (w.base0) q.base0 = F(w.base0); if (w.parents) q.parents = w.parents.slice(); return q; });
       // v1.0.7 what you already used up in this zone stays used, and a dare you took stays taken
-      S.sh = (R.shrines || []).filter(function (s) { return s.used; }).map(function (s) { return s.id; }); S.bl = !!(R.blender && R.blender.used);
+      S.sh = (R.shrines || []).filter(function (s) { return s.used && s !== R._shPick && !(s.left > 0); }).map(function (s) { return s.id; }); S.bl = !!(R.blender && R.blender.used);      // (v1.0.8 not one whose cards are still up, or whose challenge is still on)
+      // v1.0.8 YOUR CHESTS (on the ground, or in a window that was open: a paid one had already cost its gold) and THE FIGHT YOU WERE IN
+      // (its golden chest is how weapons evolve) come back too. They were all forgotten.
+      S.ch = (R.chests || []).map(function (c) { return [c.kind, c.evo ? 1 : 0]; }); if (R._owed && R.state === 'chest') S.ch.push([R._owed.kind, R._owed.evo ? 1 : 0]);
+      S.owe = {}; if ((R.miniE && !R.miniE.dead && R.enemies.indexOf(R.miniE) >= 0) || (R.boss && !R.boss.dead && !R.boss.king)) S.owe.mini = 1;
+      if (R.enemies.some(function (e) { return e.giant && !e.dead; })) S.owe.giant = 1; if (R.cityEv) S.owe.city = R.cityEv.id;
       if (R.dare && !R.dare.king) { S.dare = F(R.dare); S.dare.ids = R.dare.ids.slice(); S.dare.m = F(R.dare.m); }
       // resting after a King in ENDLESS LUNCH: he stays beaten, you come back at the start of the next course
-      if (this.next(R)) { S.next = true; S.n.runT += S.n.t; S.n.t = 0; S.n.stageI++; S.stage = R.endlessStage(S.n.stageI); S.n._sc = S.n._rk = 0; delete S.n.cityAt; S.sh = []; S.bl = false; delete S.dare; }
+      if (this.next(R)) { S.next = true; S.n.runT += S.n.t; S.n.t = 0; S.n.stageI++; S.stage = R.endlessStage(S.n.stageI); S.n._sc = S.n._rk = 0; delete S.n.cityAt; S.sh = []; S.bl = false; delete S.dare; S.owe = {}; }
       return S;
     },
     next: function (R) { return !!(R.endless && R.kingDown && R.portal && R.portal.next); },
     ok: function (R) { return /^(play|paused|cards|chest|tip|map)$/.test(R.state) && (this.next(R) || (!R.finalFight && !R.arena && !R.kingDown)) && !R.ultA && !R.suitA && R.hp > 0 && (R.runT || 0) + R.t >= 10; },
-    save: function (R) { if (!this.ok(R)) return false; try { localStorage.setItem(this.KEY, JSON.stringify(this.take(R))); return true; } catch (e) { return false; } },
+    save: function (R) { if (!this.ok(R)) return false; try { if (PC3.Goals && PC3.Goals.flush) PC3.Goals.flush(); localStorage.setItem(this.KEY, JSON.stringify(this.take(R))); return true; } catch (e) { return false; } },      // (v1.0.8 the goals' counters with it: a King beaten seconds before the page went was kept in the run but not on the board)
     clear: function () { try { localStorage.removeItem(this.KEY); } catch (e) {} },
     // the kept run, if it is one we can still play
     get: function () {
       try {
         var S = JSON.parse(localStorage.getItem(this.KEY) || 'null');
-        if (S && S.v === 1 && Date.now() - S.at < this.KEEP && S.n && S.o && Array.isArray(S.w) && S.w.length && PC3.HERO_IDS.indexOf(S.hero) >= 0 && PC3.STAGE_DEF[S.stage] && S.w.every(function (w) { return PC3.WEAPONS[w.key]; })) return S;
+        if (S && S.v === 1 && Date.now() - S.at < this.KEEP && S.n && S.o && Array.isArray(S.w) && S.w.length && PC3.HERO_IDS.indexOf(S.hero) >= 0 && PC3.STAGE_DEF[S.stage] && S.w.every(function (w) { return PC3.WEAPONS[w.key]; }) &&
+          Object.keys(S.o.passives || {}).every(function (k) { return PC.SNACK.passive(k); }) && Object.keys(S.o.items || {}).every(function (k) { return !PC3.ITEMS || PC3.ITEMS[k]; })) return S;      // v1.0.8 (an update may take a power away: the menu then, not a broken run)
       } catch (e) {}
       this.clear(); return null;
     },
@@ -85,6 +92,14 @@ window.PC3 = window.PC3 || {};
       R.weapons = [];
       S.w.forEach(function (o) { var w = R.addWeapon(o.key); for (var f in o) w[f] = o[f]; w.hitCd = {}; w.cdT = Math.min(1, w.cdT || 0); });
       if (S.suit && R.suitBody) { R.suit = S.suit; R.suitBody(S.suit); }
+      // v1.0.8 your chests wait at your feet, and what you were fighting comes back for its prize
+      var MM = PC3.District && PC3.District.map && PC3.District.map(), sx = MM && MM.START ? MM.START.x : R.px, sy = MM && MM.START ? MM.START.y : R.py, O = S.owe || {};
+      R.chests = (Array.isArray(S.ch) ? S.ch : []).filter(function (c) { return Array.isArray(c) && typeof c[0] === 'string'; }).slice(0, 12).map(function (c) { return { x: sx, y: sy, kind: c[0], evo: !!c[1] }; });
+      R.chestsBy(sx, sy + 110); R._came = R.chests.length;
+      if (O.mini) R._miniRetry = R.t + 6;
+      if (O.giant && R.spawnGiant) R.later(9, R.spawnGiant);
+      if (O.city && PC3.CITY_EVENTS && PC3.CITY_EVENTS[O.city] && Array.isArray(R.cityBag)) { R.cityBag = [O.city].concat(R.cityBag); R.cityAt = R.t + 8; }
+      if (R.goal) R.goal(R.endless ? 'course' : 'zone', (R.stageI || 0) + 1);
       R.hp = Math.max(R.hp, R.maxHp * 0.5);                                                    // the page's fault, not yours: at least half your health
       R.hud._lastGear = null; R.hud.weapons(R); R._pendUp = R.pending > 0;
     },
@@ -151,7 +166,10 @@ window.PC3 = window.PC3 || {};
       if (PC3.HERO_IDS && PC3.HERO_IDS.indexOf(hid) < 0) hid = PC3.Rec.get().hero = 'danny';   // a hidden hero falls back to Danny
       run.setHero(hid);           // v0.93.0: the whole crew
       if (PC3.SnackSprites && PC3.SnackSprites.want) PC3.SnackSprites.want(PC3.STAGE_DEF[run.stageId || 'street']);
-      if (sv) { RS.put(run, sv); BB.t = 0; if (quiet) return; run.startIntro(true); return; }
+      if (sv) {
+        try { RS.put(run, sv); } catch (e) { BB.fault('keep going: ' + (e && e.message)); PC3.leave(); return; }      // v1.0.8 a kept run that will not go on is let go (it used to stop on every start for a day)
+        BB.t = 0; if (quiet) return; run.startIntro(true); return;
+      }
       run.startIntro();          // v0.99.34: the DROP-IN stage intro (run3d.js), then play
     }
     // SNACK LOOK (v0.84.3 test): the pixel-skinned bodies only come with ?snacks=pixel (play3d.html then loads
@@ -258,7 +276,7 @@ window.PC3 = window.PC3 || {};
       var L = document.getElementById('gfxlost'); if (L) L.parentNode.removeChild(L); if (!on) return;
       L = document.createElement('div'); L.id = 'gfxlost'; L.className = 'h-lost';
       L.innerHTML = '<div class="bx"><div class="n">' + (stuck ? 'THE PICTURE GOT STUCK' : 'ONE MOMENT!') + '</div><div class="l">' + (stuck ? 'Your run is safe. Start the game again to go on.' : 'Painting the city again.') + '</div></div>';
-      if (stuck) { var b = document.createElement('button'); b.className = 'h-btn main'; b.textContent = 'START AGAIN'; b.addEventListener('click', function () { if (!RS.save(run)) { bank(); PC3.leave(); return; } BB.clear(); location.reload(); }); L.firstChild.appendChild(b); }      // v1.0.7 KEEP GOING is what this is for
+      if (stuck) { var b = document.createElement('button'); b.className = 'h-btn main'; b.textContent = 'START AGAIN'; b.addEventListener('click', function () { if (!RS.save(run) && !RS.get()) { bank(); PC3.leave(); return; } BB.clear(); location.reload(); });      /* v1.0.8 in the King's arena nothing new can be kept, but the run from before his portal still is */ L.firstChild.appendChild(b); }      // v1.0.7 KEEP GOING is what this is for
       document.body.appendChild(L);
     }
     // v1.0.7 any tap or key wakes the sound (menus too); another tab that changed the save is heard while this one is in the menus
@@ -273,8 +291,18 @@ window.PC3 = window.PC3 || {};
     });
     PC3.engine.onContextRestoredObservable.add(function () {
       clearTimeout(lostT);
-      try { city.reset(); city.update(run.px, run.py, true); if (PC3.Mech && PC3.Mech.wake) PC3.Mech.wake(); if (PC3.Imp) PC3.Imp.all.forEach(function (q) { q.snap(); q.dirty = true; }); } catch (e) { frameFail(e, 'repaint'); }
-      setTimeout(function () { lostCard(false); }, 500);
+      // v1.0.8 the tree pictures are taken again in the NOON light they were first taken in (in an evening zone they
+      // came back orange for the rest of the visit); the zone's own light returns when the pictures are done
+      var gl = PC3.gfx, left = 26, ob;
+      try {
+        if (gl && gl.lit0) { gl.key.diffuse = gl.lit0.kd.clone(); gl.key.intensity = gl.lit0.ki; gl.hemi.intensity = gl.lit0.hi; }
+        city.reset(); city.update(run.px, run.py, true); if (PC3.Mech && PC3.Mech.wake) PC3.Mech.wake(); if (PC3.Imp) PC3.Imp.all.forEach(function (q) { q.snap(); q.dirty = true; });
+      } catch (e) { frameFail(e, 'repaint'); }
+      ob = scene.onAfterRenderObservable.add(function () {
+        if (--left > 0) return;
+        scene.onAfterRenderObservable.remove(ob); lostCard(false);
+        try { if (run.state !== 'title' && run.zoneLook) run.zoneLook(run.stageI || 0); } catch (e2) {}
+      });
     });
     PC3.engine.runRenderLoop(function () {
       var ok = true;

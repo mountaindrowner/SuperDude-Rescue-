@@ -1,10 +1,8 @@
 // run3d.js - the MAIN STREET 3D arcade run. Megabonk's core: run around
 // a real 3D street, survive, scoop up XP and gold, level up, get huge.
-// It plays by SNACK ATTACK's book: the same wave table, the same timed
-// events (golden snacks, rings, BIG FRANK at 7:30), the same XP curve,
-// passives, hero growth and the 15:00 clear into OVERTIME - every knob
-// is read from src/snack/tuning.js, nothing is re-tuned here. Gold goes
-// into the Snack Attack wallet, so the 3D street feeds the same shop.
+// A run is three zones of 3:00, then the King (ZONES3D). The snacks' health, damage and crowd are the Director's
+// (DIRECTOR3D), the XP curve and the weapons' levels are powers3d.js's; the timed events are still SNACK ATTACK's
+// schedule. Every knob is in src/snack/tuning.js. Gold goes into the Snack Attack wallet (the shop's).
 window.PC3 = window.PC3 || {};
 (function () {
   var U = 32, S = PC.SNACK, A3 = S.ARCADE3D;
@@ -316,6 +314,7 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.addGold = function (n) {
     // v1.0.7 the change is kept (`_gf`): a coin is worth 1, so x1.1 to x1.4 always rounded back to 1 and no gold upgrade did anything for coins
     var x = n * (this.stats.greedMult || 1) * (this.stats.goldP || 1) * (this.stats.spicyXp || 1) * (this.mods.gold || 1) * TIER().gold + (this._gf || 0);
+    if (!(x >= 0) || x === Infinity) return 0;                     // v1.0.8 never a broken number into the wallet (it would have emptied it)
     n = Math.max(1, Math.floor(x + 1e-6)); this._gf = Math.max(0, x - n);
     this.gold += n;
     try { PC.SnackProfile.addGold(n); } catch (e) {}
@@ -1785,15 +1784,15 @@ window.PC3 = window.PC3 || {};
   // tap it, a roulette of icons flickers, then it pops open on the rewards
   PC3.Run.prototype.chestWindow = function (kind, evo) {
     var self = this, pool = [];
-    this.state = 'chest';
+    this.state = 'chest'; this._owed = { kind: kind, evo: !!evo };      // v1.0.8 yours until it is opened (KEEP GOING gives it back: main3d RunSave)
     if (kind === 'item' && PC3.ITEMS) { for (var ik in PC3.ITEMS) pool.push(PC3.itemIcon(ik)); }
     else {
       this.weapons.forEach(function (w) { pool.push(W[w.key].icon); });
       PASSIVE_KEYS.forEach(function (k) { var P = S.passive(k); if (P) pool.push(P.icon); });
     }
     var lastRes = null;
-    this.hud.chestWindow(kind, pool, function () { lastRes = self.openChest(kind, evo); return lastRes; }, function () {
-      self.state = 'play';
+    this.hud.chestWindow(kind, pool, function () { self._owed = null; lastRes = self.openChest(kind, evo); return lastRes; }, function () {
+      self.state = 'play'; self._owed = null;
       // v0.99.50 (playtest: "when you get an evolution, it should be very obvious"): the moment
       var evg = lastRes && lastRes.got.filter(function (g) { return g.rarName === 'EVOLVED!'; })[0];
       if (evg) self.evolveMoment(evg);
@@ -3071,7 +3070,8 @@ window.PC3 = window.PC3 || {};
     this.cleared = false; this.overtime = false; this.otT = 0; this.finalFight = false; this.arena = null; this.won = false;
     this.portal = null; this.boss = null; this.hud.boss(null); this.kingDown = false; this.kingAt = 0;
     this.clearField();
-    this.enemies.length = 0; this.lobs.length = 0; this.gems.length = 0; this.chests.length = 0; this.crates.length = 0; this.sauces.forEach(function (q) { if (q.d) gfx.freeDecal(q.d); }); this.sauces.length = 0;
+    var fromX = this.px, fromY = this.py, mine = this.chests, loot = this.gems;      // v1.0.8 what you earned comes with you (lootAlong, below)
+    this.enemies.length = 0; this.lobs.length = 0; this.gems = []; this.chests = []; this.crates.length = 0; this.sauces.forEach(function (q) { if (q.d) gfx.freeDecal(q.d); }); this.sauces.length = 0;
     this.clearMarks();
     this.hazards.forEach(function (H) { gfx.freeDecal(H.d); }); this.hazards = [];
     this.clearShocks();
@@ -3086,7 +3086,40 @@ window.PC3 = window.PC3 || {};
     var NMM = D && D.map && D.map();
     this.px = NMM && NMM.START ? NMM.START.x : 256; this.py = NMM && NMM.START ? NMM.START.y : 330; this.alt = 0; this.vy = 0; this.floorY = 0;
     PC3.camState.yaw = 0;
+    var newC = this.chests, newG = this.gems;                       // (whatever the new zone itself laid out stays as it is)
+    this.chests = mine; this.chestsBy(this.px, this.py + 110); this._came = mine.length; this.chests = this.chests.concat(newC);
+    this.gems = loot; this.lootAlong(fromX, fromY, { x: this.px, y: this.py }); this.gems = this.gems.concat(newG);
     if (PC.audio) PC.audio.startMusic('city');
+  };
+  // ---- WHAT YOU EARNED COMES WITH YOU (v1.0.8, Mark: "make sure nothing is thrown away that shouldn't be") ----
+  // Through a zone portal (and to the next course of ENDLESS LUNCH) everything on the ground used to vanish without
+  // a word: the miniboss's golden chest that often drops as the portal opens, a dare's chests, every coin. Now your
+  // CHESTS come along, every COIN and coin bag flies to you, and so do the XP gems NEAR where you stepped in
+  // (v0.99.65: not every gem on the map: that was 11 level-ups in 5 seconds). The King's warp always did most of
+  // this; both use these two. `to` = where they gather round you (a zone portal); null = they fly in from where
+  // they lie and the other things stay put (the King's arena). PokéBonk asks "leave your chests?" at its portal:
+  // we carry them, so nothing is lost by a wrong tap and a phone gets one window less (DECISIONS F81).
+  PC3.Run.prototype.lootAlong = function (x0, y0, to) {
+    var PR = FA.GEM_PULL_R || 1e9, kept = [], n = 0, i, g, dx, dy, a, r;
+    for (i = 0; i < this.gems.length; i++) {
+      g = this.gems[i]; dx = g.x - x0; dy = g.y - y0;
+      if (g.kind === 'coin' || g.kind === 'coinbag' || (g.kind === 'gem' && (g.fly || dx * dx + dy * dy < PR * PR))) {
+        g.fly = true; kept.push(g);
+        if (to) { a = n * 2.4; r = 150 + (n % 7) * 22; g.x = to.x + Math.cos(a) * r; g.y = to.y + Math.sin(a) * r; n++; }
+      } else if (!to && g.kind !== 'gem') kept.push(g);
+    }
+    this.gems = kept;
+  };
+  // your chests in a row at a spot (pushed out of anything solid there)
+  PC3.Run.prototype.chestsBy = function (x, y) {
+    this.chests.forEach(function (c, i, L) { var p = PC.resolveCircle(x + (i - (L.length - 1) / 2) * 60, y, 22); c.x = p.x; c.y = p.y; });
+  };
+  // a WIN: the gold still on its way to you counts, and so does a chest nobody opened
+  PC3.Run.prototype.sweepUp = function () {
+    var i, g, T;
+    for (i = 0; i < this.gems.length; i++) { g = this.gems[i]; if (g.kind === 'coin') this.addGold(g.v); else if (g.kind === 'coinbag') this.addGold(15); }
+    for (i = 0; i < this.chests.length; i++) { T = S.CHEST[this.chests[i].kind]; this.addGold(T && T.gold ? Math.round((T.gold[0] + T.gold[1]) / 2) : 3); }
+    this.gems = this.gems.filter(function (q) { return q.kind !== 'coin' && q.kind !== 'coinbag'; }); this.chests = [];
   };
   // ---- STAGE INTRO: the DROP-IN (v0.99.34; v0.99.35 "more like a Megabonk
   // intro, a little more pizazz") ---------------------------------------------
@@ -3200,6 +3233,7 @@ window.PC3 = window.PC3 || {};
     PC3.camState.cine = false;
     this.hud.introDone();
     this.state = 'play';
+    if (this._came) { this.hud.toast(this._came > 1 ? 'YOUR ' + this._came + ' CHESTS CAME WITH YOU!' : 'YOUR CHEST CAME WITH YOU!', '#f2c33c'); this._came = 0; }
     this.iframes = Math.max(this.iframes || 0, 1.2);
   };
   PC3.Run.prototype.drawIntro = function (G, dt) {
@@ -3282,11 +3316,12 @@ window.PC3 = window.PC3 || {};
     C.cine = true;     // swoop in from wherever the player set the camera
     C.max = C.user.dist + (3.2 - C.user.dist) * k; C.base = C.user.pitch + (0.34 - C.user.pitch) * k;
     this.hero.sp.angle = -Math.min(1, this.dieT / 0.45) * Math.PI / 2;
-    if (this.dieT > 1.8) this.finishEnd(false);
+    if (this.dieT > 1.8) this.finishEnd(PC3.runWon ? PC3.runWon(this) : false);      // v1.0.8 (a shot still in the air may have beaten the King as you fell: F80, he is down = you won)
   };
   PC3.Run.prototype.finishEnd = function (won) {
     if (this.state === 'over') return;
     this.state = 'over';
+    if (won) this.sweepUp();                                        // v1.0.8 whatever is still out there is yours
     if (PC.audio && PC.audio.setMusicRate) PC.audio.setMusicRate(1);
     var best = 0;
     try { best = parseFloat(localStorage.getItem('pc3d.best') || '0') || 0; if (this.t > best) localStorage.setItem('pc3d.best', String(this.t)); } catch (e) {}
@@ -3401,7 +3436,7 @@ window.PC3 = window.PC3 || {};
   };
 
   // ---- THE BOSS PORTAL + KING FRANK (v0.90.0, Megabonk) ------------------
-  // The portal opens at P3.OPEN_AT on the district edge (a tall red-purple
+  // The portal opens at ZN.PORTAL_AT of a zone on the district edge (a tall red-purple
   // light). Stand in it to warp to the plaza arena and fight KING FRANK;
   // beat him to WIN. If the clock runs out first, the FINAL SWARM comes, and
   // the portal is still the way out.
@@ -3482,13 +3517,7 @@ window.PC3 = window.PC3 || {};
       if (PC3.city) PC3.city.update(this.px, this.py, true);      // v1.0.7 the ground is there when the light comes back (it filled in tile by tile)
       // v0.99.65: coins all come with you; only the gems NEAR you do (every gem on the map used to
       // fly in at once: 11 level-ups in 5 seconds as the King arrived)
-      var PR = FA.GEM_PULL_R || 1e9, kept = [];
-      for (i = 0; i < this.gems.length; i++) {
-        var gm = this.gems[i], gdx = gm.x - this._warpX, gdy = gm.y - this._warpY;
-        if (gm.kind === 'coin' || (gm.kind === 'gem' && gdx * gdx + gdy * gdy < PR * PR)) gm.fly = true;
-        if (gm.kind !== 'gem' || gm.fly) kept.push(gm);
-      }
-      this.gems = kept;
+      this.lootAlong(this._warpX, this._warpY, null);      // v1.0.8 (coin bags fly in too now)
       this.chests.forEach(function (c, ci, L) { c.x = A.x + (ci - (L.length - 1) / 2) * 60; c.y = A.y + 300; });      // v1.0.2 chests you left come along (the arrow pointed out of the arena at them)
       this.crates.length = 0;
       this.spawnBoss(false, true);
@@ -3571,6 +3600,11 @@ window.PC3 = window.PC3 || {};
     this.hud.banner('YOU WON!', this.sdef().name + ' IS SAVED!');
     if (PC.audio && PC.audio.fanfare) PC.audio.fanfare();
     try { localStorage.setItem('pc3d.won', '1'); } catch (e) {}
+    // v1.0.8 THE KING'S TREASURE COMES TO YOU: the results came about 6 s after he fell, and his golden chest lay
+    // where he fell: whoever did not walk straight to it lost it (and every coin on the floor). The coins fly in
+    // now, and a moment after the banner the chest is at your feet (its window holds the win clock, as it always did).
+    this.gems.forEach(function (g) { if (g.kind === 'coin' || g.kind === 'coinbag') g.fly = true; });
+    this.later(1.1, function () { var self = this; this.chests.forEach(function (c) { c.x = self.px; c.y = self.py; }); });
   };
 
   // ---- SHRINES + SECTIONS (v0.88.0) ---------------------------------------
@@ -3640,8 +3674,9 @@ window.PC3 = window.PC3 || {};
     this.gfx.glow.burst(sh.x / U, 3, -sh.y / U, 1, 2, 0.8, PC3.GLOW.pillar, sh.gold ? PC3.COL.gold : PC3.COL.green, 8);
     if (PC3.sfx) PC3.sfx.shrine();
     if (PC.audio && PC.audio.levelup) PC.audio.levelup();
-    this.state = 'cards';
+    this.state = 'cards'; this._shPick = sh;                              // v1.0.8 not used up until you have picked (RunSave)
     this.hud.cards(sh.gold ? 'GOLDEN SHRINE!' : 'CHARGE SHRINE!', opts, function (c) {
+      self._shPick = null;
       c.boost.apply(self.stats, c.m, self);
       if (PC.audio && PC.audio.cardSelect) PC.audio.cardSelect();
       self.hud.closeCards();

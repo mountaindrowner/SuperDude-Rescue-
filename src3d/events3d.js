@@ -318,7 +318,7 @@ window.PC3 = window.PC3 || {};
     var B = a[0], A = this.dare, r = o.apply(this, a), n; if (!B.king || !A || !A.on || !A.king) return r;
     A.on = false; n = A.ids.length - A.lost; this.dare = null; if (n < 1) return r;
     if (this.endless) {                                          // lunch goes on: chests are worth more than gold here
-      for (var i = 0; i < n; i++) { var an = i / n * 6.283 + 0.5; this.dropChest(B.x + Math.cos(an) * 90, B.y + Math.sin(an) * 90, 'item'); }
+      var AR = this.arena; for (var i = 0; i < n; i++) { var an = i / n * 6.283 + 0.5, cx = B.x + Math.cos(an) * 90, cy = B.y + Math.sin(an) * 90, ax = AR ? cx - AR.x : 0, ay = AR ? cy - AR.y : 0, ad = Math.sqrt(ax * ax + ay * ay), am = AR ? AR.R - 50 : 1e9; if (ad > am) { cx = AR.x + ax / ad * am; cy = AR.y + ay / ad * am; } this.dropChest(cx, cy, 'item'); }      // v1.0.8 never outside the ring (you cannot step out to fetch it)
       this.hud.toast((n > 1 ? n + ' DARES' : 'DARE') + ' WON! ' + (n > 1 ? n + ' CHESTS!' : 'A CHEST!'), '#a8e04a'); if (this.goal) this.goal('dares', n); return r;
     }
     var g = this.gold; this.addGold(X.GOLD * n); this.hud.toast((n > 1 ? n + ' DARES' : 'DARE') + ' WON! +' + (this.gold - g) + ' GOLD', '#ffc93c'); if (this.goal) this.goal('dares', n); return r;

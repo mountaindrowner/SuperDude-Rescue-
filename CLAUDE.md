@@ -78,8 +78,8 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 289/289,
-  ~20 s).** It is THE game's suite: boot + picker, hero sheets + animation sets,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 295/295,
+  ~6 minutes; `ONLY='regex'` runs a few).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
   + results, the touch stick surviving a browser cancel, no page errors. Add a
@@ -90,15 +90,15 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
   ENEMY_DEFS and every Snack Attack knob in
   `src/snack/tuning.js`; gold goes to the Snack Attack wallet and is spent in the
   3D menu's SHOP (v0.99.30, front3d.js F.shop: the Snack PowerUps minus
-  reroll/skip/banish, which the 3D level-up does not have yet).
+  the 3D level-up's REROLL / SKIP / BANISH, v0.99.66, are sold there too).
 - Look (v0.84.1, Mark's call): the HEROES are pixel art (8-direction sprites,
   `assets/art3d/<hero>.png`; since v0.99.16 only DANNY, KEVIN and CARLOS (and SUPER DUDE MARK since v0.99.91) are in the picker, HD from Mark's concepts in `tools/art/pl3d/concepts/`; the other three are `hidden` in front3d.js); the snacks, Big Frank, pickups, shots and street
   props are low-poly models built in code (`src3d/models3d.js`, thin
   instances, every face with a 16-texels-a-unit pixel grain since v0.99.32;
   each stage's generator places the props). The ground is painted pixel
   textures, buildings are blocks with painted walls + rooftops; buildings fade
-  when they hide the hero. (Pixel-skinned snack bodies: SETTINGS toggle,
-  default OFF.)
+  when they hide the hero. (Pixel-skinned snack bodies: only with
+  `?snacks=pixel` since v1.0.8.)
   DANNY is ALWAYS the HD pixel sprite from Mark's concept (v0.99.18); the rigged
   Tripo 3D model (`assets/models/danny.glb`, `tools/art/rig3d/rig.py`) only
   loads with `?hero3d=1`. His select portrait is `assets/art3d/portrait_danny.png`.
@@ -153,7 +153,7 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
   every hit, YOUR weapon sounds x1.45 over the snacks'; the Zap is a fat
   forking bolt and zapped snacks flicker (`e.shockT`); snack attacks have
   sounds (`run.esfx`: eaim / eshot / ewarn); the bank 20% down with passive
-  sounds trimmed (sfx3d MIX); toasts chime (notify / alert). Chests: a zoom +
+  sounds trimmed (now sfx3d LOUD); toasts chime (notify / alert). Chests: a zoom +
   darken + riser during the roll, a double flash + coins, the prize flies into
   the gear bar; an EVOLUTION gets `evolveMoment` (slow-mo, rainbow rings, a
   beam, a pixel banner). Bosses: `arrive` (WARNING card `hud.bossIntro`, red
@@ -227,8 +227,8 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
   plays at the start of a run and after every portal into the next stage; the
   clock, spawns and controls wait for GO; the music starts on the landing.
 - SOUND EFFECTS (v0.99.33, Mark: "more cool, a little less basic"): `src3d/sfx3d.js`,
-  a bank of 64 layered sounds rendered once at load (OfflineAudioContext) and
-  played as samples with pitch jitter, pan, a room reverb and a limiter. It
+  a bank of 129 small sounds rendered once at load (OfflineAudioContext) and
+  played as samples with pitch jitter, pan and a limiter (dry, no reverb). It
   re-routes PC.audio's SFX + PC3.sfx on the 3D page only (the 2D game keeps
   its own). Tune a sound in its `def(...)` recipe; `PC3.SFX.board()` (dev)
   renders the whole bank to one WAV to listen to.
@@ -474,9 +474,13 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
 - v1.0.7 THE LOGIC SWEEP (DECISIONS F80; tests group 'logic'): `addGold` keeps the change (`_gf`) and returns what you got; `PC3.runWon(run)`; `clearMarks(true)` keeps zones with `keep: true` (rocks);
   `Run.kingK(B)` scales a King's shots; `Run.roleDmg()`; `_scT` = one scripted beat per 5 s; `PC3.evoRec(key, rec)`; an EVO3D row may hold only what differs; `PC.audio.wake()` on every tap; RunSave also keeps the
   dare, used shrines, the blender, and the next course while you rest after an ENDLESS King. Water meshes have alphaIndex 1 / 2 (warnings draw on top). `PHONE=1 RELOAD=70 node tools/monkey3d.js ...` = restarts at random.
+- v1.0.8 THE CLEANUP SWEEP (DECISIONS F81; tests group 'care'): WHAT YOU EARNED COMES WITH YOU: `lootAlong(x0, y0, to)` + `chestsBy(x, y)` (zone portal, King's warp), `sweepUp()` (a win counts what
+  is left on the ground); anything new that drops loot must survive both. RunSave also keeps `ch` (chests, `_owed` = the one whose window is open), `owe` (miniboss, giant, city event), and lets go of a run it can not read.
+  `Soup` shapes are numbers only (`VertexData`, never a mesh); `S.rock` = a 20-sided ball. HOTPLATE is built in idle time or under the loading card (`mechRig`), a horizon when first shown (`Sky.ringOf`). NEVER read
+  `clientWidth` / `offsetWidth` in a frame: use `PC3.viewW` / `viewH`. The outline's depth pass takes `getCustomRenderList`, never a `renderListPredicate`. A flag's files load only with the flag (play3d.html list).
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
-- Runs are 7:00 (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage
+- Runs are three zones of 3:00 (ZONES3D; it was one 7:00 run) (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage
   clock) and weapons EVOLVE from chests like Snack Attack (v0.84.2).
 - Test with WebGL ON (`--use-angle=swiftshader`); `?dev=1` gives
   `PC3.devWarp(sec)` and the `PC3.botStick` hook.

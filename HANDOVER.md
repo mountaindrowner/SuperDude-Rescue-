@@ -16,6 +16,12 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-25 - v1.0.8 (page Version 124): THE CLEANUP SWEEP (F81).** Loot carried through portals and at the win; KEEP GOING forgets nothing; the menu in about half the time, smoother crowds; dead code out (run3d 4,837 -> ~4,650 lines).
+  - Fixed on the way: index.html fetched the whole 2D game while redirecting; an old "pixel skins" pick stuck with no way back; trees kept evening light after a lost graphics card; the 2D cutscenes' hiss.
+  - Checked with a build fingerprint, picture compare and replayed runs (scratch tools, not in the repo); 21 random restarts all recovered.
+  Suite 295/295.
+  NEXT: Mark uploads 1.0.8; ask him: the 2D game out of the download? SMOOTHIE STRAW + FREEZE RAY, BIG FRANK's rounder body, a sound button on pause wait for his "Go".
+
 - **2026-12-25 - v1.0.7 (page Version 123): THE SECOND BUG SWEEP (F80).** Five logic reviews + 14 mashing bots + 46 random page restarts (all recovered). ~50 fixes.
   - Worst: gold bonuses did nothing for coins; "EVOLVED! undefined" (mine, 1.0.6); leaving after the King fell lost the win; menus silent on phones; warnings unseen in water; wasted upgrades.
   - Difficulty held (bots, 21 runs each). Gold per run up ~50%: the bonuses are real now. Watch that the shop does not empty too fast.
