@@ -83,7 +83,7 @@ window.PC3 = window.PC3 || {};
 
   // ---- the surfaces of a stage -------------------------------------------------------
   W.clear = function () { W.meshes.forEach(function (m) { m.dispose(); }); W.meshes = []; W.surf = []; W.sea = null; };
-  function layer(mesh, m2, lift) { var w = mesh.clone(mesh.name + '_w'); w.material = m2; w.position.y += lift; W.meshes.push(w); return w; }
+  function layer(mesh, m2, lift) { var w = mesh.clone(mesh.name + '_w'); w.material = m2; w.position.y += lift; w.alphaIndex = 2; W.meshes.push(w); return w; }
   function disc(s) {
     var m = BABYLON.MeshBuilder.CreateDisc('wPond', { radius: 1, tessellation: 48 }, PC3.scene);
     m.rotation.x = Math.PI / 2; m.scaling.x = s.r / U; m.scaling.y = (s.ry || s.r) / U;
@@ -92,7 +92,7 @@ window.PC3 = window.PC3 || {};
     var uv = m.getVerticesData(BABYLON.VertexBuffer.UVKind), k = 2 * s.r / U / 2.5;
     for (var i = 0; i < uv.length; i++) uv[i] *= k;
     m.setVerticesData(BABYLON.VertexBuffer.UVKind, uv);
-    m.material = W.M.stillDeep; m.isPickable = false; W.meshes.push(m);
+    m.material = W.M.stillDeep; m.isPickable = false; m.alphaIndex = 1; W.meshes.push(m);
     layer(m, W.M.stillWave, 0.03);
   }
   function ribbon(s) {
@@ -115,7 +115,7 @@ window.PC3 = window.PC3 || {};
     }
     var m = new BABYLON.Mesh('wRiver', PC3.scene), vd = new BABYLON.VertexData();
     vd.positions = pos; vd.uvs = uvs; vd.indices = ind; vd.normals = []; BABYLON.VertexData.ComputeNormals(pos, ind, vd.normals);
-    vd.applyToMesh(m); m.material = W.M.flowDeep; m.isPickable = false; W.meshes.push(m);
+    vd.applyToMesh(m); m.material = W.M.flowDeep; m.isPickable = false; m.alphaIndex = 1; W.meshes.push(m);
     layer(m, W.M.flowWave, 0.03);
   }
   function sea(s) {
@@ -123,7 +123,7 @@ window.PC3 = window.PC3 || {};
     m.position.y = s.level; var uv = m.getVerticesData(BABYLON.VertexBuffer.UVKind);
     for (var i = 0; i < uv.length; i++) uv[i] *= 420 / 3;
     m.setVerticesData(BABYLON.VertexBuffer.UVKind, uv);
-    m.material = W.M.seaDeep; m.isPickable = false; W.meshes.push(m);
+    m.material = W.M.seaDeep; m.isPickable = false; m.alphaIndex = 1; W.meshes.push(m);
     layer(m, W.M.seaWave, 0.03);
     W.sea = s;
   }

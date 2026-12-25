@@ -92,14 +92,14 @@ window.PC3 = window.PC3 || {};
   function statsOf(w) {
     var D = A[w.key]; if (!D) return ['dmg'];
     var L = [];
-    for (var k in D.f) { if (k === 'count' && w[D.f.count[0]] >= (D.max || 9)) continue; L.push(k); }
+    for (var k in D.f) { if ((k === 'count' && w[D.f.count[0]] >= (D.max || 9)) || (k === 'dur' && w.key === 'fridge' && w.evolved)) continue; L.push(k); }      // v1.0.7 the BUNKER's walls stand for good
     return L;
   }
   Run.rollUps = function (w, m) {
     var L = statsOf(w), n = m >= 1.6 ? P3.ROLLS_EPIC : P3.ROLLS, out = [], D = A[w.key] || {};
     while (out.length < n && L.length) {
       var k = L.splice((Math.random() * L.length) | 0, 1)[0], v = P3.UP[k];
-      if (k === 'count') v = (m >= 1.6 ? 2 : 1) * (D.step || 1);
+      if (k === 'count') v = Math.min((m >= 1.6 ? 2 : 1) * (D.step || 1), Math.max(1, (D.max || 9) - Math.floor(w[D.f.count[0]] || 0)));      // never more than fits
       else if (k === 'pierce' || k === 'bounce') v = Math.max(1, Math.round(m));
       else if (k === 'cd') v = Math.min(P3.CD_MAX, v * m);
       else v *= m;
@@ -113,11 +113,11 @@ window.PC3 = window.PC3 || {};
     ups.forEach(function (u) { if (u.k === 'dmg') d += u.v; });
     L.push('Hits ' + pct(d) + '% harder');
     ups.forEach(function (u) {
-      if (u.k === 'cd') L.push((w.key === 'espresso' ? 'Charges ' : 'Fires ') + pct(1 / (1 - u.v) - 1) + '% faster');
+      if (u.k === 'cd') L.push(w.key === 'fridge' && w.evolved ? 'Hits ' + pct(1 / (1 - u.v) - 1) + '% more often' : (w.key === 'espresso' ? 'Charges ' : 'Fires ') + pct(1 / (1 - u.v) - 1) + '% faster');
       else if (u.k === 'count') L.push(u.v + ' more ' + (u.v > 1 ? D.ns || D.n + 's' : D.n));
       else if (u.k === 'pierce') L.push('Goes through ' + u.v + ' more');
       else if (u.k === 'bounce') L.push(u.v + ' more bounce' + (u.v > 1 ? 's' : ''));
-      else if (u.k === 'area') L.push(pct(u.v) + '% bigger');
+      else if (u.k === 'area') L.push(D.arch === 'HELPER' || D.arch === 'TURRET' ? 'Sees ' + pct(u.v) + '% farther' : pct(u.v) + '% bigger');
       else if (u.k === 'speed') L.push((w.key === 'sprinkle' ? 'Aims ' + pct(u.v) + '% better' : w.key === 'whisk' ? 'Spins ' + pct(u.v) + '% faster' : 'Flies ' + pct(u.v) + '% faster'));
       else if (u.k === 'dur') L.push((w.key === 'cutter' ? 'Flies ' + pct(u.v) + '% farther' : 'Lasts ' + pct(u.v) + '% longer'));
       else if (u.k === 'crit') L.push(pct(u.v) + '% more double hits');
@@ -211,8 +211,8 @@ window.PC3 = window.PC3 || {};
       set: function (st, v) { var n = Math.floor(v + 1e-6), old = st.dupN || 0; st.dupN = n; st.extraProj = (st.extraProj || 0) + n - old; } },
     hawkeye:    { fam: 'damage', name: 'CARROT EYES', line: function (v) { return pct(v) + '% more double hits'; }, set: function (st, v) { st.critP = v; } },
     lens:       { fam: 'style', helps: 'speed', helpsL: ['resizer', 'grower', 'blaster', 'popper', 'sprinkle', 'jaw', 'cutter', 'freeze', 'espresso', 'pineapple', 'drone', 'sentry', 'pudding', 'pin'], line: function (v) { return 'Shots fly ' + pct(v) + '% faster'; }, set: function (st, v) { st.projMult = (st.metaProj || 1) * (1 + v); } },
-    slowcooker: { fam: 'style', helps: 'dur', line: function (v) { return 'Slows and burns last ' + pct(v) + '% longer'; }, set: function (st, v) { st.durMult = (st.metaDur || 1) * (1 + v); } },
-    spicy:      { fam: 'grow', name: 'EXTRA SPICY', line: function (v) { return pct(v) + '% more snacks, ' + pct(v / PER.spicy * P3.SPICY_XP) + '% more XP and coins'; },
+    slowcooker: { fam: 'style', line: function (v) { return 'Slows and burns last ' + pct(v) + '% longer'; }, set: function (st, v) { st.durMult = (st.metaDur || 1) * (1 + v); } },
+    spicy:      { fam: 'grow', name: 'EXTRA SPICY', line: function (v) { return pct(v) + '% more, tougher snacks, ' + pct(v / PER.spicy * P3.SPICY_XP) + '% more XP, coins'; },
       set: function (st, v) { st.spicy = v; st.spicyXp = 1 + v / PER.spicy * P3.SPICY_XP; } },
     spicerack:  { fam: 'style', name: 'SPICE RACK', line: function (v) { return 'Flavors stick ' + pct(v) + '% more often'; }, set: function (st, v) { st.flavP = v; } },      // v0.99.82
     comic:      { fam: 'style', name: 'HERO COMIC', line: function (v) { return 'Big move charges ' + pct(v) + '% faster'; }, set: function (st, v) { st.ultP = v; } },      // v0.99.81
@@ -277,7 +277,7 @@ window.PC3 = window.PC3 || {};
     this.weapons.forEach(function (w) {
       if (topped(w) || ban[w.key]) return;
       pool.push({ kind: 'w', key: w.key, w: w, title: w.title || W[w.key].title, icon: W[w.key].icon, tag: w.evolved ? 'STAR ' + ((w.star || 1) + 1) + ' OF ' + P3.STAR_MAX : 'LV ' + (w.level + 1) + ' OF ' + S.WEAPON_MAX,
-        desc: '', note: self.evoLine(w), note2: self.comboLine ? self.comboLine(w.key) : '', wt: W[w.key].hero ? (H.SIGNATURE || 3) : (H.OWNED || 2) });
+        desc: '', note: self.evoLine(w), note2: self.comboLine ? self.comboLine(w.key) : '', wt: W[w.key].hero && !w.fused ? (H.SIGNATURE || 3) : (H.OWNED || 2) });
     });
     if (this.weapons.length < wS) {
       var fresh = [];
@@ -411,7 +411,7 @@ window.PC3 = window.PC3 || {};
     if (w.q > 0) {
       w.qT -= dt;
       while (w.q > 0 && w.qT <= 0) {
-        w.q--; w.qT += 0.06;
+        w.q--; w.qT += w.qg || 0.06;
         var t = w.tg && !w.tg.dead ? w.tg : this.nearest(330), a = t ? Math.atan2(t.y - this.py, t.x - this.px) : w.a || this.face;
         this.shoot('kernel', this.px, this.py, a + (Math.random() - 0.5) * 0.3, w.speed * st.projMult, 0.6, w.dmg * k, w.pierce || 0, w.evolved, { col: PC3.COL.gold, sc: 1.1 });
         voice('popper');
@@ -419,7 +419,7 @@ window.PC3 = window.PC3 || {};
     }
     if (!cool(this, w, dt, st)) return;
     var tg = this.nearest(330); if (!tg) { hold(w); return; }
-    w.tg = tg; w.a = Math.atan2(tg.y - this.py, tg.x - this.px); w.q = w.kernels + (st.extraProj || 0); w.qT = 0; reload(w, st);
+    w.tg = tg; w.a = Math.atan2(tg.y - this.py, tg.x - this.px); w.q = w.kernels + (st.extraProj || 0); w.qT = 0; reload(w, st); w.qg = Math.min(0.06, 0.9 * w.cdT / w.q);      // v1.0.7 the burst fits before the next one (a fast POPCORN MACHINE threw its last kernels away)
   };
   // SWELL (v0.99.91): an orange ray that makes a snack bigger; at popAt it bursts and hurts everybody near it
   // the CHAIN fades: each link is LINK as strong as the one before, it stops after LINKS, and a pop alone never pops

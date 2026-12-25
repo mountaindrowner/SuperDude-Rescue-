@@ -617,6 +617,16 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   (two zaps at once), BUNKER FRIDGE 566 -> 944, MEGA SMOOTHIE 354 -> 957 (7 sips, 5 before). The last two stay a bit under the middle: they also protect or heal. A hero who stands still
   lives as long as before (~14 s, `tools/tank3d.js`). And a BUG in every TOASTER ZAP: a new zap cut off the one still jumping; `w.chains` is a list now. The 2D game is untouched (EVO3D).
 
+- **F80. THE SECOND BUG SWEEP: DOES IT MAKE SENSE?** (Mark, 2026-12-25: "do a massive bug sweep, make sure the code logically makes sense."). Five reviews by RULE, not by file (powers, the life
+  of a run, opponents, everything around a run, the world), plus bots that restart the page at random. ~50 fixes in v1.0.7, the important ones in the 'logic' tests. The rules that came out:
+  - What a card, a chest or a banner says must happen. An upgrade is only offered where it does something.
+  - Money and time keep their change (`_gf`, `runT` on KEEP GOING): never round a 1 back to 1.
+  - A King who is down is a WIN, whatever ends the run (`PC3.runWon`). A lost run is lost.
+  - One curve for all snacks (`DIRECTOR3D`, ROLE_HP / ROLE_DMG for the light ones). Difficulty was HELD: 21 real-health bot runs each, 9 survived after, 6 before.
+  - An evolution is always read through `PC3.evoRec` (v1.0.6 said "EVOLVED! undefined" for two of them).
+  - A glow, a burst and a spark add the ground themselves: give them heights above it.
+  Known and left: no sound switch on the pause page; pots come back after a restart; the edge hologram may draw over things near it (not confirmed).
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

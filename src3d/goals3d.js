@@ -32,7 +32,7 @@ window.PC3 = window.PC3 || {};
 
   // ---- the goals: value(g) is how far you are; STEPS: [target, gold] in tuning.js ----------
   function bestTier() { var by = PC3.Rec.get().by, t = 0; for (var k in by) for (var i = 0; i < 3; i++) if ((by[k].wins || [])[i] > 0) t = Math.max(t, i + 1); return t; }
-  function stagesWon() { var by = PC3.Rec.get().by, n = 0; PC3.STAGE_IDS.forEach(function (k) { var w = by[k] && by[k].wins; if (w && w[0] + w[1] + w[2] > 0) n++; }); return n; }
+  function stagesWon() { var by = PC3.Rec.get().by, n = 0; PC3.STAGE_IDS.forEach(function (k) { var w = by[k] && by[k].wins; if ((w && w[0] + w[1] + w[2] > 0) || (G.data().realm || {})[k]) n++; }); return n; }      // v1.0.7 a King beaten in ENDLESS LUNCH counts
   function golds() { var by = PC3.Rec.get().by, n = 0; for (var k in by) (by[k].medal || []).forEach(function (m) { if (m >= 3) n++; }); return n; }
   function plural(one, many) { return function (n) { return n === 1 ? one : many.replace('#', num(n)); }; }
   var L = [
@@ -202,7 +202,7 @@ window.PC3 = window.PC3 || {};
   after('kill', function (r, a) {
     var e = a[0], s = G.data().snk, k = e.mk || e.key;
     this.goal('pops'); s[k] = (s[k] || 0) + 1;
-    if (e.boss) { if (e.king) { this.goal('kings'); G.data().hero[this.heroId || 'danny'] = 1; } }
+    if (e.boss) { if (e.king) { this.goal('kings'); var gd = G.data(); gd.hero[this.heroId || 'danny'] = 1; (gd.realm = gd.realm && typeof gd.realm === 'object' ? gd.realm : {})[this.stageId || 'street'] = 1; } }
     else if (e.mini) this.goal('minis'); else if (e.giant) this.goal('giants'); else if (e.elite) this.goal('elites');
   });
   after('breakPot', function () { this.goal('pots'); });
@@ -223,7 +223,7 @@ window.PC3 = window.PC3 || {};
     Run.finishEnd = function (won) {
       if (this.state !== 'over' && !this.noGoals) try {
         this.goal('runs');
-        this.medal = won && this.finalFight ? G.win(this.stageId || 'street', PC3.tier || 1, this.runT + this.t) : null;
+        this.medal = won && this.finalFight ? G.win(this.stageId || 'street', PC3.tier || 1, this.kingAt || this.runT + this.t) : null;
         if (!this._gHad) this.goalTick(1);
         this._gT = 0; this._gLate = true;
       } catch (e) { if (window.console) console.warn('goals end', e); }

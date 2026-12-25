@@ -36,7 +36,7 @@ window.PC3 = window.PC3 || {};
     piggy:     { name: 'PIGGY BANK',      rar: 'common', desc: '+10% gold',                          apply: function (R, st) { st.greedMult = (st.greedMult || 1) * 1.1; } },
     mug:       { name: 'COFFEE MUG',      rar: 'common', desc: 'Fires 5% faster',             apply: function (R, st) { cd(st, 0.95); } },
     // RARE: a stat with a twist, or a proc
-    icecube:   { name: 'ICE CUBE',        rar: 'rare', desc: '8% chance to freeze a snack',      apply: function () {} },
+    icecube:   { name: 'ICE CUBE',        rar: 'rare', desc: '8% chance to slow a snack way down',      apply: function () {} },
     cactus:    { name: 'CACTUS CUP',      rar: 'rare', desc: 'Snacks that bump you get hurt',  apply: function () {} },
     cookie:    { name: 'FORTUNE COOKIE',  rar: 'rare', desc: '6% chance to hit twice as hard',    apply: function (R, st) { st.critChance = (st.critChance || 0) + 0.06; } },
     goldtooth: { name: 'GOLD TOOTH',      rar: 'rare', desc: '8% chance a snack drops a coin',           apply: function () {} },

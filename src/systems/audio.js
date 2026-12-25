@@ -246,8 +246,14 @@ window.PC = window.PC || {};
     },
     unlock: function () {
       if (!ensure()) return;
-      if (ctx.state === 'suspended') ctx.resume();
+      this.wake();
       this.startMusic();
+    },
+    // v1.0.7 any tap or key brings the sound back: a phone starts it asleep (every menu was silent until GO), and a call or a locked screen
+    // leaves it 'interrupted' (iPhone), which one try on the way back does not always end
+    wake: function () {
+      if (!ensure() || ctx.state === 'running' || document.hidden) return;
+      try { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
     },
     // v0.77.0 MUSIC SETS (Mark: "make different music for the whole
     // game, add more music, the Big Frank fight needs different music").
@@ -315,7 +321,7 @@ window.PC = window.PC || {};
         } catch (e) {}
       }
       if (!ctx) return;
-      try { if (h && ctx.state === 'running') ctx.suspend(); else if (!h) ctx.resume(); } catch (e) {}
+      try { if (h && ctx.state === 'running') ctx.suspend(); else if (!h) this.wake(); } catch (e) {}
     },
 
     // ---- mix control (persisted) ----
@@ -339,7 +345,10 @@ window.PC = window.PC || {};
     setMusicVol: function (v) {
       VOLS.music = Math.max(0, Math.min(1, v));
       if (musicGain) musicGain.gain.value = VOLS.music;
-      if (musicEl) musicEl.volume = VOLS.music;
+      if (musicEl) {
+        musicEl.volume = VOLS.music;
+        try { if (VOLS.music < 0.005) musicEl.pause(); else if (musicEl.paused && curSet) { var q = musicEl.play(); if (q && q.catch) q.catch(function () {}); } } catch (e2) {}      // v1.0.7 an iPhone ignores .volume: 0 really stops it
+      }
       try { localStorage.setItem('portioncontrol.audio', JSON.stringify(VOLS)); } catch (e) {}
     },
     setSfxVol: function (v) {

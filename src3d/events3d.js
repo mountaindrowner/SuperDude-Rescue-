@@ -307,7 +307,7 @@ window.PC3 = window.PC3 || {};
       A.party = X.PARTY_EVERY; for (i = 0; i < X.PARTY_N && this.enemies.length < X.PARTY_MAX; i++) { an = Math.random() * 6.283; e = this.addEnemy(this.makeDef(Math.floor(Math.random() * 3), false), R.x + Math.cos(an) * R.R * 0.85, R.y + Math.sin(an) * R.R * 0.85); }
     }
     if (A.m.rocks && !(B.phase >= 3) && (A.rock -= dt) <= 0) {
-      A.rock = X.ROCKS_EVERY; for (i = 0; i < X.ROCKS_N; i++) { an = Math.random() * 6.283; var d = i ? 60 + Math.random() * 140 : Math.random() * 40; this.zone({ shape: 'circle', x: this.px + Math.cos(an) * d, y: this.py + Math.sin(an) * d, r: 48, T: 1.05 + i * 0.12, dmg: 14, kb: 380, fx: 'slam' }); }
+      A.rock = X.ROCKS_EVERY; for (i = 0; i < X.ROCKS_N; i++) { an = Math.random() * 6.283; var d = i ? 60 + Math.random() * 140 : Math.random() * 40; this.zone({ keep: true, shape: 'circle', x: this.px + Math.cos(an) * d, y: this.py + Math.sin(an) * d, r: 48, T: 1.05 + i * 0.12, dmg: 14, kb: 380, fx: 'slam' }); }
     }
   };
   // the clock rides on the King's own name plate (nothing new on a phone's screen)
@@ -354,11 +354,11 @@ window.PC3 = window.PC3 || {};
   if (!X) { Run.endlessOn = function () {}; return; }
   function wrap(n, f) { var o = Run[n]; if (o) Run[n] = function () { return f.call(this, o, arguments); }; }
   PC3.endlessBest = function () { var r = PC3.Rec.get(), e = r.end; return e && typeof e === 'object' && e.t > 0 ? { t: +e.t, k: e.k | 0 } : { t: 0, k: 0 }; };
-  Run.endlessOn = function (on) { this.endless = on; this.kingsN = 0; this.arenaT = 0; };
+  Run.endlessOn = function (on) { this.endless = on; this.kingsN = 0; this.arenaT = 0; this.restT = 0; };
   Run.endlessN = function () { return PC3.STAGE_IDS.length; };
   Run.endlessStage = function (i) { return PC3.STAGE_IDS[i % PC3.STAGE_IDS.length]; };
   // the clock of the snacks' curves stands still in a King's arena
-  wrap('director', function (o, a) { if (this.endless && this.finalFight) this.arenaT = (this.arenaT || 0) + a[0]; return o.apply(this, a); });
+  wrap('director', function (o, a) { if (this.endless && this.finalFight) { this.arenaT = (this.arenaT || 0) + a[0]; if (this.kingDown) this.restT = (this.restT || 0) + a[0]; } return o.apply(this, a); });
   // the first Kings hit softer (you meet them early), the later ones harder
   Run.endlessHit = function () { return Math.min(X.HIT_MAX, X.HIT0 + X.HIT * (this.stageI || 0)); };
   wrap('punish', function (o, a) {
@@ -366,6 +366,8 @@ window.PC3 = window.PC3 || {};
     var k = this.endlessHit(), RB = S.BOSSRULES3D, c = RB && RB.HIT_CAP; a = Array.prototype.slice.call(a); a[0] *= k;
     if (RB) RB.HIT_CAP = c * Math.min(1, k); try { return o.apply(this, a); } finally { if (RB) RB.HIT_CAP = c; }
   });
+  // v1.0.7 what a King's shots do more (or less) of: his blows had it, his shots did not
+  Run.kingK = function (B) { return !B || !B.king ? 1 : (this.endless ? this.endlessHit() : 1) * (this.dareOn && this.dareOn('strong') ? S.DARE3D.STRONG : 1); };
   wrap('spawnBoss', function (o, a) { var r = o.apply(this, a); if (this.endless && a[1] && this.boss) this.boss.dmg = Math.max(1, Math.round(this.boss.dmg * this.endlessHit())); return r; });
   // a King falls: no win screen, a rest, and the way to the next course
   wrap('victory', function (o, a) {

@@ -212,7 +212,7 @@ window.PC3 = window.PC3 || {};
     el('div', 'm-key', win,
       '<span><i style="background:#f2c33c"></i>CHEST</span><span><i style="background:#f7f4ef"></i>POT</span>' +
       '<span><i class="d" style="background:#4fe06a"></i>SHRINE</span><span><i class="d" style="background:#b45ce8"></i>CHALLENGE</span>' +
-      '<span><i class="d" style="background:#ff3d8a"></i>BOSS PORTAL</span><span><i style="background:#35b8ff"></i>YOU</span>');
+      '<span><i class="d" style="background:#ff3d8a"></i>PORTAL</span><span><i style="background:#ff8fe0"></i>BLENDER</span><span><i style="background:#35b8ff"></i>YOU</span>');
     this.draw(cv.getContext('2d'), cv.width, this.x0, this.y0, this.size, true);
     o.addEventListener('pointerdown', function (e) { if (e.target === o) self.close(); });
     if (PC.audio && PC.audio.ui) PC.audio.ui();

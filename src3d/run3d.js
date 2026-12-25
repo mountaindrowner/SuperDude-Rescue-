@@ -188,9 +188,10 @@ window.PC3 = window.PC3 || {};
   // v0.99.58 3D-only evolutions for weapons the 3D game reworked (the shared
   // src/data/evolutions.js recipe stays the 2D game's): same partner, new effect
   PC3.EVO3D = {
+    resizer: { desc: '3 giant rays that go through snacks!' }, espresso: { desc: 'Charges super fast, goes through everything!' },      // v1.0.7 what they really do
     // v1.0.6 (Mark: "Boost them", DECISIONS F79): the three weakest evolutions, brought up by measuring (tools/audit3d.js)
     zap: { apply: function (w) { w.name = 'TESLA TOASTER'; w.twin = true; w.jumps = 8; w.dmg = 34; w.cd = 0.85; } },
-    fridge: { apply: function (w) { w.name = 'BUNKER FRIDGE'; w.orbit = true; w.dmg = 68; w.length = 78; w.kb = 2.6; } },
+    fridge: { apply: function (w) { w.name = 'BUNKER FRIDGE'; w.orbit = true; w.dmg = 53; w.length = 78; w.kb = 2.6; } },
     beam: { name: 'COMET BARRAGE', desc: '3 beams that fire super fast!', apply: function (w) { w.beams = 3; w.cd = 2.4; w.dmg = 80; w.width = 44; } },
     microwave: { name: 'POPCORN OVEN', desc: 'Cooks all around you!', apply: function (w) { w.full = true; w.dmg = 11; w.range = 190; w.cd = 0.6; w.popAt = 2; w.popDmg = 26; w.popR = 80; } },
   };
@@ -462,7 +463,7 @@ window.PC3 = window.PC3 || {};
       }, {
         reroll: T.reroll, skip: T.skip, banish: T.banish,
         onReroll: function () { if (T.reroll <= 0) return false; var o3 = self.cards(); if (!o3.length) return false; T.reroll--; show(o3); return true; },
-        onSkip: function () { if (T.skip <= 0) return false; T.skip--; var g = ((S.RUNTOOLS3D || {}).SKIP_GOLD || 10) * (1 + (self.stageI || 0)); self.addGold(g); self.hud.toast('SKIPPED: +' + g + ' GOLD', '#f2c33c'); next(); return true; },
+        onSkip: function () { if (T.skip <= 0) return false; T.skip--; var g = ((S.RUNTOOLS3D || {}).SKIP_GOLD || 10) * (1 + (self.stageI || 0)); g = self.addGold(g); self.hud.toast('SKIPPED: +' + g + ' GOLD', '#f2c33c'); next(); return true; },
         onBanish: function (c) {
           if (T.banish <= 0 || !c || !c.key) return false;
           T.banish--; self.banished[c.key] = true;
@@ -492,10 +493,13 @@ window.PC3 = window.PC3 || {};
     if (this.pending > 0 && this.state === 'play' && !this.ultA) this.openLevelUp();      // v0.99.81 the show is not interrupted
   };
   PC3.Run.prototype.addGold = function (n) {
-    n = Math.max(1, Math.round(n * (this.stats.greedMult || 1) * (this.stats.goldP || 1) * (this.stats.spicyXp || 1) * (this.mods.gold || 1) * TIER().gold));
+    // v1.0.7 the change is kept (`_gf`): a coin is worth 1, so x1.1 to x1.4 always rounded back to 1 and no gold upgrade did anything for coins
+    var x = n * (this.stats.greedMult || 1) * (this.stats.goldP || 1) * (this.stats.spicyXp || 1) * (this.mods.gold || 1) * TIER().gold + (this._gf || 0);
+    n = Math.max(1, Math.floor(x + 1e-6)); this._gf = Math.max(0, x - n);
     this.gold += n;
     try { PC.SnackProfile.addGold(n); } catch (e) {}
     if (PC.audio) PC.audio.coin();
+    return n;
   };
   PC3.Run.prototype.heal = function (n) {
     this.hp = Math.min(this.maxHp, this.hp + n);
@@ -542,7 +546,7 @@ window.PC3 = window.PC3 || {};
     } else if (step.hp > 1) def.scaleK = Math.min(1.25, 1 + (step.hp - 1) * 0.12);
     // v0.99.5 the TANK role (Megabonk's Goblin Tank): late in a stage some
     // snacks come ARMORED - a helmet, x4 HP, bigger, slower, hard to shove
-    if (!elite && this.te() >= 360 && Math.random() < 0.06) {
+    if (!elite && !noRank && this.te() >= 360 && Math.random() < 0.06) {
       def.armor = true; def.hp *= 4; def.scaleK *= 1.45; def.spd *= 0.72; def.kb = 0.12; def.xp *= 3; def.dmg = Math.round(def.dmg * 1.4);
     }
     // v0.99.53 RANKS: later in a stage more snacks come ARMED (they grow arms
@@ -631,12 +635,22 @@ window.PC3 = window.PC3 || {};
     var spike = S.XP_SPIKES[level] || 0;
     return S.xpToNext(level) - spike + Math.round(spike * (A3.SPIKE_MULT === undefined ? 1 : A3.SPIKE_MULT));
   }
+  // what a fizz bomb's blast or a slinger's sauce does now (they were the same from the first second to the last, on every tier)
+  PC3.Run.prototype.roleDmg = function () { return DR ? (1 + (this.dirDmg() - 1) * DR.ROLE_DMG) * TIER().dmg * (this.dareOn && this.dareOn('hits') ? S.DARE3D.HITS : 1) : 1; };
   PC3.Run.prototype.makeExtra = function (key) {
     var d = EXTRA[key], min = this.te() / 60, curse = this.stats.curse || 0;
     var step = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(min))];
-    return { key: key, xp: d.xp, h: d.h, r: d.r, kb: d.kb, scaleK: 1, spd: d.spd * (1 + 0.5 * curse),
+    var def = { key: key, xp: d.xp, h: d.h, r: d.r, kb: d.kb, scaleK: 1, spd: d.spd * (1 + 0.5 * curse),
       hp: Math.round(d.hp * this.mods.enemyHp * (1 + curse) * step.hp), dmg: Math.round(d.dmg * step.dmg),
       beh: d.beh, pack: d.pack, split: d.split };
+    if (!DR) return def;
+    // v1.0.7 THE DIRECTOR's curves for the role snacks too (dashers, flyers, shooters, splitters, rollers): they still followed the old
+    // table, so late in a run half the crowd was paper. ROLE keeps them the light ones
+    var ek = this.dirEarly();
+    def.hp = Math.max(1, Math.round(d.hp * Math.pow(this.dirHp() * ek, DR.ROLE_HP) * this.mods.enemyHp * (1 + curse)));
+    def.dmg = Math.max(1, Math.round(d.dmg * (1 + (this.dirDmg() - 1) * DR.ROLE_DMG)));
+    def.xp = d.xp * (1 + DR.EARLY_XP * (ek - 1)) * (DR.XP_K || 1);
+    return this.dirWeight(def);
   };
   // the wave mix: from stage 2:00 some fizz bombs, from 4:00 some sauce slingers
   PC3.Run.prototype.nextDef = function (row) {
@@ -724,6 +738,7 @@ window.PC3 = window.PC3 || {};
     if (e.boss && e.st === 'dizzy') dmg *= 1.5;                // dizzy = damage window
     if (e.shr >= 3) dmg *= 1.2;                                  // v0.99.58 fully SHRUNK by Danny's ray
     if (this._fw && !this._noMeter && this.flavorHit) dmg = this.flavorHit(e, dmg);      // v0.99.82 FLAVORS + COMBOS (flavor3d.js)
+    if (e.dead) return;                                          // v1.0.7 the combo's own blast got it: it was beaten twice (double XP, two chests)
     // v0.99.2 items: CRITS (double, a big orange number) and the ICE CUBE freeze
     var crit = this.critRoll ? this.critRoll() : this.stats.critChance && Math.random() < this.stats.critChance ? 2 : 1;   // v0.99.80 x2, or x3 past 100%
     crit = crit > 1 ? crit : 0;
@@ -812,6 +827,7 @@ window.PC3 = window.PC3 || {};
     return dmg;
   };
   PC3.Run.prototype.kill = function (e) {
+    if (e.dead) return;
     e.dead = true;
     if (this.ultKill) this.ultKill(e);                              // v0.99.81 the BIG MOVE charges
     if (e.boss) { this.bossDown(e); return; }
@@ -829,7 +845,8 @@ window.PC3 = window.PC3 || {};
     if (this.items.bandage && Math.random() < PC3.itemChance(this, 'bandage', 0.15)) { this.hp = Math.min(this.maxHp, this.hp + 2); this.gfx.glow.burst(this.px / U, 1, -this.py / U, 0.3, 1.2, 0.3, PC3.GLOW.dot, PC3.COL.green); }
     if (this.items.pepper && (this._pepper || 0) < 3 && Math.random() < PC3.itemChance(this, 'pepper', 0.12)) {
       this._pepper = (this._pepper || 0) + 1;                     // a chain can only go 3 deep
-      this.splashAt(e.x, e.y, 64, 25 * this.stats.dmgMult, PC3.COL.red);
+      var fw0 = this._fw, wc0 = this._wc; this._fw = ''; this._wc = 0;      // v1.0.7 an item has no flavor (it borrowed the weapon's)
+      this.splashAt(e.x, e.y, 64, 25 * this.stats.dmgMult, PC3.COL.red); this._fw = fw0; this._wc = wc0;
       this.gfx.glow.burst(e.x / U, 0.6, -e.y / U, 0.5, 3.2, 0.3, PC3.GLOW.dot, [1, 0.45, 0.15]);
       if (PC.audio && PC.audio.boom && Math.random() < 0.3) PC.audio.boom();
       this._pepper--;
@@ -905,6 +922,7 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.nearest = function (range) {
     var best = null, bd = range * range, x = this.px, y = this.py;
     this.near(x, y, range, function (e) {
+      if (e.boss && e.under) return;                             // v1.0.7 nothing to aim at while he is under the ground
       var dx = e.x - x, dy = e.y - y, d = dx * dx + dy * dy;
       if (d < bd) { bd = d; best = e; }
     });
@@ -930,6 +948,7 @@ window.PC3 = window.PC3 || {};
       var sol = PC.chunkSolids(a, c);
       for (var k = 0; k < sol.length; k++) {
         var r = sol[k];
+        if (r.float) continue;                                             // v1.0.7 a deck in the trees is no wall for the crowd under it
         var i0 = Math.max(0, Math.floor((r.x - m) / FC) - cx0), i1 = Math.min(FN - 1, Math.floor((r.x + r.w + m) / FC) - cx0);
         var j0 = Math.max(0, Math.floor((r.y - m) / FC) - cy0), j1 = Math.min(FN - 1, Math.floor((r.y + r.h + m) / FC) - cy0);
         for (j = j0; j <= j1; j++) for (i = i0; i <= i1; i++) {
@@ -1299,7 +1318,7 @@ window.PC3 = window.PC3 || {};
       if (w.lx === undefined || dx * dx + dy * dy > 22 * 22) {
         w.lx = this.px; w.ly = this.py;
         w.segs.push({ x: this.px, y: this.py, t: w.life * (st.durMult || 1), tick: 0, seed: Math.random() * 6 });
-        if (w.segs.length > 24) w.segs.shift();
+        if (w.segs.length > 60) w.segs.shift();              // v1.0.7 24 pieces cut the trail short: "lasts longer" did nothing
       }
       var self = this, R = w.segR * st.areaMult * 1.15;
       for (var i = w.segs.length - 1; i >= 0; i--) {
@@ -1439,13 +1458,13 @@ window.PC3 = window.PC3 || {};
         if (w.orbit || w.evolved) { wl.oa += dt * 1.6; wl.x = this.px + Math.cos(wl.oa) * 70; wl.y = this.py + Math.sin(wl.oa) * 70; wl.ang = wl.oa; }
         if (wl.t <= 0) { w.walls.splice(i, 1); continue; }
         var ca = Math.cos(wl.ang), sa = Math.sin(wl.ang), tick = wl.tick <= 0;
-        if (tick) wl.tick = 0.5;
+        if (tick) wl.tick = 0.5 * (w.evolved ? (w.mods ? w.mods.cd : 1) * st.cdMult : 1);      // v1.0.7 the BUNKER's walls never wait: "faster" is how often they hit
         this.near(wl.x, wl.y, half + 30, function (e) {
           var rx = e.x - wl.x, ry = e.y - wl.y, along = -rx * sa + ry * ca, across = rx * ca + ry * sa;
           if (Math.abs(along) > half + e.r || Math.abs(across) > 14 + e.r) return;
           // shove it back to the far side, and chill it
           var sg = across >= 0 ? 1 : -1;
-          e.x += ca * sg * 4; e.y += sa * sg * 4;
+          e.x += ca * sg * 120 * dt; e.y += sa * sg * 120 * dt;      // v1.0.7 a push per second, not per frame
           if (tick) { self.hit(e, w.dmg * k, ca * sg * w.kb, sa * sg * w.kb); e.slowT = Math.max(e.slowT || 0, 0.5); }
         });
       }
@@ -1487,8 +1506,8 @@ window.PC3 = window.PC3 || {};
     w.turrets = w.turrets || [];
     w.cdT -= dt;
     if (w.cdT <= 0) {
-      w.cdT = Math.max(CDF, w.cd * st.cdMult);
       var max = (w.maxTurrets || 2) + (st.extraProj || 0);
+      w.cdT = Math.max(CDF, Math.min(w.cd * st.cdMult, w.life * (st.durMult || 1) / max));      // v1.0.7 quick enough to keep them all standing ("1 more turret" did nothing)
       if (w.turrets.length >= max) w.turrets.shift();
       w.turrets.push({ x: this.px, y: this.py, t: w.life * (st.durMult || 1), fireT: 0.25, yaw: this.face, pop: 0.3 });
       this.gfx.glow.burst(this.px / U, 0.2, -this.py / U, 0.4, 3, 0.4, PC3.GLOW.ring, PC3.COL.cyan);
@@ -1506,7 +1525,7 @@ window.PC3 = window.PC3 || {};
         if (d < bd) { bd = d; best = e; }
       });
       if (!best) { tu.fireT = 0.2; continue; }
-      tu.fireT = w.fireCd;
+      tu.fireT = w.fireCd * st.cdMult;                       // v1.0.7 "fires faster" works on turrets too
       var a = Math.atan2(best.y - tu.y, best.x - tu.x);
       tu.yaw = a;
       this.shoot('pellet', tu.x + Math.cos(a) * 12, tu.y + Math.sin(a) * 12, a, 460 * st.projMult, w.range / 460 + 0.1, w.dmg * dmgK, w.evolved ? 1 : 0, w.evolved);
@@ -1530,7 +1549,7 @@ window.PC3 = window.PC3 || {};
     this.near(cx, cy, loopR + 20, function (e) {
       var dx = e.x - cx, dy = e.y - cy, d = Math.sqrt(dx * dx + dy * dy);
       if (Math.abs(d - loopR) > e.r + 9) return;
-      if (!ready(self, w, e, w.tickCd)) return;
+      if (!ready(self, w, e, w.tickCd * self.stats.cdMult)) return;
       var fx = e.x - self.px, fy = e.y - self.py, fl = Math.sqrt(fx * fx + fy * fy) || 1;
       self.hit(e, dmg, fx / fl, fy / fl);
       if (w.stun || w.evolved) e.slowT = Math.max(e.slowT || 0, 0.5);
@@ -1800,8 +1819,8 @@ window.PC3 = window.PC3 || {};
       if (!g.fly && (item ? d2 < 26 * 26 : d2 < R2)) g.fly = true;
       if (g.fly) {
         var d = Math.sqrt(d2) || 1, sp = Math.max(260, 900 - d);
-        g.x += dx / d * sp * dt; g.y += dy / d * sp * dt;
-        if (d < 18) { this.collect(g); this.gems[i] = this.gems[this.gems.length - 1]; this.gems.pop(); continue; }
+        var gst = Math.min(d, sp * dt); g.x += dx / d * gst; g.y += dy / d * gst;      // v1.0.7 never past you (on a slow phone gems flew circles round you)
+        if (d - gst < 18) { this.collect(g); this.gems[i] = this.gems[this.gems.length - 1]; this.gems.pop(); continue; }
       }
       g.bob += dt * 3;
     }
@@ -1904,10 +1923,15 @@ window.PC3 = window.PC3 || {};
     }
     if (this.t - (this._mgc || 0) > 6) { this._mgc = this.t; this.moonHit = {}; }
   };
+  // v1.0.7 an evolution as the 3D game has it: what EVO3D does not say comes from the shared recipe (TESLA TOASTER and BUNKER FRIDGE had no name: "EVOLVED! undefined")
+  PC3.evoRec = function (key, rec) {
+    var E3 = PC3.EVO3D[key]; if (!E3 || !rec) return rec;
+    return { base: key, requires: rec.requires, name: E3.name || rec.name, desc: E3.desc || rec.desc, apply: E3.apply || rec.apply };
+  };
   PC3.Run.prototype.partnerOf = function (key) {
     for (var j = 0; PC.EVOLUTIONS && j < PC.EVOLUTIONS.length; j++) if (PC.EVOLUTIONS[j].base === key) {
-      var rec = PC.EVOLUTIONS[j], E3 = PC3.EVO3D[key];
-      return E3 ? { base: key, requires: rec.requires, name: E3.name, desc: E3.desc, apply: E3.apply } : rec;   // v0.99.58 the 3D names
+      var rec = PC.EVOLUTIONS[j];
+      return PC3.evoRec(key, rec);   // v0.99.58 the 3D names
     }
     return null;
   };
@@ -1926,8 +1950,7 @@ window.PC3 = window.PC3 || {};
     for (var i = 0; i < n; i++) {
       var ev = (evo && !evolved) ? this.evolvable() : null;
       if (ev) {
-        var E3 = PC3.EVO3D[ev.w.key];
-        if (E3) ev.rec = { name: E3.name, desc: E3.desc, requires: ev.rec.requires, apply: E3.apply };   // v0.99.58
+        ev.rec = PC3.evoRec(ev.w.key, ev.rec);            // v0.99.58
         this.evolveWeapon(ev.w, ev.rec);                  // v0.99.80 it keeps what you built
         evolved = true;
         got.push({ icon: W[ev.w.key].icon, title: 'EVOLVED! ' + ev.rec.name, desc: ev.rec.desc, evo: true, name: ev.rec.name, rarName: 'EVOLVED!', col: '#f2c33c' });
@@ -1941,7 +1964,7 @@ window.PC3 = window.PC3 || {};
       if (!opts.length) break;
       var o = opts[(Math.random() * opts.length) | 0];
       if (o.w) { var ups = this.rollUps(o.w, 1), said = this.upLines(o.w, ups).join(', '); this.rankWeapon(o.w, 1, ups); got.push({ name: (o.w.title || W[o.w.key].title) + lvTag(o.w), rarName: 'WEAPON UP!', col: '#35d0ff', icon: W[o.w.key].icon, title: (o.w.title || W[o.w.key].title) + lvTag(o.w), desc: said }); }        // v0.99.80 a chest rolls like a card
-      else { this.rankPassive(o.p); var PP = S.passive(o.p); got.push({ icon: PP.icon, title: PP.name + ' LV ' + this.passives[o.p], desc: PP.desc, name: PP.name + ' LV ' + this.passives[o.p], rarName: 'POWER UP!', col: '#a8e04a' }); }
+      else { var PD = PC3.PASSIVES3D && PC3.PASSIVES3D[o.p], pl = PD && S.POWERS3D ? PD.line(S.POWERS3D.PER[o.p], this) : ''; this.rankPassive(o.p); var PP = S.passive(o.p); got.push({ icon: PP.icon, title: PP.name + ' LV ' + this.passives[o.p], desc: pl || PP.desc, name: PP.name + ' LV ' + this.passives[o.p], rarName: 'POWER UP!', col: '#a8e04a' }); }
     }
     var gold = Math.round(rnd(T.gold[0], T.gold[1]));
     var gA = this.gold; this.addGold(gold);
@@ -2079,7 +2102,7 @@ window.PC3 = window.PC3 || {};
         B.rainT = (B.rainT === undefined ? 1 : B.rainT) - dt;
         if (B.rainT <= 0) {
           B.rainT = RB.RAIN_EVERY * (B.key === 'guardian' ? 0.9 : 1);
-          for (var rq = 0; rq < RB.RAIN_N; rq++) { var ra = Math.random() * Math.PI * 2, rr = rq ? rnd(70, 220) : rnd(0, 40); this.zone({ shape: 'circle', x: this.px + Math.cos(ra) * rr, y: this.py + Math.sin(ra) * rr, r: 48, T: 1.05 + rq * 0.12, dmg: 14, kb: 380, fx: 'slam' }); }
+          for (var rq = 0; rq < RB.RAIN_N; rq++) { var ra = Math.random() * Math.PI * 2, rr = rq ? rnd(70, 220) : rnd(0, 40); this.zone({ keep: true, shape: 'circle', x: this.px + Math.cos(ra) * rr, y: this.py + Math.sin(ra) * rr, r: 48, T: 1.05 + rq * 0.12, dmg: 14, kb: 380, fx: 'slam' }); }
         }
       }
     }
@@ -2097,19 +2120,21 @@ window.PC3 = window.PC3 || {};
     } else if (B.st === 'windup') {
       // CHARGE tell: he crouches and glows, a red lane shows where he will run
       B.flash = 0.05; mv = 0;
-      if (B.stT <= 0) { B.st = 'charge'; B.stT = 0.85; this.clearMarks(); }
+      if (B.stT <= 0) { B.st = 'charge'; B.stT = 0.85; this.clearMarks(true); }
     } else if (B.st === 'charge') {
       var ox = B.x, oy = B.y;
       B.x += B.cx * (B.fury ? 480 : 420) * dt; B.y += B.cy * (B.fury ? 480 : 420) * dt; mv = 1.6;
       var pw = PC.resolveCircle(B.x, B.y, B.r * 0.7);
-      var bonk = Math.abs(pw.x - B.x) + Math.abs(pw.y - B.y) > 2;
+      var bonk = Math.abs(pw.x - B.x) + Math.abs(pw.y - B.y) > 2, cA = this.arena;
+      if (cA) { var cax = B.x - cA.x, cay = B.y - cA.y; if (Math.sqrt(cax * cax + cay * cay) > cA.R - 26 && cax * B.cx + cay * B.cy > 0) bonk = true; }      // v1.0.7 the arena's own wall counts (he leaned on it)
       if (bonk || B.stT <= 0) {
         // into a wall = DIZZY: a damage window (stars, takes extra damage)
         if (bonk && B.bounces > 0) {
           // PINBALL CHARGE: off the wall and straight back at you
-          B.bounces--; B.stT = 0.85; this.shake = 0.25;
+          B.bounces--; B.st = 'windup'; B.stT = 0.55; this.shake = 0.25;      // v1.0.7 with a lane to read, like the first one
           var bdx = this.px - B.x, bdy = this.py - B.y, bdl = Math.sqrt(bdx * bdx + bdy * bdy) || 1;
           B.cx = bdx / bdl; B.cy = bdy / bdl; B.x = ox; B.y = oy;
+          this.zone({ shape: 'rect', x: B.x, y: B.y, ang: Math.atan2(B.cy, B.cx), len: 640, wid: B.r * 2.3, T: B.stT, noHit: true });
           this.gfx.glow.burst(B.x / U, 2, -B.y / U, 1, 5, 0.4, PC3.GLOW.ring, PC3.COL.cyan);
           if (PC.audio && PC.audio.clank) PC.audio.clank();
         } else if (bonk) {
@@ -2148,7 +2173,7 @@ window.PC3 = window.PC3 || {};
     } else if (B.st === 'ropes') {                                        // v0.99.84 lean, slingshot, bounce, again
       if (!B.rrun) {
         mv = 0; B.flash = 0.05; B.x -= B.cx * 46 * dt; B.y -= B.cy * 46 * dt;
-        if (B.stT <= 0) { B.rrun = true; B.stT = 1.5; this.clearMarks(); this.bsfx('whoosh2', B.x, B.y); }
+        if (B.stT <= 0) { B.rrun = true; B.stT = 1.5; this.clearMarks(true); this.bsfx('whoosh2', B.x, B.y); }
       } else {
         var rsp = B.fury ? 660 : 580, AR = this.arena, rx0 = B.x, ry0 = B.y; B.x += B.cx * rsp * dt; B.y += B.cy * rsp * dt; mv = 1.9;
         var rw = PC.resolveCircle(B.x, B.y, B.r * 0.7), hitR = Math.abs(rw.x - B.x) + Math.abs(rw.y - B.y) > 2;
@@ -2307,7 +2332,8 @@ window.PC3 = window.PC3 || {};
     else B.ang = Math.atan2(B.cy, B.cx);
     // contact (v0.99.91: where you are NOW. `d` is from before he moved, so a boss sliding to the middle nudged you aside and hurt you anyway)
     var dc = Math.sqrt((this.px - B.x) * (this.px - B.x) + (this.py - B.y) * (this.py - B.y));
-    if (dc < B.r + HERO_R && this.alt < DODGE_ALT * 1.6 && B.alt < 1.2 && B.alt > -0.4 && !B.under) {
+    if (dc < B.r + HERO_R && this.alt < DODGE_ALT * 1.6 && B.alt < 1.2 && B.alt > -0.4 && !B.under && B.st !== 'phase') {      // v1.0.7 nor while he changes (beaten into it high in the air he fell on you)
+     
       if (B.super && this.iframes <= 0 && this.state === 'play') {
         if (this.revives > 0) this.down(); else { this.hp = 0; this.end(false); }
       } else if (B.st === 'charge' || (B.st === 'ropes' && B.rrun)) this.punish(28, B.x, B.y, 760);          // v0.99.57 a charge THROWS you
@@ -2351,12 +2377,13 @@ window.PC3 = window.PC3 || {};
     this.bsfx('impact', B.x, B.y, 1);
     this.later(0.5, function () { this.bsfx('crash', B.x, B.y, 1); });
   };
-  PC3.Run.prototype.clearMarks = function () {
-    var self = this;
+  // keep = the rocks and stones already falling stay (v1.0.7: every new move wiped them)
+  PC3.Run.prototype.clearMarks = function (keep) {
+    var self = this, stay = [];
     this.marks.forEach(function (m) { self.gfx.freeDecal(m.d); });
     this.marks = [];
-    (this.zones || []).forEach(function (z) { self.gfx.freeDecal(z.dEdge); self.gfx.freeDecal(z.dFill); });
-    this.zones = [];
+    (this.zones || []).forEach(function (z) { if (keep && z.keep) { stay.push(z); return; } self.gfx.freeDecal(z.dEdge); self.gfx.freeDecal(z.dFill); });
+    this.zones = stay;
   };
 
   // ==== v0.99.57 DANGER ZONES (Mark: "their attacks ... obvious, to punish, to
@@ -2475,7 +2502,7 @@ window.PC3 = window.PC3 || {};
       var zr = z.r || (z.wid || 80) / 2, hr = z.fx === 'pollen' ? zr * 1.15 : z.fx === 'fire' ? zr * 0.75 : zr * 0.95;      // v1.0.2 a lane has no r
       this.gfx.placeDecal(dm, z.x, z.y, hr, z.fx === 'pollen' ? 0.5 : 0.85);
       this.hazards.push({ d: dm, x: z.x, y: z.y, r: hr * 0.9, t: z.fx === 'pollen' ? 3.6 : z.fx === 'goo' ? 5.5 : z.fx === 'fire' ? 1.5 : 3.5, dmg: z.fx === 'fire' ? 7 : 6, kind: z.fx });
-      G.burst(X, 0.4, Z, 0.6, z.r / U * 1.8, 0.35, z.fx === 'fire' ? PC3.GLOW.star : PC3.GLOW.dot, z.fx === 'fire' ? [1, 0.55, 0.2] : z.fx === 'goo' ? PC3.COL.green : z.fx === 'pollen' ? [1, 0.95, 0.4] : PC3.COL.gold);
+      G.burst(X, 0.4, Z, 0.6, zr / U * 1.8, 0.35, z.fx === 'fire' ? PC3.GLOW.star : PC3.GLOW.dot, z.fx === 'fire' ? [1, 0.55, 0.2] : z.fx === 'goo' ? PC3.COL.green : z.fx === 'pollen' ? [1, 0.95, 0.4] : PC3.COL.gold);
       if (z.fx === 'fire') { G.burst(X, 1, Z, 1, 3.5, 0.45, PC3.GLOW.ring, [1, 0.5, 0.15]); this.shake = Math.max(this.shake, 0.3); }
       if (now - (this._zsfx || -9) > 0.08) { this._zsfx = now; this.bsfx(z.fx === 'fire' ? 'boom' : z.fx === 'pollen' ? 'poof' : 'splat', z.x, z.y, 0.8); }
     } else if (z.fx === 'spike') {
@@ -2524,7 +2551,7 @@ window.PC3 = window.PC3 || {};
     var sp = SPIRAL[B.key] || SPIRAL.frank;
     this.eshots = this.eshots || [];
     this.eshots.push({ x: B.x + Math.cos(ang) * B.r, y: B.y + Math.sin(ang) * B.r, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, t: 3.2,
-      dmg: Math.round(dmg * TIER().dmg), gcol: sp[1], tint: sp[2], big: true });
+      dmg: Math.round(dmg * TIER().dmg * (this.kingK ? this.kingK(B) : 1)), gcol: sp[1], tint: sp[2], big: true });
     if (PC3.sfx && PC3.sfx.bshot) PC3.sfx.bshot(B.x, B.y);
   };
   PC3.Run.prototype.addShock = function (x, y, R) {
@@ -2559,7 +2586,7 @@ window.PC3 = window.PC3 || {};
   };
   PC3.Run.prototype.bossDo = function (B, mv, ux, uy) {
     var self = this, F = B.fury, k, m, toA = Math.atan2(this.py - B.y, this.px - B.x);
-    this.clearMarks();
+    this.clearMarks(true);
     // spots around you: the first right where you stand
     function spots(n, r0, r1) {
       var out = [];
@@ -2615,7 +2642,7 @@ window.PC3 = window.PC3 || {};
       this.hud.toast(sp[0] + '! WEAVE THROUGH!', '#' + sp[1].map(function (c) { var h = Math.round(c * 255).toString(16); return h.length < 2 ? '0' + h : h; }).join(''));
     } else if (mv === 'fan') {
       // CAN CANNON: the first volley's paths show first
-      B.st = 'fan'; B.stT = 2.1; B.vols = F ? 4 : 3; B.fireT = 0.75; B.fanAim = toA;
+      B.st = 'fan'; B.stT = F ? 2.6 : 2.1; B.vols = F ? 4 : 3; B.fireT = 0.75; B.fanAim = toA;
       var nf = F ? 7 : 5;
       for (k = 0; k < nf; k++) this.zone({ shape: 'rect', x: B.x, y: B.y, ang: toA + (k - (nf - 1) / 2) * 0.17, len: 560, wid: 30, T: 0.75, noHit: true });
       this.hud.toast('CAN CANNON! STEP BETWEEN THE LINES!', '#ff6b6b');
@@ -2671,7 +2698,7 @@ window.PC3 = window.PC3 || {};
         if (q === 24) { a4 = Math.atan2(self.py - AT.y, self.px - AT.x) + 0.55; x4 = AT.x + Math.cos(a4) * 260; y4 = AT.y + Math.sin(a4) * 260; }
         P3.push([x4, y4]); for (q = 0; q < 2; q++) { a4 = Math.atan2(y4 - AT.y, x4 - AT.x) + 2.1 * (q + 1); P3.push([AT.x + Math.cos(a4) * 270, AT.y + Math.sin(a4) * 270]); }
         var sf = P3.map(function (p) { return self.zone({ shape: 'circle', x: p[0], y: p[1], r: 66, T: tT, noHit: true, safe: true, dish: true, col: [0.25, 1.1, 0.4] }); });
-        self.zone({ shape: 'circle', x: AT.x, y: AT.y, r: AT.R + 8, T: tT, noHit: true, tide: true, fx: 'tide', done: function (z) { if (this.state !== 'play') return; var ok = P3.some(function (p) { return Math.hypot(this.px - p[0], this.py - p[1]) < 74; }, this); if (!ok) this.punish(26, AT.x, AT.y, 420, null); } });
+        self.zone({ shape: 'circle', x: AT.x, y: AT.y, r: AT.R + 8, T: tT, noHit: true, tide: true, fx: 'tide', done: function (z) { if (this.state !== 'play' || !this.inZone(z, this.px, this.py, 6)) return; var ok = P3.some(function (p) { return Math.hypot(this.px - p[0], this.py - p[1]) < 74; }, this); if (!ok) this.punish(26, AT.x, AT.y, 420, null); } });
         sf.forEach(function (z) { z.dEdge.mesh.position.y += 0.03; z.lift = 0.03; });
         self.bsfx('slurp', B.x, B.y, 0.8);
       };
@@ -2951,7 +2978,7 @@ window.PC3 = window.PC3 || {};
     this.spark(B.x, B.y, 2, 16, 'spark');
     this.corpses.push({ key: B.key, x: B.x, y: B.y, yaw: PC3.yawOf(B.ang), sc: B.sc, t: 0 });
     this.clearShocks();
-    if (B.king) { this.kingDown = true; this.eshots = []; }
+    if (B.king) { this.kingDown = true; this.kingAt = (this.runT || 0) + this.t; this.eshots = []; }      // kingAt: the medal's time (the show after it does not count)
     this.boss = null;
     this.hud.boss(null);
     if (PC.audio) { if (PC.audio.bossDie) PC.audio.bossDie(); if (!B.king) PC.audio.startMusic('city'); }
@@ -3005,8 +3032,9 @@ window.PC3 = window.PC3 || {};
     }
     if (this.overtime) {
       this.otT += dt; this._otGold += dt;
-      if (this._otGold >= S.OVERTIME.GOLD_EVERY) { this._otGold = 0; this.addGold(S.OVERTIME.GOLD); this.hud.toast('+' + S.OVERTIME.GOLD + ' OVERTIME GOLD', '#f2c33c'); }
+      if (this._otGold >= S.OVERTIME.GOLD_EVERY) { this._otGold = 0; var og = this.addGold(S.OVERTIME.GOLD); this.hud.toast('+' + og + ' OVERTIME GOLD', '#f2c33c'); }
     }
+    this._w = 1;                                       // v1.0.7 (a swarm's weight stayed on for the King's helpers)
     if (this.finalFight && FA.QUIET_ARENA) return;     // v0.99.65 the King's arena: no snack spawns (he calls his own)
     var te = this.te(), row = S.WAVES[Math.min(S.WAVES.length - 1, Math.floor(te / 60))];
     var ramp = this.overtime || DR ? 1 : Math.min(1, (A3.START_CROWD || 1) + (1 - (A3.START_CROWD || 1)) * this.t / (A3.CROWD_RAMP_SEC || 1));   // v0.98.1 a gentle start
@@ -3016,7 +3044,7 @@ window.PC3 = window.PC3 || {};
     var lcap = DR ? DR.LIVE_CAP * (PC3.lowPerf ? DR.LOW_PERF_CAP || 0.7 : 1) : 0;   // a struggling device draws fewer, heavier snacks
     this._w = DR ? Math.max(1, minOn / lcap) : 1;
     if (DR) { minOn = Math.min(minOn, lcap); maxOn = Math.min(maxOn, lcap); }
-    if (((this.boss && !this.boss.dead) || (this.miniE && !this.miniE.dead)) && !this.overtime) minOn *= ST ? ST.MINI_SLOW : S.BOSS_BREATHER;
+    if (((this.boss && !this.boss.dead) || (this.miniE && !this.miniE.dead)) && !this.overtime) { var br = ST ? ST.MINI_SLOW : S.BOSS_BREATHER; minOn *= br; maxOn *= br; }      // v1.0.7 both ends: the trickle filled it right up again
     var cap = this.overtime ? 360 : 300;
     if (ST && this.overtime) {
       // the final swarm's crowd: 2.5 more per second of swarm, capped (wiki)
@@ -3029,9 +3057,11 @@ window.PC3 = window.PC3 || {};
       this.swarmEv.t -= dt;
       this._swAcc += dt * ST.SWARM_RATE;
       while (this._swAcc >= 1 && live < cap) { this._swAcc -= 1; live++; var sd = this.makeDef(this.swarmEv.tier, false); sd.spd *= 1.25; var se = this.spawnAt(sd); if (se) se.swarmEv = true; }
+      for (var sr = 0; sr < 3 && live < Math.min(cap, minOn); sr++, live++) { var sd3 = this.makeDef(this.swarmEv.tier, false); sd3.spd *= 1.25; var se3 = this.spawnAt(sd3); if (se3) se3.swarmEv = true; }      // v1.0.7 never a smaller crowd than an ordinary minute
       if (this.swarmEv.t <= 0) { this.swarmEv = null; this.hud.toast('THE SWARM THINS OUT', '#a8e04a'); }
       var E0 = S.EVENTS;
       while (this._ev < E0.length && this.te() >= E0[this._ev].at) { this.event(E0[this._ev]); this._ev++; }
+      this._w = 1;
       return;
     }
     if (live < minOn) {
@@ -3053,11 +3083,13 @@ window.PC3 = window.PC3 || {};
     var SCR = ZN ? ZN.SCRIPT : ST.SCRIPT, sc = SCR[Math.min(this.stageI, SCR.length - 1)];
     if (this.cityEv) return;                               // v0.99.96 a CITY EVENT is on: the giants, swarms and minibosses wait their turn
     if (this._miniRetry && this.t >= this._miniRetry) this.spawnMini();
-    while (this._sc < sc.length && this.t >= sc[this._sc].at * this.stageLen) {
+    if (this._scT > this.t) return;
+    if (this._sc < sc.length && this.t >= sc[this._sc].at * this.stageLen) {      // v1.0.7 one at a time, 5 s apart (after a city event the giant and the swarm came together)
+      this._scT = this.t + 5;
       var ev = sc[this._sc++];
       if (ev.type === 'mini') this.spawnMini();
       else if (ev.type === 'swarm') {
-        this.swarmEv = { t: ST.SWARM_SEC, tier: Math.min(4, ev.tier + this.stageI) };
+        this.swarmEv = { t: ST.SWARM_SEC, tier: Math.min(4, ZN ? ev.tier : ev.tier + this.stageI) };      // v1.0.7 the zone script has its own tiers: they were added twice (every late swarm was the slowest snack)
         this._swAcc = 0;
         this.hud.banner(ev.tier >= 2 ? 'BIG SNACK SWARM!' : 'SNACK SWARM!', 'HOLD ON FOR ' + ST.SWARM_SEC + ' SECONDS!');
         if (PC3.sfx) PC3.sfx.horn();
@@ -3160,12 +3192,13 @@ window.PC3 = window.PC3 || {};
     var dx = this.px - e.x, dy = this.py - e.y, d = Math.sqrt(dx * dx + dy * dy);
     e.stompT -= dt; e.blastT -= dt; if (e.beamT > 0) e.beamT -= dt;
     if (e.stompT <= 0.9 && !e.stompZ && !e.blastZ && d < 280) {
+      e.stompT = 0.9;                                                      // v1.0.7 his clock starts with the circle (he stomped early, the hit came later)
       e.stompZ = this.zone({ shape: 'circle', x: e.x, y: e.y, r: 175, T: 0.9, jump: true, dmg: 22, kb: 650, fx: 'slam' });
       if (PC.audio && PC.audio.telegraph) PC.audio.telegraph();
     }
     if (e.stompT <= 0) { e.stompT = e.stompZ ? 3.0 + Math.random() : 0.9; if (e.stompZ) e.stompAnim = 0.4; e.stompZ = null; }
     if (e.blastT <= 1.1 && !e.blastZ && !e.stompZ && d >= 200) {
-      e.blastA = Math.atan2(dy, dx);
+      e.blastA = Math.atan2(dy, dx); e.blastT = 1.1;
       e.blastZ = this.zone({ shape: 'rect', x: e.x, y: e.y, ang: e.blastA, len: 640, wid: 84, T: 1.1, dmg: 26, kb: 520, fx: 'fire' });
       if (PC3.SFX && PC3.SFX.play) PC3.SFX.play('lasercharge', { x: e.x, y: e.y, gain: 0.9 });
     }
@@ -3192,11 +3225,12 @@ window.PC3 = window.PC3 || {};
     G.addShadow(e.x, e.y, 1.7);
     if (e.blastZ) {                                                       // charging: the core glows hotter
       var ck = 1 - Math.max(0, e.blastT) / 1.1, cx = e.x + Math.cos(e.blastA) * 30, cy = e.y + Math.sin(e.blastA) * 30;
-      G.glow.add(cx / U, gy + 2.9 * MECH_SC * 2, -cy / U, 0.6 + ck * 1.6, PC3.GLOW.dot, PC3.COL.cyan, 0.5 + ck * 0.5);
+      G.glow.add(cx / U, 2.9 * MECH_SC * 2, -cy / U, 0.6 + ck * 1.6, PC3.GLOW.dot, PC3.COL.cyan, 0.5 + ck * 0.5);
     }
     if (e.beamT > 0) {                                                    // the CORE BLAST down the lane
       for (var b = 0; b < 22; b++) {
-        var q = b / 21, bx = e.x + Math.cos(e.blastA) * 640 * q, by = e.y + Math.sin(e.blastA) * 640 * q, hb = gy + 3.0 - q * 2.2;
+        var q = b / 21, bx = e.x + Math.cos(e.blastA) * 640 * q, by = e.y + Math.sin(e.blastA) * 640 * q, hb = 3.0 - q * 2.2;      // v1.0.7 the glow adds the ground itself
+       
         G.glow.add(bx / U, hb, -by / U, 1.6 + Math.sin(t * 40 + b) * 0.3, PC3.GLOW.dot, PC3.COL.cyan, 0.85);
         G.glow.add(bx / U, hb, -by / U, 0.7, PC3.GLOW.dot, PC3.COL.white, 1);
       }
@@ -3244,7 +3278,7 @@ window.PC3 = window.PC3 || {};
     var gfx = this.gfx;
     ['turrets', 'm', 'patches', 'flying', 'walls', 'segs', 'wv', 'p', 'g', 'arcs'].forEach(function (k) { if (Array.isArray(w[k])) w[k].length = 0; });
     if (w.pend) { (w.pend.marks || []).slice(w.pend.fired).forEach(function (d) { gfx.freeDecal(d); }); w.pend = null; }
-    w.v = null; w.chains = null; w.seen = 0; w.hitCd = {};
+    w.v = null; w.chains = null; w.seen = 0; w.hitCd = {}; w.tg = null; w.q = 0; if (w.st) w.st = undefined;
   };
   PC3.Run.prototype.nextStage = function () {
     var D = PC3.District, gfx = this.gfx;
@@ -3253,9 +3287,9 @@ window.PC3 = window.PC3 || {};
     this.t = 0; this.stageLen = ZN ? ZN.LENGTH : ST.LENGTHS[Math.min(this.stageI, ST.LENGTHS.length - 1)];
     this._ev = 0;
     if (ZN) { var EV0 = S.EVENTS, te0 = this.te(); while (this._ev < EV0.length && EV0[this._ev].at < te0) this._ev++; }   // the schedule runs on: no catch-up burst
-    this._sc = 0; this._rk = 0; this.swarmEv = null; this.miniE = null;
+    this._sc = 0; this._scT = 0; this._rk = 0; this.swarmEv = null; this.miniE = null;
     this.cleared = false; this.overtime = false; this.otT = 0; this.finalFight = false; this.arena = null; this.won = false;
-    this.portal = null; this.boss = null; this.hud.boss(null); this.kingDown = false;
+    this.portal = null; this.boss = null; this.hud.boss(null); this.kingDown = false; this.kingAt = 0;
     this.clearField();
     this.enemies.length = 0; this.lobs.length = 0; this.gems.length = 0; this.chests.length = 0; this.crates.length = 0; this.sauces.forEach(function (q) { if (q.d) gfx.freeDecal(q.d); }); this.sauces.length = 0;
     this.clearMarks();
@@ -3463,6 +3497,7 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.end = function (won) {
     if (this.state === 'over' || this.state === 'dying') return;
     if (won) { this.finishEnd(true); return; }
+    if (PC3.RunSave) PC3.RunSave.clear();                           // v1.0.7 a lost run is lost (reloading during the fall gave it back)
     this.state = 'dying'; this.dieT = 0;
     if (PC3.SFX) PC3.SFX.play('defeat');                         // v0.99.73 game over has a sound (it was only the music slowing)
     this.hud.fade(1, 1.5);
@@ -3484,7 +3519,8 @@ window.PC3 = window.PC3 || {};
     try { best = parseFloat(localStorage.getItem('pc3d.best') || '0') || 0; if (this.t > best) localStorage.setItem('pc3d.best', String(this.t)); } catch (e) {}
     try { PC.SnackProfile.save(); } catch (e2) {}
     if (PC.audio) PC.audio.startMusic(won ? 'results' : 'gameover');
-    var king = won && this.finalFight, opened = 0, tier = PC3.tier || 1, total = this.runT + this.t;
+    var king = won && this.finalFight, opened = 0, tier = PC3.tier || 1, total = Math.max(0, this.runT + this.t - (this.restT || 0));      // restT: resting in a beaten King's arena (ENDLESS LUNCH) is no record
+   
     if (this.endless) { best = 0; PC3.Rec.get().runs++; }                             // its own board: endlessReport
     else if (PC3.Rec) { opened = PC3.Rec.commit(tier, total, king); best = PC3.Rec.cur().best[tier - 1]; }      // v0.99.90 this stage's own best (it read MAIN STREET's)
     var rep = null; try { rep = this.goalReport ? this.goalReport() : null; } catch (e3) {}
@@ -3670,6 +3706,7 @@ window.PC3 = window.PC3 || {};
       this._warpX = this.px; this._warpY = this.py;          // where you stepped into the portal
       this.px = A.x; this.py = A.y + 200; this.alt = 0; this.vy = 0; this.floorY = 0; this.kvx = this.kvy = 0;
       PC3.camState.yaw = 0;
+      if (PC3.city) PC3.city.update(this.px, this.py, true);      // v1.0.7 the ground is there when the light comes back (it filled in tile by tile)
       // v0.99.65: coins all come with you; only the gems NEAR you do (every gem on the map used to
       // fly in at once: 11 level-ups in 5 seconds as the King arrived)
       var PR = FA.GEM_PULL_R || 1e9, kept = [];
@@ -3939,7 +3976,7 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.later = function (sec, fn) { (this.fxq = this.fxq || []).push({ t: sec, fn: fn }); };
   PC3.Run.prototype.stepFx = function (dt) {
     var q = this.fxq;
-    if (!q || !q.length || /^(paused|map|cards|chest|tip)$/.test(this.state)) return;      // v1.0.2 a boss's next waves wait while the game does (they all came at once after a pause)
+    if (!q || !q.length || /^(paused|map|cards|chest|tip|suit)$/.test(this.state)) return;      // v1.0.2 a boss's next waves wait while the game does (they all came at once after a pause)
     for (var i = q.length - 1; i >= 0; i--) { q[i].t -= dt; if (q[i].t <= 0) { var f = q[i].fn; q.splice(i, 1); f.call(this); } }
   };
   PC3.Run.prototype.update = function (dt) {
@@ -4016,7 +4053,9 @@ window.PC3 = window.PC3 || {};
       // planters until you cleared their top). Walls, poles and anything taller
       // than the hop still block; falling, the old rule (your height) applies.
       var reachY = this.vy > 0 ? this.alt + this.vy * this.vy / (2 * GRAV * (this.gravK || 1)) : this.alt;
-      var q = this.resolveAt(this.px + vx * dt, this.py + vy2 * dt, HERO_R, reachY);
+      // v1.0.7 in steps of 10 px: at 20 fps a slide went straight through fences and hedges
+      var q = { x: this.px, y: this.py }, qn = Math.max(1, Math.min(12, Math.ceil(Math.sqrt(vx * vx + vy2 * vy2) * dt / 10)));
+      for (var qi = 0; qi < qn; qi++) q = this.resolveAt(q.x + vx * dt / qn, q.y + vy2 * dt / qn, HERO_R, reachY);
       // v1.0 CLIFFS (Megabonk-style terraces): a step up more than ~0.4 units
       // blocks you unless you are high enough in the air (a double hop clears
       // one level) or you take a RAMP; stepping off a ledge drops you.
@@ -4063,8 +4102,8 @@ window.PC3 = window.PC3 || {};
         if (this._stepT <= 0) {
           this._stepT = wet ? 0.36 : 0.3;
           if (wet) {                                                       // v0.99.63 WADING: a splash ring + drops round your legs, a slosh
-            this.gfx.glow.burst(this.px / U, wl + 0.04, -this.py / U, 0.4, 1.7, 0.35, PC3.GLOW.ring, [0.75, 0.92, 1]);
-            for (var wd = 0; wd < 4; wd++) { var wa = Math.random() * 6.28; this.sparks.push({ kind: 'crumb', X: this.px / U + Math.cos(wa) * 0.25, Y: wl + 0.1, Z: -this.py / U + Math.sin(wa) * 0.25, vx: Math.cos(wa) * 2.5, vy: 2.5 + Math.random() * 2, vz: Math.sin(wa) * 2.5, t: 0.4, col: [0.8, 0.94, 1], sz: 0.8 }); }
+            var wg = wl - (Dg && Dg.groundAt ? Dg.groundAt(this.px, this.py) : 0); this.gfx.glow.burst(this.px / U, wg + 0.04, -this.py / U, 0.4, 1.7, 0.35, PC3.GLOW.ring, [0.75, 0.92, 1]);
+            for (var wd = 0; wd < 4; wd++) { var wa = Math.random() * 6.28; this.sparks.push({ kind: 'crumb', X: this.px / U + Math.cos(wa) * 0.25, Y: wg + 0.1, Z: -this.py / U + Math.sin(wa) * 0.25, vx: Math.cos(wa) * 2.5, vy: 2.5 + Math.random() * 2, vz: Math.sin(wa) * 2.5, t: 0.4, col: [0.8, 0.94, 1], sz: 0.8 }); }
             if (PC3.SFX && PC3.SFX.play) PC3.SFX.play('wade', { gain: 0.6 });
           } else if (PC.audio && PC.audio.step) PC.audio.step();
         }
@@ -4129,7 +4168,7 @@ window.PC3 = window.PC3 || {};
       this.updateBoss(dt);
       this.fence();
       if (this.won && (this.winT -= dt) <= 0) { this.won = false; this.finishEnd(true); return; }
-      this.updateWeapons(dt);
+      if (this.state === 'play') this.updateWeapons(dt);
       this.moons(dt);                                             // v0.99.58 CARLOS's ORBITING MOON
       this.updateShots(dt);
       this.updateLobs(dt);
@@ -4660,7 +4699,7 @@ window.PC3 = window.PC3 || {};
     if (e.fuse < FIZZ_FUSE) return false;
     var self = this, x = e.x, y = e.y;
     if (d < FIZZ_R && this.alt < 0.8) {
-      this.hurt(FIZZ_DMG);
+      this.hurt(FIZZ_DMG * this.roleDmg());
       var ax = (this.px - x) / (d || 1), ay = (this.py - y) / (d || 1);
       this.kvx += ax * 520; this.kvy += ay * 520;            // LAUNCHED
       this.vy = Math.max(this.vy, 8.5); this.alt = Math.max(this.alt, this.floorY + 0.05); this.jumps = 1;
@@ -4704,7 +4743,7 @@ window.PC3 = window.PC3 || {};
       S2.Y = 1.2 + (S2.floor - 1.2) * k + Math.sin(k * Math.PI) * 3.5;
       if (k < 1) continue;
       var dx = this.px - S2.x1, dy = this.py - S2.y1;
-      if (dx * dx + dy * dy < 46 * 46 && this.alt - S2.floor < 0.4) this.hurt(SAUCE_DMG);
+      if (dx * dx + dy * dy < 46 * 46 && this.alt - S2.floor < 0.4) this.hurt(SAUCE_DMG * this.roleDmg());
       this.gfx.glow.burst(S2.x1 / U, S2.floor + 0.3, -S2.y1 / U, 0.5, 3, 0.3, PC3.GLOW.ring, PC3.COL.ketchup);
       this.crumbs(S2.x1, S2.y1, 0.4, 'fry', 5);
       if (PC.audio && PC.audio.splat) PC.audio.splat();

@@ -142,6 +142,7 @@ window.PC3 = window.PC3 || {};
   PC3.Inst = function (mesh, cap) {
     this.mesh = mesh; this.cap = PC3.phone && PC3.phone() ? Math.min(16, cap || 64) : cap || 64; this.n = 0;      // v1.0.5 a phone starts small (it grows by itself)
     var bs = mesh.getBoundingInfo().boundingSphere;
+    this.topY = mesh.getBoundingInfo().boundingBox.maximum.y;
     this.rad = bs.radius + bs.center.length();          // a model's reach from its feet (for culling)
     this.M = new Float32Array(this.cap * 16); this.K = new Float32Array(this.cap * 4);
     mesh.thinInstanceSetBuffer('matrix', this.M, 16, false);
@@ -198,7 +199,7 @@ window.PC3 = window.PC3 || {};
       if (!all) {
         var sc = Math.max(Math.abs(M[o]) + Math.abs(M[o + 1]) + Math.abs(M[o + 2]), Math.abs(M[o + 4]) + Math.abs(M[o + 5]) + Math.abs(M[o + 6]), Math.abs(M[o + 8]) + Math.abs(M[o + 9]) + Math.abs(M[o + 10]));
         if (!CULL.sees(M[o + 12], M[o + 13], M[o + 14], this.rad * sc)) continue;
-        if (this.boxAside) { var bdx = Math.abs(M[o + 12] - CULL.x), bdz = Math.abs(M[o + 14] - CULL.z); if (bdx < (Math.abs(M[o]) + Math.abs(M[o + 8])) / 2 + 0.35 && bdz < (Math.abs(M[o + 2]) + Math.abs(M[o + 10])) / 2 + 0.35) continue; }      // v0.99.87 the camera is inside this building: leave it out
+        if (this.boxAside) { var bdx = Math.abs(M[o + 12] - CULL.x), bdz = Math.abs(M[o + 14] - CULL.z); if (bdx < (Math.abs(M[o]) + Math.abs(M[o + 8])) / 2 + 0.35 && bdz < (Math.abs(M[o + 2]) + Math.abs(M[o + 10])) / 2 + 0.35 && CULL.y < M[o + 13] + Math.abs(M[o + 5]) * this.topY + 0.3) continue; }      // v0.99.87 the camera is inside this building: leave it out
         if (ST) { var ax = M[o + 12] - CULL.x, az = M[o + 14] - CULL.z, al = ax * hx + az * hz; if (al > -1 && al < hl - 0.7 && Math.abs(ax * hz - az * hx) < 0.9 + (1 - al / hl) * 2.2) continue; }
       }
       if (v !== i) { VM.set(M.subarray(o, o + 16), v * 16); VK.set(K.subarray(i * 4, i * 4 + 4), v * 4); }

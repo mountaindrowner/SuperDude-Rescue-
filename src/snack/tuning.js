@@ -503,6 +503,7 @@ PC.SNACK = PC.SNACK || {};
     LOW_PERF_CAP: 0.7,                           // a device still slow at the smallest render size: 70% as many (heavier) snacks  vs PB FPS governor
     // ELITES: chance per spawn BASE + PER_MIN m + PER_ZONE (zone - 1) + the tier's, none before FROM s
     ELITE: { BASE: 0.012, PER_MIN: 0.004, PER_ZONE: 0.03, FROM: 90, HP: 4.5, SIZE: 1.35, XP: 3, DMG: 1.3 },   // vs PB the same + x4.5 HP / 1.35 size / x6 XP (x3 here: ours come in bigger numbers)
+    ROLE_HP: 0.7, ROLE_DMG: 0.7,                 // the ROLE snacks (dashers, flyers, shooters, splitters, rollers): HP curve ^ this, this share of the damage curve: they stay the light ones
     STAMPEDE_ZONE: 6,                            // a stampede has 6 more rollers each later zone   vs PB +8 per stage
   };
   // MAIN STREET 3D FAIR FIGHTS (v0.99.65, Step 0 of the PokéBonk homage; docs/PB_CRITIQUE.md,

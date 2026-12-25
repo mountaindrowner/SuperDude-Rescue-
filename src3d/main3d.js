@@ -22,7 +22,7 @@ window.PC3 = window.PC3 || {};
       RS.save(R);
     },
     // the page goes away with a run on it (a reload, a new version, a closed tab): no crash, but the run is kept and we remember it
-    bye: function () { var R = PC3.game; if (!this.on || !R) return; RS.save(R); try { localStorage.setItem('pc3d.bye', Date.now() + '|' + this.note(R)); } catch (e) {} this.clear(); },
+    bye: function () { var R = PC3.game; if (!this.on || !R) return; if (PC3.runWon(R)) { try { R.finishEnd(true); } catch (e0) {} this.clear(); RS.clear(); return; } RS.save(R); try { localStorage.setItem('pc3d.bye', Date.now() + '|' + this.note(R)); } catch (e) {} this.clear(); },
     log: function (n) { var L = []; try { L = JSON.parse(localStorage.getItem('pc3d.crash') || '[]'); } catch (e) {} if (!Array.isArray(L)) L = []; L.unshift(n); localStorage.setItem('pc3d.crash', JSON.stringify(L.slice(0, 3))); },
     clear: function () { this.on = false; this.t = 0; try { localStorage.removeItem('pc3d.live'); } catch (e) {} },
     // a line of trouble: kept with the note at once
@@ -46,8 +46,8 @@ window.PC3 = window.PC3 || {};
   // Never from inside the King's arena (you come back just before the portal) or a show. Gone when the run ends or you leave it yourself.
   var RS = PC3.RunSave = {
     KEY: 'pc3d.run', KEEP: 24 * 3600 * 1000,
-    NUM: ['t', 'runT', 'arenaT', 'stageI', 'stageLen', 'level', 'xp', 'xpNext', 'kills', 'gold', 'pending', 'hp', 'maxHp', 'revives', 'chestPrice', 'stamMax', 'kingsN', 'bossN', 'ult', 'bestStreak', 'fusions', 'cityAt',
-      '_ev', '_sc', '_rk', '_metMech', '_crateT', '_otGold', '_gLv', '_ultTold'],
+    NUM: ['t', 'runT', 'arenaT', 'stageI', 'stageLen', 'level', 'xp', 'xpNext', 'kills', 'gold', 'pending', 'hp', 'maxHp', 'revives', 'chestPrice', 'stamMax', 'kingsN', 'bossN', 'ult', 'bestStreak', 'fusions', 'cityAt', 'restT', 'streak', 'streakT',
+      '_ev', '_sc', '_rk', '_metMech', '_crateT', '_otGold', '_gLv', '_ultTold', '_gf', '_stI', 'combos'],
     OBJ: ['stats', 'mods', 'passives', 'passiveOrder', 'ppts', 'items', 'itemOrder', 'tools', 'banished', 'miniBag', 'cityBag'],
     flat: function (o) { var r = {}, k, v; for (k in o) { v = o[k]; if (typeof v === 'number' ? isFinite(v) : typeof v === 'boolean' || typeof v === 'string') r[k] = v; } return r; },
     take: function (R) {
@@ -55,9 +55,15 @@ window.PC3 = window.PC3 || {};
       this.NUM.forEach(function (k) { if (R[k] !== undefined) S.n[k] = R[k]; }); S.n = F(S.n);
       this.OBJ.forEach(function (k) { if (R[k]) S.o[k] = Array.isArray(R[k]) ? R[k].slice() : F(R[k]); });
       S.w = R.weapons.map(function (w) { var q = F(w); if (w.mods) q.mods = F(w.mods); if (w.base0) q.base0 = F(w.base0); if (w.parents) q.parents = w.parents.slice(); return q; });
+      // v1.0.7 what you already used up in this zone stays used, and a dare you took stays taken
+      S.sh = (R.shrines || []).filter(function (s) { return s.used; }).map(function (s) { return s.id; }); S.bl = !!(R.blender && R.blender.used);
+      if (R.dare && !R.dare.king) { S.dare = F(R.dare); S.dare.ids = R.dare.ids.slice(); S.dare.m = F(R.dare.m); }
+      // resting after a King in ENDLESS LUNCH: he stays beaten, you come back at the start of the next course
+      if (this.next(R)) { S.next = true; S.n.runT += S.n.t; S.n.t = 0; S.n.stageI++; S.stage = R.endlessStage(S.n.stageI); S.n._sc = S.n._rk = 0; delete S.n.cityAt; S.sh = []; S.bl = false; delete S.dare; }
       return S;
     },
-    ok: function (R) { return /^(play|paused|cards|chest|tip|map)$/.test(R.state) && !R.finalFight && !R.arena && !R.ultA && !R.suitA && R.hp > 0 && !R.kingDown && (R.runT || 0) + R.t >= 10; },
+    next: function (R) { return !!(R.endless && R.kingDown && R.portal && R.portal.next); },
+    ok: function (R) { return /^(play|paused|cards|chest|tip|map)$/.test(R.state) && (this.next(R) || (!R.finalFight && !R.arena && !R.kingDown)) && !R.ultA && !R.suitA && R.hp > 0 && (R.runT || 0) + R.t >= 10; },
     save: function (R) { if (!this.ok(R)) return false; try { localStorage.setItem(this.KEY, JSON.stringify(this.take(R))); return true; } catch (e) { return false; } },
     clear: function () { try { localStorage.removeItem(this.KEY); } catch (e) {} },
     // the kept run, if it is one we can still play
@@ -72,7 +78,10 @@ window.PC3 = window.PC3 || {};
     put: function (R, S) {
       var k; for (k in S.n) R[k] = S.n[k];
       for (k in S.o) if (k === 'stats') { for (var q in S.o.stats) R.stats[q] = S.o.stats[q]; } else R[k] = S.o[k];
-      if (R.t > R.stageLen - 4) { R.t = R.stageLen - 4; R.overtime = R.cleared = false; }      // the portal was open: it opens again right away
+      if (R.t > R.stageLen - 4) { R.runT += R.t - (R.stageLen - 4); R.t = R.stageLen - 4; R.overtime = R.cleared = false; }      // the portal was open: it opens again right away (your time stays your time)
+      if (S.next) { var EV = PC.SNACK.EVENTS, te = R.te(); R._ev = 0; while (R._ev < EV.length && EV[R._ev].at < te) R._ev++; }
+      (R.shrines || []).forEach(function (s) { if ((S.sh || []).indexOf(s.id) >= 0) s.used = true; }); R._blUsed = !!S.bl;
+      if (S.dare && S.dare.m && Array.isArray(S.dare.ids)) R.dare = S.dare;
       R.weapons = [];
       S.w.forEach(function (o) { var w = R.addWeapon(o.key); for (var f in o) w[f] = o[f]; w.hitCd = {}; w.cdT = Math.min(1, w.cdT || 0); });
       if (S.suit && R.suitBody) { R.suit = S.suit; R.suitBody(S.suit); }
@@ -86,6 +95,8 @@ window.PC3 = window.PC3 || {};
   // leaving properly, or put away by the phone (it may close a game in the background: that is no crash)
   window.addEventListener('pagehide', function () { BB.bye(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden && BB.on && PC3.game) { RS.save(PC3.game); BB.clear(); } });
+  // v1.0.7 the King has fallen but his show is not over yet (~6 s): whatever ends the run now, it is a WIN
+  PC3.runWon = function (R) { return !!(R && !R.endless && R.finalFight && (R.kingDown || R.won) && R.state !== 'over'); };
   // every way out of a run is a fresh page. Hand everything back first: phones were slow to, and a few runs in a row piled up
   PC3.leave = function () {
     BB.clear(); RS.clear();
@@ -123,6 +134,7 @@ window.PC3 = window.PC3 || {};
     function go(sv, quiet) {
       if (started) return;
       started = true;
+      try { sessionStorage.setItem('pc3d.quick', '1'); } catch (e) {}      // PLAY AGAIN is one tap, also after KEEP GOING
       if (!(sv && sv.w)) { sv = null; RS.clear(); }                 // a new run: the old one is let go
       else { var RG = PC3.Rec.get(); RG.hero = sv.hero; RG.endless = sv.endless; if (!sv.endless) RG.stage = sv.stage; PC3.tier = sv.tier; }
       run.endlessOn(!!PC3.Rec.get().endless);                     // v0.99.98 ENDLESS LUNCH
@@ -179,7 +191,7 @@ window.PC3 = window.PC3 || {};
     }
 
     // v1.0.2 leaving a run early still counts it (hero XP, best time, the endless record): "every run counts"
-    function bank() { try { if ((run.runT || 0) + run.t >= 30) run.finishEnd(false); } catch (e) {} }
+    function bank() { try { if ((run.runT || 0) + run.t >= 30) run.finishEnd(PC3.runWon(run)); } catch (e) {} }
     PC3.togglePause = function () {
       if (run.state === 'play') {
         run.state = 'paused';
@@ -204,7 +216,8 @@ window.PC3 = window.PC3 || {};
       if (repeat && /^(Enter|NumpadEnter|Space|Digit[1-4]|Numpad[1-4]|Escape|KeyP|KeyM|KeyV|Tab)$/.test(code)) return;
       if (run.state === 'title') {
         if (front.screen && front.key(code)) { PC3.input.jump = false; return; }
-        if (!front.screen && (code === 'Enter' || code === 'Space') && quick) { hud.closeCards(); go(); front.teleportIn(); PC3.input.jump = false; return; }
+        if (!front.screen && (code === 'Enter' || code === 'Space') && (kept || quick)) { hud.closeCards(); if (kept) go(kept); else go(); front.teleportIn();      // v1.0.7 (Enter on YOUR RUN IS SAFE! threw the run away)
+          PC3.input.jump = false; return; }
         PC3.input.jump = false;
         return;
       }
@@ -237,7 +250,7 @@ window.PC3 = window.PC3 || {};
       if (!FG.seen[msg]) { FG.seen[msg] = 1; try { console.error('[frame guard] ' + msg, e && e.stack); } catch (e2) {} }
       if (FG.n >= FG.FAIL_MAX && !FG.ended && run.state !== 'title' && run.state !== 'over') {
         FG.ended = true;
-        try { run.finishEnd(false); } catch (e3) { try { console.error('[frame guard] could not end the run', e3); } catch (e4) {} }
+        try { run.finishEnd(PC3.runWon(run)); } catch (e3) { try { console.error('[frame guard] could not end the run', e3); } catch (e4) {} }
       }
     }
     // v1.0.4 THE GRAPHICS CARD WAS TAKEN AWAY (another app, low memory, a sleeping laptop): the picture went black and came back with holes.
@@ -246,10 +259,16 @@ window.PC3 = window.PC3 || {};
     function lostCard(on, stuck) {
       var L = document.getElementById('gfxlost'); if (L) L.parentNode.removeChild(L); if (!on) return;
       L = document.createElement('div'); L.id = 'gfxlost'; L.className = 'h-lost';
-      L.innerHTML = '<div class="bx"><div class="n">' + (stuck ? 'THE PICTURE GOT STUCK' : 'ONE MOMENT!') + '</div><div class="l">' + (stuck ? 'Your gold is safe. Start the game again to go on.' : 'Painting the city again.') + '</div></div>';
-      if (stuck) { var b = document.createElement('button'); b.className = 'h-btn main'; b.textContent = 'START AGAIN'; b.addEventListener('click', function () { bank(); PC3.leave(); }); L.firstChild.appendChild(b); }
+      L.innerHTML = '<div class="bx"><div class="n">' + (stuck ? 'THE PICTURE GOT STUCK' : 'ONE MOMENT!') + '</div><div class="l">' + (stuck ? 'Your run is safe. Start the game again to go on.' : 'Painting the city again.') + '</div></div>';
+      if (stuck) { var b = document.createElement('button'); b.className = 'h-btn main'; b.textContent = 'START AGAIN'; b.addEventListener('click', function () { if (!RS.save(run)) { bank(); PC3.leave(); return; } BB.clear(); location.reload(); }); L.firstChild.appendChild(b); }      // v1.0.7 KEEP GOING is what this is for
       document.body.appendChild(L);
     }
+    // v1.0.7 any tap or key wakes the sound (menus too); another tab that changed the save is heard while this one is in the menus
+    ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (n) { document.addEventListener(n, function () { try { if (PC.audio && PC.audio.wake) PC.audio.wake(); } catch (e) {} }, true); });
+    window.addEventListener('storage', function (e) {
+      if (run.state !== 'title') return;
+      try { if (e.key === 'pc3d.rec') PC3.Rec.load(); else if (e.key && /snack/i.test(e.key)) PC.SnackProfile.reload(); } catch (e2) {}
+    });
     PC3.engine.onContextLostObservable.add(function () {
       BB.ctx = (BB.ctx || 0) + 1; if (run.state === 'play') PC3.togglePause();
       lostCard(true); clearTimeout(lostT); lostT = setTimeout(function () { lostCard(true, true); }, 7000);

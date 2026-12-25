@@ -603,7 +603,7 @@ window.PC3 = window.PC3 || {};
       if (PC3.UI) PC3.UI.title(nm, D.name, { col: 'gold', scale: 5, max: Math.min(560, (window.innerWidth || 600) / (PC3.uiZ || 1) - 40) }); else nm.textContent = D.name;
       ds.innerHTML = (p.isNew ? '<b class="nw">NEW FUSION! ' + PC3.fusionsFound() + ' OF ' + PC3.FUSION_IDS.length + '</b>' : '') + '<div>' + D.line + '</div><div class="ch">' + PC3.fuseChips(D) + '</div>';
       setTimeout(function () { if (ended) return; var b = el('button', 'h-btn main', box, "LET'S GO!"); b.addEventListener('click', function (e) { e.stopPropagation(); if (PC3.UI) PC3.UI.sfx('uiClick'); fin(); }); }, 450);
-      setTimeout(function () { self._pick = function () { fin(); }; }, 700);
+      setTimeout(function () { if (!ended) self._pick = function () { fin(); }; }, 700);      // v1.0.7 (it took over the level-up cards that came after)
     }
     function fin() { if (ended) return; ended = true; self.closeCards(); done(); }
     at(60, function () { box.classList.add('go'); sfx('whoosh'); }); at(560, function () { box.classList.add('whir'); sfx('blend'); }); at(1600, show);
@@ -759,7 +759,7 @@ window.PC3 = window.PC3 || {};
       if (h) sub = sub.replace('<div class="note">Spend your gold', h + '<div class="note">Spend your gold');
       if (gb) sub = sub.replace('<div class="note">Spend your gold in the SHOP on the main menu.</div>', '');
     }
-    this.menu(r.king ? 'YOU WON!' : r.cleared ? 'YOU SURVIVED!' : 'LUNCH IS OVER!', sub, [
+    this.menu(r.king ? 'YOU WON!' : 'LUNCH IS OVER!', sub, [      // v1.0.7 (it said YOU SURVIVED! to someone who had just been knocked out)
       { label: 'PLAY AGAIN', main: true, fn: function () { PC3.leave(); } },
     ].concat(gb ? [gb] : []).concat([
       { label: 'MAIN MENU', fn: function () { try { sessionStorage.removeItem('pc3d.quick'); } catch (e) {} PC3.leave(); } },

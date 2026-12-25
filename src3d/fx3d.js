@@ -86,7 +86,7 @@ window.PC3 = window.PC3 || {};
       return;
     }
     if (this.n >= 1400) return;
-    if (PC3.Cull && PC3.Cull.planes && !PC3.Cull.sees(X, Y, Z, Math.max(size, h || 0) * 0.6)) return;   // v0.99.41: only in view
+    if (PC3.Cull && PC3.Cull.planes && !PC3.Cull.sees(X, Y + (PC3.groundU ? PC3.groundU(X, Z) : 0), Z, Math.max(size, h || 0) * 0.6)) return;   // v0.99.41: only in view
     var sp = this.list[this.n];
     if (!sp) { sp = new BABYLON.Sprite('g', this.mgr); sp.isPickable = false; this.list.push(sp); }
     this.n++;

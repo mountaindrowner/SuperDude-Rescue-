@@ -25,7 +25,9 @@ window.PC3 = window.PC3 || {};
     FS[key] = { id: id, key: key, kind: kind, name: name, line: line, mix: mix, fls: fls, o: o, cast: cast }; IDS.push(key);
     // hidden entries: every W[key] / ARCH3D[key] lookup works, but no list of weapons offers one
     Object.defineProperty(W, key, { enumerable: false, value: { title: name, icon: 'icon_weapon_' + key, desc: line, hero: '-', lv: [], lvDesc: [], base: { cd: o.cd, dmg: X.DMG * (X.POW[id] || 1), area: 1, dur: 1, n: o.n } } });
-    Object.defineProperty(A, key, { enumerable: false, value: { arch: 'FUSION', f: { dmg: ['dmg'], cd: ['cd'], area: ['area'], count: ['n'], dur: ['dur'], crit: 1 }, n: o.noun, ns: o.nouns, max: o.max || 9 } });
+    // v1.0.7 "lasts longer" is only offered where the cast has something that lasts (2 of 3 fusions never looked at it: a wasted pick)
+    var f0 = { dmg: ['dmg'], cd: ['cd'], area: ['area'], count: ['n'], crit: 1 }; if (/F\.D\b/.test(cast.toString()) && !/^(m_slush|f_fizzy)$/.test(id)) f0.dur = ['dur'];
+    Object.defineProperty(A, key, { enumerable: false, value: { arch: 'FUSION', f: f0, n: o.noun, ns: o.nouns, max: o.max || 9 } });
     ARS[key] = fire;
   }
 
@@ -216,9 +218,9 @@ window.PC3 = window.PC3 || {};
   });
   rcp('confetti', 'CONFETTI CANNON', 'Big blasts burst into chasing sprinkles', 'blaster', 'sprinkle', { cd: 2.2, n: 4, noun: 'blast', max: 10 }, function (R, F) {
     for (var i = 0; i < F.n; i++) { var a = F.a + (i - (F.n - 1) / 2) * 0.24;
-      mover(R, F, { x: F.x, y: F.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, t: 0.32, r: 15, k: 0.8, fl: 'crunchy', c: i, end: function (it) {
-        if (it.c < 3) voice(F.pb); pop(R, it.x, it.y, 40, [C.pink, C.cyan, C.gold][it.c % 3], true); bits(R, it.x, it.y, 0.8, 5, [[1.4, 0.5, 1], [0.4, 1.2, 1.5], [1.4, 1.2, 0.3]]);
-        for (var j = 0; j < 3; j++) { var b = Math.random() * TAU; mover(R, F, { x: it.x, y: it.y, vx: Math.cos(b) * 330, vy: Math.sin(b) * 330, t: 1.3, r: 11, k: 0.5, fl: 'sticky', c: j, hit: function (m) { m.dead = true; }, on: function (m, dt) { var e = R.nearestTo(m.x, m.y, 260, m.hits); if (!e) return; var w = Math.atan2(e.y - m.y, e.x - m.x), c = Math.atan2(m.vy, m.vx), d = Math.atan2(Math.sin(w - c), Math.cos(w - c)); c += Math.max(-9 * dt, Math.min(9 * dt, d)); m.vx = Math.cos(c) * 360; m.vy = Math.sin(c) * 360; }, look: function (m, M) { M.draw('sprinkle', m.x / U, 0.85, -m.y / U, PC3.yawOf(Math.atan2(m.vy, m.vx)), 0, 0, 1.8, [null, [0.4, 1.6, 2], [1.4, 1.8, 0.4]][m.c]); } }); }
+      mover(R, F, { x: F.x, y: F.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, t: 0.32, r: 15 * F.s, k: 0.8, fl: 'crunchy', c: i, end: function (it) {
+        if (it.c < 3) voice(F.pb); pop(R, it.x, it.y, 40 * F.s, [C.pink, C.cyan, C.gold][it.c % 3], true); bits(R, it.x, it.y, 0.8, 5, [[1.4, 0.5, 1], [0.4, 1.2, 1.5], [1.4, 1.2, 0.3]]);
+        for (var j = 0; j < 3; j++) { var b = Math.random() * TAU; mover(R, F, { x: it.x, y: it.y, vx: Math.cos(b) * 330, vy: Math.sin(b) * 330, t: 1.3, r: 11 * F.s, k: 0.5, fl: 'sticky', c: j, hit: function (m) { m.dead = true; }, on: function (m, dt) { var e = R.nearestTo(m.x, m.y, 260, m.hits); if (!e) return; var w = Math.atan2(e.y - m.y, e.x - m.x), c = Math.atan2(m.vy, m.vx), d = Math.atan2(Math.sin(w - c), Math.cos(w - c)); c += Math.max(-9 * dt, Math.min(9 * dt, d)); m.vx = Math.cos(c) * 360; m.vy = Math.sin(c) * 360; }, look: function (m, M) { M.draw('sprinkle', m.x / U, 0.85, -m.y / U, PC3.yawOf(Math.atan2(m.vy, m.vx)), 0, 0, 1.8, [null, [0.4, 1.6, 2], [1.4, 1.8, 0.4]][m.c]); } }); }
       }, look: function (it, M, G, t) { M.draw('shell', it.x / U, 0.9, -it.y / U, PC3.yawOf(Math.atan2(it.vy, it.vx)), 0, 0, 2, null); G.glow.add(it.x / U, 0.9, -it.y / U, 1.3, GK.dot, C.gold, 0.6); } }); }
   });
   rcp('dinner', 'FROZEN DINNER', 'Freezes snacks, then cooks them till they pop', 'freeze', 'microwave', { cd: 3.6, n: 5, noun: 'pop', max: 14 }, function (R, F) {
@@ -342,7 +344,7 @@ window.PC3 = window.PC3 || {};
       m.dmg = ma.dmg + mb.dmg; m.cd = Math.max(X.CD_MIN, ma.cd * mb.cd); m.area = ma.area + mb.area; m.dur = ma.dur + mb.dur; m.crit = ma.crit + mb.crit;
       m.count = Math.round((Math.min(4, ma.count) + Math.min(4, mb.count)) * X.COUNT_KEEP * Math.max(0.3, D.o.n / 4));      // one big thing gets about one more, a shower gets many
       // what a fusion has no use for (goes through, bounces, flies faster, freezes longer) becomes damage: no roll is ever lost
-      ['pierce', 'bounce'].forEach(function (q) { m.dmg += (ma[q] + mb[q]) * 0.08; }); ['speed', 'status'].forEach(function (q) { m.dmg += (ma[q] + mb[q]) * 0.4; });
+      ['pierce', 'bounce'].forEach(function (q) { m.dmg += (ma[q] + mb[q]) * 0.08; }); ['speed', 'status'].forEach(function (q) { m.dmg += (ma[q] + mb[q]) * 0.4; }); if (!A[D.key].f.dur) m.dmg += (ma.dur + mb.dur) * 0.4;
       m.rar = 1; if (a.evolved) m.rar *= X.EVO_PARENT; if (b.evolved) m.rar *= X.EVO_PARENT;
     }
     this.refit(w); w.cdT = 0.4;
@@ -391,7 +393,7 @@ window.PC3 = window.PC3 || {};
   Run.blenderTick = function (dt) {
     if (this.finalFight || this.arena) { this.blender = null; return; }
     var zk = this.stageId + '/' + (this.stageI || 0) + '/' + (this._zoneRun || 0), B = this.blender;
-    if (!B || B.zk !== zk) { var q = this.blenderSpot(X.NEAR[0], X.NEAR[1]); if (!q) return; B = this.blender = { x: q.x, y: q.y, zk: zk, t: 0, used: false, chk: 0, fly: 0, wait: 0 }; }
+    if (!B || B.zk !== zk) { var q = this.blenderSpot(X.NEAR[0], X.NEAR[1]); if (!q) return; B = this.blender = { x: q.x, y: q.y, zk: zk, t: 0, used: !!this._blUsed, chk: 0, fly: 0, wait: 0 }; }
     B.t += dt; B.chk -= dt; if (B.wait > 0) B.wait -= dt;
     var dx = this.px - B.x, dy = this.py - B.y, d = Math.sqrt(dx * dx + dy * dy);
     if (B.fly > 0) { B.fly -= dt; if (B.fly <= 0) { B.fly = 0; pop(this, B.x, B.y, 90, C.gold, true); bits(this, B.x, B.y, 0.3, 10, [[0.8, 0.7, 0.6]], 6); this.shake = Math.max(this.shake, 0.25); sfx('land', B.x, B.y, 0.7); } return; }
@@ -433,5 +435,5 @@ window.PC3 = window.PC3 || {};
     for (i = 0; i < 6; i++) { var a = t * (B.ready ? 6 : 1.6) + i * 1.05; G.glow.add(X1 + Math.cos(a) * 0.34, h + 1.55 + (i % 3) * 0.26, Z1 + Math.sin(a) * 0.34, 0.62, GK.dot, [C.pink, C.gold, C.cyan][i % 3], 0.9); }
     if (B.ready) { G.glow.add(X1, h + 6, Z1, 1.3, GK.pillar, C.pink, 0.55, 13); for (i = 0; i < 5; i++) { var u = (t * 0.7 + i / 5) % 1; G.glow.add(X1 + Math.cos(i * 1.3 + t) * 0.9, u * 3.2, Z1 + Math.sin(i * 1.3 + t) * 0.9, 0.7 * (1 - u) + 0.2, GK.star, i % 2 ? C.pink : C.gold, 1); } }
   };
-  ['nextStage', 'end', 'startIntro'].forEach(function (k) { var f = Run[k]; if (f) Run[k] = function () { this.fz = []; if (k !== 'end') this.blender = null; if (k === 'nextStage') this._zoneRun = (this._zoneRun || 0) + 1; return f.apply(this, arguments); }; });
+  ['nextStage', 'end', 'startIntro'].forEach(function (k) { var f = Run[k]; if (f) Run[k] = function () { this.fz = []; if (k !== 'end') this.blender = null; if (k === 'nextStage') { this._zoneRun = (this._zoneRun || 0) + 1; this._blUsed = false; } return f.apply(this, arguments); }; });
 })();

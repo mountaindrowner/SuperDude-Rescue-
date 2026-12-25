@@ -141,7 +141,7 @@ window.PC3 = window.PC3 || {};
   };
   // burn damage: quiet (no pop, no push), but a boss's fair-fight rules still hold
   Run.sizzle = function (e, d) {
-    if (!(d > 0) || e.dead || (e.boss && e.phaseT > 0)) return;
+    if (!(d > 0) || e.dead || (e.boss && (e.phaseT > 0 || e.under))) return;
     this.dpsMark(e, d); if (e.fsec) d = this.fairDmg(e, d);
     e.hp -= d;
     if (Math.random() < 0.3) { if (!(e.nT > 0)) { e.nT = 0.1; e.nAcc = 0; e.nCrit = false; (this.numQ || (this.numQ = [])).push(e); } e.nAcc += d; e.nHot = true; }

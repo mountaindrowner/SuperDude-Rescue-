@@ -101,7 +101,7 @@ window.PC3 = window.PC3 || {};
   Run.tipSeen = function (id) { return !!mem()[id]; };
   Run.tipTick = function (dt) {
     if (this.noTips || !PC3.tipsOn()) return; var i, D, m = mem(), G = this.tipG;
-    if (G) { G.t -= dt; if (G.D.did && G.D.did(this, G.m)) { this.tipG = null; this.addGold(X.GOLD); this.hud.toast('NICE! +' + X.GOLD + ' GOLD', '#a8e04a'); if (PC3.SFX) PC3.SFX.play('notify'); } else if (G.t <= 0) this.tipG = null; }
+    if (G) { G.t -= dt; if (G.D.did && G.D.did(this, G.m)) { this.tipG = null; var tg = this.addGold(X.GOLD); this.hud.toast('NICE! +' + tg + ' GOLD', '#a8e04a'); if (PC3.SFX) PC3.SFX.play('notify'); } else if (G.t <= 0) this.tipG = null; }
     this._tipT = (this._tipT === undefined ? 0 : this._tipT) - dt; this._tipL = (this._tipL || 0) - dt; if (this._tipL > 0) return; this._tipL = 0.25;
     if (this.cityEv || this.ultA || this.slamA || this.alt - this.floorY > 0.1) return;                    // not in the middle of something
     var calm = !(this.boss && !this.boss.dead) && !(this.miniE && !this.miniE.dead);

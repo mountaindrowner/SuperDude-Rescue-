@@ -16,6 +16,12 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-25 - v1.0.7 (page Version 123): THE SECOND BUG SWEEP (F80).** Five logic reviews + 14 mashing bots + 46 random page restarts (all recovered). ~50 fixes.
+  - Worst: gold bonuses did nothing for coins; "EVOLVED! undefined" (mine, 1.0.6); leaving after the King fell lost the win; menus silent on phones; warnings unseen in water; wasted upgrades.
+  - Difficulty held (bots, 21 runs each). Gold per run up ~50%: the bonuses are real now. Watch that the shop does not empty too fast.
+  Suite 289/289.
+  NEXT: Mark uploads 1.0.7; SMOOTHIE STRAW + FREEZE RAY before they evolve and BIG FRANK's rounder body wait for his "Go".
+
 - **2026-12-24 - v1.0.6 (page Version 122): THE THREE WEAK EVOLUTIONS BOOSTED (F79),** measured before / after; a new zap no longer cuts off the last one.
   Suite 280/280.
   NEXT: Mark uploads 1.0.6 to itch; then his playtest notes. Weak at level 8 too (not evolved, not asked): SMOOTHIE STRAW 119, FREEZE RAY 106 (the middle is ~600).

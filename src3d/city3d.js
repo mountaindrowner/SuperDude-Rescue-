@@ -379,6 +379,7 @@ window.PC3 = window.PC3 || {};
       var pa = a.split(','), pb = b.split(',');
       return (Math.abs(pa[0] - ccx) + Math.abs(pa[1] - ccy)) - (Math.abs(pb[0] - ccx) + Math.abs(pb[1] - ccy));
     });
+    if (all && this._job) { this._job.slot.key = null; this._job.slot.ground.setEnabled(false); this._job = null; }      // v1.0.7 the tiles share one canvas: a half-done one starts again
     var J = this._job, j, free, p;
     if (J && !want[J.key]) { J.slot.key = null; this._job = J = null; }       // walked away mid-bake: drop it
     if (all) {
@@ -587,7 +588,7 @@ window.PC3 = window.PC3 || {};
         if (sf.kind === 'ruinwall') { S.ruinwall.add((sf.x + sf.w / 2) / U, 0, -(sf.y + sf.h / 2) / U, sf.horiz ? Math.PI / 2 : 0, 0, 0, [0.7, 1.9, Math.max(sf.w, sf.h) / U]); continue; }
         if (sf.kind === 'play') { S[sf.what].add(SX, 0, SZ, sf.yaw || 0, 0, 0, sf.s || 1.3); fitTo(sf, sf.what, SX, SZ, sf.yaw || 0, sf.s || 1.3); continue; }
         // v0.99.60 THE TREETOP VILLAGE: decks on stilts + rope bridges (you walk under them; floorAt puts you on top from above)
-        if (sf.kind === 'deck') { var dt2 = PC3.bldgFloors(sf) * FH; S.treedeck.add(SX, 0, SZ, 0, 0, 0, [sf.w / U, dt2, sf.h / U]); if (sf.hut) S.hut.add(SX, dt2 + 0.08, SZ, sf.hutYaw || 0, 0, 0, Math.min(1.1, Math.min(sf.w, sf.h) / U / 2.2)); continue; }
+        if (sf.kind === 'deck') { var dt2 = PC3.bldgFloors(sf) * FH; S.treedeck.add(SX, 0, SZ, 0, 0, 0, [sf.w / U, dt2, sf.h / U]); if (sf.hut) S.hut.add(SX + sf.w / U * 0.27, dt2 + 0.08, SZ + sf.h / U * 0.27, sf.hutYaw || 0, 0, 0, Math.min(1.1, Math.min(sf.w, sf.h) / U / 2.2)); continue; }
         if (sf.kind === 'bridge') { var bt = PC3.bldgFloors(sf) * FH, bh = sf.hz === undefined ? sf.w >= sf.h : sf.hz; S.bridge.add(SX, bt - 0.04, SZ, bh ? 0 : Math.PI / 2, 0, 0, [(bh ? sf.w : sf.h) / U, 1, (bh ? sf.h : sf.w) / U]); continue; }
         if (sf.kind !== 'scaffold') continue;
         var hh = PC3.bldgFloors(sf) * FH;

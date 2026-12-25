@@ -206,7 +206,7 @@ window.PC3 = window.PC3 || {};
   PC3.Gfx.prototype.beginShadows = function () { this.nShadow = 0; };
   PC3.Gfx.prototype.addShadow = function (x, y, rU, yU) {
     if (this.nShadow >= this.shadowCap) return;
-    if (PC3.Cull && PC3.Cull.planes && !PC3.Cull.sees(x / U, yU || 0, -y / U, rU + 0.3)) return;   // v0.99.41: only in view
+    if (PC3.Cull && PC3.Cull.planes && !PC3.Cull.sees(x / U, (yU || 0) + (PC3.groundU ? PC3.groundU(x / U, -y / U) : 0), -y / U, rU + 0.3)) return;   // v0.99.41: only in view
     var o = this.nShadow * 16, B = this.shadowBuf, d = rU * 2;
     B[o] = d; B[o + 5] = 1; B[o + 10] = d;
     B[o + 12] = x / U; B[o + 13] = (yU || 0) + 0.03 + (PC3.groundU ? PC3.groundU(x / U, -y / U) : 0); B[o + 14] = -y / U;
@@ -238,7 +238,8 @@ window.PC3 = window.PC3 || {};
   PC3.Gfx.prototype.placeDecal = function (d, x, y, rPx, alpha, yOff) {
     // on a slope a flat decal sits at its highest edge so it never sinks in
     var gU = 0;
-    if (PC3.groundU) { var X = x / U, Z = -y / U, r = rPx / U; gU = Math.max(PC3.groundU(X, Z), PC3.groundU(X + r * 0.7, Z), PC3.groundU(X - r * 0.7, Z), PC3.groundU(X, Z + r * 0.7), PC3.groundU(X, Z - r * 0.7)); }
+    if (PC3.groundU) { var X = x / U, Z = -y / U, r = rPx / U; gU = Math.max(PC3.groundU(X, Z), PC3.groundU(X + r * 0.7, Z), PC3.groundU(X - r * 0.7, Z), PC3.groundU(X, Z + r * 0.7), PC3.groundU(X, Z - r * 0.7)); gU = Math.min(gU, PC3.groundU(X, Z) + 0.5);      // v1.0.7 not at the top of the cliff next to it
+      var wL = PC3.Water ? PC3.Water.levelAt(x, y) : null; if (wL !== null && wL + 0.05 > gU) gU = wL + 0.05; }      // and ON the water: a warning on the bed could not be seen
     d.mesh.position.set(x / U, 0.04 + gU + (yOff || 0), -y / U);
     var s = rPx * 2 / U;
     d.mesh.scaling.set(s, 1, s);

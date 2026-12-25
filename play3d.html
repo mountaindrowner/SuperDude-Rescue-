@@ -1094,14 +1094,15 @@
   try { if (/^PCSAVE/.test(window.name)) M = JSON.parse(window.name.slice(6)) || {}; } catch (e) { M = {}; }
   function save() { try { window.name = 'PCSAVE' + JSON.stringify(M); } catch (e) {} }
   bad.forEach(function (k) {
-    var o = M[k] && typeof M[k] === 'object' ? M[k] : (M[k] = {});
+    var o = M[k] && typeof M[k] === 'object' ? M[k] : (M[k] = {}), i, n0;
+    try { for (i = 0; i < window[k].length; i++) { n0 = window[k].key(i); if (o[n0] === undefined) o[n0] = window[k].getItem(n0); } } catch (e) {}      // v1.0.7 a FULL storage can still be read: start from what is there, not from nothing
     var st = { getItem: function (n) { return Object.prototype.hasOwnProperty.call(o, n) ? o[n] : null; }, setItem: function (n, v) { o[n] = String(v); save(); }, removeItem: function (n) { delete o[n]; save(); } };
     try { Object.defineProperty(window, k, { value: st, configurable: true }); } catch (e) {}
   });
   window.PC_MEMSAVE = true;
 })();
 </script>
-<script>window.PC_BUILD = '1.0.6';</script>
+<script>window.PC_BUILD = '1.0.7';</script>
 <script>
 // the same self-healing cache check as index.html: a stale page reloads once
 (function () {

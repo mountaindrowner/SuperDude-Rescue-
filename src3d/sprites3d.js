@@ -92,7 +92,9 @@ window.PC3 = window.PC3 || {};
   };
   SS.grow = function (K, cap) {
     K.cap = cap;
+    var o0 = [K.pos, K.uv, K.fx, K.tint];
     K.pos = new Float32Array(cap * 12); K.uv = new Float32Array(cap * 8); K.fx = new Float32Array(cap * 16); K.tint = new Float32Array(cap * 16);
+    if (o0[0]) { K.pos.set(o0[0]); K.uv.set(o0[1]); K.fx.set(o0[2]); K.tint.set(o0[3]); }      // v1.0.7 the ones already drawn this frame stay (they blinked)
     var idx = new Uint32Array(cap * 6);
     for (var i = 0; i < cap; i++) { var v = i * 4, o = i * 6; idx[o] = v; idx[o + 1] = v + 1; idx[o + 2] = v + 2; idx[o + 3] = v; idx[o + 4] = v + 2; idx[o + 5] = v + 3; }
     var m = K.mesh;
@@ -130,7 +132,7 @@ window.PC3 = window.PC3 || {};
     if (!K || !K.ready) return false;
     var cull = PC3.Cull, X = o.x / 32, Z = -o.y / 32;
     var sh = K.sh, sc = o.sc || 1, w = sh.fw / TPU * sc, h = sh.fh / TPU * sc;
-    if (cull && cull.on && cull.sees && !cull.sees(X, (o.alt || 0) + h * 0.5, Z, Math.max(w, h) * 0.7)) return true;
+    if (cull && cull.on && cull.sees && !cull.sees(X, (PC3.groundU ? PC3.groundU(X, Z) : 0) + (o.alt || 0) + h * 0.5, Z, Math.max(w, h) * 0.7)) return true;
     if (K.n >= K.cap) { this.grow(K, K.cap * 2); }
     var i = K.n++;
     // the frame: its row is the facing, its column the walk frame (or a bob on the idle frame)
