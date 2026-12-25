@@ -16,7 +16,7 @@
 
 ## WHERE WE ARE (latest first)
 
-- **2026-12-25 - v1.0.9 (page Version 125): HIS THREE + THE 2D GAME OUT (F82).** FREEZE RAY and SMOOTHIE STRAW about 4x stronger before they evolve; BIG FRANK round; a SOUND key on pause; the download is the 3D game only (221 files, 24 MB).
+- **2026-12-25 - v1.0.9 (page Version 126): HIS THREE + THE 2D GAME OUT (F82).** FREEZE RAY and SMOOTHIE STRAW about 4x stronger before they evolve; BIG FRANK round; a SOUND key on pause; the download is the 3D game only (221 files, 24 MB).
   Suite 299/299.
   NEXT: Mark uploads 1.0.9 and plays it on his phone; his notes decide. Offered and open: a seventh stage.
 

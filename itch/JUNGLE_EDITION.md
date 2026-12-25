@@ -15,7 +15,7 @@ EDITION=jungle bash tools/build_itch.sh
 ```
 
 It makes `dist/portion-control-<version>-jungle-itch.zip` (index.html at the zip root, as itch
-requires; about 31 MB, 475 files, inside itch's HTML limits).
+requires; about 24 MB, 221 files, inside itch's HTML limits).
 
 ## 2. Create the page (itch.io > Dashboard > Create new project)
 
