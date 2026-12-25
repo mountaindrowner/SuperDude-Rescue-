@@ -43,6 +43,8 @@ fi
 # v0.99.95 the claude.ai page holds 512 files: art nothing loads stays in the project but not in the build
 # (the six skins are inside skin3d.js; VICTORIA, JOSH and NAYAH are hidden in front3d.js: take them off this list when they are back)
 rm -f "$STAGE"/assets/art3d/skin_*.png "$STAGE"/assets/art3d/{victoria,josh,nayah}.png
+# v1.0.9 (Mark: "take the 2D game out"): the download is the 3D game only; index.html?classic=1 still works in the project
+node "$ROOT/tools/keep3d.js" "$STAGE"
 find "$STAGE" \( -name '.DS_Store' -o -name '*.md' -o -name 'Thumbs.db' \) -delete
 
 mkdir -p "$ROOT/dist"

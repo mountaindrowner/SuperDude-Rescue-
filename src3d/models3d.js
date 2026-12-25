@@ -100,6 +100,18 @@ window.PC3 = window.PC3 || {};
   Soup.prototype.ball = function (rad, col, p, s) { return this.add(ico(hi() && rad >= 0.12 ? 2 : 1), col, place(p, undefined, s), rad); };
   // a 20-sided ball that can be turned (builds3d's boulders: a ball is 80 sides)
   Soup.prototype.rock = function (rad, col, p, r, s) { return this.add(ico(1), col, place(p, r, s), rad); };
+  // v1.0.9 a TURNED shape (a sausage, a boot, a barrel): prof = [[radius, y], ...] from the bottom up, n sides, one
+  // smooth outline (a stack of cylinders and balls always showed its seams)
+  Soup.prototype.lathe = function (prof, n, col, p, r, s) {
+    var pos = [], ind = [], N = hi() ? Math.round(n * 1.5) : n, i, j, a, q;
+    for (j = 0; j < prof.length; j++) for (i = 0; i < N; i++) { a = (i + 0.5) / N * Math.PI * 2; pos.push(Math.sin(a) * prof[j][0], prof[j][1], Math.cos(a) * prof[j][0]); }
+    for (j = 0; j < prof.length - 1; j++) for (i = 0; i < N; i++) {
+      a = j * N + i; q = j * N + (i + 1) % N;
+      if (prof[j][0] > 0) ind.push(a, a + N, q);
+      if (prof[j + 1][0] > 0) ind.push(q, a + N, q + N);
+    }
+    return this.add({ positions: pos, indices: ind }, col, place(p, r, s));
+  };
   Soup.prototype.torus = function (d, th, n, col, p, r, s) { return this.add(VD.CreateTorus({ diameter: d, thickness: th, tessellation: sides(n, d) }), col, place(p, r, s)); };
   Soup.prototype.gem = function (size, col, p, s) { return this.add(VD.CreatePolyhedron({ type: 1, size: size }), col, place(p, undefined, s)); };
   Soup.prototype.mesh = function (name, mat) {
@@ -316,6 +328,14 @@ window.PC3 = window.PC3 || {};
     if (cuff) N.box(w * 1.1, w * 0.4, w * 1.1, cuff, [0, -L + w * 0.1, 0]);
     N.box(w * 1.2, w * 1.1, w * 1.2, hand, [0, -L - w * 0.5, 0]);
     S.knee = { shin: N, L: L }; S.w = w;
+    return S;
+  }
+  // v1.0.9 a ROUND limb (BIG FRANK): two sausages with ball joints; end(N, L) puts the hand or boot on the lower half
+  function limb(col, w, h, end) {
+    var S = new Soup(), N = new Soup(), L = h / 2;
+    S.cyl(w, w * 0.94, L, 8, col, [0, -L / 2, 0]); S.ball(w * 0.52, col, [0, 0, 0]);
+    N.cyl(w * 0.94, w * 0.88, L, 8, col, [0, -L / 2, 0]); N.ball(w * 0.5, col, [0, 0, 0]);
+    end(N, L); S.knee = { shin: N, L: L }; S.col = col; S.w = w;
     return S;
   }
   function hash(i, s) { return PC.hash01(i, s, 4242); }
@@ -814,27 +834,30 @@ window.PC3 = window.PC3 || {};
         face: { ex: 0.17, ey: 1.6, ez: 0.31, es: 0.11, my: 1.36, mw: 0.36, mz: 0.31, screen: 1 }, h: 1.75 };
     },
     frank: function () {
-      // BIG FRANK (v0.99.56, Phase 2 "bosses are unique, never the base model,
-      // bigger"): no longer a big hot dog. A hot dog WRESTLER: a thick sausage
-      // in a wrestling mask, bun shoulder pads, a gold championship belt, taped
-      // fists, red boots. Built small, drawn ~3.3x. His face is the boss rig.
-      var S = new Soup(), red = mottle('#c4452f', 0.05);
-      S.cyl(0.5, 0.46, 0.82, 8, red, [0, 0.78, 0]);
-      S.ball(0.25, '#c4452f', [0, 1.19, 0], [1, 0.8, 1]); S.ball(0.23, '#c4452f', [0, 0.37, 0], [1, 0.6, 1]);
-      S.cyl(0.53, 0.53, 0.24, 8, '#f2c33c', [0, 1.08, 0]);                               // the wrestling mask
-      S.cyl(0.55, 0.55, 0.04, 8, '#d93a3a', [0, 1.21, 0]); S.cyl(0.55, 0.55, 0.04, 8, '#d93a3a', [0, 0.96, 0]);
-      S.box(0.05, 0.16, 0.34, '#d93a3a', [0, 1.36, 0]);                                  // its crest
+      // BIG FRANK (v0.99.56, Phase 2 "bosses are unique, never the base model, bigger"): a hot dog WRESTLER in a
+      // mask, with bun shoulder pads, a championship belt, taped fists and red boots. Built small, drawn ~3.3x.
+      // His face is the boss rig. v1.0.9 ROUND (Mark: v0.86.0 "rounder shapes", then "Go"): he was a straight
+      // 12-sided tube with box arms. Now one fat turned sausage with a belly, a dome of a mask, round arms and
+      // boots, and round gloves; every band follows his curve (`at(y)` = how wide he is there).
+      var S = new Soup(), red = mottle('#c4452f', 0.05), TAU = Math.PI * 2;
+      var B = [[0, 0.24], [0.15, 0.26], [0.25, 0.32], [0.32, 0.42], [0.355, 0.54], [0.36, 0.64], [0.345, 0.75], [0.315, 0.86], [0.29, 0.95], [0.28, 1.04], [0.275, 1.13], [0.25, 1.23], [0.2, 1.31], [0.12, 1.37], [0, 1.4]];
+      function at(y) { for (var q = 1; q < B.length; q++) if (y <= B[q][1]) { var a = B[q - 1], b = B[q]; return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]); } return 0; }
+      function band(y0, y1, out, col) { S.lathe([[at(y0), y0], [at(y0) + out, y0 + 0.012], [at(y1) + out, y1 - 0.012], [at(y1), y1]], 14, col); }
+      S.lathe(B, 14, function (x, y, z) { return y > 0.97 && y < 1.2 ? '#f2c33c' : red(x, y, z); });       // the sausage, and the mask painted round his head
+      band(0.945, 0.985, 0.018, '#d93a3a'); band(1.185, 1.225, 0.018, '#d93a3a');
+      S.ball(0.13, '#d93a3a', [0, 1.36, -0.02], [0.3, 0.75, 1.35]);                                            // its crest
       for (var sd = -1; sd <= 1; sd += 2) {
-        S.ball(0.21, '#e0a458', [sd * 0.3, 0.98, -0.02], [1.1, 0.75, 1.2]);             // bun shoulder pads
-        S.box(0.16, 0.03, 0.3, '#f2c33c', [sd * 0.3, 1.12, -0.02]);
-        S.box(0.05, 0.14, 0.04, '#d93a3a', [sd * 0.2, 1.08, 0.27], [0, 0, sd * 0.3]);   // the mask's eye trim
+        S.ball(0.2, '#e0a458', [sd * 0.34, 0.97, -0.02], [1.1, 0.85, 1.25]);                                   // bun shoulder pads
+        for (var q = 0; q < 3; q++) S.ball(0.03, '#fff0c8', [sd * (0.3 + q * 0.06), 1.125 - q * 0.022, -0.1 + (q * 7 % 3) * 0.09], [1, 0.6, 1.5]);      // sesame seeds
+        S.box(0.05, 0.13, 0.04, '#d93a3a', [sd * 0.2, 1.08, 0.2], [0, sd * 0.75, sd * 0.3]);                   // the mask's eye trim
       }
-      for (var m = 0; m < 4; m++) S.box(0.16, 0.05, 0.03, '#f2c33c', [0, 0.74 + (m % 2) * 0.05, 0.255], [0, 0, m % 2 ? 0.6 : -0.6]);
-      S.cyl(0.54, 0.54, 0.13, 8, '#2c2840', [0, 0.6, 0]);                                // THE CHAMPIONSHIP BELT
-      S.box(0.3, 0.2, 0.05, '#f2c33c', [0, 0.6, 0.27]); S.box(0.13, 0.1, 0.06, '#d93a3a', [0, 0.6, 0.29]); S.box(0.06, 0.06, 0.07, '#ffe98a', [0, 0.6, 0.3]);
-      return { body: S, leg: leg('#8f2626', '#d93a3a', 0.15, 0.32), hips: [[-0.15, 0.33, 0], [0.15, 0.33, 0]],
-        arm: arm('#c4452f', '#f7f4ef', 0.14, 0.5, '#f7f4ef'), shoulders: [[-0.4, 0.98, 0], [0.4, 0.98, 0]], armOut: 0.45,
-        face: { ex: 0.1, ey: 1.08, ez: 0.275, es: 0.1, my: 0.85, mw: 0.22, mz: 0.255 }, h: 1.4 };
+      for (var m = 0; m < 4; m++) S.box(0.17, 0.042, 0.05, '#f2c33c', [0, 0.695 + m * 0.036, at(0.695 + m * 0.036) - 0.004], [0, 0, m % 2 ? 0.32 : -0.32]);      // mustard down his belly
+      band(0.53, 0.66, 0.03, '#2c2840');                                                                       // THE CHAMPIONSHIP BELT
+      S.cyl(0.24, 0.24, 0.06, 10, '#f2c33c', [0, 0.595, 0.385], [Math.PI / 2, 0, 0], [1.25, 1, 0.9]); S.cyl(0.12, 0.12, 0.07, 10, '#d93a3a', [0, 0.595, 0.395], [Math.PI / 2, 0, 0]); S.ball(0.035, '#ffe98a', [0, 0.595, 0.43]);
+      for (var st = -1; st <= 1; st += 2) S.ball(0.06, '#f2c33c', [st * 0.235, 0.595, 0.305], [1, 1, 0.5]);
+      return { body: S, leg: limb('#8f2626', 0.16, 0.32, function (N, L) { N.lathe([[0, -L - 0.03], [0.12, -L - 0.03], [0.13, -L + 0.03], [0.1, -L + 0.1], [0.09, -L + 0.14], [0, -L + 0.14]], 8, '#d93a3a', [0, 0, 0.04], undefined, [1, 1, 1.35]); }), hips: [[-0.16, 0.33, 0], [0.16, 0.33, 0]],
+        arm: limb('#c4452f', 0.15, 0.5, function (N, L) { N.cyl(0.18, 0.17, 0.08, 8, '#fff6e0', [0, -L + 0.02, 0]); N.ball(0.13, '#f7f4ef', [0, -L - 0.09, 0], [1, 0.95, 1]); }), shoulders: [[-0.45, 0.98, 0], [0.45, 0.98, 0]], armOut: 0.45,
+        face: { ex: 0.1, ey: 1.09, ez: 0.275, es: 0.1, my: 0.875, mw: 0.22, mz: 0.315, capeZ: 0.36 }, h: 1.4 };
     },
   };
 
@@ -1954,7 +1977,7 @@ window.PC3 = window.PC3 || {};
       var cd = F.candles[cn]; at(cd[0], cd[1] + Math.sin(t * 17 + cn) * 0.01, cd[2]);
       PC3.gfx.glow.add(W[0], W[1], W[2], (0.5 + Math.sin(t * 23 + cn * 2) * 0.12) * sxz, PC3.GLOW.dot, [1, 0.75, 0.3], 0.95);
     }
-    if (o.cape) put(P.kcape, 0, 1.15, -0.27, 1, 1, 0, 0.2 + Math.sin(t * 3) * 0.06 + (o.lean > 0 ? o.lean : 0));
+    if (o.cape) put(P.kcape, 0, 1.15, -(F.capeZ || 0.27), 1, 1, 0, 0.2 + Math.sin(t * 3) * 0.06 + (o.lean > 0 ? o.lean : 0));
   };
   // a limb segment's end, from its top: rotate (0, -L, 0) by roll, pitch, then
   // yaw, times the scale (one shared array: use it before the next call)

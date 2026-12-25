@@ -66,7 +66,7 @@ window.PC3 = window.PC3 || {};
     ['servo', 'PUDDING TSUNAMI', 'Giant waves on both sides!', function (w) { w.width = 210; w.dmg = 40; w.cd = 1.8; w.waves = 2; w.around = true; }]);
   nw('mines', 'JELLO TRAPS', 'Drops jello that goes boom', { cd: 2.6, dmg: 20, count: 2, radius: 58, life: 14 },
     ['slowcooker', 'JELLO MINEFIELD', 'Booms that leave more jello!', function (w) { w.count = 4; w.dmg = 40; w.radius = 78; w.cd = 2.2; w.split = true; }]);
-  nw('straw', 'SMOOTHIE STRAW', 'Sips snacks and heals you', { cd: 1.3, dmg: 11, sips: 1, range: 250, sip: 1 },
+  nw('straw', 'SMOOTHIE STRAW', 'Sips snacks and heals you', { cd: 1.3, dmg: 28, sips: 2, range: 250, sip: 1 },
     ['leftovers', 'MEGA SMOOTHIE', 'Sips a whole crowd!', function (w) { w.sips = 7; w.dmg = 64; w.cd = 0.9; w.sip = 1.6; w.range = 330; }]);
   nw('pin', 'ROLLING PIN', 'Rolls through a line of snacks', { cd: 2.3, dmg: 20, pins: 1, width: 46, speed: 420 },
     ['shoes', 'STEAMROLLER', 'Giant pins flatten everything!', function (w) { w.pins = 3; w.dmg = 52; w.width = 80; w.cd = 1.5; }]);
@@ -83,7 +83,7 @@ window.PC3 = window.PC3 || {};
   ['sentry', 'lasso', 'seeds'].forEach(function (k) { if (W[k]) W[k].hero = null; });
   W.blaster.base.pierce = 0;
   // v0.99.80 the DPS audit on rolled levels (tools note in HANDOVER): the quiet ones up, the runaways down
-  [['salt', 11], ['freeze', 11], ['fridge', 14], ['sprinkle', 11], ['sentry', 15], ['pineapple', 10], ['microwave', 5]].forEach(function (d) { if (W[d[0]]) W[d[0]].base.dmg = d[1]; });
+  [['salt', 11], ['freeze', 21], ['fridge', 14], ['sprinkle', 11], ['sentry', 15], ['pineapple', 10], ['microwave', 5]].forEach(function (d) { if (W[d[0]]) W[d[0]].base.dmg = d[1]; });
   W.microwave.base.popDmg = 9;
   if (PC3.EVO3D && PC3.EVO3D.microwave) PC3.EVO3D.microwave.apply = function (w) { w.full = true; w.dmg = 8; w.range = 180; w.cd = 0.7; w.popAt = 2; w.popDmg = 15; w.popR = 72; };
 
@@ -547,7 +547,7 @@ window.PC3 = window.PC3 || {};
       w.s.push({ e: t, x: t.x, y: t.y, h: t.hU * 0.6, t: 0.32 });
     }
     if (!got) { hold(w); return; }
-    this.hp = Math.min(this.maxHp, this.hp + w.sip * Math.min(got, 3) * 0.6);
+    this.hp = Math.min(this.maxHp, this.hp + w.sip * Math.min(got, 4) * 0.45);      // v1.0.9 two sips from the start: the same healing at the top (1.8 a drink), a little more early
     voice('straw'); reload(w, st);
   };
   // CHARGE: a rolling pin runs straight ahead over everyone

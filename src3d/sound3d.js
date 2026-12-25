@@ -270,6 +270,21 @@ window.PC3 = window.PC3 || {};
   // MUSIC STYLE setting
   PC3.musicStyle = function () { var v = null; try { v = localStorage.getItem('pc3d.music'); } catch (e) {} return v === 'classic' ? 'classic' : 'rock'; };
   PC3.setMusicStyle = function (v) { try { localStorage.setItem('pc3d.music', v); } catch (e) {} };
+  // v1.0.9 THE SOUND KEY (the pause screen): ON > NO MUSIC > OFF > ON. Your own volumes come back when it is ON again
+  // ('pc3d.vol' = what they were; the sliders in SETTINGS are the same two numbers).
+  PC3.soundMode = function () { var v = PC.audio.getVols(), m = v.music > 0.004, s = v.sfx > 0.004; return m && s ? 'on' : s ? 'nomusic' : m ? 'music' : 'off'; };
+  PC3.soundLabel = function () { return 'SOUND: ' + { on: 'ON', nomusic: 'NO MUSIC', music: 'MUSIC ONLY', off: 'OFF' }[PC3.soundMode()]; };
+  PC3.soundFlip = function () {
+    var A = PC.audio, v = A.getVols(), at = PC3.soundMode(), K = null;
+    try { K = JSON.parse(localStorage.getItem('pc3d.vol') || 'null'); } catch (e) {}
+    K = K && typeof K === 'object' ? K : {};
+    if (v.music > 0.004) K.m = v.music; if (v.sfx > 0.004) K.s = v.sfx;
+    try { localStorage.setItem('pc3d.vol', JSON.stringify(K)); } catch (e2) {}
+    if (at === 'on') A.setMusicVol(0);
+    else if (at === 'nomusic') A.setSfxVol(0);
+    else { A.setMusicVol(K.m > 0.004 ? Math.min(1, K.m) : 0.1); A.setSfxVol(K.s > 0.004 ? Math.min(1, K.s) : 0.85); }
+    return PC3.soundMode();
+  };
   // route the game's music calls: ROCK SYNTH (this file) or CLASSIC (the mp3 sets)
   PC3.installMusic = function () {
     if (!PC.audio || PC.audio._pc3) return;

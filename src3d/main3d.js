@@ -218,6 +218,7 @@ window.PC3 = window.PC3 || {};
           '<div class="note">Keys: R big move, Q E turn, T G tilt, Z X zoom, V presets</div></div>'), [
           { label: 'KEEP GOING', main: true, fn: function () { hud.closeCards(); run.state = 'play'; } },
         ].concat(run.endless ? [{ label: 'FINISH LUNCH', fn: function () { hud.closeCards(); run.finishEnd(false); } }] : []).concat([      // v0.99.98 stop when you like: your record counts
+          { label: PC3.soundLabel(), id: 'soundBtn', fn: function () { PC3.soundFlip(); var b = document.getElementById('soundBtn'); if (b) b.textContent = PC3.soundLabel(); } },      // v1.0.9
           { label: autoLabel(), id: 'autoBtn', fn: function () { PC3.camAuto(!PC3.camAuto()); var b = document.getElementById('autoBtn'); if (b) b.textContent = autoLabel(); } },
           { label: viewLabel(), id: 'viewBtn', fn: function () { PC3.camPreset(); PC3.camSave(); var b = document.getElementById('viewBtn'); if (b) b.textContent = viewLabel(); } },
           { label: 'RESET CAMERA', fn: function () { PC3.camPreset(1); PC3.camSave(); } },   // v0.99.19: CLOSE is the default

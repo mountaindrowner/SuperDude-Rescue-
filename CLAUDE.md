@@ -78,7 +78,7 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
 - v0.99.17 (Mark): the game is Main Street 3D; the story is set aside.
   `index.html` redirects to `play3d.html`; `index.html?classic=1` still opens
   the old 2D title (Story + Snack Attack) - the regression suites use it.
-- **Run `node tests/snack3d_acceptance.js` before every ship (must be 295/295,
+- **Run `node tests/snack3d_acceptance.js` before every ship (must be 299/299,
   ~6 minutes; `ONLY='regex'` runs a few).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
   latch, hopping over low props, all 6 stages + bosses, level-up cards, death
@@ -452,8 +452,8 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
   think of courses. Bots: `ENDLESS=1`. EVERY WEAPON MUST HURT A BOSS (F66): `run.boss` is NOT in `run.enemies`; use `near` / `nearest`, or look at both (the suite checks all).
 - PHASE 8, HOW IT FEELS + DANNY'S TIPS (v0.99.99, DECISIONS F67, F68): `src3d/feel3d.js` (loaded after events3d) + `FEEL3D`, `TIPS3D`. SNACK SLAM: `slamTry` (the slide key in the
   air), `run.slamA`, `slamLand`; `run.squash` (+ short, - tall) drawn by `drawSquash`; `feelCam` owns `cam.fov` during play. TIPS: `PC3.TIPS` rows (`when`, `say`, `mem`, `did`),
-  run state 'tip', `hud.tipCard` / `tipClear`, seen ones in `pc3d.rec` `.tips`, off = `.tipsOff`. Tests + bots set `R.noTips = true` (else the run waits in state 'tip'). The build is at 510 of
-  511 files: no more new files.
+  run state 'tip', `hud.tipCard` / `tipClear`, seen ones in `pc3d.rec` `.tips`, off = `.tipsOff`. Tests + bots set `R.noTips = true` (else the run waits in state 'tip'). (The build was at 510 of
+  511 files then; it is 221 since v1.0.9.)
 - VERSION 1.0 (v1.0.0, DECISIONS F69, F70): EVERY PAGE + WINDOW FITS: pages = `.f-page > .ui-panel` capped to the screen, only the middle (`.f-hero`, `.f-shoplist`,
   `.f-how`, `.f-set`, `.f-stages`) scrolls; `F.fit` shrinks the main menu; `hud.menu` = `.h-menup` (`two` columns when wide); `hud.fitWin` shrinks cards + dares. The suite
   checks 9 pages + 4 windows at 6 sizes: a new page needs one of those middle classes. PRESS KIT: `itch/PAGE.md`, `itch/v1/`, `tools/press3d.js <out> <scene>` (GIF=1), `tools/cover3d.js`.
@@ -478,6 +478,9 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
   is left on the ground); anything new that drops loot must survive both. RunSave also keeps `ch` (chests, `_owed` = the one whose window is open), `owe` (miniboss, giant, city event), and lets go of a run it can not read.
   `Soup` shapes are numbers only (`VertexData`, never a mesh); `S.rock` = a 20-sided ball. HOTPLATE is built in idle time or under the loading card (`mechRig`), a horizon when first shown (`Sky.ringOf`). NEVER read
   `clientWidth` / `offsetWidth` in a frame: use `PC3.viewW` / `viewH`. The outline's depth pass takes `getCustomRenderList`, never a `renderListPredicate`. A flag's files load only with the flag (play3d.html list).
+- v1.0.9 (DECISIONS F82; tests group 'v109'): THE DOWNLOAD IS THE 3D GAME ONLY (221 files, 24 MB zipped): `tools/keep3d.js` takes the 2D game out of the BUILD (never the project: `index.html?classic=1`, its art,
+  music and suites stay here). It keeps what the 3D code NAMES: a picture key must appear as a literal or as `'prefix_' + x`, and music only through `startMusic('set')`, or it will be missing from the build. There is room for
+  new files again. THE SOUND KEY: `PC3.soundFlip / soundMode / soundLabel` (sound3d.js, `pc3d.vol`). BIG FRANK is round: `Soup.lathe(profile, sides, col)` + `limb(col, w, h, end)` in models3d.js; use them for round shapes.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are three zones of 3:00 (ZONES3D; it was one 7:00 run) (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

@@ -16,6 +16,10 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-25 - v1.0.9 (page Version 125): HIS THREE + THE 2D GAME OUT (F82).** FREEZE RAY and SMOOTHIE STRAW about 4x stronger before they evolve; BIG FRANK round; a SOUND key on pause; the download is the 3D game only (221 files, 24 MB).
+  Suite 299/299.
+  NEXT: Mark uploads 1.0.9 and plays it on his phone; his notes decide. Offered and open: a seventh stage.
+
 - **2026-12-25 - v1.0.8 (page Version 124): THE CLEANUP SWEEP (F81).** Loot carried through portals and at the win; KEEP GOING forgets nothing; the menu in about half the time, smoother crowds; dead code out (run3d 4,837 -> ~4,650 lines).
   - Fixed on the way: index.html fetched the whole 2D game while redirecting; an old "pixel skins" pick stuck with no way back; trees kept evening light after a lost graphics card; the 2D cutscenes' hiss.
   - Checked with a build fingerprint, picture compare and replayed runs (scratch tools, not in the repo); 21 random restarts all recovered.

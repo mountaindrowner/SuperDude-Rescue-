@@ -1161,7 +1161,7 @@ window.PC3 = window.PC3 || {};
     freeze: function (w, dt, k, st) {                  // FROST SHOTS
       if (!cool(this, w, dt, st)) return;
       var n = w.bolts + (st.extraProj || 0), a = aimAt(this, 380);
-      for (var i = 0; i < n; i++) this.shoot('icebolt', this.px, this.py, a + (i - (n - 1) / 2) * 0.22, 480 * st.projMult, 0.9, w.dmg * k, w.evolved ? 2 : 0, w.evolved,
+      for (var i = 0; i < n; i++) this.shoot('icebolt', this.px, this.py, a + (i - (n - 1) / 2) * 0.22, 480 * st.projMult, 0.9, w.dmg * k, w.evolved ? 3 : 2, w.evolved,
         { slow: w.slowMs / 1000 * (st.durMult || 1), sc: w.evolved ? 1.6 : 1.2, col: PC3.COL.cyan });
       if (PC.audio) PC.audio.weaponVoice('freeze');
     },

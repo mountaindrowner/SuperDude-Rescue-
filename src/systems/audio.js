@@ -344,7 +344,7 @@ window.PC = window.PC || {};
     getVols: function () { return { music: VOLS.music, sfx: VOLS.sfx }; },
     setMusicVol: function (v) {
       VOLS.music = Math.max(0, Math.min(1, v));
-      if (musicGain) musicGain.gain.value = VOLS.music;
+      if (musicGain) { try { musicGain.gain.cancelScheduledValues(0); } catch (e0) {} musicGain.gain.value = VOLS.music; }      // v1.0.9 (a dip that was still coming back up brought the music with it)
       if (musicEl) {
         musicEl.volume = VOLS.music;
         try { if (VOLS.music < 0.005) musicEl.pause(); else if (musicEl.paused && curSet) { var q = musicEl.play(); if (q && q.catch) q.catch(function () {}); } } catch (e2) {}      // v1.0.7 an iPhone ignores .volume: 0 really stops it

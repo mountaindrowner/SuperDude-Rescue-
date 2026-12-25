@@ -635,6 +635,13 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   - SPEED (phone setup, CPU slowed 4x): the menu 13.5 s -> 7 s; a crowded fight 184 -> 150 ms a frame; the worst hitch 1.4 -> 0.33 s.
   - OPEN, his call: the old 2D game (`?classic=1`) is about 400 of the 510 files but only a few MB. The 24 MB of mp3 music must stay either way: SETTINGS > MUSIC: CLASSIC plays it in 3D.
 
+- **F82. ALL THREE, AND THE 2D GAME OUT OF THE DOWNLOAD** (Mark, 2026-12-25: "Go, do all three, and take the 2D game out").
+  - THE TWO WEAK WEAPONS at level 8, crowd damage a second (the middle one is ~590, `tools/audit3d.js`): FREEZE RAY 101 -> 471 (hits harder, and the ice shot goes through 2 snacks); SMOOTHIE STRAW 120 -> 409 (hits harder,
+    drinks from 2 snacks from the start) and it still heals, never more than before. Evolved: BLIZZARD RAY 592 -> 1306, MEGA SMOOTHIE 955 -> 1191 (the middle is 1343). PokéBonk's own drain and orb sit below its bolts too, because they do something else as well: so these stop short of the middle on purpose.
+  - BIG FRANK ROUND: one turned sausage with a belly, round arms, gloves and boots; same height, face, moves and hit size. Closes the open "round shapes" request from v0.86.0.
+  - A SOUND KEY on the pause screen: ON, NO MUSIC, OFF; your volumes come back.
+  - THE 2D GAME (Story + Snack Attack) is not in the download or on the claude.ai page any more; it stays in the project. 510 -> 221 files, 41 -> 24 MB zipped. Correction to F81: only 7 of the 22 music files are the 3D game's.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds
@@ -725,7 +732,7 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
 1. ~~Other stages vs. MAP_DESIGN.~~ Done (W9): Mark said "Do it"; all four
    rebuilt, v0.99.43 to v0.99.46.
 2. **Big Frank's "round shapes".** Mark asked for rounder shapes (v0.86.0).
-   His moves were done; the body is still six-sided cylinders.
+   DONE in v1.0.9 (F82).
 3. **Plan questions with no answer yet**: difficulty target, platforms and
    gamepad, price and release (BUILD_PLAN_3D section 2).
 4. **Hidden heroes**: when (or whether) Victoria, Josh and Nayah come back.
