@@ -116,6 +116,13 @@ window.PC3 = window.PC3 || {};
         [7, 10, 12, null, 15, 12, 10, -1], [9, null, 13, 16, 13, null, 9, -1],
         [17, null, 15, 13, 12, null, 15, 17], [20, null, 17, 15, 13, 12, 10, 8],
         [12, 13, 15, 17, 19, null, 17, 15], [21, null, 16, -1, 13, 9, 14, null]] },
+    // SNOW CONE PEAK (v1.1.0): a bright, skating tune in G major, with little bell runs
+    peak: { bpm: 144, lead: 67, roots: [43, 47, 48, 50, 40, 48, 45, 50],
+      melody: [
+        [12, null, 16, 19, 24, null, 19, 16], [11, 14, 19, null, 23, 19, 14, -1],
+        [17, null, 21, 24, 21, 17, 12, null], [14, 18, 21, null, 26, 24, 21, -1],
+        [16, 19, 21, 23, 24, null, 21, 19], [24, null, 21, 19, 17, null, 16, 14],
+        [12, 14, 16, 17, 21, null, 19, 17], [18, null, 21, -1, 26, 21, 19, null]] },
     boss: { bpm: 166, lead: 62, roots: [38, 34, 36, 33, 38, 34, 31, 33],
       melody: [
         [12, null, null, 10, 12, 15, 13, 12], [10, null, 8, 10, 13, null, 10, 8],
@@ -128,7 +135,7 @@ window.PC3 = window.PC3 || {};
     mode: null, intensity: 0, rate: 1, step: 0, next: 0, timer: null, speed: 1,
     play: function (set) {
       if (!A()) return;
-      var mode = set === 'boss' ? 'boss' : (set === 'results' || set === 'gameover') ? 'off' : PC3.stageId === 'park' ? 'park' : PC3.stageId === 'suburbs' ? 'suburb' : PC3.stageId === 'labs' ? 'labs' : PC3.stageId === 'under' ? 'under' : 'city';
+      var mode = set === 'boss' ? 'boss' : (set === 'results' || set === 'gameover') ? 'off' : PC3.stageId === 'park' ? 'park' : PC3.stageId === 'suburbs' ? 'suburb' : PC3.stageId === 'labs' ? 'labs' : PC3.stageId === 'under' ? 'under' : PC3.stageId === 'peak' ? 'peak' : 'city';
       if (mode === 'off') { this.stop(); return; }
       if (this.mode === mode && this.timer) return;
       var was = !!this.timer;

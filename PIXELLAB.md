@@ -14,6 +14,11 @@
 > to be regenerated. If you think the account is empty, you are
 > wrong — check `/v2/balance` and keep going.
 >
+> **UPDATE 2026-12-31: `generations` IS WHAT IS LEFT (their openapi says "remaining this billing
+> period"). When it reads 0 the month IS used up, and calls do NOT fail: they silently spend the
+> `usd` wallet, which is Mark's real money (5 characters = about $0.05). READ `/v2/balance` BEFORE A
+> BATCH; at 0, stop and tell Mark. Do not spend the wallet without his yes.**
+>
 > ## THE HEADLINE (2026-07-22): USE THE V2 API
 >
 > There are TWO APIs. Everything below the v1 section was learned on

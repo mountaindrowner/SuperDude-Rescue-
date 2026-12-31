@@ -1002,7 +1002,7 @@ window.PC3 = window.PC3 || {};
     buttress(S, 4, 0.2, 0.26, bark); S.cyl(0.24, 0.36, 1.5, 7, bark, [0, 0.75, 0]); S.box(0.8, 0.12, 0.12, bark, [0.28, 1.4, 0.05], [0, 0.4, 0.7]); S.box(0.7, 0.12, 0.12, bark, [-0.26, 1.4, -0.05], [0, 0.3, -0.7]); crown(S, 0, 2.35, 1.2, 0.5 + v, G);
     for (var k = 0; k < 17; k++) { var a = k * 2.4, y = 1.75 + ((k * 5) % 11) / 11 * 1.35, r = Math.sqrt(Math.max(0.05, 1 - Math.pow((y - 2.4) / 1.05, 2))) * 1.24; S.ball(0.17, k % 5 ? FC : '#ffffff', [Math.cos(a) * r, y, Math.sin(a) * r]); if (k % 5 === 0) S.ball(0.17, FC, [Math.cos(a) * r, y - 0.03, Math.sin(a) * r], [1.02, 0.95, 1.02]); }
   };
-  var TREE_VARIANTS = PC3.TREE_VARIANTS = { fruit: 3, oak: 3, giant: 4, jtree: 4, palm: 3, banana: 2, cacao: 2 };
+  var TREE_VARIANTS = PC3.TREE_VARIANTS = { snowpine: 3, fruit: 3, oak: 3, giant: 4, jtree: 4, palm: 3, banana: 2, cacao: 2 };
   var SIMPLE = {
     gem0: function (S) { S.gem(0.13, '#35d0ff', [0, 0, 0], [1, 1.5, 1]); },
     gem1: function (S) { S.gem(0.16, '#a8e04a', [0, 0, 0], [1, 1.5, 1]); },
@@ -1639,7 +1639,7 @@ window.PC3 = window.PC3 || {};
     girder: 1, frame: 1, crane: 1, rubble: 1, cone: 1, barrier: 1, flood: 1, floodGlow: 1, stall: 1, container: 1, ledge: 1, rail: 1, bollard: 1, sitefence: 1, holoPost: 1, holoGlow: 1 };
 
 
-  var BOSS_SC = { guardian: 2.9, frank: 3.3, broc: 3.0, cake: 2.9, vending: 2.7, gloop: 2.8 };   // run3d STAGE_DEF boss sc
+  var BOSS_SC = { guardian: 2.9, frank: 3.3, broc: 3.0, cake: 2.9, vending: 2.7, gloop: 2.8, yeti: 2.8 };   // run3d STAGE_DEF boss sc
   // v0.99.54 the LAB (lab3d.js) builds its stations with the same soup + face bits
   // v0.99.61 A RAINFOREST CROWN: a dark underside, a mid layer of flat leaf masses, a few sunlit
   // tops, and long leaf blades poking out round the rim (so it reads as jungle, not a round park tree)
@@ -1651,6 +1651,8 @@ window.PC3 = window.PC3 || {};
     for (n = 0; n < 14; n++) { a = n / 14 * 6.28 + sd * 2; S.box(R * 0.75, 0.05, R * 0.2, n % 2 ? CC[2] : CC[3], [cx + Math.cos(a) * R * 1.05, cy - R * 0.05, Math.sin(a) * R * 1.05], [0, -a, -0.45 - (n % 3) * 0.12]); }
   }
   PC3.Soup = Soup;
+  // v1.1.0 what a stage's own file needs to add its models before they are built (peak3d.js; models: the lists above and below)
+  PC3.ModelKit = { BUILD: BUILD, SIMPLE: SIMPLE, TREEB: TREEB, STATIC: STATIC, GLOWY: GLOWY, ASIDE: {}, BOXASIDE: {}, leg: leg, arm: arm, limb: limb, eyes: eyes, grin: grin, mottle: mottle, hash: hash };
   PC3.Models = function (sc) {
     scene = sc;
     sc.onBeforeRenderObservable.add(function () {
@@ -1665,7 +1667,7 @@ window.PC3 = window.PC3 || {};
       DEN = TEX.den * (BOSS_SC[k] || 1);     // bosses are drawn ~3x: finer grain so their pixels match the crowd's
       var d = BUILD[k]();
       DEN = TEX.den;
-      var boss = k === 'frank' || k === 'broc' || k === 'cake' || k === 'vending' || k === 'gloop' || k === 'guardian';
+      var boss = !!BOSS_SC[k];
       var m = { h: d.h, hips: d.hips, shoulders: d.shoulders || null, armOut: d.armOut || 0.16, face: d.face || null,
         body: new PC3.Inst(d.body.mesh('m_' + k, M.lit), boss ? 4 : 128),
         leg: d.leg ? new PC3.Inst(d.leg.mesh('m_' + k + '_leg', M.lit), boss ? 8 : 256) : null,
@@ -1742,8 +1744,8 @@ window.PC3 = window.PC3 || {};
       SIMPLE[s](S);
       var inst = new PC3.Inst(S.mesh('m_' + s, GLOWY[s] ? M.glow : GEMMY[s] ? M.gem : M.lit), STATIC[s] ? 256 : 64);
       if (STATIC[s]) inst.static = true;
-      if (s === 'lamp' || s === 'lampBulb' || s === 'flood' || s === 'floodGlow' || s === 'lantern' || s === 'lanternGlow' || s === 'strut' || s === 'sprout' || s === 'gcandle' || s === 'bumper' || s === 'cfork' || s === 'cknife' || s === 'cspoon' || s === 'bakeryTop' || s === 'donutTop' || s === 'cakeTop' || s === 'ringpost') inst.stepsAside = true;
-      if (s === 'labBlock' || s === 'labRoof' || s === 'greenhouse' || s === 'container' || s === 'subcar') inst.boxAside = true;
+      if (s === 'lamp' || s === 'lampBulb' || s === 'flood' || s === 'floodGlow' || s === 'lantern' || s === 'lanternGlow' || s === 'strut' || s === 'sprout' || s === 'gcandle' || s === 'bumper' || s === 'cfork' || s === 'cknife' || s === 'cspoon' || s === 'bakeryTop' || s === 'donutTop' || s === 'cakeTop' || s === 'ringpost' || PC3.ModelKit.ASIDE[s]) inst.stepsAside = true;
+      if (s === 'labBlock' || s === 'labRoof' || s === 'greenhouse' || s === 'container' || s === 'subcar' || PC3.ModelKit.BOXASIDE[s]) inst.boxAside = true;
       this.set[s] = inst;
       // v0.99.40 FLAT (Mark: "flatten what we can flatten"): round props that never
       // move are drawn as one upright picture of themselves (2 triangles, not
@@ -1757,9 +1759,9 @@ window.PC3 = window.PC3 || {};
   // play camera) into a small texture; each copy is then an upright quad that
   // turns to face the camera (around Y only, so trees stay upright). Same
   // begin / add / end as PC3.Inst, so city3d's prop code does not change.
-  var FLAT = { fruit: 1, oak: 1, giant: 1, banana: 1, fern: 1, jtree: 1, palm: 1, cacao: 1, tree: 1, pine: 1, bush: 1, coil: 1, reactor: 1, tank: 1, crystal: 1, stalag: 1, shroom: 1 };
+  var FLAT = { snowpine: 1, fruit: 1, oak: 1, giant: 1, banana: 1, fern: 1, jtree: 1, palm: 1, cacao: 1, tree: 1, pine: 1, bush: 1, coil: 1, reactor: 1, tank: 1, crystal: 1, stalag: 1, shroom: 1 };
   PC3.FLAT = FLAT;
-  var IMP_CUT = { fruit: 1, oak: 1, giant: 1, jtree: 1, palm: 1, cacao: 1, banana: 1, tree: 1, pine: 1 };   // v0.99.61 tall pictures that turn see-through in front of the hero
+  var IMP_CUT = { snowpine: 1, fruit: 1, oak: 1, giant: 1, jtree: 1, palm: 1, cacao: 1, banana: 1, tree: 1, pine: 1 };   // v0.99.61 tall pictures that turn see-through in front of the hero
   var IMP_PITCH = 0.42, IMP_FLIP = 1;
   // the variant keys (giant1, giant2 ...): models, static, flat pictures, see-through like their species
   Object.keys(TREE_VARIANTS).forEach(function (sp) {

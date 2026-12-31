@@ -52,7 +52,7 @@ window.PC3 = window.PC3 || {};
         var b = sol[i];
         // the park's things: trees as dark dots, rocks grey, hedges, play sets sandy
         if (b.kind === 'tree' || b.kind === 'rock' || b.kind === 'hedge' || b.kind === 'play' || b.kind === 'pillar' || b.kind === 'ruinwall' || b.kind === 'house' || b.kind === 'candy' || b.kind === 'lab' || b.kind === 'machine' || b.kind === 'subcar' || b.kind === 'cave') {
-          g.fillStyle = { tree: '#1c3f20', rock: '#8a877d', hedge: PC3.District.stage === 'labs' ? '#3a4050' : PC3.District.stage === 'under' ? '#2e2840' : '#122a15', play: '#d9c08a', pillar: '#c9c2b0', ruinwall: '#c9c2b0', house: b.house && b.house.bakery ? '#ff9ecb' : '#e8d8c8', candy: '#ff6fb5', lab: '#dfe6ee', machine: b.what === 'reactor' ? '#a8e04a' : '#b0b6c8', subcar: '#cfd4e8', cave: b.what === 'crystal' ? '#9ae8ff' : b.what === 'shroom' ? '#e04a6a' : '#8a80a2' }[b.kind];
+          g.fillStyle = { tree: '#1c3f20', rock: '#8a877d', hedge: PC3.District.stage === 'labs' ? '#3a4050' : PC3.District.stage === 'under' ? '#2e2840' : PC3.District.stage === 'peak' ? '#7fa8cc' : '#122a15', play: '#d9c08a', pillar: '#c9c2b0', ruinwall: '#c9c2b0', house: b.house && b.house.bakery ? '#ff9ecb' : '#e8d8c8', candy: '#ff6fb5', lab: '#dfe6ee', machine: b.what === 'reactor' ? '#a8e04a' : '#b0b6c8', subcar: '#cfd4e8', cave: b.what === 'crystal' ? '#9ae8ff' : b.what === 'shroom' ? '#e04a6a' : '#8a80a2' }[b.kind];
           if (b.kind === 'tree') { g.beginPath(); g.arc((b.x + b.w / 2 - this.x0) * k, (b.y + b.h / 2 - this.y0) * k, Math.max(1.5, 22 * k), 0, Math.PI * 2); g.fill(); }
           else g.fillRect((b.x - this.x0) * k, (b.y - this.y0) * k, Math.max(1, b.w * k), Math.max(1, b.h * k));
           continue;

@@ -132,5 +132,7 @@ window.PC3 = window.PC3 || {};
     cola: [hx('#6e3f1e'), hx('#d93a3a')], nuggetbox: [hx('#d93a3a'), hx('#d9a05a')], nugget: [hx('#d9a05a'), hx('#f2c33c')],
     blob: [hx('#7fd04a'), hx('#d8ffb0')], drip: [hx('#c8792a'), hx('#f7f0e0')], stinky: [hx('#f7c24a'), hx('#8fd06a')], core: [hx('#c8302a'), hx('#f4e2a8')], eggy: [hx('#f7efe0'), hx('#f2c33c')],
     moldy: [hx('#e8c890'), hx('#7fb05a')], heap: [hx('#8a7a5a'), hx('#c9803a')], gloop: [hx('#8a4ac0'), hx('#7fd04a')],
+    icecube: [hx('#a8e4ff'), hx('#ffffff')], scoop: [hx('#ff8fc0'), hx('#e0a458')], waffle: [hx('#d99a3c'), hx('#dff4ff')], icesand: [hx('#4a2a1e'), hx('#fff6ea')], tvdinner: [hx('#b8c4d8'), hx('#5fae3a')],
+    icepop: [hx('#ff5a6a'), hx('#e8c890')], softserve: [hx('#fff6ea'), hx('#e0a458')], snowball: [hx('#ffffff'), hx('#c4dcf4')], yeti: [hx('#ffffff'), hx('#ff8fc0')],
     gloopbat: [hx('#6a4a9a'), hx('#4a3a7a')], slimeball: [hx('#3ab0a0'), hx('#c8fff4')], slimelet: [hx('#3ab0a0'), hx('#c8fff4')] };
 })();

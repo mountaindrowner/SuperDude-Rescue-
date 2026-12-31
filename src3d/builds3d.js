@@ -23,7 +23,9 @@ window.PC3 = window.PC3 || {};
   var LOOKS = {
     stone: { b: ['#bdb6a6', '#afa797', '#c9c2b3', '#b6ad9b'], cap: ['#e4ddcd', '#d6cebc'], step: ['#d8d1c1', '#cbc3b1'], nose: '#f0eadc' },
     rock:  { b: ['#8f8778', '#7f7768', '#9c9484', '#877e6c'], cap: ['#7fae52', '#74a24a'], step: ['#a9784a', '#9b6b3f'], nose: '#c99a64' },
-    cake:  { b: ['#e2a866', '#fff1e2', '#eab878', '#ffe6ee'], cap: ['#ff9ecb', '#ffb0d5'], step: ['#d99a52', '#c98a44'], nose: '#fff6fa' },      // v0.99.86 a giant layer cake: sponge, cream, dripping icing, wafer stairs
+    cake:  { b: ['#e2a866', '#fff1e2', '#eab878', '#ffe6ee'], cap: ['#ff9ecb', '#ffb0d5'], step: ['#d99a52', '#c98a44'], nose: '#fff6fa' },
+    ice:   { b: ['#a9d4f2', '#97c6ea', '#bfe2f8', '#9fcdee'], cap: ['#ffffff', '#eef6ff'], step: ['#d3e4f6', '#c2d8ee'], nose: '#ffffff' },      // v1.1.0 blocks of ice under fresh snow
+    // a giant layer cake: sponge, cream, dripping icing, wafer stairs
   };
   // a chunky 20-sided boulder (a ball is 80: a whole ledge of them cost more than the rest of the park)
   function boulder(S, r, col, p, s) { S.rock(r, col, p, [p[0] * 3.1, p[2] * 2.3, 0], s); }

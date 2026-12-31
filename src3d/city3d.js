@@ -504,6 +504,7 @@ window.PC3 = window.PC3 || {};
     var KEYS = ['lamp', 'lampBulb', 'hydrant', 'bin', 'bench', 'planter', 'tree', 'fountain', 'water', 'tower', 'ac', 'scaffold', 'ramp',
       'pine', 'rock', 'bush', 'hedge', 'slide', 'swings', 'pillar', 'pillarB', 'ruinwall', 'houseBody', 'houseRoof', 'bakeryTop', 'lollipop', 'candycane', 'fence', 'labBlock', 'labRoof', 'tank', 'crates', 'reactor', 'coil', 'pipes', 'labwall', 'crystal', 'stalag', 'shroom', 'subcar', 'sewerpipe', 'lantern', 'lanternGlow', 'cavewall',
       'girder', 'frame', 'crane', 'rubble', 'cone', 'barrier', 'flood', 'floodGlow', 'stall', 'container', 'ledge', 'rail', 'bollard', 'sitefence',
+      'snowpine', 'chalet', 'icepops', 'icecubes', 'scoopman', 'snowbank', 'sugarigloo', 'wafer', 'skirack', 'peabag',      // v1.1.0 SNOW CONE PEAK
       'cans', 'bottles', 'binbag', 'fishbone', 'cfork', 'cknife', 'cspoon', 'greenhouse', 'globe0', 'globe1', 'globe2', 'barrels', 'forklift', 'pallet', 'genset', 'bumper', 'oak', 'fruit', 'sprout', 'strut', 'houseIcing', 'shopFront', 'donutTop', 'cakeTop', 'gcandle', 'digger', 'ringpost', 'giant', 'banana', 'fern', 'jtree', 'palm', 'cacao', 'tent', 'campfire', 'fireGlow', 'radio', 'idolhead', 'brazier', 'totem', 'wreck', 'treedeck', 'bridge', 'hut', 'ballring', 'arch', 'vrock'];   // v0.99.60 the jungle island
     var TV = PC3.TREE_VARIANTS || {};
     Object.keys(TV).forEach(function (sp) { for (var vv = 1; vv < TV[sp]; vv++) KEYS.push(sp + vv); });   // v0.99.62 the tree variants

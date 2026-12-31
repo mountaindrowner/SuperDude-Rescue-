@@ -126,6 +126,22 @@ window.PC3 = window.PC3 || {};
     return cv;
   }
 
+  // v1.1.0 THE SNOWY MOUNTAINS on the horizon (recipe skyline 'alps'): three ranges with snow caps, pines at the foot
+  function paintAlps(W, H, seed) {
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var g = cv.getContext('2d'), n = 0;
+    function rnd() { var x = Math.sin((++n) * 127.1 + seed * 31.7) * 43758.5453; return x - Math.floor(x); }
+    [['#9db9de', '#e6f1fc', '#87a5cf', 0.60, 112, 66], ['#7f9fce', '#f4faff', '#6b8bbd', 0.70, 74, 44], ['#6a8cba', '#ffffff', '#587aa8', 0.80, 46, 26]].forEach(function (L) {
+      var base = H * L[3]; g.fillStyle = L[0]; g.fillRect(0, base, W, H);
+      for (var x = L[4] * 0.6; x < W - L[4] * 0.6; x += L[4] * (0.55 + rnd() * 0.4)) {      // (nothing crosses the picture's edge: it repeats)
+        var h = L[5] * (0.6 + rnd() * 0.5) | 0, hw = L[4] * 0.6, cap = 0.38 + rnd() * 0.14;
+        for (var y = 0; y <= h; y++) { var f = y / h, w = hw * f, jag = ((y * 7) % 5) - 2, X0 = x - w, X1 = x + w; g.fillStyle = f < cap + jag * 0.03 ? L[1] : L[0]; g.fillRect(X0 | 0, base - h + y | 0, X1 - X0 | 0, 1); g.fillStyle = f < cap + jag * 0.03 ? '#c4d9f0' : L[2]; g.fillRect(x + w * 0.12 + jag | 0, base - h + y | 0, w * 0.88 | 0, 1); }
+      }
+    });
+    for (var t = 4; t < W - 8; t += 5 + rnd() * 7) { var th = 7 + rnd() * 9 | 0, by = H * 0.86; g.fillStyle = rnd() < 0.5 ? '#3f6f7c' : '#4c7f86'; for (var q = 0; q < th; q++) g.fillRect(t - q * 0.32 | 0, by - th + q | 0, q * 0.64 + 1 | 0, 1); g.fillStyle = '#eaf4ff'; g.fillRect(t - 1 | 0, by - th | 0, 2, 2); }
+    g.fillStyle = '#e4effa'; g.fillRect(0, H * 0.86 | 0, W, H);
+    return cv;
+  }
+
   // v0.99.87 A RESEARCH CITY on the horizon (recipe skyline 'works'): towers, domes, stacks, dishes
   function paintWorks(W, H, seed) {
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var g = cv.getContext('2d'), n = 0;
@@ -201,7 +217,7 @@ window.PC3 = window.PC3 || {};
       // v1.0.8 a horizon is painted when a stage first shows it (all six were painted at start-up: 1 MB each,
       // and a game shows one). A phone lets the last one go when the stage changes; they paint the same again.
       var RINGS = { land: ['pcRingTex', paintRing, 7, 'landTex'], sea: ['pcRingSeaTex', paintSea, 7, 'seaTex'], city: ['pcRingCityTex', paintCity, 5, 'cityTex'],
-        roofs: ['pcRingRoofTex', paintRoofs, 9, 'roofTex'], works: ['pcRingWorksTex', paintWorks, 11, 'worksTex'], cave: ['pcRingCaveTex', paintCave, 13, 'caveTex'] }, made = {}, sky = this;
+        roofs: ['pcRingRoofTex', paintRoofs, 9, 'roofTex'], works: ['pcRingWorksTex', paintWorks, 11, 'worksTex'], cave: ['pcRingCaveTex', paintCave, 13, 'caveTex'], alps: ['pcRingAlpsTex', paintAlps, 17, 'alpsTex'] }, made = {}, sky = this;
       this.ringOf = function (kind) { var Q = RINGS[kind] || RINGS.land, k = RINGS[kind] ? kind : 'land'; return made[k] || (made[k] = ringTex(Q[0], Q[1](1024, 128, Q[2]))); };
       this.ringDrop = function (kind) { if (made[kind] && made[kind] !== sky.rm.diffuseTexture) { made[kind].dispose(); delete made[kind]; } };
       Object.keys(RINGS).forEach(function (k) { Object.defineProperty(sky, RINGS[k][3], { configurable: true, get: function () { return sky.ringOf(k); } }); });      // sky.landTex, sky.seaTex ...
@@ -236,7 +252,7 @@ window.PC3 = window.PC3 || {};
     }
     // tinted toward the fog (far hills melt in; the sea only a little, it is already sky-pale)
     this.mat.setFloat('cave', kind === 'cave' ? 1 : 0); if (kind === 'cave') this.mat.setColor3('top', new BABYLON.Color3(0.13, 0.1, 0.21));
-    this.rm.emissiveColor = BABYLON.Color3.Lerp(new BABYLON.Color3(1, 1, 1), f, kind === 'sea' ? 0.2 : kind === 'city' || kind === 'roofs' || kind === 'works' ? 0.4 : kind === 'cave' ? 0.3 : 0.45);
+    this.rm.emissiveColor = BABYLON.Color3.Lerp(new BABYLON.Color3(1, 1, 1), f, kind === 'sea' ? 0.2 : kind === 'city' || kind === 'roofs' || kind === 'works' ? 0.4 : kind === 'alps' ? 0.22 : kind === 'cave' ? 0.3 : 0.45);
     this.rm.diffuseColor = new BABYLON.Color3(0, 0, 0);
   };
 })();

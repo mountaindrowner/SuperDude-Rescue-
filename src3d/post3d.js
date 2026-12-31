@@ -103,7 +103,7 @@ window.PC3 = window.PC3 || {};
       // v1.0.8: it used to be handed EVERY mesh of the game each frame (about 670, in view or not, so it drew
       // more triangles than the picture itself), and a list that starts from empty makes the engine check the
       // lighting of every mesh again: 700 checks a frame, for nothing.
-      var NO_INK = /^snackSprites_|^shadow|^beamQuad|^decal|^holo|^w(Pond|River|Sea)|^pcSky|^pcRing/, inked = [];
+      var NO_INK = /^snackSprites_|^shadow|^beamQuad|^decal|^holo|^w(Pond|River|Sea)|^pcSky|^pcRing|^peak_snowfall/, inked = [];
       dm.getCustomRenderList = function (layer, meshes, n) {
         inked.length = 0;
         for (var i = 0; i < n; i++) { var m = meshes[i]; if (m._pcInk === undefined) m._pcInk = !NO_INK.test(m.name); if (m._pcInk) inked.push(m); }

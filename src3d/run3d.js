@@ -15,6 +15,8 @@ window.PC3 = window.PC3 || {};
                apple: { h: 1.2, r: 13 }, peeler: { h: 1.4, r: 13 }, banana: { h: 1.6, r: 16 }, tomato: { h: 1.4, r: 17 }, melon: { h: 1.9, r: 24 },
                // THE UNDERGROUND (v0.99.8)
                blob: { h: 1.0, r: 12 }, drip: { h: 1.05, r: 9 }, eggy: { h: 1.35, r: 15 }, moldy: { h: 1.4, r: 16 }, heap: { h: 1.9, r: 24 },
+               // SNOW CONE PEAK (v1.1.0)
+               icecube: { h: 1.05, r: 12 }, scoop: { h: 1.25, r: 12 }, waffle: { h: 1.35, r: 15 }, icesand: { h: 1.35, r: 17 }, tvdinner: { h: 1.9, r: 24 },
                // SUPER DUDE LABS (v0.99.7)
                zipper: { h: 1.0, r: 11 }, sodacan: { h: 1.35, r: 14 }, chipbag: { h: 1.4, r: 16 }, menace: { h: 1.4, r: 20 }, burger: { h: 1.75, r: 24 },
                // SWEET SUBURBS (v0.99.6)
@@ -53,6 +55,10 @@ window.PC3 = window.PC3 || {};
     slimeball:{ hp: 50, spd: 58,  dmg: 9,  xp: 2, kb: 0.6, h: 1.2,  r: 18, split: 'slimelet' },
     slimelet: { hp: 10, spd: 118, dmg: 4,  xp: 1, kb: 1,   h: 0.6,  r: 9 },
     boulder:  { hp: 34, spd: 300, dmg: 11, xp: 1, kb: 0,   h: 0.84, r: 15, beh: 'roll' },
+    // v1.1.0 SNOW CONE PEAK: ice pops dash in packs, soft serves shoot swirls, snowballs roll
+    icepop:   { hp: 10, spd: 152, dmg: 5,  xp: 1, kb: 1,   h: 1.0,  r: 11, beh: 'dash', pack: 4 },
+    softserve:{ hp: 28, spd: 52,  dmg: 7,  xp: 2, kb: 0.8, h: 1.45, r: 14, beh: 'shoot' },
+    snowball: { hp: 34, spd: 305, dmg: 11, xp: 1, kb: 0,   h: 0.84, r: 15, beh: 'roll' },
     nugget:   { hp: 10, spd: 115, dmg: 4,  xp: 1, kb: 1,   h: 0.6,  r: 9 },
   };
   var FIZZ_FUSE = 1.0, FIZZ_R = 120, FIZZ_DMG = 12, SAUCE_DMG = 10;
@@ -81,6 +87,10 @@ window.PC3 = window.PC3 || {};
     under: { roster: ['blob', 'drip', 'eggy', 'moldy', 'heap'], boss: { key: 'gloop', name: 'THE GLOOP KING', short: 'GLOOP', hp: 5600, spd: 90, contact: 24, sc: 2.8, h: 1.6 },
       crusher: 'HEAP CRUSHER', helpers: 'BLOB HELPERS!', name: 'THE UNDERGROUND', sky: '#7d74a8',
       ex: { dasher: 'core', flyer: 'gloopbat', shooter: 'stinky', splitter: 'slimeball', roller: 'boulder' } },
+    // v1.1.0 SNOW CONE PEAK (stage 7, peak3d.js): the mountain where the frozen food went bad
+    peak: { roster: ['icecube', 'scoop', 'waffle', 'icesand', 'tvdinner'], boss: { key: 'yeti', name: 'THE SUNDAE YETI', short: 'YETI', hp: 5900, spd: 94, contact: 24, sc: 2.8, h: 1.75 },
+      crusher: 'TV DINNER CRUSHER', helpers: 'FROZEN HELPERS!', name: 'SNOW CONE PEAK',
+      ex: { dasher: 'icepop', flyer: 'berry', shooter: 'softserve', splitter: 'grape', roller: 'snowball' } },
   };
   PC3.STAGE_DEF = STAGE_DEF;
 
@@ -473,12 +483,12 @@ window.PC3 = window.PC3 || {};
     // v0.99.5: a NEW ROLE joins about every minute of the stage clock (wiki:
     // "a new enemy type joins the pool every 60 seconds")
     var odds = [
-      [60,  X.dasher,   sec === 'playground' || sec === 'downtown' || sec === 'skate' || sec === 'culdesac' || sec === 'yard' || sec === 'subway' ? 0.09 : 0.05],
+      [60,  X.dasher,   sec === 'playground' || sec === 'downtown' || sec === 'skate' || sec === 'culdesac' || sec === 'yard' || sec === 'subway' || sec === 'slopes' || sec === 'rink' ? 0.09 : 0.05],
       [120, 'fizz',     fz],
-      [150, X.flyer,    sec === 'woods' || sec === 'park' || sec === 'lawn' || sec === 'candy' || sec === 'reactor' || sec === 'caves' ? 0.12 : 0.06],
-      [200, X.shooter,  sec === 'hills' || sec === 'plaza' || sec === 'square' || sec === 'lanes' || sec === 'control' || sec === 'mold' ? 0.08 : 0.04],
+      [150, X.flyer,    sec === 'woods' || sec === 'park' || sec === 'lawn' || sec === 'candy' || sec === 'reactor' || sec === 'caves' || sec === 'falls' ? 0.12 : 0.06],
+      [200, X.shooter,  sec === 'hills' || sec === 'plaza' || sec === 'square' || sec === 'lanes' || sec === 'control' || sec === 'mold' || sec === 'summit' ? 0.08 : 0.04],
       [240, 'slinger',  sl],
-      [270, X.splitter, sec === 'pond' || sec === 'oldtown' || sec === 'bakery' || sec === 'goo' || sec === 'canals' ? 0.09 : 0.05],
+      [270, X.splitter, sec === 'pond' || sec === 'oldtown' || sec === 'bakery' || sec === 'goo' || sec === 'canals' || sec === 'igloos' ? 0.09 : 0.05],
     ], acc = 0;
     for (var oi = 0; oi < odds.length; oi++) {
       if (!odds[oi][1] || te < odds[oi][0]) continue;
@@ -487,7 +497,7 @@ window.PC3 = window.PC3 || {};
     }
     var w = row.w;
     if (sec === 'park' || sec === 'woods' || sec === 'lawn') w = [w[0] + 2, w[1] + 2, w[2], w[3], w[4]];                 // light, fast crowds
-    else if (sec === 'construction' || sec === 'warehouse' || sec === 'site' || sec === 'lot') w = [w[0], w[1], w[2] + 2, w[3] + 2, w[4] + 1]; // sturdy ones
+    else if (sec === 'construction' || sec === 'warehouse' || sec === 'site' || sec === 'lot' || sec === 'freezer') w = [w[0], w[1], w[2] + 2, w[3] + 2, w[4] + 1]; // sturdy ones
     return this.makeDef(this.pickTier(w), false);
   };
   PC3.Run.prototype.validSpot = function (x, y, r) {
@@ -1879,9 +1889,9 @@ window.PC3 = window.PC3 || {};
     for (var hz = this.hazards.length - 1; hz >= 0; hz--) {
       var H = this.hazards[hz];
       H.t -= dt;
-      H.d.mat.alpha = Math.min(0.85, H.t * 1.2);
+      H.d.mat.alpha = Math.min(H.kind === 'ice' ? 0.42 : 0.85, H.t * 1.2);
       var hdx = this.px - H.x, hdy = this.py - H.y;
-      if (hdx * hdx + hdy * hdy < H.r * H.r && this.alt < 0.3) this.hurt(H.dmg);
+      if (hdx * hdx + hdy * hdy < H.r * H.r && this.alt < 0.3 && H.dmg > 0) this.hurt(H.dmg);      // (the YETI's ice only makes you slide)
       if (H.t <= 0) { this.gfx.freeDecal(H.d); this.hazards.splice(hz, 1); }
     }
   };
@@ -1983,7 +1993,7 @@ window.PC3 = window.PC3 || {};
         else if (B.stT < 0.75) hitR = true;                                // out in the street there are no ropes: he turns after a good run
         if (hitR || B.stT <= 0) {
           B.rrun = false; B.legs--; B.x = rx0; B.y = ry0; this.shake = Math.max(this.shake, 0.25);
-          this.gfx.glow.burst(B.x / U, 1.6, -B.y / U, 1, 5, 0.35, PC3.GLOW.ring, B.legs % 2 ? PC3.COL.red : PC3.COL.cyan); this.bsfx('bell', B.x, B.y, 1.2);
+          this.gfx.glow.burst(B.x / U, 1.6, -B.y / U, 1, 5, 0.35, PC3.GLOW.ring, B.legs % 2 ? PC3.COL.red : PC3.COL.cyan); this.bsfx(B.key === 'yeti' ? 'crash' : 'bell', B.x, B.y, 1.2);
           if (B.legs <= 0) { B.st = 'chase'; B.stT = this.bossGap(B); }
           else { var rpx = this.px - B.x, rpy = this.py - B.y, rpl = Math.sqrt(rpx * rpx + rpy * rpy) || 1; B.cx = rpx / rpl; B.cy = rpy / rpl; B.stT = B.fury ? 0.6 : 0.75; this.zone({ shape: 'rect', x: B.x, y: B.y, ang: Math.atan2(B.cy, B.cx), len: 900, wid: B.r * 2.2, T: B.stT, noHit: true }); }
         }
@@ -2323,6 +2333,9 @@ window.PC3 = window.PC3 || {};
       for (var cq = 0; cq < 7; cq++) { var ca = z.ang + (Math.random() - 0.5) * z.arc * 0.8, cd = (0.25 + cq * 0.11) * z.r; G.burst((z.x + Math.cos(ca) * cd) / U, 0.9, -(z.y + Math.sin(ca) * cd) / U, 0.7, 3.0, 0.45, cq % 2 ? PC3.GLOW.star : PC3.GLOW.dot, cq % 2 ? [1, 0.55, 0.2] : [1, 0.8, 0.35]); }
       this.shake = Math.max(this.shake, 0.35);
       if (now - (this._zsfx || -9) > 0.12) { this._zsfx = now; this.bsfx('boom', z.x, z.y, 0.9); }
+    } else if (z.fx === 'ice') {                                          // v1.1.0 an icicle smashes on the floor
+      G.burst(X, 0.5, Z, 0.7, 3.2, 0.35, PC3.GLOW.star, [0.6, 0.95, 1]); this.crumbs(z.x, z.y, 0.4, 'icecube', 5); this.shake = Math.max(this.shake, 0.2);
+      if (now - (this._zsfx || -9) > 0.08) { this._zsfx = now; this.bsfx('crash', z.x, z.y, 0.7); }
     } else if (z.fx === 'gulp') {
       G.burst(X, 1.5, Z, 1, 5, 0.5, PC3.GLOW.ring, PC3.COL.green);
       this.shake = Math.max(this.shake, 0.4);
@@ -2342,7 +2355,9 @@ window.PC3 = window.PC3 || {};
     gloop: ['flop', 'tide', 'slurp', 'split', 'goorain', 'spiral', 'summon'],   // THE SLIME: belly flop, slurp, goo rain, goo spiral
     guardian: ['pillars', 'hop', 'idolbeam', 'boulder', 'spiral', 'summon'],   // v0.99.75 THE TEMPLE GUARDIAN: stone pillars, stomps, the idol beam, the rolling boulder
   };
-  var SPIRAL = { guardian: ['STONE STORM', PC3.COL.gold, [1, 0.8, 0.4]], broc: ['LEAF STORM', PC3.COL.green, [0.55, 1, 0.3]], cake: ['SPRINKLE STORM', PC3.COL.pink, [1, 0.55, 0.85]],
+  // v1.1.0 THE SUNDAE YETI, the WINTER: giant snowballs down the hill, icicles out of the sky, a belly slide, a frozen floor
+  PC3.BOSS_MOVES.yeti = ['avalanche', 'bellyslide', 'icicles', 'freeze', 'spiral', 'summon'];
+  var SPIRAL = { yeti: ['SPRINKLE BLIZZARD', PC3.COL.cyan, [0.6, 0.95, 1]], guardian: ['STONE STORM', PC3.COL.gold, [1, 0.8, 0.4]], broc: ['LEAF STORM', PC3.COL.green, [0.55, 1, 0.3]], cake: ['SPRINKLE STORM', PC3.COL.pink, [1, 0.55, 0.85]],
     vending: ['SODA SPIRAL', PC3.COL.cyan, [0.25, 0.85, 1]], gloop: ['GOO SPIRAL', PC3.COL.purple, [0.75, 0.4, 1]], frank: ['MUSTARD SPIRAL', PC3.COL.gold, [1, 0.8, 0.25]] };
   PC3.Run.prototype.bossShot = function (B, ang, spd, dmg) {
     var sp = SPIRAL[B.key] || SPIRAL.frank;
@@ -2398,6 +2413,48 @@ window.PC3 = window.PC3 || {};
       B.st = 'ropes'; B.legs = F ? 3 : 2; B.rrun = false; B.stT = F ? 0.95 : 1.15; B.cx = ux; B.cy = uy;
       this.zone({ shape: 'rect', x: B.x, y: B.y, ang: Math.atan2(uy, ux), len: 900, wid: B.r * 2.2, T: B.stT, noHit: true });
       this.hud.toast('OFF THE ROPES! HE BOUNCES BACK!', '#ff6b6b');
+    } else if (mv === 'bellyslide') {
+      // v1.1.0 BELLY SLIDE: down on his belly, across the bowl, off the far wall and back at you
+      B.st = 'ropes'; B.legs = F ? 4 : 3; B.rrun = false; B.stT = F ? 0.85 : 1.05; B.cx = ux; B.cy = uy;
+      this.zone({ shape: 'rect', x: B.x, y: B.y, ang: Math.atan2(uy, ux), len: 900, wid: B.r * 2.2, T: B.stT, noHit: true });
+      this.hud.toast('BELLY SLIDE! STEP ASIDE!', '#7fe0ff');
+    } else if (mv === 'avalanche') {
+      // v1.1.0 AVALANCHE: giant snowballs roll in over the rim, one after the other, each from another side, through where you stand
+      var AV = this.arena || { x: B.x, y: B.y, R: 430 }, nA = F ? 5 : 4, aT = F ? 0.95 : 1.15, aG = 0.7, a0 = Math.random() * 6.28;
+      B.st = 'roots'; B.stT = (nA - 1) * aG + aT + 0.6; B.boulders = [];
+      var ball = function (n) {
+        if (self.boss !== B || B.dead || !B.boulders) return;
+        var ba = a0 + n * 2.2, bx = AV.x + Math.cos(ba) * AV.R, by = AV.y + Math.sin(ba) * AV.R, tx = Math.atan2(self.py - by, self.px - bx), ln = Math.max(300, 2 * AV.R * Math.cos(tx - Math.atan2(AV.y - by, AV.x - bx)));
+        self.zone({ shape: 'rect', x: bx, y: by, ang: tx, len: ln, wid: 104, T: aT, dmg: 24, kb: 620, keep: true });
+        B.boulders.push({ snow: n + 1, x: bx, y: by, ang: tx, t: 0, t0: aT - 0.2, spd: ln / 0.6, T: aT + 0.4 });
+        self.later(aT - 0.1, function () { if (self.boss === B && !B.dead) { self.shake = Math.max(self.shake, 0.3); self.bsfx('crash', self.px, self.py, 0.6); } });
+      };
+      ball(0); for (k = 1; k < nA; k++) (function (n) { self.later(n * aG, function () { ball(n); }); })(k);
+      this.hud.toast('AVALANCHE! OUT OF THE LANES!', '#7fe0ff');
+    } else if (mv === 'icicles') {
+      // v1.1.0 ICICLE RAIN: a row of them marches at you, then a ring round you with a gap in it
+      var iw = F ? 3 : 2; B.st = 'spray'; B.stT = iw * 1.15 + 1.2;
+      var drip = function (n) {
+        if (self.boss !== B || B.dead) return;
+        var q, ia = Math.atan2(self.py - B.y, self.px - B.x), hole = Math.floor(Math.random() * 8);
+        if (n % 2 === 0) for (q = 0; q < 6; q++) self.zone({ shape: 'circle', x: B.x + Math.cos(ia) * (90 + q * 74), y: B.y + Math.sin(ia) * (90 + q * 74), r: 54, T: 0.95 + q * 0.09, dmg: 22, kb: 480, fx: 'ice', drop: 'icicle' });
+        else { self.zone({ shape: 'circle', x: self.px, y: self.py, r: 50, T: 1.35, dmg: 22, kb: 480, fx: 'ice', drop: 'icicle' }); for (q = 0; q < 8; q++) if (q !== hole && q !== (hole + 1) % 8) self.zone({ shape: 'circle', x: self.px + Math.cos(q * 0.785) * 128, y: self.py + Math.sin(q * 0.785) * 128, r: 50, T: 1.35, dmg: 22, kb: 480, fx: 'ice', drop: 'icicle' }); }
+        self.bsfx('whistle', self.px, self.py, 0.7);
+      };
+      drip(0); for (k = 1; k < iw; k++) (function (n) { self.later(n * 1.15, function () { drip(n); }); })(k);
+      this.hud.toast('ICICLE RAIN! WATCH THE SKY!', '#7fe0ff');
+    } else if (mv === 'freeze') {
+      // v1.1.0 DEEP FREEZE: he slams the bowl: hop the wave, then the whole floor is ice for a while (iceMove)
+      var AF = this.arena || { x: B.x, y: B.y, R: 430 }, zT = F ? 1.0 : 1.25;
+      B.st = 'whip'; B.stT = zT + 0.4;
+      this.zone({ shape: 'circle', x: B.x, y: B.y, r: 330, T: zT, jump: true, dmg: 20, kb: 480, fx: 'slam', done: function () {
+        if (self.boss !== B || B.dead || self.state !== 'play') return;
+        for (var h = self.hazards.length - 1; h >= 0; h--) if (self.hazards[h].kind === 'ice') { self.gfx.freeDecal(self.hazards[h].d); self.hazards.splice(h, 1); }
+        var fd = self.gfx.decal('zfill'); fd.mat.emissiveColor.set(0.45, 0.85, 1.05); self.gfx.placeDecal(fd, AF.x, AF.y, AF.R + 6, 0.42);
+        self.hazards.push({ d: fd, x: AF.x, y: AF.y, r: AF.R + 6, t: F ? 9 : 7, dmg: 0, kind: 'ice' });
+        self.hud.toast('THE FLOOR IS ICE!', '#7fe0ff');
+      } });
+      this.hud.toast('DEEP FREEZE! HOP IT!', '#f2c33c');
     } else if (mv === 'buns') {
       // v0.99.84 BUN TOSS: buns fly out, turn round, and come back down the same lanes
       var nb = F ? 3 : 2, bs2 = 62, bn = 8, bt0 = 0.95, dtb = 0.055;
@@ -2646,6 +2703,11 @@ window.PC3 = window.PC3 || {};
         if (cnr > 0) { M.draw('bigcan', cnx / U, 1.0, -cny / U, PC3.yawOf(CN.ang), cnr / U * 1.5, 0, 1.5, [[1, 0.25, 0.25], [0.3, 0.75, 1], [0.45, 1, 0.35], [1, 0.6, 0.2]][CN.can % 4]); G.addShadow(cnx, cny, 1.3); }
         continue;
       }
+      if (B.boulders[i].snow) {                                           // v1.1.0 AVALANCHE: a snowball that grows as it rolls
+        var SB = B.boulders[i], sbr = Math.max(0, SB.t - SB.t0) * SB.spd, sbx = SB.x + Math.cos(SB.ang) * sbr, sby = SB.y + Math.sin(SB.ang) * sbr, sbs = Math.min(1, SB.t / 0.4) * (1.0 + Math.min(1, sbr / 700) * 0.55);
+        M.draw('bigsnow', sbx / U, sbs * 1.05, -sby / U, PC3.yawOf(SB.ang), sbr / U * 0.8, 0, sbs, null); G.addShadow(sbx, sby, sbs * 1.5); if (sbr > 0) G.glow.add((sbx - Math.cos(SB.ang) * 40) / U, 0.5, -(sby - Math.sin(SB.ang) * 40) / U, 3.4, PC3.GLOW.dot, [0.9, 0.97, 1], 0.5);
+        continue;
+      }
       if (B.boulders[i].layer) {                                          // v0.99.86 LAYER SLIDE: a spinning disc of cake
         var CL = B.boulders[i], cr = Math.max(0, CL.t - CL.t0) * CL.spd, clx = CL.x + Math.cos(CL.ang) * cr, cly = CL.y + Math.sin(CL.ang) * cr;
         M.draw('cakelayer', clx / U, 0.15, -cly / U, t * 16, 0, 0, 2.9 * Math.min(1, CL.t / 0.3), CL.layer % 2 ? null : [1.05, 0.9, 1]); G.addShadow(clx, cly, 1.4); if (cr > 0) G.glow.add(clx / U, 0.4, -cly / U, 3, PC3.GLOW.dot, PC3.COL.pink, 0.35);
@@ -2699,7 +2761,8 @@ window.PC3 = window.PC3 || {};
     // lingering danger you can see: pollen clouds drift, fire patches flicker
     for (i = 0; i < this.hazards.length; i++) {
       var H = this.hazards[i];
-      if (H.kind === 'pollen') for (var pc = 0; pc < 3; pc++) G.glow.add((H.x + Math.cos(t * 0.8 + pc * 2.1 + i) * H.r * 0.5) / U, 0.5 + ((t * 0.4 + pc * 0.33) % 1) * 1.4, -(H.y + Math.sin(t * 0.8 + pc * 2.1 + i) * H.r * 0.5) / U, 1.3, PC3.GLOW.dot, [1, 0.95, 0.45], 0.45);
+      if (H.kind === 'ice') { var iq = (t * 9 | 0) * 1.37, ir = Math.sqrt((iq * 0.618) % 1) * H.r; G.glow.add((H.x + Math.cos(iq * 5) * ir) / U, 0.15, -(H.y + Math.sin(iq * 5) * ir) / U, 0.9, PC3.GLOW.star, PC3.COL.white, 0.8); }
+      else if (H.kind === 'pollen') for (var pc = 0; pc < 3; pc++) G.glow.add((H.x + Math.cos(t * 0.8 + pc * 2.1 + i) * H.r * 0.5) / U, 0.5 + ((t * 0.4 + pc * 0.33) % 1) * 1.4, -(H.y + Math.sin(t * 0.8 + pc * 2.1 + i) * H.r * 0.5) / U, 1.3, PC3.GLOW.dot, [1, 0.95, 0.45], 0.45);
       else if (H.kind === 'fire') G.glow.add(H.x / U, 0.4 + Math.sin(t * 13 + i) * 0.1, -H.y / U, 1.1 + Math.sin(t * 17 + i) * 0.25, PC3.GLOW.dot, [1, 0.5, 0.15], 0.75);
     }
     if (!B || B.dead) return;
@@ -2732,6 +2795,7 @@ window.PC3 = window.PC3 || {};
     else if (st === 'burrow') { o.open = 0.7; o.armP = -2.6; o.lean = 0.3; o.brow = 0.7; }
     else if (st === 'gust') { o.open = B.blow > 0 ? 1 : 0.2; o.lean = B.blow > 0 ? 0.36 : -0.3; o.armP = B.blow > 0 ? 0.5 : -0.7; o.brow = 0.6; }
     else if (st === 'ropes' && !B.rrun) { o.open = 0.5; o.lean = -0.3; o.armP = -0.5; o.brow = 0.6; }
+    else if (st === 'ropes' && B.key === 'yeti') { o.open = 1; o.lean = 1.3; o.armP = -2.9; o.brow = 0.5; }      // v1.1.0 BELLY SLIDE: down flat, arms out in front
     else if (st === 'charge' || st === 'ropes') { o.open = 0.9; o.lean = 0.32; o.armP = -0.9; o.brow = 0.7; }
     else if (st === 'spray' || st === 'spiral' || st === 'fan') { o.open = 0.72 + Math.sin(t * 14) * 0.25; o.lean = -0.08; o.armP = -1.4; o.roll = Math.sin(t * 22) * 0.025; }
     else if (st === 'summon') { o.open = 1; o.lean = -0.2; o.armP = -2.8; o.browUp = 0.15; o.brow = 0.2; }
@@ -3532,9 +3596,9 @@ window.PC3 = window.PC3 || {};
   PC3.Run.prototype.arenaWall = function () {
     var A = this.arena, sc = PC3.scene, W = this._awall;
     if (!A) { if (W) W.mesh.setEnabled(false); return; }
-    var ropes = (this.stageId || 'street') === 'street', vines = this.stageId === 'park', party = this.stageId === 'suburbs', arcade = this.stageId === 'labs', slime = this.stageId === 'under';      // v0.99.85 the BROCCOLISK's is a wall of thorny vines
+    var ropes = (this.stageId || 'street') === 'street', vines = this.stageId === 'park', party = this.stageId === 'suburbs', arcade = this.stageId === 'labs', slime = this.stageId === 'under', ice = this.stageId === 'peak';      // v0.99.85 the BROCCOLISK's is a wall of thorny vines
                                    // v0.99.84 BIG FRANK's arena is a wrestling ring: ropes, not a hologram
-    if (W && (W.ropes !== ropes || W.vines !== vines || W.party !== party || W.arcade !== arcade || W.slime !== slime)) { W.mesh.dispose(); W.tex.dispose(); W.mat.dispose(); W = this._awall = null; }
+    if (W && (W.ropes !== ropes || W.vines !== vines || W.party !== party || W.arcade !== arcade || W.slime !== slime || W.ice !== ice)) { W.mesh.dispose(); W.tex.dispose(); W.mat.dispose(); W = this._awall = null; }
     if (!W) {
       var cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
       var g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 128);
@@ -3570,20 +3634,25 @@ window.PC3 = window.PC3 || {};
         for (var sl = 0; sl < 32; sl++) { var slx = sl * 16, sll = 26 + ((sl * 53) % 40); g.fillStyle = sl % 2 ? '#7fd04a' : '#6abf3a'; g.fillRect(slx, 34, 16, sll); g.beginPath(); g.arc(slx + 8, 34 + sll, 8, 0, 3.15); g.fill(); g.fillStyle = '#c4ff7a'; g.fillRect(slx + 3, 38, 3, sll - 8); g.fillStyle = '#7fd04a'; g.beginPath(); g.arc(slx + 8, 104 + (sl % 3) * 3, 11, 3.14, 0); g.fill(); }
         g.fillStyle = '#efe8d8'; g.fillRect(0, 26, 512, 9); g.fillStyle = '#c9bfa8'; g.fillRect(0, 33, 512, 3); for (sl = 0; sl < 8; sl++) { g.fillStyle = '#efe8d8'; g.beginPath(); g.arc(sl * 64 + 6, 25, 8, 0, 6.29); g.arc(sl * 64 + 6, 36, 8, 0, 6.29); g.fill(); g.fillRect(sl * 64 + 2, 34, 8, 94); }
       }
-      if (!ropes && !vines && !party && !arcade && !slime) for (var tx = 20; tx < 512; tx += 256) g.fillText('ARENA SEALED', tx, 64);
+      if (ice) {                                                         // v1.1.0 the YETI's: a wall of ice blocks, icicles under a snowy top
+        g.clearRect(0, 0, 512, 128); var IB = ['#8fd0f4', '#a9defa', '#7cc2ec', '#bfe8fc'];
+        for (var iy = 0; iy < 3; iy++) for (var ix = 0; ix < 9; ix++) { var bX = ix * 64 - (iy % 2) * 32, bY = 44 + iy * 28; g.fillStyle = IB[(ix * 3 + iy * 5) % 4]; g.fillRect(bX, bY, 62, 26); g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillRect(bX, bY, 62, 3); g.fillRect(bX + 6, bY + 7, 16, 4); g.fillStyle = 'rgba(60,120,180,0.6)'; g.fillRect(bX, bY + 24, 62, 4); g.fillRect(bX + 61, bY, 3, 28); }
+        g.fillStyle = '#ffffff'; g.fillRect(0, 34, 512, 12); for (ix = 0; ix < 32; ix++) { g.beginPath(); g.arc(ix * 16 + 8, 36, 9 + (ix * 7) % 4, 3.14, 0); g.fill(); var iL = 10 + (ix * 11) % 20; g.beginPath(); g.moveTo(ix * 16 + 2, 45); g.lineTo(ix * 16 + 12, 45); g.lineTo(ix * 16 + 7, 45 + iL); g.fill(); }
+      }
+      if (!ropes && !vines && !party && !arcade && !slime && !ice) for (var tx = 20; tx < 512; tx += 256) g.fillText('ARENA SEALED', tx, 64);
       var tex = new BABYLON.DynamicTexture('arenaTex', cv, sc, true); tex.update(true); tex.hasAlpha = true; tex.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
       var mat = new BABYLON.StandardMaterial('arenaMat', sc);
       mat.diffuseTexture = tex; mat.emissiveTexture = tex; mat.opacityTexture = tex; mat.disableLighting = true; mat.backFaceCulling = true; mat.disableDepthWrite = true; mat.alpha = 0.9;
       var R = A.R / U, mesh = BABYLON.MeshBuilder.CreateCylinder('arenaWall', { height: 4, diameter: R * 2, tessellation: 72, cap: BABYLON.Mesh.NO_CAP, sideOrientation: BABYLON.Mesh.BACKSIDE }, sc);      // v1.0.1 seen from the INSIDE only: nothing of it between you and a camera that stands behind it
       mesh.material = mat; mesh.isPickable = false; mesh.alphaIndex = 999;
       tex.uScale = Math.round(R * 2 * Math.PI / 16);
-      W = this._awall = { mesh: mesh, tex: tex, mat: mat, R: A.R, ropes: ropes, vines: vines, party: party, arcade: arcade, slime: slime };
+      W = this._awall = { mesh: mesh, tex: tex, mat: mat, R: A.R, ropes: ropes, vines: vines, party: party, arcade: arcade, slime: slime, ice: ice };
     }
     W.mesh.setEnabled(true);
     W.mesh.position.set(A.x / U, 2 + (PC3.groundU ? PC3.groundU(A.x / U, -A.y / U) : 0), -A.y / U);
     var k = A.R / W.R; W.mesh.scaling.set(k, 1, k);
-    W.tex.uOffset = ropes || vines || party || arcade || slime ? 0 : (this.t * 0.03) % 1;
-    W.mat.alpha = ropes || vines || party || arcade || slime ? 1 : 0.75 + Math.sin(this.t * 3) * 0.12;
+    W.tex.uOffset = ropes || vines || party || arcade || slime || ice ? 0 : (this.t * 0.03) % 1;
+    W.mat.alpha = ropes || vines || party || arcade || slime || ice ? 1 : 0.75 + Math.sin(this.t * 3) * 0.12;
   };
   // keep Danny (and the king) inside the arena fence
   PC3.Run.prototype.fence = function () {
@@ -3757,6 +3826,17 @@ window.PC3 = window.PC3 || {};
     return { x: x, y: y };
   };
   // one jump pad per chunk, on the street beside its first building
+  // v1.1.0 ICE (SNOW CONE PEAK): you glide. Quicker than on snow, but your feet only turn you slowly; a slide carries further.
+  // Off the ice, in the air or on a sled you steer as always (a jump keeps the speed you had)
+  PC3.Run.prototype.iceMove = function (vx, vy, dt, map) {
+    var I = S.ICE3D, fz = this.hazards.some(function (h) { return h.kind === 'ice'; }), on = this.alt - this.floorY < 0.12 && !(this.sledT > 0) && (fz || map.iceAt(this.px, this.py));      // fz: the YETI's DEEP FREEZE
+    if (!on) { this.onIce = false; this._icX = vx; this._icY = vy; return [vx, vy]; }
+    if (!this.onIce) { this.onIce = true; if (this._icX === undefined) { this._icX = vx; this._icY = vy; } if (!this._iceSaid) { this._iceSaid = true; this.hud.toast('ICE! GLIDE FASTER!', '#7fe0ff'); } }
+    if (this.slideT > 0) { this.slideT += dt * I.SLIDE; this._icX = vx; this._icY = vy; return [vx, vy]; }
+    var k = Math.min(1, dt * (this.moveAmt > 0.05 ? I.GRIP : I.STOP));
+    this._icX += (vx * I.SPEED - this._icX) * k; this._icY += (vy * I.SPEED - this._icY) * k;
+    return [this._icX, this._icY];
+  };
   PC3.Run.prototype.padsOf = function (cx, cy) {
     var k = cx + ',' + cy;
     if (this.pads[k] !== undefined) return this.pads[k];
@@ -3853,6 +3933,7 @@ window.PC3 = window.PC3 || {};
       }
       if (this.slamA) { vx *= 0.25; vy2 *= 0.25; }                                  // the slam goes DOWN
       var cmv = this.cityEv && this.cityMove ? this.cityMove(vx, vy2, dt) : null; if (cmv) { vx = cmv[0]; vy2 = cmv[1]; }      // v0.99.96 you skid in the soda rain
+      if (GMM && GMM.iceAt && this.iceMove && !cmv) { var icv = this.iceMove(vx, vy2, dt, GMM); vx = icv[0]; vy2 = icv[1]; }      // v1.1.0 SNOW CONE PEAK's ice (peak3d.js)
       vx += this.kvx; vy2 += this.kvy;
       this.kvx *= Math.max(0, 1 - dt * 4); this.kvy *= Math.max(0, 1 - dt * 4);
       // v0.99.24 (Mark: "jumping and running sometimes stops the running
@@ -4437,11 +4518,11 @@ window.PC3 = window.PC3 || {};
     if (this.hero.tint && this.suit) { var ht = this.hero.tint, hc = this.hero.sp.color; hc.r *= 0.55 + 0.45 * ht[0]; hc.g *= 0.55 + 0.45 * ht[1]; hc.b *= 0.55 + 0.45 * ht[2]; }      // v0.99.94 a suit where the sheet could not be dyed
     this.gfx.place(this.hero, this.px, this.py, this.alt, this.moveAmt > 0.05 ? this.face : null, this.moveAmt, dt, 10,
       { air: this.alt > this.floorY + 0.06 || this.vy > 0.01, vy: this.vy, run: !!this.sprinting, spd: this.gSpd || 0,
-        slide: this.slideT > 0 ? 1 - this.slideT / 0.42 : -1 });
+        slide: this.slideT > 0 ? 1 - this.slideT / 0.42 : this.sledT > 0 ? 0.5 : -1 });      // (sledT: riding the sled, v1.1.0)
     // standing still: face the way you last moved, on the standing frame (v0.99.63: NOT in the air or
     // mid-slide; Mark: "he doesn't have a jumping animation" - a jump in place was always this frame)
     var inAir = this.alt > this.floorY + 0.06 || this.vy > 0.01;
-    if (this.moveAmt <= 0.05) { this.hero.row = PC3.dirRow(this.face); if (!inAir && !(this.slideT > 0)) this.hero.sp.cellIndex = this.hero.row * this.hero.cols; else this.gfx.place(this.hero, this.px, this.py, this.alt, null, 0, 0, 10, { air: inAir, vy: this.vy, run: false, spd: 0, slide: this.slideT > 0 ? 1 - this.slideT / 0.42 : -1 }); }
+    if (this.moveAmt <= 0.05) { this.hero.row = PC3.dirRow(this.face); if (!inAir && !(this.slideT > 0) && !(this.sledT > 0)) this.hero.sp.cellIndex = this.hero.row * this.hero.cols; else this.gfx.place(this.hero, this.px, this.py, this.alt, null, 0, 0, 10, { air: inAir, vy: this.vy, run: false, spd: 0, slide: this.slideT > 0 ? 1 - this.slideT / 0.42 : this.sledT > 0 ? 0.5 : -1 }); }
     if (this.introT !== undefined || this.landT > 0) this.drawIntro(G, dt);
     else if (!this.ultA && this.drawSquash) this.drawSquash();      // v0.99.99
     // v0.97.0: Danny as Mark's rigged 3D model (settings DANNY LOOK)
@@ -4473,7 +4554,7 @@ window.PC3 = window.PC3 || {};
     for (var pj = pcy - 2; pj <= pcy + 2; pj++) for (var pi = pcx - 2; pi <= pcx + 2; pi++) {
       var pd2 = this.padsOf(pi, pj);
       if (!pd2) continue;
-      M.draw(this.stageId === 'suburbs' ? 'tramp' : this.stageId === 'under' ? (PC3.District.map().district(pd2.x, pd2.y) === 'grove' ? 'bshroom' : 'vent') : 'pad', pd2.x / U, 0, -pd2.y / U, t, 0, 0, 1, null);
+      M.draw(this.stageId === 'peak' ? 'mallow' : this.stageId === 'suburbs' ? 'tramp' : this.stageId === 'under' ? (PC3.District.map().district(pd2.x, pd2.y) === 'grove' ? 'bshroom' : 'vent') : 'pad', pd2.x / U, 0, -pd2.y / U, t, 0, 0, 1, null);
       G.glow.add(pd2.x / U, 0.4, -pd2.y / U, 1.6 + Math.sin(t * 6) * 0.2, PC3.GLOW.dot, PC3.COL.cyan, 0.6);
     }
     for (var si2 = 0; si2 < this.sauces.length; si2++) {

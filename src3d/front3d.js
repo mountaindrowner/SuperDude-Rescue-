@@ -99,6 +99,7 @@ window.PC3 = window.PC3 || {};
     { id: 'suburbs', name: 'SWEET SUBURBS', line: 'Sugar Street, the town green, candy lane, cul-de-sacs, the school field and the frosting flood. Desserts on the loose, and KING CAKE.', col: '#ff9ecb', open: true },
     { id: 'labs', name: 'SUPER DUDE LABS', line: 'Central control, the reactor deck, the goo works, the tank farm, warehouses and the cooling towers. Junk food gone wild, and KING BEHEMOTH.', col: '#35d0ff', open: true },
     { id: 'under', name: 'THE UNDERGROUND', line: 'Everything the city throws away lands down here, and the leftovers built a kingdom out of it. Leftover Town, the Big Drains, the Junk Mountain, and the GLOOP KING on his plate.', col: '#b45ce8', open: true },
+    { id: 'peak', name: 'SNOW CONE PEAK', line: 'A snowy mountain where the frozen food went bad. Skate the ice, ride the sled run, and climb to the giant snow cone. Beat THE SUNDAE YETI.', col: '#7fe0ff', open: true },
   ];
   if (ED) STAGES = STAGES.filter(function (s) { return ED.stages.indexOf(s.id) >= 0; }).map(function (s) { if (ED.lines && ED.lines[s.id]) s.line = ED.lines[s.id]; return s; });
   PC3.STAGE_IDS = STAGES.map(function (s) { return s.id; });

@@ -629,6 +629,9 @@ PC.SNACK = PC.SNACK || {};
     ROCKS_EVERY: 3.4, ROCKS_N: 2,
   };
   // CITY EVENTS (v0.99.96, phase 7 part 3; src3d/events3d.js; docs/pb_compare/06_run.md RUN-12)
+  // v1.1.0 THE ICE on SNOW CONE PEAK (run3d iceMove): SPEED = how much quicker you glide than you walk; GRIP = how fast your
+  // feet turn you (a second, 1 / GRIP s to follow the stick); STOP = the same with the stick let go; SLIDE = a slide lasts this much longer
+  T.ICE3D = { SPEED: 1.4, GRIP: 3.2, STOP: 1.5, SLIDE: 0.4 };
   T.CITY3D = {
     AT: [[0.28, 0.33], [0.06, 0.24], [0.05, 0.24]],   // one in each zone, somewhere in this part of it   vs PB 1 / 2 / 2 in zones 3x as long
     LAST: 0.86, RETRY: 5,            // never this late in a zone; a boss or a swarm is on: try again (s)   vs PB 15 s

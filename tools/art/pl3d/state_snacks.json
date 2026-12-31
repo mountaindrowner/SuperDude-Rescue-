@@ -570,5 +570,30 @@
    "fe74222f-14d1-44f6-b80a-a18ac97d176a"
   ],
   "walk": true
+ },
+ "icecube:A": {
+  "job": null,
+  "cid": "086424a6-e816-4b11-9c1f-3934ed1e44f2",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_icecube_A.zip"
+ },
+ "scoop:A": {
+  "job": null,
+  "cid": "66d486ab-9dad-4e1d-84e1-dd85d4956ca2",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_scoop_A.zip"
+ },
+ "waffle:A": {
+  "job": null,
+  "cid": "461e4cb5-9e93-4d04-8bb2-1ff8ec940f55",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_waffle_A.zip"
+ },
+ "icesand:A": {
+  "job": null,
+  "cid": "83721580-e976-46e7-831e-f992dfcfea4f",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_icesand_A.zip"
+ },
+ "tvdinner:A": {
+  "job": null,
+  "cid": "e0e13326-67ef-4e02-9891-000843dcb152",
+  "zip": "/home/user/SuperDude-Rescue-/tools/art/pl3d/zips/pc_snack_tvdinner_A.zip"
  }
 }

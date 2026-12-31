@@ -71,8 +71,23 @@ def segments():
     data = 'data:image/png;base64,' + base64.b64encode(open(os.path.join(OUT, 'wormseg.png'), 'rb').read()).decode()
     return {'data': data, 'fw': d, 'fh': d, 'foot': 0, 'cols': 5, 'walk': [0, 0], 'fps': 10, 'h': d, 'part': 1}
 
+# v1.1.0 a WALK MADE BY HAND for a snack that only has its eight standing drawings: six frames, the feet (the lowest
+# rows, cut in two halves) step in turn, the body bobs and leans over the foot that is down
+def step_frames(im, cut=0.17):
+    b = im.getbbox(); w, h = im.size; fh = max(4, round((b[3] - b[1]) * cut)); y0 = b[3] - fh
+    feet = im.crop((0, y0, w, h)); px = feet.load(); xs = [x for x in range(w) if any(px[x, y][3] for y in range(max(1, fh // 2), feet.height))]
+    mid = (xs[0] + xs[-1] + 1) // 2 if xs else w // 2; halves = [(0, mid), (mid, w)]; lift = max(2, round((b[3] - b[1]) * 0.06)); out = []
+    for left, right, bob, lean in [(1, 0, 0, 1), (2, 0, 2, 1), (1, 0, 1, 0), (0, 1, 0, -1), (0, 2, 2, -1), (0, 1, 1, 0)]:
+        f = Image.new('RGBA', im.size)
+        for (a, z), up in zip(halves, (left, right)):
+            f.alpha_composite(feet.crop((a, 0, z, feet.height)), (a, y0 - (0, lift // 2 + 1, lift)[up]))
+        body = im.crop((0, 0, w, y0)); f.alpha_composite(im.crop((0, y0 - 3, w, y0)), (0, y0 - 3))
+        g = Image.new('RGBA', im.size); g.paste(body, (lean, -bob if b[1] >= bob else -b[1])); f.alpha_composite(g); out.append(f)
+    return out
+
 def pack(key, zpath):
     rot, walk = read(zpath)
+    if not walk and key != 'frosting': walk = {d: step_frames(im) for d, im in rot.items()}
     if key == 'frosting': rot = {d: round_head(im) for d, im in rot.items()}; walk = {}
     nwalk = min([len(walk.get(d, [])) for d in DIRS8]) if walk else 0
     imgs = list(rot.values()) + [im for d in walk for im in walk[d]]

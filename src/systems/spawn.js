@@ -41,6 +41,12 @@ PC.ENEMY_DEFS = {
   moldy:   { key: 'enemy_d5_moldy', spd: 62,  hp: 48,  dmg: 11, xp: 2, size: 32, still: 'still_d5_moldy', kbMult: 0.8 },
   eggy:    { key: 'enemy_d5_eggy',  spd: 76,  hp: 38,  dmg: 10, xp: 2, size: 32, still: 'still_d5_eggy',  kbMult: 0.9 },
   heap:    { key: 'enemy_d5_heap',  spd: 36,  hp: 130, dmg: 16, xp: 3, size: 48, still: 'still_d5_heap',  kbMult: 0.35 },
+  // v1.1.0 SNOW CONE PEAK (Main Street 3D's seventh stage only; the 2D game never spawns them)
+  icecube:  { key: 'enemy_pk_icecube',  spd: 92,  hp: 16,  dmg: 7,  xp: 1, size: 24, still: 'still_pk_icecube',  kbMult: 1.1 },
+  scoop:    { key: 'enemy_pk_scoop',    spd: 112, hp: 12,  dmg: 6,  xp: 1, size: 20, still: 'still_pk_scoop',    kbMult: 1.1 },
+  waffle:   { key: 'enemy_pk_waffle',   spd: 78,  hp: 38,  dmg: 10, xp: 2, size: 32, still: 'still_pk_waffle',   kbMult: 0.9 },
+  icesand:  { key: 'enemy_pk_icesand',  spd: 64,  hp: 50,  dmg: 11, xp: 2, size: 32, still: 'still_pk_icesand',  kbMult: 0.8 },
+  tvdinner: { key: 'enemy_pk_tvdinner', spd: 37,  hp: 132, dmg: 16, xp: 3, size: 48, still: 'still_pk_tvdinner', kbMult: 0.35 },
 };
 
 // ---- phases: [tStart, tEnd, intervalStart, intervalEnd, roster, perTick, liveCap] ----
