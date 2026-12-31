@@ -16,6 +16,7 @@ window.PC3 = window.PC3 || {};
   // the height rule (the map's h) and the walls that go with it. look: 'stone' (cut blocks) or 'rock' (boulders)
   B.terraceH = function (Q, x, y) {
     var dx = x - Q.x, dy = y - Q.y, d = Math.sqrt(dx * dx + dy * dy), T = Q.st, h = 0; if (d > T.r1) return 0;
+    if (T.ns) { var dq = dx; dx = dy; dy = dq; }                                 // v1.1.0 ns: the stairs run north and south, not east and west
     for (var i = 0; i < Q.steps.length; i++) h += Q.d * Math.max(0, Math.min(1, (Q.steps[i] - d) / Q.e));
     if (Math.abs(dy) < T.hw && Math.abs(dx) > T.r0 && (!T.side || dx * T.side > 0)) h = Q.d * Q.steps.length * (T.r1 - Math.abs(dx)) / (T.r1 - T.r0);
     return h;
@@ -31,7 +32,7 @@ window.PC3 = window.PC3 || {};
   function boulder(S, r, col, p, s) { S.rock(r, col, p, [p[0] * 3.1, p[2] * 2.3, 0], s); }
   B.terrace = function (S, Q, look) {
     var L = LOOKS[look || 'stone'], T = Q.st, rock = look === 'rock', i, r;
-    function gap(a, R, pad) { return Math.abs(Math.sin(a)) * R < T.hw + pad && (!T.side || Math.cos(a) * T.side > 0); }
+    function gap(a, R, pad) { if (T.ns) a = Math.PI / 2 - a; return Math.abs(Math.sin(a)) * R < T.hw + pad && (!T.side || Math.cos(a) * T.side > 0); }
     Q.steps.forEach(function (sr, si) {
       var lo = Q.d * si, n = Math.round(TAU * sr / (rock ? 40 : 46)), da = TAU / n, cw = 2 * (sr + 18) * Math.tan(da / 2), a;
       for (i = 0; i < n; i++) for (r = 0; r < 2; r++) {
@@ -42,13 +43,13 @@ window.PC3 = window.PC3 || {};
       }
       for (i = 0; i < n; i++) { a = (i + 0.25) * da; if (gap(a, sr, 26)) continue; box(S, Q.x + Math.cos(a) * (sr - 1), Q.y + Math.sin(a) * (sr - 1), cw - 1 + (rock ? 6 : 0), rock ? 40 : 44, lo + Q.d - 0.05, rock ? 0.14 + H(i, si, 109) * 0.08 : 0.17, L.cap[i % 2], a + Math.PI / 2); }
     });
-    var nS = 14, run = T.r1 - T.r0, top = Q.d * Q.steps.length;
+    var nS = 14, run = T.r1 - T.r0, top = Q.d * Q.steps.length, step = !T.ns ? box : function (S1, x1, y1, w1, d1, a1, b1, c1) { box(S1, Q.x + y1 - Q.y, Q.y + x1 - Q.x, d1, w1, a1, b1, c1); };
     for (var sd = -1; sd <= 1; sd += 2) { if (T.side && T.side !== sd) continue; for (i = 0; i < nS; i++) {
       var xa = T.r1 - run * i / nS, xb = T.r1 - run * (i + 1) / nS, hT = top * (i + 0.6) / nS, cx = Q.x + sd * (xa + xb) / 2;
-      box(S, cx, Q.y, xa - xb, T.hw * 2 - 4, rock ? hT - 0.16 : -0.2, rock ? 0.16 : hT + 0.2, L.step[i % 2]); box(S, Q.x + sd * (xa - 1.5), Q.y, 3, T.hw * 2 - 4, hT - 0.02, 0.05, L.nose);
+      step(S, cx, Q.y, xa - xb, T.hw * 2 - 4, rock ? hT - 0.16 : -0.2, rock ? 0.16 : hT + 0.2, L.step[i % 2]); step(S, Q.x + sd * (xa - 1.5), Q.y, 3, T.hw * 2 - 4, hT - 0.02, 0.05, L.nose);
       for (var sy = -1; sy <= 1; sy += 2) {
         if (rock) { if (i % 3 === 1) { S.cyl(0.14, 0.16, hT + 1.0, 6, '#6e4a2e', [cx / U, (hT + 1.0) / 2 - 0.1, -(Q.y + sy * (T.hw + 3)) / U]); } }
-        else { box(S, cx, Q.y + sy * (T.hw + 7), xa - xb - 1, 16, -0.2, top * (i + 1) / nS + 0.5, L.b[(i + (sy > 0 ? 1 : 3)) % 4]); box(S, cx, Q.y + sy * (T.hw + 7), xa - xb, 20, top * (i + 1) / nS + 0.3, 0.1, L.cap[0]); }
+        else { step(S, cx, Q.y + sy * (T.hw + 7), xa - xb - 1, 16, -0.2, top * (i + 1) / nS + 0.5, L.b[(i + (sy > 0 ? 1 : 3)) % 4]); step(S, cx, Q.y + sy * (T.hw + 7), xa - xb, 20, top * (i + 1) / nS + 0.3, 0.1, L.cap[0]); }
       }
     }
       if (rock) for (sy = -1; sy <= 1; sy += 2) { var len = Math.sqrt(run * run + (top * U) * (top * U)) / U; S.box(len, 0.1, 0.1, '#8a5f3a', [(Q.x + sd * (T.r1 + T.r0) / 2) / U, top / 2 + 0.85, -(Q.y + sy * (T.hw + 3)) / U], [0, 0, -sd * Math.atan2(top, run / U)]); }   // the hand rails

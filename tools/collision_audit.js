@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8765/play3d.html?dev=1&hero3d=0'); await p.waitForTimeout(2500);
-  const stages = only ? [only] : ['street', 'jungle', 'park', 'suburbs', 'labs', 'under'];
+  const stages = only ? [only] : ['street', 'jungle', 'park', 'suburbs', 'labs', 'under', 'peak'];
   for (const st of stages) {
     const rep = await p.evaluate(async (st) => {
       const R = PC3.game, city = PC3.city, M = PC3.gfx.models.set, D = PC3.District, C = 512, U = 32;

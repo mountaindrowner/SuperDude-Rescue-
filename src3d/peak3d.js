@@ -23,7 +23,7 @@
 
   // ======================= THE PLACES (game px) ==========================================
   var PK = B.PEAK = {
-    HILL: { x: 256, y: -1290, steps: [330, 214], d: 1.5, e: 12, st: { hw: 42, r0: 126, r1: 392 } },
+    HILL: { x: 256, y: -1290, steps: [330, 214], d: 1.5, e: 12, st: { hw: 42, r0: 126, r1: 392, ns: true } },
     FALLS: { x: -1300, y: -1720, w: 760, d: 110 },
     POOL: { x: -1300, y: -1330, rx: 340, ry: 230 }, RINK: { x: 1792, y: 256, rx: 430, ry: 310 }, LAKE: { x: -1330, y: 1690, rx: 340, ry: 250 },
     RIVER: [[-1300, -1140], [-1430, -820], [-1590, -430], [-1540, -20], [-1400, 256], [-1470, 620], [-1610, 960], [-1480, 1280], [-1390, 1480]],
@@ -32,7 +32,7 @@
     MUG: { x: 256, y: 96 }, SQUARE: { x: 256, y: 256, r: 340 },
     LIFT: { a: [-1870, 830], b: [-640, -400], n: 4 },
     SNOWMAN: { x: 1792, y: -170 }, IGLOO: { x: -1290, y: 2190 },
-    IGLOOS: [[-1800, 1330, '#ff8fc0'], [-1010, 1330, '#7fe0b0'], [-840, 1700, '#ffd23c'], [-1850, 2010, '#7fc8ff'], [-880, 2150, '#c99aff']],
+    IGLOOS: [[-1800, 1330, '#ff8fc0'], [-1050, 1250, '#7fe0b0'], [-840, 1700, '#ffd23c'], [-1850, 2010, '#7fc8ff'], [-880, 2150, '#c99aff']],
     BOWL: { x: 256, y: 1792 }, FREEZER: { x: 1850, y: 1470, w: 560, h: 210, top: 2.7 },
   };
   function inE(q, x, y, pad) { var a = (x - q.x) / (q.rx + (pad || 0)), b = (y - q.y) / (q.ry + (pad || 0)); return a * a + b * b < 1; }
@@ -345,14 +345,14 @@
       if (R() < 0.6) K.prop('skirack', h[0] + fx * 80 + fy * 74, h[1] + fy * 80 + fx * 74, [Math.PI, Math.PI / 2, 0, -Math.PI / 2][h[2]]);
     });
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) { K.chest(Q.x + c[0] * 200, Q.y + c[1] * 200 + 30, 'square'); });
+    // ---- IGLOO VILLAGE round the lake ----
+    PK.IGLOOS.forEach(function (g) { if (!K.clearOf(g[0], g[1], 56, { objPad: 8 }) || PK.onIce(g[0], g[1], 60)) return; K.obj('model', g[0] - 50, g[1] - 50, 100, 100, 1.1, { what: 'sugarigloo', s: 1, yaw: Math.atan2(PK.LAKE.x - g[0], -(PK.LAKE.y - g[1])) }); K.pot(g[0] + 84, g[1] + 20, 'igloo'); K.pot(g[0] - 84, g[1] + 20, 'igloo'); });
     // ---- a copse of snowy pines / a model somewhere sensible in a district ----
     function pines(id, n, per, spread) {
       var bx = K.dbox(id), put = 0; for (t = 0; t < n * 14 && put < n; t++) { x = bx.x + 90 + R() * (bx.w - 180); y = bx.y + 90 + R() * (bx.h - 180); if (PK.onIce(x, y, 60) || K.distToWays(x, y) < 60 || K.nearSpecial(x, y, 50) || Math.hypot(x - M.ARENA.x, y - M.ARENA.y) < 600) continue; var m2 = 0; for (var u = 0; u < per * 7 && m2 < per; u++) { var a2 = R() * TAU, r2 = Math.sqrt(R()) * spread, tx = x + Math.cos(a2) * r2, ty = y + Math.sin(a2) * r2; if (M.district(tx, ty) !== id || !ok(tx, ty, 18)) continue; K.tree(tx, ty, 0.9 + R() * 0.45, true); m2++; } if (m2) { put++; if (R() < 0.6) K.pot(x + spread + 26, y + 20, 'pines'); } }
     }
     function put(id, what, n, r, s, fl, why) { var bx = K.dbox(id), m2 = 0; for (t = 0; t < n * 30 && m2 < n; t++) { x = bx.x + 80 + R() * (bx.w - 160); y = bx.y + 80 + R() * (bx.h - 160); if (!ok(x, y, r) || Math.hypot(x - M.ARENA.x, y - M.ARENA.y) < 560) continue; K.obj('model', x - r, y - r, r * 2, r * 2, fl, { what: what, s: s, yaw: R() * TAU }); m2++; if (why) { K.pot(x + r + 24, y + 12, why); if (R() < 0.5) K.pot(x - r - 24, y - 8, why); } } }
     pines('pines', 13, 6, 125); pines('falls', 5, 4, 95); pines('summit', 4, 3, 80); pines('slopes', 4, 3, 80); pines('igloos', 3, 3, 80); pines('rink', 4, 3, 80); pines('freezer', 2, 3, 70); pines('bowl', 3, 3, 70);
-    // ---- IGLOO VILLAGE round the lake ----
-    PK.IGLOOS.forEach(function (g) { if (!K.clearOf(g[0], g[1], 56, { objPad: 8 }) || PK.onIce(g[0], g[1], 60)) return; K.obj('model', g[0] - 50, g[1] - 50, 100, 100, 1.1, { what: 'sugarigloo', s: 1, yaw: Math.atan2(PK.LAKE.x - g[0], -(PK.LAKE.y - g[1])) }); K.pot(g[0] + 84, g[1] + 20, 'igloo'); K.pot(g[0] - 84, g[1] + 20, 'igloo'); });
     // ---- THE BIG FREEZER: what fell out of it ----
     put('freezer', 'icecubes', 5, 46, 1.1, 1.5, 'ice'); put('freezer', 'icepops', 4, 40, 1.15, 1.6, 'pops'); put('freezer', 'peabag', 4, 40, 1.25, 0.6, 'peas');
     put('slopes', 'icepops', 2, 40, 1.1, 1.6, 'pops'); put('falls', 'icecubes', 3, 46, 1.05, 1.5, 'ice'); put('rink', 'icecubes', 2, 44, 1, 1.4, 'ice'); put('igloos', 'icepops', 2, 38, 1.1, 1.6, 'pops'); put('summit', 'icepops', 2, 38, 1.1, 1.6, 'pops');
@@ -363,7 +363,7 @@
     [sN, sS, sW, sW2, sE, sE2].forEach(function (Wy) { K.lampsAlong(Wy, 270, 'lantern', { skip: function (lx, ly) { return Math.hypot(lx - Q.x, ly - Q.y) < Q.r + 50 || PK.onIce(lx, ly, 20); } }); K.benchesAlong(Wy, 380, R, 0.45); });
     [ring, pF, pS, pI, pZ, pR, pU].forEach(function (Wy) { K.lampsAlong(Wy, 330, 'lantern', { skip: function (lx, ly) { return PK.onIce(lx, ly, 20); } }); K.benchesAlong(Wy, 400, R, 0.45); });
     // ---- rewards for going up: the snow hill's steps, the freezer's lid ----
-    [[0.62, 270], [2.5, 270], [3.7, 270], [5.6, 270]].forEach(function (c) { K.pot(HX + Math.cos(c[0]) * c[1], HY + Math.sin(c[0]) * c[1], 'hill'); }); K.chest(HX - 130, HY - 90, 'hill'); K.chest(HX + 40, HY + 160, 'hill');
+    [[0.62, 270], [2.5, 270], [3.7, 270], [5.6, 270]].forEach(function (c) { K.pot(HX + Math.cos(c[0]) * c[1], HY + Math.sin(c[0]) * c[1], 'hill'); }); K.chest(HX - 130, HY - 90, 'hill'); K.chest(HX + 140, HY + 80, 'hill');
     // ---- chests in the open (P9) ----
     [['falls', 5], ['summit', 3], ['slopes', 5], ['pines', 5], ['square', 2], ['rink', 5], ['igloos', 5], ['bowl', 3], ['freezer', 5]].forEach(function (w) { K.chestsIn(w[0], w[1], R); });
   };

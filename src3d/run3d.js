@@ -2736,7 +2736,7 @@ window.PC3 = window.PC3 || {};
       if (z.drop && left < 0.5) {                                 // something falling out of the sky onto it
         var dh = 11 * left / 0.5;
         if (z.drop === 'goo') M.draw('eblob', z.x / U, dh + 0.4, -z.y / U, t * 5, 0, 0, 2.6, GOOCOL);
-        else { M.draw(z.drop, z.x / U, dh, -z.y / U, t * 3 + i, 0.25, 0, 1.6, null); G.glow.add(z.x / U, dh + 2.1, -z.y / U, 1.2, PC3.GLOW.dot, [1, 0.6, 0.2], 0.9); }
+        else { M.draw(z.drop, z.x / U, dh, -z.y / U, t * 3 + i, 0.25, 0, 1.6, null); G.glow.add(z.x / U, dh + 2.1, -z.y / U, 1.2, PC3.GLOW.dot, z.drop === 'icicle' ? [0.5, 0.9, 1] : [1, 0.6, 0.2], z.drop === 'icicle' ? 0.35 : 0.9); }
       }
       if (z.follow) G.addShadow(z.x, z.y, (z.r / U) * (0.3 + 0.7 * Math.min(1, z.t / z.T)));   // the ELBOW DROP's shadow grows under you
     }
@@ -4339,7 +4339,7 @@ window.PC3 = window.PC3 || {};
       else if (bHid) { G.addShadow(B.x, B.y, B.r / U * 1.4); G.glow.add(B.x / U, 0.25, -B.y / U, B.r / U * 3.4, PC3.GLOW.ring, PC3.COL.red, 0.9); }
       else {
       M.snackDraw(B.key, B.x, B.y, B.alt, PC3.yawOf(B.ang), B.sc, B.ph, B.mv === undefined ? 1 : Math.min(1, B.mv),
-        B.flash > 0 ? HURT : B.king ? (B.fury ? [1.5, 0.85, 0.5] : GOLD) : B.fury ? [1.35, 0.8, 0.75] : WHITE, 0, this.bossPose(B, t));
+        B.flash > 0 ? HURT : B.key === 'yeti' ? (B.fury ? [1.25, 0.88, 0.95] : WHITE) : B.king ? (B.fury ? [1.5, 0.85, 0.5] : GOLD) : B.fury ? [1.35, 0.8, 0.75] : WHITE, 0, this.bossPose(B, t));
       G.addShadow(B.x, B.y, B.r / U * 1.4);
       }
       if (!bHid && !B.under) M.draw('crown', B.x / U, B.alt + B.hU + 0.5 + Math.sin(t * 2) * 0.08, -B.y / U, t * 0.8, 0, 0, B.king ? 2.8 : 1.8, null);

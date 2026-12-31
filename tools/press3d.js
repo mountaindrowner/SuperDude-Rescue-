@@ -11,6 +11,8 @@ const SC = {
   suburbs: { stage: 'suburbs', hero: 'mark', lv: 22, w: { grower: 7, gumdrop: 6, drone: 6, sprinkle: 6, pin: 5 }, t: 90, warm: 2, king: true, suit: 2, moves: ['slices', 'barrage', 'summon'], shots: 6 },
   labs:    { stage: 'labs', hero: 'carlos', lv: 13, w: { beam: 4, seeds: 3, sprinkle: 3, pin: 3, drone: 3 }, t: 60, warm: 1.2, crowd: 60, suit: 1, ult: true, shots: 7 },
   under:   { stage: 'under', hero: 'danny', lv: 21, w: { resizer: 5, zap: 5, blaster: 4, drone: 4, sprinkle: 4 }, t: 60, warm: 1.2, crowd: 60, suit: 2, shots: 5 },
+  peak:    { stage: 'peak', hero: 'mark', lv: 13, w: { grower: 6, drone: 4, sprinkle: 4, pin: 3 }, t: 60, warm: 1.2, crowd: 60, shots: 5 },
+  yeti:    { stage: 'peak', hero: 'kevin', lv: 22, w: { strike: 7, sprinkle: 6, pin: 6, drone: 5 }, t: 90, warm: 2, king: true, suit: 2, moves: ['avalanche', 'bellyslide', 'icicles'], shots: 6 },
   cards:   { stage: 'jungle', hero: 'danny', lv: 9, w: { resizer: 5, sprinkle: 4, lasso: 3 }, t: 60, warm: 1.2, crowd: 40, cards: true, shots: 1 },
   menus:   { menus: true },
   slam:    { stage: 'street', hero: 'kevin', lv: 8, w: { strike: 3, pin: 4 }, t: 60, warm: 1.2, crowd: 64, slam: true, shots: 5 },

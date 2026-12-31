@@ -517,7 +517,7 @@ async function startRun(p, hero, stage, mortal) {
 
   // ================= STAGES + BOSSES =================
   await page.calm();
-  for (const st of ['street', 'jungle', 'park', 'suburbs', 'labs', 'under']) {
+  for (const st of ['street', 'jungle', 'park', 'suburbs', 'labs', 'under', 'peak']) {
     await test('stages', st + ': loads, builds, and its boss spawns and goes down', async () => {
       return await page.evaluate((st) => {
         const R = PC3.game;
@@ -763,6 +763,48 @@ async function startRun(p, hero, stage, mortal) {
       delete R.hurt; delete R.punish; R.clearMarks(); R.boss = null; R.hud.boss(null); R.arena = null; R.arenaWall(); R.setStage('street'); R.enemies.length = 0; R.director = k0[0]; R.weapons = k0[1]; R.finalFight = k0[2]; R.maxHp = R.hp = 100; R.px = 256; R.py = 330; R.shake = 0; return Object.values(out).every(v => v === true) || out;
     });
   });
+  // ================= STAGE 7: SNOW CONE PEAK (v1.1.0) =================
+  await test('snow cone peak', 'the seventh stage: every landmark is built, solid where it stands and moving (the gondola, the ice smoother, the falling snow), mountains on the horizon, a snow hill you walk up by its steps', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, out = {}; R.setStage('peak'); const X = PC3.District._extra, by = n => X.find(m => m.name === 'peak_' + n), M = PC3.District.map(), L = M.layout(), PK = PC3.Builds.PEAK, need = ['cone', 'hill', 'falls', 'skijump', 'sled', 'lift', 'cabin5', 'rink', 'smoother', 'mug', 'igloo', 'freezer', 'snowman', 'snowfall'].filter(n => !X.some(m => m.name.indexOf('peak_' + n) === 0)); out.built = !need.length || [need, X.map(m => m.name).join()];
+      const solid = (x, y) => L.objects.some(o => x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h), miss = []; [PK.HILL, PK.FALLS, PK.MUG, PK.SNOWMAN, PK.IGLOO, PK.FREEZER].forEach(p => { if (!solid(p.x, p.y)) miss.push([p.x, p.y]); }); out.solid = !miss.length || miss; out.homes = L.objects.filter(o => o.what === 'chalet').length >= 6 && L.objects.filter(o => o.what === 'sugarigloo').length >= 4;
+      const at = () => X.map(m => [m.position.x, m.position.y, m.position.z, m.rotation.y]); PC3.Builds.tick(1, 0.03); const a0 = at(); for (let t = 1; t < 4; t += 0.1) PC3.Builds.tick(t, 0.03); const a1 = at(), mv = a1.filter((v, i) => v.some((q, k) => Math.abs(q - a0[i][k]) > 0.02)).length; out.moves = mv >= 8 || mv;
+      const h = PC3.Builds.terraceH; out.hill = h(PK.HILL, PK.HILL.x + 260, PK.HILL.y) > 1.2 && h(PK.HILL, PK.HILL.x + 150, PK.HILL.y) > 2.6 && Math.abs(h(PK.HILL, 256, 330)) < 0.01; const D = R.director, w = R.weapons; R.director = () => {}; R.weapons = []; R.state = 'play'; R.enemies.length = 0; R.px = 256; R.py = PK.HILL.y + 480; R.alt = R.floorY = 0; R.kvx = R.kvy = 0; PC3.camState.yaw = 0; PC3.botStick = { x: 0, y: 1 }; for (let i = 0; i < 90; i++) { R.hitStop = 0; R.update(0.04); } PC3.botStick = null; { const g9 = PC3.groundU(R.px / 32, -R.py / 32); out.walkUp = g9 > 2.6 || [g9, R.px, R.py]; };
+      if (PC3.Sky && PC3.Sky.on) { PC3.Sky.frame(PC3.scene); out.sky = PC3.Sky.kind === 'alps'; } R.director = D; R.weapons = w; R.setStage('street'); out.gone = !PC3.scene.meshes.some(m => /^peak_/.test(m.name)); R.px = 256; R.py = 330; R.alt = R.floorY = 0; return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('snow cone peak', 'ICE: you glide faster than on snow, keep sliding a little when you let go, turn slowly, and stop dead on snow; the bridge over the river is dry; THE SLED RUN carries you round, throws snacks aside, lets you hop off and then rests', async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, out = {}, k = [R.director, R.weapons]; R.director = () => {}; R.weapons = []; R.setStage('peak'); R.state = 'play'; R.enemies.length = 0; R.eshots = []; const PK = PC3.Builds.PEAK, M = PC3.District.map(); PC3.camState.yaw = 0; R.iframes = 99; PK.ride.rest = 999;
+      const run = (x, y, sx, sy, n) => { PC3.botStick = { x: sx, y: sy }; const x0 = R.px, y0 = R.py; for (let i = 0; i < n; i++) { R.hitStop = 0; R.stam = 100; R.iframes = 9; R.update(0.03); } return [R.px - x0, R.py - y0]; }, put = (x, y) => { R.px = x; R.py = y; R.alt = R.floorY = R.vy = 0; R.kvx = R.kvy = 0; R._icX = R._icY = 0; R.onIce = false; PC3.botStick = null; R.update(0.03); };
+      put(700, 900); run(0, 0, 1, 0, 20); const snow = run(0, 0, 1, 0, 20)[0], st = run(0, 0, 0, 0, 20)[0]; put(PK.RINK.x - 250, PK.RINK.y); run(0, 0, 1, 0, 20); const ice = run(0, 0, 1, 0, 20)[0], sl = run(0, 0, 0, 0, 20)[0]; out.faster = ice > snow * 1.15 || [ice, snow]; out.slides = sl > 25 && st < 12 || [sl, st];
+      out.where = M.iceAt(PK.RINK.x, PK.RINK.y) && M.iceAt(PK.LAKE.x, PK.LAKE.y) && !M.iceAt(256, 330) && !M.iceAt(256, 1792); const riv = PK.RIVER.map(p => M.iceAt(p[0], p[1])); out.river = riv.filter(Boolean).length >= riv.length - 1 || riv; out.bridge = [-1440, -1400, -1360].every(x => !M.iceAt(x, 256));
+      const Q = PK.SLED, S = PK.ride; S.rest = 0; S.on = false; put(700, 900); const D = R.makeDef(0, false, true), e = R.addEnemy(D, Q.x + Math.cos(-2.6) * Q.rx, Q.y + Math.sin(-2.6) * Q.ry); e.spawnT = 0; e.spd = 0; e.maxHp = e.hp = 100; R.px = Q.x - Q.rx; R.py = Q.y; let far = 0, n = 0, off = 0; for (let i = 0; i < 400; i++) { R.hitStop = 0; R.iframes = 9; const x0 = R.px, y0 = R.py; R.update(0.03); PC3.Builds.tick(1 + i * 0.03, 0.03); far += Math.hypot(R.px - x0, R.py - y0); if (S.on) { n++; const d = Math.abs(Math.hypot((R.px - Q.x) / Q.rx, (R.py - Q.y) / Q.ry) - 1); off = Math.max(off, d); } else if (n) break; }
+      out.sled = n > 60 && far > 900 && off < 0.25 && Number.isFinite(R.px) || [n, far, off, R.px]; out.rests = S.rest > 0 || S.rest; out.bowls = e.dead || e.hp < 100 || Math.hypot(e.kbx || 0, e.kby || 0) > 0 || e.hp;
+      S.rest = 0; S.on = false; put(Q.x - Q.rx, Q.y); PC3.Builds.tick(9, 0.03); const was = S.on; PC3.input.jump = true; for (let i = 0; i < 12; i++) { R.update(0.03); PC3.Builds.tick(9 + i * 0.03, 0.03); } PC3.input.jump = false; out.hopOff = was && !S.on || [was, S.on];
+      PC3.botStick = null; R.enemies.length = 0; R.iframes = 0; R.sledT = 0; R.director = k[0]; R.weapons = k[1]; R.setStage('street'); R.px = 256; R.py = 330; R.alt = R.floorY = 0; return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('snow cone peak', 'the frozen food: five walking pixel snacks, plus ice pops that dash in a pack, soft serve that shoots and rolling snowballs', async () => {
+    return await page.evaluate(() => {
+      const SS = PC3.SnackSprites, SH = PC3.SNACK_SHEETS, R = PC3.game, out = {}, bad = [], five = ['icecube', 'scoop', 'waffle', 'icesand', 'tvdinner'], ex = PC3.STAGE_DEF.peak.ex; five.forEach(k => { const q = SH[k]; if (!q || q.walk[1] !== 6 || q.cols !== 7 || !SS.has(k)) bad.push(k); }); out.sheets = !bad.length || bad; out.roster = PC3.STAGE_DEF.peak.roster.join() === five.join(); out.jobs = ex.dasher === 'icepop' && ex.shooter === 'softserve' && ex.roller === 'snowball';
+      const d = R.director, w = R.weapons; let hurt = 0; R.director = () => {}; R.weapons = []; R.setStage('peak'); R.state = 'play'; R.enemies.length = 0; R.eshots = []; R.hitStop = 0; R.px = 256; R.py = 470; PC3.camState.yaw = 0; R.hurt = v => { hurt += v; };
+      five.concat(['icepop', 'softserve', 'snowball']).forEach((k, i) => { const D = R.makeDef(0, false, true), e = R.addEnemy(D, 110 + i * 40, 360); e.key = k; e.mk = null; e.spawnT = 0; e.spd = 0; e.hp = 1e9; }); for (let i = 0; i < 6; i++) R.update(0.02); PC3.scene.render(); R.update(0.02); const nd = five.filter(k => SS.kinds[k].n !== 1); out.drawn = !nd.length || nd; out.models = ['icepop', 'softserve', 'yeti'].every(k => !!PC3.gfx.models.snack[k]) && ['snowball', 'bigsnow', 'icicle'].every(k => !!PC3.gfx.models.set[k]); R.enemies.length = 0;
+      delete R.hurt; R.eshots = []; R.director = d; R.weapons = w; R.setStage('street'); R.px = 256; R.py = 330; return Object.values(out).every(v => v === true) || out;
+    });
+  });
+  await test('snow cone peak', "KING YETI in the sundae bowl: AVALANCHE, BELLY SLIDE, ICICLE RAIN and DEEP FREEZE can each be dodged by someone who moves out of the red (or hops the gold), and each hits someone who stands still; the frozen floor slides but never hurts, and it thaws", async () => {
+    return await page.evaluate(() => {
+      const R = PC3.game, out = {}, k0 = [R.director, R.weapons, R.finalFight]; R.setStage('peak'); const A = PC3.District.ARENA; R.director = () => {}; R.weapons = []; R.state = 'play'; R.hp = R.maxHp = 1e6; R.enemies.length = 0; R.hitStop = R.slowT = 0; R.finalFight = true; R.px = A.x; R.py = A.y + 250; R.arena = { x: A.x, y: A.y, R: 430 }; R.spawnBoss(false, true); const B = R.boss; B.hp = B.maxHp = 1e9; let hurt = 0; R.hurt = d => { hurt += d; }; R.punish = d => { hurt += d; };
+      const V = PC.PLAYER.SPEED * 0.04, step = (n, f) => { for (let i = 0; i < n; i++) { R.hitStop = 0; R.slowT = 0; B.hugT = B.farT = 0; if (f && f(i) === false) break; R.update(0.04); } }; B.stT = 99; step(3); out.ice = R._awall.ice === true && !R._awall.slime; out.set = PC3.BOSS_MOVES.yeti.join() === 'avalanche,bellyslide,icicles,freeze,spiral,summon'; out.face = !!PC3.gfx.models.snack.yeti.face;
+      // a player who walks out of the danger that lands first, the shortest way
+      const dodge = () => { const Z = R.zones.filter(z => !z.safe && !z.jump).sort((a, b) => (a.T - a.t) - (b.T - b.t)), bad = (x, y) => { let s = 0; Z.forEach(z => { if (R.inZone(z, x, y, 30)) s += 3 / (0.3 + z.T - z.t); }); const q = Math.hypot(x - A.x, y - A.y); if (q > 405) s += 4; const b = Math.hypot(x - B.x, y - B.y); if (b < 120) s += (120 - b) / 20; return s; }; let best = [bad(R.px, R.py), 0, 0]; for (let a = 0; a < 16; a++) for (const m of [1, 4, 9, 15]) { const x = R.px + Math.cos(a * 0.3927) * V * m, y = R.py + Math.sin(a * 0.3927) * V * m, v = bad(x, y) + m * 0.02; if (v < best[0] - 0.01) best = [v, Math.cos(a * 0.3927), Math.sin(a * 0.3927)]; } R.px += best[1] * V; R.py += best[2] * V; };
+      const res = {}; for (const mv of ['avalanche', 'bellyslide', 'icicles']) { let good = 0, burn = 0; for (let rep = 0; rep < 6; rep++) for (const go of [true, false]) { R.clearMarks(); R.fxq = []; B.boulders = null; B.rrun = false; B.st = 'chase'; B.stT = 99; const a = rep * 1.05 + 0.3; R.px = A.x + Math.cos(a) * 230; R.py = A.y + Math.sin(a) * 230; R.kvx = R.kvy = 0; B.x = A.x - Math.cos(a) * 120; B.y = A.y - Math.sin(a) * 120; R.alt = R.floorY = 0; hurt = 0; const dx = R.px - B.x, dy = R.py - B.y, l = Math.hypot(dx, dy); R.bossDo(B, mv, dx / l, dy / l); step(160, () => { if (B.st === 'chase' && !R.zones.length) return false; if (B.st === 'chase') B.stT = 99; if (go) dodge(); }); if (go) good += hurt === 0; else burn += hurt > 0; } res[mv] = [good, burn]; out[mv] = good >= 5 && burn === 6 || res[mv]; }
+      const fr = hop => { R.clearMarks(); R.fxq = []; B.st = 'chase'; B.stT = 99; B.x = A.x; B.y = A.y; R.px = A.x; R.py = A.y + 200; R.alt = R.floorY = 0; R.vy = 0; R.kvx = R.kvy = 0; hurt = 0; R.bossDo(B, 'freeze', 0, 1); step(40, () => { const z = R.zones[0]; if (hop && z && z.T - z.t < 0.28) PC3.input.jump = true; B.x = A.x; B.y = A.y; if (B.st === 'chase') B.stT = 99; }); PC3.input.jump = false; return hurt; }; out.hop = fr(true) === 0 && fr(false) > 0;
+      hurt = 0; out.floor = R.hazards.filter(h => h.kind === 'ice').length === 1; R.px = A.x + 150; R.py = A.y + 200; step(12, () => { B.x = A.x - 250; B.y = A.y - 200; B.stT = 99; }); out.slippy = R.onIce === true && hurt === 0 || [R.onIce, hurt]; step(260, () => { B.x = A.x - 250; B.y = A.y - 200; B.st = 'chase'; B.stT = 99; }); out.thaws = !R.hazards.some(h => h.kind === 'ice') && !R.onIce;
+      delete R.hurt; delete R.punish; R.clearMarks(); R.boss = null; R.hud.boss(null); R.arena = null; R.arenaWall(); R.setStage('street'); R.enemies.length = 0; R.director = k0[0]; R.weapons = k0[1]; R.finalFight = k0[2]; R.maxHp = R.hp = 100; R.px = 256; R.py = 330; R.shake = 0; return Object.values(out).every(v => v === true) || out;
+    });
+  });
   await test('step 0', 'a boss sliding to the middle of his arena (CUT THE CAKE, SHAKEN SODA, SLIME TIDE) nudges you out of his way instead of running through you (v0.99.89)', async () => {
     return await page.evaluate(() => {
       const R = PC3.game, bad = []; for (const [st, mv] of [['suburbs', 'slices'], ['labs', 'jets'], ['under', 'tide']]) { R.setStage(st); const A = PC3.District.ARENA; const k = [R.director, R.weapons, R.finalFight]; R.director = () => {}; R.weapons = []; R.state = 'play'; R.hp = R.maxHp = 1e6; R.enemies.length = 0; R.hitStop = R.slowT = 0; R.finalFight = true; R.px = A.x; R.py = A.y + 250; R.arena = { x: A.x, y: A.y, R: 430 }; R.spawnBoss(false, true); const B = R.boss; B.hp = B.maxHp = 1e9; let touch = 0; R.hurt = () => { touch++; }; R.punish = () => {};
@@ -771,7 +813,7 @@ async function startRun(p, hero, stage, mortal) {
     });
   });
   // v0.99.43: every other stage is built by the same rules (mapkit3d.js + stages3d.js)
-  for (const st of ['jungle', 'park', 'suburbs', 'labs', 'under']) {
+  for (const st of ['jungle', 'park', 'suburbs', 'labs', 'under', 'peak']) {
     await test('map', st + ': follows the design rules (landmark fountain only, nothing floating, loot never inside things, hosted lamps, open specials + arena, open ground)', async () => {
       return await page.evaluate((st) => {
         const R = PC3.game, D = PC3.District;
@@ -1004,7 +1046,7 @@ async function startRun(p, hero, stage, mortal) {
   });
 
   // ================= BOSS MOVES =================
-  for (const st of ['street', 'jungle', 'park', 'suburbs', 'labs', 'under']) {
+  for (const st of ['street', 'jungle', 'park', 'suburbs', 'labs', 'under', 'peak']) {
     await test('boss moves', st + ': every move in the boss\'s own set plays out and hands back to the chase', async () => {
       return await page.evaluate((st) => {
         const R = PC3.game;
@@ -1299,7 +1341,7 @@ async function startRun(p, hero, stage, mortal) {
     });
   });
   await test('map', 'no jump pad on any stage is ever buried (five fresh layouts each; v0.99.88: trampolines and steam vents ended up under houses, tanks and bin bags)', async () => {
-    return await page.evaluate(() => { const D = PC3.District, st0 = D.stage, bad = []; for (const st of ['jungle', 'park', 'suburbs', 'labs', 'under']) for (let i = 0; i < 5; i++) { D.install(st); const S = D.map().S; Object.values(S.jump).forEach(j => { const o = S.objs.find(q => !q.float && j.x > q.x - 20 && j.x < q.x + q.w + 20 && j.y > q.y - 20 && j.y < q.y + q.h + 20); if (o) bad.push(st + ' ' + (o.what || o.kind)); }); } PC3.game.setStage('street'); PC3.game.px = 256; PC3.game.py = 330; return !bad.length || bad.slice(0, 8); });
+    return await page.evaluate(() => { const D = PC3.District, st0 = D.stage, bad = []; for (const st of ['jungle', 'park', 'suburbs', 'labs', 'under', 'peak']) for (let i = 0; i < 5; i++) { D.install(st); const S = D.map().S; Object.values(S.jump).forEach(j => { const o = S.objs.find(q => !q.float && j.x > q.x - 20 && j.x < q.x + q.w + 20 && j.y > q.y - 20 && j.y < q.y + q.h + 20); if (o) bad.push(st + ' ' + (o.what || o.kind)); }); } PC3.game.setStage('street'); PC3.game.px = 256; PC3.game.py = 330; return !bad.length || bad.slice(0, 8); });
   });
   // ---- v0.99.90 PHASE 7: goals, jobs, medals (goals3d.js) ----
   await test('goals', 'GOALS: every goal has a picture, plain words and growing steps; a finished step waits, pays ONCE, then the next step is up; a broken save is mended', async () => {
@@ -1533,7 +1575,7 @@ async function startRun(p, hero, stage, mortal) {
       const hp = R.handPool; R.handPool = function () { this._spare = [{ kind: 'p', key: 'fan', title: 'x', wt: 1 }]; return []; }; out.fills = R.cards().length === 1; delete R.handPool; PC3.onKey('KeyP'); const a = R.state; for (let i = 0; i < 5; i++) { PC3.onKey('KeyP', true); PC3.onKey('Escape', true); PC3.onKey('Tab', true); } out.held = a === 'paused' && R.state === 'paused'; PC3.input.slide = true; PC3.input.jump = true; await wait(200); out.leak = !PC3.input.slide && !PC3.input.jump; PC3.togglePause(); return out; });
     return Object.values(r).every(v => v === true) || r;
   });
-  await test('sweep', 'nobody walks into a building: every big solid on all six maps stops you from all four sides, also where it reaches over a chunk edge (82 did not)', async () => {
+  await test('sweep', 'nobody walks into a building: every big solid on all seven maps stops you from all four sides, also where it reaches over a chunk edge (82 did not)', async () => {
     const q = await ctx.newPage(); try { await q.goto(page.url()); await q.waitForFunction(() => window.PC3 && PC3.front && PC3.front.screen, null, { timeout: 60000 });
       return await q.evaluate(() => { const R = PC3.game, bad = []; for (const st of PC3.STAGE_IDS) { R.setStage(st); const D = PC3.District, N = Math.ceil(D.R); let n = 0; for (let cy = -N; cy <= N; cy++) for (let cx = -N; cx <= N; cx++) for (const s of D.solids(cx, cy)) { if (s.border || s.float || s.kind === 'water' || (s.w < 40 && s.h < 40) || PC3.bldgFloors(s) * PC3.FLOOR_H < 1) continue; n++; let w = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const f of [0.15, 0.85]) { let x = dx ? (dx > 0 ? s.x - 40 : s.x + s.w + 40) : s.x + s.w * f, y = dy ? (dy > 0 ? s.y - 40 : s.y + s.h + 40) : s.y + s.h * f; const q0 = R.resolveAt(x, y, 13, 0); if (Math.hypot(q0.x - x, q0.y - y) > 1) continue; for (let i = 0; i < 40; i++) { x += dx * 6; y += dy * 6; const p = R.resolveAt(x, y, 13, 0); w = Math.max(w, Math.hypot(p.x - x, p.y - y)); x = p.x; y = p.y; } } if (w > 30) bad.push([st, s.kind || 'building', Math.round(s.x), Math.round(s.y), Math.round(w)]); } if (n < 20) bad.push([st, 'only', n]); } return !bad.length || bad.slice(0, 6); }); } finally { await q.close(); }
   });
@@ -1851,7 +1893,7 @@ async function startRun(p, hero, stage, mortal) {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src3d', 'models3d.js'), 'utf8');
     const a = src.indexOf('  var BUILD = {'), b = src.indexOf('  // ---- pickups, shots, props');
     const body = src.slice(a, b), keys = body.match(/\n    [a-z]+: function \(\) \{/g).map(s => s.trim().split(':')[0]);
-    const BOSS = { frank: 1, broc: 1, cake: 1, vending: 1, gloop: 1, melon: 1, guardian: 1 }, noGrin = [];
+    const BOSS = { frank: 1, broc: 1, cake: 1, vending: 1, gloop: 1, melon: 1, guardian: 1, yeti: 1 }, noGrin = [];
     keys.forEach(k => {
       const i = body.indexOf('\n    ' + k + ': function () {'), j = body.indexOf('\n    },', i), blk = body.slice(i, j);
       if (!BOSS[k] && blk.indexOf('grin(') < 0 && blk.indexOf('BEAN(') < 0) noGrin.push(k);

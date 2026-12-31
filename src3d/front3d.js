@@ -40,7 +40,7 @@ window.PC3 = window.PC3 || {};
       if (!d.by || typeof d.by !== 'object') d.by = { street: { wins: d.wins, best: d.best, tierOpen: d.tierOpen | 0 || 1 } };
       // v0.99.65 (Step 0): any stage in the picker is remembered (JUNGLE ISLAND was missing, so a
       // reload always fell back to MAIN STREET)
-      var known = STAGES ? STAGES.some(function (s) { return s.id === d.stage && s.open; }) : /^(street|jungle|park|suburbs|labs|under)$/.test(d.stage);
+      var known = STAGES ? STAGES.some(function (s) { return s.id === d.stage && s.open; }) : /^(street|jungle|park|suburbs|labs|under|peak)$/.test(d.stage);
       if (!known) d.stage = STAGES && STAGES.length ? STAGES[0].id : 'street';
       d.runs = Math.max(0, d.runs | 0);
       Rec.data = d;
