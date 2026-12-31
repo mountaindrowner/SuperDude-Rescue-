@@ -642,6 +642,14 @@ All knobs live in `src/snack/tuning.js` (`ARCADE3D`, `STAGE3D`, `LOOT3D`,
   - A SOUND KEY on the pause screen: ON, NO MUSIC, OFF; your volumes come back.
   - THE 2D GAME (Story + Snack Attack) is not in the download or on the claude.ai page any more; it stays in the project. 510 -> 221 files, 41 -> 24 MB zipped. Correction to F81: only 7 of the 22 music files are the 3D game's.
 
+- **F83. A SEVENTH STAGE: SNOW CONE PEAK** (Mark, 2026-12-25: "Go", to the offer of a seventh stage; the idea is mine, his notes decide).
+  - ONE IDEA: the snow on this mountain is shaved ice, and the frozen food in it woke up. Landmarks all come from it: the giant snow cone on a walled snow hill, the cocoa mug, a scoop snowman, the big freezer, the igloos, the sundae bowl.
+  - ITS OWN WAY TO MOVE, like the park's treetops and the Labs' belts: ICE (you glide 1.4x faster and turn slowly) and a SLED RUN (jump on, 6 s round the loop, snacks fly aside, then it rests).
+  - SNACKS: ice cube, ice cream scoop, frozen waffle, ice cream sandwich, TV dinner; ice pops dash in a pack, soft serve shoots, snowballs roll. The five drawings are one look each, NOT yet picked by Mark (F27 still holds: he may change any).
+  - KING YETI, the WINTER: AVALANCHE, BELLY SLIDE, ICICLE RAIN, DEEP FREEZE (hop it; then the floor is ice for 7 s), SPRINKLE BLIZZARD, helpers. He keeps his white: the Kings' gold tint made a snow monster yellow.
+  - Never pure white ground, and a dark arena floor: gems, coins and the red / gold zones must read on snow.
+  - Open like every stage, nothing locked.
+
 ## 11. Performance
 
 - **P1. Frame rate beats load time** (v0.99.41: "I don't mind loading speeds

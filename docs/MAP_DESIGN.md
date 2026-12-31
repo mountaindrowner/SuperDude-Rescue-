@@ -434,7 +434,27 @@ SOUTH   BASE CAMP (start)     SHIPWRECK BEACH        CENOTE RUINS
   ~320 ferns, 26 torches, about 133 pot and 68 chest spots (`LOOT_K` 2.2),
   10 shrines, 4 portals.
 
-**All six stages now follow this file.**
+### SNOW CONE PEAK (stage 7, v1.1.0, `src3d/peak3d.js`)
+
+```
+  THE FROZEN FALLS      THE GIANT SNOW CONE        THE SLED RUN
+  ice wall, plunge      a snow hill in two walled  an ice loop with a sled
+  pool, river head      steps, stairs N and S      round the ski jump
+  THE SNOWY PINES       FROSTY SQUARE (start)      THE ICE RINK
+  woods, the gondola,   cocoa mug, chalets,        hockey lines, goals, the
+  the river + bridge    light strings              smoother, scoop snowman
+  IGLOO VILLAGE         THE SUNDAE BOWL (arena)    THE BIG FREEZER
+  igloos round a        whipped cream rim, dark    what fell out of it: cubes,
+  frozen lake           sauce floor, wafer posts   ice pops, peas
+```
+
+- **Spine.** North from the square to the snow hill's stairs, south to the bowl, west over the river bridge, east onto the rink. Spurs to every district.
+- **Ice is a surface, not a wall** (`iceAt`): the river, pool, rink, lake and the sled loop. Any path or bridge across it is dry. No object stands on it.
+- **Heights.** The snow hill (two walls, stairs), the ski jump's mound, the freezer's lid (a marshmallow pad beside it lifts you up).
+- **Ground.** Pale blue snow, never pure white; paths a shade darker; the arena dark on purpose.
+- **Terraces** can now have their stairs north and south (`st.ns`).
+
+**All seven stages now follow this file.**
 
 ## 4. The ship checklist (the suite's 'map' tests check 1 to 5)
 

@@ -81,7 +81,7 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
 - **Run `node tests/snack3d_acceptance.js` before every ship (must be 299/299,
   ~6 minutes; `ONLY='regex'` runs a few).** It is THE game's suite: boot + picker, hero sheets + animation sets,
   all 23 weapons, all 23 evolutions, walk/run/jump/slide frames, the winded
-  latch, hopping over low props, all 6 stages + bosses, level-up cards, death
+  latch, hopping over low props, all 7 stages + bosses, level-up cards, death
   + results, the touch stick surviving a browser cancel, no page errors. Add a
   test with every fix.
 
@@ -104,8 +104,8 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
   loads with `?hero3d=1`. His select portrait is `assets/art3d/portrait_danny.png`.
   DAYTIME since v0.91.0 (Mark). Main Street v2 paints in daylight directly
   (only the shared rooftops go through `PC3.dayGrade`); `?night=1` is legacy.
-- STAGES (v0.99.8): MAIN STREET, JUNGLE ISLAND (stage 2 since v0.99.60), ADVENTURE PARK, SWEET SUBURBS, SUPER DUDE LABS and THE
-  UNDERGROUND (`PC3.District.install(stage)`, `PC3.STAGE_DEF` in run3d.js; the last four are
+- STAGES (v0.99.8): MAIN STREET, JUNGLE ISLAND (stage 2 since v0.99.60), ADVENTURE PARK, SWEET SUBURBS, SUPER DUDE LABS, THE
+  UNDERGROUND and SNOW CONE PEAK (stage 7 since v1.1.0) (`PC3.District.install(stage)`, `PC3.STAGE_DEF` in run3d.js; the last four are
   map-kit recipes in stages3d.js since v0.99.43-46; a stage can set its own `sky` colour).
 - MAPS FOLLOW docs/MAP_DESIGN.md (v0.99.37, Mark: "form a structural,
   architectural, and design language ... rules to help us create logical,
@@ -481,6 +481,9 @@ Mark's own calls (docs/DECISIONS.md) beat PokéBonk's way, and kid-safe beats bo
 - v1.0.9 (DECISIONS F82; tests group 'v109'): THE DOWNLOAD IS THE 3D GAME ONLY (221 files, 24 MB zipped): `tools/keep3d.js` takes the 2D game out of the BUILD (never the project: `index.html?classic=1`, its art,
   music and suites stay here). It keeps what the 3D code NAMES: a picture key must appear as a literal or as `'prefix_' + x`, and music only through `startMusic('set')`, or it will be missing from the build. There is room for
   new files again. THE SOUND KEY: `PC3.soundFlip / soundMode / soundLabel` (sound3d.js, `pc3d.vol`). BIG FRANK is round: `Soup.lathe(profile, sides, col)` + `limb(col, w, h, end)` in models3d.js; use them for round shapes.
+- v1.1.0 STAGE 7, SNOW CONE PEAK (DECISIONS F83; tests group 'snow cone peak'): all of it is in `src3d/peak3d.js` (spots `PC3.Builds.PEAK`, models through `PC3.ModelKit`, landmarks `B.peak`, the recipe, `iceAt`): the pattern for a
+  next stage = ONE new file + rows (ENEMY_DEFS, LOOK, EXTRA, STAGE_DEF, STAGES, city3d KEYS, fx3d crumbs, sound3d tune, sky3d RINGS). ICE: `Run.iceMove` + `ICE3D`; the sled: `PK.ride`, `run.sledT`. KING YETI: moves `avalanche`
+  (`B.boulders` `.snow`), `bellyslide` (st 'ropes'), `icicles` (fx 'ice'), `freeze` (a hazard of kind 'ice', no damage), arena wall `_awall.ice`, never tinted gold. PIXELLAB: out of pictures it silently spends Mark's dollars: read `/v2/balance` first.
 - SLOTS (v0.99.59, Mark: "Yes 5 and 5"): 5 weapons + 5 passives in 3D (`tuning.js`
   SLOTS3D); the 2D Snack Attack keeps 6 + 6.
 - Runs are three zones of 3:00 (ZONES3D; it was one 7:00 run) (`tuning.js` ARCADE3D: the 15:00 schedule on a faster stage

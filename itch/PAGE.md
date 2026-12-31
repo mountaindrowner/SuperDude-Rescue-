@@ -22,7 +22,7 @@ change the title, text and pictures. Players keep the same link.
 
 ## 2. Upload
 
-1. `bash tools/build_itch.sh` makes `dist/portion-control-1.0.9-itch.zip` (or use the zip from the session).
+1. `bash tools/build_itch.sh` makes `dist/portion-control-1.1.0-itch.zip` (or use the zip from the session).
 2. Upload it under **Uploads** and tick **"This file will be played in the browser"**.
 
 ## 3. Embed options
@@ -77,8 +77,8 @@ The music is Mark's own. The sound effects are made in code.
 >
 > - **4 heroes.** Danny shrinks snacks, Mark grows them until they pop and sparks fly, Kevin calls in jets and Carlos throws the moon.
 >   Their suits upgrade in the middle of a run!
-> - **6 huge places.** Main Street, Jungle Island, Adventure Park, Sweet Suburbs, Super Dude Labs and the Underground.
-> - **6 Snack Kings.** A hot dog wrestler, a broccoli monster, a cake as big as a house and more. Each one fights its own way.
+> - **7 huge places.** Main Street, Jungle Island, Adventure Park, Sweet Suburbs, Super Dude Labs, the Underground and Snow Cone Peak.
+> - **7 Snack Kings.** A hot dog wrestler, a broccoli monster, a cake as big as a house and more. Each one fights its own way.
 > - **Build something ridiculous.** Pick a power at every level, evolve your weapons, and drop two into THE BLENDER to fuse
 >   them into one. There are 31 fusions to find.
 > - **The city goes crazy.** Soda rain, pie fights, jello quakes and a runaway piggy bank.
@@ -100,7 +100,7 @@ The music is Mark's own. The sound effects are made in code.
 
 > **Portion Control 1.0 is here!**
 >
-> The full game is out: 4 heroes, 6 places, 6 Snack Kings and 31 weapon fusions, right in your browser.
+> The full game is out: 4 heroes, 7 places, 7 Snack Kings and 31 weapon fusions, right in your browser.
 >
 > If you played the Jungle Island demo, here is what is new: three more heroes with suits that upgrade as you play, five more
 > places to explore, the BLENDER, big moves, city events, dares, daily jobs, medals and ENDLESS LUNCH.

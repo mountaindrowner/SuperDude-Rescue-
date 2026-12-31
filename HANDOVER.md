@@ -16,6 +16,11 @@
 
 ## WHERE WE ARE (latest first)
 
+- **2026-12-31 - v1.1.0 (page Version PAGEV): STAGE 7, SNOW CONE PEAK (F83).** A sunny snow mountain where the frozen food went bad: ice you glide on, a sled run, five new snacks + three with jobs, KING YETI.
+  Suite SUITEN.
+  NEXT: Mark looks at the five snack drawings (one look each: approve or change) and plays the stage on his phone.
+  MONEY: PixelLab's 10,000 pictures of this month are used up, and its calls do NOT fail then: they spend his dollar credit ($0.004 left). Read `/v2/balance` first; generate nothing until it renews or he says yes. The five snacks walk with hand-made frames (`pack_snacks.py` step_frames).
+
 - **2026-12-25 - v1.0.9 (page Version 126): HIS THREE + THE 2D GAME OUT (F82).** FREEZE RAY and SMOOTHIE STRAW about 4x stronger before they evolve; BIG FRANK round; a SOUND key on pause; the download is the 3D game only (221 files, 24 MB).
   Suite 299/299.
   NEXT: Mark uploads 1.0.9 and plays it on his phone; his notes decide. Offered and open: a seventh stage.
