@@ -17,7 +17,7 @@
 ## WHERE WE ARE (latest first)
 
 - **2026-12-31 - v1.1.0 (page Version PAGEV): STAGE 7, SNOW CONE PEAK (F83).** A sunny snow mountain where the frozen food went bad: ice you glide on, a sled run, five new snacks + three with jobs, KING YETI.
-  Suite SUITEN.
+  Suite 306/306.
   NEXT: Mark looks at the five snack drawings (one look each: approve or change) and plays the stage on his phone.
   MONEY: PixelLab's 10,000 pictures of this month are used up, and its calls do NOT fail then: they spend his dollar credit ($0.004 left). Read `/v2/balance` first; generate nothing until it renews or he says yes. The five snacks walk with hand-made frames (`pack_snacks.py` step_frames).
 
